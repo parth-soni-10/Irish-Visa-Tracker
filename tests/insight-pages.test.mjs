@@ -86,6 +86,7 @@ test("build renders the study, schedule, press, embed and community pages from t
   const study = await readFile(path.join(dist, "data-study.html"), "utf8");
   assert.match(study, /<title>Irish Visa Approval Rates by Office — 2026 Data Study<\/title>/);
   assert.match(study, /<h1>Irish visa approval rates by office<\/h1>/);
+  assert.match(study, /<p class="page-meta">Updated <time datetime="\d{4}-\d{2}-\d{2}">\d{1,2} [A-Z][a-z]+ \d{4}<\/time>/);
   for (const route of ["/new-delhi-visa-decisions", "/beijing-visa-decisions", "/abu-dhabi-visa-decisions", "/abuja-visa-decisions", "/ankara-visa-decisions", "/dublin-visa-decisions"]) {
     assert.ok(study.includes(`href="${route}"`), `study approval section links ${route}`);
   }
@@ -108,6 +109,7 @@ test("build renders the study, schedule, press, embed and community pages from t
   assert.match(study, /office-summary.csv/);
   assert.doesNotMatch(study, /official reports through/);
   assert.match(study, /latest office publications dated [^)]+; (?:data checked|offices last successfully checked) [^)]+/);
+  assert.match(study, /"@type": "Dataset"[\s\S]*?"dateModified": "\d{4}-\d{2}-\d{2}"/);
   assert.doesNotMatch(study, /<style[\s>]/i);
   assert.doesNotMatch(study, /<script(?![^>]*\bsrc=)(?![^>]*application\/ld\+json)/i);
 

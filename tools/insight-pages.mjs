@@ -639,6 +639,9 @@ function studyPage(data) {
   const datedTotal = monthly.reduce((sum, bucket) => sum + bucket.total, 0);
   const growthTotal = growth.reduce((sum, row) => sum + Math.max(0, row.added || 0), 0);
   const asOf = stats.latestDate || String(data.meta.fileDate || '').slice(0, 10);
+  const updatedLabel = asOf
+    ? `Updated <time datetime="${esc(asOf)}">${esc(longDate(asOf))}</time> &bull; `
+    : '';
   const closing = Array.isArray(data.meta.closureDates) ? data.meta.closureDates.slice() : [];
 
   const rateRows = data.offices
@@ -685,7 +688,7 @@ function studyPage(data) {
 
   const body = `    <p class="page-kicker">Data study</p>
     <h1>Irish visa approval rates by office</h1>
-    <p class="page-meta">2026 edition &bull; ${num(stats.period.decisions)} dated decisions in the latest weekly reports &bull; ${num(stats.series.decisions)} rows in the cumulative and snapshot files &bull; Independent and unofficial</p>
+    <p class="page-meta">${updatedLabel}2026 edition &bull; ${num(stats.period.decisions)} dated decisions in the latest weekly reports &bull; ${num(stats.series.decisions)} rows in the cumulative and snapshot files &bull; Independent and unofficial</p>
     <p class="page-freshness small-note"><strong>Data freshness:</strong> ${esc(canonicalFreshness(data))}. <a href="/status">All six offices</a>.</p>
 
     <p class="page-lede">Six Irish visa offices publish decision files, each in a different shape: New Delhi a cumulative daily spreadsheet, three embassies weekly PDF reports, Dublin a Tuesday snapshot and Beijing an irregular cumulative file. This study measures what those files actually contain — published decisions, not the probability that any one application will be approved.</p>
@@ -801,6 +804,7 @@ function studyPage(data) {
         '@type': 'Dataset',
         name: 'Irish visa decision files',
         description: 'Published Irish visa decision files from six offices, used to calculate approval rates, publication volume and file growth.',
+        dateModified: asOf || undefined,
         url: `${SITE}/data/data_manifest.json`,
         creator: {
           '@type': 'Organization',
