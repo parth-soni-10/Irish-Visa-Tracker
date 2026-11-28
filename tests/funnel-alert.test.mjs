@@ -23,6 +23,15 @@ test('events without a homepage view fail the runtime check', () => {
   assert.match(formatFunnelAlert(result), /homepage_view is zero/);
 });
 
+test('low page-session coverage is ignored below the event threshold', () => {
+  const result = evaluateFunnel({
+    health: { eventTotal: 1, sessionCoverage: 0, eventsPerSession: 1, flags: [] }
+  });
+  assert.equal(result.alert, false);
+  assert.equal(result.reason, 'healthy');
+  assert.equal(formatFunnelAlert(result), '');
+});
+
 test('low page-session coverage fails once there is enough volume', () => {
   const result = evaluateFunnel({
     health: { eventTotal: 100, sessionCoverage: 25, eventsPerSession: 5, flags: [] }

@@ -4,9 +4,9 @@
  *
  * The deploy smoke check proves the bundle contains the event names. This
  * scheduled check proves events are still arriving and that the page-session
- * denominator is usable. A quiet week with no traffic is a skip, not an alarm;
- * a week with events but no homepage view, or with malformed session coverage,
- * is an alarm.
+ * denominator is usable. A quiet week with no traffic, or a week below the
+ * configured event minimum, is a skip rather than an alarm. Once the minimum is
+ * reached, a missing homepage view or malformed session coverage is an alarm.
  *
  *   node tools/funnel-alert.mjs
  *   ADMIN_DASHBOARD_TOKEN=... node tools/funnel-alert.mjs --send
@@ -29,7 +29,7 @@ export function evaluateFunnel(body, options = {}) {
   if (!eventTotal) {
     return { alert: false, reason: 'no-events', eventTotal, sessionCoverage, flags };
   }
-  if (sessionCoverage != null && sessionCoverage < minCoverage) {
+  if (eventTotal >= minEvents && sessionCoverage != null && sessionCoverage < minCoverage) {
     flags.push(`page-session coverage is ${sessionCoverage}%, below ${minCoverage}%`);
   }
   if (eventTotal >= minEvents && flags.length === 0 && health.eventsPerSession > 40) {
