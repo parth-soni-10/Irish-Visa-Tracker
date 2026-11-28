@@ -293,10 +293,10 @@ test("markdownResponse: body-free for HEAD, Vary preserved on merge", () => {
 });
 
 test("every page title the app sets carries the brand", async () => {
-  // The dashboard's executable JavaScript is served from /scripts after the
-  // inline-asset split, so the title assignments live in index.js now.
-  const script = await read("scripts/index.js");
-  const titles = [...script.matchAll(/document\.title = '([^']+)'/g)].map((match) => match[1]);
+  // Search and the result card live in index.js; the other tabs and the two
+  // secondary trackers live in the lazy index-tabs.js chunk.
+  const [core, tabs] = await Promise.all([read("scripts/index.js"), read("scripts/index-tabs.js")]);
+  const titles = [...(core + "\n" + tabs).matchAll(/document\.title = '([^']+)'/g)].map((match) => match[1]);
   assert.ok(titles.length >= 4, "expected the app's four titles");
   const homeTitle = 'Ireland Visa Decisions Today — All 6 Offices';
   assert.ok(titles.includes(homeTitle), 'the home page title is missing');
