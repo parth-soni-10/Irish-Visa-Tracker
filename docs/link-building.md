@@ -14,6 +14,10 @@ links**. Reclamation therefore has nothing to fix yet; the list below stays
 empty until a mention is found, and the work in sections 2–4 is what creates
 the first mentions worth reclaiming.
 
+28 November 2026 check: `npm run audit:links` still has no candidate URLs and
+the baseline remains zero known inbound links. Do not add the editorial targets
+below to this file; they do not mention the project yet.
+
 ```bash
 # 1. Find candidates: search for the exact name, the study title and the host.
 #    Add only pages you have opened and seen mention the project.
@@ -75,16 +79,21 @@ the finding that fits that page; do not reuse one paragraph across the list.
 
 | Target | Page | Why it fits | Status |
 | --- | --- | --- | --- |
-| College Tribune | https://www.collegetribune.ie/irish-universities-to-lose-millions-from-student-visa-rejections/ | FOI piece on 2026 refusals at Galway, TU Dublin and MTU; office-level refusal share is the missing denominator | Not contacted |
-| RTÉ | https://www.rte.ie/news/education/2026/1115/1599304-international-students-visa-refusals/ | €8m loss story on the same refusal rise; per-office decision volume shows where it concentrates | Not contacted |
-| ICOS | https://www.internationalstudents.ie/ | Advice and policy body for international students; publishes on visa refusals and refunds | Not contacted |
-| IUA | https://www.iua.ie/for-students/international-students/ | Student-facing visa guidance with no decision-volume data | Not contacted |
-| Stampwise | https://stampwise.ie/processing-times/visas | Publishes ISD queue positions by visa type; the tracker holds the decision side of the same queues | Not contacted |
-| The Mentors Circle | https://thementorscircle.com/blogs/post/ireland-student-visa-processing-time-real-data-2026 | Runs its own analysis of the New Delhi decision files; a peer, so ask for a methodology cross-reference, never a citation request | Not contacted |
+| College Tribune | https://www.collegetribune.ie/irish-universities-to-lose-millions-from-student-visa-rejections/ | FOI piece on 2026 refusals at Galway, TU Dublin and MTU; office-level refusal share is the missing denominator | Draft prepared 28 Nov; not sent |
+| RTÉ | https://www.rte.ie/news/education/2026/1115/1599304-international-students-visa-refusals/ | €8m loss story on the same refusal rise; per-office decision volume shows where it concentrates | Draft prepared 28 Nov; not sent |
+| ICOS | https://www.internationalstudents.ie/ | Advice and policy body for international students; publishes on visa refusals and refunds | Draft prepared 28 Nov; not sent |
+| IUA | https://www.iua.ie/for-students/international-students/ | Student-facing visa guidance with no decision-volume data | Draft prepared 28 Nov; not sent |
+| Stampwise | https://stampwise.ie/processing-times/visas | Publishes ISD queue positions by visa type; the tracker holds the decision side of the same queues | Draft prepared 28 Nov; not sent |
+| The Mentors Circle | https://thementorscircle.com/blogs/post/ireland-student-visa-processing-time-real-data-2026 | Runs its own analysis of the New Delhi decision files; a peer, so ask for a methodology cross-reference, never a citation request | Draft prepared 28 Nov; not sent |
 
 Two sites publish the same decision lists as a product —
 `citizenshipcalculator.com/visa-decisions` and `snifox.com/trends-report`. They
 are competitors, not prospects. Do not send them outreach.
+
+The six target-specific drafts are in
+[`docs/outreach/2026-11.md`](outreach/2026-11.md). Each one leads with a
+different published finding and an ask that fits that page. Recheck the page and
+the current figure before sending; a draft is not a contact.
 
 Official sources (`irishimmigration.ie`, `ireland.ie`) are the record the tracker
 cites. They do not link out to independent trackers, so they are never targets.
@@ -100,11 +109,24 @@ The package is rebuilt from the latest official files, so quote it from the page
 rather than from an old email. The monthly permalink
 (`/monthly-report/YYYY-MM`) is the stable URL once the month closes.
 
+Generate the monthly editorial packet with:
+
+```bash
+npm run outreach:packet
+```
+
+It writes `docs/outreach/YYYY-MM.md` from the same figures as the public report,
+includes the six target drafts and the student offer, and leaves every status as
+`draft`. It sends nothing.
+
 ## 4. Partner with a class or student newsroom
 
-Offer the dataset, the method note and a named contact. Ask for a source
-citation, not copy approval. A published student analysis is a relevant link
-and a third-party description of the data in one step.
+The public offer now sits at
+[`/press#student-newsrooms`](https://irishvisaupdatetracker.pages.dev/press#student-newsrooms):
+the dataset, method note, named contact and the request for a source citation
+rather than copy approval. One class or student newsroom per month. A published
+student analysis is a relevant link and a third-party description of the data in
+one step.
 
 ## 5. What not to do
 

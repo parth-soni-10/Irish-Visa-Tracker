@@ -130,6 +130,8 @@ test("build renders the study, schedule, press, embed and community pages from t
 
   const press = await readFile(path.join(dist, "press.html"), "utf8");
   assert.match(press, /Press and citation kit/);
+  assert.match(press, /id="student-newsrooms"/);
+  assert.match(press, /source citation, not copy approval/);
   assert.match(press, new RegExp(`${SITE}/data-study`));
   assert.match(press, /DOI/);
   assert.doesNotMatch(press, /official reports through/);

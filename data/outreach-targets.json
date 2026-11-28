@@ -1,0 +1,54 @@
+{
+  "note": "Verified editorial targets for low-volume, one-at-a-time outreach. A draft is not a sent email. Recheck the page still covers the topic before sending, update status here after sending, and never reuse one finding across targets.",
+  "checkedOn": "2026-11-25",
+  "targets": [
+    {
+      "name": "College Tribune",
+      "url": "https://www.collegetribune.ie/irish-universities-to-lose-millions-from-student-visa-rejections/",
+      "fit": "FOI piece on 2026 refusals at Galway, TU Dublin and MTU; office-level refusal share is the missing denominator.",
+      "finding": "The tracker's latest New Delhi file (26 November) records 44,284 decisions and 6,994 refusals, a 15.8% refusal share. Dublin's 27 November snapshot records 4,848 decisions and 1,863 refusals, 38.4%. Neither file names a university, so the tracker can supply the office-level denominator but cannot attribute a refusal to a particular college.",
+      "ask": "If the piece needs a published-decision denominator, the office pages and CSV are free to cite. I can also send a short chart comparing the two refusal shares.",
+      "status": "draft"
+    },
+    {
+      "name": "RTÉ",
+      "url": "https://www.rte.ie/news/education/2026/1115/1599304-international-students-visa-refusals/",
+      "fit": "€8m loss story on the same refusal rise; per-office decision volume shows where it concentrates.",
+      "finding": "The latest published files show New Delhi at 44,284 decisions and 6,994 refused, Beijing at 14,425 and 2,432 refused, and Dublin at 4,848 and 1,863 refused. These are not a single comparable period, and the files carry no course or institution field, so they can support the published-volume side of the story but not a per-college loss calculation.",
+      "ask": "I can provide the dated report archive and a CSV cut for the offices you use. The method note explains why the three totals are not a like-for-like period.",
+      "status": "draft"
+    },
+    {
+      "name": "ICOS",
+      "url": "https://www.internationalstudents.ie/",
+      "fit": "Advice and policy body for international students; publishes on visa refusals and refunds.",
+      "finding": "November 2026 to date has 1,815 dated decisions across the period-reporting offices, 74.5% approved. That is one more than the whole of October, with November still incomplete. It is published decision volume, not applications received, and the tracker keeps that distinction explicit.",
+      "ask": "If your advice pages need a citable decision-volume source, the monthly report and CSV are free to use with attribution.",
+      "status": "draft"
+    },
+    {
+      "name": "IUA",
+      "url": "https://www.iua.ie/for-students/international-students/",
+      "fit": "Student-facing visa guidance with no decision-volume data.",
+      "finding": "The tracker's office pages show the latest file date, decision count and approved/refused split for New Delhi, Beijing, Abu Dhabi, Abuja, Ankara and Dublin. The New Delhi page also links the official file, so a student can check a published number without treating the tracker as an official status service.",
+      "ask": "A short 'where to check published decisions' link on the international-student page would give students a source that distinguishes a published file from an individual outcome.",
+      "status": "draft"
+    },
+    {
+      "name": "Stampwise",
+      "url": "https://stampwise.ie/processing-times/visas",
+      "fit": "Publishes ISD queue positions by visa type; the tracker holds the decision side of the same queues.",
+      "finding": "Stampwise publishes the queue side, the date reached; the tracker holds the decision side. The latest weekly files record 182 decisions for Abu Dhabi, 216 for Abuja and 217 for Ankara, while November to date has 1,815 dated decisions. A queue position and a published decision are different measures, and the method note says so.",
+      "ask": "Would you be open to cross-referencing the decision file beside the queue guidance? I can send the exact monthly figures and the caveat for reuse.",
+      "status": "draft"
+    },
+    {
+      "name": "The Mentors Circle",
+      "url": "https://thementorscircle.com/blogs/post/ireland-student-visa-processing-time-real-data-2026",
+      "fit": "Runs its own analysis of the New Delhi decision files; a peer, so ask for a methodology cross-reference, never a citation request.",
+      "finding": "Your New Delhi analysis and the tracker both read the same cumulative file. The tracker's 26 November copy is 44,284 decisions, 6,994 refused, across 13 archived file dates from 5 to 26 November. Growth between files is publication output, not daily decisions. A methodology cross-reference would help readers compare the two readings.",
+      "ask": "Would you compare method notes? I am not asking for a citation; I would value a check on whether our file-date treatment matches yours, and I will publish any correction.",
+      "status": "draft"
+    }
+  ]
+}

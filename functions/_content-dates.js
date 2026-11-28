@@ -21,7 +21,7 @@ export const CONTENT_DATES = {
   "/new-delhi-or-dublin": "28 November 2026",
   "/vfs-reference-vs-application-number": "28 November 2026",
   "/methodology": "28 November 2026",
-  "/press": "25 November 2026",
+  "/press": "28 November 2026",
   "/daily-summaries": "25 November 2026",
   "/irish-visa-decisions-today": "25 November 2026",
   "/data-study": "25 November 2026",

@@ -3,15 +3,15 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Dublin reports | Irish Visa Tracker</title>
-  <meta name="description" content="Snapshot checks Dublin Irish visa decision reports with counts, approval rates, checksums and official source links.">
+  <title>Dublin Ireland Visa Decision Reports | Tracker</title>
+  <meta name="description" content="Snapshot checks Dublin Ireland visa decision reports with report dates, counts, approval rates, checksums and official source links.">
   <link rel="canonical" href="https://irishvisaupdatetracker.pages.dev/reports/dublin">
   <link rel="manifest" href="/manifest.json">
   <link rel="describedby" href="/llms.txt" type="text/plain">
   <meta name="theme-color" content="#ffffff">
   <meta property="og:type" content="article">
-  <meta property="og:title" content="Dublin reports | Irish Visa Tracker">
-  <meta property="og:description" content="Snapshot checks Dublin Irish visa decision reports with counts, approval rates, checksums and official source links.">
+  <meta property="og:title" content="Dublin Ireland Visa Decision Reports | Tracker">
+  <meta property="og:description" content="Snapshot checks Dublin Ireland visa decision reports with report dates, counts, approval rates, checksums and official source links.">
   <meta property="og:url" content="https://irishvisaupdatetracker.pages.dev/reports/dublin">
   <meta property="og:image" content="https://irishvisaupdatetracker.pages.dev/og-image.png">
   <meta property="og:image:width" content="1200">
@@ -32,6 +32,29 @@
   "dateModified": "2026-11-27",
   "isPartOf": {
     "@id": "https://irishvisaupdatetracker.pages.dev/#website"
+  },
+  "breadcrumb": {
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+      {
+        "@type": "ListItem",
+        "position": 1,
+        "name": "Home",
+        "item": "https://irishvisaupdatetracker.pages.dev/"
+      },
+      {
+        "@type": "ListItem",
+        "position": 2,
+        "name": "Reports",
+        "item": "https://irishvisaupdatetracker.pages.dev/reports"
+      },
+      {
+        "@type": "ListItem",
+        "position": 3,
+        "name": "Dublin reports",
+        "item": "https://irishvisaupdatetracker.pages.dev/reports/dublin"
+      }
+    ]
   }
 }
   </script>
@@ -145,6 +168,7 @@
   </header>
   <!-- site-chrome:end -->
   <main id="main-content" tabindex="-1" class="page">
+    <nav class="breadcrumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/reports">Reports</a></li><li><span aria-current="page">Dublin reports</span></li></ol></nav>
     <p class="page-kicker">Dublin report archive</p>
     <h1>Dublin official reports</h1>
     <p class="page-meta">3 snapshot checks &bull; Decision snapshot &bull; Archive through 27 November 2026</p>
@@ -161,7 +185,7 @@
       <div class="table-wrap" role="region" aria-label="Dublin dated reports" tabindex="0">
         <table class="office-table stack-table">
           <caption>Newest first; change compares the prior distinct report</caption>
-          <thead><tr><th scope="col">Report date</th><th scope="col">Decisions</th><th scope="col">Approved</th><th scope="col">Refused</th><th scope="col">Approval rate</th><th scope="col">Change</th><th scope="col">Tracker observed</th></tr></thead>
+          <thead><tr><th scope="col">Report date</th><th scope="col">Decisions</th><th scope="col">Approved</th><th scope="col">Refused</th><th scope="col">Approval rate</th><th scope="col">Change</th><th scope="col">Official source</th><th scope="col">Tracker observed</th></tr></thead>
           <tbody>
         <tr>
           <th scope="row"><a href="/reports/dublin/2026-11-27">27 November 2026</a></th>
@@ -170,6 +194,7 @@
           <td data-label="Refused">1,863</td>
           <td data-label="Approval rate">61.6%</td>
           <td data-label="Change">+373</td>
+          <td data-label="Official source"><a href="https://www.irishimmigration.ie/visa-decisions/" target="_blank" rel="noopener noreferrer">Official source</a></td>
           <td data-label="Tracker observed"><time datetime="2026-11-27T12:10:57.749Z" data-iv-time="2026-11-27T12:10:57.749Z" data-iv-time-format="full">27 Nov 2026, 12:10 UTC</time></td>
         </tr>
         <tr>
@@ -179,6 +204,7 @@
           <td data-label="Refused">1,851</td>
           <td data-label="Approval rate">58.6%</td>
           <td data-label="Change">+140</td>
+          <td data-label="Official source"><a href="https://www.irishimmigration.ie/visa-decisions/" target="_blank" rel="noopener noreferrer">Official source</a></td>
           <td data-label="Tracker observed"><time datetime="2026-11-23T16:19:42.543Z" data-iv-time="2026-11-23T16:19:42.543Z" data-iv-time-format="full">23 Nov 2026, 16:19 UTC</time></td>
         </tr>
         <tr>
@@ -188,13 +214,14 @@
           <td data-label="Refused">1,860</td>
           <td data-label="Approval rate">57.1%</td>
           <td data-label="Change">—</td>
+          <td data-label="Official source"><a href="https://www.irishimmigration.ie/visa-decisions/" target="_blank" rel="noopener noreferrer">Official source</a></td>
           <td data-label="Tracker observed"><time datetime="2026-11-16T13:54:18.686Z" data-iv-time="2026-11-16T13:54:18.686Z" data-iv-time-format="full">16 Nov 2026, 13:54 UTC</time></td>
         </tr>
           </tbody>
         </table>
       </div>
-      <p class="small-note">Decision snapshot. The report date is the file's own date or period end, not the date the tracker saw it.</p>
-      <p class="page-nav"><a href="/dublin-visa-decisions">Dublin decisions</a> &middot; <a href="/reports">All reports</a> &middot; <a href="/data-study">Data study</a></p>
+      <p class="small-note">Decision snapshot. The report date is the file's own date or period end, not the date the tracker saw it. Every row links the official source where one is recorded. Independent and unofficial; not immigration advice.</p>
+      <nav class="page-nav related-pages" aria-label="Related pages"><strong>Related pages:</strong> <a href="/dublin-visa-decisions">Dublin decisions</a> &middot; <a href="/reports">All reports</a> &middot; <a href="/data-study">Data study</a> &middot; <a href="/all-pages">All pages</a></nav>
     </section>
   <section class="freshness-footer" data-freshness-footer aria-labelledby="freshness-footer-title">
       <h2 id="freshness-footer-title">Dates and provenance</h2>
@@ -308,9 +335,11 @@
         </ul>
       </div>
       <div class="sitebar-footer-col">
-        <p class="sitebar-footer-title">Legal</p>
+        <p class="sitebar-footer-title">Help &amp; legal</p>
         <ul>
           <li><a href="/help">Help</a></li>
+          <li><a href="/how-to-read-irish-visa-decision-list">How to read a decision list</a></li>
+          <li><a href="/methodology">Methodology</a></li>
           <li><a href="/find-my-office">Find my office</a></li>
           <li><a href="/bulk-tools">Bulk check</a></li>
           <li><a href="/contact">Contact</a></li>

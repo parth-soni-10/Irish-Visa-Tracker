@@ -29,6 +29,7 @@
     "audit:discovery": "node tools/audit-discovery.mjs",
     "audit:bots": "node tools/audit-search-bots.mjs",
     "audit:links": "node tools/link-reclamation.mjs",
+    "outreach:packet": "node tools/outreach-packet.mjs --write",
     "audit:office": "node tools/office-analysis.mjs",
     "seo:sitemaps": "node tools/sitemap-index.mjs",
     "coverage:dashboard": "node tools/coverage-dashboard.mjs"
