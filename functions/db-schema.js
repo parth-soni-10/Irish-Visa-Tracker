@@ -24,6 +24,7 @@ CREATE TABLE IF NOT EXISTS push_subscriptions (
   embassy TEXT,
   embassy_slug TEXT,
   last_alert_sent TEXT,
+  first_alert_sent TEXT,
   created_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
 
@@ -106,6 +107,7 @@ CREATE TABLE IF NOT EXISTS conversion_events (
   application_number TEXT,
   device TEXT,
   office TEXT,
+  session_id TEXT,
   created_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
 CREATE INDEX IF NOT EXISTS idx_conversion_events_event ON conversion_events(event, created_at);
@@ -178,13 +180,14 @@ export async function ensureSchema(db) {
   // funnel dimensions. Add them in place; a fresh table already has them.
   // Legacy rows stay readable with NULL device/office and are reported as
   // "unknown" rather than being backfilled with guessed values.
-  for (const column of ['device', 'office']) {
+  for (const column of ['device', 'office', 'session_id']) {
     try {
       await db.prepare(`ALTER TABLE conversion_events ADD COLUMN ${column} TEXT`).run();
     } catch (error) {
       if (!/duplicate column|already exists/i.test(String(error.message))) throw error;
     }
   }
+  await db.prepare('CREATE INDEX IF NOT EXISTS idx_conversion_events_session ON conversion_events(session_id, created_at)').run();
 
   // Existing deployments created prediction_feedback before it carried the
   // community-timeline link. Add the column in place; a fresh table already has

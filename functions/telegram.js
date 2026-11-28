@@ -13,6 +13,7 @@
  */
 
 import { loadReportData } from './report-data.js';
+import { recordConversionEvent } from './events.js';
 import { MAX_JSON_BODY_BYTES, readJsonBody } from './_json-body.js';
 import {
   DEFAULT_BASE_URL,
@@ -66,6 +67,7 @@ CREATE TABLE IF NOT EXISTS telegram_subscriptions (
   active INTEGER NOT NULL DEFAULT 1,
   immediate INTEGER NOT NULL DEFAULT 1,
   last_alert_sent TEXT,
+  first_alert_sent TEXT,
   created_at TEXT NOT NULL DEFAULT (datetime('now')),
   UNIQUE(chat_id, application_number, embassy)
 );
@@ -130,6 +132,7 @@ export async function ensureTelegramSchema(env) {
   // delivery hours. Add each column once; D1/SQLite reports a duplicate-column
   // error on rerun.
   await addColumnIfMissing(env, 'telegram_subscriptions', 'immediate', 'INTEGER NOT NULL DEFAULT 1');
+  await addColumnIfMissing(env, 'telegram_subscriptions', 'first_alert_sent', 'TEXT');
   await addColumnIfMissing(env, 'telegram_preferences', 'digest_hour', 'INTEGER NOT NULL DEFAULT 9');
   await addColumnIfMissing(env, 'telegram_preferences', 'digest_timezone', "TEXT NOT NULL DEFAULT 'UTC'");
   await addColumnIfMissing(env, 'telegram_preferences', 'digest_started_at', 'TEXT');
@@ -514,6 +517,10 @@ export async function handleTelegramWebhook(request, env) {
       ON CONFLICT(chat_id, application_number, embassy) DO UPDATE SET active = 1, immediate = excluded.immediate
     `).bind(id, linkedNumber, link.embassy, immediate, baseline).run();
     await env.DB.prepare('DELETE FROM telegram_links WHERE token = ?').bind(argument).run();
+    await recordConversionEvent(env, 'alert_telegram_linked', {
+      source: 'telegram',
+      office: link.embassy
+    });
     await reply(
       env,
       id,

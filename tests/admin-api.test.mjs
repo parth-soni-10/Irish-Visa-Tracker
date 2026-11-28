@@ -60,13 +60,16 @@ function adminDB() {
           if (/COALESCE\(office/.test(sql)) {
             return { results: [{ office: 'new-delhi', event: 'application_search', count: 4 }, { office: 'all', event: 'application_search', count: 6 }] };
           }
+          if (/AS total/.test(sql) && /session_id/.test(sql)) {
+            return { results: [{ total: 37, sessioned: 25, sessions: 8 }] };
+          }
           if (/FROM conversion_events/.test(sql)) {
             return { results: [
-              { event: 'homepage_view', count: 15 },
-              { event: 'search_started', count: 9 },
-              { event: 'application_search', count: 10 },
-              { event: 'alert_telegram_click', count: 2 },
-              { event: 'alert_telegram_opened', count: 1 }
+              { event: 'homepage_view', count: 15, sessioned: 12, sessions: 6 },
+              { event: 'search_started', count: 9, sessioned: 7, sessions: 5 },
+              { event: 'application_search', count: 10, sessioned: 6, sessions: 4 },
+              { event: 'alert_telegram_click', count: 2, sessioned: 0, sessions: 0 },
+              { event: 'alert_telegram_opened', count: 1, sessioned: 0, sessions: 0 }
             ] };
           }
           return { results: [] };
@@ -164,6 +167,9 @@ test('conversion funnel reports ordered steps with device and office splits', as
   assert.equal(body.byDevice.mobile.homepage_view, 10);
   assert.equal(body.byOffice['new-delhi'].application_search, 4);
   assert.ok(body.funnel.every((step) => typeof step.shareOfHomepage === 'number'));
+  assert.equal(body.funnel[0].sessions, 6);
+  assert.equal(body.health.sessionCoverage, 67.6);
+  assert.equal(body.health.sessions, 8);
 });
 
 test('conversion funnel accepts a bounded seven-day window', async () => {

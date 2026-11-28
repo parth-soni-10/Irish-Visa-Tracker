@@ -168,10 +168,22 @@
             }
             let theme = readStoredTheme();
 
+            // One random page-session key, held only in memory. It lets the
+            // funnel count one visit without a persistent cookie or profile.
+            var pageSessionId = (function () {
+                try {
+                    if (window.crypto && typeof window.crypto.randomUUID === 'function') {
+                        return window.crypto.randomUUID();
+                    }
+                } catch (error) { /* fall through */ }
+                return 's' + Date.now().toString(36) + Math.random().toString(36).slice(2, 12);
+            })();
+
             function trackConversion(event, source, office) {
                 var payload = {
                     event: event,
                     source: source || 'web',
+                    session_id: pageSessionId,
                     device: (document.body && document.body.dataset.env === 'touch') ||
                         (window.matchMedia && window.matchMedia('(max-width: 760px)').matches)
                         ? 'mobile' : 'desktop'
@@ -334,6 +346,7 @@
                     status: PAST_STATUSES.indexOf(p.get('status')) !== -1 ? p.get('status') : 'all'
                 };
             }
+            window.__IVT_TRACK__ = trackConversion;
             function syncUrl(mode) {
                 const p = new URLSearchParams();
                 if (activeTracker === 'visa') {

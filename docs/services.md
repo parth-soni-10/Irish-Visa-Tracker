@@ -70,14 +70,21 @@ D1 also stores the operational counters and the activation funnel:
 - `conversion_events` — fixed-vocabulary funnel events (`homepage_view`,
   `search_started`, `application_search`, `search_match_office`,
   `alert_cta_view`, `alert_telegram_click`, `alert_telegram_opened`,
-  `search_no_result`, watchlist, activation and PWA events), with optional
-  `device` and `office` dimensions. `search_started` is once per page session;
+  `alert_telegram_linked`, `alert_first_delivery`, `search_no_result`,
+  `push_permission_granted`, `push_permission_denied`, watchlist, activation
+  and PWA events), with optional `device` and `office` dimensions. Client
+  events also carry a random `session_id` held only in page memory, so the
+  admin can report distinct page sessions without a cookie or persistent
+  identifier. `search_started` is once per page session;
   `application_search` is deduplicated across the Enter keydown/submit pair;
   `search_no_result` is emitted once per settled valid search; `alert_cta_view`
   is once per search when a result or no-result CTA is rendered. It stores no
   email address, IP address, cookie or free text. `/api/admin/funnel?days=7`
   returns a seven-day window (bounded to 1–90 days; the default remains 30) so
   the first clean post-deploy week is not mixed with older instrumentation.
+  The endpoint reports `count` and distinct `sessions` separately, plus session
+  coverage and health flags. A session is capped at 40 events per minute; the
+  existing per-IP API limit still applies.
 
 ## Current status
 

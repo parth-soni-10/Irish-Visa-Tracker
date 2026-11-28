@@ -66,12 +66,22 @@ curl -fsS -H "Authorization: Bearer $ADMIN_DASHBOARD_TOKEN" \
   https://irishvisaupdatetracker.pages.dev/api/admin/latency
 curl -fsS -H "Authorization: Bearer $ADMIN_DASHBOARD_TOKEN" \
   https://irishvisaupdatetracker.pages.dev/api/admin/errors
+curl -fsS -H "Authorization: Bearer $ADMIN_DASHBOARD_TOKEN" \
+  'https://irishvisaupdatetracker.pages.dev/api/admin/funnel?days=7'
 ```
 
 `/api/admin/latency` reports the last 7 days: samples, failures, p95 and whether
 p95 is within `SEARCH_P95_TARGET_MS` (default **1000 ms**). A successful search
 must not fail because metric storage is unavailable; the recorder logs a warning
 and returns without changing the response.
+
+`/api/admin/funnel?days=7` reports event counts and distinct page sessions for
+the first clean post-deploy week. Its `health` block flags a window with events
+but no homepage view, low page-session coverage, or unusually high event volume
+per session. The daily **Funnel instrumentation health** workflow runs
+`tools/funnel-alert.mjs`; it skips a genuinely quiet window and sends
+`ALERT_WEBHOOK_URL` when events are malformed. The deploy smoke check remains a
+separate guard for a bundle that lacks the event names entirely.
 
 ## Monitoring Worker (Workers Logs and Logpush)
 

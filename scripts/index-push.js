@@ -1,4 +1,9 @@
 (function() {
+        function trackEvent(event, source) {
+          try {
+            if (typeof window.__IVT_TRACK__ === 'function') window.__IVT_TRACK__(event, source || 'push_save');
+          } catch (error) { /* analytics must never block push */ }
+        }
         function urlBase64ToUint8Array(base64String) {
           var padding = '='.repeat((4 - base64String.length % 4) % 4);
           var base64 = (base64String + padding).replace(/-/g, '+').replace(/_/g, '/');
@@ -28,7 +33,11 @@
           }
           try {
             var permission = Notification.permission === 'granted' ? 'granted' : await Notification.requestPermission();
-            if (permission !== 'granted') return { ok: false, error: 'Notification permission was not granted.' };
+            if (permission !== 'granted') {
+              trackEvent('push_permission_denied');
+              return { ok: false, error: 'Notification permission was not granted.' };
+            }
+            trackEvent('push_permission_granted');
             var key = await getVapidKey();
             if (!key) return { ok: false, error: 'Push is not configured on this deployment.' };
             var registration = await navigator.serviceWorker.ready;

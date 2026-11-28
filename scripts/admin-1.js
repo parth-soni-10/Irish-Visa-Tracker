@@ -12,7 +12,8 @@
     };
     var summaries = {
       latency: document.getElementById('admin-latency-summary'),
-      errors: document.getElementById('admin-errors-summary')
+      errors: document.getElementById('admin-errors-summary'),
+      funnel: document.getElementById('admin-funnel-summary')
     };
     token.value = sessionStorage.getItem('admin-token') || '';
 
@@ -38,6 +39,7 @@
           panels[result.name].textContent = JSON.stringify(result.body, null, 2);
           if (result.name === 'latency') summaries.latency.textContent = latencySummary(result);
           if (result.name === 'errors') summaries.errors.textContent = errorsSummary(result);
+          if (result.name === 'funnel') summaries.funnel.textContent = funnelSummary(result);
           if (!result.ok) failed++;
         });
         setStatus(failed ? failed + ' endpoint(s) failed. Check the token and server logs.' : 'Dashboard loaded.', failed ? 'error' : 'ok');
@@ -57,6 +59,21 @@
       if (!result.ok) return result.body.error || 'Client-error endpoint failed.';
       var count = Number(result.body && result.body.count) || 0;
       return count ? count + ' client error(s) in the last 7 days.' : 'No client errors in the last 7 days.';
+    }
+
+    function funnelSummary(result) {
+      if (!result.ok) return result.body.error || 'Funnel endpoint failed.';
+      var body = result.body || {};
+      var health = body.health || {};
+      var sessions = body.sessions || {};
+      var coverage = health.sessionCoverage == null ? 'unknown' : health.sessionCoverage + '%';
+      var flags = Array.isArray(health.flags) && health.flags.length
+        ? ' \u00b7 ' + health.flags.join('; ')
+        : ' \u00b7 no health flags';
+      return 'Last ' + (body.windowDays || 30) + ' days \u00b7 ' +
+        (health.eventTotal || 0) + ' events \u00b7 ' +
+        (health.sessionedEvents || 0) + ' with a page-session key \u00b7 ' +
+        coverage + ' coverage \u00b7 ' + (sessions.homepage_view || 0) + ' homepage sessions' + flags;
     }
 
     function api(path, options) {

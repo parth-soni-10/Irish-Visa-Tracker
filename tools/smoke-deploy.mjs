@@ -155,6 +155,13 @@ const missingFunnelEvents = requiredFunnelEvents.filter((event) => !appBundle.te
 check('homepage bundle carries the funnel events', missingFunnelEvents.length === 0,
   missingFunnelEvents.length ? 'missing ' + missingFunnelEvents.join(', ') : requiredFunnelEvents.length + ' events');
 
+const deferredBundle = await get('/scripts/index-deferred.js');
+check('deferred bundle serves', deferredBundle.status === 200 && deferredBundle.type.includes('javascript'), 'HTTP ' + deferredBundle.status + ' ' + deferredBundle.type);
+const requiredActivationEvents = ['push_permission_granted', 'push_permission_denied'];
+const missingActivationEvents = requiredActivationEvents.filter((event) => !deferredBundle.text.includes(event));
+check('deferred bundle carries the activation events', missingActivationEvents.length === 0,
+  missingActivationEvents.length ? 'missing ' + missingActivationEvents.join(', ') : requiredActivationEvents.length + ' events');
+
 const icon = await get('/icon-192.png');
 check('manifest icon serves', icon.status === 200 && icon.type.includes('image/png'), 'HTTP ' + icon.status + ' ' + icon.type);
 

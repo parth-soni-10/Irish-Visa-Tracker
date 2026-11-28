@@ -41,6 +41,12 @@ export async function ensurePushSchema(env) {
       await env.DB.prepare('ALTER TABLE push_subscriptions ADD COLUMN last_alert_sent TEXT')
         .run().catch(() => {});
     }
+    try {
+      await env.DB.prepare('SELECT first_alert_sent FROM push_subscriptions LIMIT 1').first();
+    } catch {
+      await env.DB.prepare('ALTER TABLE push_subscriptions ADD COLUMN first_alert_sent TEXT')
+        .run().catch(() => {});
+    }
 
     const oldIndex = await env.DB.prepare(
       "SELECT name FROM sqlite_master WHERE type = 'index' AND name = 'idx_push_endpoint_app'"

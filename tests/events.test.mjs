@@ -22,7 +22,8 @@ function eventDB() {
         async run() {
           if (/INSERT INTO conversion_events/.test(sql)) inserts.push(this.args);
           return { success: true };
-        }
+        },
+        async first() { return null; }
       };
     }
   };
@@ -46,11 +47,11 @@ test('conversion events accept only the fixed vocabulary', async () => {
   const started = await handleEvents(request({ event: 'search_started', source: 'landing' }), env);
   assert.equal(started.status, 202);
   assert.deepEqual(env.DB.inserts, [
-    ['alert_telegram_click', 'home', null, 'mobile', 'new-delhi'],
-    ['search_result_useful', 'lookup_result', null, null, null],
-    ['search_no_result', 'home', null, null, null],
-    ['homepage_view', 'landing', null, null, null],
-    ['search_started', 'landing', null, null, null]
+    ['alert_telegram_click', 'home', null, 'mobile', 'new-delhi', null],
+    ['search_result_useful', 'lookup_result', null, null, null, null],
+    ['search_no_result', 'home', null, null, null, null],
+    ['homepage_view', 'landing', null, null, null, null],
+    ['search_started', 'landing', null, null, null, null]
   ]);
 
   const rejected = await handleEvents(request({ event: 'pasted-free-text', source: 'home' }), env);
@@ -71,9 +72,30 @@ test('application numbers are stored only when they are public eight-digit value
     application_number: '1234'
   }), env);
   assert.deepEqual(env.DB.inserts, [
-    ['application_search', 'home', '12345678', null, null],
-    ['application_search', 'home', null, null, null]
+    ['application_search', 'home', '12345678', null, null, null],
+    ['application_search', 'home', null, null, null, null]
   ]);
+});
+
+test('a page-session key is validated and stored, while server events stay server-only', async () => {
+  const env = { DB: eventDB() };
+  const accepted = await handleEvents(request({
+    event: 'homepage_view',
+    source: 'landing',
+    session_id: '3f4c2d1e-1234-4abc-9def-1234567890ab'
+  }), env);
+  assert.equal(accepted.status, 202);
+  assert.deepEqual(env.DB.inserts, [
+    ['homepage_view', 'landing', null, null, null, '3f4c2d1e-1234-4abc-9def-1234567890ab']
+  ]);
+
+  const rejected = await handleEvents(request({
+    event: 'alert_telegram_linked',
+    source: 'telegram',
+    session_id: '3f4c2d1e-1234-4abc-9def-1234567890ab'
+  }), env);
+  assert.equal(rejected.status, 400);
+  assert.equal(env.DB.inserts.length, 1);
 });
 
 test('the event endpoint rejects non-POST requests and a missing database', async () => {

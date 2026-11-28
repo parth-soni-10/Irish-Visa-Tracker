@@ -248,6 +248,8 @@ const FUNNEL_STEPS = [
   { label: 'Alert CTA viewed', event: 'alert_cta_view' },
   { label: 'Alert click', event: 'alert_telegram_click' },
   { label: 'Telegram opened', event: 'alert_telegram_opened' },
+  { label: 'Telegram linked', event: 'alert_telegram_linked' },
+  { label: 'First alert delivered', event: 'alert_first_delivery' },
 ];
 
 /** Funnel windows are read-only and deliberately bounded. The default stays
@@ -278,9 +280,10 @@ export async function handleConversionFunnel(request, env) {
   try {
     const windowDays = funnelWindowDays(request);
     const windowOffset = `-${windowDays} days`;
-    const [events, devices, offices] = await Promise.all([
+    const [events, devices, offices, totals] = await Promise.all([
       env.DB.prepare(`
-        SELECT event, COUNT(*) AS count
+        SELECT event, COUNT(*) AS count, COUNT(session_id) AS sessioned,
+               COUNT(DISTINCT session_id) AS sessions
         FROM conversion_events
         WHERE created_at >= datetime('now', ?)
         GROUP BY event
@@ -298,30 +301,76 @@ export async function handleConversionFunnel(request, env) {
         WHERE created_at >= datetime('now', ?)
         GROUP BY office, event
       `).bind(windowOffset).all().catch(() => ({ results: [] })),
+      env.DB.prepare(`
+        SELECT COUNT(*) AS total, COUNT(session_id) AS sessioned,
+               COUNT(DISTINCT session_id) AS sessions
+        FROM conversion_events
+        WHERE created_at >= datetime('now', ?)
+      `).bind(windowOffset).all().catch(() => ({ results: [] })),
     ]);
 
     const eventCounts = {};
-    for (const row of events.results || []) eventCounts[row.event] = Number(row.count) || 0;
+    const sessionCounts = {};
+    for (const row of events.results || []) {
+      eventCounts[row.event] = Number(row.count) || 0;
+      sessionCounts[row.event] = Number(row.sessions) || 0;
+    }
     let previous = null;
+    let previousSessions = null;
     const funnel = FUNNEL_STEPS.map((step) => {
       const count = eventCounts[step.event] || 0;
+      const sessions = sessionCounts[step.event] || 0;
       const conversionFromPrevious = previous == null
         ? null
         : previous === 0 ? 0 : Number(((count / previous) * 100).toFixed(1));
-      const item = { ...step, count, conversionFromPrevious };
+      const sessionConversionFromPrevious = previousSessions == null
+        ? null
+        : previousSessions === 0 ? 0 : Number(((sessions / previousSessions) * 100).toFixed(1));
+      const item = { ...step, count, sessions, conversionFromPrevious, sessionConversionFromPrevious };
       previous = count;
+      previousSessions = sessions;
       return item;
     });
     const top = funnel[0] ? funnel[0].count : 0;
+    const topSessions = funnel[0] ? funnel[0].sessions : 0;
     for (const step of funnel) step.shareOfHomepage = top === 0 ? 0 : Number(((step.count / top) * 100).toFixed(1));
+    for (const step of funnel) step.shareOfHomepageSessions = topSessions === 0 ? 0 : Number(((step.sessions / topSessions) * 100).toFixed(1));
+
+    const totalsRow = (totals.results && totals.results[0]) || {};
+    const eventTotal = Number(totalsRow.total) || Object.values(eventCounts).reduce((sum, count) => sum + count, 0);
+    const sessionedEvents = Number(totalsRow.sessioned) || (events.results || []).reduce((sum, row) => sum + (Number(row.sessioned) || 0), 0);
+    const sessions = Number(totalsRow.sessions) || 0;
+    const sessionCoverage = eventTotal ? Number(((sessionedEvents / eventTotal) * 100).toFixed(1)) : 0;
+    const flags = [];
+    if (eventTotal > 0 && eventCounts.homepage_view === 0) flags.push('homepage_view is zero while other events exist');
+    if (eventTotal >= 20 && sessionCoverage < 50) flags.push('fewer than half of events carry a page-session key');
+    if (sessions > 0 && eventTotal / sessions > 40) flags.push('event volume per session is unusually high');
+    if (eventCounts.application_search && sessionCounts.application_search > sessionCounts.search_started) {
+      flags.push('more sessions contain a valid search than a search start');
+    }
 
     return json({
       generatedAt: new Date().toISOString(),
       windowDays,
       events: eventCounts,
+      sessions: sessionCounts,
       byDevice: countsBy(devices.results, 'device'),
       byOffice: countsBy(offices.results, 'office'),
       funnel,
+      activation: {
+        telegramLinked: eventCounts.alert_telegram_linked || 0,
+        firstDelivery: eventCounts.alert_first_delivery || 0,
+        pushGranted: eventCounts.push_permission_granted || 0,
+        pushDenied: eventCounts.push_permission_denied || 0
+      },
+      health: {
+        eventTotal,
+        sessionedEvents,
+        sessions,
+        sessionCoverage,
+        eventsPerSession: sessions ? Number((eventTotal / sessions).toFixed(1)) : null,
+        flags
+      }
     });
   } catch (error) {
     console.error('Conversion funnel error:', error);

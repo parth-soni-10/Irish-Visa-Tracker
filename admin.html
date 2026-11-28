@@ -180,7 +180,7 @@
     </div>
     <div class="admin-card">
       <h2>Conversion funnel</h2>
-      <p class="admin-status">Anonymous events only. Select 7 days for the first clean post-deploy window; the aggregation reports device and office dimensions and legacy rows appear as unknown.</p>
+      <p class="admin-status">Anonymous events only. Select 7 days for the first clean post-deploy window. Each step reports event counts and distinct page-session counts; use the session rate only where coverage is high. Legacy rows and server-side delivery events have no page-session key.</p>
       <p class="admin-status"><label for="admin-funnel-days">Window</label>
         <select id="admin-funnel-days">
           <option value="7">7 days</option>
@@ -188,6 +188,7 @@
           <option value="90">90 days</option>
         </select>
       </p>
+      <p id="admin-funnel-summary" class="admin-status">Not loaded.</p>
       <pre id="admin-funnel" class="admin-pre">Not loaded.</pre>
     </div>
     <div class="admin-card">

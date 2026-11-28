@@ -14,6 +14,7 @@
 
 import { loadReportData } from './report-data.js';
 import { isTelegramConfigured, ensureTelegramSchema, sendTelegram } from './telegram.js';
+import { recordConversionEvent } from './events.js';
 import {
   DIGEST_INTERVALS,
   buildDigestMessage,
@@ -69,7 +70,8 @@ async function runPushAlerts(env, report, dryRun) {
       const result = await env.DB.prepare(`
         SELECT application_number,
                COALESCE(embassy_slug, embassy) AS embassy,
-               MAX(last_alert_sent) AS last_alert_sent
+               MAX(last_alert_sent) AS last_alert_sent,
+               MAX(first_alert_sent) AS first_alert_sent
         FROM push_subscriptions
         WHERE application_number IS NOT NULL AND application_number <> ''
         GROUP BY application_number, COALESCE(embassy_slug, embassy)
@@ -108,10 +110,17 @@ async function runPushAlerts(env, report, dryRun) {
     const result = await sendDecisionPush(env, row.application_number, decision.decision, row.embassy);
     if (result.sent > 0) {
       sent += 1;
+      if (!row.first_alert_sent) {
+        await recordConversionEvent(env, 'alert_first_delivery', {
+          source: 'push',
+          office: row.embassy
+        });
+      }
       await env.DB.prepare(`
-        UPDATE push_subscriptions SET last_alert_sent = ?
+        UPDATE push_subscriptions
+        SET last_alert_sent = ?, first_alert_sent = COALESCE(first_alert_sent, ?)
         WHERE application_number = ? AND (embassy_slug = ? OR embassy = ?)
-      `).bind(decision.date, row.application_number, row.embassy, row.embassy).run().catch(() => {});
+      `).bind(decision.date, decision.date, row.application_number, row.embassy, row.embassy).run().catch(() => {});
     } else {
       failed += 1;
     }
@@ -124,6 +133,7 @@ async function telegramRows(env) {
   return readRowsPaged(async (offset) => {
     const result = await env.DB.prepare(`
       SELECT s.id, s.chat_id, s.application_number, s.embassy, s.last_alert_sent,
+             s.first_alert_sent,
              COALESCE(s.immediate, 1) AS immediate,
              COALESCE(p.digest_frequency, 'off') AS digest_frequency,
              p.last_digest_sent,
@@ -153,6 +163,7 @@ async function legacyTelegramRows(env) {
   return rows.map((row) => ({
     ...row,
     immediate: 1,
+    first_alert_sent: null,
     digest_frequency: 'off',
     last_digest_sent: null,
     digest_started_at: null,
@@ -213,8 +224,17 @@ async function runTelegramAlerts(env, report, dryRun) {
       continue;
     }
     sent += 1;
-    await env.DB.prepare('UPDATE telegram_subscriptions SET last_alert_sent = ? WHERE id = ?')
-      .bind(decision.date, row.id).run().catch(() => {});
+    if (!row.first_alert_sent) {
+      await recordConversionEvent(env, 'alert_first_delivery', {
+        source: 'telegram',
+        office: row.embassy
+      });
+    }
+    await env.DB.prepare(`
+      UPDATE telegram_subscriptions
+      SET last_alert_sent = ?, first_alert_sent = COALESCE(first_alert_sent, ?)
+      WHERE id = ?
+    `).bind(decision.date, decision.date, row.id).run().catch(() => {});
   }
   return { checked: rows.length, matched, sent, skipped, failed, would_send: wouldSend };
 }

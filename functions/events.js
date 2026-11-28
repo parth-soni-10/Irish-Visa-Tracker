@@ -1,12 +1,13 @@
 /**
  * Privacy-light product conversion events.
  *
- * Only a fixed vocabulary, a surface name and an optional public application
- * number are stored. No email, IP address, cookie or free text is accepted, so
- * this cannot become a shadow analytics profile.
+ * Only a fixed vocabulary, a surface name, an optional public application
+ * number and an in-memory page-session key are stored. No email, IP address,
+ * cookie, persistent identifier or free text is accepted, so this cannot become
+ * a shadow analytics profile.
  */
 
-const EVENTS = new Set([
+const CLIENT_EVENTS = new Set([
   'homepage_view',
   'search_started',
   'alert_cta_view',
@@ -22,17 +23,76 @@ const EVENTS = new Set([
   'search_result_not_useful',
   'bulk_check',
   'activation_step_completed',
-  'pwa_install_click'
+  'pwa_install_click',
+  'push_permission_granted',
+  'push_permission_denied'
 ]);
+
+// These are written by the delivery path, never accepted from a browser.
+const SERVER_EVENTS = new Set(['alert_telegram_linked', 'alert_first_delivery']);
+const EVENTS = new Set([...CLIENT_EVENTS, ...SERVER_EVENTS]);
 
 const DEVICES = new Set(['mobile', 'desktop', 'unknown']);
 const OFFICES = new Set(['new-delhi', 'beijing', 'dublin', 'abu-dhabi', 'abuja', 'ankara', 'all']);
+const SESSION_ID = /^[A-Za-z0-9_-]{8,64}$/;
 
 function json(body, status = 200) {
   return new Response(JSON.stringify(body), {
     status,
     headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }
   });
+}
+
+function cleanSource(value) {
+  return String(value || 'web').toLowerCase().replace(/[^a-z0-9_-]/g, '').slice(0, 40) || 'web';
+}
+
+function cleanSessionId(value) {
+  const sessionId = String(value || '').trim();
+  return SESSION_ID.test(sessionId) ? sessionId : null;
+}
+
+function cleanDevice(value) {
+  const device = String(value || '').toLowerCase();
+  return DEVICES.has(device) ? device : null;
+}
+
+function cleanOffice(value) {
+  const office = String(value || '').toLowerCase();
+  return OFFICES.has(office) ? office : null;
+}
+
+function cleanApplicationNumber(value) {
+  const applicationNumber = String(value || '');
+  return /^\d{8}$/.test(applicationNumber) ? applicationNumber : null;
+}
+
+async function insertEvent(env, event, fields = {}) {
+  await env.DB.prepare(
+    'INSERT INTO conversion_events (event, source, application_number, device, office, session_id) VALUES (?, ?, ?, ?, ?, ?)'
+  ).bind(
+    event,
+    cleanSource(fields.source),
+    fields.applicationNumber || null,
+    fields.device || null,
+    cleanOffice(fields.office),
+    fields.sessionId || null
+  ).run();
+}
+
+/** Write a server-side activation event. Delivery failures must not take the
+ *  alert path down, so this is best-effort and never throws. */
+export async function recordConversionEvent(env, event, options = {}) {
+  if (!env || !env.DB || !SERVER_EVENTS.has(event)) return false;
+  try {
+    const { ensureSchema } = await import('./db-schema.js');
+    await ensureSchema(env.DB);
+    await insertEvent(env, event, options);
+    return true;
+  } catch (error) {
+    console.warn('Conversion event store failed:', error.message);
+    return false;
+  }
 }
 
 export async function handleEvents(request, env) {
@@ -50,23 +110,32 @@ export async function handleEvents(request, env) {
 
   const event = String(body.event || '').trim();
   if (!EVENTS.has(event)) return json({ error: 'Unknown event' }, 400);
-  const source = String(body.source || 'web').toLowerCase().replace(/[^a-z0-9_-]/g, '').slice(0, 40) || 'web';
-  const applicationNumber = /^\d{8}$/.test(String(body.application_number || ''))
-    ? String(body.application_number)
-    : null;
-  const device = DEVICES.has(String(body.device || '').toLowerCase())
-    ? String(body.device).toLowerCase()
-    : null;
-  const office = OFFICES.has(String(body.office || '').toLowerCase())
-    ? String(body.office).toLowerCase()
-    : null;
+  if (SERVER_EVENTS.has(event)) return json({ error: 'Server-only event' }, 400);
+  const sessionId = cleanSessionId(body.session_id);
+
+  // A page-session key caps event floods without requiring a persistent
+  // identifier. Browsers that predate this field remain accepted.
+  if (sessionId) {
+    const { checkRateLimit } = await import('./rate-limit.js');
+    const decision = await checkRateLimit(env, {
+      bucket: 'conversion_event',
+      subject: sessionId,
+      limit: 40,
+      windowSeconds: 60
+    });
+    if (!decision.allowed) return json({ error: 'Event rate limit exceeded' }, 429);
+  }
 
   try {
     const { ensureSchema } = await import('./db-schema.js');
     await ensureSchema(env.DB);
-    await env.DB.prepare(
-      'INSERT INTO conversion_events (event, source, application_number, device, office) VALUES (?, ?, ?, ?, ?)'
-    ).bind(event, source, applicationNumber, device, office).run();
+    await insertEvent(env, event, {
+      source: body.source,
+      applicationNumber: cleanApplicationNumber(body.application_number),
+      device: cleanDevice(body.device),
+      office: cleanOffice(body.office),
+      sessionId
+    });
     return json({ ok: true }, 202);
   } catch (error) {
     console.error('Conversion event store failed:', error.message);

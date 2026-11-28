@@ -31,8 +31,17 @@ test('funnel events carry device and office dimensions', async () => {
   assert.match(script, /trackConversion\('homepage_view', 'landing'\)/);
   assert.match(script, /trackSearchStarted\('landing'\)/);
   assert.match(script, /trackConversion\('search_started', source, office\)/);
+  assert.match(script, /session_id: pageSessionId/);
+  assert.match(script, /window\.__IVT_TRACK__ = trackConversion/);
   assert.match(script, /device: \(document\.body/);
   assert.match(script, /payload\.office = selectedOffice/);
+});
+
+test('push permission outcomes are part of the activation vocabulary', async () => {
+  const push = await read('scripts/index-push.js');
+  assert.match(push, /push_permission_granted/);
+  assert.match(push, /push_permission_denied/);
+  assert.match(push, /window\.__IVT_TRACK__/);
 });
 
 test('funnel instrumentation deduplicates searches and records card CTAs', async () => {

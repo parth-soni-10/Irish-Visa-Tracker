@@ -54,6 +54,13 @@ The weekly coverage dashboard carries the same queue with live coverage states,
 so update this table only when a request is actually made. Do not mass-request
 the 136 sitemap URLs; the target is 8–10 indexed URLs by 15 December 2026.
 
+**Changed-page refresh:** `/data-study` was retitled around the office-approval
+query and now carries the explicit freshness label. It was already indexed
+before the change, so it is not part of the unknown-URL table; inspect it once
+after the domain decision and deploy, then request indexing only if the live
+page still needs the refresh. Do not request it before the domain is live:
+URL Inspection would refresh the old origin.
+
 ## Technical health (monthly or after a cutover)
 
 - **Sitemaps:** keep the index at
