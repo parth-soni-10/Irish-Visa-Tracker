@@ -183,7 +183,10 @@
                 var payloadJson = JSON.stringify(payload);
                 if (navigator.sendBeacon) {
                     try {
-                        if (navigator.sendBeacon('/api/events', new Blob([payloadJson], { type: 'application/json' }))) return;
+                        // A text/plain beacon is CORS-safelisted and avoids a
+                        // preflight failure mode on older browsers. The event
+                        // endpoint parses JSON regardless of content type.
+                        if (navigator.sendBeacon('/api/events', new Blob([payloadJson], { type: 'text/plain;charset=UTF-8' }))) return;
                     } catch { /* fall through to fetch */ }
                 }
                 fetch('/api/events', {
@@ -192,6 +195,64 @@
                     body: payloadJson,
                     keepalive: true
                 }).catch(function() {});
+            }
+            var _searchStartedTracked = false;
+            var _lastApplicationSearch = '';
+            var _lastApplicationSearchAt = 0;
+            var _noResultTimer = null;
+            var _alertCtaTracked = Object.create(null);
+
+            // A valid application search must always have a started event, even
+            // when the number arrives by paste, autofill or a prefilled URL.
+            function trackSearchStarted(source, office) {
+                if (_searchStartedTracked) return;
+                _searchStartedTracked = true;
+                trackConversion('search_started', source, office);
+            }
+
+            // Enter fires both keydown and submit. Count the committed search
+            // once, while still allowing the same number to be searched again
+            // later in the session.
+            function trackApplicationSearch(term, source, office) {
+                var number = normalizeIRL(term || '');
+                if (number.length < 6) return;
+                var key = number + '|' + (office || 'all');
+                var now = Date.now();
+                if (key === _lastApplicationSearch && now - _lastApplicationSearchAt < 2000) return;
+                _lastApplicationSearch = key;
+                _lastApplicationSearchAt = now;
+                trackSearchStarted(source, office);
+                trackConversion('application_search', source, office);
+            }
+
+            function cancelNoResultTracking() {
+                if (!_noResultTimer) return;
+                clearTimeout(_noResultTimer);
+                _noResultTimer = null;
+            }
+
+            // Debounced lookups repaint as the visitor types. Wait for the term
+            // to settle before recording a no-result, so one search cannot emit
+            // an event for every prefix.
+            function scheduleNoResultTracking(term, source, office) {
+                var number = normalizeIRL(term || '');
+                if (number.length < 6) return;
+                cancelNoResultTracking();
+                _noResultTimer = setTimeout(function() {
+                    _noResultTimer = null;
+                    trackConversion('search_no_result', source, office);
+                }, 1000);
+            }
+
+            // The result and no-result cards both contain an alert CTA. Record
+            // one view per search, not one per card or per repaint.
+            function trackAlertCtaView(term, source, office) {
+                var number = normalizeIRL(term || '');
+                if (number.length < 4) return;
+                var key = source + '|' + number + '|' + (office || 'all');
+                if (_alertCtaTracked[key]) return;
+                _alertCtaTracked[key] = true;
+                trackConversion('alert_cta_view', source, office);
             }
             async function openAlertForResult(number, office, source) {
                 if (!number) return;
@@ -1132,8 +1193,6 @@
             }
 
             var _searchDebounce = null;
-            var _homeSearchStarted = false;
-            var _landingSearchStarted = false;
 
             function wireTabListeners() {
                 ensureScrollableFocusable();
@@ -1179,9 +1238,8 @@
                     homeSearchEl.addEventListener('input', function(e) {
                         homeSearchTerm = e.target.value;
                         paintSearchFormat(e.target, '[data-home-search-format]');
-                        if (!_homeSearchStarted && homeSearchTerm.trim()) {
-                            _homeSearchStarted = true;
-                            trackConversion('search_started', 'home_' + homeSearchOffice, homeSearchOffice);
+                        if (homeSearchTerm.trim()) {
+                            trackSearchStarted('home_' + homeSearchOffice, homeSearchOffice);
                         }
                         var clearBtn = document.getElementById('home-search-clear');
                         if (clearBtn && !clearBtn.getAttribute('data-tu-state')) clearBtn.hidden = !homeSearchTerm.trim();
@@ -1203,7 +1261,7 @@
                             }
                             saveRecentSearch(homeSearchTerm);
                             refreshRecentChips();
-                            if (homeSearchTerm.trim().length >= 6) trackConversion('application_search', 'home_' + homeSearchOffice, homeSearchOffice);
+                            if (homeSearchTerm.trim().length >= 6) trackApplicationSearch(homeSearchTerm, 'home_' + homeSearchOffice, homeSearchOffice);
                             else if (homeSearchTerm.trim()) trackConversion('search_invalid_format', 'home_' + homeSearchOffice, homeSearchOffice);
                         }
                     });
@@ -1236,7 +1294,7 @@
                     }
                     saveRecentSearch(homeSearchTerm);
                     refreshRecentChips();
-                    if (homeSearchTerm.trim().length >= 6) trackConversion('application_search', 'home_' + homeSearchOffice, homeSearchOffice);
+                    if (homeSearchTerm.trim().length >= 6) trackApplicationSearch(homeSearchTerm, 'home_' + homeSearchOffice, homeSearchOffice);
                     else trackConversion('search_invalid_format', 'home_' + homeSearchOffice, homeSearchOffice);
                     runHomeLookup();
                     syncUrl('replace');
@@ -2764,16 +2822,19 @@
                 if (!box) return;
                 var fallbackNote = lookupFallbackNoteHTML(fallback);
                 if (!rows.length) {
-                    trackConversion('search_no_result', 'home_' + homeSearchOffice, homeSearchOffice);
+                    if (fallback) cancelNoResultTracking();
+                    else scheduleNoResultTracking(term, 'home_' + homeSearchOffice, homeSearchOffice);
                     // The card below already carries the heading; keep the live
                     // status as a count so screen readers do not hear it twice.
                     if (status) status.textContent = '0 results for ' + (term || homeSearchTerm.trim()) +
                         (fallback ? ' in the fallback index.' : ' in the latest reports.');
                     box.innerHTML = fallbackNote + homeLookupNoResultHTML(term, metas);
+                    trackAlertCtaView(term, 'lookup_empty', homeSearchOffice);
                     var noResultWatch = box.querySelector('[data-home-noresult-watch]');
                     if (noResultWatch) noResultWatchButtonState(noResultWatch, noResultWatch.getAttribute('data-home-noresult-watch'));
                     return;
                 }
+                cancelNoResultTracking();
                 var matchedOffices = [...new Set(rows.map(function(row) { return row.embassy; }).filter(Boolean))];
                 if (matchedOffices.length) trackConversion('search_match_office', 'match_' + matchedOffices.join('-'), matchedOffices[0]);
                 var scope = homeSearchOffice === 'all' ? 'all six offices' : officeName(homeSearchOffice);
@@ -2784,6 +2845,7 @@
                     rows.map(function(row) { return lookupResultCardHTML(row, metas); }).join('') + '</div>' +
                     pwaInstallPromptHTML('post_search') +
                     '<p class="home-lookup-foot">Decision and report dates come from the office\'s published report. Always confirm details with the official source and your decision letter.</p>';
+                trackAlertCtaView(term, 'lookup_result', homeSearchOffice);
             }
 
             function lookupSetWatchButton(btn, saved) {
@@ -2884,6 +2946,7 @@
                     var added = addWatchItem({ number: number, office: office });
                     if (added === 'added' || added === 'duplicate') {
                         lookupSetWatchButton(btn, true);
+                        if (added === 'added') trackConversion('watchlist_added', 'lookup_result', office);
                         if (status) {
                             status.innerHTML = watchNotifyChooserHTML(number, office);
                             status.classList.remove('is-error');
@@ -2918,6 +2981,8 @@
                 var status = document.getElementById('home-lookup-status');
                 if (!box) return;
                 var raw = homeSearchTerm.trim();
+                cancelNoResultTracking();
+                if (raw) trackSearchStarted('home_' + homeSearchOffice, homeSearchOffice);
                 var term = normalizeIRL(raw);
                 if (!raw) {
                     homeLookupSeq += 1;
@@ -4293,10 +4358,7 @@ async function renderLandingPage() {
                 var landingInput = document.getElementById('landing-q');
                 if (landingInput) landingInput.addEventListener('input', function() {
                     paintSearchFormat(this, '[data-landing-search-format]');
-                    if (!_landingSearchStarted && this.value.trim()) {
-                        _landingSearchStarted = true;
-                        trackConversion('search_started', 'landing');
-                    }
+                    if (this.value.trim()) trackSearchStarted('landing');
                 });
                 var lform = document.getElementById('landing-search');
                 if (lform) lform.addEventListener('submit', function(e) {
@@ -4312,7 +4374,7 @@ async function renderLandingPage() {
                         (selectedOffice.value === 'all' || WATCH_OFFICES.indexOf(selectedOffice.value) !== -1)
                         ? selectedOffice.value : 'all';
                     activeTab = 'search';
-                    trackConversion('application_search', 'landing_' + homeSearchOffice, homeSearchOffice);
+                    trackApplicationSearch(homeSearchTerm, 'landing_' + homeSearchOffice, homeSearchOffice);
                     saveRecentSearch(homeSearchTerm);
                     setTracker('visa');
                 });

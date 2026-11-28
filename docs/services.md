@@ -69,9 +69,13 @@ D1 also stores the operational counters and the activation funnel:
   per-isolate fallback.
 - `conversion_events` — fixed-vocabulary funnel events (`homepage_view`,
   `search_started`, `application_search`, `search_match_office`,
-  `alert_telegram_click`, `alert_telegram_opened`, watchlist, activation and PWA
-  events), with optional `device` and `office` dimensions. It stores no email
-  address, IP address, cookie or free text.
+  `alert_cta_view`, `alert_telegram_click`, `alert_telegram_opened`,
+  `search_no_result`, watchlist, activation and PWA events), with optional
+  `device` and `office` dimensions. `search_started` is once per page session;
+  `application_search` is deduplicated across the Enter keydown/submit pair;
+  `search_no_result` is emitted once per settled valid search; `alert_cta_view`
+  is once per search when a result or no-result CTA is rendered. It stores no
+  email address, IP address, cookie or free text.
 
 ## Current status
 

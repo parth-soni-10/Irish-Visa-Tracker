@@ -160,6 +160,7 @@ test('conversion funnel reports ordered steps with device and office splits', as
   assert.equal(body.funnel[0].count, 15);
   assert.equal(body.funnel[2].count, 10);
   assert.equal(body.funnel[2].conversionFromPrevious, 111.1);
+  assert.ok(body.funnel.some((step) => step.event === 'alert_cta_view'));
   assert.equal(body.byDevice.mobile.homepage_view, 10);
   assert.equal(body.byOffice['new-delhi'].application_search, 4);
   assert.ok(body.funnel.every((step) => typeof step.shareOfHomepage === 'number'));

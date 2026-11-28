@@ -29,9 +29,22 @@ test('primary search forms keep the office selector behind an optional disclosur
 test('funnel events carry device and office dimensions', async () => {
   const script = await read('scripts/index.js');
   assert.match(script, /trackConversion\('homepage_view', 'landing'\)/);
-  assert.match(script, /trackConversion\('search_started', 'landing'\)/);
+  assert.match(script, /trackSearchStarted\('landing'\)/);
+  assert.match(script, /trackConversion\('search_started', source, office\)/);
   assert.match(script, /device: \(document\.body/);
   assert.match(script, /payload\.office = selectedOffice/);
+});
+
+test('funnel instrumentation deduplicates searches and records card CTAs', async () => {
+  const script = await read('scripts/index.js');
+  assert.match(script, /function trackSearchStarted\(source, office\)/);
+  assert.match(script, /function trackApplicationSearch\(term, source, office\)/);
+  assert.match(script, /now - _lastApplicationSearchAt < 2000/);
+  assert.match(script, /trackApplicationSearch\(homeSearchTerm, 'landing_'/);
+  assert.match(script, /function scheduleNoResultTracking\(term, source, office\)/);
+  assert.match(script, /trackAlertCtaView\(term, 'lookup_empty', homeSearchOffice\)/);
+  assert.match(script, /trackAlertCtaView\(term, 'lookup_result', homeSearchOffice\)/);
+  assert.match(script, /trackConversion\('watchlist_added', 'lookup_result', office\)/);
 });
 
 test('search guidance, result recovery and install prompts are present', async () => {

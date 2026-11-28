@@ -245,6 +245,7 @@ const FUNNEL_STEPS = [
   { label: 'Search started', event: 'search_started' },
   { label: 'Valid search', event: 'application_search' },
   { label: 'Decision found', event: 'search_match_office' },
+  { label: 'Alert CTA viewed', event: 'alert_cta_view' },
   { label: 'Alert click', event: 'alert_telegram_click' },
   { label: 'Telegram opened', event: 'alert_telegram_opened' },
 ];
