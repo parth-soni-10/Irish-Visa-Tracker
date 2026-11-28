@@ -1719,6 +1719,8 @@ function reportsIndexPage(data) {
     const approved = Number(entry.approved) || 0;
     const refused = Number(entry.refused) || 0;
     const date = String(entry.report_date).slice(0, 10);
+    const source = reportSource(entry, office);
+    const sourceHref = httpUrl(source.href);
     return `<tr>
           <th scope="row"><a href="/reports/${slug}/${date}">${esc(longDate(date))}</a></th>
           <td data-label="Office"><a href="/reports/${slug}">${esc(office ? office.name : slug)}</a>${snapshot ? ' <span class="small-note">(snapshot)</span>' : ''}</td>
@@ -1726,6 +1728,7 @@ function reportsIndexPage(data) {
           <td data-label="Approved">${num(approved)}</td>
           <td data-label="Refused">${num(refused)}</td>
           <td data-label="Approval rate">${pct(approved, decisions)}</td>
+          <td data-label="Official source">${sourceHref ? `<a href="${esc(sourceHref)}" target="_blank" rel="noopener noreferrer">${esc(source.retired ? 'Official page' : 'Official source')}</a>` : '—'}</td>
           <td data-label="Tracker observed">${entry.fetched_at ? timeHTML(entry.fetched_at) : '—'}</td>
         </tr>`;
   }).join('\n        ');
@@ -1765,13 +1768,13 @@ function reportsIndexPage(data) {
       <div class="table-wrap" role="region" aria-label="All archived official reports" tabindex="0">
         <table class="office-table stack-table">
           <caption>Newest first; each date opens the report page</caption>
-          <thead><tr><th scope="col">Report date</th><th scope="col">Office</th><th scope="col">Decisions</th><th scope="col">Approved</th><th scope="col">Refused</th><th scope="col">Approval rate</th><th scope="col">Tracker observed</th></tr></thead>
+          <thead><tr><th scope="col">Report date</th><th scope="col">Office</th><th scope="col">Decisions</th><th scope="col">Approved</th><th scope="col">Refused</th><th scope="col">Approval rate</th><th scope="col">Official source</th><th scope="col">Tracker observed</th></tr></thead>
           <tbody>
-        ${tableRows || '<tr><td colspan="7">No dated reports are archived yet.</td></tr>'}
+        ${tableRows || '<tr><td colspan="8">No dated reports are archived yet.</td></tr>'}
           </tbody>
         </table>
       </div>
-      <p class="small-note">The archive records what each office published. A missing date is a publication gap, never a reconstructed report. Beijing and Dublin publish live snapshots: their dates are the day the tracker checked an unchanged list, not a new dated decision report.</p>
+      <p class="small-note"><strong>Official sources:</strong> every row links the office’s source file or live source page where one is recorded. The archive records what each office published; a missing date is a publication gap, never a reconstructed report. Beijing and Dublin publish live snapshots: their dates are the day the tracker checked an unchanged list, not a new dated decision report. Independent and unofficial; not immigration advice.</p>
       <nav class="page-nav related-pages" aria-label="Related pages"><strong>Related pages:</strong> <a href="/irish-visa-decisions-today">Latest Irish visa decisions today</a> &middot; <a href="/irish-visa-decisions-today#changes">What changed since the previous report</a> &middot; <a href="/data-study">Data study</a> &middot; <a href="/when-are-visa-decisions-published">Publication schedule</a> &middot; <a href="/press">Press &amp; citation</a> &middot; <a href="/status">Data status</a></nav>
     </section>`;
 
@@ -1808,6 +1811,8 @@ function officeReportsPage(data, office) {
     const approved = Number(entry.approved) || 0;
     const refused = Number(entry.refused) || 0;
     const date = String(entry.report_date).slice(0, 10);
+    const source = reportSource(entry, office);
+    const sourceHref = httpUrl(source.href);
     const delta = prior ? decisions - (Number(prior.decisions) || 0) : null;
     return `<tr>
           <th scope="row"><a href="/reports/${office.slug}/${date}">${esc(longDate(date))}</a></th>
@@ -1816,6 +1821,7 @@ function officeReportsPage(data, office) {
           <td data-label="Refused">${num(refused)}</td>
           <td data-label="Approval rate">${pct(approved, decisions)}</td>
           <td data-label="Change">${delta == null ? '—' : signed(delta)}</td>
+          <td data-label="Official source">${sourceHref ? `<a href="${esc(sourceHref)}" target="_blank" rel="noopener noreferrer">${esc(source.retired ? 'Official page' : 'Official source')}</a>` : '—'}</td>
           <td data-label="Tracker observed">${entry.fetched_at ? timeHTML(entry.fetched_at) : '—'}</td>
         </tr>`;
   }).join('\n        ');
@@ -1841,13 +1847,13 @@ function officeReportsPage(data, office) {
       <div class="table-wrap" role="region" aria-label="${esc(office.name)} dated reports" tabindex="0">
         <table class="office-table stack-table">
           <caption>Newest first; change compares the prior distinct report</caption>
-          <thead><tr><th scope="col">Report date</th><th scope="col">Decisions</th><th scope="col">Approved</th><th scope="col">Refused</th><th scope="col">Approval rate</th><th scope="col">Change</th><th scope="col">Tracker observed</th></tr></thead>
+          <thead><tr><th scope="col">Report date</th><th scope="col">Decisions</th><th scope="col">Approved</th><th scope="col">Refused</th><th scope="col">Approval rate</th><th scope="col">Change</th><th scope="col">Official source</th><th scope="col">Tracker observed</th></tr></thead>
           <tbody>
-        ${rows || `<tr><td colspan="7">No ${SNAPSHOT_OFFICES.has(office.slug) ? 'snapshot checks' : 'dated reports'} are archived for this office yet.</td></tr>`}
+        ${rows || `<tr><td colspan="8">No ${SNAPSHOT_OFFICES.has(office.slug) ? 'snapshot checks' : 'dated reports'} are archived for this office yet.</td></tr>`}
           </tbody>
         </table>
       </div>
-      <p class="small-note">${esc(office.basis)}. The report date is the file's own date or period end, not the date the tracker saw it.</p>
+      <p class="small-note">${esc(office.basis)}. The report date is the file's own date or period end, not the date the tracker saw it. Every row links the official source where one is recorded. Independent and unofficial; not immigration advice.</p>
       <nav class="page-nav related-pages" aria-label="Related pages"><strong>Related pages:</strong> <a href="${office.route}">${esc(office.name)} decisions</a> &middot; <a href="/reports">All reports</a> &middot; <a href="/data-study">Data study</a> &middot; <a href="/all-pages">All pages</a></nav>
     </section>`;
 
@@ -1887,6 +1893,7 @@ function reportDetailPage(data, office, entry, prior, next) {
   const sourceFile = httpUrl(source.href);
   const officialPage = httpUrl(office.source_url);
   const route = `/reports/${office.slug}/${date}`;
+  const correctionHref = `/contact?office=${office.slug}&report_date=${date}&source_url=${encodeURIComponent(sourceFile || office.source_url)}#report-error`;
 
   const body = `    ${breadcrumbNav([
     { name: 'Home', href: '/' },
@@ -1929,6 +1936,7 @@ function reportDetailPage(data, office, entry, prior, next) {
           </tbody>
         </table>
       </div>
+      <p class="small-note correction-cta">See a wrong or missing row? <a href="${esc(correctionHref)}">Report a correction for this report</a> with the office and report date already filled in. Keep application numbers private; the public ledger only shows file differences.</p>
     </section>
 
     <section>

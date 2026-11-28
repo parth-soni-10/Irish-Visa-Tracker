@@ -15,7 +15,7 @@ test('the growth hub has a plain link path and a quality-gated date archive', as
   const dist = await mkdtemp(path.join(tmpdir(), 'iv-growth-'));
   t.after(() => rm(dist, { recursive: true, force: true }));
   const result = buildGrowthPages({ assetsRootDir: ROOT, outDir: dist });
-  assert.equal(result.pages.length, 8);
+  assert.equal(result.pages.length, 13);
   assert.ok(result.datePages >= 1);
   const allPages = await readFile(path.join(dist, 'all-pages.html'), 'utf8');
   assert.match(allPages, /All pages on the Irish Visa Decision Tracker/);
@@ -49,6 +49,9 @@ test('the growth hub has a plain link path and a quality-gated date archive', as
   assert.match(decision, /Official report/);
   assert.match(decision, /approved share/i);
   assert.match(decision, /not a refusal|not a statement about any application/i);
+  assert.match(decision, /<th scope="col">Source<\/th>/);
+  assert.match(decision, /Report a correction for this date/);
+  assert.match(decision, /contact\?report_date=2026-11-23#report-error/);
   assert.doesNotMatch(decision, /<meta name="robots" content="noindex"/);
 
   const index = await readFile(path.join(dist, 'decisions.html'), 'utf8');
@@ -64,6 +67,31 @@ test('the growth hub has a plain link path and a quality-gated date archive', as
   assert.match(datesArchive, /\/decisions\/2026-11-23/);
   assert.match(datesArchive, /\/reports\/new-delhi\/2026-11-23/);
   assert.match(allPages, /\/irish-visa-decision-dates-2026/);
+});
+
+test('trust guides carry a visible byline, reviewed date and a source path', async (t) => {
+  const dist = await mkdtemp(path.join(tmpdir(), 'iv-growth-trust-'));
+  t.after(() => rm(dist, { recursive: true, force: true }));
+  buildGrowthPages({ assetsRootDir: ROOT, outDir: dist });
+  const guide = await readFile(path.join(dist, 'how-to-read-irish-visa-decision-list.html'), 'utf8');
+  assert.match(guide, /By <a href="\/about">Parth Soni<\/a>/);
+  assert.match(guide, /Last reviewed: <time datetime="2026-11-28">28 November 2026<\/time>/);
+  assert.match(guide, /Report date is not always decision date/);
+  assert.match(guide, /Illustrative example, not an official report/);
+  assert.match(guide, /href="\/approved-or-refused"/);
+  assert.match(guide, /"@type": "FAQPage"/);
+
+  const transfer = await readFile(path.join(dist, 'new-delhi-or-dublin.html'), 'utf8');
+  assert.match(transfer, /EU Free Movement family applications/);
+  assert.match(transfer, /Latest file/);
+  assert.match(transfer, /href="https:\/\/www\.irishimmigration\.ie\/visa-decisions\/"/);
+
+  const method = await readFile(path.join(dist, 'methodology.html'), 'utf8');
+  assert.match(method, /Methodology and revision log/);
+  assert.match(method, /2026-11-28/);
+  assert.match(method, /Latest source file/);
+  assert.match(method, /href="\/corrections"/);
+  assert.match(method, /isPartOf/);
 });
 
 test('after-decision and bulk pages keep the official-source caveat', async (t) => {

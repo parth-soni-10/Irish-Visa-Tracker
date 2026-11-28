@@ -32,6 +32,11 @@ const DATASET_IDENTITY = (() => {
   try { return JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'dataset-identity.json'), 'utf8')); }
   catch { return {}; }
 })();
+const CONTENT_DATES = (() => {
+  try { return JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'content-dates.json'), 'utf8')).pages || {}; }
+  catch { return {}; }
+})();
+const reviewedDate = (route) => String(CONTENT_DATES[route] || '2026-11-28').slice(0, 10);
 const pct = (part, total) => `${total ? ((part / total) * 100).toFixed(1) : '0.0'}%`;
 const HTML_ESCAPES = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' };
 const esc = (value) => String(value).replace(/[&<>"]/g, (char) => HTML_ESCAPES[char]);
@@ -704,7 +709,7 @@ ${schemaFor(office)}
     <p class="page-kicker">${office.kicker}</p>
     <h1>${office.h1}</h1>
     <p class="page-subhead">${office.subhead}</p>
-    <p class="page-meta">Independent and unofficial &bull; Not immigration advice</p>
+    <p class="page-meta">Independent and unofficial &bull; Not immigration advice &bull; By <a href="/about">Parth Soni</a> &bull; Last reviewed: <time datetime="${reviewedDate(office.route)}">${longDate(reviewedDate(office.route))}</time></p>
 
     ${officeSearch(office)}
     <p class="office-freshness" data-freshness="${office.slug}">${office.name} — latest official ${office.snapshot ? 'snapshot' : 'report'}: ${longDate(f.latest)} &middot; ${f.decisions.toLocaleString('en-IE')} decisions &middot; checked ${longDate(f.checked)} &middot; ${office.snapshot ? 'Snapshot' : 'Official'}${f.observation ? ` <span class="office-freshness-observation">${esc(f.observation)}</span>` : ''}</p>
@@ -771,6 +776,7 @@ ${schemaFor(office)}
         ${office.missingExtra}
       </ul>
       <p class="small-note">A missing number is <strong>not a refusal</strong>. It means the tracker could not find it in the reports it checked.</p>
+      <p class="small-note">New to the list? <a href="/how-to-read-irish-visa-decision-list">How to read a decision list</a> &middot; <a href="/new-delhi-or-dublin">New Delhi or Dublin?</a> &middot; <a href="/vfs-reference-vs-application-number">VFS reference vs application number</a>.</p>
     </section>
 
     <section>
@@ -801,7 +807,7 @@ ${schemaFor(office)}
       <h2>Who runs this page and how it is checked</h2>
       <p>The Irish Visa Decision Tracker is built and maintained by <strong>Parth Soni</strong>. It is an independent, unofficial project: not affiliated with the Embassy of Ireland, the Immigration Service Delivery or any Irish government body, and not immigration advice.</p>
       <ul>
-        <li><strong>Method and sources</strong> — how each office file is read, what a report date means and where every count comes from: <a href="/about#method">method and sources</a>.</li>
+        <li><strong>Method and sources</strong> — how each office file is read, what a report date means and where every count comes from: <a href="/about#method">method and sources</a> and the <a href="/methodology">methodology and revision log</a>.</li>
         <li><strong>Corrections</strong> — a wrong or missing row is logged with its office, report date and source URL in the <a href="/corrections">public correction ledger</a>. Report one through <a href="/contact#feedback">contact and corrections</a>.</li>
         <li><strong>Freshness</strong> — the data date on this page is the last successful read of the office’s own file, not the build date. <a href="/status">Data status</a> shows every office.</li>
         <li><strong>Source code</strong> — the generator and the data pipeline are public at <a href="${REPOSITORY_URL}" rel="noopener">GitHub</a>.</li>

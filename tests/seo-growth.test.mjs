@@ -133,7 +133,9 @@ test("sitemap lastmod follows each page's data, not the build date", async () =>
     const expected = editorial && editorial > office.report_date ? editorial : office.report_date;
     assert.equal(map.get(route), expected, office.slug);
   }
-  assert.equal(map.get("/about"), "2026-11-21");
+  assert.equal(map.get("/about"), "2026-11-28");
+  assert.equal(map.get("/how-to-read-irish-visa-decision-list"), "2026-11-28");
+  assert.equal(map.get("/methodology"), "2026-11-28");
   assert.equal(map.get("/monthly-report/2026-10"), "2026-10-31");
   assert.ok(map.get("/stamp-1g-processing-dates"));
   assert.ok(map.get("/employment-permit-processing-dates"));

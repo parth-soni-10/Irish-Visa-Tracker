@@ -33,6 +33,29 @@
     return true;
   }
 
+  function prefillCorrection() {
+    var form = document.getElementById('correction-form');
+    if (!form || !window.location.search) return;
+    var params = new URLSearchParams(window.location.search);
+    var office = params.get('office');
+    var reportDate = params.get('report_date');
+    var sourceUrl = params.get('source_url');
+    if (office && form.elements.office) {
+      var match = Array.prototype.some.call(form.elements.office.options, function(option) {
+        return option.value === office;
+      });
+      if (match) form.elements.office.value = office;
+    }
+    if (reportDate && /^\d{4}-\d{2}-\d{2}$/.test(reportDate) && form.elements.report_date) {
+      form.elements.report_date.value = reportDate;
+    }
+    if (sourceUrl && /^https?:\/\//i.test(sourceUrl) && form.elements.source_url) {
+      form.elements.source_url.value = sourceUrl;
+    }
+  }
+
+  prefillCorrection();
+
   forms.forEach(function(form) {
     form.addEventListener('submit', function(event) {
       event.preventDefault();

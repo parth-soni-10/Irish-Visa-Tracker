@@ -310,6 +310,9 @@ test("every archived report gets a source-linked permalink and no duplicate snap
   assert.match(reportsIndex, /Every official report in the archive/);
   assert.match(reportsIndex, new RegExp(`/reports/new-delhi/${latest.report_date}`));
   assert.match(reportsIndex, /Tracker observed/);
+  assert.match(reportsIndex, /data-label="Official source"/);
+  assert.match(reportsIndex, /Official source<\/a>/);
+  assert.match(reportsIndex, /Official sources/i);
   assert.match(reportsIndex, /Dates and provenance/);
   assert.match(reportsIndex, /href="\/new-delhi-visa-decisions">New Delhi visa decisions<\/a>/);
   assert.match(reportsIndex, /href="\/irish-visa-decisions-today">Latest Irish visa decisions today<\/a>/);
@@ -330,6 +333,8 @@ test("every archived report gets a source-linked permalink and no duplicate snap
   assert.match(page, /class="office-table meta-table"/);
   assert.match(page, /Observed by tracker/);
   assert.match(page, /not the publication time/);
+  assert.match(page, /Report a correction for this report/);
+  assert.match(page, /contact\?office=new-delhi&amp;report_date=/);
 });
 
 test("badges, study exports, snapshots and sitemap entries are generated", async (t) => {

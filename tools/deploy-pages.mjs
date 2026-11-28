@@ -74,6 +74,11 @@ const assetsToCopy = [
   'missing-decision.html',
   'find-my-office.html',
   'bulk-tools.html',
+  'how-to-read-irish-visa-decision-list.html',
+  'approved-or-refused.html',
+  'new-delhi-or-dublin.html',
+  'vfs-reference-vs-application-number.html',
+  'methodology.html',
   'decisions.html',
   'search-coverage.html',
 

@@ -249,9 +249,11 @@ export function buildMonthlyReport(rows, month, officeList = []) {
   const availableMonths = [...new Set(datedRows.map((row) => row.date.slice(0, 7)))].sort().reverse();
   const offices = officeList.map((office) => {
     const officeRows = monthRows.filter((row) => row.office === office.slug);
+    const previousOfficeRows = previousRows.filter((row) => row.office === office.slug);
     return {
       ...office,
       ...summarize(officeRows),
+      previous_total: summarize(previousOfficeRows).total,
       month,
       reported_total: Number(office.reported_total) || 0,
       reported_approved: Number(office.reported_approved) || 0,

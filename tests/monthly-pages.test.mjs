@@ -74,6 +74,11 @@ test("the latest monthly report is static and keeps the interactive shell", asyn
   assert.ok(html.includes(`<div class="value">${datedTotal}</div>`), `the dated-decisions card shows ${datedTotal}`);
   assert.match(html, /class="month-nav"/);
   assert.ok(html.includes(`href="/monthly-report/${previousMonth}"`), `the month nav links the previous month, ${previousMonth}`);
+  assert.match(html, /class="page-nav month-pager"/);
+  assert.match(html, /Last reviewed:/);
+  assert.match(html, /id="month-change"/);
+  assert.match(html, /Biggest office shifts/);
+  assert.match(html, /Official sources:/);
   assert.match(html, new RegExp(`id="report-month"[^>]*value="${latestMonth}"`));
   assert.ok(html.includes(`id="report-data-through">Data to ${dataThrough}.${partialCopy}`), "the report states the data-through date it was built from");
   if (report.partial_month) {
@@ -157,6 +162,9 @@ test("prior months are self-canonical archive pages without a duplicate current 
   assert.ok(!archive.includes(`href="/monthly-report/${latestMonth}"`), "the archive must not advertise the current month as an archive");
   assert.match(archive, /By visa office/);
   assert.match(archive, /Daily dated decisions/);
+  assert.match(archive, /class="page-nav month-pager"/);
+  assert.match(archive, /id="month-change"/);
+  assert.match(archive, /href="\/monthly-report"[^>]*>Newer:/);
   assert.doesNotMatch(archive, /Loading/);
   assert.ok(archive.includes(`href="/monthly-report/${before}"`), `the archive links the month before it, ${before}`);
   const archive$ = cheerio.load(archive);

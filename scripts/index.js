@@ -2900,6 +2900,7 @@
                         status === 'rejected' ? '<a href="/after-refusal">Appeal or reapply after refusal</a>' :
                             '<a href="/after-approval">After approval</a>') +
                     ' \u00b7 <a href="/missing-decision">Missing or changed office</a>' +
+                    ' \u00b7 <a href="/how-to-read-irish-visa-decision-list">How to read this list</a>' +
                     ' \u00b7 ' +
                     (sourceUrl ? '<a href="' + escapeHtml(sourceUrl) + '" target="_blank" rel="noopener noreferrer">Official office report</a>' : '') +
                     (sourceUrl ? ' \u00b7 ' : '') +
@@ -3237,6 +3238,7 @@
                     '<button type="button" class="btn" data-home-retry>Try this search again</button>' +
                     '<a class="home-lookup-link" href="/find-my-office">Find my office</a>' +
                     '<a class="home-lookup-link" href="/missing-decision">Why a number may be missing</a>' +
+                    '<a class="home-lookup-link" href="/how-to-read-irish-visa-decision-list">How to read a decision list</a>' +
                     '<a class="home-lookup-link" href="/status">See data status</a>' +
                     '</div>' +
                     '<div class="lookup-result-feedback" data-lookup-feedback-wrap>' +

@@ -47,6 +47,14 @@ const OFFICE_PAGES = [
   ['ankara', 'Ankara visa decisions'],
   ['dublin', 'Dublin visa decisions'],
 ];
+const OFFICE_SOURCES = [
+  ['new-delhi', 'New Delhi', 'https://www.ireland.ie/en/india/newdelhi/services/visas/processing-times-and-decisions/'],
+  ['beijing', 'Beijing', 'https://www.ireland.ie/en/china/beijing/services/visas/visa-decisions/'],
+  ['abu-dhabi', 'Abu Dhabi', 'https://www.ireland.ie/en/uae/abudhabi/services/visas/weekly-decision-reports/'],
+  ['abuja', 'Abuja', 'https://www.ireland.ie/en/nigeria/abuja/services/visas/weekly-decision-reports/'],
+  ['ankara', 'Ankara', 'https://www.ireland.ie/en/turkiye/ankara/services/visas/weekly-decision-report/'],
+  ['dublin', 'Dublin', 'https://www.irishimmigration.ie/visa-decisions/'],
+];
 const HTML_ESCAPES = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
 const esc = (value) => String(value == null ? '' : value).replace(/[&<>"']/g, (char) => HTML_ESCAPES[char]);
 const num = (value) => Number(value || 0).toLocaleString('en-IE');
@@ -63,6 +71,11 @@ function monthLabel(month) {
   const [year, number] = String(month || '').split('-');
   const index = Number(number) - 1;
   return MONTHS[index] ? `${MONTHS[index]} ${year}` : month;
+}
+
+function bylineHtml(report) {
+  const date = String(report.latest_date || report.report_date || '').slice(0, 10);
+  return `<p class="note page-byline">By <a href="/about">Parth Soni</a>${date ? ` &bull; Last reviewed: <time datetime="${date}">${longDate(date)}</time>` : ''}</p>`;
 }
 
 function monthName(month) {
@@ -246,6 +259,55 @@ function archiveNav(months, current, latest) {
     </nav>`;
 }
 
+function monthPager(months, current, latest) {
+  const index = months.indexOf(current);
+  const newer = index > 0 ? months[index - 1] : null;
+  const older = index >= 0 && index < months.length - 1 ? months[index + 1] : null;
+  const hrefFor = (month) => month === latest ? '/monthly-report' : `/monthly-report/${month}`;
+  return `<nav class="page-nav month-pager" aria-label="Previous and next monthly report">
+      ${newer ? `<a href="${hrefFor(newer)}">Newer: ${esc(monthLabel(newer))}</a>` : 'Newer month: none'}
+      &middot; <a href="/monthly-report"${current === latest ? ' aria-current="page"' : ''}>Latest report</a> &middot;
+      ${older ? `<a href="${hrefFor(older)}">Older: ${esc(monthLabel(older))}</a>` : 'Older month: none'}
+    </nav>`;
+}
+
+function monthChangeHtml(report) {
+  const totals = report.totals || {};
+  const change = report.change || {};
+  const total = Number(totals.total) || 0;
+  const delta = Number(change.total) || 0;
+  const previous = report.previous_month ? monthLabel(report.previous_month) : 'the previous month';
+  const partial = isPartialMonth(report);
+  const direction = delta === 0 ? `unchanged from ${previous}` : `${delta > 0 ? 'rose by' : 'fell by'} ${num(Math.abs(delta))} against ${previous}`;
+  const offices = Array.isArray(report.offices) ? report.offices : [];
+  const shifts = offices
+    .map((office) => ({
+      name: office.name,
+      total: Number(office.total) || 0,
+      previous: Number(office.previous_total) || 0,
+      delta: (Number(office.total) || 0) - (Number(office.previous_total) || 0),
+    }))
+    .filter((office) => office.delta !== 0)
+    .sort((a, b) => Math.abs(b.delta) - Math.abs(a.delta))
+    .slice(0, 3);
+  const shiftsCopy = shifts.length
+    ? shifts.map((office) => `${esc(office.name)} ${office.delta > 0 ? '+' : '−'}${num(Math.abs(office.delta))} (${num(office.total)} vs ${num(office.previous)})`).join('; ')
+    : 'No office changed its dated total against the previous month.';
+  return `<section class="panel" id="month-change" aria-labelledby="month-change-heading">
+      <h2 id="month-change-heading">What changed in ${esc(partial ? `${monthName(report.month)} to date` : monthLabel(report.month))}</h2>
+      <p><strong>${num(total)} dated decisions</strong> ${esc(direction)}, with ${num(totals.approved)} approved (${pct(totals.approval_rate)}) and ${num(totals.refused)} refused.</p>
+      <ul class="study-list">
+        <li><strong>Biggest office shifts:</strong> ${shiftsCopy}.</li>
+        <li>${report.busiest_day ? `The busiest day was ${esc(longDate(report.busiest_day.date))}, with ${num(report.busiest_day.total)} dated decisions.` : 'No single busiest day is recorded for this month.'}</li>
+        <li>${partial ? 'This is a partial month, so the comparison is against a full previous month.' : 'These totals cover the complete month as published at the data date.'} Counts can change after an office correction.</li>
+      </ul>
+    </section>`;
+}
+
+function officialSourcesHtml() {
+  return `<p class="note"><strong>Official sources:</strong> ${OFFICE_SOURCES.map(([, label, href]) => `<a href="${href}" rel="noopener">${label}</a>`).join(' &middot; ')}. Independent and unofficial; not immigration advice.</p>`;
+}
+
 function monthlySchema(report, route, title, description) {
   const datePublished = `${report.month}-01`;
   const dateModified = String(report.latest_date || report.report_date || monthEnd(report.month)).slice(0, 10);
@@ -346,9 +408,12 @@ ${monthlySchemaBlock(report, route, title, description)}
     <p class="kicker">Monthly report archive</p>
     <h1>Irish visa decisions — ${esc(report.label)}</h1>
     <p class="lede">Dated decisions recorded in the public embassy files for ${esc(report.label)}, plus the latest cumulative report from each office. Independent and unofficial; not immigration advice.</p>
+    ${bylineHtml(report)}
     <p class="note">Data to ${esc(longDate(report.latest_date || report.report_date))}.${isPartialMonth(report) ? ` ${esc(monthLabel(report.month))} is a partial month: totals cover dated decisions recorded so far.` : ''} Monthly totals can change if an office republishes or corrects its list.</p>
     ${archiveNav(months, report.month, latestMonth)}
+    ${monthPager(months, report.month, latestMonth)}
     <div class="cards">${summaryCards(report)}</div>
+    ${monthChangeHtml(report)}
     <div class="grid">
       <section class="panel" aria-labelledby="office-heading">
         <h2 id="office-heading">By visa office</h2>
@@ -357,6 +422,7 @@ ${monthlySchemaBlock(report, route, title, description)}
           <tbody>${officeRows(report)}</tbody>
         </table></div>
         <p class="note">Dated approval uses the Dated count in the same row. Dated counts use official report-period dates for Abu Dhabi, Abuja and Ankara. New Delhi tracker additions are observation-dated and excluded from dated monthly totals. New Delhi, Beijing and Dublin are shown under “Latest report” only; that column is the size of each file, not a month count. Their dated cells stay empty because a cumulative list or snapshot has no dated rows to divide; a period office with no report that month shows 0 dated and no share.</p>
+        ${officialSourcesHtml()}
       </section>
       <section class="panel" aria-labelledby="changes-heading">
         <h2 id="changes-heading">What changed this week</h2>
@@ -370,6 +436,7 @@ ${monthlySchemaBlock(report, route, title, description)}
         <thead><tr><th>Date</th><th class="num">Decisions</th><th class="num">Approved</th><th class="num">Refused</th></tr></thead>
         <tbody>${dailyRows(report)}</tbody>
       </table></div>
+      ${officialSourcesHtml()}
     </section>
     ${storyPackage(report, route)}
     <section class="panel" aria-labelledby="latest-report-heading">
@@ -405,6 +472,10 @@ function injectLatest(shell, report, months, latestMonth, freshness) {
     ])}`);
   html = html.replace(/<script type="application\/ld\+json" data-monthly-schema>[\s\S]*?<\/script>\s*/g, '');
   html = html.replace(/<title>[\s\S]*?<\/title>/, `<title>${esc(title)}</title>`);
+  html = html.replace(/<p class="note page-byline">[\s\S]*?<\/p>\s*/g, '');
+  html = html.replace(/<section class="panel" id="month-change"[\s\S]*?<\/section>\s*/g, '');
+  html = html.replace(/<nav class="page-nav month-pager"[\s\S]*?<\/nav>\s*/g, '');
+  html = html.replace(/<p class="note"><strong>Official sources:<\/strong>[\s\S]*?<\/p>\s*/g, '');
   html = html.replace(/(<meta name="description" content=")[^"]*(">)/, `$1${esc(description)}$2`);
   html = html.replace(/\n\s*<meta (?:property="og:[^"]+"|name="twitter:[^"]+")[^>]*>/g, '');
   html = html.replace('</head>', `  <meta property="og:type" content="article">\n  <meta property="og:title" content="${esc(title)}">\n  <meta property="og:description" content="${esc(description)}">\n  <meta property="og:url" content="${SITE}/monthly-report">\n  <meta property="og:image" content="${SITE}/assets/social/month-${report.month}.png">\n  <meta property="og:image:width" content="1200">\n  <meta property="og:image:height" content="630">\n  <meta name="twitter:card" content="summary_large_image">\n  <meta name="twitter:title" content="${esc(title)}">\n  <meta name="twitter:description" content="${esc(description)}">\n  <meta name="twitter:image" content="${SITE}/assets/social/month-${report.month}.png">\n${monthlySchemaBlock(report, '/monthly-report', title, description)}\n</head>`);
@@ -420,6 +491,7 @@ function injectLatest(shell, report, months, latestMonth, freshness) {
       (latestCheck ? ` Last successful tracker check: ${timeHTML(latestCheck)}.` : '')
     : '';
   html = html.replace(/(<p class="note" id="report-data-through">)[\s\S]*?(<\/p>)/, `$1${dataThroughCopy}$2`);
+  html = html.replace(/(<p class="lede">[\s\S]*?<\/p>)/, `$1\n  ${bylineHtml(report)}`);
   html = html.replace(/(<div class="cards" id="summary-cards"[^>]*>)[\s\S]*?(<\/div>\s*<div class="grid">)/, `$1${summaryCards(report)}$2`);
   html = html.replace(/(<tbody id="office-rows">)[\s\S]*?(<\/tbody>)/, `$1${officeRows(report)}$2`);
   html = html.replace(/(<tbody id="daily-rows">)[\s\S]*?(<\/tbody>)/, `$1${dailyRows(report)}$2`);
@@ -438,6 +510,11 @@ function injectLatest(shell, report, months, latestMonth, freshness) {
   }
   html = html.replace(/<nav class="month-nav"[\s\S]*?<\/nav>\s*/g, '');
   html = html.replace('  <div class="cards" id="summary-cards"', `  ${archiveNav(months, report.month, latestMonth)}\n\n  <div class="cards" id="summary-cards"`);
+  html = html.replace(/(<nav class="month-nav"[\s\S]*?<\/nav>)/, `$1\n  ${monthPager(months, report.month, latestMonth)}`);
+  html = html.replace('  <div class="grid">', `  ${monthChangeHtml(report)}\n\n  <div class="grid">`);
+  html = html.replace(/(<p class="note">Dated approval uses the Dated count[\s\S]*?<\/p>)/, `$1\n        ${officialSourcesHtml()}`);
+  html = html.replace(/(<p class="note" id="office-note"><\/p>)/, `$1\n      ${officialSourcesHtml()}`);
+  html = html.replace(/(<div class="table-wrap" role="region" aria-label="Daily dated decisions table"[\s\S]*?<\/table><\/div>)/, `$1\n      ${officialSourcesHtml()}`);
   // The interactive shell is also a checked-in generated page, so a previous
   // build may already carry a footer. Replace it rather than stacking copies.
   html = html.replace(/<section class="freshness-footer"[\s\S]*?<\/section>/g, '');
