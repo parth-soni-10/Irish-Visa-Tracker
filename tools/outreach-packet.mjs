@@ -129,6 +129,21 @@ export async function buildOutreachPacket({ root = ROOT, month, preparedOn } = {
   const dataThrough = String(report.latest_date || report.report_date || '').slice(0, 10);
   const prepared = String(preparedOn || dataThrough || '').slice(0, 10);
   const studentSubject = 'Free monthly Irish visa-decision dataset for a student data project';
+  const studySubject = 'Irish visa approval rates by office — 2026 data study';
+  const studyPitch = `### Data-study pitch
+
+- **Subject:** ${studySubject}
+
+Hi,
+
+I maintain the Irish Visa Decision Tracker. The page I would point your readers to is the 2026 data study at ${SITE}/data-study: it compares the latest published decision file from each of the six Irish visa offices and explains why New Delhi's cumulative file, the weekly embassy reports and Dublin's snapshot are not directly comparable.
+
+It is published-decision data, not an approval prediction, and the method and limits are on the page. If it fits a piece you are already writing, the study and its CSV tables are free to cite with attribution.
+
+Parth Soni
+Irish Visa Decision Tracker
+${SITE}/about
+${CONTACT}`;
   const studentOffer = `### Offer to a student newsroom or data-journalism class
 
 - **Subject:** ${studentSubject}
@@ -172,6 +187,24 @@ ${copy.summary}
 The press page now carries the same offer at ${SITE}/press#student-newsrooms, with the named contact and the request for a source citation rather than copy approval. Use the version below for a class or student newsroom that already covers Irish study visas; do not send it as a bulk mailing.
 
 ${studentOffer}
+
+## Link magnet: approval rates by office
+
+${SITE}/data-study is the strongest link asset: six office approval shares, publication volume, New Delhi file growth, a method note and downloadable CSV tables. Lead with it when the target already covers approval rates, refusals or office comparisons. Do not send it to a page that only needs a processing-time link.
+
+${studyPitch}
+
+### Where to pitch it
+
+| Channel | Approach |
+| --- | --- |
+| r/IrelandVisas | Read the current rules first. Answer a relevant thread with the study only when it adds the missing office-level source; do not post a standalone link. |
+| Indian student and visa communities | Use a community you already participate in. Ask the moderators before posting; one finding, one link, no cross-posting. |
+| Telegram groups | Ask the group admin first. One message in a relevant group, not a broadcast to every group. |
+| Irish university international offices | Email the international office that already publishes visa guidance. Offer the study as a citable source, not a reciprocal link. |
+| Immigration consultants and agencies | Email only where the page already publishes processing-time or refusal guidance. Offer a chart or CSV cut. |
+
+These are channel rules, not sent messages. Five relevant links are the target; a link from a page that does not cover Irish visas is not worth the send.
 
 ## Prepared pitches
 

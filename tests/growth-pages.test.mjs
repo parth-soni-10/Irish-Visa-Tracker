@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url';
 
 import { buildGrowthPages } from '../tools/growth-pages.mjs';
 import { buildIndexNowUrls, eligibleDecisionDates, filterIndexNowUrls } from '../tools/indexnow.mjs';
-import { refreshCoverage, renderCoverageDashboard } from '../tools/coverage-dashboard.mjs';
+import { pageFamily, refreshCoverage, renderCoverageDashboard, summariseSearchIntent } from '../tools/coverage-dashboard.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -160,8 +160,42 @@ test('the coverage dashboard renders the seed without pretending it is fresh', a
   assert.match(html, /Core Web Vitals \(p75, human traffic\)/);
   assert.match(html, /Indexing scorecard by engine/);
   assert.match(html, /By page family/);
+  assert.match(html, /Leading indicators/);
+  assert.match(html, /Manual indexing queue/);
+  assert.match(html, /Office-query pairs/);
+  assert.match(html, /Bing indexed/);
+  assert.match(html, /Office-intent queries landing on the homepage/);
+  assert.match(html, /132/);
   assert.match(html, /Request indexing/);
   assert.match(html, /search-coverage/);
+});
+
+test('leading indicators classify office pages and keep branding narrow', () => {
+  assert.equal(pageFamily('https://irishvisaupdatetracker.pages.dev/'), 'homepage');
+  assert.equal(pageFamily('/new-delhi-visa-decisions'), 'office');
+  assert.equal(pageFamily('/reports/new-delhi/2026-11-26'), 'report');
+  assert.equal(pageFamily('/data-study'), 'other');
+
+  const intent = summariseSearchIntent({
+    queryPages: [
+      { query: 'delhi ireland embassy visa decisions', page: 'https://tracker.test/new-delhi-visa-decisions', clicks: 2, impressions: 10 },
+      { query: 'irish visa decisions', page: 'https://tracker.test/', clicks: 1, impressions: 20 },
+    ],
+    queries: [
+      { query: 'ireland visa tracking', clicks: 11, impressions: 18 },
+      { query: 'ireland visa tracking weekly decisions', clicks: 2, impressions: 61 },
+    ],
+  }, {
+    engines: [{ engine: 'Bing', indexed: 32 }],
+    families: [{ family: 'Office hub', submitted: 6, google: { indexed: 0 } }],
+  });
+  assert.equal(intent.captured, 2);
+  assert.equal(intent.homepagePairs, 1);
+  assert.equal(intent.officePairs, 1);
+  assert.equal(intent.officeClicks, 2);
+  assert.equal(intent.brandedClicks, 11);
+  assert.equal(intent.nonBrandedClicks, 2);
+  assert.equal(intent.bingIndexed, 32);
 });
 
 test('the coverage refresh keeps seeded sections when a source has no credentials', async () => {

@@ -1,27 +1,27 @@
 {
-  "generated_at": "2026-11-27T16:46:43.750Z",
+  "generated_at": "2026-11-28T21:26:27.589Z",
   "source": "gsc+bing+cloudflare",
-  "notes": "Refreshed 27 November 2026. Google: Search Analytics for 29 Oct-25 Nov (the last complete day; Search Console lags 2-3 days), the five submitted sitemaps, and URL Inspection on the same 15-URL sample used by the 25 November seed so the two snapshots are comparable. Bing: GetCrawlStats daily rows through 26 November, crawl issues and search performance. Cloudflare: Web Analytics RUM over 28 days. Per-family Bing cells are blank because the Bing API exposes site-level crawl stats only.",
+  "notes": "Refreshed 28 November 2026. Google: Search Analytics for 30 October-26 November, the five submitted sitemaps, and URL Inspection on the six requested URLs plus the existing sample. Bing: crawl statistics through 27 November. Cloudflare: Web Analytics RUM over 28 days. Per-family Bing cells are blank because the Bing API exposes site-level crawl stats only.",
   "gsc": {
     "site": "https://irishvisaupdatetracker.pages.dev/",
     "period": {
-      "start": "2026-10-29",
-      "end": "2026-11-25",
+      "start": "2026-10-30",
+      "end": "2026-11-26",
       "days": 28
     },
     "totals": {
-      "clicks": 61,
-      "impressions": 2242,
-      "ctr": 0.027207850133809098,
-      "position": 13.193131132917038
+      "clicks": 75,
+      "impressions": 2620,
+      "ctr": 0.02862595419847328,
+      "position": 12.6
     },
     "pages": [
       {
         "page": "https://irishvisaupdatetracker.pages.dev/",
-        "clicks": 61,
-        "impressions": 2242,
-        "ctr": 0.027207850133809098,
-        "position": 13.193131132917038
+        "clicks": 75,
+        "impressions": 2620,
+        "ctr": 0.02862595419847328,
+        "position": 12.6
       }
     ],
     "priorityUrls": [
@@ -174,12 +174,42 @@
         "googleCanonical": "https://irishvisaupdatetracker.pages.dev/data-study",
         "userCanonical": "https://irishvisaupdatetracker.pages.dev/data-study",
         "verdict": "PASS"
+      },
+      {
+        "url": "/daily-summaries",
+        "coverageState": "URL is unknown to Google",
+        "indexingState": "INDEXING_STATE_UNSPECIFIED",
+        "lastCrawlTime": "",
+        "pageFetchState": "PAGE_FETCH_STATE_UNSPECIFIED",
+        "googleCanonical": "",
+        "userCanonical": "",
+        "verdict": "NEUTRAL"
+      },
+      {
+        "url": "/visa-processing-times",
+        "coverageState": "URL is unknown to Google",
+        "indexingState": "INDEXING_STATE_UNSPECIFIED",
+        "lastCrawlTime": "",
+        "pageFetchState": "PAGE_FETCH_STATE_UNSPECIFIED",
+        "googleCanonical": "",
+        "userCanonical": "",
+        "verdict": "NEUTRAL"
+      },
+      {
+        "url": "/stamp-1g-processing-dates",
+        "coverageState": "URL is unknown to Google",
+        "indexingState": "INDEXING_STATE_UNSPECIFIED",
+        "lastCrawlTime": "",
+        "pageFetchState": "PAGE_FETCH_STATE_UNSPECIFIED",
+        "googleCanonical": "",
+        "userCanonical": "",
+        "verdict": "NEUTRAL"
       }
     ],
     "sitemaps": [
       {
         "path": "https://irishvisaupdatetracker.pages.dev/sitemap.xml",
-        "lastSubmitted": "2026-11-25T11:58:47.000Z",
+        "lastSubmitted": "2026-11-28T12:25:50.622Z",
         "isPending": true,
         "errors": 0,
         "warnings": 0,
@@ -217,20 +247,106 @@
         "warnings": 0,
         "contents": []
       }
+    ],
+    "queryPageSummary": {
+      "captured": 132,
+      "homepagePairs": 132,
+      "officePairs": 0,
+      "otherPairs": 0,
+      "officeClicks": 0,
+      "officeImpressions": 0,
+      "note": "All 132 query/page rows in the 30 October-26 November window resolve to the homepage."
+    },
+    "branded": {
+      "branded": {
+        "clicks": 12,
+        "impressions": 24
+      },
+      "nonBranded": {
+        "clicks": 63,
+        "impressions": 2596
+      },
+      "note": "Exact navigational variants only: ireland visa tracking, ireland visa decision tracking, irish visa tracker, irish visa tracking, irish visa decision tracker, irishvisaupdatetracker."
+    },
+    "officeQueryExamples": [
+      {
+        "query": "delhi ireland embassy visa decisions",
+        "page": "https://irishvisaupdatetracker.pages.dev/",
+        "impressions": 14,
+        "clicks": 0,
+        "position": 5.9
+      },
+      {
+        "query": "ireland delhi visa decisions",
+        "page": "https://irishvisaupdatetracker.pages.dev/",
+        "impressions": 17,
+        "clicks": 0,
+        "position": 6.6
+      },
+      {
+        "query": "ireland embassy new delhi visa decisions",
+        "page": "https://irishvisaupdatetracker.pages.dev/",
+        "impressions": 10,
+        "clicks": 0,
+        "position": 5.9
+      },
+      {
+        "query": "irish embassy new delhi visa decisions",
+        "page": "https://irishvisaupdatetracker.pages.dev/",
+        "impressions": 24,
+        "clicks": 0,
+        "position": 5.4
+      },
+      {
+        "query": "visa decisions new delhi",
+        "page": "https://irishvisaupdatetracker.pages.dev/",
+        "impressions": 46,
+        "clicks": 0,
+        "position": 6.4
+      },
+      {
+        "query": "irish visa decisions new delhi",
+        "page": "https://irishvisaupdatetracker.pages.dev/",
+        "impressions": 24,
+        "clicks": 0,
+        "position": 6
+      },
+      {
+        "query": "new delhi ireland visa decisions",
+        "page": "https://irishvisaupdatetracker.pages.dev/",
+        "impressions": 9,
+        "clicks": 0,
+        "position": 6.4
+      },
+      {
+        "query": "dublin visa decisions",
+        "page": "https://irishvisaupdatetracker.pages.dev/",
+        "impressions": 11,
+        "clicks": 0,
+        "position": 19.3
+      },
+      {
+        "query": "ireland visa decision new delhi",
+        "page": "https://irishvisaupdatetracker.pages.dev/",
+        "impressions": 40,
+        "clicks": 0,
+        "position": 8.6
+      },
+      {
+        "query": "ireland embassy india visa decision",
+        "page": "https://irishvisaupdatetracker.pages.dev/",
+        "impressions": 25,
+        "clicks": 0,
+        "position": 12.2
+      }
     ]
   },
   "bing": {
     "configured": true,
     "status": "Connected (measured through the Freebuff Bing integration; BING_WEBMASTER_API_KEY is still unset for the weekly script)",
     "crawlStats": {
-      "through": "2026-11-26",
+      "through": "2026-11-27",
       "last_7_days": [
-        {
-          "date": "2026-11-20",
-          "crawled_pages": 0,
-          "in_index": 0,
-          "crawl_errors": 0
-        },
         {
           "date": "2026-11-21",
           "crawled_pages": 0,
@@ -266,14 +382,24 @@
           "crawled_pages": 31,
           "in_index": 31,
           "crawl_errors": 0
+        },
+        {
+          "date": "2026-11-27",
+          "crawled_pages": 1,
+          "in_index": 32,
+          "crawl_errors": 0,
+          "in_links": 0
         }
       ],
       "issues": 0,
-      "search_performance": "0 impressions and 0 clicks for every day 11-25 November",
+      "search_performance": "0 impressions and 0 clicks for every day 25-27 November",
       "url_info": "Per-URL index detail not exposed by the API (LIST_CHILD_URLS returns no rows)"
     },
     "urlInfo": [],
-    "issues": []
+    "issues": [],
+    "checked_at": "2026-11-28",
+    "indexedCount": 32,
+    "inboundLinks": 0
   },
   "performance": {
     "profile": "Desktop 1440x900, 0.4 Mbps, 500 ms latency, 1x CPU (local lab)",
@@ -293,11 +419,14 @@
     },
     "notes": "Desktop 1440x900, 0.4 Mbps, 500 ms, 1x CPU: LCP 2.656s after the performance work (was 3.82s). Mobile 390x844, 1.6 Mbps, 150 ms, 4x CPU: LCP 1.944s. The search fallback and full history are not fetched on first paint. Lab numbers are regression guards, not field data."
   },
-  "errors": [],
+  "errors": [
+    "Search Console credentials were not provided; the seeded Search Console section was kept.",
+    "Bing Webmaster credentials were not provided; the seeded Bing section was kept."
+  ],
   "indexing_scorecard": {
-    "checked_at": "2026-11-27",
-    "next_check": "2026-12-04",
-    "sample_note": "Discovered, crawled and indexed counts come from URL Inspection on the same 15-URL sample used on 25 November. Submitted is the live sitemap URL count (136 URLs across five sitemaps) on 27 November 2026. Bing rows show site-level crawl stats because the API exposes no per-URL index status.",
+    "checked_at": "2026-11-28",
+    "next_check": "2026-12-05",
+    "sample_note": "Discovered, crawled and indexed counts combine URL Inspection on the 18-URL priority sample with the six manual indexing candidates. Submitted is the live sitemap URL count (136 URLs across five sitemaps) on 28 November 2026. Bing rows show site-level crawl stats because the API exposes no per-URL index status.",
     "manual_note": "Google Request indexing is a signed-in URL Inspection action. Bing site scan has no API action in this integration; crawl diagnostics are used instead. Yandex Webmaster is not connected.",
     "engines": [
       {
@@ -308,19 +437,19 @@
         "indexed": 2,
         "excluded": "No API exclusion count; /community-timelines is intentionally noindex",
         "last_crawl": "2026-11-27T11:29:22Z",
-        "sitemap_status": "Pending - 0 errors, 0 warnings across 5 sitemaps",
-        "sample": "15 inspected: homepage and /data-study indexed; 13 other samples unknown"
+        "sitemap_status": "Pending - 0 errors, 0 warnings across 5 sitemaps; index resubmitted 28 November 2026",
+        "sample": "18 sampled: homepage and /data-study indexed; 16 unknown to Google"
       },
       {
         "engine": "Bing",
         "submitted": 136,
-        "discovered": 31,
-        "crawled": 31,
-        "indexed": 31,
+        "discovered": 32,
+        "crawled": 32,
+        "indexed": 32,
         "excluded": "Not exposed",
-        "last_crawl": "2026-11-26T00:00:00Z",
-        "sitemap_status": "Processed - 0 crawl errors, 0 crawl issues on 26 Nov",
-        "sample": "Site-level: 31 crawled and 31 in index on 26 Nov; 0 impressions in search"
+        "last_crawl": "2026-11-27T00:00:00Z",
+        "sitemap_status": "Processed - 0 crawl errors, 0 crawl issues on 27 November",
+        "sample": "Site-level: 32 crawled and 32 in index on 27 November; 0 impressions and 0 inbound links"
       },
       {
         "engine": "Yandex",
@@ -448,35 +577,40 @@
   "cloudflare": {
     "source": "Cloudflare Web Analytics (RUM)",
     "window": {
-      "since": "2026-10-30",
-      "until": "2026-11-27",
+      "since": "2026-10-31",
+      "until": "2026-11-28",
       "days": 28
     },
     "totals": {
-      "pageviews": 950,
-      "visits": 470
+      "pageviews": 1300,
+      "visits": 540
     },
     "traffic": {
-      "humanPageviews": 690,
+      "humanPageviews": 1040,
       "botPageviews": 260,
-      "homepagePageviews": 650,
-      "subpagePageviews": 40
+      "homepagePageviews": 970,
+      "subpagePageviews": 70
     },
     "top_pages": [
       {
         "path": "/",
-        "pageviews": 700,
-        "visits": 240
+        "pageviews": 1020,
+        "visits": 310
       },
       {
         "path": "/help",
-        "pageviews": 30,
+        "pageviews": 50,
         "visits": 30
       },
       {
         "path": "/daily-summaries",
         "pageviews": 30,
         "visits": 30
+      },
+      {
+        "path": "/visa-processing-times",
+        "pageviews": 20,
+        "visits": 20
       },
       {
         "path": "/privacy",
@@ -494,6 +628,11 @@
         "visits": 20
       },
       {
+        "path": "/status",
+        "pageviews": 20,
+        "visits": 20
+      },
+      {
         "path": "/about",
         "pageviews": 20,
         "visits": 20
@@ -502,54 +641,52 @@
         "path": "/monthly-report",
         "pageviews": 20,
         "visits": 20
-      },
-      {
-        "path": "/status",
-        "pageviews": 20,
-        "visits": 20
-      },
-      {
-        "path": "/visa-processing-times",
-        "pageviews": 20,
-        "visits": 20
       }
     ],
     "countries": [
       {
         "country": "IN",
-        "pageviews": 460
+        "pageviews": 600
       },
       {
         "country": "IE",
-        "pageviews": 460
+        "pageviews": 530
       },
       {
-        "country": "US",
-        "pageviews": 20
+        "country": "BD",
+        "pageviews": 70
       },
       {
         "country": "GB",
-        "pageviews": 10
+        "pageviews": 40
+      },
+      {
+        "country": "US",
+        "pageviews": 30
+      },
+      {
+        "country": "SA",
+        "pageviews": 30
       }
     ],
     "web_vitals": [
       {
         "device": "mobile",
-        "samples": 510,
-        "lcp_ms": 1060,
+        "samples": 800,
+        "lcp_ms": 972,
         "inp_ms": 168,
-        "cls": 0.015,
-        "fcp_ms": 1060,
-        "ttfb_ms": 696
+        "cls": 0,
+        "fcp_ms": 852,
+        "ttfb_ms": 508
       },
       {
         "device": "desktop",
-        "samples": 170,
-        "lcp_ms": 1228,
+        "samples": 250,
+        "lcp_ms": 1110,
         "inp_ms": 304,
         "cls": 0.034,
         "fcp_ms": 1228,
-        "ttfb_ms": 716
+        "ttfb_ms": 439
       }
     ]
   }

@@ -84,7 +84,11 @@ test("build renders the study, schedule, press, embed and community pages from t
       : `offices last successfully checked ${longDate(checkDates[0])} to ${longDate(checkDates[checkDates.length - 1])}`;
 
   const study = await readFile(path.join(dist, "data-study.html"), "utf8");
-  assert.match(study, /What the published Irish visa decisions show/);
+  assert.match(study, /<title>Irish Visa Approval Rates by Office — 2026 Data Study<\/title>/);
+  assert.match(study, /<h1>Irish visa approval rates by office<\/h1>/);
+  for (const route of ["/new-delhi-visa-decisions", "/beijing-visa-decisions", "/abu-dhabi-visa-decisions", "/abuja-visa-decisions", "/ankara-visa-decisions", "/dublin-visa-decisions"]) {
+    assert.ok(study.includes(`href="${route}"`), `study approval section links ${route}`);
+  }
   // A cumulative list or snapshot is not comparable with one week of a period
   // report, so the study reports the latest-file rows by basis instead of
   // headlining a sum of both.

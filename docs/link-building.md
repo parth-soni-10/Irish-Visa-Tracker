@@ -72,6 +72,22 @@ Rules that keep it honest:
 
 ## 2a. Verified targets, 25 November 2026
 
+## 2b. Lead with the data study
+
+The best link asset is `/data-study`, not the homepage. It carries the six
+office approval shares, publication volume, New Delhi file growth, the method
+note and CSV downloads. Use it when a page already covers approval rates,
+refusals or office comparisons; use a monthly finding when the page is about
+one month's volume.
+
+The ready-to-send data-study pitch and the channel rules are in
+[`docs/outreach/2026-11.md`](outreach/2026-11.md#link-magnet-approval-rates-by-office).
+Start with communities where the project already participates, then university
+international offices and consultants whose pages already publish visa
+guidance. Ask a subreddit or Telegram admin before posting; do not cross-post.
+Five relevant links is the target, and a nofollow community link still counts
+as a discovery signal, not as authority.
+
 Each page below was opened and seen to cover Irish visa decisions, processing
 queues or international-student visa refusals. None had been contacted on that
 date, and Bing knew of no inbound link from any of them. One email each, with

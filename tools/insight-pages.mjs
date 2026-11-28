@@ -88,8 +88,8 @@ const CONTENT_PAGES = [
   {
     file: 'data-study.html',
     route: '/data-study',
-    title: 'Irish Visa Data Study: What Decisions Show',
-    description: 'An original study of published Irish visa decisions across six offices: approval rates, publication volume, New Delhi file growth, closures and method.',
+    title: 'Irish Visa Approval Rates by Office — 2026 Data Study',
+    description: 'Irish visa approval rates by office from the latest published 2026 decision files, with New Delhi, Beijing, Abu Dhabi, Abuja, Ankara and Dublin volume and method.',
   },
   {
     file: 'when-are-visa-decisions-published.html',
@@ -684,7 +684,7 @@ function studyPage(data) {
   }).join('\n        ');
 
   const body = `    <p class="page-kicker">Data study</p>
-    <h1>What the published Irish visa decisions show</h1>
+    <h1>Irish visa approval rates by office</h1>
     <p class="page-meta">2026 edition &bull; ${num(stats.period.decisions)} dated decisions in the latest weekly reports &bull; ${num(stats.series.decisions)} rows in the cumulative and snapshot files &bull; Independent and unofficial</p>
     <p class="page-freshness small-note"><strong>Data freshness:</strong> ${esc(canonicalFreshness(data))}. <a href="/status">All six offices</a>.</p>
 
@@ -695,6 +695,7 @@ function studyPage(data) {
     <section>
       <h2>Approval rates by office</h2>
       <p>The approval share is the number of <strong>approved</strong> rows divided by all decided rows in the latest file the office published. It describes the file, not the applicant. The offices publish different things: New Delhi's file is cumulative, so its rate covers every decision in the file, while Abu Dhabi's latest PDF covers one reporting period.</p>
+      <p>Compare the source file and decision series behind each rate: <a href="/new-delhi-visa-decisions">New Delhi</a> &middot; <a href="/beijing-visa-decisions">Beijing</a> &middot; <a href="/abu-dhabi-visa-decisions">Abu Dhabi</a> &middot; <a href="/abuja-visa-decisions">Abuja</a> &middot; <a href="/ankara-visa-decisions">Ankara</a> &middot; <a href="/dublin-visa-decisions">Dublin</a>.</p>
       ${approvalBars(data)}
       <div class="table-wrap" role="region" aria-label="Approval rate by office" tabindex="0">
         <table class="office-table">
@@ -791,14 +792,15 @@ function studyPage(data) {
       '@context': 'https://schema.org',
       '@type': 'WebPage',
       url: `${SITE}/data-study`,
-      name: 'What the published Irish visa decisions show',
-      description: 'An original data study of published Irish visa decisions by office.',
+      name: 'Irish visa approval rates by office — 2026 data study',
+      description: 'Approval rates by office from the latest published Irish visa decision files, with volume, New Delhi file growth and method.',
       inLanguage: 'en',
       dateModified: asOf,
       isPartOf: { '@id': `${SITE}/#website` },
       about: {
         '@type': 'Dataset',
         name: 'Irish visa decision files',
+        description: 'Published Irish visa decision files from six offices, used to calculate approval rates, publication volume and file growth.',
         url: `${SITE}/data/data_manifest.json`,
         creator: {
           '@type': 'Organization',

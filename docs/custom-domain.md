@@ -1,8 +1,26 @@
 # Custom domain decision and cutover
 
-**Status: decision pending.** The site still serves from
+**Status: decision required by 5 December 2026.** The site still serves from
 `https://irishvisaupdatetracker.pages.dev`. The code side of the cutover is
 already in place; the remaining step is choosing, buying and attaching a domain.
+
+## Recommendation
+
+**Move now, before the first earned links.** Only two URLs are indexed, the
+office pages have no ranking history to preserve, and the new domain can inherit
+the existing canonicals before outreach starts. The candidate is
+`irishvisadecisiontracker.ie` if it is available; a close `.com` is the fallback.
+Do not use a name that implies an official Government of Ireland service.
+
+The alternative is a deliberate **stay on `pages.dev` until 28 November 2027**.
+That is a valid choice, but record it and do not migrate after the office pages
+start ranking. The expensive outcome is drifting into a move after links and
+rankings exist.
+
+| Path | Cost now | Main risk |
+| --- | --- | --- |
+| Move in the next two weeks | Registrar fee, one cutover, one Change of address | Temporary indexing noise while the six priority URLs are still unknown |
+| Stay on `pages.dev` for a year | No fee, no migration | Shared-host trust and link equity stay capped; moving later is harder |
 
 ## Why move
 

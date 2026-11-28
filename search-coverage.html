@@ -125,17 +125,19 @@
   <main id="main-content" tabindex="-1" class="page">
     <p class="page-kicker">Operations · noindex</p>
     <h1>Search coverage dashboard</h1>
-    <p class="page-meta">Weekly snapshot &bull; 2026-11-27 &bull; Source: gsc+bing+cloudflare &bull; This page is not indexed.</p>
+    <p class="page-meta">Weekly snapshot &bull; 2026-11-28 &bull; Source: gsc+bing+cloudflare &bull; This page is not indexed.</p>
     <p class="page-lede">The dashboard answers one question: are the pages we published actually discoverable, and does anyone arrive? It separates Google Search Console indexing and query data from Bing/IndexNow crawl data and Cloudflare Web Analytics traffic, and records the measurement instead of relying on a screenshot or a memory of a dashboard.</p>
 
     <div class="study-grid">
-      <div class="study-stat"><span class="status-kicker">Clicks (28d)</span><strong>61</strong><span>2,242 impressions</span></div>
-      <div class="study-stat"><span class="status-kicker">CTR</span><strong>2.72%</strong><span>Average position 13.2</span></div>
-      <div class="study-stat"><span class="status-kicker">Priority URLs indexed</span><strong>2/15</strong><span>13 unknown to Google</span></div>
+      <div class="study-stat"><span class="status-kicker">Clicks (28d)</span><strong>75</strong><span>2,620 impressions</span></div>
+      <div class="study-stat"><span class="status-kicker">CTR</span><strong>2.86%</strong><span>Average position 12.6</span></div>
+      <div class="study-stat"><span class="status-kicker">Priority URLs indexed</span><strong>2/18</strong><span>16 unknown to Google</span></div>
+      <div class="study-stat"><span class="status-kicker">Office-query pairs</span><strong>0/132</strong><span>0.00% land on an office page</span></div>
+      <div class="study-stat"><span class="status-kicker">Bing indexed</span><strong>32</strong><span>0 inbound links</span></div>
       <div class="study-stat"><span class="status-kicker">Sitemap</span><strong>Pending</strong><span>5 submitted</span></div>
     </div>
 
-    
+    <section class="callout"><h2>Refresh warnings</h2><ul><li>Search Console credentials were not provided; the seeded Search Console section was kept.</li><li>Bing Webmaster credentials were not provided; the seeded Bing section was kept.</li></ul><p>The seed data is shown where a request failed. Fix the credential or quota and rerun; do not read a stale dashboard as fresh.</p></section>
 
     <section>
       <h2>Priority URLs</h2>
@@ -249,14 +251,78 @@
     <td><time datetime="2026-11-27T11:29:22Z">2026-11-27</time></td>
     <td>SUCCESSFUL</td>
     <td>PASS</td>
+  </tr><tr>
+    <td><a href="/daily-summaries">/daily-summaries</a></td>
+    <td><span class="coverage-pill coverage-bad">URL is unknown to Google</span></td>
+    <td>INDEXING_STATE_UNSPECIFIED</td>
+    <td>—</td>
+    <td>PAGE_FETCH_STATE_UNSPECIFIED</td>
+    <td>NEUTRAL</td>
+  </tr><tr>
+    <td><a href="/visa-processing-times">/visa-processing-times</a></td>
+    <td><span class="coverage-pill coverage-bad">URL is unknown to Google</span></td>
+    <td>INDEXING_STATE_UNSPECIFIED</td>
+    <td>—</td>
+    <td>PAGE_FETCH_STATE_UNSPECIFIED</td>
+    <td>NEUTRAL</td>
+  </tr><tr>
+    <td><a href="/stamp-1g-processing-dates">/stamp-1g-processing-dates</a></td>
+    <td><span class="coverage-pill coverage-bad">URL is unknown to Google</span></td>
+    <td>INDEXING_STATE_UNSPECIFIED</td>
+    <td>—</td>
+    <td>PAGE_FETCH_STATE_UNSPECIFIED</td>
+    <td>NEUTRAL</td>
   </tr></tbody>
         </table>
       </div>
     </section>
 
+    <section id="indexing-queue">
+      <h2>Manual indexing queue</h2>
+      <p>These six URLs are the priority set for the 5 December recheck. Google's API can inspect a URL but cannot press <strong>Request indexing</strong>; do that signed in, one URL at a time, after confirming the live page returns 200.</p>
+      <div class="table-wrap" role="region" aria-label="Manual indexing queue" tabindex="0">
+        <table class="office-table stack-table">
+          <caption>Priority URLs awaiting manual indexing</caption>
+          <thead><tr><th scope="col">URL</th><th scope="col">Coverage</th><th scope="col">Last crawl</th><th scope="col">Verdict</th></tr></thead>
+          <tbody><tr>
+    <td><a href="/new-delhi-visa-decisions">/new-delhi-visa-decisions</a></td>
+    <td><span class="coverage-pill coverage-bad">URL is unknown to Google</span></td>
+    <td>—</td>
+    <td>NEUTRAL</td>
+  </tr><tr>
+    <td><a href="/irish-visa-decisions-today">/irish-visa-decisions-today</a></td>
+    <td><span class="coverage-pill coverage-bad">URL is unknown to Google</span></td>
+    <td>—</td>
+    <td>NEUTRAL</td>
+  </tr><tr>
+    <td><a href="/daily-summaries">/daily-summaries</a></td>
+    <td><span class="coverage-pill coverage-bad">URL is unknown to Google</span></td>
+    <td>—</td>
+    <td>NEUTRAL</td>
+  </tr><tr>
+    <td><a href="/visa-processing-times">/visa-processing-times</a></td>
+    <td><span class="coverage-pill coverage-bad">URL is unknown to Google</span></td>
+    <td>—</td>
+    <td>NEUTRAL</td>
+  </tr><tr>
+    <td><a href="/stamp-1g-processing-dates">/stamp-1g-processing-dates</a></td>
+    <td><span class="coverage-pill coverage-bad">URL is unknown to Google</span></td>
+    <td>—</td>
+    <td>NEUTRAL</td>
+  </tr><tr>
+    <td><a href="/monthly-report">/monthly-report</a></td>
+    <td><span class="coverage-pill coverage-bad">URL is unknown to Google</span></td>
+    <td>—</td>
+    <td>NEUTRAL</td>
+  </tr></tbody>
+        </table>
+      </div>
+      <p class="small-note">Sitemap index resubmitted 28 November 2026 at 12:25 UTC. Pending is expected; judge progress after 5 December, not on submission day.</p>
+    </section>
+
     <section id="indexing-scorecard">
       <h2>Indexing scorecard by engine</h2>
-      <p>Checked 2026-11-27. Discovered, crawled and indexed counts come from URL Inspection on the same 15-URL sample used on 25 November. Submitted is the live sitemap URL count (136 URLs across five sitemaps) on 27 November 2026. Bing rows show site-level crawl stats because the API exposes no per-URL index status.</p>
+      <p>Checked 2026-11-28. Discovered, crawled and indexed counts combine URL Inspection on the 18-URL priority sample with the six manual indexing candidates. Submitted is the live sitemap URL count (136 URLs across five sitemaps) on 28 November 2026. Bing rows show site-level crawl stats because the API exposes no per-URL index status.</p>
       <div class="table-wrap" role="region" aria-label="Indexing scorecard by engine" tabindex="0">
         <table class="office-table stack-table">
           <caption>Submitted, discovered, crawled and indexed by search engine</caption>
@@ -269,16 +335,16 @@
     <td>2</td>
     <td>No API exclusion count; /community-timelines is intentionally noindex</td>
     <td><time datetime="2026-11-27T11:29:22Z">2026-11-27</time></td>
-    <td>Pending - 0 errors, 0 warnings across 5 sitemaps</td>
+    <td>Pending - 0 errors, 0 warnings across 5 sitemaps; index resubmitted 28 November 2026</td>
   </tr><tr>
     <th scope="row">Bing</th>
     <td>136</td>
-    <td>31</td>
-    <td>31</td>
-    <td>31</td>
+    <td>32</td>
+    <td>32</td>
+    <td>32</td>
     <td>Not exposed</td>
-    <td><time datetime="2026-11-26T00:00:00Z">2026-11-26</time></td>
-    <td>Processed - 0 crawl errors, 0 crawl issues on 26 Nov</td>
+    <td><time datetime="2026-11-27T00:00:00Z">2026-11-27</time></td>
+    <td>Processed - 0 crawl errors, 0 crawl issues on 27 November</td>
   </tr><tr>
     <th scope="row">Yandex</th>
     <td>0</td>
@@ -374,15 +440,80 @@
       </div>
     </section>
 
+    <section id="leading-indicators">
+      <h2>Leading indicators</h2>
+      <p>These are the weekly measures that move before clicks do. Query/page pairs come from the last 28 days of Search Console data; a pair is one query landing on one page, so a query can appear more than once.</p>
+      <div class="table-wrap" role="region" aria-label="Weekly leading indicators" tabindex="0">
+        <table class="office-table stack-table">
+          <caption>Coverage and intent, current snapshot</caption>
+          <thead><tr><th scope="col">Indicator</th><th scope="col">Reading</th><th scope="col">Context</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Query/page pairs on office pages</th><td>0 of 132</td><td>132 on the homepage, 0 elsewhere; 0.00% office share</td></tr>
+            <tr><th scope="row">Branded / non-branded clicks</th><td>12 / 63</td><td>24 / 2,596 impressions</td></tr>
+            <tr><th scope="row">Google-indexed URLs by family</th><td>Core page 2/26 &middot; Office hub 0/6 &middot; Report hub 0/7 &middot; Dated report 0/62 &middot; Monthly report 0/11 &middot; Date view 0/24</td><td>Priority sample; full table above</td></tr>
+            <tr><th scope="row">Bing indexed URLs</th><td>32</td><td>0 inbound links; Bing remains a secondary channel</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <h3>Office-intent queries landing on the homepage</h3>
+      <div class="table-wrap" role="region" aria-label="Office-intent queries landing on the homepage" tabindex="0">
+        <table class="office-table stack-table">
+          <caption>Queries that should have an office page, 28-day window</caption>
+          <thead><tr><th scope="col">Query</th><th scope="col">Impressions</th><th scope="col">Clicks</th><th scope="col">Position</th><th scope="col">Landing page</th></tr></thead>
+          <tbody><tr>
+    <th scope="row">delhi ireland embassy visa decisions</th>
+    <td>14</td><td>0</td><td>5.9</td>
+    <td><a href="https://irishvisaupdatetracker.pages.dev/">//</a></td>
+  </tr><tr>
+    <th scope="row">ireland delhi visa decisions</th>
+    <td>17</td><td>0</td><td>6.6</td>
+    <td><a href="https://irishvisaupdatetracker.pages.dev/">//</a></td>
+  </tr><tr>
+    <th scope="row">ireland embassy new delhi visa decisions</th>
+    <td>10</td><td>0</td><td>5.9</td>
+    <td><a href="https://irishvisaupdatetracker.pages.dev/">//</a></td>
+  </tr><tr>
+    <th scope="row">irish embassy new delhi visa decisions</th>
+    <td>24</td><td>0</td><td>5.4</td>
+    <td><a href="https://irishvisaupdatetracker.pages.dev/">//</a></td>
+  </tr><tr>
+    <th scope="row">visa decisions new delhi</th>
+    <td>46</td><td>0</td><td>6.4</td>
+    <td><a href="https://irishvisaupdatetracker.pages.dev/">//</a></td>
+  </tr><tr>
+    <th scope="row">irish visa decisions new delhi</th>
+    <td>24</td><td>0</td><td>6.0</td>
+    <td><a href="https://irishvisaupdatetracker.pages.dev/">//</a></td>
+  </tr><tr>
+    <th scope="row">new delhi ireland visa decisions</th>
+    <td>9</td><td>0</td><td>6.4</td>
+    <td><a href="https://irishvisaupdatetracker.pages.dev/">//</a></td>
+  </tr><tr>
+    <th scope="row">dublin visa decisions</th>
+    <td>11</td><td>0</td><td>19.3</td>
+    <td><a href="https://irishvisaupdatetracker.pages.dev/">//</a></td>
+  </tr><tr>
+    <th scope="row">ireland visa decision new delhi</th>
+    <td>40</td><td>0</td><td>8.6</td>
+    <td><a href="https://irishvisaupdatetracker.pages.dev/">//</a></td>
+  </tr><tr>
+    <th scope="row">ireland embassy india visa decision</th>
+    <td>25</td><td>0</td><td>12.2</td>
+    <td><a href="https://irishvisaupdatetracker.pages.dev/">//</a></td>
+  </tr></tbody>
+        </table>
+      </div>
+    </section>
+
     <section>
       <h2>Queries and pages</h2>
       <div class="table-wrap" role="region" aria-label="Search performance by page" tabindex="0">
         <table class="office-table stack-table">
-          <caption>Search Analytics, 2026-10-29 to 2026-11-25</caption>
+          <caption>Search Analytics, 2026-10-30 to 2026-11-26</caption>
           <thead><tr><th scope="col">Page</th><th scope="col">Clicks</th><th scope="col">Impressions</th><th scope="col">CTR</th><th scope="col">Position</th></tr></thead>
           <tbody><tr>
     <td><a href="https://irishvisaupdatetracker.pages.dev/">//</a></td>
-    <td>61</td><td>2,242</td><td>2.72%</td><td>13.2</td>
+    <td>75</td><td>2,620</td><td>2.86%</td><td>12.6</td>
   </tr></tbody>
         </table>
       </div>
@@ -396,7 +527,7 @@
           <thead><tr><th scope="col">Sitemap</th><th scope="col">Last submitted</th><th scope="col">State</th><th scope="col">Errors</th><th scope="col">Warnings</th></tr></thead>
           <tbody><tr>
     <td><a href="https://irishvisaupdatetracker.pages.dev/sitemap.xml">https://irishvisaupdatetracker.pages.dev/sitemap.xml</a></td>
-    <td>2026-11-25</td>
+    <td>2026-11-28</td>
     <td>Pending</td>
     <td>0</td><td>0</td>
   </tr><tr>
@@ -428,14 +559,8 @@
       <h2>Bing and IndexNow</h2>
       <p><strong>Status:</strong> Connected (measured through the Freebuff Bing integration; BING_WEBMASTER_API_KEY is still unset for the weekly script). IndexNow submits new report permalinks, monthly pages and date pages; Google does not consume IndexNow, so this is a complement, not a substitute.</p>
       <pre class="coverage-json" tabindex="0" role="region" aria-label="Bing crawl statistics">{
-  &quot;through&quot;: &quot;2026-11-26&quot;,
+  &quot;through&quot;: &quot;2026-11-27&quot;,
   &quot;last_7_days&quot;: [
-    {
-      &quot;date&quot;: &quot;2026-11-20&quot;,
-      &quot;crawled_pages&quot;: 0,
-      &quot;in_index&quot;: 0,
-      &quot;crawl_errors&quot;: 0
-    },
     {
       &quot;date&quot;: &quot;2026-11-21&quot;,
       &quot;crawled_pages&quot;: 0,
@@ -471,10 +596,17 @@
       &quot;crawled_pages&quot;: 31,
       &quot;in_index&quot;: 31,
       &quot;crawl_errors&quot;: 0
+    },
+    {
+      &quot;date&quot;: &quot;2026-11-27&quot;,
+      &quot;crawled_pages&quot;: 1,
+      &quot;in_index&quot;: 32,
+      &quot;crawl_errors&quot;: 0,
+      &quot;in_links&quot;: 0
     }
   ],
   &quot;issues&quot;: 0,
-  &quot;search_performance&quot;: &quot;0 impressions and 0 clicks for every day 11-25 November&quot;,
+  &quot;search_performance&quot;: &quot;0 impressions and 0 clicks for every day 25-27 November&quot;,
   &quot;url_info&quot;: &quot;Per-URL index detail not exposed by the API (LIST_CHILD_URLS returns no rows)&quot;
 }</pre>
 
@@ -482,12 +614,12 @@
 
     <section id="cloudflare-analytics">
       <h2>Cloudflare Web Analytics</h2>
-      <p><strong>Cloudflare Web Analytics (RUM)</strong>, 2026-10-30 to 2026-11-27 (28 days). These are sampled browser beacons, not server logs: visitors who block the beacon are missing, so read them as trends.</p>
+      <p><strong>Cloudflare Web Analytics (RUM)</strong>, 2026-10-31 to 2026-11-28 (28 days). These are sampled browser beacons, not server logs: visitors who block the beacon are missing, so read them as trends.</p>
       <div class="study-grid">
-        <div class="study-stat"><span class="status-kicker">Pageviews</span><strong>950</strong><span>470 visits</span></div>
-        <div class="study-stat"><span class="status-kicker">Human pageviews</span><strong>690</strong><span>260 from bots</span></div>
-        <div class="study-stat"><span class="status-kicker">Subpage share</span><strong>5.80%</strong><span>650 homepage pageviews</span></div>
-        <div class="study-stat"><span class="status-kicker">Mobile LCP (p75)</span><strong>1,060 ms</strong><span>510 samples</span></div>
+        <div class="study-stat"><span class="status-kicker">Pageviews</span><strong>1,300</strong><span>540 visits</span></div>
+        <div class="study-stat"><span class="status-kicker">Human pageviews</span><strong>1,040</strong><span>260 from bots</span></div>
+        <div class="study-stat"><span class="status-kicker">Subpage share</span><strong>6.73%</strong><span>970 homepage pageviews</span></div>
+        <div class="study-stat"><span class="status-kicker">Mobile LCP (p75)</span><strong>972 ms</strong><span>800 samples</span></div>
       </div>
       <h3>Top pages</h3>
       <div class="table-wrap" role="region" aria-label="Cloudflare pageviews by path" tabindex="0">
@@ -496,13 +628,16 @@
           <thead><tr><th scope="col">Path</th><th scope="col">Pageviews</th><th scope="col">Visits</th></tr></thead>
           <tbody><tr>
     <td><a href="/">/</a></td>
-    <td>700</td><td>240</td>
+    <td>1,020</td><td>310</td>
   </tr><tr>
     <td><a href="/help">/help</a></td>
-    <td>30</td><td>30</td>
+    <td>50</td><td>30</td>
   </tr><tr>
     <td><a href="/daily-summaries">/daily-summaries</a></td>
     <td>30</td><td>30</td>
+  </tr><tr>
+    <td><a href="/visa-processing-times">/visa-processing-times</a></td>
+    <td>20</td><td>20</td>
   </tr><tr>
     <td><a href="/privacy">/privacy</a></td>
     <td>20</td><td>20</td>
@@ -513,16 +648,13 @@
     <td><a href="/contact">/contact</a></td>
     <td>20</td><td>20</td>
   </tr><tr>
+    <td><a href="/status">/status</a></td>
+    <td>20</td><td>20</td>
+  </tr><tr>
     <td><a href="/about">/about</a></td>
     <td>20</td><td>20</td>
   </tr><tr>
     <td><a href="/monthly-report">/monthly-report</a></td>
-    <td>20</td><td>20</td>
-  </tr><tr>
-    <td><a href="/status">/status</a></td>
-    <td>20</td><td>20</td>
-  </tr><tr>
-    <td><a href="/visa-processing-times">/visa-processing-times</a></td>
     <td>20</td><td>20</td>
   </tr></tbody>
         </table>
@@ -534,14 +666,14 @@
           <thead><tr><th scope="col">Device</th><th scope="col">Samples</th><th scope="col">LCP</th><th scope="col">INP</th><th scope="col">CLS</th><th scope="col">FCP</th><th scope="col">TTFB</th></tr></thead>
           <tbody><tr>
     <th scope="row">mobile</th>
-    <td>510</td>
-    <td>1,060 ms</td><td>168 ms</td><td>0.015</td>
-    <td>1,060 ms</td><td>696 ms</td>
+    <td>800</td>
+    <td>972 ms</td><td>168 ms</td><td>0</td>
+    <td>852 ms</td><td>508 ms</td>
   </tr><tr>
     <th scope="row">desktop</th>
-    <td>170</td>
-    <td>1,228 ms</td><td>304 ms</td><td>0.034</td>
-    <td>1,228 ms</td><td>716 ms</td>
+    <td>250</td>
+    <td>1,110 ms</td><td>304 ms</td><td>0.034</td>
+    <td>1,228 ms</td><td>439 ms</td>
   </tr></tbody>
         </table>
       </div>
@@ -552,13 +684,17 @@
           <caption>Pageviews by country</caption>
           <thead><tr><th scope="col">Country</th><th scope="col">Pageviews</th></tr></thead>
           <tbody><tr>
-    <th scope="row">IN</th><td>460</td>
+    <th scope="row">IN</th><td>600</td>
   </tr><tr>
-    <th scope="row">IE</th><td>460</td>
+    <th scope="row">IE</th><td>530</td>
   </tr><tr>
-    <th scope="row">US</th><td>20</td>
+    <th scope="row">BD</th><td>70</td>
   </tr><tr>
-    <th scope="row">GB</th><td>10</td>
+    <th scope="row">GB</th><td>40</td>
+  </tr><tr>
+    <th scope="row">US</th><td>30</td>
+  </tr><tr>
+    <th scope="row">SA</th><td>30</td>
   </tr></tbody>
         </table>
       </div>

@@ -33,6 +33,29 @@ not an indexing campaign.
 
 ## Technical health (monthly or after a cutover)
 
+## Priority indexing queue — 28 November 2026
+
+All six URLs below returned **URL is unknown to Google** in URL Inspection on
+28 November 2026. The sitemap index was resubmitted at 12:25 UTC the same day
+and is pending with zero errors. Request indexing is a signed-in action; the API
+cannot press the button. Do one URL at a time, only after the live page returns
+200, and record the date here.
+
+| URL | Inspected 28 Nov | Requested | Recheck |
+| --- | --- | --- | --- |
+| `/new-delhi-visa-decisions` | Unknown | — | 5 Dec 2026 |
+| `/irish-visa-decisions-today` | Unknown | — | 5 Dec 2026 |
+| `/daily-summaries` | Unknown | — | 5 Dec 2026 |
+| `/visa-processing-times` | Unknown | — | 5 Dec 2026 |
+| `/stamp-1g-processing-dates` | Unknown | — | 5 Dec 2026 |
+| `/monthly-report` | Unknown | — | 5 Dec 2026 |
+
+The weekly coverage dashboard carries the same queue with live coverage states,
+so update this table only when a request is actually made. Do not mass-request
+the 136 sitemap URLs; the target is 8–10 indexed URLs by 15 December 2026.
+
+## Technical health (monthly or after a cutover)
+
 - **Sitemaps:** keep the index at
   `https://irishvisaupdatetracker.pages.dev/sitemap.xml` (or the custom-domain
   equivalent) and its four children in Search Console — the children give

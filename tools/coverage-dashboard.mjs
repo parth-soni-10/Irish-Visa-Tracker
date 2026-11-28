@@ -38,13 +38,27 @@ const DATA_FILE = path.join(ROOT, 'data', 'search-coverage.json');
 const HTML_FILE = path.join(ROOT, 'search-coverage.html');
 const GSC_SCOPE = 'https://www.googleapis.com/auth/webmasters.readonly';
 const OFFICE_SLUGS = ['new-delhi', 'beijing', 'abu-dhabi', 'abuja', 'ankara', 'dublin'];
+const MANUAL_INDEXING_ROUTES = [
+  '/new-delhi-visa-decisions',
+  '/irish-visa-decisions-today',
+  '/daily-summaries',
+  '/visa-processing-times',
+  '/stamp-1g-processing-dates',
+  '/monthly-report',
+];
+const OFFICE_PAGE = /^\/(?:new-delhi|beijing|abu-dhabi|abuja|ankara|dublin)-visa-decisions\/?$/;
+const OFFICE_QUERY = /\b(?:new delhi|delhi|beijing|abu dhabi|abuja|ankara|dublin|ndvo|embassy|vfs)\b/i;
+// Exact navigational variants. A broad substring would count long-tail research
+// queries such as "ireland visa tracking weekly decisions" as branded.
+const BRANDED_QUERY = /^(?:ireland visa tracking|ireland visa decision tracking|irish visa tracker|irish visa tracking|irish visa decision tracker|irishvisaupdatetracker)$/i;
 
 /** The weekly sample: core pages, every office hub, report hubs, the newest
  *  report per office, the newest monthly report and the newest date view. */
 export function priorityRoutes(root = ROOT) {
   const routes = [
     '/', '/irish-visa-decisions-today', '/vfs-tracking', '/reports', '/monthly-report',
-    '/all-pages', '/decisions', '/data-study',
+    '/all-pages', '/decisions', '/data-study', '/daily-summaries',
+    '/visa-processing-times', '/stamp-1g-processing-dates',
   ];
   const manifest = readJson(path.join(root, 'data', 'data_manifest.json'), { offices: [] });
   const slugs = [...new Set([
@@ -160,7 +174,7 @@ async function gscSnapshot(site, token, priority = []) {
       startDate: period.start,
       endDate: period.end,
       dimensions: ['query', 'page'],
-      rowLimit: 100,
+      rowLimit: 1000,
     }),
   });
   const rows = Array.isArray(analytics.rows) ? analytics.rows : [];
@@ -187,6 +201,36 @@ async function gscSnapshot(site, token, priority = []) {
     ctr: item.impressions ? item.clicks / item.impressions : 0,
     position: item.impressions ? item.positionWeighted / item.impressions : 0,
   })).sort((a, b) => b.impressions - a.impressions);
+
+  const queryPages = rows.map((row) => ({
+    query: row.keys && row.keys[0] ? row.keys[0] : '',
+    page: row.keys && row.keys[1] ? row.keys[1] : '',
+    clicks: Number(row.clicks) || 0,
+    impressions: Number(row.impressions) || 0,
+    position: Number(row.position) || 0,
+  })).filter((row) => row.query && row.page)
+    .sort((a, b) => b.impressions - a.impressions);
+
+  const queryMap = new Map();
+  for (const row of queryPages) {
+    if (!queryMap.has(row.query)) queryMap.set(row.query, { query: row.query, clicks: 0, impressions: 0, positionWeighted: 0 });
+    const item = queryMap.get(row.query);
+    item.clicks += row.clicks;
+    item.impressions += row.impressions;
+    item.positionWeighted += row.position * row.impressions;
+  }
+  const queries = [...queryMap.values()].map((item) => ({
+    query: item.query,
+    clicks: item.clicks,
+    impressions: item.impressions,
+    position: item.impressions ? item.positionWeighted / item.impressions : 0,
+  })).sort((a, b) => b.impressions - a.impressions);
+  const branded = queries.reduce((acc, item) => {
+    const bucket = BRANDED_QUERY.test(item.query) ? 'branded' : 'nonBranded';
+    acc[bucket].clicks += item.clicks;
+    acc[bucket].impressions += item.impressions;
+    return acc;
+  }, { branded: { clicks: 0, impressions: 0 }, nonBranded: { clicks: 0, impressions: 0 } });
 
   const sitemapsPayload = await requestJson(`${base}/sitemaps`, {
     headers: { Authorization: `Bearer ${token}` },
@@ -235,6 +279,9 @@ async function gscSnapshot(site, token, priority = []) {
       position: totals.impressions ? totals.positionWeighted / totals.impressions : 0,
     },
     pages,
+    queries,
+    queryPages,
+    branded,
     priorityUrls,
     sitemaps,
   };
@@ -359,9 +406,96 @@ function coverageClass(value) {
   return 'coverage-warn';
 }
 
+export function pageFamily(page) {
+  let pathname = String(page || '');
+  try {
+    if (/^https?:\/\//i.test(pathname)) pathname = new URL(pathname).pathname;
+  } catch { /* keep the raw value */ }
+  pathname = pathname.split('?')[0] || '/';
+  if (pathname === '/') return 'homepage';
+  if (OFFICE_PAGE.test(pathname)) return 'office';
+  if (pathname.startsWith('/reports/')) return 'report';
+  if (pathname === '/monthly-report' || pathname.startsWith('/monthly-report/')) return 'monthly';
+  if (pathname.startsWith('/decisions/')) return 'date';
+  return 'other';
+}
+
+/**
+ * The weekly leading indicators. Query/page rows are the source when the
+ * Search Console refresh captured them; the seeded summary is the fallback so
+ * an old snapshot can still show what was measured without inventing rows.
+ */
+export function summariseSearchIntent(gsc = {}, scorecard = null) {
+  const rows = Array.isArray(gsc.queryPages) ? gsc.queryPages : [];
+  const seed = gsc.queryPageSummary || null;
+  let captured = 0;
+  let homepagePairs = 0;
+  let officePairs = 0;
+  let otherPairs = 0;
+  let officeClicks = 0;
+  let officeImpressions = 0;
+  if (rows.length) {
+    captured = rows.length;
+    for (const row of rows) {
+      const family = pageFamily(row.page);
+      if (family === 'homepage') homepagePairs += 1;
+      else if (family === 'office') {
+        officePairs += 1;
+        officeClicks += Number(row.clicks) || 0;
+        officeImpressions += Number(row.impressions) || 0;
+      } else otherPairs += 1;
+    }
+  } else if (seed) {
+    captured = Number(seed.captured) || 0;
+    homepagePairs = Number(seed.homepagePairs) || 0;
+    officePairs = Number(seed.officePairs) || 0;
+    otherPairs = Number(seed.otherPairs) || 0;
+    officeClicks = Number(seed.officeClicks) || 0;
+    officeImpressions = Number(seed.officeImpressions) || 0;
+  }
+
+  const queries = Array.isArray(gsc.queries) ? gsc.queries : [];
+  let branded = gsc.branded && typeof gsc.branded === 'object' ? gsc.branded : null;
+  if (queries.length) {
+    branded = queries.reduce((acc, item) => {
+      const bucket = BRANDED_QUERY.test(String(item.query || '')) ? 'branded' : 'nonBranded';
+      acc[bucket].clicks += Number(item.clicks) || 0;
+      acc[bucket].impressions += Number(item.impressions) || 0;
+      return acc;
+    }, { branded: { clicks: 0, impressions: 0 }, nonBranded: { clicks: 0, impressions: 0 } });
+  }
+
+  const engines = scorecard && Array.isArray(scorecard.engines) ? scorecard.engines : [];
+  const bingEngine = engines.find((engine) => /bing/i.test(String(engine.engine || '')));
+  const bingIndexed = bingEngine && bingEngine.indexed != null ? Number(bingEngine.indexed) : null;
+  const families = scorecard && Array.isArray(scorecard.families) ? scorecard.families : [];
+  const examples = !rows.length && Array.isArray(gsc.officeQueryExamples)
+    ? gsc.officeQueryExamples
+    : [];
+
+  return {
+    captured,
+    homepagePairs,
+    officePairs,
+    otherPairs,
+    officeShare: captured ? officePairs / captured : null,
+    officeClicks,
+    officeImpressions,
+    brandedClicks: branded ? Number(branded.branded && branded.branded.clicks) || 0 : null,
+    brandedImpressions: branded ? Number(branded.branded && branded.branded.impressions) || 0 : null,
+    nonBrandedClicks: branded ? Number(branded.nonBranded && branded.nonBranded.clicks) || 0 : null,
+    nonBrandedImpressions: branded ? Number(branded.nonBranded && branded.nonBranded.impressions) || 0 : null,
+    bingIndexed: Number.isFinite(bingIndexed) ? bingIndexed : null,
+    families,
+    rows,
+    examples,
+  };
+}
+
 export function renderCoverageDashboard(data) {
   const gsc = data.gsc || {};
   const totals = gsc.totals || {};
+  const intent = summariseSearchIntent(gsc, data.indexing_scorecard);
   const urls = Array.isArray(gsc.priorityUrls) ? gsc.priorityUrls : [];
   const indexed = urls.filter((item) => /indexed/i.test(item.coverageState || '') && !/not indexed/i.test(item.coverageState || '')).length;
   const unknown = urls.filter((item) => /unknown/i.test(item.coverageState || '')).length;
@@ -379,6 +513,15 @@ export function renderCoverageDashboard(data) {
     <td>${esc(item.pageFetchState || '—')}</td>
     <td>${esc(item.verdict || '—')}</td>
   </tr>`).join('');
+  const queueRows = MANUAL_INDEXING_ROUTES.map((route) => {
+    const item = urls.find((candidate) => candidate.url === route) || { url: route, coverageState: 'Not in this sample', indexingState: '', lastCrawlTime: '', pageFetchState: '', verdict: '' };
+    return `<tr>
+    <td><a href="${esc(item.url)}">${esc(item.url)}</a></td>
+    <td><span class="coverage-pill ${coverageClass(item.coverageState)}">${esc(item.coverageState || 'No data')}</span></td>
+    <td>${item.lastCrawlTime ? `<time datetime="${esc(item.lastCrawlTime)}">${esc(day(item.lastCrawlTime))}</time>` : '—'}</td>
+    <td>${esc(item.verdict || '—')}</td>
+  </tr>`;
+  }).join('');
   const pageRows = (Array.isArray(gsc.pages) ? gsc.pages : []).map((item) => `<tr>
     <td><a href="${esc(item.page)}">${esc(item.page.replace(SITE, '/'))}</a></td>
     <td>${num(item.clicks)}</td><td>${num(item.impressions)}</td><td>${pct(item.ctr)}</td><td>${(Number(item.position) || 0).toFixed(1)}</td>
@@ -398,8 +541,28 @@ export function renderCoverageDashboard(data) {
   const cfCountries = cloudflare && Array.isArray(cloudflare.countries) ? cloudflare.countries : [];
   const cfVitals = cloudflare && Array.isArray(cloudflare.web_vitals) ? cloudflare.web_vitals : [];
   const mobileVitals = cfVitals.find((item) => /mobile/i.test(String(item.device || ''))) || null;
+  const bingCrawlRows = bing.crawlStats && Array.isArray(bing.crawlStats.last_7_days)
+    ? bing.crawlStats.last_7_days
+    : [];
+  const bingLast = bingCrawlRows[bingCrawlRows.length - 1] || null;
+  const bingInbound = bing.inboundLinks != null
+    ? bing.inboundLinks
+    : (bingLast && bingLast.in_links != null ? bingLast.in_links : null);
   const count = (value) => (value == null ? '—' : num(value));
   const ms = (value) => (value == null ? '—' : `${num(value)} ms`);
+  const share = (value) => (value == null ? '—' : pct(value));
+  const familySummary = intent.families.length
+    ? intent.families.map((item) => `${item.family} ${count(item.google && item.google.indexed)}/${count(item.submitted)}`).join(' &middot; ')
+    : 'Not captured';
+  const officeQuerySource = intent.rows.length ? intent.rows : intent.examples;
+  const officeQueryRows = officeQuerySource
+    .filter((item) => pageFamily(item.page) === 'homepage' && OFFICE_QUERY.test(String(item.query || '')))
+    .slice(0, 15)
+    .map((item) => `<tr>
+    <th scope="row">${esc(item.query)}</th>
+    <td>${num(item.impressions)}</td><td>${num(item.clicks)}</td><td>${(Number(item.position) || 0).toFixed(1)}</td>
+    <td><a href="${esc(item.page)}">${esc(item.page.replace(SITE, '/'))}</a></td>
+  </tr>`).join('');
   const humanShare = (value) => (cfTraffic && cfTraffic.humanPageviews
     ? pct(Number(value || 0) / cfTraffic.humanPageviews)
     : '—');
@@ -514,6 +677,8 @@ export function renderCoverageDashboard(data) {
       <div class="study-stat"><span class="status-kicker">Clicks (28d)</span><strong>${num(totals.clicks)}</strong><span>${num(totals.impressions)} impressions</span></div>
       <div class="study-stat"><span class="status-kicker">CTR</span><strong>${pct(totals.ctr)}</strong><span>Average position ${(Number(totals.position) || 0).toFixed(1)}</span></div>
       <div class="study-stat"><span class="status-kicker">Priority URLs indexed</span><strong>${indexed}/${urls.length}</strong><span>${unknown} unknown to Google</span></div>
+      <div class="study-stat"><span class="status-kicker">Office-query pairs</span><strong>${intent.captured ? `${num(intent.officePairs)}/${num(intent.captured)}` : '—'}</strong><span>${intent.captured ? `${share(intent.officeShare)} land on an office page` : 'Query/page rows not captured'}</span></div>
+      <div class="study-stat"><span class="status-kicker">Bing indexed</span><strong>${count(intent.bingIndexed)}</strong><span>${count(bingInbound)} inbound links</span></div>
       <div class="study-stat"><span class="status-kicker">Sitemap</span><strong>${pending ? 'Pending' : (sitemaps.length ? 'Processed' : 'None')}</strong><span>${sitemaps.length} submitted</span></div>
     </div>
 
@@ -531,7 +696,45 @@ export function renderCoverageDashboard(data) {
       </div>` : '<p>No URL inspection rows. Run the refresh with Search Console credentials.</p>'}
     </section>
 
+    <section id="indexing-queue">
+      <h2>Manual indexing queue</h2>
+      <p>These six URLs are the priority set for the 5 December recheck. Google's API can inspect a URL but cannot press <strong>Request indexing</strong>; do that signed in, one URL at a time, after confirming the live page returns 200.</p>
+      <div class="table-wrap" role="region" aria-label="Manual indexing queue" tabindex="0">
+        <table class="office-table stack-table">
+          <caption>Priority URLs awaiting manual indexing</caption>
+          <thead><tr><th scope="col">URL</th><th scope="col">Coverage</th><th scope="col">Last crawl</th><th scope="col">Verdict</th></tr></thead>
+          <tbody>${queueRows}</tbody>
+        </table>
+      </div>
+      <p class="small-note">Sitemap index resubmitted 28 November 2026 at 12:25 UTC. Pending is expected; judge progress after 5 December, not on submission day.</p>
+    </section>
+
     ${scorecardSection}
+
+    <section id="leading-indicators">
+      <h2>Leading indicators</h2>
+      <p>These are the weekly measures that move before clicks do. Query/page pairs come from the last 28 days of Search Console data; a pair is one query landing on one page, so a query can appear more than once.</p>
+      <div class="table-wrap" role="region" aria-label="Weekly leading indicators" tabindex="0">
+        <table class="office-table stack-table">
+          <caption>Coverage and intent, current snapshot</caption>
+          <thead><tr><th scope="col">Indicator</th><th scope="col">Reading</th><th scope="col">Context</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Query/page pairs on office pages</th><td>${intent.captured ? `${num(intent.officePairs)} of ${num(intent.captured)}` : 'Not captured'}</td><td>${intent.captured ? `${num(intent.homepagePairs)} on the homepage, ${num(intent.otherPairs)} elsewhere; ${share(intent.officeShare)} office share` : 'Run with Search Console credentials'}</td></tr>
+            <tr><th scope="row">Branded / non-branded clicks</th><td>${intent.brandedClicks == null ? 'Not captured' : `${num(intent.brandedClicks)} / ${num(intent.nonBrandedClicks)}`}</td><td>${intent.brandedClicks == null ? 'No query breakdown in this snapshot' : `${num(intent.brandedImpressions)} / ${num(intent.nonBrandedImpressions)} impressions`}</td></tr>
+            <tr><th scope="row">Google-indexed URLs by family</th><td>${familySummary}</td><td>Priority sample; full table above</td></tr>
+            <tr><th scope="row">Bing indexed URLs</th><td>${count(intent.bingIndexed)}</td><td>${count(bingInbound)} inbound links; Bing remains a secondary channel</td></tr>
+          </tbody>
+        </table>
+      </div>
+      ${officeQueryRows ? `<h3>Office-intent queries landing on the homepage</h3>
+      <div class="table-wrap" role="region" aria-label="Office-intent queries landing on the homepage" tabindex="0">
+        <table class="office-table stack-table">
+          <caption>Queries that should have an office page, 28-day window</caption>
+          <thead><tr><th scope="col">Query</th><th scope="col">Impressions</th><th scope="col">Clicks</th><th scope="col">Position</th><th scope="col">Landing page</th></tr></thead>
+          <tbody>${officeQueryRows}</tbody>
+        </table>
+      </div>` : '<p class="small-note">No office-intent query/page rows in this snapshot. The next Search Console refresh fills this table.</p>'}
+    </section>
 
     <section>
       <h2>Queries and pages</h2>
