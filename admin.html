@@ -180,7 +180,14 @@
     </div>
     <div class="admin-card">
       <h2>Conversion funnel</h2>
-      <p class="admin-status">Last 30 days, anonymous events only. The aggregation reports device and office dimensions; legacy rows appear as unknown.</p>
+      <p class="admin-status">Anonymous events only. Select 7 days for the first clean post-deploy window; the aggregation reports device and office dimensions and legacy rows appear as unknown.</p>
+      <p class="admin-status"><label for="admin-funnel-days">Window</label>
+        <select id="admin-funnel-days">
+          <option value="7">7 days</option>
+          <option value="30" selected>30 days</option>
+          <option value="90">90 days</option>
+        </select>
+      </p>
       <pre id="admin-funnel" class="admin-pre">Not loaded.</pre>
     </div>
     <div class="admin-card">

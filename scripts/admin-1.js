@@ -1,6 +1,7 @@
 (function () {
     var token = document.getElementById('admin-token');
     var status = document.getElementById('admin-status');
+    var funnelDays = document.getElementById('admin-funnel-days');
     var panels = {
       health: document.getElementById('admin-health'),
       quality: document.getElementById('admin-quality'),
@@ -27,7 +28,8 @@
       setStatus('Loading\u2026');
       var endpoints = ['health', 'quality', 'metrics', 'latency', 'funnel', 'errors'];
       Promise.all(endpoints.map(function (name) {
-        return fetch('/api/admin/' + name, { headers: { Authorization: 'Bearer ' + value } })
+        var path = '/api/admin/' + name + (name === 'funnel' ? '?days=' + encodeURIComponent(funnelDays.value) : '');
+        return fetch(path, { headers: { Authorization: 'Bearer ' + value } })
           .then(function (r) { return r.json().then(function (body) { return { name: name, ok: r.ok, body: body }; }); })
           .catch(function (e) { return { name: name, ok: false, body: { error: e.message } }; });
       })).then(function (results) {
@@ -102,6 +104,7 @@
     });
 
     document.getElementById('admin-refresh').addEventListener('click', load);
+    funnelDays.addEventListener('change', load);
     document.getElementById('admin-clear').addEventListener('click', function () {
       sessionStorage.removeItem('admin-token');
       token.value = '';

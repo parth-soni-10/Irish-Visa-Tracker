@@ -145,6 +145,16 @@ const appScript = await get('/scripts/index-sw.js');
 check('app script serves', appScript.status === 200, 'HTTP ' + appScript.status);
 checkNoStore('app script', appScript);
 
+// A Pages deploy can succeed while serving an older homepage bundle. Keep the
+// funnel contract in the post-deploy check so a missing event is a failed
+// release, not a week of zeroes discovered later.
+const appBundle = await get('/scripts/index-bundle.js');
+check('homepage bundle serves', appBundle.status === 200 && appBundle.type.includes('javascript'), 'HTTP ' + appBundle.status + ' ' + appBundle.type);
+const requiredFunnelEvents = ['homepage_view', 'search_started', 'application_search', 'search_no_result', 'alert_cta_view', 'watchlist_added'];
+const missingFunnelEvents = requiredFunnelEvents.filter((event) => !appBundle.text.includes(event));
+check('homepage bundle carries the funnel events', missingFunnelEvents.length === 0,
+  missingFunnelEvents.length ? 'missing ' + missingFunnelEvents.join(', ') : requiredFunnelEvents.length + ' events');
+
 const icon = await get('/icon-192.png');
 check('manifest icon serves', icon.status === 200 && icon.type.includes('image/png'), 'HTTP ' + icon.status + ' ' + icon.type);
 

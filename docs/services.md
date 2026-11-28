@@ -75,7 +75,9 @@ D1 also stores the operational counters and the activation funnel:
   `application_search` is deduplicated across the Enter keydown/submit pair;
   `search_no_result` is emitted once per settled valid search; `alert_cta_view`
   is once per search when a result or no-result CTA is rendered. It stores no
-  email address, IP address, cookie or free text.
+  email address, IP address, cookie or free text. `/api/admin/funnel?days=7`
+  returns a seven-day window (bounded to 1–90 days; the default remains 30) so
+  the first clean post-deploy week is not mixed with older instrumentation.
 
 ## Current status
 

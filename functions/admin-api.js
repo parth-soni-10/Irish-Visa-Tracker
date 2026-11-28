@@ -250,6 +250,17 @@ const FUNNEL_STEPS = [
   { label: 'Telegram opened', event: 'alert_telegram_opened' },
 ];
 
+/** Funnel windows are read-only and deliberately bounded. The default stays
+ *  30 days for existing callers; ?days=7 isolates the first clean week after
+ *  a deploy that adds new events. */
+function funnelWindowDays(request) {
+  const raw = new URL(request.url).searchParams.get('days');
+  if (raw == null || raw === '') return 30;
+  const days = Number(raw);
+  if (!Number.isFinite(days) || days < 1) return 30;
+  return Math.min(90, Math.floor(days));
+}
+
 function countsBy(rows, key) {
   const result = {};
   for (const row of rows || []) {
@@ -265,27 +276,28 @@ export async function handleConversionFunnel(request, env) {
   if (!auth.authorized) return auth.response;
 
   try {
-    const windowDays = 30;
+    const windowDays = funnelWindowDays(request);
+    const windowOffset = `-${windowDays} days`;
     const [events, devices, offices] = await Promise.all([
       env.DB.prepare(`
         SELECT event, COUNT(*) AS count
         FROM conversion_events
-        WHERE created_at >= datetime('now', '-30 days')
+        WHERE created_at >= datetime('now', ?)
         GROUP BY event
         ORDER BY count DESC
-      `).all().catch(() => ({ results: [] })),
+      `).bind(windowOffset).all().catch(() => ({ results: [] })),
       env.DB.prepare(`
         SELECT COALESCE(device, 'unknown') AS device, event, COUNT(*) AS count
         FROM conversion_events
-        WHERE created_at >= datetime('now', '-30 days')
+        WHERE created_at >= datetime('now', ?)
         GROUP BY device, event
-      `).all().catch(() => ({ results: [] })),
+      `).bind(windowOffset).all().catch(() => ({ results: [] })),
       env.DB.prepare(`
         SELECT COALESCE(office, 'unknown') AS office, event, COUNT(*) AS count
         FROM conversion_events
-        WHERE created_at >= datetime('now', '-30 days')
+        WHERE created_at >= datetime('now', ?)
         GROUP BY office, event
-      `).all().catch(() => ({ results: [] })),
+      `).bind(windowOffset).all().catch(() => ({ results: [] })),
     ]);
 
     const eventCounts = {};

@@ -166,6 +166,22 @@ test('conversion funnel reports ordered steps with device and office splits', as
   assert.ok(body.funnel.every((step) => typeof step.shareOfHomepage === 'number'));
 });
 
+test('conversion funnel accepts a bounded seven-day window', async () => {
+  const response = await handleConversionFunnel(
+    request('/api/admin/funnel?days=7', { headers: authHeader(BOOTSTRAP) }),
+    env()
+  );
+  assert.equal(response.status, 200);
+  const body = await response.json();
+  assert.equal(body.windowDays, 7);
+
+  const bounded = await handleConversionFunnel(
+    request('/api/admin/funnel?days=365', { headers: authHeader(BOOTSTRAP) }),
+    env()
+  );
+  assert.equal((await bounded.json()).windowDays, 90);
+});
+
 test('named admin tokens are hashed, listed, and revoked immediately', async () => {
   const restore = stubFetch();
   try {
