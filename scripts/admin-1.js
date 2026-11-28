@@ -5,8 +5,13 @@
       health: document.getElementById('admin-health'),
       quality: document.getElementById('admin-quality'),
       metrics: document.getElementById('admin-metrics'),
+      latency: document.getElementById('admin-latency'),
       funnel: document.getElementById('admin-funnel'),
       errors: document.getElementById('admin-errors')
+    };
+    var summaries = {
+      latency: document.getElementById('admin-latency-summary'),
+      errors: document.getElementById('admin-errors-summary')
     };
     token.value = sessionStorage.getItem('admin-token') || '';
 
@@ -20,7 +25,7 @@
       if (!value) { setStatus('Enter an admin token first.', 'error'); return; }
       sessionStorage.setItem('admin-token', value);
       setStatus('Loading\u2026');
-      var endpoints = ['health', 'quality', 'metrics', 'funnel', 'errors'];
+      var endpoints = ['health', 'quality', 'metrics', 'latency', 'funnel', 'errors'];
       Promise.all(endpoints.map(function (name) {
         return fetch('/api/admin/' + name, { headers: { Authorization: 'Bearer ' + value } })
           .then(function (r) { return r.json().then(function (body) { return { name: name, ok: r.ok, body: body }; }); })
@@ -29,10 +34,27 @@
         var failed = 0;
         results.forEach(function (result) {
           panels[result.name].textContent = JSON.stringify(result.body, null, 2);
+          if (result.name === 'latency') summaries.latency.textContent = latencySummary(result);
+          if (result.name === 'errors') summaries.errors.textContent = errorsSummary(result);
           if (!result.ok) failed++;
         });
         setStatus(failed ? failed + ' endpoint(s) failed. Check the token and server logs.' : 'Dashboard loaded.', failed ? 'error' : 'ok');
       });
+    }
+
+    function latencySummary(result) {
+      if (!result.ok) return result.body.error || 'Latency endpoint failed.';
+      var body = result.body || {};
+      if (body.p95Ms == null) return 'No search requests recorded in the last ' + (body.windowDays || 7) + ' day(s).';
+      return 'p95 ' + body.p95Ms + ' ms against ' + body.targetMs + ' ms target \u00b7 ' +
+        body.samples + ' sample(s) \u00b7 ' + body.failures + ' failure(s) \u00b7 ' +
+        (body.withinTarget ? 'within target' : 'ABOVE target');
+    }
+
+    function errorsSummary(result) {
+      if (!result.ok) return result.body.error || 'Client-error endpoint failed.';
+      var count = Number(result.body && result.body.count) || 0;
+      return count ? count + ' client error(s) in the last 7 days.' : 'No client errors in the last 7 days.';
     }
 
     function api(path, options) {
@@ -84,6 +106,7 @@
       sessionStorage.removeItem('admin-token');
       token.value = '';
       Object.keys(panels).forEach(function (key) { panels[key].textContent = 'Not loaded.'; });
+      Object.keys(summaries).forEach(function (key) { summaries[key].textContent = 'Not loaded.'; });
       setStatus('Token cleared.');
     });
     if (token.value) load();

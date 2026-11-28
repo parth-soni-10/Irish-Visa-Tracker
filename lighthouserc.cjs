@@ -34,14 +34,14 @@ module.exports = {
         'categories:performance': ['error', { minScore: 0.85 }],
         'first-contentful-paint': ['error', { maxNumericValue: 2000 }],
         'largest-contentful-paint': ['error', { maxNumericValue: 2500 }],
-        // The office cover is wrapped client-side by the shared chrome, which
-        // costs about 0.13 on this lab run. The budget below catches a real
-        // regression while the cover is moved into the build separately.
-        'cumulative-layout-shift': ['error', { maxNumericValue: 0.15 }],
+        // The cover and its display/mono fonts are now in the initial HTML, so
+        // the office page holds at 0.0 CLS. Keep enough room for the homepage's
+        // own card metadata while catching a regression above 0.1.
+        'cumulative-layout-shift': ['error', { maxNumericValue: 0.1 }],
         'total-blocking-time': ['error', { maxNumericValue: 300 }],
         'speed-index': ['error', { maxNumericValue: 3000 }],
-        'resource-summary:script:size': ['error', { maxNumericValue: 520000 }],
-        'resource-summary:stylesheet:size': ['error', { maxNumericValue: 340000 }],
+        'resource-summary:script:size': ['error', { maxNumericValue: 300000 }],
+        'resource-summary:stylesheet:size': ['error', { maxNumericValue: 250000 }],
         'resource-summary:total:size': ['error', { maxNumericValue: 1500000 }],
       },
     },

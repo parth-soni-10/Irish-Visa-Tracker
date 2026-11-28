@@ -173,12 +173,20 @@
       <pre id="admin-metrics" class="admin-pre">Not loaded.</pre>
     </div>
     <div class="admin-card">
+      <h2>Search latency</h2>
+      <p id="admin-latency-summary" class="admin-status">Not loaded.</p>
+      <p class="admin-status">Last 7 days of <code>/api/search</code>. The target is set by <code>SEARCH_P95_TARGET_MS</code>.</p>
+      <pre id="admin-latency" class="admin-pre">Not loaded.</pre>
+    </div>
+    <div class="admin-card">
       <h2>Conversion funnel</h2>
       <p class="admin-status">Last 30 days, anonymous events only. The aggregation reports device and office dimensions; legacy rows appear as unknown.</p>
       <pre id="admin-funnel" class="admin-pre">Not loaded.</pre>
     </div>
     <div class="admin-card">
-      <h2>Recent errors</h2>
+      <h2>Recent client errors</h2>
+      <p id="admin-errors-summary" class="admin-status">Not loaded.</p>
+      <p class="admin-status">Last 7 days. Fixed failure kind and page pathname only; no messages, stacks, query strings or application numbers.</p>
       <pre id="admin-errors" class="admin-pre">Not loaded.</pre>
     </div>
   </main>

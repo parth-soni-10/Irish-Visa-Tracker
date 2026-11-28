@@ -1,0 +1,38 @@
+name: Search latency check
+
+# The endpoint reports a 7-day p95, so daily is enough. Request indexing is still
+# a signed-in Search Console action; this job only watches application health.
+
+on:
+  schedule:
+    - cron: '15 6 * * *' # daily 06:15 UTC
+  workflow_dispatch: {}
+
+concurrency:
+  group: search-latency
+  cancel-in-progress: true
+
+jobs:
+  latency:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: '20.x'
+
+      - name: Check p95 against the target
+        env:
+          APP_BASE_URL: ${{ vars.APP_BASE_URL || 'https://irishvisaupdatetracker.pages.dev' }}
+          ADMIN_DASHBOARD_TOKEN: ${{ secrets.ADMIN_DASHBOARD_TOKEN }}
+          ALERT_WEBHOOK_URL: ${{ secrets.ALERT_WEBHOOK_URL }}
+          SEARCH_P95_TARGET_MS: ${{ vars.SEARCH_P95_TARGET_MS || '1000' }}
+        run: |
+          if [ -z "${ADMIN_DASHBOARD_TOKEN}" ]; then
+            echo "::warning::ADMIN_DASHBOARD_TOKEN is not set; skipping the latency check."
+            exit 0
+          fi
+          node tools/latency-alert.mjs --send

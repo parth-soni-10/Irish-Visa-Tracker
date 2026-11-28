@@ -24,6 +24,8 @@ import { versionAssets } from './version-assets.mjs';
 import { auditDiscovery } from './audit-discovery.mjs';
 import { OFFICE_SEO, officeTitle } from './office-seo.mjs';
 import { reportSource } from './report-sources.mjs';
+import { wrapPageCoversInDir } from './page-cover.mjs';
+import { transformSync } from 'esbuild';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
@@ -214,6 +216,15 @@ function buildCommit() {
 // Keep the checked-in page modular for local development, but serve a single
 // stylesheet and script in production. This removes 35 render/fetch requests
 // from the tracker's first load without adding a framework or bundler.
+function minifyAsset(source, loader) {
+  return transformSync(source, {
+    loader,
+    minify: true,
+    legalComments: 'none',
+    target: loader === 'css' ? ['chrome100'] : ['es2019'],
+  }).code;
+}
+
 function bundleIndexAssets() {
   const indexPath = path.resolve(distDir, 'index.html');
   let html = fs.readFileSync(indexPath, 'utf8');
@@ -236,14 +247,14 @@ function bundleIndexAssets() {
   if (cssFiles.length) {
     fs.writeFileSync(
       path.resolve(distDir, 'styles', 'index-bundle.css'),
-      cssFiles.map((file) => fs.readFileSync(file, 'utf8')).join('\n')
+      minifyAsset(cssFiles.map((file) => fs.readFileSync(file, 'utf8')).join('\n'), 'css')
     );
   }
   const deferredCssPath = path.resolve(distDir, 'styles', 'index-deferred.css');
   if (deferredCssFiles.length) {
     fs.writeFileSync(
       deferredCssPath,
-      deferredCssFiles.map((file) => fs.readFileSync(file, 'utf8')).join('\n')
+      minifyAsset(deferredCssFiles.map((file) => fs.readFileSync(file, 'utf8')).join('\n'), 'css')
     );
   } else {
     fs.rmSync(deferredCssPath, { force: true });
@@ -270,14 +281,14 @@ function bundleIndexAssets() {
   if (scriptFiles.length) {
     fs.writeFileSync(
       path.resolve(distDir, 'scripts', 'index-bundle.js'),
-      scriptFiles.map((file) => fs.readFileSync(file, 'utf8')).join('\n;\n')
+      minifyAsset(scriptFiles.map((file) => fs.readFileSync(file, 'utf8')).join('\n;\n'), 'js')
     );
   }
   const deferredPath = path.resolve(distDir, 'scripts', 'index-deferred.js');
   if (deferredFiles.length) {
     fs.writeFileSync(
       deferredPath,
-      deferredFiles.map((file) => fs.readFileSync(file, 'utf8')).join('\n;\n')
+      minifyAsset(deferredFiles.map((file) => fs.readFileSync(file, 'utf8')).join('\n;\n'), 'js')
     );
   } else {
     fs.rmSync(deferredPath, { force: true });
@@ -328,7 +339,7 @@ function writeInlineStyleHashes(hashes) {
 
 function inlineContentPageStyles() {
   const sheets = new Map();
-  for (const name of ['pages.css', 'site-chrome.css']) {
+  for (const name of ['pages.css', 'site-chrome.css', 'styles/blueprint.css']) {
     const file = path.resolve(distDir, name);
     if (fs.existsSync(file)) sheets.set(name, fs.readFileSync(file, 'utf8'));
   }
@@ -365,18 +376,29 @@ function inlineContentPageStyles() {
     // Line endings are normalised to LF because the browser parses the style
     // text that way; a Windows checkout would otherwise hash CRLF and the CSP
     // hash would not match.
-    const css = links.map(sheetFor).join('\n')
+    const css = minifyAsset(links.map(sheetFor).join('\n')
       .replace(/\r\n?/g, '\n')
       .replace(/\/\*[\s\S]*?\*\//g, '')
-      .replace(/\n[ \t]+/g, '\n');
+      .replace(/\n[ \t]+/g, '\n'), 'css');
     if (canonical === null) canonical = css;
     if (css !== canonical) {
       throw new Error(`${path.basename(file)}: inlined styles differ from the other content pages, so the CSP hash would not match`);
     }
     const fontUrl = (css.match(/url\('?([^')]*inter-latin\.woff2[^')]*)'?\)/) || [])[1];
-    const replacement = (fontUrl
-      ? `<link rel="preload" href="${fontUrl}" as="font" type="font/woff2" crossorigin>\n`
-      : '') + `<style>${css}</style>`;
+    // The cover uses Chakra Petch for the H1 and IBM Plex Mono for the
+    // topline; only Inter was preloaded. Preload every face used above the
+    // search form so a late swap cannot reflow the cover.
+    const displayUrl = (css.match(/url\('?([^')]*chakra-petch-600[^')]*)'?\)/) || [])[1];
+    // The cover topline and page meta use IBM Plex Mono. Without a preload the
+    // mono face swapped after first paint, the topline wrapped to another line,
+    // and everything below it moved by about 45 px.
+    const monoUrl = (css.match(/url\('?([^')]*ibm-plex-mono-400[^')]*)'?\)/) || [])[1];
+    const replacement = [
+      fontUrl ? `<link rel="preload" href="${fontUrl}" as="font" type="font/woff2" crossorigin>` : '',
+      displayUrl ? `<link rel="preload" href="${displayUrl}" as="font" type="font/woff2" crossorigin>` : '',
+      monoUrl ? `<link rel="preload" href="${monoUrl}" as="font" type="font/woff2" crossorigin>` : '',
+      `<style>${css}</style>`,
+    ].filter(Boolean).join('\n');
     let inserted = false;
     const next = html.replace(/<link\b[^>]*>/gi, (tag) => {
       if (!isStylesheetLink(tag)) return tag;
@@ -1554,6 +1576,11 @@ async function main() {
 
   const monthly = await buildMonthlyPages({ assetsRootDir, distDir });
   console.log(`Monthly report: ${monthly.pages} pages, latest ${monthly.latestMonth}, ${monthly.months.length} archived month(s).`);
+
+  // The shared cover used to be inserted by site-chrome.js after paint, so
+  // every later element moved. Build the same wrapper into the HTML instead.
+  const covers = wrapPageCoversInDir(distDir);
+  console.log(`Page covers: ${covers.wrapped} of ${covers.pages} HTML page(s) wrapped at build time.`);
 
   const cards = await buildSocialCards({
     assetsRootDir,
