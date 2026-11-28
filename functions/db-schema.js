@@ -127,6 +127,26 @@ CREATE TABLE IF NOT EXISTS prediction_feedback (
   created_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
 CREATE INDEX IF NOT EXISTS idx_prediction_feedback_model ON prediction_feedback(model_version, created_at);
+
+-- Browser failures, reduced to a fixed kind and a pathname. Never a message,
+-- stack, query string, application number, IP address or cookie.
+CREATE TABLE IF NOT EXISTS client_errors (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  kind TEXT NOT NULL,
+  path TEXT NOT NULL,
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+CREATE INDEX IF NOT EXISTS idx_client_errors_created ON client_errors(created_at);
+
+-- Search timing without request content. One row per /api/search request.
+CREATE TABLE IF NOT EXISTS api_metrics (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  endpoint TEXT NOT NULL,
+  status INTEGER NOT NULL,
+  duration_ms INTEGER NOT NULL,
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+CREATE INDEX IF NOT EXISTS idx_api_metrics_endpoint ON api_metrics(endpoint, created_at);
 `;
 
 let schemaReady = false;

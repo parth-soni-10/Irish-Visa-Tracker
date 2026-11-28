@@ -9,6 +9,7 @@
 import { sha256 } from './crypto.js';
 import { MAX_JSON_BODY_BYTES, readJsonBody } from './_json-body.js';
 import { loadReportData } from './report-data.js';
+import { searchLatency, DEFAULT_P95_TARGET_MS } from './api-metrics.js';
 
 function hashToken(token) {
   return sha256(String(token || ''));
@@ -201,6 +202,10 @@ export async function handleSystemMetrics(request, env) {
     for (const office of report.officeList) {
       offices[office.slug] = report.rows.filter((row) => row.office === office.slug).length;
     }
+    const latency = await searchLatency(env, {
+      windowDays: 7,
+      targetMs: Number(env.SEARCH_P95_TARGET_MS) || DEFAULT_P95_TARGET_MS
+    }).catch(() => ({ configured: false, samples: 0, p95Ms: null, note: 'Latency query failed.' }));
     const conversionRows = await env.DB.prepare(`
       SELECT event, COUNT(*) AS count
       FROM conversion_events
@@ -227,11 +232,7 @@ export async function handleSystemMetrics(request, env) {
         conversionWindowDays: 30
       },
       dataVolume: { visa_decisions: report.rows.length, offices, latest_date: report.latestDate },
-      api: {
-        requests: [],
-        errors: [],
-        note: 'API request logging is not enabled; use Cloudflare analytics for request counts.'
-      }
+      api: latency
     });
   } catch (error) {
     console.error('Metrics error:', error);
@@ -318,13 +319,42 @@ export async function handleConversionFunnel(request, env) {
 export async function handleErrorLogs(request, env) {
   const auth = await requireAdmin(request, env);
   if (!auth.authorized) return auth.response;
+
+  const rows = await env.DB.prepare(`
+    SELECT kind, path, created_at
+    FROM client_errors
+    WHERE created_at >= datetime('now', '-7 days')
+    ORDER BY id DESC
+    LIMIT 100
+  `).all().catch(() => ({ results: [] }));
+  const logs = (rows.results || []).map((row) => ({
+    kind: row.kind,
+    path: row.path,
+    created_at: row.created_at
+  }));
   return json({
-    logs: [],
-    count: 0,
-    source: 'cloudflare',
-    configured: false,
-    note: 'No remote error tracker is configured. Use Cloudflare Pages Function logs for server errors.'
+    logs,
+    count: logs.length,
+    source: 'd1:client_errors',
+    configured: true,
+    windowDays: 7,
+    note: 'Fixed failure kind and page pathname only. Messages, stacks, query strings and application numbers are never stored.'
   });
+}
+
+export async function handleSearchLatency(request, env) {
+  const auth = await requireAdmin(request, env);
+  if (!auth.authorized) return auth.response;
+  try {
+    const latency = await searchLatency(env, {
+      windowDays: 7,
+      targetMs: Number(env.SEARCH_P95_TARGET_MS) || DEFAULT_P95_TARGET_MS
+    });
+    return json(latency);
+  } catch (error) {
+    console.error('Latency query error:', error);
+    return json({ error: 'Failed to read search latency' }, 500);
+  }
 }
 
 export async function handleTriggerScraper(request, env) {

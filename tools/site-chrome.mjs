@@ -109,6 +109,7 @@ export const PAGES = [
   { file: 'terms.html', route: '/terms', current: '/terms', skip: 'content' },
   { file: 'visa-processing-times.html', route: '/visa-processing-times', current: '/visa-processing-times', skip: 'content' },
   { file: 'all-pages.html', route: '/all-pages', current: null, skip: 'content' },
+  { file: 'whats-new.html', route: '/whats-new', current: null, skip: 'content' },
   { file: 'after-approval.html', route: '/after-approval', current: null, skip: 'content' },
   { file: 'after-refusal.html', route: '/after-refusal', current: null, skip: 'content' },
   { file: 'missing-decision.html', route: '/missing-decision', current: null, skip: 'content' },
@@ -258,6 +259,7 @@ function footerLines() {
     '        <li><a href="/reports">Report archive</a></li>',
     '        <li><a href="/when-are-visa-decisions-published">Publication schedule</a></li>',
     '        <li><a href="/press">Press &amp; citation</a></li>',
+    '        <li><a href="/whats-new">What’s new</a></li>',
     '        <li><a href="/embed">Embed badge</a></li>',
     '      </ul>',
     '    </div>',
@@ -295,6 +297,7 @@ function footerLines() {
     '  </div>',
     '</footer>',
     '<script src="/scripts/freshness.js" defer></script>',
+    '<script src="/scripts/error-reporting.js" defer></script>',
     FOOTER_END,
   ];
 }

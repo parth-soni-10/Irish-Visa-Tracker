@@ -452,3 +452,26 @@ queue is above.
 Keep a short note per month: query, page, change made, date deployed, and the
 next month's clicks/CTR. The repository's `data-study` and `press` pages are
 the durable assets; Search Console tells you which of them need clearer copy.
+
+## API check, 28 November 2026
+
+A read-only Search Console API pass replaced the assumption that the queue was
+still waiting. The result is unchanged from 25 November:
+
+| URL | Coverage state |
+| --- | --- |
+| `/new-delhi-visa-decisions` | URL is unknown to Google |
+| `/irish-visa-decisions-today` | URL is unknown to Google |
+| `/daily-summaries` | URL is unknown to Google |
+| `/stamp-1g-processing-dates` | URL is unknown to Google |
+| `/monthly-report` | URL is unknown to Google |
+
+All five sitemaps are still **Pending** with **0 errors** and **0 warnings**: the
+index and the four family files (`sitemap-pages`, `sitemap-offices`,
+`sitemap-reports`, `sitemap-decisions`). The index was last submitted on
+28 November at 12:25 UTC. This is a processing delay, not a malformed sitemap.
+
+The Search Console API can inspect a URL but still cannot press **Request
+indexing**. The five manual requests above remain the only missing action; do
+not resubmit the sitemaps, which are already pending. Recheck with URL
+Inspection on **5 December 2026** and record the new coverage state here.

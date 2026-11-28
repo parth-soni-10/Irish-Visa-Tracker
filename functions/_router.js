@@ -49,7 +49,7 @@ const SUBMISSIONS_PATH = "/api/community-submissions";
 const MAX_TIMELINE_ROWS = 5000;
 const PUSH_PATHS = new Set(["/api/push/subscribe", "/api/push/unsubscribe"]);
 const TELEGRAM_PATHS = new Set(["/api/telegram/start", "/api/telegram/webhook"]);
-const ADMIN_PATHS = new Set(["/api/admin/health", "/api/admin/quality", "/api/admin/metrics", "/api/admin/funnel", "/api/admin/errors", "/api/admin/trigger", "/api/admin/tokens"]);
+const ADMIN_PATHS = new Set(["/api/admin/health", "/api/admin/quality", "/api/admin/metrics", "/api/admin/funnel", "/api/admin/errors", "/api/admin/latency", "/api/admin/trigger", "/api/admin/tokens"]);
 const PREDICT_PATH = "/api/predict";
 const PREDICT_FEEDBACK_PATH = "/api/predict/feedback";
 const TELEGRAM_BROADCAST_PATH = "/api/telegram/broadcast";
@@ -63,6 +63,7 @@ const ALERTS_PATH = "/api/alerts/run";
 
 const CONFIG_PATH = "/api/config";
 const EVENTS_PATH = "/api/events";
+const CLIENT_ERRORS_PATH = "/api/client-errors";
 const REPORT_PATHS = new Set([
   "/api/reports/monthly", "/api/reports/changes", "/api/reports/corrections", "/api/digest/preview",
   "/api/digest/send"
@@ -501,6 +502,12 @@ async function handleRequest(request, env) {
     return handleEvents(request, env);
   }
 
+  // Browser failure beacon. Fixed vocabulary only; see client-errors.js.
+  if (pathname === CLIENT_ERRORS_PATH) {
+    const { handleClientError } = await import('./client-errors.js');
+    return handleClientError(request, env);
+  }
+
   // Community timeline rows for the nightly sync job. Public and read-only,
   // like the data files it replaces the need for a credential with.
   if (pathname === SUBMISSIONS_PATH) {
@@ -680,7 +687,8 @@ async function handleRequest(request, env) {
   // Admin routes
   if (ADMIN_PATHS.has(pathname)) {
     const { handleScraperHealth, handleDataQuality, handleSystemMetrics,
-            handleConversionFunnel, handleErrorLogs, handleTriggerScraper, handleAdminTokens } = await import("./admin-api.js");
+            handleConversionFunnel, handleErrorLogs, handleSearchLatency,
+            handleTriggerScraper, handleAdminTokens } = await import("./admin-api.js");
     
     if (pathname === '/api/admin/health' && (request.method === 'GET' || request.method === 'HEAD')) {
       return handleScraperHealth(request, env);
@@ -696,6 +704,9 @@ async function handleRequest(request, env) {
     }
     if (pathname === '/api/admin/errors' && (request.method === 'GET' || request.method === 'HEAD')) {
       return handleErrorLogs(request, env);
+    }
+    if (pathname === '/api/admin/latency' && (request.method === 'GET' || request.method === 'HEAD')) {
+      return handleSearchLatency(request, env);
     }
     if (pathname === '/api/admin/trigger' && request.method === 'POST') {
       return handleTriggerScraper(request, env);

@@ -211,13 +211,15 @@ test('named admin tokens are hashed, listed, and revoked immediately', async () 
   }
 });
 
-test('the error endpoint is explicit about the absent external tracker', async () => {
+test('the error endpoint reads the privacy-light client error table', async () => {
   const response = await handleErrorLogs(
     request('/api/admin/errors', { headers: authHeader(BOOTSTRAP) }),
     env()
   );
   assert.equal(response.status, 200);
   const body = await response.json();
-  assert.equal(body.configured, false);
+  assert.equal(body.configured, true);
+  assert.equal(body.source, 'd1:client_errors');
   assert.deepEqual(body.logs, []);
+  assert.match(body.note, /never stored/);
 });

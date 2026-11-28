@@ -69,6 +69,7 @@ const assetsToCopy = [
   'terms.html',
   'monthly-report.html',
   'all-pages.html',
+  'whats-new.html',
   'after-approval.html',
   'after-refusal.html',
   'missing-decision.html',

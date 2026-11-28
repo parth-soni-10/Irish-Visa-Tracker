@@ -316,6 +316,7 @@ function allPagesPage(data, archives) {
       <ul class="study-list">
         <li><a href="/">Search the tracker</a> — check an application number across all six offices.</li>
         <li><a href="/irish-visa-decisions-today">Latest Irish visa decisions today</a> — the newest file from each office, and <a href="/irish-visa-decisions-today#changes">what changed since the previous report</a>.</li>
+        <li><a href="/whats-new">What’s new</a> — monthly findings, recent product changes and a share kit.</li>
         <li><a href="/find-my-office">Find my visa office</a> — country, category and application date.</li>
         <li><a href="/how-to-read-irish-visa-decision-list">How to read an Irish visa decision list</a> — columns, dates and missing rows.</li>
         <li><a href="/approved-or-refused">Approved or refused</a> — the next step for each outcome.</li>

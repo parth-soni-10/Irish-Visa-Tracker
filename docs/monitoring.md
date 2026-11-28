@@ -42,6 +42,37 @@ only: they are not stored and Pages does not support Workers Logs or Workers
 Logpush. Persistent Workers Logs/Logpush therefore live in the separate
 monitoring Worker below, not in the Pages project.
 
+## Search latency and client errors
+
+Two bounded D1 tables back the application-level view. Both are created by
+`ensureSchema` and neither stores a request body, query string, IP address,
+application number or free text:
+
+| Table | Contents |
+| --- | --- |
+| `api_metrics` | `endpoint`, `status`, `duration_ms`, `created_at` for `/api/search` only |
+| `client_errors` | fixed `kind`, page `path`, `created_at` |
+
+The browser beacon `/scripts/error-reporting.js` posts to
+`POST /api/client-errors` with one of `script_error`, `unhandled_rejection`,
+`chunk_load`, `api_error` or `api_timeout`, plus `location.pathname`. The
+handler strips query strings and rejects any other kind. Reporting is
+best-effort and never interrupts the page.
+
+Admin reads (bearer token required):
+
+```bash
+curl -fsS -H "Authorization: Bearer $ADMIN_DASHBOARD_TOKEN" \
+  https://irishvisaupdatetracker.pages.dev/api/admin/latency
+curl -fsS -H "Authorization: Bearer $ADMIN_DASHBOARD_TOKEN" \
+  https://irishvisaupdatetracker.pages.dev/api/admin/errors
+```
+
+`/api/admin/latency` reports the last 7 days: samples, failures, p95 and whether
+p95 is within `SEARCH_P95_TARGET_MS` (default **1000 ms**). A successful search
+must not fail because metric storage is unavailable; the recorder logs a warning
+and returns without changing the response.
+
 ## Monitoring Worker (Workers Logs and Logpush)
 
 `monitoring/worker.js` is a separate, tiny Worker. Every ten minutes it probes

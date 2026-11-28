@@ -6,6 +6,7 @@
 
 import { ensureSchema } from '../_router.js';
 import { MAX_JSON_BODY_BYTES, readJsonBody } from '../_json-body.js';
+import { recordSearchMetric } from '../api-metrics.js';
 
 // Shared cache for decisions data (module-level, survives across requests)
 let decisionsCache = null;
@@ -319,8 +320,10 @@ async function loadAllDecisions(request, env) {
   return { decisions: allDecisions, offices };
 }
 
-// Search endpoint - supports multiple search modes
-export async function onRequestPost(context) {
+// Search endpoint - supports multiple search modes.
+// The timing wrapper lives here because Pages routes /api/search directly to
+// this module; the catch-all router never sees the request.
+async function searchPost(context) {
   const { request, env } = context;
   
   // A bad filter used to return an empty 200, which reads as "no such
@@ -503,6 +506,18 @@ export async function onRequestPost(context) {
       status: 500, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }
     });
   }
+}
+
+export async function onRequestPost(context) {
+  const startedAt = Date.now();
+  const response = await searchPost(context);
+  const task = recordSearchMetric(context.env, {
+    status: response.status,
+    durationMs: Date.now() - startedAt
+  });
+  if (context && typeof context.waitUntil === 'function') context.waitUntil(task);
+  else await task;
+  return response;
 }
 
 // Field weights decide what "more relevant" means. Matches in a specific field

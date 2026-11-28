@@ -9,6 +9,7 @@ export const CONTENT_DATES = {
   "/privacy": "21 November 2026",
   "/terms": "21 November 2026",
   "/all-pages": "28 November 2026",
+  "/whats-new": "28 November 2026",
   "/after-approval": "28 November 2026",
   "/after-refusal": "28 November 2026",
   "/missing-decision": "28 November 2026",

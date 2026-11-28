@@ -14,7 +14,10 @@ module.exports = {
   ci: {
     collect: {
       staticDistDir: './.pages-dist',
-      numberOfRuns: 1,
+      // Median of three, not a single sample: TBT on a shared CI runner moves
+      // by tens of milliseconds between runs, and one noisy sample should not
+      // turn the budget into a coin flip.
+      numberOfRuns: 3,
       url: [
         'http://localhost/index.html',
         'http://localhost/new-delhi-visa-decisions.html',

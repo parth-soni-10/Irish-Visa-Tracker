@@ -1714,6 +1714,21 @@ html[data-theme="dark"] .model-card .model-gate { color: #fbbf24; }
   .page .status-metric:nth-child(n + 3) { border-top: 1px solid var(--border); }
   .page .status-metric:nth-child(3) { padding-left: 0; }
 }
+/* Share kit: a quoted post should wrap instead of forcing a horizontal scroll. */
+.share-copy {
+  margin: 0.75rem 0 1rem;
+  padding: 0.9rem 1rem;
+  border: 1px solid var(--border);
+  border-radius: 0.5rem;
+  background: var(--surface-muted, #f6f8fa);
+  color: inherit;
+  font-family: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+  font-size: 0.875rem;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
 /* Printing an office, report or after-decision page should produce the useful
    part of the document: the heading, the decision table and the official
    source links. Site chrome, forms and controls are noise on paper. */
