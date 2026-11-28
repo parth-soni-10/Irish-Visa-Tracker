@@ -14,7 +14,8 @@ import {
   isTelegramConfigured,
   sendTelegram,
   handleTelegramStart,
-  handleTelegramWebhook
+  handleTelegramWebhook,
+  handleTelegramLinkStatus
 } from '../functions/telegram.js';
 
 const env = { TELEGRAM_BOT_TOKEN: '123:abc' };
@@ -145,6 +146,43 @@ test('start link returns a t.me URL and stores a 15-minute link', async () => {
 
   const ttl = new Date(body.expires_at).getTime() - before;
   assert.ok(ttl > 14 * 60 * 1000 && ttl <= 16 * 60 * 1000, 'link TTL should be about 15 minutes');
+});
+
+test('link status reports pending then linked without exposing the application', async () => {
+  const { db } = makeTelegramDb();
+  const start = await handleTelegramStart(new Request('https://tracker.test/api/telegram/start', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ application_number: '85444062', embassy: 'new-delhi' })
+  }), {
+    DB: db,
+    TELEGRAM_BOT_TOKEN: '123:abc',
+    TELEGRAM_BOT_USERNAME: 'Visa_Tracker_test_bot'
+  });
+  const { token } = await start.json();
+  assert.ok(token);
+
+  const pending = await handleTelegramLinkStatus(
+    new Request('https://tracker.test/api/telegram/link/status?token=' + token),
+    { DB: db }
+  );
+  assert.deepEqual(await pending.json(), { status: 'pending' });
+
+  const api = stubTelegramApi();
+  try {
+    await handleTelegramWebhook(
+      webhookRequest(123456789, '/start ' + token),
+      telegramEnv(db)
+    );
+  } finally {
+    api.restore();
+  }
+
+  const linked = await handleTelegramLinkStatus(
+    new Request('https://tracker.test/api/telegram/link/status?token=' + token),
+    { DB: db }
+  );
+  assert.deepEqual(await linked.json(), { status: 'linked' });
 });
 
 test('webhook rejects a wrong secret', async () => {
@@ -575,6 +613,9 @@ function makeTelegramDb({ links = [], subscriptions = [], preferences = [] } = {
             if (preference) preference.last_digest_sent = statement.args[0];
           } else if (/DELETE FROM telegram_links WHERE token = \?/i.test(sql)) {
             linkRows.delete(statement.args[0]);
+          } else if (/UPDATE telegram_links SET linked_at = datetime\('now'\)/i.test(sql)) {
+            const link = linkRows.get(statement.args[0]);
+            if (link) link.linked_at = new Date().toISOString();
           } else if (/DELETE FROM telegram_links WHERE datetime\(expires_at\)/i.test(sql)) {
             for (const [token, link] of linkRows) {
               if (new Date(link.expires_at).getTime() <= Date.now()) linkRows.delete(token);
@@ -586,8 +627,14 @@ function makeTelegramDb({ links = [], subscriptions = [], preferences = [] } = {
           if (/FROM telegram_links WHERE token = \?/i.test(sql)) {
             const link = linkRows.get(statement.args[0]);
             if (!link) return null;
-            if (new Date(link.expires_at).getTime() <= Date.now()) return null;
-            return { application_number: link.application_number, embassy: link.embassy };
+            if (/datetime\(expires_at\)/i.test(sql) && new Date(link.expires_at).getTime() <= Date.now()) return null;
+            if (/linked_at IS NULL/i.test(sql) && link.linked_at) return null;
+            return {
+              application_number: link.application_number,
+              embassy: link.embassy,
+              linked_at: link.linked_at || null,
+              expires_at: link.expires_at
+            };
           }
           if (/SELECT 1 AS linked FROM telegram_subscriptions WHERE chat_id = \?/i.test(sql)) {
             return subscriptionRows.some((row) =>
@@ -713,7 +760,8 @@ test('webhook /start consumes a valid token and links the chat', async () => {
 
     assert.equal(response.status, 200);
     assert.deepEqual(await response.json(), { ok: true });
-    assert.equal(linkRows.has('valid-token'), false);
+    assert.equal(linkRows.has('valid-token'), true, 'the link row is retained for status polling');
+    assert.ok(linkRows.get('valid-token').linked_at, 'the token records when it was consumed');
     assert.deepEqual(subscriptionRows, [
       {
         chat_id: '123456789',
@@ -790,7 +838,8 @@ test('webhook /stop deactivates and /start re-links the same subscription', asyn
     assert.equal(relinked.status, 200);
     assert.equal(subscriptionRows.length, 1, 're-linking must not duplicate the subscription');
     assert.equal(subscriptionRows[0].active, 1);
-    assert.equal(linkRows.has('relink-token'), false);
+    assert.equal(linkRows.has('relink-token'), true);
+    assert.ok(linkRows.get('relink-token').linked_at);
     assert.match(api.sent[1].text, /Alerts enabled for 85444062/);
   } finally {
     api.restore();

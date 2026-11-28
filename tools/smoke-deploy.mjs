@@ -150,14 +150,14 @@ checkNoStore('app script', appScript);
 // release, not a week of zeroes discovered later.
 const appBundle = await get('/scripts/index-bundle.js');
 check('homepage bundle serves', appBundle.status === 200 && appBundle.type.includes('javascript'), 'HTTP ' + appBundle.status + ' ' + appBundle.type);
-const requiredFunnelEvents = ['homepage_view', 'search_started', 'application_search', 'search_no_result', 'alert_cta_view', 'watchlist_added'];
+const requiredFunnelEvents = ['homepage_view', 'search_started', 'application_search', 'search_no_result', 'alert_cta_view', 'watchlist_added', 'alert_prompt_view', 'alert_telegram_link_confirmed'];
 const missingFunnelEvents = requiredFunnelEvents.filter((event) => !appBundle.text.includes(event));
 check('homepage bundle carries the funnel events', missingFunnelEvents.length === 0,
   missingFunnelEvents.length ? 'missing ' + missingFunnelEvents.join(', ') : requiredFunnelEvents.length + ' events');
 
 const deferredBundle = await get('/scripts/index-deferred.js');
 check('deferred bundle serves', deferredBundle.status === 200 && deferredBundle.type.includes('javascript'), 'HTTP ' + deferredBundle.status + ' ' + deferredBundle.type);
-const requiredActivationEvents = ['push_permission_granted', 'push_permission_denied'];
+const requiredActivationEvents = ['push_permission_granted', 'push_permission_denied', 'push_subscribed', 'push_subscription_failed'];
 const missingActivationEvents = requiredActivationEvents.filter((event) => !deferredBundle.text.includes(event));
 check('deferred bundle carries the activation events', missingActivationEvents.length === 0,
   missingActivationEvents.length ? 'missing ' + missingActivationEvents.join(', ') : requiredActivationEvents.length + ' events');

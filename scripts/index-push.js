@@ -31,6 +31,14 @@
           if (!('Notification' in window) || !('serviceWorker' in navigator) || !('PushManager' in window)) {
             return { ok: false, error: 'This browser does not support Web Push.' };
           }
+          var failureTracked = false;
+          function fail(message) {
+            if (!failureTracked) {
+              failureTracked = true;
+              trackEvent('push_subscription_failed');
+            }
+            return { ok: false, error: message || 'Could not enable browser notifications.' };
+          }
           try {
             var permission = Notification.permission === 'granted' ? 'granted' : await Notification.requestPermission();
             if (permission !== 'granted') {
@@ -39,7 +47,7 @@
             }
             trackEvent('push_permission_granted');
             var key = await getVapidKey();
-            if (!key) return { ok: false, error: 'Push is not configured on this deployment.' };
+            if (!key) return fail('Push is not configured on this deployment.');
             var registration = await navigator.serviceWorker.ready;
             var subscription = await registration.pushManager.getSubscription();
             if (!subscription) {
@@ -64,9 +72,11 @@
               })
             });
             var data = await response.json().catch(function() { return {}; });
-            return { ok: response.ok, error: data.error || '' };
+            if (!response.ok) return fail(data.error || 'Could not save this browser subscription.');
+            trackEvent('push_subscribed');
+            return { ok: true, error: '' };
           } catch (error) {
-            return { ok: false, error: error.message || 'Could not enable browser notifications.' };
+            return fail(error.message);
           }
         };
         window.disablePushNotifications = async function(appNumber, embassy) {

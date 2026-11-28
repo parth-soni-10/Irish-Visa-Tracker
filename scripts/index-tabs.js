@@ -831,6 +831,9 @@ async function startTelegramAlerts() {
                         ctx.trackConversion('alert_telegram_opened', 'alerts');
                         statusEl.textContent = 'Press Start in Telegram to finish linking ' + applicationNumber + '.';
                         statusEl.style.color = 'var(--green)';
+                        if (data.token && typeof window.__IVT_TELEGRAM_POLL__ === 'function') {
+                            window.__IVT_TELEGRAM_POLL__(data.token, applicationNumber, 'alerts', embassy, statusEl);
+                        }
                     } else {
                         statusEl.textContent = '❌ ' + (data.error || 'Telegram alerts are not available yet.');
                         statusEl.style.color = 'var(--red)';

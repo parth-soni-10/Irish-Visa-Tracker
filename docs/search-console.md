@@ -20,6 +20,24 @@ not an indexing campaign.
    - Is the page the right office/country page, or should it link to one?
    - Is the page's snippet being rewritten because the description is vague?
    - For a report-date query, does a dated `/reports/...` page exist?
+
+   To classify the export against the existing pages:
+   ```bash
+   node tools/query-page-map.mjs --file queries.csv
+   node tools/query-page-map.mjs --file queries.csv --write
+   ```
+
+   `--write` creates `data/query-page-map.json` with the query metrics, the
+   suggested page and the intent reason. Use it as a review queue: change one
+   page title, H1 or contextual internal link at a time. Do not generate a new
+   page for every query, and do not mass-request indexing.
+
+   The first reviewed map uses the top 40 queries by impressions from
+   30 October–26 November (`data/query-page-map.json`). It points 13 queries at
+   New Delhi, 12 at the homepage and 3 at the today page. The 236-impression
+   “ireland visa decisions today” query already has a dedicated page, while the
+   183-impression “ireland visa decisions” query still points at the homepage;
+   those are title/link review items, not reasons to create more pages.
 4. **Check Pages → Indexing.**
    - Confirm the six office pages are indexed.
    - Look for 404s, soft 404s and “Crawled – currently not indexed”.

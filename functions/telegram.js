@@ -77,6 +77,7 @@ CREATE TABLE IF NOT EXISTS telegram_links (
   application_number TEXT NOT NULL,
   embassy TEXT NOT NULL,
   expires_at TEXT NOT NULL,
+  linked_at TEXT,
   created_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
 CREATE TABLE IF NOT EXISTS office_subscriptions (
@@ -133,6 +134,7 @@ export async function ensureTelegramSchema(env) {
   // error on rerun.
   await addColumnIfMissing(env, 'telegram_subscriptions', 'immediate', 'INTEGER NOT NULL DEFAULT 1');
   await addColumnIfMissing(env, 'telegram_subscriptions', 'first_alert_sent', 'TEXT');
+  await addColumnIfMissing(env, 'telegram_links', 'linked_at', 'TEXT');
   await addColumnIfMissing(env, 'telegram_preferences', 'digest_hour', 'INTEGER NOT NULL DEFAULT 9');
   await addColumnIfMissing(env, 'telegram_preferences', 'digest_timezone', "TEXT NOT NULL DEFAULT 'UTC'");
   await addColumnIfMissing(env, 'telegram_preferences', 'digest_started_at', 'TEXT');
@@ -426,8 +428,32 @@ export async function handleTelegramStart(request, env) {
   return json({
     ok: true,
     url: 'https://t.me/' + username + '?start=' + token,
+    token,
     expires_at: expiresAt
   });
+}
+
+/** Read-only status for the browser that created the link token. It never
+ *  returns the application number, chat id or any Telegram identity. */
+export async function handleTelegramLinkStatus(request, env) {
+  if (request.method !== 'GET' && request.method !== 'HEAD') {
+    return json({ error: 'Method not allowed' }, 405);
+  }
+  if (!env.DB) return json({ error: 'Database not configured' }, 503);
+  const token = new URL(request.url).searchParams.get('token') || '';
+  if (!/^[0-9a-f-]{36}$/i.test(token)) return json({ status: 'unknown' });
+  try {
+    const link = await env.DB.prepare(
+      'SELECT linked_at, expires_at FROM telegram_links WHERE token = ?'
+    ).bind(token).first();
+    if (!link) return json({ status: 'unknown' });
+    if (link.linked_at) return json({ status: 'linked' });
+    if (new Date(link.expires_at).getTime() <= Date.now()) return json({ status: 'expired' });
+    return json({ status: 'pending' });
+  } catch (error) {
+    console.warn('Telegram link status failed:', error.message);
+    return json({ status: 'unknown' });
+  }
 }
 
 /**
@@ -491,7 +517,7 @@ export async function handleTelegramWebhook(request, env) {
       return json({ ok: true });
     }
     const link = await env.DB.prepare(
-      "SELECT application_number, embassy FROM telegram_links WHERE token = ? AND datetime(expires_at) > datetime('now')"
+      "SELECT application_number, embassy FROM telegram_links WHERE token = ? AND datetime(expires_at) > datetime('now') AND linked_at IS NULL"
     ).bind(argument).first();
     if (!link) {
       await reply(env, id, 'That link is invalid or has expired. Open the tracker and press “Get alerts on Telegram” again.');
@@ -516,7 +542,8 @@ export async function handleTelegramWebhook(request, env) {
       VALUES (?, ?, ?, 1, ?, ?)
       ON CONFLICT(chat_id, application_number, embassy) DO UPDATE SET active = 1, immediate = excluded.immediate
     `).bind(id, linkedNumber, link.embassy, immediate, baseline).run();
-    await env.DB.prepare('DELETE FROM telegram_links WHERE token = ?').bind(argument).run();
+    await env.DB.prepare("UPDATE telegram_links SET linked_at = datetime('now') WHERE token = ?")
+      .bind(argument).run();
     await recordConversionEvent(env, 'alert_telegram_linked', {
       source: 'telegram',
       office: link.embassy

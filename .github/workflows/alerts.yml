@@ -30,8 +30,13 @@ jobs:
             echo "::warning::ALERTS_CRON_SECRET / SCRAPER_CRON_SECRET is not configured; skipping."
             exit 0
           fi
-          curl --fail-with-body --silent --show-error \
+          response=$(curl --fail-with-body --silent --show-error \
             --retry 3 --retry-delay 10 --max-time 60 \
             -X POST \
             -H "X-Cron-Secret: $ALERT_SECRET" \
-            "$APP_BASE_URL/api/alerts/run"
+            "$APP_BASE_URL/api/alerts/run")
+          printf '%s\n' "$response"
+          printf '%s' "$response" | jq -e '.ok == true' > /dev/null || {
+            echo "::error::Alert runner reported delivery failures"
+            exit 1
+          }

@@ -18,6 +18,7 @@
     "social:cards": "node tools/social-cards.mjs --write",
     "analytics:cf": "node tools/cloudflare-analytics.mjs",
     "seo:gsc": "node tools/search-console-review.mjs",
+    "seo:query-map": "node tools/query-page-map.mjs",
     "seo:indexnow": "node tools/indexnow.mjs",
     "test:e2e": "playwright test --project=chromium",
     "test:chrome": "playwright test chrome-tests.js",

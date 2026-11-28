@@ -15,6 +15,7 @@ import {
   handleAdminTokens,
   handleConversionFunnel,
   handleErrorLogs,
+  handleRetention,
   handleSystemMetrics
 } from '../functions/admin-api.js';
 import { sha256 } from '../functions/crypto.js';
@@ -35,8 +36,10 @@ function authHeader(token) {
 /** Small stateful D1 stand-in for the admin tables and metric queries. */
 function adminDB() {
   const tokens = new Map();
+  const deletes = [];
   return {
     tokens,
+    deletes,
     prepare(sql) {
       const statement = {
         args: [],
@@ -58,16 +61,31 @@ function adminDB() {
             return { results: [{ device: 'mobile', event: 'homepage_view', count: 10 }, { device: 'desktop', event: 'homepage_view', count: 5 }] };
           }
           if (/COALESCE\(office/.test(sql)) {
-            return { results: [{ office: 'new-delhi', event: 'application_search', count: 4 }, { office: 'all', event: 'application_search', count: 6 }] };
+            return { results: [
+              { office: 'new-delhi', event: 'application_search', count: 4 },
+              { office: 'all', event: 'application_search', count: 6 },
+              { office: 'new-delhi', event: 'search_no_result', count: 3 },
+              { office: 'all', event: 'search_no_result', count: 6 }
+            ] };
+          }
+          if (/COALESCE\(source/.test(sql)) {
+            return { results: [{ source: 'lookup_empty', event: 'search_no_result', count: 3 }] };
+          }
+          if (/WITH per_session/.test(sql)) {
+            return { results: [{ sessions: 8, searched: 6, matched: 4, saved: 3, clicked: 2, handoff: 1, confirmed: 1 }] };
+          }
+          if (/AS client_events/.test(sql)) {
+            return { results: [{ client_events: 30, sessioned_events: 24 }] };
           }
           if (/AS total/.test(sql) && /session_id/.test(sql)) {
-            return { results: [{ total: 37, sessioned: 25, sessions: 8 }] };
+            return { results: [{ total: 37, sessioned: 25, sessions: 8, coverage_started_at: '2026-11-27 10:00:00' }] };
           }
           if (/FROM conversion_events/.test(sql)) {
             return { results: [
               { event: 'homepage_view', count: 15, sessioned: 12, sessions: 6 },
               { event: 'search_started', count: 9, sessioned: 7, sessions: 5 },
               { event: 'application_search', count: 10, sessioned: 6, sessions: 4 },
+              { event: 'search_no_result', count: 3, sessioned: 3, sessions: 3 },
               { event: 'alert_telegram_click', count: 2, sessioned: 0, sessions: 0 },
               { event: 'alert_telegram_opened', count: 1, sessioned: 0, sessions: 0 }
             ] };
@@ -76,6 +94,14 @@ function adminDB() {
         },
         async run() {
           if (/CREATE TABLE|CREATE INDEX|ALTER TABLE/.test(sql)) return { success: true };
+          if (/DELETE FROM conversion_events/.test(sql)) {
+            deletes.push({ sql, args: this.args });
+            return { meta: { changes: 4 } };
+          }
+          if (/DELETE FROM rate_limits/.test(sql)) {
+            deletes.push({ sql, args: this.args });
+            return { meta: { changes: 2 } };
+          }
           if (/INSERT INTO admin_tokens/.test(sql)) {
             const [id, token_hash, name, expires_at] = this.args;
             tokens.set(id, { id, token_hash, name, expires_at, revoked: 0, last_used_at: null });
@@ -168,8 +194,29 @@ test('conversion funnel reports ordered steps with device and office splits', as
   assert.equal(body.byOffice['new-delhi'].application_search, 4);
   assert.ok(body.funnel.every((step) => typeof step.shareOfHomepage === 'number'));
   assert.equal(body.funnel[0].sessions, 6);
-  assert.equal(body.health.sessionCoverage, 67.6);
+  assert.equal(body.health.sessionCoverage, 80);
+  assert.equal(body.health.clientEvents, 30);
+  assert.equal(body.health.coverageStatus, 'ok');
   assert.equal(body.health.sessions, 8);
+  assert.equal(body.cohort.searched, 6);
+  assert.equal(body.cohort.confirmed, 1);
+  assert.equal(body.noResult.total, 3);
+  assert.equal(body.noResult.byOffice['all'], 6);
+});
+
+test('retention deletes only aggregate measurement rows', async () => {
+  const environment = env();
+  const response = await handleRetention(
+    request('/api/admin/retention', { method: 'POST', headers: authHeader(BOOTSTRAP) }),
+    environment
+  );
+  assert.equal(response.status, 200);
+  const body = await response.json();
+  assert.deepEqual(body.deleted, { conversionEvents: 4, rateLimits: 2 });
+  assert.equal(body.retention.conversionEventDays, 180);
+  assert.equal(environment.DB.deletes.length, 2);
+  assert.match(environment.DB.deletes[0].sql, /conversion_events/);
+  assert.match(environment.DB.deletes[1].sql, /rate_limits/);
 });
 
 test('conversion funnel accepts a bounded seven-day window', async () => {

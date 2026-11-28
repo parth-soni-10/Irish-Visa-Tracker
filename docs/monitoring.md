@@ -83,6 +83,23 @@ per session. The daily **Funnel instrumentation health** workflow runs
 `ALERT_WEBHOOK_URL` when events are malformed. The deploy smoke check remains a
 separate guard for a bundle that lacks the event names entirely.
 
+Coverage is intentionally measured only over client events from the first
+session-keyed event onward. Before that point, legacy rows would make a healthy
+deployment look broken for a full seven-day window. The health response exposes
+`clientEvents`, `coverageStartedAt`, `coverageMeetsMinimum` and
+`coverageStatus`, and the daily job does not raise a coverage alarm while the
+post-deployment sample is still below the minimum.
+
+Alert delivery failures are written as the server-only `alert_delivery_failed`
+event. The hourly **Decision Alerts** workflow now fails when the runner reports
+any failed send, so a blocked Telegram chat or expired push endpoint reaches the
+shared alert path instead of only a log line. Permanent Telegram failures
+(blocked bot, missing chat, deactivated user) deactivate that subscription.
+
+`POST /api/admin/retention` removes aggregate funnel and expired rate-limit rows.
+The weekly **Funnel data retention** workflow runs it; set `RETENTION_DAYS` or
+`RATE_LIMIT_RETENTION_HOURS` only when changing the documented defaults.
+
 ## Monitoring Worker (Workers Logs and Logpush)
 
 `monitoring/worker.js` is a separate, tiny Worker. Every ten minutes it probes

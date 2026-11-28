@@ -72,7 +72,8 @@ function stubFetch() {
   globalThis.fetch = async (input) => {
     // The loader asks for root-relative asset paths, so resolve them against a
     // synthetic origin instead of requiring an absolute URL.
-    const url = new URL(typeof input === "string" ? input : input.url, "https://tracker.test");
+    const target = typeof input === "string" ? input : (input && input.url) || String(input);
+    const url = new URL(target, "https://tracker.test");
     try {
       const body = await readFile(new URL("." + url.pathname, ROOT), "utf8");
       return new Response(body, { status: 200, headers: { "content-type": "application/json" } });
@@ -303,6 +304,70 @@ test("does not put an immediate-only application into the chat digest", async ()
     assert.equal(body.digest_checked, 0);
     assert.equal(body.digest_sent, 0);
   } finally {
+    restore();
+  }
+});
+
+test("records a delivery failure and deactivates a permanently blocked Telegram chat", async () => {
+  const row = {
+    id: 1,
+    chat_id: "123456789",
+    application_number: "85444062",
+    embassy: "new-delhi",
+    last_alert_sent: null,
+    immediate: 1,
+    digest_frequency: "off",
+    last_digest_sent: null,
+    digest_started_at: null,
+    digest_hour: 9,
+    digest_timezone: "UTC",
+  };
+  const events = [];
+  const updates = [];
+  const db = {
+    prepare(sql) {
+      const statement = {
+        args: [],
+        bind(...args) { statement.args = args; return statement; },
+        async all() {
+          if (/FROM telegram_subscriptions s/i.test(sql)) return { results: [row] };
+          if (/PRAGMA table_info/i.test(sql)) {
+            return { results: [{ name: 'immediate' }, { name: 'digest_hour' }, { name: 'digest_timezone' }, { name: 'digest_started_at' }, { name: 'first_alert_sent' }] };
+          }
+          return { results: [] };
+        },
+        async first() { return null; },
+        async run() {
+          if (/INSERT INTO conversion_events/.test(sql)) events.push(statement.args);
+          if (/UPDATE telegram_subscriptions SET active = 0 WHERE id = \?/.test(sql)) updates.push(statement.args);
+          return { success: true };
+        },
+      };
+      return statement;
+    },
+  };
+  const restore = stubFetch();
+  const originalFetch = globalThis.fetch;
+  globalThis.fetch = async (input) => {
+    const url = new URL(typeof input === "string" ? input : input.url, "https://tracker.test");
+    if (url.hostname === "api.telegram.org") {
+      return new Response(JSON.stringify({ ok: false, description: "Forbidden: bot was blocked by the user" }), { status: 403 });
+    }
+    return originalFetch(input);
+  };
+  try {
+    const response = await handleAlertsRun(runRequest(), {
+      ALERTS_CRON_SECRET: SECRET,
+      DB: db,
+      TELEGRAM_BOT_TOKEN: "123456:test-token",
+    });
+    const body = await response.json();
+    assert.equal(response.status, 200);
+    assert.equal(body.failed, 1);
+    assert.deepEqual(events[0], ['alert_delivery_failed', 'telegram', null, null, 'new-delhi', null]);
+    assert.deepEqual(updates[0], [1]);
+  } finally {
+    globalThis.fetch = originalFetch;
     restore();
   }
 });

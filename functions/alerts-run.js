@@ -57,6 +57,18 @@ function emptyCounters() {
   return { checked: 0, matched: 0, sent: 0, skipped: 0, failed: 0, would_send: 0 };
 }
 
+async function recordDeliveryFailure(env, channel, office) {
+  await recordConversionEvent(env, 'alert_delivery_failed', {
+    source: channel,
+    office
+  });
+}
+
+function isPermanentTelegramFailure(message) {
+  return /blocked by the user|bot was blocked|chat not found|user is deactivated|Forbidden/i
+    .test(String(message || ''));
+}
+
 async function runPushAlerts(env, report, dryRun) {
   const { isPushConfigured, ensurePushSchema, sendDecisionPush } = await import('./push.js');
   if (!isPushConfigured(env)) {
@@ -123,6 +135,7 @@ async function runPushAlerts(env, report, dryRun) {
       `).bind(decision.date, decision.date, row.application_number, row.embassy, row.embassy).run().catch(() => {});
     } else {
       failed += 1;
+      if (result.failed > 0 || result.error) await recordDeliveryFailure(env, 'push', row.embassy);
     }
   }
 
@@ -221,6 +234,11 @@ async function runTelegramAlerts(env, report, dryRun) {
     const result = await sendTelegram(env, row.chat_id, message);
     if (!result.sent) {
       failed += 1;
+      await recordDeliveryFailure(env, 'telegram', row.embassy);
+      if (isPermanentTelegramFailure(result.error)) {
+        await env.DB.prepare('UPDATE telegram_subscriptions SET active = 0 WHERE id = ?')
+          .bind(row.id).run().catch(() => {});
+      }
       continue;
     }
     sent += 1;
@@ -300,6 +318,7 @@ async function runOfficeAlerts(env, report, dryRun) {
     );
     if (!result.sent) {
       failed += 1;
+      await recordDeliveryFailure(env, 'telegram', office);
       continue;
     }
     sent += 1;
@@ -381,6 +400,7 @@ async function runTelegramDigests(env, report, dryRun) {
     }));
     if (!result.sent) {
       failed += 1;
+      await recordDeliveryFailure(env, 'telegram', null);
       continue;
     }
     sent += 1;

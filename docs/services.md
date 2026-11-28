@@ -70,9 +70,11 @@ D1 also stores the operational counters and the activation funnel:
 - `conversion_events` — fixed-vocabulary funnel events (`homepage_view`,
   `search_started`, `application_search`, `search_match_office`,
   `alert_cta_view`, `alert_telegram_click`, `alert_telegram_opened`,
-  `alert_telegram_linked`, `alert_first_delivery`, `search_no_result`,
-  `push_permission_granted`, `push_permission_denied`, watchlist, activation
-  and PWA events), with optional `device` and `office` dimensions. Client
+  `alert_prompt_view`, `alert_telegram_link_confirmed`, `alert_telegram_linked`,
+  `alert_first_delivery`, `alert_delivery_failed`, `search_no_result`,
+  `push_permission_granted`, `push_permission_denied`, `push_subscribed`,
+  `push_subscription_failed`, watchlist, activation and PWA events), with
+  optional `device` and `office` dimensions. Client
   events also carry a random `session_id` held only in page memory, so the
   admin can report distinct page sessions without a cookie or persistent
   identifier. `search_started` is once per page session;
@@ -82,9 +84,19 @@ D1 also stores the operational counters and the activation funnel:
   email address, IP address, cookie or free text. `/api/admin/funnel?days=7`
   returns a seven-day window (bounded to 1–90 days; the default remains 30) so
   the first clean post-deploy week is not mixed with older instrumentation.
-  The endpoint reports `count` and distinct `sessions` separately, plus session
-  coverage and health flags. A session is capped at 40 events per minute; the
-  existing per-IP API limit still applies.
+  The endpoint reports `count` and distinct `sessions` separately, plus a
+  same-session cohort (`searched` -> `matched` -> `saved` -> `clicked` ->
+  `handoff` -> `confirmed`), no-result counts by office/source, and current
+  office freshness. Coverage is measured only over client events after the
+  first session-keyed event, so pre-deployment rows and server-only delivery
+  events do not create a false health alarm. A session is capped at 40 events
+  per minute; the existing per-IP API limit still applies.
+
+`POST /api/admin/retention` deletes aggregate `conversion_events` older than
+`RETENTION_DAYS` (default 180) and `rate_limits` rows older than
+`RATE_LIMIT_RETENTION_HOURS` (default 48). It never touches submissions,
+subscriptions, application rows or alert history. The weekly **Funnel data
+retention** workflow calls it with the admin token.
 
 ## Current status
 
@@ -137,9 +149,13 @@ told about it. If you skip that step, Telegram keeps sending the old secret (or
 no secret header), and the webhook rejects every update with 401.
 
 A visitor enters an application number on the tracker and presses “Get alerts on
-Telegram”. The site creates a single-use token that expires in 15 minutes and
-opens `https://t.me/<bot>?start=<token>`; pressing Start stores that chat id
-against the application. The hourly alert runner then sends one message per
+Telegram”. A result or saved-application CTA can request the handoff directly;
+the Alerts form remains the fallback. The site creates a single-use token that
+expires in 15 minutes and opens `https://t.me/<bot>?start=<token>`; pressing
+Start stores that chat id against the application. While the browser waits, it
+may poll the token-only status endpoint to show whether the link is pending or
+confirmed; that endpoint never returns the application number or chat id. The
+hourly alert runner then sends one message per
 published decision date, updating `last_alert_sent` so retries are idempotent.
 New links store the application's currently published decision date as their
 baseline, so an already-published decision does not alert; only a later report

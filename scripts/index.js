@@ -266,10 +266,25 @@
                 _alertCtaTracked[key] = true;
                 trackConversion('alert_cta_view', source, office);
             }
-            async function openAlertForResult(number, office, source) {
-                if (!number) return;
-                var safeOffice = WATCH_OFFICES.indexOf(office) !== -1 ? office : 'new-delhi';
-                trackConversion('alert_telegram_click', source || 'lookup_result', safeOffice);
+            function alertStatusElement(trigger) {
+                if (trigger && trigger.closest) {
+                    var watch = trigger.closest('[data-watch-notify]');
+                    if (watch) return watch.querySelector('[data-watch-notify-status]');
+                    var empty = trigger.closest('.home-lookup-empty');
+                    if (empty) return empty.querySelector('[data-home-noresult-status]');
+                    var card = trigger.closest('.lookup-result-card');
+                    if (card) return card.querySelector('[data-lookup-action-status]');
+                }
+                return document.getElementById('alert-status');
+            }
+
+            function setAlertStatus(element, text, isError) {
+                if (!element) return;
+                element.textContent = text;
+                element.classList.toggle('is-error', Boolean(isError));
+            }
+
+            async function openAlertFallback(number, office, message) {
                 await switchTab('alerts');
                 if (activeTab !== 'alerts') return;
                 var form = document.getElementById('alert-form');
@@ -278,12 +293,86 @@
                 var embassy = form.querySelector('select[name="embassy"]');
                 if (app) app.value = number;
                 if (embassy) {
-                    embassy.value = safeOffice;
+                    embassy.value = office;
                     embassy.dispatchEvent(new Event('change', { bubbles: true }));
                 }
+                var alertStatus = document.getElementById('alert-status');
+                if (alertStatus && message) setAlertStatus(alertStatus, message, true);
                 form.scrollIntoView({ behavior: 'smooth', block: 'center' });
                 var focus = form.querySelector('#telegram-alert-btn');
                 if (focus) focus.focus({ preventScroll: true });
+            }
+
+            // Poll only the token this browser just created. The endpoint never
+            // returns the application number or Telegram identity.
+            async function pollTelegramLink(token, number, source, office, statusEl) {
+                if (!token) return;
+                var deadline = Date.now() + 90000;
+                while (Date.now() < deadline) {
+                    await new Promise(function(resolve) { setTimeout(resolve, 2500); });
+                    try {
+                        var response = await fetch('/api/telegram/link/status?token=' + encodeURIComponent(token), {
+                            headers: { Accept: 'application/json' }
+                        });
+                        var data = await response.json().catch(function() { return {}; });
+                        if (data.status === 'linked') {
+                            trackConversion('alert_telegram_link_confirmed', source, office);
+                            setAlertStatus(statusEl, 'Telegram alerts are linked for ' + number + '. Only decisions published after this link will alert.');
+                            return;
+                        }
+                        if (data.status === 'expired' || data.status === 'unknown') {
+                            setAlertStatus(statusEl, 'This link expired. Try Telegram alerts again.', true);
+                            return;
+                        }
+                    } catch (error) { /* the status is advisory; keep waiting */ }
+                }
+            }
+            window.__IVT_TELEGRAM_POLL__ = pollTelegramLink;
+
+            async function openAlertForResult(number, office, source, trigger) {
+                if (!number) return;
+                var safeOffice = WATCH_OFFICES.indexOf(office) !== -1 ? office : 'new-delhi';
+                var label = source || 'lookup_result';
+                var statusEl = alertStatusElement(trigger);
+                trackConversion('alert_telegram_click', label, safeOffice);
+                setAlertStatus(statusEl, 'Opening Telegram\u2026');
+                // Open the tab during the click; a tab opened after the fetch
+                // below is treated as a popup by most browsers.
+                var pendingTab = null;
+                try { pendingTab = window.open('about:blank', '_blank'); } catch (error) {}
+                try {
+                    var response = await fetch('/api/telegram/start', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ application_number: number, embassy: safeOffice })
+                    });
+                    var data = await response.json().catch(function() { return {}; });
+                    if (!response.ok || !data.url) {
+                        if (pendingTab) pendingTab.close();
+                        await openAlertFallback(number, safeOffice, data.error || 'Telegram alerts are not available yet. Use the form below.');
+                        return;
+                    }
+                    if (pendingTab) {
+                        try {
+                            pendingTab.opener = null;
+                            pendingTab.location.href = data.url;
+                        } catch (error) {
+                            pendingTab = null;
+                        }
+                    }
+                    trackConversion('alert_telegram_opened', label, safeOffice);
+                    if (pendingTab) {
+                        setAlertStatus(statusEl, 'Press Start in Telegram to finish linking ' + number + '.');
+                    } else if (statusEl) {
+                        statusEl.innerHTML = 'Open Telegram to finish linking. <a href="' + escapeHtml(data.url) +
+                            '" target="_blank" rel="noopener">Open Telegram</a>';
+                        statusEl.classList.remove('is-error');
+                    }
+                    pollTelegramLink(data.token, number, label, safeOffice, statusEl);
+                } catch (error) {
+                    if (pendingTab) pendingTab.close();
+                    await openAlertFallback(number, safeOffice, 'Could not reach Telegram. Use the form below.');
+                }
             }
 
             // ---------------- URL state (deep-linkable views) ----------------
@@ -1356,7 +1445,8 @@
                         openAlertForResult(
                             alertBtn.getAttribute('data-lookup-alert'),
                             alertBtn.getAttribute('data-lookup-alert-office'),
-                            'lookup_result'
+                            'lookup_result',
+                            alertBtn
                         );
                         return;
                     }
@@ -2796,6 +2886,7 @@
                         status.classList.remove('is-error');
                     }
                     if (added === 'added') trackConversion('watchlist_added', 'lookup_empty');
+                    trackConversion('alert_prompt_view', 'lookup_empty', office);
                 } else if (status) {
                     status.textContent = added === 'limit'
                         ? 'Your watchlist is full (10 applications). Remove one before adding another.'
@@ -2813,7 +2904,7 @@
                     if (status) { status.textContent = 'Choose the office on your receipt first.'; status.classList.add('is-error'); }
                     return;
                 }
-                openAlertForResult(number, office, 'lookup_empty');
+                openAlertForResult(number, office, 'lookup_empty', btn);
             }
 
             function homeLookupErrorHTML() {
@@ -2963,6 +3054,7 @@
                         if (status) {
                             status.innerHTML = watchNotifyChooserHTML(number, office);
                             status.classList.remove('is-error');
+                            trackConversion('alert_prompt_view', 'watch_notify', office);
                         }
                     } else if (status) {
                         status.textContent = added === 'limit'
@@ -4584,7 +4676,9 @@ async function renderLandingPage() {
                 e.preventDefault();
                 openAlertForResult(
                     telegram.getAttribute('data-watch-notify-telegram'),
-                    telegram.getAttribute('data-watch-notify-telegram-office')
+                    telegram.getAttribute('data-watch-notify-telegram-office'),
+                    'watch_notify',
+                    telegram
                 );
             });
 

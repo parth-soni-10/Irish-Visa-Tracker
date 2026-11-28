@@ -22,6 +22,7 @@ export function evaluateFunnel(body, options = {}) {
   const health = (body && body.health) || {};
   const eventTotal = Number(health.eventTotal) || 0;
   const sessionCoverage = health.sessionCoverage == null ? null : Number(health.sessionCoverage);
+  const clientEvents = health.clientEvents == null ? eventTotal : Number(health.clientEvents) || 0;
   const flags = Array.isArray(health.flags) ? health.flags.slice() : [];
   const minEvents = Math.max(1, Number(options.minEvents) || DEFAULT_MIN_EVENTS);
   const minCoverage = Number(options.minSessionCoverage) || DEFAULT_MIN_SESSION_COVERAGE;
@@ -29,7 +30,10 @@ export function evaluateFunnel(body, options = {}) {
   if (!eventTotal) {
     return { alert: false, reason: 'no-events', eventTotal, sessionCoverage, flags };
   }
-  if (eventTotal >= minEvents && sessionCoverage != null && sessionCoverage < minCoverage) {
+  const coverageEligible = health.coverageMeetsMinimum == null
+    ? clientEvents >= minEvents
+    : Boolean(health.coverageMeetsMinimum);
+  if (coverageEligible && sessionCoverage != null && sessionCoverage < minCoverage) {
     flags.push(`page-session coverage is ${sessionCoverage}%, below ${minCoverage}%`);
   }
   if (eventTotal >= minEvents && flags.length === 0 && health.eventsPerSession > 40) {

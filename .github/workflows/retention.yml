@@ -1,0 +1,35 @@
+name: Funnel data retention
+
+# conversion_events holds a random page-session key and rate_limits holds
+# short-lived counters. Neither needs to live forever. The endpoint deletes
+# only those two aggregate tables; submissions, subscriptions and application
+# data are untouched.
+
+on:
+  schedule:
+    - cron: '0 7 * * 1' # Monday 07:00 UTC
+  workflow_dispatch: {}
+
+concurrency:
+  group: funnel-retention
+  cancel-in-progress: true
+
+jobs:
+  purge:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Purge expired aggregate rows
+        env:
+          APP_BASE_URL: ${{ vars.APP_BASE_URL || 'https://irishvisaupdatetracker.pages.dev' }}
+          ADMIN_DASHBOARD_TOKEN: ${{ secrets.ADMIN_DASHBOARD_TOKEN }}
+        run: |
+          if [ -z "${ADMIN_DASHBOARD_TOKEN}" ]; then
+            echo "::warning::ADMIN_DASHBOARD_TOKEN is not set; skipping retention purge."
+            exit 0
+          fi
+          curl --fail-with-body --silent --show-error \
+            --retry 3 --retry-delay 10 --max-time 60 \
+            -X POST \
+            -H "Authorization: Bearer ${ADMIN_DASHBOARD_TOKEN}" \
+            -H "Accept: application/json" \
+            "${APP_BASE_URL%/}/api/admin/retention"

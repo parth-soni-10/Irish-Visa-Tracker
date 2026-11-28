@@ -49,7 +49,8 @@ const SUBMISSIONS_PATH = "/api/community-submissions";
 const MAX_TIMELINE_ROWS = 5000;
 const PUSH_PATHS = new Set(["/api/push/subscribe", "/api/push/unsubscribe"]);
 const TELEGRAM_PATHS = new Set(["/api/telegram/start", "/api/telegram/webhook"]);
-const ADMIN_PATHS = new Set(["/api/admin/health", "/api/admin/quality", "/api/admin/metrics", "/api/admin/funnel", "/api/admin/errors", "/api/admin/latency", "/api/admin/trigger", "/api/admin/tokens"]);
+const TELEGRAM_LINK_STATUS_PATH = "/api/telegram/link/status";
+const ADMIN_PATHS = new Set(["/api/admin/health", "/api/admin/quality", "/api/admin/metrics", "/api/admin/funnel", "/api/admin/errors", "/api/admin/latency", "/api/admin/trigger", "/api/admin/tokens", "/api/admin/retention"]);
 const PREDICT_PATH = "/api/predict";
 const PREDICT_FEEDBACK_PATH = "/api/predict/feedback";
 const TELEGRAM_BROADCAST_PATH = "/api/telegram/broadcast";
@@ -580,6 +581,10 @@ async function handleRequest(request, env) {
     return new Response("Method not allowed", { status: 405 });
   }
   // Telegram decision alerts (anonymous subscriptions linked through the bot)
+  if (pathname === TELEGRAM_LINK_STATUS_PATH) {
+    const { handleTelegramLinkStatus } = await import("./telegram.js");
+    return handleTelegramLinkStatus(request, env);
+  }
   if (TELEGRAM_PATHS.has(pathname)) {
     const { handleTelegramStart, handleTelegramWebhook } = await import("./telegram.js");
     if (pathname === "/api/telegram/start" && request.method === "POST") {
@@ -688,7 +693,7 @@ async function handleRequest(request, env) {
   if (ADMIN_PATHS.has(pathname)) {
     const { handleScraperHealth, handleDataQuality, handleSystemMetrics,
             handleConversionFunnel, handleErrorLogs, handleSearchLatency,
-            handleTriggerScraper, handleAdminTokens } = await import("./admin-api.js");
+            handleTriggerScraper, handleAdminTokens, handleRetention } = await import("./admin-api.js");
     
     if (pathname === '/api/admin/health' && (request.method === 'GET' || request.method === 'HEAD')) {
       return handleScraperHealth(request, env);
@@ -713,6 +718,9 @@ async function handleRequest(request, env) {
     }
     if (pathname === '/api/admin/tokens' && (request.method === 'GET' || request.method === 'POST' || request.method === 'DELETE')) {
       return handleAdminTokens(request, env);
+    }
+    if (pathname === '/api/admin/retention' && request.method === 'POST') {
+      return handleRetention(request, env);
     }
     return new Response("Method not allowed", { status: 405 });
   }

@@ -13,8 +13,9 @@
  */
 
 import fs from 'node:fs';
+import { pathToFileURL } from 'node:url';
 
-function parseCsv(text) {
+export function parseCsv(text) {
   const rows = [];
   let row = [];
   let field = '';
@@ -52,11 +53,11 @@ function parseCsv(text) {
   return rows;
 }
 
-function normalizeHeader(value) {
+export function normalizeHeader(value) {
   return String(value || '').trim().toLowerCase().replace(/\s+/g, '_');
 }
 
-function numberValue(value) {
+export function numberValue(value) {
   const cleaned = String(value || '').replace(/[,%]/g, '').trim();
   const number = Number(cleaned);
   return Number.isFinite(number) ? number : 0;
@@ -142,4 +143,6 @@ function main() {
   console.log('\nNext: compare the query wording with the page title, H1 and opening paragraph. Change the page, then use URL Inspection only for that URL. Do not mass-request indexing.');
 }
 
-main();
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  main();
+}

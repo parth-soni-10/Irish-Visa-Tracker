@@ -25,12 +25,19 @@ const CLIENT_EVENTS = new Set([
   'activation_step_completed',
   'pwa_install_click',
   'push_permission_granted',
-  'push_permission_denied'
+  'push_permission_denied',
+  'push_subscribed',
+  'push_subscription_failed',
+  'alert_prompt_view',
+  'alert_telegram_link_confirmed'
 ]);
 
 // These are written by the delivery path, never accepted from a browser.
-const SERVER_EVENTS = new Set(['alert_telegram_linked', 'alert_first_delivery']);
+const SERVER_EVENTS = new Set(['alert_telegram_linked', 'alert_first_delivery', 'alert_delivery_failed']);
 const EVENTS = new Set([...CLIENT_EVENTS, ...SERVER_EVENTS]);
+
+export const CLIENT_EVENT_NAMES = Object.freeze([...CLIENT_EVENTS]);
+export const SERVER_EVENT_NAMES = Object.freeze([...SERVER_EVENTS]);
 
 const DEVICES = new Set(['mobile', 'desktop', 'unknown']);
 const OFFICES = new Set(['new-delhi', 'beijing', 'dublin', 'abu-dhabi', 'abuja', 'ankara', 'all']);

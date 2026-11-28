@@ -66,14 +66,27 @@
       var body = result.body || {};
       var health = body.health || {};
       var sessions = body.sessions || {};
+      var cohort = body.cohort || {};
+      var noResult = body.noResult || {};
+      var activation = body.activation || {};
+      var allOfficeNoResult = Number((noResult.byOffice || {})['all']) || 0;
       var coverage = health.sessionCoverage == null ? 'unknown' : health.sessionCoverage + '%';
       var flags = Array.isArray(health.flags) && health.flags.length
         ? ' \u00b7 ' + health.flags.join('; ')
         : ' \u00b7 no health flags';
+      var cohortText = cohort.sessions
+        ? ' \u00b7 cohort ' + cohort.searched + ' searched / ' + cohort.saved + ' saved / ' +
+          cohort.clicked + ' clicked / ' + cohort.confirmed + ' confirmed'
+        : '';
+      var noResultText = noResult.total
+        ? ' \u00b7 no-result ' + noResult.total + ' (' + allOfficeNoResult + ' all-office)'
+        : '';
+      var failureText = activation.deliveryFailed ? ' \u00b7 ' + activation.deliveryFailed + ' delivery failure(s)' : '';
       return 'Last ' + (body.windowDays || 30) + ' days \u00b7 ' +
         (health.eventTotal || 0) + ' events \u00b7 ' +
-        (health.sessionedEvents || 0) + ' with a page-session key \u00b7 ' +
-        coverage + ' coverage \u00b7 ' + (sessions.homepage_view || 0) + ' homepage sessions' + flags;
+        (health.clientEvents || 0) + ' client events \u00b7 ' +
+        coverage + ' coverage (' + (health.coverageStatus || 'unknown') + ') \u00b7 ' +
+        (sessions.homepage_view || 0) + ' homepage sessions' + cohortText + noResultText + failureText + flags;
     }
 
     function api(path, options) {

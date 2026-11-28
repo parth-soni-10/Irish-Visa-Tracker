@@ -41,7 +41,18 @@ test('push permission outcomes are part of the activation vocabulary', async () 
   const push = await read('scripts/index-push.js');
   assert.match(push, /push_permission_granted/);
   assert.match(push, /push_permission_denied/);
+  assert.match(push, /push_subscribed/);
+  assert.match(push, /push_subscription_failed/);
   assert.match(push, /window\.__IVT_TRACK__/);
+});
+
+test('result and saved-application alert CTAs use the direct handoff', async () => {
+  const script = await read('scripts/index.js');
+  assert.match(script, /window\.__IVT_TELEGRAM_POLL__ = pollTelegramLink/);
+  assert.match(script, /openAlertForResult\(number, office, 'lookup_empty', btn\)/);
+  assert.match(script, /openAlertForResult\(\s*telegram\.getAttribute\('data-watch-notify-telegram'\),/);
+  assert.match(script, /alert_telegram_link_confirmed/);
+  assert.match(script, /trackConversion\('alert_prompt_view', 'watch_notify', office\)/);
 });
 
 test('funnel instrumentation deduplicates searches and records card CTAs', async () => {

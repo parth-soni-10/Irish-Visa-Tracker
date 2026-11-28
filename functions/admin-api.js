@@ -10,6 +10,12 @@ import { sha256 } from './crypto.js';
 import { MAX_JSON_BODY_BYTES, readJsonBody } from './_json-body.js';
 import { loadReportData } from './report-data.js';
 import { searchLatency, DEFAULT_P95_TARGET_MS } from './api-metrics.js';
+import { CLIENT_EVENT_NAMES } from './events.js';
+
+const FUNNEL_MIN_CLIENT_EVENTS = 20;
+const FUNNEL_MIN_SESSION_COVERAGE = 50;
+const DEFAULT_RETENTION_DAYS = 180;
+const DEFAULT_RATE_LIMIT_RETENTION_HOURS = 48;
 
 function hashToken(token) {
   return sha256(String(token || ''));
@@ -248,8 +254,8 @@ const FUNNEL_STEPS = [
   { label: 'Alert CTA viewed', event: 'alert_cta_view' },
   { label: 'Alert click', event: 'alert_telegram_click' },
   { label: 'Telegram opened', event: 'alert_telegram_opened' },
-  { label: 'Telegram linked', event: 'alert_telegram_linked' },
-  { label: 'First alert delivered', event: 'alert_first_delivery' },
+  { label: 'Telegram linked', event: 'alert_telegram_linked', serverOnly: true },
+  { label: 'First alert delivered', event: 'alert_first_delivery', serverOnly: true },
 ];
 
 /** Funnel windows are read-only and deliberately bounded. The default stays
@@ -273,6 +279,16 @@ function countsBy(rows, key) {
   return result;
 }
 
+function countsForEvent(rows, key, event) {
+  const result = {};
+  for (const row of rows || []) {
+    if (row.event !== event) continue;
+    const bucket = String(row[key] == null || row[key] === '' ? 'unknown' : row[key]);
+    result[bucket] = Number(row.count) || 0;
+  }
+  return result;
+}
+
 export async function handleConversionFunnel(request, env) {
   const auth = await requireAdmin(request, env);
   if (!auth.authorized) return auth.response;
@@ -280,7 +296,9 @@ export async function handleConversionFunnel(request, env) {
   try {
     const windowDays = funnelWindowDays(request);
     const windowOffset = `-${windowDays} days`;
-    const [events, devices, offices, totals] = await Promise.all([
+    const clientEvents = CLIENT_EVENT_NAMES;
+    const clientPlaceholders = clientEvents.map(() => '?').join(', ');
+    const [events, devices, offices, sources, cohortRows, totals] = await Promise.all([
       env.DB.prepare(`
         SELECT event, COUNT(*) AS count, COUNT(session_id) AS sessioned,
                COUNT(DISTINCT session_id) AS sessions
@@ -302,8 +320,37 @@ export async function handleConversionFunnel(request, env) {
         GROUP BY office, event
       `).bind(windowOffset).all().catch(() => ({ results: [] })),
       env.DB.prepare(`
+        SELECT COALESCE(source, 'unknown') AS source, event, COUNT(*) AS count
+        FROM conversion_events
+        WHERE created_at >= datetime('now', ?)
+        GROUP BY source, event
+      `).bind(windowOffset).all().catch(() => ({ results: [] })),
+      env.DB.prepare(`
+        WITH per_session AS (
+          SELECT session_id,
+                 MAX(CASE WHEN event = 'application_search' THEN 1 ELSE 0 END) AS searched,
+                 MAX(CASE WHEN event = 'search_match_office' THEN 1 ELSE 0 END) AS matched,
+                 MAX(CASE WHEN event = 'watchlist_added' THEN 1 ELSE 0 END) AS saved,
+                 MAX(CASE WHEN event = 'alert_telegram_click' THEN 1 ELSE 0 END) AS clicked,
+                 MAX(CASE WHEN event = 'alert_telegram_opened' THEN 1 ELSE 0 END) AS handoff,
+                 MAX(CASE WHEN event = 'alert_telegram_link_confirmed' THEN 1 ELSE 0 END) AS confirmed
+          FROM conversion_events
+          WHERE created_at >= datetime('now', ?) AND session_id IS NOT NULL
+          GROUP BY session_id
+        )
+        SELECT COUNT(*) AS sessions,
+               COALESCE(SUM(searched), 0) AS searched,
+               COALESCE(SUM(CASE WHEN searched = 1 AND matched = 1 THEN 1 ELSE 0 END), 0) AS matched,
+               COALESCE(SUM(CASE WHEN searched = 1 AND saved = 1 THEN 1 ELSE 0 END), 0) AS saved,
+               COALESCE(SUM(CASE WHEN searched = 1 AND clicked = 1 THEN 1 ELSE 0 END), 0) AS clicked,
+               COALESCE(SUM(CASE WHEN searched = 1 AND handoff = 1 THEN 1 ELSE 0 END), 0) AS handoff,
+               COALESCE(SUM(CASE WHEN searched = 1 AND confirmed = 1 THEN 1 ELSE 0 END), 0) AS confirmed
+        FROM per_session
+      `).bind(windowOffset).all().catch(() => ({ results: [] })),
+      env.DB.prepare(`
         SELECT COUNT(*) AS total, COUNT(session_id) AS sessioned,
-               COUNT(DISTINCT session_id) AS sessions
+               COUNT(DISTINCT session_id) AS sessions,
+               MIN(CASE WHEN session_id IS NOT NULL THEN created_at END) AS coverage_started_at
         FROM conversion_events
         WHERE created_at >= datetime('now', ?)
       `).bind(windowOffset).all().catch(() => ({ results: [] })),
@@ -319,34 +366,92 @@ export async function handleConversionFunnel(request, env) {
     let previousSessions = null;
     const funnel = FUNNEL_STEPS.map((step) => {
       const count = eventCounts[step.event] || 0;
-      const sessions = sessionCounts[step.event] || 0;
+      const sessions = step.serverOnly ? null : (sessionCounts[step.event] || 0);
       const conversionFromPrevious = previous == null
         ? null
         : previous === 0 ? 0 : Number(((count / previous) * 100).toFixed(1));
-      const sessionConversionFromPrevious = previousSessions == null
+      const sessionConversionFromPrevious = step.serverOnly || previousSessions == null
         ? null
         : previousSessions === 0 ? 0 : Number(((sessions / previousSessions) * 100).toFixed(1));
       const item = { ...step, count, sessions, conversionFromPrevious, sessionConversionFromPrevious };
       previous = count;
-      previousSessions = sessions;
+      if (!step.serverOnly) previousSessions = sessions;
       return item;
     });
     const top = funnel[0] ? funnel[0].count : 0;
     const topSessions = funnel[0] ? funnel[0].sessions : 0;
     for (const step of funnel) step.shareOfHomepage = top === 0 ? 0 : Number(((step.count / top) * 100).toFixed(1));
-    for (const step of funnel) step.shareOfHomepageSessions = topSessions === 0 ? 0 : Number(((step.sessions / topSessions) * 100).toFixed(1));
+    for (const step of funnel) step.shareOfHomepageSessions = step.sessions == null || topSessions === 0
+      ? null
+      : Number(((step.sessions / topSessions) * 100).toFixed(1));
 
     const totalsRow = (totals.results && totals.results[0]) || {};
     const eventTotal = Number(totalsRow.total) || Object.values(eventCounts).reduce((sum, count) => sum + count, 0);
     const sessionedEvents = Number(totalsRow.sessioned) || (events.results || []).reduce((sum, row) => sum + (Number(row.sessioned) || 0), 0);
     const sessions = Number(totalsRow.sessions) || 0;
-    const sessionCoverage = eventTotal ? Number(((sessionedEvents / eventTotal) * 100).toFixed(1)) : 0;
+    const coverageStartedAt = totalsRow.coverage_started_at || null;
+    let coverageClientEvents = 0;
+    let sessionedClientEvents = 0;
+    if (coverageStartedAt) {
+      const coverage = await env.DB.prepare(`
+        SELECT COUNT(*) AS client_events, COUNT(session_id) AS sessioned_events
+        FROM conversion_events
+        WHERE created_at >= datetime('now', ?) AND created_at >= ?
+          AND event IN (${clientPlaceholders})
+      `).bind(windowOffset, coverageStartedAt, ...clientEvents).all().catch(() => ({ results: [] }));
+      const coverageRow = (coverage && coverage.results && coverage.results[0]) || {};
+      coverageClientEvents = Number(coverageRow.client_events) || 0;
+      sessionedClientEvents = Number(coverageRow.sessioned_events) || 0;
+    }
+    const sessionCoverage = coverageClientEvents
+      ? Number(((sessionedClientEvents / coverageClientEvents) * 100).toFixed(1))
+      : null;
+    const coverageMeetsMinimum = coverageClientEvents >= FUNNEL_MIN_CLIENT_EVENTS;
+    const coverageStatus = !coverageMeetsMinimum
+      ? 'insufficient'
+      : sessionCoverage < FUNNEL_MIN_SESSION_COVERAGE ? 'low' : 'ok';
     const flags = [];
     if (eventTotal > 0 && eventCounts.homepage_view === 0) flags.push('homepage_view is zero while other events exist');
-    if (eventTotal >= 20 && sessionCoverage < 50) flags.push('fewer than half of events carry a page-session key');
+    if (coverageStatus === 'low') flags.push('fewer than half of client events after instrumentation carry a page-session key');
     if (sessions > 0 && eventTotal / sessions > 40) flags.push('event volume per session is unusually high');
     if (eventCounts.application_search && sessionCounts.application_search > sessionCounts.search_started) {
       flags.push('more sessions contain a valid search than a search start');
+    }
+
+    const cohortRow = (cohortRows.results && cohortRows.results[0]) || {};
+    const cohort = {
+      sessions: Number(cohortRow.sessions) || 0,
+      searched: Number(cohortRow.searched) || 0,
+      matched: Number(cohortRow.matched) || 0,
+      saved: Number(cohortRow.saved) || 0,
+      clicked: Number(cohortRow.clicked) || 0,
+      handoff: Number(cohortRow.handoff) || 0,
+      confirmed: Number(cohortRow.confirmed) || 0,
+    };
+
+    const noResultOfficeRows = (offices.results || []).filter((row) => row.event === 'search_no_result');
+    const noResultSourceRows = (sources.results || []).filter((row) => row.event === 'search_no_result');
+    const noResult = {
+      total: eventCounts.search_no_result || 0,
+      byOffice: countsForEvent(noResultOfficeRows, 'office', 'search_no_result'),
+      bySource: countsForEvent(noResultSourceRows, 'source', 'search_no_result'),
+      freshness: null,
+    };
+    if (env.ASSETS) {
+      try {
+        const report = await loadReportData(env, request);
+        noResult.freshness = {};
+        for (const office of report.officeList || []) {
+          const ageDays = daysSince(office.report_date);
+          noResult.freshness[office.slug] = {
+            status: ageDays == null ? 'down' : ageDays <= 2 ? 'healthy' : ageDays <= 7 ? 'stale' : 'down',
+            ageDays,
+            reportDate: office.report_date || null,
+          };
+        }
+      } catch (error) {
+        console.warn('Funnel freshness read failed:', error.message);
+      }
     }
 
     return json({
@@ -357,16 +462,26 @@ export async function handleConversionFunnel(request, env) {
       byDevice: countsBy(devices.results, 'device'),
       byOffice: countsBy(offices.results, 'office'),
       funnel,
+      cohort,
+      noResult,
       activation: {
         telegramLinked: eventCounts.alert_telegram_linked || 0,
         firstDelivery: eventCounts.alert_first_delivery || 0,
+        deliveryFailed: eventCounts.alert_delivery_failed || 0,
         pushGranted: eventCounts.push_permission_granted || 0,
-        pushDenied: eventCounts.push_permission_denied || 0
+        pushDenied: eventCounts.push_permission_denied || 0,
+        pushSubscribed: eventCounts.push_subscribed || 0,
+        pushSubscriptionFailed: eventCounts.push_subscription_failed || 0
       },
       health: {
         eventTotal,
         sessionedEvents,
         sessions,
+        clientEvents: coverageClientEvents,
+        sessionedClientEvents,
+        coverageStartedAt,
+        coverageMeetsMinimum,
+        coverageStatus,
         sessionCoverage,
         eventsPerSession: sessions ? Number((eventTotal / sessions).toFixed(1)) : null,
         flags
@@ -376,6 +491,40 @@ export async function handleConversionFunnel(request, env) {
     console.error('Conversion funnel error:', error);
     return json({ error: 'Failed to fetch conversion funnel' }, 500);
   }
+}
+
+function retentionWindow(env) {
+  const days = Math.min(3650, Math.max(1, Math.floor(Number(env.RETENTION_DAYS) || DEFAULT_RETENTION_DAYS)));
+  const hours = Math.min(168, Math.max(1, Math.floor(Number(env.RATE_LIMIT_RETENTION_HOURS) || DEFAULT_RATE_LIMIT_RETENTION_HOURS)));
+  return { days, hours };
+}
+
+function changes(result) {
+  return Number(result && result.meta && result.meta.changes) || 0;
+}
+
+/** Delete only aggregate measurement rows and expired rate-limit counters.
+ *  No submission, alert subscription or application data is touched. */
+export async function handleRetention(request, env) {
+  const auth = await requireAdmin(request, env);
+  if (!auth.authorized) return auth.response;
+  if (request.method !== 'POST') return json({ error: 'Method not allowed' }, 405);
+  const { days, hours } = retentionWindow(env);
+  const cutoffMs = Date.now() - hours * 3600000;
+  const [conversion, rateLimits] = await Promise.all([
+    env.DB.prepare("DELETE FROM conversion_events WHERE created_at < datetime('now', ?)")
+      .bind(`-${days} days`).run().catch(() => null),
+    env.DB.prepare('DELETE FROM rate_limits WHERE window_start < ?')
+      .bind(cutoffMs).run().catch(() => null),
+  ]);
+  return json({
+    ok: true,
+    deleted: {
+      conversionEvents: changes(conversion),
+      rateLimits: changes(rateLimits),
+    },
+    retention: { conversionEventDays: days, rateLimitHours: hours },
+  });
 }
 
 export async function handleErrorLogs(request, env) {

@@ -32,6 +32,21 @@ test('low page-session coverage is ignored below the event threshold', () => {
   assert.equal(formatFunnelAlert(result), '');
 });
 
+test('old events do not create a coverage alarm before new client events exist', () => {
+  const result = evaluateFunnel({
+    health: {
+      eventTotal: 120,
+      clientEvents: 4,
+      coverageMeetsMinimum: false,
+      sessionCoverage: 0,
+      eventsPerSession: 15,
+      flags: []
+    }
+  });
+  assert.equal(result.alert, false);
+  assert.equal(result.reason, 'healthy');
+});
+
 test('low page-session coverage fails once there is enough volume', () => {
   const result = evaluateFunnel({
     health: { eventTotal: 100, sessionCoverage: 25, eventsPerSession: 5, flags: [] }
