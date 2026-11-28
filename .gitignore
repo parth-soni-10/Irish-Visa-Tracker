@@ -27,6 +27,7 @@ test-functions/
 playwright-report/
 test-results/
 /test-results.json
+.lighthouseci/
 
 # Generated accessibility audit output (npm run audit:a11y)
 /accessibility-report.md

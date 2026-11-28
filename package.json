@@ -21,6 +21,7 @@
     "seo:indexnow": "node tools/indexnow.mjs",
     "test:e2e": "playwright test --project=chromium",
     "test:chrome": "playwright test chrome-tests.js",
+    "lighthouse": "lhci autorun",
     "test:e2e:webkit": "playwright test chrome-tests.js --project=\"Mobile Safari\"",
     "audit:a11y": "node accessibility-audit.js",
     "qa:sweep": "node tools/qa-sweep.mjs",
@@ -46,6 +47,7 @@
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.0",
+    "@lhci/cli": "^0.16.1",
     "@playwright/test": "^1.65.0",
     "playwright": "^1.65.0"
   }

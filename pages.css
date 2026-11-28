@@ -1714,6 +1714,70 @@ html[data-theme="dark"] .model-card .model-gate { color: #fbbf24; }
   .page .status-metric:nth-child(n + 3) { border-top: 1px solid var(--border); }
   .page .status-metric:nth-child(3) { padding-left: 0; }
 }
+/* Printing an office, report or after-decision page should produce the useful
+   part of the document: the heading, the decision table and the official
+   source links. Site chrome, forms and controls are noise on paper. */
+@media print {
+  @page { margin: 14mm; }
+  html, body { background: #fff !important; color: #000 !important; }
+  body::before {
+    content: "Irish Visa Decision Tracker — printed " attr(data-print-date);
+    display: block;
+    margin: 0 0 10mm;
+    padding-bottom: 3mm;
+    border-bottom: 1px solid #000;
+    color: #000;
+    font: 500 9pt/1.4 var(--sans);
+  }
+  .sitebar, .sitebar-footer, .skip-link, .page-nav, .breadcrumbs,
+  form, button, input, select, textarea, .no-print,
+  .office-search-row, .filter-bar, .pagination, .table-controls,
+  .scroll-top-btn, .view-switch, .navpills { display: none !important; }
+  .page, .bp-page-cover, .page > section {
+    max-width: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+  }
+  .page :is(h1, h2, h3, h4, p, li, dt, dd, th, td, strong, figcaption) {
+    color: #000 !important;
+  }
+  .page a { color: #000 !important; text-decoration: underline; }
+  .page a[href^="https://www.ireland.ie"]::after,
+  .page a[href^="https://www.irishimmigration.ie"]::after {
+    content: " (" attr(href) ")";
+    font-size: 8pt;
+    overflow-wrap: anywhere;
+  }
+  .page .office-table, .page .meta-table, .page table {
+    width: 100% !important;
+    font-size: 8.5pt !important;
+    border-collapse: collapse !important;
+  }
+  .page table thead { display: table-header-group; }
+  .page table tr, .page table img { break-inside: avoid; }
+  .page table th, .page table td {
+    border-color: #777 !important;
+    background: transparent !important;
+  }
+  .page .table-wrap {
+    display: block !important;
+    overflow: visible !important;
+    border: 0 !important;
+    padding: 0 !important;
+  }
+  .page .status-card, .page .status-kpis, .page .callout {
+    border: 1px solid #777 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+  }
+  .page section { break-inside: auto; }
+  .page h2, .page h3 { break-after: avoid; }
+  .page .small-note, .page .page-meta, .page .page-kicker { color: #333 !important; }
+}
+
 @media (max-width: 640px) {
   .page .status-kpis { grid-template-columns: 1fr; }
   .page .status-metric,

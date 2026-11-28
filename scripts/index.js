@@ -2121,17 +2121,17 @@
                     '<p class="note2">Checking several applications for a group or client? Use the <a href="/bulk-tools">bulk check</a> to paste up to 100 numbers and export a dated CSV.</p>' +
                     '<p class="note2" style="margin:0 0 12px;">Saved on this device only; no account is needed. After saving, choose browser notifications for this device or Telegram alerts through the bot.</p>' +
                     '<form id="watch-add-form" novalidate>' +
-                    '<div class="watch-field"><label>Application number</label>' +
-                    '<input type="text" name="application_number" required inputmode="numeric" ' +
+                    '<div class="watch-field"><label for="watch-app-number">Application number</label>' +
+                    '<input type="text" id="watch-app-number" name="application_number" required inputmode="numeric" ' +
                     'autocomplete="off" maxlength="20" placeholder="e.g. IRL2026123456"></div>' +
-                    '<div class="watch-field"><label>Visa office</label>' +
-                    '<select name="embassy_slug">' +
+                    '<div class="watch-field"><label for="watch-office">Visa office</label>' +
+                    '<select id="watch-office" name="embassy_slug">' +
                     WATCH_OFFICES.map(function(office) {
                         return '<option value="' + office + '">' + WATCH_OFFICE_NAMES[office] + '</option>';
                     }).join('') +
                     '</select></div>' +
-                    '<div class="watch-field"><label>Nickname <span class="note2">(optional)</span></label>' +
-                    '<input type="text" name="nickname" maxlength="60" placeholder="e.g. My study visa"></div>' +
+                    '<div class="watch-field"><label for="watch-nickname">Nickname <span class="note2">(optional)</span></label>' +
+                    '<input type="text" id="watch-nickname" name="nickname" maxlength="60" placeholder="e.g. My study visa"></div>' +
                     '<button class="btn" type="submit" id="watch-add-btn">Save to watchlist</button>' +
                     '<div class="note" id="watch-add-status" aria-live="polite"></div>' +
                     '</form>' +
@@ -2149,7 +2149,7 @@
                     '<p class="note2" style="margin:0 0 10px;">Download a JSON copy or restore a previous copy. The file stays on this device.</p>' +
                     '<button type="button" class="export-btn tu-btn" id="watch-export-btn">Export watchlist</button>' +
                     '<button type="button" class="export-btn tu-btn" id="watch-import-btn">Import watchlist</button>' +
-                    '<input class="visually-hidden" type="file" id="watch-import-input" accept="application/json,.json">' +
+                    '<input class="visually-hidden" type="file" id="watch-import-input" accept="application/json,.json" aria-label="Import watchlist JSON file">' +
                     '<div class="note" id="watch-backup-status" aria-live="polite"></div>' +
                     '</div>';
             }
@@ -2302,7 +2302,7 @@
                         '<td><button type="button" class="export-btn tu-btn" data-watch-push="' +
                         escapeHtml(item.number) + '" data-watch-office="' + escapeHtml(item.office) +
                         '" aria-pressed="' + (item.push ? 'true' : 'false') + '" title="' + pushTitle +
-                        '" aria-label="' + pushTitle + ' for ' + escapeHtml(item.number) + '">' + pushLabel + '</button> ' +
+                        '" aria-label="' + pushLabel + ': ' + pushTitle + ' for ' + escapeHtml(item.number) + '">' + pushLabel + '</button> ' +
                         '<button type="button" class="export-btn tu-btn" data-watch-remove="' + escapeHtml(item.number) +
                         '" data-watch-office="' + escapeHtml(item.office) +
                         '" title="Remove">Remove</button></td>' +
@@ -2858,7 +2858,7 @@
                     escapeHtml(number) + '" data-lookup-office="' + escapeHtml(office) +
                     '" aria-pressed="' + (saved ? 'true' : 'false') + '" aria-label="' +
                     (saved ? 'Tracking application ' + escapeHtml(number) + '. Remove from your watchlist'
-                        : 'Save this application to your watchlist: ' + escapeHtml(number)) + '" title="' +
+                        : 'Save to watchlist: application ' + escapeHtml(number)) + '" title="' +
                     (saved ? 'Remove from your watchlist' : 'Save to your watchlist') + '">' +
                     (saved ? 'Tracking' : 'Save to watchlist') + '</button>';
             }
@@ -3030,7 +3030,7 @@
                     escapeHtml(number) + '" data-lookup-share-office="' + escapeHtml(office) +
                     '" aria-label="Copy result link for application ' + escapeHtml(number) + '" aria-describedby="' + privacyId +
                     '">Copy result link</button>' +
-                    '<button type="button" class="btn secondary lookup-result-btn lookup-result-another" data-lookup-another aria-label="Search another application number">Check another number</button>' +
+                    '<button type="button" class="btn secondary lookup-result-btn lookup-result-another" data-lookup-another aria-label="Check another number: search a different application">Check another number</button>' +
                     '<div class="lookup-result-feedback" data-lookup-feedback-wrap>' +
                     '<span>Was this result useful?</span>' +
                     '<button type="button" class="export-btn tu-btn" data-lookup-feedback="yes">Yes</button>' +
@@ -5498,12 +5498,10 @@
             }
 
             function setupPWAInstallButton() {
-                var btn = document.getElementById('pwa-install-btn');
-                if (!btn) return;
-                var deferredPrompt = null;
-                btn.hidden = true;
                 if (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) return;
 
+                // The post-search nudge has no dedicated button in the markup,
+                // so bind the browser event even when #pwa-install-btn is absent.
                 if (!_pwaPromptBound) {
                     _pwaPromptBound = true;
                     window.addEventListener('beforeinstallprompt', function(e) {
@@ -5513,6 +5511,11 @@
                         if (liveBtn) liveBtn.hidden = false;
                     });
                 }
+
+                var btn = document.getElementById('pwa-install-btn');
+                if (!btn) return;
+                var deferredPrompt = null;
+                btn.hidden = true;
 
                 btn.addEventListener('click', function(e) {
                     e.preventDefault();

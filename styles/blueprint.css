@@ -384,7 +384,9 @@ time {
 }
 .sitebar-mobile-title {
   margin: 10px 10px 4px;
-  color: var(--bp-cover-muted);
+  /* The mobile sheet sits on pale paper, not the dark cover. The cover-muted
+     tone was only 1.66:1 here; the regular muted ink is AA at this size. */
+  color: var(--bp-muted);
   font-family: var(--bp-font-mono);
   font-size: 10.5px;
   letter-spacing: 0.04em;

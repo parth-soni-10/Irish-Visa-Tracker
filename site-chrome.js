@@ -86,6 +86,21 @@
 
   initTheme();
 
+  // Print styles replace the site chrome with the page itself. The timestamp
+  // is stamped onto the body so the print-only header can show when the copy
+  // was made, including when the print dialog opens long after page load.
+  function stampPrintDate() {
+    try {
+      document.body.setAttribute('data-print-date', new Date().toLocaleDateString('en-IE', {
+        day: 'numeric',
+        month: 'long',
+        year: 'numeric'
+      }));
+    } catch (error) { /* printing still works without the date */ }
+  }
+  stampPrintDate();
+  window.addEventListener('beforeprint', stampPrintDate);
+
   // Give the content pages the same cover language as the tracker without
   // asking 38 hand-maintained documents to repeat the wrapper. The cover is
   // an enhancement: the heading and lede remain the same elements, in the same

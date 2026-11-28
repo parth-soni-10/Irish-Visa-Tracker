@@ -8,6 +8,7 @@
  */
 
 import { test, expect } from '@playwright/test';
+import AxeBuilder from '@axe-core/playwright';
 
 test.describe('shared header semantics', () => {
   for (const [route, currentHref] of [
@@ -97,6 +98,25 @@ test.describe('shared header interaction', () => {
     const panel = page.locator('details.sitebar-more:not(.sitebar-offices) .sitebar-more-panel');
     const animation = await panel.evaluate((element) => getComputedStyle(element).animationName);
     expect(animation).toBe('none');
+  });
+});
+
+test.describe('mobile sheet contrast', () => {
+  test.use({ viewport: { width: 375, height: 667 } });
+
+  test('keeps the open menu labels readable on Blueprint pages', async ({ page }) => {
+    await page.goto('/new-delhi-visa-decisions');
+    await page.locator('details.sitebar-mobile > summary').click();
+    await expect(page.locator('details.sitebar-mobile .sitebar-mobile-panel')).toBeVisible();
+
+    const results = await new AxeBuilder({ page })
+      .include('details.sitebar-mobile')
+      .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
+      .analyze();
+    const serious = results.violations
+      .filter((violation) => violation.impact === 'serious' || violation.impact === 'critical')
+      .map((violation) => ({ id: violation.id, targets: violation.nodes.map((node) => node.target) }));
+    expect(serious).toEqual([]);
   });
 });
 

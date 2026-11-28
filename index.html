@@ -136,7 +136,7 @@
      its own mask. Both are same-origin, which is all img-src 'self' needs. -->
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-    <link rel="stylesheet" href="analytics-chart.css" />
+    <link rel="stylesheet" href="analytics-chart.css" data-deferred />
     <link rel="stylesheet" href="site-chrome.css" />
     <link rel="stylesheet" href="/styles/index.css">
     <link rel="stylesheet" href="/styles/blueprint.css">
@@ -145,7 +145,8 @@
     <!-- Web Push: the public VAPID key is supplied by /api/config. The
          subscription is created only from a user gesture, then posted to the
          anonymous per-application endpoint. -->
-    <script src="/scripts/index-push.js" defer></script>
+    <script src="/scripts/index-push.js" defer data-deferred></script>
+    <script src="/scripts/index-loader.js" defer data-bundle-skip></script>
 
 </head>
 <body class="home-page">
@@ -416,16 +417,16 @@
   </footer>
   <script src="/scripts/freshness.js" defer></script>
   <!-- site-footer:end -->
-    <script src="analytics-chart.js" defer></script>
+    <script src="analytics-chart.js" defer data-deferred></script>
     <script src="/scripts/index-icons.js" defer></script>
     <script src="/scripts/time-mode.js" defer></script>
     <script src="/scripts/index.js" defer></script>
-<script src="/scripts/index-seo.js" defer></script>
-<script src="/scripts/index-sw.js" defer></script>
+<script src="/scripts/index-seo.js" defer data-deferred></script>
+<script src="/scripts/index-sw.js" defer data-deferred></script>
   <script src="/site-chrome.js" defer></script>
   <!-- One explicit state model for the tab, alert-permission and freshness
        flows. Both files only read what scripts/index.js already writes. -->
-  <script src="/scripts/state-machine.js" defer></script>
-  <script src="/scripts/app-machines.js" defer></script>
+  <script src="/scripts/state-machine.js" defer data-deferred></script>
+  <script src="/scripts/app-machines.js" defer data-deferred></script>
 </body>
 </html>

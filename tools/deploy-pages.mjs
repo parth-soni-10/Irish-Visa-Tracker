@@ -217,11 +217,16 @@ function bundleIndexAssets() {
   const indexPath = path.resolve(distDir, 'index.html');
   let html = fs.readFileSync(indexPath, 'utf8');
   const cssFiles = [];
+  const deferredCssFiles = [];
   let cssInserted = false;
   html = html.replace(/<link\b[^>]*\brel="stylesheet"[^>]*>/gi, (tag) => {
     const match = tag.match(/\bhref="([^"]+)"/i);
     const file = localDistPath(match && match[1]);
     if (!file || !fs.existsSync(file)) return tag;
+    if (/\bdata-deferred\b/i.test(tag)) {
+      deferredCssFiles.push(file);
+      return '';
+    }
     cssFiles.push(file);
     if (cssInserted) return '';
     cssInserted = true;
@@ -233,12 +238,29 @@ function bundleIndexAssets() {
       cssFiles.map((file) => fs.readFileSync(file, 'utf8')).join('\n')
     );
   }
+  const deferredCssPath = path.resolve(distDir, 'styles', 'index-deferred.css');
+  if (deferredCssFiles.length) {
+    fs.writeFileSync(
+      deferredCssPath,
+      deferredCssFiles.map((file) => fs.readFileSync(file, 'utf8')).join('\n')
+    );
+  } else {
+    fs.rmSync(deferredCssPath, { force: true });
+  }
 
   const scriptFiles = [];
+  const deferredFiles = [];
   let scriptInserted = false;
   html = html.replace(/<script\b[^>]*\bsrc="([^"]+)"[^>]*>\s*<\/script>/gi, (tag, href) => {
+    // The loader itself is already tiny and must stay outside the bundle so it
+    // can request the optional bundle after the load event.
+    if (/\bdata-bundle-skip\b/i.test(tag)) return tag;
     const file = localDistPath(href);
     if (!file || !fs.existsSync(file)) return tag;
+    if (/\bdata-deferred\b/i.test(tag)) {
+      deferredFiles.push(file);
+      return '';
+    }
     scriptFiles.push(file);
     if (scriptInserted) return '';
     scriptInserted = true;
@@ -250,8 +272,18 @@ function bundleIndexAssets() {
       scriptFiles.map((file) => fs.readFileSync(file, 'utf8')).join('\n;\n')
     );
   }
+  const deferredPath = path.resolve(distDir, 'scripts', 'index-deferred.js');
+  if (deferredFiles.length) {
+    fs.writeFileSync(
+      deferredPath,
+      deferredFiles.map((file) => fs.readFileSync(file, 'utf8')).join('\n;\n')
+    );
+  } else {
+    fs.rmSync(deferredPath, { force: true });
+  }
   fs.writeFileSync(indexPath, html);
-  console.log(`Bundled ${cssFiles.length} stylesheets and ${scriptFiles.length} scripts for index.html`);
+  console.log(`Bundled ${cssFiles.length} stylesheets and ${scriptFiles.length} scripts for index.html ` +
+    `(${deferredCssFiles.length} deferred stylesheets, ${deferredFiles.length} deferred scripts)`);
 }
 
 // Office, Today and the daily summaries linked two small stylesheets, so the

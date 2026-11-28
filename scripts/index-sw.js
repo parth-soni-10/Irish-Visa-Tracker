@@ -10,9 +10,13 @@ if ('serviceWorker' in navigator) {
     window.location.reload();
   });
 
-  window.addEventListener('load', function () {
+  // This file is loaded in the deferred bundle, which can run after the load
+  // event. Register immediately in that case instead of waiting forever.
+  function registerWorker() {
     navigator.serviceWorker.register('/sw.js', { updateViaCache: 'none' })
       .then(function (registration) { return registration.update(); })
       .catch(function () {});
-  });
+  }
+  if (document.readyState === 'complete') registerWorker();
+  else window.addEventListener('load', registerWorker, { once: true });
 }
