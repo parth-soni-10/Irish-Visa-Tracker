@@ -1922,7 +1922,7 @@ textarea:focus-visible {
   line-height: 1.5;
   text-align: left;
 }
-#visa-dash .bp-home-cover .landing-search-hint a,
+#visa-dash #visa-dash .landing-search-hint a,
 #visa-dash .bp-home-cover .landing-freshness a {
   color: var(--bp-cover-ink);
   text-decoration-color: var(--bp-cover-rule-2);
@@ -3727,10 +3727,10 @@ body.home-page #visa-dash .bp-home-cover .landing-freshness.is-warn::before {
 .latest-official-report,
 .latest-official-more a,
 .office-directory-more a,
-.bp-home-cover .landing-search-hint a,
-.bp-home-cover .landing-freshness a,
-.bp-home-cover .landing-alert-line a,
-.bp-home-cover .landing-overview-head a,
+#visa-dash .landing-search-hint a,
+#visa-dash .landing-freshness a,
+#visa-dash .landing-alert-line a,
+#visa-dash .landing-overview-head a,
 .tracker-breadcrumbs a {
   display: inline-flex;
   align-items: center;
@@ -3742,10 +3742,10 @@ body.home-page #visa-dash .bp-home-cover .landing-freshness.is-warn::before {
   .latest-official-report,
   .latest-official-more a,
   .office-directory-more a,
-  .bp-home-cover .landing-search-hint a,
-  .bp-home-cover .landing-freshness a,
-  .bp-home-cover .landing-alert-line a,
-  .bp-home-cover .landing-overview-head a,
+  #visa-dash .landing-search-hint a,
+  #visa-dash .landing-freshness a,
+  #visa-dash .landing-alert-line a,
+  #visa-dash .landing-overview-head a,
   .tracker-breadcrumbs a,
   #visa-dash .download-menu summary { min-height: 44px; }
 }
@@ -3757,4 +3757,40 @@ body.home-page #visa-dash .bp-home-cover .landing-freshness.is-warn::before {
   outline: 3px solid #ffffff;
   outline-offset: 2px;
   box-shadow: 0 0 0 6px rgba(7, 20, 40, 0.9);
+}
+/* Links that sit inside a sentence keep their line box: vertical padding
+   grows the touch area without pushing the neighbouring lines apart, which
+   inline-flex boxes were doing to the receipt hint and the freshness line. */
+#visa-dash .landing-search-hint a,
+#visa-dash .landing-freshness a,
+#visa-dash .landing-alert-line a,
+#visa-dash .landing-overview-head a,
+#visa-dash .home-lookup-coverage a,
+#visa-dash .home-freshness-details a,
+#visa-dash .note a,
+#visa-dash .note2 a {
+  display: inline;
+  min-height: 0;
+  padding-block: 8px;
+}
+@media (max-width: 760px) {
+  #visa-dash .landing-search-hint a,
+  #visa-dash .landing-freshness a,
+  #visa-dash .landing-alert-line a,
+  #visa-dash .landing-overview-head a,
+  #visa-dash .home-lookup-coverage a,
+  #visa-dash .home-freshness-details a,
+  #visa-dash .note a,
+  #visa-dash .note2 a { padding-block: 12px; }
+}
+
+/* The shells set their own 38-40px heights on chips, menu buttons and the
+   no-result actions; the touch floor has to outrank those rules. */
+@media (max-width: 760px) {
+  body #visa-dash .recent-chip,
+  body #visa-dash .home-noresult-controls .lookup-result-btn,
+  body #visa-dash .home-lookup-empty-actions .btn,
+  body #visa-dash .lookup-result-feedback button { min-height: 44px; }
+  body .sitebar-mobile > summary { min-height: 44px; }
+  body .skip-link { display: inline-flex; align-items: center; min-height: 44px; }
 }
