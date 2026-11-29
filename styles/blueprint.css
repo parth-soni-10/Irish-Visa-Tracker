@@ -3800,11 +3800,23 @@ body.home-page #visa-dash .bp-home-cover .landing-freshness.is-warn::before {
    to override the light-card .home-office-strip colours. */
 #visa-dash .bp-home-cover .home-office-strip {
   flex: 1 1 100%;
-  margin: 2px 0 0;
+  align-items: center;
+  margin: 10px 0 0;
   color: var(--bp-cover-muted);
 }
 #visa-dash .bp-home-cover .home-office-strip-label { color: var(--bp-cover-muted); }
-#visa-dash .bp-home-cover .home-office-strip a {
+#visa-dash .bp-home-cover .home-office-strip a:not(.btn):not(.navpill) {
+  min-width: 44px;
+  min-height: 44px;
+  justify-content: center;
   color: var(--bp-cover-ink);
   text-decoration-color: var(--bp-cover-rule-2);
+}
+#visa-dash .bp-home-cover .home-office-strip a:not(.btn):not(.navpill):hover {
+  color: var(--bp-cover-ink);
+  text-decoration-color: currentColor;
+}
+@media (max-width: 760px) {
+  #visa-dash .bp-home-cover .home-office-strip { gap: 4px 10px; }
+  #visa-dash .bp-home-cover .home-office-strip-label { flex: 0 0 100%; }
 }
