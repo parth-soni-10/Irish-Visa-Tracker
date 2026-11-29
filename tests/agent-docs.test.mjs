@@ -309,7 +309,7 @@ test("every page title the app sets carries the brand", async () => {
 test("homepage HTML has content without JavaScript", async () => {
   const html = await read("index.html");
   assert.match(html, /<html lang="en">/);
-  const article = html.match(/<article class="static-fallback">([\s\S]*?)<\/article>/);
+  const article = html.match(/<article class="static-fallback"[^>]*>([\s\S]*?)<\/article>/);
   assert.ok(article, "static fallback article is missing");
   const text = visibleText(article[1]);
   assert.ok(text.length > 500, `static homepage text is only ${text.length} chars`);

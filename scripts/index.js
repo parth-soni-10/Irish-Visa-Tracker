@@ -4336,6 +4336,13 @@
             // section paints independently: a failed fetch can never stop the
             // landing page (or the tracker behind it) from rendering.
             var _landingDataRequested = false;
+            // The served homepage contains the landing hero. Capture it before
+            // the first render so returning to Home can rebuild the same markup
+            // without this file keeping a second copy that can drift.
+            var _landingHeroHTML = (function() {
+                var hero = root.querySelector('.landing-wrap[data-landing-hero]');
+                return hero ? hero.outerHTML : '';
+            })();
             var _homepageViewTracked = false;
             var _embassyManifest = null;
             var _pwaPromptBound = false;
@@ -4589,33 +4596,7 @@ async function renderLandingPage() {
                 // own fetch resolves (both are small static files, so this is
                 // fast; the full visa history still loads on tracker entry).
                 // Clicking a card works from the first paint.
-                root.innerHTML =
-                    '<div class="landing-wrap page-title-block">' +
-                    '<div class="bp-home-cover">' +
-                    '<div class="bp-home-grid">' +
-                    '<div class="bp-home-copy">' +
-                    '<h1>Check your Irish visa decision</h1>' +
-                    '<p class="page-task">Search six offices by the application number on your receipt.</p>' +
-                    '<label class="bp-search-label" for="landing-q">Search by application number</label>' +
-                    '<form class="landing-search" id="landing-search" role="search" novalidate>' +
-                    '<div class="searchbar landing-search-number">' + searchIcon() +
-                    '<input type="text" id="landing-q" name="q" inputmode="numeric" autocomplete="off" maxlength="15" autofocus aria-label="Search by application number" aria-describedby="landing-search-hint landing-search-format" placeholder="8-digit application number" required></div>' +
-                    '<button class="btn" type="submit">Search all offices</button></form>' +
-                    '<details class="search-options landing-search-options">' +
-                    '<summary>Search options — choose a visa office</summary>' +
-                    '<label class="search-options-label" for="landing-office">Visa office</label>' +
-                    '<select class="landing-office-select" id="landing-office" name="office" aria-label="Visa office to search">' +
-                    officeOptionsHTML(homeSearchOffice) + '</select>' +
-                    '<p>All six offices are searched by default. Selecting one narrows the same published-file search.</p>' +
-                    '</details>' +
-                    '<div class="bp-home-meta">' +
-                    '<p class="landing-search-hint" id="landing-search-hint">The 8-digit number from your receipt. Example: <strong>48850812</strong> (not a real applicant). <a href="/help#find-number">Where do I find it?</a></p>' +
-                    '<p class="search-format-status landing-search-format" id="landing-search-format" data-landing-search-format data-format-state="idle" role="status" aria-live="polite"></p>' +
-                    '<p class="landing-freshness" id="landing-freshness"><a href="/status">Checking report freshness…</a></p>' +
-                    '</div>' +
-                    '</div>' +
-                    '</div>' +
-                    '</div>' +
+                var sectionsHTML =
                     '<section class="landing-answer" aria-labelledby="landing-answer-title">' +
                     '<h2 id="landing-answer-title">What this page answers</h2>' +
                     '<ul><li><strong>Is my number published?</strong> Search the latest official files from all six offices.</li>' +
@@ -4647,7 +4628,31 @@ async function renderLandingPage() {
                     '<div id="recent-decisions-section" class="landing-recent"></div>' +
                     '<p class="note2 landing-overview-foot">Newest rows in the New Delhi tracker, including observations after the latest official file. <a href="/status">See every office’s latest report and check time</a>.</p>' +
                     '</section>' +
-                    '<div class="landing-foot">Source: official Irish visa office reports. Updated when the offices publish.</div></div>';
+                    '<div class="landing-foot">Source: official Irish visa office reports. Updated when the offices publish.</div>';
+                // The served homepage already paints the hero and its H1, so
+                // keep that subtree and swap only the static long-form summary
+                // for the live sections. Destroying and rebuilding the H1 here
+                // is what restarted LCP and produced the 2.7s lab samples.
+                var staticFallback = root.querySelector('[data-landing-static]');
+                var staticHero = root.querySelector('.landing-wrap[data-landing-hero]');
+                if (staticFallback && staticHero) {
+                    staticFallback.remove();
+                    staticHero.insertAdjacentHTML('beforeend', sectionsHTML);
+                } else if (_landingHeroHTML) {
+                    // A later visit to Home has no static hero left; rebuild it
+                    // from the markup captured before the first render.
+                    root.innerHTML = _landingHeroHTML;
+                    var rebuiltHero = root.querySelector('.landing-wrap');
+                    if (rebuiltHero) rebuiltHero.insertAdjacentHTML('beforeend', sectionsHTML);
+                    else root.innerHTML = sectionsHTML;
+                } else {
+                    root.innerHTML = sectionsHTML;
+                }
+                var landingOffice = document.getElementById('landing-office');
+                if (landingOffice) {
+                    landingOffice.value = homeSearchOffice === 'all' ||
+                        WATCH_OFFICES.indexOf(homeSearchOffice) !== -1 ? homeSearchOffice : 'all';
+                }
                 loadOfficeLookupMeta().then(function(map) {
                     if (activeTracker !== 'home') return;
                     _embassyManifest = Object.keys(map).map(function(slug) { return map[slug]; });
@@ -4658,6 +4663,7 @@ async function renderLandingPage() {
                             ' decisions' + (nd.report_date ? ' · report ' + lookupFormatDate(nd.report_date) : '');
                     }
                     paintLandingFreshness();
+                    refreshOfficeSelects();
                     paintLandingCoverageSummary(_embassyManifest);
                     paintLookupCoverageLine(map);
                 }).catch(function() {

@@ -15,15 +15,26 @@ test('the homepage answers the query in visible copy and keeps freshness current
 });
 
 test('primary search forms keep the office selector behind an optional disclosure', async () => {
-  const script = await read('scripts/index.js');
+  const [script, html] = await Promise.all([read('scripts/index.js'), read('index.html')]);
   const homeForm = script.slice(script.indexOf('home-lookup-form'), script.indexOf('home-search-options'));
-  const landingForm = script.slice(script.indexOf('landing-search'), script.indexOf('landing-search-options'));
+  const landingForm = html.slice(html.indexOf('class="landing-search"'), html.indexOf('landing-search-options'));
   assert.ok(homeForm.length > 0 && landingForm.length > 0);
   assert.doesNotMatch(homeForm, /id="home-office"/);
   assert.doesNotMatch(landingForm, /id="landing-office"/);
   assert.match(script, /<details class="search-options" id="home-search-options">/);
-  assert.match(script, /<details class="search-options landing-search-options">/);
-  assert.match(script, /All six offices are searched by default/);
+  assert.match(html, /<details class="search-options landing-search-options">/);
+  assert.match(html, /All six offices are searched by default/);
+});
+
+test('the landing hero ships in the HTML so LCP does not wait for the bundle', async () => {
+  const [script, html] = await Promise.all([read('scripts/index.js'), read('index.html')]);
+  const hero = html.match(/<div class="landing-wrap page-title-block" data-landing-hero>([\s\S]*?)<article class="static-fallback"/);
+  assert.ok(hero, 'static landing hero is missing');
+  assert.match(hero[1], /<h1>Check your Irish visa decision<\/h1>/);
+  assert.match(hero[1], /id="landing-q"/);
+  assert.equal((html.match(/id="landing-q"/g) || []).length, 1, 'landing search id must appear once');
+  assert.match(script, /querySelector\('\.landing-wrap\[data-landing-hero\]'\)/);
+  assert.match(script, /staticFallback\.remove\(\)/);
 });
 
 test('funnel events carry device and office dimensions', async () => {
@@ -68,11 +79,11 @@ test('funnel instrumentation deduplicates searches and records card CTAs', async
 });
 
 test('search guidance, result recovery and install prompts are present', async () => {
-  const script = await read('scripts/index.js');
+  const [script, html] = await Promise.all([read('scripts/index.js'), read('index.html')]);
   assert.match(script, /function searchFormatState/);
   assert.match(script, /data-home-search-format/);
   assert.match(script, /data-landing-search-format/);
-  assert.match(script, /Example: <strong>48850812<\/strong> \(not a real applicant\)/);
+  assert.match(html, /Example: <strong>48850812<\/strong> \(not a real applicant\)/);
   assert.match(script, /data-lookup-another/);
   assert.match(script, /Find my office/);
   assert.match(script, /Why a number may be missing/);
