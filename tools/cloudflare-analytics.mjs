@@ -14,6 +14,14 @@
  *   node tools/cloudflare-analytics.mjs --days=7
  *   node tools/cloudflare-analytics.mjs --days=28 --json
  *   node tools/cloudflare-analytics.mjs --days=7 --host=irishvisatracker.com
+ *   node tools/cloudflare-analytics.mjs --since=2026-11-29 --by=all --gate
+ *   node tools/cloudflare-analytics.mjs --days=28 --by=path,element,interaction
+ *
+ * `--since` measures one deploy instead of a window that spans several, a p75
+ * over fewer than MIN_SESSIONS sessions is reported as insufficient data, and
+ * `--gate` exits non-zero when a device breaks the Good band. `--write-field`
+ * saves the whole report to perf/field-<until>.json and `--markdown` prints the
+ * row shape perf/BASELINE.md uses.
  *
  * `--check` verifies the token, lists the accounts it can read and the Web
  * Analytics sites in them, then exits. It writes nothing.
@@ -28,7 +36,46 @@ import { siteOrigin } from './site-config.mjs';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const API = 'https://api.cloudflare.com/client/v4';
 const GRAPHQL = `${API}/graphql`;
-const USAGE = 'Usage: node tools/cloudflare-analytics.mjs [--check] [--days=7] [--host=host] [--site-tag=tag] [--json]';
+const USAGE = [
+  'Usage: node tools/cloudflare-analytics.mjs [options]',
+  '',
+  '  --check                 verify the token and the accounts it can read',
+  '  --days=7                rolling window length (default 7)',
+  '  --since=YYYY-MM-DD      window start; use the deploy date being judged',
+  '  --until=YYYY-MM-DD      window end, exclusive (default today)',
+  '  --host=host             override the site host',
+  '  --site-tag=tag          label the site tag in output',
+  '  --by=path,element,interaction,device   breakdown tables',
+  '  --gate                  exit 1 when a gated metric is not Good',
+  '  --write-field           write perf/field-<until>.json',
+  '  --markdown              print a perf/BASELINE.md table row per device',
+  '  --json                  print the whole report as JSON',
+].join('\n');
+
+// A p75 over fewer than 50 sessions is set by one visitor, so it is not a
+// measurement of the site. Report those rows as insufficient data instead of
+// calling them good.
+const MIN_SESSIONS = 50;
+// Google's Core Web Vitals bands: [good, poor]. Anything above `poor` is Poor.
+const THRESHOLDS = {
+  lcp_ms: [2500, 4000],
+  inp_ms: [200, 500],
+  cls: [0.1, 0.25],
+  fcp_ms: [1800, 3000],
+  ttfb_ms: [800, 1800],
+};
+const GATED_METRICS = ['lcp_ms', 'inp_ms', 'cls'];
+
+/** good | needs-improvement | poor | insufficient | unknown. */
+export function metricStatus(metric, value, samples) {
+  if (typeof samples === 'number' && samples < MIN_SESSIONS) return 'insufficient';
+  if (typeof value !== 'number' || !Number.isFinite(value)) return 'unknown';
+  const band = THRESHOLDS[metric];
+  if (!band) return 'unknown';
+  if (value <= band[0]) return 'good';
+  if (value > band[1]) return 'poor';
+  return 'needs-improvement';
+}
 
 /** Local secret files, in precedence order; `.dev.vars` wins over `.env`. */
 export function readLocalEnv() {
@@ -278,6 +325,60 @@ const WEB_VITALS_QUERY = `query WebVitals($account: String!, $host: String!, $si
   }
 }`;
 
+// Breakdown queries are optional. A dataset that does not expose one of these
+// dimensions fails only its own table; the device report above must stay usable.
+const PATH_VITALS_QUERY = `query PathVitals($account: String!, $host: String!, $since: Time!, $until: Time!) {
+  viewer {
+    accounts(filter: { accountTag: $account }) {
+      rumWebVitalsEventsAdaptiveGroups(
+        limit: 200
+        filter: { datetime_geq: $since, datetime_lt: $until, requestHost: $host, bot: 0 }
+        orderBy: [count_DESC]
+      ) {
+        count
+        dimensions { requestPath deviceType }
+        quantiles {
+          largestContentfulPaintP75
+          interactionToNextPaintP75
+          cumulativeLayoutShiftP75
+        }
+      }
+    }
+  }
+}`;
+
+const LCP_ELEMENT_QUERY = `query LcpElements($account: String!, $host: String!, $since: Time!, $until: Time!) {
+  viewer {
+    accounts(filter: { accountTag: $account }) {
+      rumWebVitalsEventsAdaptiveGroups(
+        limit: 100
+        filter: { datetime_geq: $since, datetime_lt: $until, requestHost: $host, bot: 0 }
+        orderBy: [count_DESC]
+      ) {
+        count
+        dimensions { largestContentfulPaintElement deviceType }
+        quantiles { largestContentfulPaintP75 }
+      }
+    }
+  }
+}`;
+
+const INP_INTERACTION_QUERY = `query InpInteractions($account: String!, $host: String!, $since: Time!, $until: Time!) {
+  viewer {
+    accounts(filter: { accountTag: $account }) {
+      rumWebVitalsEventsAdaptiveGroups(
+        limit: 100
+        filter: { datetime_geq: $since, datetime_lt: $until, requestHost: $host, bot: 0 }
+        orderBy: [count_DESC]
+      ) {
+        count
+        dimensions { interactionToNextPaintName deviceType }
+        quantiles { interactionToNextPaintP75 }
+      }
+    }
+  }
+}`;
+
 /** Web vitals P75 values arrive in microseconds; -1 means "no sample". */
 function microToMs(value) {
   return typeof value === 'number' && value > 0 ? Math.round(value / 100) / 10 : null;
@@ -294,7 +395,7 @@ function webVitalsOf(body) {
  * reuse the same queries. The account is resolved from the token when only the
  * token is configured.
  */
-export async function buildReport(token, accountId, host, days) {
+export async function buildReport(token, accountId, host, days, options = {}) {
   let account = accountId;
   if (!account) {
     const accounts = await listAccounts(token);
@@ -303,9 +404,15 @@ export async function buildReport(token, accountId, host, days) {
     }
     account = accounts[0].id;
   }
-  const until = new Date().toISOString().slice(0, 10);
-  const since = new Date(Date.now() - days * 86400000).toISOString().slice(0, 10);
+  // A 28-day window can span several deploys. `--since=<deploy date>` measures
+  // the build being judged instead of a mixture of old and new code.
+  const until = options.until || new Date().toISOString().slice(0, 10);
+  const since = options.since || new Date(Date.now() - days * 86400000).toISOString().slice(0, 10);
+  const windowDays = Math.max(1, Math.round(
+    (Date.parse(`${until}T00:00:00Z`) - Date.parse(`${since}T00:00:00Z`)) / 86400000));
   const variables = { account, host, since: `${since}T00:00:00Z`, until: `${until}T00:00:00Z` };
+  const by = String(options.by || 'device').split(',').map((value) => value.trim()).filter(Boolean);
+  const wants = (kind) => by.includes(kind) || by.includes('all');
 
   const [dailyBody, pagesBody, countryBody, vitalsBody, mixBody] = await Promise.all([
     graphql(token, PAGE_QUERY, variables),
@@ -316,6 +423,48 @@ export async function buildReport(token, accountId, host, days) {
     graphql(token, WEB_VITALS_QUERY, variables).catch(() => null),
     graphql(token, PATH_MIX_QUERY, variables).catch(() => null),
   ]);
+
+  const clsOf = (quantiles) => {
+    const value = quantiles.cumulativeLayoutShiftP75;
+    return typeof value === 'number' && value >= 0 ? Math.round(value * 1000) / 1000 : null;
+  };
+
+  // Element-level detail is what makes the numbers actionable: it names the
+  // LCP element and the interaction behind a slow INP. Each query is optional,
+  // so an account whose dataset lacks a dimension still gets the device report.
+  const breakdowns = { path: null, element: null, interaction: null };
+  if (wants('path')) {
+    const body = await graphql(token, PATH_VITALS_QUERY, variables).catch(() => null);
+    breakdowns.path = body ? webVitalsOf(body).map((group) => {
+      const quantiles = group.quantiles || {};
+      return {
+        path: group.dimensions ? group.dimensions.requestPath || '/' : '/',
+        device: group.dimensions ? group.dimensions.deviceType || 'unknown' : 'unknown',
+        samples: group.count || 0,
+        lcp_ms: microToMs(quantiles.largestContentfulPaintP75),
+        inp_ms: microToMs(quantiles.interactionToNextPaintP75),
+        cls: clsOf(quantiles),
+      };
+    }) : null;
+  }
+  if (wants('element')) {
+    const body = await graphql(token, LCP_ELEMENT_QUERY, variables).catch(() => null);
+    breakdowns.element = body ? webVitalsOf(body).map((group) => ({
+      element: group.dimensions ? group.dimensions.largestContentfulPaintElement || 'unknown' : 'unknown',
+      device: group.dimensions ? group.dimensions.deviceType || 'unknown' : 'unknown',
+      samples: group.count || 0,
+      lcp_ms: microToMs((group.quantiles || {}).largestContentfulPaintP75),
+    })) : null;
+  }
+  if (wants('interaction')) {
+    const body = await graphql(token, INP_INTERACTION_QUERY, variables).catch(() => null);
+    breakdowns.interaction = body ? webVitalsOf(body).map((group) => ({
+      interaction: group.dimensions ? group.dimensions.interactionToNextPaintName || 'unknown' : 'unknown',
+      device: group.dimensions ? group.dimensions.deviceType || 'unknown' : 'unknown',
+      samples: group.count || 0,
+      inp_ms: microToMs((group.quantiles || {}).interactionToNextPaintP75),
+    })) : null;
+  }
 
   const daily = groupsOf(dailyBody).map((group) => ({
     date: group.dimensions ? group.dimensions.date : '',
@@ -349,22 +498,36 @@ export async function buildReport(token, accountId, host, days) {
 
   const webVitals = webVitalsOf(vitalsBody).map((group) => {
     const quantiles = group.quantiles || {};
-    const cls = quantiles.cumulativeLayoutShiftP75;
-    return {
+    const samples = group.count || 0;
+    const row = {
       device: group.dimensions ? group.dimensions.deviceType || 'unknown' : 'unknown',
-      samples: group.count || 0,
+      samples,
       lcp_ms: microToMs(quantiles.largestContentfulPaintP75),
       inp_ms: microToMs(quantiles.interactionToNextPaintP75),
-      cls: typeof cls === 'number' && cls >= 0 ? Math.round(cls * 1000) / 1000 : null,
+      cls: clsOf(quantiles),
       fcp_ms: microToMs(quantiles.firstContentfulPaintP75),
       ttfb_ms: microToMs(quantiles.timeToFirstByteP75),
     };
+    row.status = Object.fromEntries(GATED_METRICS.map((metric) =>
+      [metric, metricStatus(metric, row[metric], samples)]));
+    return row;
   });
+
+  const failures = [];
+  for (const row of webVitals) {
+    if (row.samples < MIN_SESSIONS) continue;
+    for (const metric of GATED_METRICS) {
+      const status = row.status[metric];
+      if (status === 'needs-improvement' || status === 'poor') {
+        failures.push({ device: row.device, metric, status, value: row[metric], samples: row.samples });
+      }
+    }
+  }
 
   return {
     host,
     account_id: account,
-    window: { since, until, days },
+    window: { since, until, days: windowDays },
     totals: {
       pageviews: totalPageviews,
       visits: daily.reduce((sum, row) => sum + row.visits, 0),
@@ -374,16 +537,53 @@ export async function buildReport(token, accountId, host, days) {
     topPages,
     countries,
     webVitals,
+    breakdowns,
+    gate: {
+      ok: failures.length === 0,
+      min_sessions: MIN_SESSIONS,
+      metrics: GATED_METRICS,
+      thresholds: Object.fromEntries(GATED_METRICS.map((metric) => [metric, THRESHOLDS[metric]])),
+      failures,
+    },
   };
 }
 
-async function runReport(token, accountId, host, days, asJson) {
-  const report = await buildReport(token, accountId, host, days);
+function writeFieldSnapshot(report) {
+  const directory = path.join(ROOT, 'perf');
+  fs.mkdirSync(directory, { recursive: true });
+  const file = path.join(directory, `field-${report.window.until}.json`);
+  fs.writeFileSync(file, JSON.stringify(report, null, 2) + '\n');
+  return file;
+}
+
+/** The row shape perf/BASELINE.md already uses, one row per device. */
+function markdownRows(report) {
+  const stamp = `${new Date().toISOString().slice(0, 16).replace('T', ' ')} UTC`;
+  const commit = (process.env.GITHUB_SHA || '').slice(0, 7) || '-';
+  const value = (row, metric, unit = '') => (row[metric] == null ? '-' : `${row[metric]}${unit}`);
+  return report.webVitals.map((row) =>
+    `| ${stamp} | field-${String(row.device).toLowerCase()} | ${commit} | - | - | - | - | - | ` +
+    `${value(row, 'lcp_ms', ' ms')} | ${value(row, 'cls')} | ${value(row, 'inp_ms', ' ms')} |`);
+}
+
+function verdictOf(row) {
+  if (row.samples < MIN_SESSIONS) return `insufficient data (n<${MIN_SESSIONS})`;
+  const statuses = GATED_METRICS.map((metric) => row.status[metric]);
+  if (statuses.includes('poor')) return 'poor';
+  if (statuses.includes('needs-improvement')) return 'needs improvement';
+  if (statuses.includes('unknown')) return 'unknown';
+  return 'good';
+}
+
+async function runReport(token, accountId, host, days, asJson, options = {}) {
+  const report = await buildReport(token, accountId, host, days, options);
+  const fieldFile = options.writeField ? writeFieldSnapshot(report) : null;
   if (asJson) {
     console.log(JSON.stringify(report, null, 2));
+    if (fieldFile) console.error(`Field snapshot: ${path.relative(ROOT, fieldFile)}`);
     return report;
   }
-  const { daily, topPages, countries, webVitals, traffic } = report;
+  const { daily, topPages, countries, webVitals, traffic, breakdowns, gate } = report;
   const { since, until } = report.window;
   const totalPageviews = report.totals.pageviews;
 
@@ -405,13 +605,48 @@ async function runReport(token, accountId, host, days, asJson) {
   const vitals = (value, unit = '') => (value === null ? 'n/a' : `${value}${unit}`);
   printTable(
     'Core Web Vitals (p75, human traffic)',
-    ['device', 'samples', 'LCP', 'INP', 'CLS', 'FCP', 'TTFB'],
-    webVitals.map((row) => [row.device, row.samples, vitals(row.lcp_ms, ' ms'), vitals(row.inp_ms, ' ms'), vitals(row.cls), vitals(row.fcp_ms, ' ms'), vitals(row.ttfb_ms, ' ms')]),
+    ['device', 'samples', 'LCP', 'INP', 'CLS', 'FCP', 'TTFB', 'verdict'],
+    webVitals.map((row) => [row.device, row.samples, vitals(row.lcp_ms, ' ms'), vitals(row.inp_ms, ' ms'),
+      vitals(row.cls), vitals(row.fcp_ms, ' ms'), vitals(row.ttfb_ms, ' ms'), verdictOf(row)]),
   );
   if (webVitals.length) {
     console.log('Google "good" thresholds: LCP <= 2500 ms, INP <= 200 ms, CLS <= 0.1 (FCP <= 1800 ms, TTFB <= 800 ms).');
-    console.log('n/a means too few samples for that metric in this window.');
+    console.log(`A p75 over fewer than ${MIN_SESSIONS} sessions is marked insufficient data and is not gated.`);
   }
+
+  if (breakdowns.path) {
+    printTable('By path (p75)', ['path', 'device', 'samples', 'LCP', 'INP', 'CLS'],
+      breakdowns.path.slice(0, 30).map((row) => [row.path, row.device, row.samples,
+        vitals(row.lcp_ms, ' ms'), vitals(row.inp_ms, ' ms'), vitals(row.cls)]));
+  } else if ((options.by || '').includes('path')) {
+    console.log('\nBy path: unavailable for this dataset.');
+  }
+  if (breakdowns.element) {
+    printTable('LCP element (p75)', ['element', 'device', 'samples', 'LCP'],
+      breakdowns.element.slice(0, 20).map((row) => [row.element, row.device, row.samples, vitals(row.lcp_ms, ' ms')]));
+  } else if ((options.by || '').includes('element')) {
+    console.log('\nLCP element: unavailable for this dataset.');
+  }
+  if (breakdowns.interaction) {
+    printTable('INP interaction (p75)', ['interaction', 'device', 'samples', 'INP'],
+      breakdowns.interaction.slice(0, 20).map((row) => [row.interaction, row.device, row.samples, vitals(row.inp_ms, ' ms')]));
+  } else if ((options.by || '').includes('interaction')) {
+    console.log('\nINP interaction: unavailable for this dataset.');
+  }
+
+  if (gate.failures.length) {
+    console.log(`\nField gate: FAIL — ${gate.failures.length} device/metric pair(s) above the Good band.`);
+    for (const failure of gate.failures) {
+      console.log(`  ${failure.device} ${failure.metric} = ${failure.value} (${failure.status}, n=${failure.samples})`);
+    }
+  } else {
+    console.log(`\nField gate: PASS — every device with at least ${MIN_SESSIONS} sessions is Good.`);
+  }
+  if (options.markdown) {
+    console.log('\nperf/BASELINE.md rows');
+    for (const row of markdownRows(report)) console.log(row);
+  }
+  if (fieldFile) console.log(`\nField snapshot: ${path.relative(ROOT, fieldFile)}`);
   if (!daily.length) {
     console.log('\nNo rows. Either the host has no traffic in this window, or Web Analytics is not enabled for it:');
     console.log(`add ${host} under Cloudflare dashboard -> Web Analytics -> Add a site, redeploy, and re-run after a day of traffic.`);
@@ -456,9 +691,29 @@ async function main() {
   const host = configuredHost || new URL(siteOrigin()).host;
   const siteTag = readArgument(args, 'site-tag', '');
   const target = siteTag ? `${host} (site_tag ${siteTag})` : host;
+  const since = readArgument(args, 'since', '');
+  const until = readArgument(args, 'until', '');
+  for (const [name, value] of [['--since', since], ['--until', until]]) {
+    if (value && !/^\d{4}-\d{2}-\d{2}$/.test(value)) {
+      console.error(`${name} must be a date in YYYY-MM-DD form.`);
+      process.exitCode = 1;
+      return;
+    }
+  }
+  const options = {
+    since: since || undefined,
+    until: until || undefined,
+    by: readArgument(args, 'by', 'device'),
+    writeField: args.includes('--write-field'),
+    markdown: args.includes('--markdown'),
+  };
 
   try {
-    await runReport(token, resolvedAccount, host, days, args.includes('--json'));
+    const report = await runReport(token, resolvedAccount, host, days, args.includes('--json'), options);
+    if (args.includes('--gate') && !report.gate.ok) {
+      console.error(`\nGate failed: ${report.gate.failures.length} device/metric pair(s) outside the Good band.`);
+      process.exitCode = 1;
+    }
   } catch (error) {
     console.error(`Cloudflare analytics query failed for ${target}: ${error.message}`);
     console.error('Check that the token has Account -> Account Analytics -> Read and that CLOUDFLARE_ACCOUNT_ID is the right account.');

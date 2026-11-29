@@ -1,0 +1,104 @@
+name: Field Core Web Vitals
+
+# Lab budgets (lighthouserc.cjs) cannot see INP and cannot see real devices.
+# This job reads Cloudflare Web Analytics RUM for the deployed origin and fails
+# when a device is outside Google's Good band over a full sample.
+#
+# It needs two repository secrets:
+#   CLOUDFLARE_API_TOKEN   Account -> Account Analytics -> Read
+#   CLOUDFLARE_ACCOUNT_ID  the 32-character account id
+#
+# Without them the job says so in the run summary and skips instead of failing
+# on every schedule; a gate nobody can satisfy is not a gate.
+
+on:
+  schedule:
+    # Mondays 06:17 UTC: after the weekend's publications, before the week.
+    - cron: '17 6 * * 1'
+  workflow_dispatch:
+    inputs:
+      since:
+        description: 'Window start (YYYY-MM-DD). Empty = 28 days.'
+        required: false
+        default: ''
+
+concurrency:
+  group: perf-field
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  field:
+    name: Field p75 gate
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: '20.x'
+
+      - name: Check Cloudflare credentials
+        id: creds
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then
+            echo "available=false" >> "$GITHUB_OUTPUT"
+            {
+              echo "### Field Core Web Vitals skipped"
+              echo ""
+              echo "Set CLOUDFLARE_API_TOKEN (Account Analytics: Read) and CLOUDFLARE_ACCOUNT_ID as repository secrets, then re-run this job."
+              echo "Until then only the lab budgets in lighthouserc.cjs are checked."
+            } >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "available=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Read field vitals
+        id: field
+        if: steps.creds.outputs.available == 'true'
+        continue-on-error: true
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          set -o pipefail
+          args="--days=28 --by=all --gate --write-field --markdown"
+          if [ -n "${{ inputs.since }}" ]; then
+            args="--since=${{ inputs.since }} $args"
+          fi
+          node tools/cloudflare-analytics.mjs $args | tee field-report.txt
+
+      - name: Write the run summary
+        if: always() && steps.creds.outputs.available == 'true'
+        run: |
+          {
+            echo "### Field Core Web Vitals (28-day p75)"
+            echo ""
+            echo '```'
+            cat field-report.txt 2>/dev/null || echo 'No report was produced.'
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload the field snapshot
+        if: always() && steps.creds.outputs.available == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: field-web-vitals
+          path: |
+            perf/field-*.json
+            field-report.txt
+          if-no-files-found: warn
+
+      - name: Fail on a regression
+        if: steps.field.outcome == 'failure'
+        run: |
+          echo "Field p75 is outside the Good band; see the run summary for the device and metric."
+          exit 1

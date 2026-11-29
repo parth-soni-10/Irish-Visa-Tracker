@@ -348,6 +348,28 @@ function watchOfficeState(office) {
                     if (ctx.dataLoadError && !ctx.cache.length) return { status: 'error', rows: [] };
                     return { status: 'ready', rows: ctx.cache };
                 }
+                if (office === 'all') {
+                    // An all-office watch resolves against every archive the
+                    // tracker can read. Each archive loads once and repaints the
+                    // table when it arrives.
+                    var rows = [];
+                    var loading = false;
+                    if (ctx.cache === null) loading = true;
+                    else rows = rows.concat(ctx.cache || []);
+                    ctx.WATCH_OFFICES.forEach(function(slug) {
+                        if (slug === 'new-delhi') return;
+                        var state = ctx.officeWatchData[slug];
+                        if (!state) {
+                            loadOfficeWatchData(slug);
+                            loading = true;
+                        } else if (state.status === 'loading') {
+                            loading = true;
+                        } else if (state.status === 'ready') {
+                            rows = rows.concat(state.rows || []);
+                        }
+                    });
+                    return { status: loading ? 'loading' : (rows.length ? 'ready' : 'error'), rows: rows };
+                }
                 if (!ctx.officeWatchData[office]) loadOfficeWatchData(office);
                 return ctx.officeWatchData[office] || { status: 'loading', rows: [] };
             }
@@ -409,13 +431,16 @@ function paintWatchlist() {
                             state.status === 'error' ? 'Office data unavailable' : 'No decision found';
                         pill = '<span class="note2">' + decision + '</span>';
                     }
-                    var rowMeta = state.meta || ((ctx._embassyManifest || []).filter(function(office) {
+                    var allOffices = item.office === 'all';
+                    var rowMeta = allOffices ? {} : (state.meta || ((ctx._embassyManifest || []).filter(function(office) {
                         return office.slug === item.office;
-                    })[0] || {});
+                    })[0] || {}));
                     var reportDate = String(rowMeta.report_date || '').slice(0, 10);
-                    var reportSource = reportDate
-                        ? '/reports/' + item.office + '/' + reportDate
-                        : '/reports/' + item.office;
+                    var reportSource = allOffices
+                        ? '/reports'
+                        : reportDate
+                            ? '/reports/' + item.office + '/' + reportDate
+                            : '/reports/' + item.office;
                     var lastChecked = rowMeta.last_success_label ||
                         (rowMeta.last_success_at ? ctx.lookupFormatDate(rowMeta.last_success_at) : '') ||
                         (rowMeta.fetched_at ? ctx.lookupFormatDate(rowMeta.fetched_at) : '') ||
@@ -425,18 +450,20 @@ function paintWatchlist() {
                     html += '<tr data-office="' + ctx.escapeHtml(item.office) +
                         '" data-watch-number="' + ctx.escapeHtml(item.number) + '">' +
                         '<td class="mono">' + ctx.escapeHtml(item.number) + '</td>' +
-                        '<td>' + ctx.escapeHtml(ctx.WATCH_OFFICE_NAMES[item.office] || item.office) + '</td>' +
+                        '<td>' + ctx.escapeHtml(allOffices ? 'All six offices' : (ctx.WATCH_OFFICE_NAMES[item.office] || item.office)) + '</td>' +
                         '<td>' + ctx.escapeHtml(item.nickname || '\u2014') + '</td>' +
                         '<td>' + pill + '</td>' +
                         '<td>' + date + '</td>' +
                         '<td><a href="' + ctx.escapeHtml(reportSource) + '">' +
-                        (reportDate ? ctx.escapeHtml(ctx.lookupFormatDate(reportDate)) : 'Report index') + '</a></td>' +
+                        (allOffices ? 'All reports' : reportDate ? ctx.escapeHtml(ctx.lookupFormatDate(reportDate)) : 'Report index') + '</a></td>' +
                         '<td>' + ctx.escapeHtml(lastChecked) + '</td>' +
-                        '<td><button type="button" class="export-btn tu-btn" data-watch-push="' +
-                        ctx.escapeHtml(item.number) + '" data-watch-office="' + ctx.escapeHtml(item.office) +
-                        '" aria-pressed="' + (item.push ? 'true' : 'false') + '" title="' + pushTitle +
-                        '" aria-label="' + pushLabel + ': ' + pushTitle + ' for ' + ctx.escapeHtml(item.number) + '">' + pushLabel + '</button> ' +
-                        '<button type="button" class="export-btn tu-btn" data-watch-remove="' + ctx.escapeHtml(item.number) +
+                        '<td>' + (allOffices
+                            ? '<span class="note2">Pick one office to enable push</span>'
+                            : '<button type="button" class="export-btn tu-btn" data-watch-push="' +
+                                ctx.escapeHtml(item.number) + '" data-watch-office="' + ctx.escapeHtml(item.office) +
+                                '" aria-pressed="' + (item.push ? 'true' : 'false') + '" title="' + pushTitle +
+                                '" aria-label="' + pushLabel + ': ' + pushTitle + ' for ' + ctx.escapeHtml(item.number) + '">' + pushLabel + '</button>') +
+                        ' <button type="button" class="export-btn tu-btn" data-watch-remove="' + ctx.escapeHtml(item.number) +
                         '" data-watch-office="' + ctx.escapeHtml(item.office) +
                         '" title="Remove">Remove</button></td>' +
                         '</tr>';
@@ -746,6 +773,10 @@ function alertsPushListHTML(list) {
                         '<a href="?tracker=visa&amp;tab=search">Find and save one</a> to enable push.</p>';
                 }
                 return '<div class="alerts-push-items">' + list.map(function(item) {
+                    if (item.office === 'all') {
+                        return '<div class="alerts-push-item"><div><strong class="mono">' + ctx.escapeHtml(item.number) + '</strong>' +
+                            '<span class="note2">All six offices \u2014 save it with one office to enable push</span></div></div>';
+                    }
                     var office = ctx.WATCH_OFFICE_NAMES[item.office] || item.office;
                     var label = item.push ? 'Push on' : 'Enable push';
                     return '<div class="alerts-push-item">' +

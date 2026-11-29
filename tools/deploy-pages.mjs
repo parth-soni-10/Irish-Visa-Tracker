@@ -321,6 +321,11 @@ const INLINE_STYLE_PAGES = [
   /^[a-z0-9-]+-visa-decisions\.html$/,
   /^irish-visa-decisions-today\.html$/,
   /^daily-summaries\.html$/,
+  // /help is the longest static document and the one with the worst field CLS
+  // (`html > body`, 0.842). It links the same three sheets as about/contact,
+  // so it inlines to the same text and the same CSP hash; inlining also lets it
+  // preload the body face instead of swapping it in after first paint.
+  /^help\.html$/,
   /^(about|contact|privacy|terms)\.html$/,
 ];
 
@@ -400,10 +405,16 @@ function inlineContentPageStyles() {
     // mono face swapped after first paint, the topline wrapped to another line,
     // and everything below it moved by about 45 px.
     const monoUrl = (css.match(/url\('?([^')]*ibm-plex-mono-400[^')]*)'?\)/) || [])[1];
+    // The body face carries almost all of a content page. Field CLS on /help
+    // reported the largest shift against `html > body` at 0.842, which is what
+    // a document-wide reflow looks like when the body font swaps in after first
+    // paint. Preload it with the other faces used above the fold.
+    const bodyUrl = (css.match(/url\('?([^')]*ibm-plex-sans-var[^')]*)'?\)/) || [])[1];
     const replacement = [
       fontUrl ? `<link rel="preload" href="${fontUrl}" as="font" type="font/woff2" crossorigin>` : '',
       displayUrl ? `<link rel="preload" href="${displayUrl}" as="font" type="font/woff2" crossorigin>` : '',
       monoUrl ? `<link rel="preload" href="${monoUrl}" as="font" type="font/woff2" crossorigin>` : '',
+      bodyUrl ? `<link rel="preload" href="${bodyUrl}" as="font" type="font/woff2" crossorigin>` : '',
       `<style>${css}</style>`,
     ].filter(Boolean).join('\n');
     let inserted = false;
@@ -842,6 +853,84 @@ export function injectTodayLine(options = {}) {
   );
   fs.writeFileSync(pagePath, html);
   console.log(`Today line: ${copy}`);
+}
+
+/** A short date in the same shape the browser formats search impacts with. */
+function shortDateLabel(value) {
+  const match = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(value || ''));
+  if (!match) return '';
+  const date = new Date(Date.UTC(Number(match[1]), Number(match[2]) - 1, Number(match[3])));
+  if (Number.isNaN(date.getTime())) return '';
+  return date.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
+}
+
+/**
+ * The sentence for one office behind schedule.
+ *
+ * Keep in step with `officeSearchImpact()` in scripts/index.js: the static
+ * banner and the hydrated banner must render the same markup, or the later one
+ * becomes a larger LCP candidate and undoes the point of rendering it early.
+ */
+function staticOfficeImpact(office) {
+  const name = office.name || office.slug;
+  const report = shortDateLabel(office.report_date);
+  const missing = ' A decision published after that may not appear in a search yet.';
+  if (office.status === 'error') {
+    return `We couldn't refresh ${name} this time.` +
+      (report ? ` The latest official report is ${report}.` : '') + missing;
+  }
+  if (office.overdue) {
+    const due = shortDateLabel(office.due_at);
+    return `The ${name} report is overdue` + (due ? ` (expected since ${due})` : '') + '.' +
+      (report ? ` The latest official report is ${report}.` : '') + missing;
+  }
+  if (office.stale) {
+    return `The latest ${name} report is ${office.age_label || 'older than expected'}.` +
+      (report ? ` It is dated ${report}.` : '') + missing;
+  }
+  return '';
+}
+
+/**
+ * Render the "Some search results may be incomplete" banner into the page.
+ *
+ * Cloudflare RUM showed LCP on this site is always text and always late for the
+ * same reason: `lcpResourceLoadDelay` is 0 and 65% of the mobile LCP is element
+ * render delay, because the shell in scripts/index.js builds the banner after
+ * first paint. It was the LCP element in 140 of 1,020 sampled sessions. The same
+ * markup in the served HTML paints with the document, and because the hydrated
+ * banner is the same size it does not replace the candidate.
+ */
+export function staticFreshnessBannerHTML(freshness = loadFreshness(assetsRootDir)) {
+  const issues = freshness.offices.filter((office) =>
+    office.status === 'error' || office.overdue || office.stale);
+  if (!issues.length) return { html: '', offices: [] };
+  const items = issues.map((office) =>
+    `<li>${escapeHtml(staticOfficeImpact(office))} ` +
+    `<a href="/${escapeHtml(office.slug)}-visa-decisions">` +
+    `${escapeHtml(office.name || office.slug)} visa decisions</a></li>`).join('');
+  return {
+    offices: issues.map((office) => office.slug),
+    html: '<div class="site-freshness" role="status"><strong>Some search results may be incomplete.</strong>' +
+      `<ul class="site-freshness-list">${items}</ul>` +
+      '<p>Check the office page before assuming a decision is not published. ' +
+      '<a href="/status">See what each office covers</a>.</p></div>',
+  };
+}
+
+/** Write the static banner between the markers in the homepage article. */
+export function injectStaticFreshness(options = {}) {
+  const assetsRoot = path.resolve(options.assetsRootDir || assetsRootDir);
+  const dist = path.resolve(options.distDir || distDir);
+  const pagePath = path.resolve(dist, 'index.html');
+  if (!fs.existsSync(pagePath)) return { written: false, reason: 'no-page', offices: [] };
+  const banner = staticFreshnessBannerHTML(loadFreshness(assetsRoot));
+  const html = fs.readFileSync(pagePath, 'utf8');
+  const pattern = /<!-- static-freshness:start -->[\s\S]*?<!-- static-freshness:end -->/;
+  if (!pattern.test(html)) return { written: false, reason: 'no-marker', offices: [] };
+  fs.writeFileSync(pagePath, html.replace(pattern,
+    `<!-- static-freshness:start -->${banner.html}<!-- static-freshness:end -->`));
+  return { written: true, offices: banner.offices };
 }
 
 /**
@@ -1561,6 +1650,10 @@ async function main() {
   console.log(`Daily recent table: ${dailyRecent.written ? `${dailyRecent.days} day(s)` : dailyRecent.reason}.`);
   injectTodayLine();
   injectHomepageSeo();
+  const staticFreshness = injectStaticFreshness();
+  console.log(`Static freshness banner: ${staticFreshness.written
+    ? (staticFreshness.offices.length ? `${staticFreshness.offices.join(', ')} in the first paint` : 'no office behind schedule')
+    : `skipped (${staticFreshness.reason})`}.`);
   bundleIndexAssets();
   injectHomepageDates();
   

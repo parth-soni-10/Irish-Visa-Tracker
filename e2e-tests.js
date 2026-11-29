@@ -681,6 +681,9 @@ test.describe('All-office search result cards', () => {
     await expect(card).toBeVisible({ timeout: 15000 });
     await expect(card).toHaveAttribute('data-office', 'beijing');
     await expect(card).toContainText('Beijing');
+    // The verdict is stated in one sentence above the metadata rows.
+    await expect(card.locator('.lookup-result-verdict')).toContainText('Refused');
+    await expect(card.locator('.lookup-result-verdict')).toContainText('Beijing');
     await expect(card).toContainText('Latest published snapshot');
     await expect(card).toContainText('Decision date');
     await expect(card).toContainText('Report date');
@@ -731,6 +734,15 @@ test.describe('All-office search result cards', () => {
     expect(copiedUrl.searchParams.get('office')).toBe('beijing');
     expect(copiedUrl.searchParams.get('tab')).toBe('search');
 
+    // Telegram, print, another-number and feedback sit in the card's overflow now.
+    // Stub the bot handoff so the test exercises the in-page fallback instead of
+    // depending on whether this machine has live Telegram credentials.
+    await page.route('**/api/telegram/start', (route) => route.fulfill({
+      status: 503,
+      contentType: 'application/json',
+      body: JSON.stringify({ error: 'Telegram is not configured in this test' }),
+    }));
+    await card.locator('details.lookup-result-more > summary').click();
     await card.locator('[data-lookup-alert]').click();
     await expect(page.locator('.navpill[data-tab="alerts"]')).toHaveClass(/active/);
     await expect(page.locator('#alert-form input[name="application_number"]')).toHaveValue('44078322');
@@ -801,9 +813,23 @@ test.describe('All-office search result cards', () => {
     await page.locator('#home-search').fill('99999999');
     await page.locator('#home-search').press('Enter');
     await expect(page.locator('.home-lookup-empty h3')).toContainText('No matching decision in the reports we could check');
+    // The freshness line renders a <time> element, never its escaped markup.
+    await expect(page.locator('.home-lookup-empty')).not.toContainText('<time');
     expect(await seriousA11yViolations(page, '.home-lookup-empty')).toEqual([]);
 
     const watch = page.locator('[data-home-noresult-watch]');
+    await expect(watch).toHaveAttribute('aria-pressed', 'false');
+    // Tracking defaults to the six offices the search already covered, so it
+    // does not demand an office the visitor may not know.
+    await expect(page.locator('[data-home-noresult-office]')).toHaveValue('all');
+    await watch.click();
+    await expect(watch).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.locator('[data-home-noresult-status]')).toContainText('all six offices');
+    const allSaved = await page.evaluate(() => JSON.parse(localStorage.getItem('visa-watchlist') || '[]'));
+    expect(allSaved).toEqual(expect.arrayContaining([
+      expect.objectContaining({ number: '99999999', office: 'all' }),
+    ]));
+    await watch.click();
     await expect(watch).toHaveAttribute('aria-pressed', 'false');
     await page.selectOption('[data-home-noresult-office]', 'beijing');
     await watch.click();
@@ -815,6 +841,11 @@ test.describe('All-office search result cards', () => {
       expect.objectContaining({ number: '99999999', office: 'beijing' }),
     ]));
 
+    await page.route('**/api/telegram/start', (route) => route.fulfill({
+      status: 503,
+      contentType: 'application/json',
+      body: JSON.stringify({ error: 'Telegram is not configured in this test' }),
+    }));
     await page.locator('[data-home-noresult-alert]').click();
     await expect(page.locator('.navpill[data-tab="alerts"]')).toHaveClass(/active/);
     await expect(page.locator('#alert-form input[name="application_number"]')).toHaveValue('99999999');

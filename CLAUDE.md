@@ -45,6 +45,32 @@ node --test tests/*.test.mjs
 - Never commit `.env`, `.dev.vars`, `.wrangler`, `.pages-dist`, logs, browser
   state, OCR language data or generated test output.
 
+## Performance
+
+Two gates, both measured:
+
+- Lab: `npm run lighthouse` runs the budgets in `lighthouserc.cjs`. Content
+  pages assert CLS <= 0.02; the hydrated homepage is allowed 0.1. The
+  `resource-summary:document:size` budget (320 KB) catches HTML that grew
+  because something was duplicated into it.
+- Field: `.github/workflows/perf-field.yml` reads Cloudflare Web Analytics RUM
+  weekly and fails when a device is outside Google's Good band. It needs
+  `CLOUDFLARE_API_TOKEN` (Account Analytics: Read) and
+  `CLOUDFLARE_ACCOUNT_ID`; until those exist it reports the gap and skips.
+
+```bash
+node tools/cloudflare-analytics.mjs --since=2026-11-29 --by=all --gate
+node tools/cloudflare-analytics.mjs --days=28 --write-field --markdown
+```
+
+A p75 over fewer than 50 sessions is `insufficient data`, never `good`.
+
+**Rule:** a client-rendered shell must ship an above-the-fold static
+`equivalent` in the served HTML. Cloudflare RUM showed every LCP sample on this
+site was text with `lcpResourceLoadDelay = 0` and most of the delay spent
+waiting for scripts/index.js to build the element. The static freshness banner
+in `index.html` (filled by `injectStaticFreshness`) is the pattern to copy.
+
 ## Services
 
 See `docs/services.md` and `docs/monitoring.md` for variable names, current
@@ -63,6 +89,7 @@ alert destination.
   `functions/api/model-trees.js` and commits the artifacts.
 - `timelines.yml`, `track_1g.yml`, `track_permits.yml`: community and queue data.
 - `uptime.yml`: external health and data-freshness probe.
+- `perf-field.yml`: weekly Cloudflare field Core Web Vitals gate and snapshot.
 - `cron-failure-alerts.yml`: forwards every failed run to the alert webhook, or opens an issue when it is unset.
 
 ## Deploy

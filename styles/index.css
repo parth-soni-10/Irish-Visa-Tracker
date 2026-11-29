@@ -1371,16 +1371,6 @@
             #visa-dash .sugg-success .check circle { stroke-dashoffset: 0; }
             #visa-dash .sugg-success .check path { stroke-dashoffset: 0; }
         }
-        #visa-dash .titlerow {
-            display: flex;
-            align-items: flex-start;
-            justify-content: space-between;
-            gap: 12px;
-            flex-wrap: wrap;
-        }
-        #visa-dash .titlerow h1 {
-            margin: 0 0 2px;
-        }
         #visa-dash .stutter-badge {
             background: var(--amber-soft);
             color: var(--amber-text);
@@ -2166,12 +2156,6 @@
     @media (max-width: 760px) {
       #visa-dash { padding: 16px 14px 28px; }
       #visa-dash h1 { font-size: 24px; }
-      #visa-dash .titlerow { gap: 8px; }
-      #visa-dash .titlerow > div:last-child {
-        width: 100%;
-        gap: 8px;
-        justify-content: flex-start;
-      }
       #visa-dash .stutter-badge { display: none; }
       #visa-dash .theme-switch {
         gap: 8px;
@@ -2677,6 +2661,21 @@
     font-weight: 700;
     color: var(--ink-soft);
 }
+#visa-dash .home-lookup-field-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 5px;
+}
+#visa-dash .home-lookup-field-head label { margin-bottom: 0; }
+#visa-dash .home-lookup-count {
+    margin: 0;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.4;
+    color: var(--ink-soft);
+}
 #visa-dash .home-lookup-number .searchbar {
     max-width: none;
     height: 44px;
@@ -2735,6 +2734,10 @@
            running the results get a fixed viewport-height panel that scrolls
            inside itself, so nothing below it moves when the answer arrives. */
         #visa-dash #home-lookup-results.is-active {
+            /* Contain the lookup's layout and style work to its own box: a
+               keystroke that repaints 100 result cards cannot invalidate the
+               header, the freshness panel or the table below it. */
+            contain: layout style;
             height: 70vh;
             overflow-y: auto;
             overscroll-behavior: contain;
@@ -2919,6 +2922,53 @@
     flex-wrap: wrap;
     gap: 8px;
     margin-top: 14px;
+}
+#visa-dash .lookup-result-verdict {
+    margin: 4px 0 0;
+    font-size: 14px;
+    line-height: 1.45;
+    color: var(--ink);
+}
+/* Explains why an approved row can be absent from the latest official file,
+   so the card does not read as contradicting itself. */
+#visa-dash .lookup-result-verdict-note {
+    margin: 10px 0 0;
+    padding: 8px 10px;
+    border-left: 3px solid var(--border);
+    background: var(--surface-raised);
+    color: var(--ink-soft);
+    font-size: 12px;
+    line-height: 1.5;
+}
+#visa-dash .lookup-result-more > summary {
+    display: inline-flex;
+    align-items: center;
+    min-height: 38px;
+    padding: 8px 12px;
+    border: 1px solid var(--border);
+    border-radius: var(--r-control);
+    background: var(--surface);
+    color: var(--ink);
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+}
+#visa-dash .lookup-result-more[open] { flex-basis: 100%; }
+#visa-dash .lookup-result-more[open] > summary { background: var(--surface-raised); }
+#visa-dash .lookup-result-more-body {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 8px;
+    padding: 10px;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    background: var(--surface-raised);
+}
+#visa-dash .lookup-result-more-body .lookup-result-feedback {
+    flex-basis: 100%;
+    margin-top: 0;
 }
 #visa-dash .lookup-result-btn {
     min-height: 38px;
@@ -3192,6 +3242,8 @@
     #visa-dash .landing-search .btn { flex: 1 1 100%; }
     #visa-dash .home-lookup-tools { align-items: flex-start; }
     #visa-dash .lookup-result-actions .btn { width: 100%; }
+    #visa-dash .lookup-result-more,
+    #visa-dash .lookup-result-more > summary { width: 100%; }
 }
 
 /* ===== Compact search-first tabs ===== */
@@ -3417,7 +3469,6 @@
    link/button/badge language. The dashboard is a reference tool, not a
    component showcase, so decorative motion and card chrome are removed. */
 
-#visa-dash .titlerow > div,
 #visa-dash .theme-switch,
 #visa-dash .lang-selector,
 #visa-dash .stats-bar,
@@ -5068,7 +5119,12 @@
 
 /* Every tab shares the same 1080px measure as the page title, including the
    back link and the data tables inside it. */
-#visa-dash #tab-body { width: 100%; max-width: 1080px; margin: 0 auto; }
+/* The tab body is filled after the shell paints, so everything below it moved
+   when the first tab landed (field CLS 0.225 on a phone). Reserve the usual
+   height of a short tab; taller content still grows, but the common case no
+   longer pushes the footer down. */
+#visa-dash #tab-body { width: 100%; max-width: 1080px; margin: 0 auto; min-height: 320px; }
+@media (max-width: 760px) { #visa-dash #tab-body { min-height: 360px; } }
 #visa-dash > .back-btn { margin-left: max(0px, calc((100% - 1080px) / 2)); }
 
 /* Cards use a one-shot entrance animation with an initial opacity of zero.

@@ -1142,6 +1142,9 @@
             }
 
             function officeName(slug) {
+                // "All six offices" is a search/watch scope, not an office, so it
+                // is kept out of WATCH_OFFICE_NAMES (whose keys are the six).
+                if (slug === 'all') return 'All six offices';
                 return WATCH_OFFICE_NAMES[slug] || slug || '';
             }
 
@@ -1260,13 +1263,27 @@
                 var el = document.getElementById('landing-freshness');
                 if (!el) return;
                 var issues = siteFreshnessIssues();
-                var label = issues.length
-                    ? (issues.length === 1 ? 'One office report is stale' : issues.length + ' office reports are stale')
-                    : 'All six office reports current';
+                // Name the office. "One office report is stale" made the visitor
+                // open /status to learn which one the very next screen states.
+                var label = 'All six office reports current';
+                if (issues.length) {
+                    var names = issues.map(function(office) { return officeName(office.slug); });
+                    var allOverdue = issues.every(function(office) {
+                        return office.freshness && office.freshness.overdue;
+                    });
+                    var words = allOverdue ? 'overdue' : 'stale';
+                    if (names.length === 1) {
+                        label = names[0] + ' report ' + words;
+                    } else if (names.length === 2) {
+                        label = names[0] + ' and ' + names[1] + ' reports ' + words;
+                    } else {
+                        label = names.slice(0, -1).join(', ') + ' and ' + names[names.length - 1] + ' reports ' + words;
+                    }
+                }
                 var nd = officeLookupMeta && officeLookupMeta['new-delhi'];
                 var next = nd && nd.freshness && nd.freshness.next_due_at;
                 el.classList.toggle('is-warn', issues.length > 0);
-                el.innerHTML = label +
+                el.innerHTML = escapeHtml(label) +
                     (next ? ' · <strong>Next New Delhi update:</strong> ' + escapeHtml(lookupFormatDate(next)) : '') +
                     ' · <a href="/status">Check data status</a>';
             }
@@ -1338,6 +1355,7 @@
                 var homeSearchEl = document.getElementById('home-search');
                 if (homeSearchEl) {
                     homeSearchEl.addEventListener('input', function(e) {
+                        tidyLookupInput(e.target);
                         homeSearchTerm = e.target.value;
                         paintSearchFormat(e.target, '[data-home-search-format]');
                         if (homeSearchTerm.trim()) {
@@ -1389,6 +1407,9 @@
                         clearTimeout(_searchDebounce);
                         _searchDebounce = null;
                     }
+                    var submitted = document.getElementById('home-search');
+                    tidyLookupInput(submitted);
+                    if (submitted) homeSearchTerm = submitted.value;
                     if (!homeSearchTerm.trim()) {
                         var emptyInput = document.getElementById('home-search');
                         if (emptyInput) emptyInput.focus();
@@ -1426,13 +1447,19 @@
                         if (feedbackWrap) {
                             feedbackWrap.querySelectorAll('button').forEach(function(button) { button.disabled = true; });
                             var feedbackStatus = feedbackWrap.querySelector('[data-lookup-feedback-status]');
-                            if (feedbackStatus) feedbackStatus.textContent = 'Thanks — recorded without the application number.';
+                            if (feedbackStatus) feedbackStatus.textContent = 'Thanks — recorded. No application number is sent.';
                         }
                         return;
                     }
                     var shareBtn = target && target.closest('[data-lookup-share]');
                     if (shareBtn) {
                         shareLookupResult(shareBtn);
+                        return;
+                    }
+                    var printBtn = target && target.closest('[data-lookup-print]');
+                    if (printBtn) {
+                        // The print stylesheet stamps the copy date (site-chrome.js).
+                        window.print();
                         return;
                     }
                     var watchBtn = target && target.closest('[data-lookup-watch]');
@@ -2109,6 +2136,11 @@
                 var status = homeSearchTerm.trim()
                     ? 'Searching published decisions\u2026'
                     : 'Enter a number. All six offices are searched by default.';
+                // A deep link with ?q= runs a lookup during the first paint. If
+                // the results panel only reserved height when the answer landed,
+                // it pushed everything below it (field CLS 0.129). Reserve the
+                // panel in the same innerHTML assignment that creates it.
+                var resultsOpen = homeSearchTerm.trim().length >= 4;
                 return '<section class="home-lookup" aria-labelledby="home-lookup-title">' +
                     '<div class="home-lookup-head">' +
                     '<div>' +
@@ -2125,13 +2157,18 @@
                     '<p class="home-lookup-copy" id="home-lookup-copy">Search all six offices at once. Use the 8-digit application number on your receipt; an IRL prefix, spaces and dashes are optional. Example: <strong>48850812</strong> (not a real applicant).</p>' +
                     '<form class="home-lookup-form" id="home-lookup-form" role="search" novalidate>' +
                     '<div class="home-lookup-field home-lookup-number">' +
+                    '<div class="home-lookup-field-head">' +
                     '<label for="home-search">Application number</label>' +
+                    // The count belongs beside the field: the answer used to
+                    // appear only in the status line below the help block.
+                    '<p class="home-lookup-count" id="home-search-count" role="status" aria-live="polite"></p>' +
+                    '</div>' +
                     '<div class="searchbar">' + searchIcon() +
-                    '<input type="text" id="home-search" name="q" inputmode="numeric" autocomplete="off" maxlength="200" aria-describedby="home-lookup-copy home-search-format home-number-help" aria-label="Search by application number" placeholder="e.g. 48850812" value="' +
+                    '<input type="text" id="home-search" name="q" inputmode="numeric" autocomplete="off" maxlength="15" aria-describedby="home-lookup-copy home-search-format home-number-help" aria-label="Search by application number" placeholder="8-digit application number" value="' +
                     escapeHtml(homeSearchTerm) + '"></div></div>' +
                     '<button class="btn home-lookup-submit" type="submit" id="home-lookup-submit">Search all offices</button>' +
                     '</form>' +
-                    '<p class="search-format-status" id="home-search-format" data-home-search-format data-format-state="idle" role="status" aria-live="polite">Use the 8-digit number on your receipt. Example: 48850812 (not a real applicant).</p>' +
+                    '<p class="search-format-status" id="home-search-format" data-home-search-format data-format-state="idle" role="status" aria-live="polite"></p>' +
                     '<details class="search-options" id="home-search-options">' +
                     '<summary>Search options — choose a visa office</summary>' +
                     '<label class="search-options-label" for="home-office">Visa office</label>' +
@@ -2158,7 +2195,7 @@
                     '<a class="home-lookup-help-link" href="/help">Help &amp; FAQ</a>' +
                     '</div>' +
                     '<div class="home-lookup-status note2" id="home-lookup-status" role="status" aria-live="polite">' + status + '</div>' +
-                    '<div id="home-lookup-results"></div>' +
+                    '<div id="home-lookup-results"' + (resultsOpen ? ' class="is-active"' : '') + '></div>' +
                     '</section>';
             }
 
@@ -2277,25 +2314,42 @@
                 });
             }
 
-            function offlineLookup(term, office) {
+            // Scan the local fallback index in slices. It holds every published
+            // row (tens of thousands), and one synchronous pass was a long task
+            // that blocked the keystroke that asked for it. scheduler.yield()
+            // hands control back between slices and keeps the work ahead of new
+            // input; the timeout is the fallback for browsers without it.
+            function yieldToMain() {
+                if (typeof scheduler !== 'undefined' && scheduler && typeof scheduler.yield === 'function') {
+                    return scheduler.yield();
+                }
+                return new Promise(function(resolve) { setTimeout(resolve, 0); });
+            }
+
+            async function offlineLookup(term, office) {
                 var query = normalizeIRL(term);
                 var raw = String(term || '').trim().toLowerCase();
-                return loadOfflineSearchIndex().then(function(index) {
-                    var matches = [];
-                    decodeFallbackRows(index).forEach(function(row) {
-                        if (!Array.isArray(row) || row.length < 4) return;
+                var index = await loadOfflineSearchIndex();
+                var rows = decodeFallbackRows(index);
+                var matches = [];
+                var CHUNK = 4000;
+                for (var start = 0; start < rows.length; start += CHUNK) {
+                    var end = Math.min(start + CHUNK, rows.length);
+                    for (var i = start; i < end; i += 1) {
+                        var row = rows[i];
+                        if (!Array.isArray(row) || row.length < 4) continue;
                         var slug = String(row[0] || '');
-                        if (office !== 'all' && slug !== office) return;
+                        if (office !== 'all' && slug !== office) continue;
                         var number = normalizeIRL(row[1]);
-                        if (!number) return;
+                        if (!number) continue;
                         var score;
                         if (query) {
                             if (number === query) score = 0;
                             else if (number.indexOf(query) === 0) score = 1;
                             else if (number.indexOf(query) !== -1) score = 2;
-                            else return;
+                            else continue;
                         } else {
-                            if (String(row[3] || '').toLowerCase().indexOf(raw) === -1) return;
+                            if (String(row[3] || '').toLowerCase().indexOf(raw) === -1) continue;
                             score = 3;
                         }
                         matches.push({
@@ -2309,18 +2363,19 @@
                                 report_date: index.offices[slug] && index.offices[slug].report_date
                             })
                         });
-                    });
-                    matches.sort(function(a, b) {
-                        if (a.score !== b.score) return a.score - b.score;
-                        return String(b.row.date || '').localeCompare(String(a.row.date || ''));
-                    });
-                    return {
-                        results: matches.slice(0, 100).map(function(item) { return item.row; }),
-                        total: matches.length,
-                        metas: index.offices || {},
-                        generated_at: index.generated_at || ''
-                    };
+                    }
+                    if (end < rows.length) await yieldToMain();
+                }
+                matches.sort(function(a, b) {
+                    if (a.score !== b.score) return a.score - b.score;
+                    return String(b.row.date || '').localeCompare(String(a.row.date || ''));
                 });
+                return {
+                    results: matches.slice(0, 100).map(function(item) { return item.row; }),
+                    total: matches.length,
+                    metas: index.offices || {},
+                    generated_at: index.generated_at || ''
+                };
             }
 
             function lookupFallbackNoteHTML(fallback) {
@@ -2402,22 +2457,6 @@
                 return '';
             }
 
-            function staleSearchNoticeHTML(metas, officeFilter) {
-                var issues = siteFreshnessIssues().filter(function(office) {
-                    return !officeFilter || officeFilter === 'all' || office.slug === officeFilter;
-                });
-                if (!issues.length) return '';
-                return '<div class="home-lookup-stale" role="note">' +
-                    '<strong>Some search results may be incomplete.</strong>' +
-                    '<ul>' + issues.map(function(office) {
-                        var impact = officeSearchImpact(office.slug, office);
-                        return '<li>' + escapeHtml(impact) +
-                            ' <a href="/' + escapeHtml(office.slug) + '-visa-decisions">' +
-                            escapeHtml(officeName(office.slug)) + ' visa decisions</a></li>';
-                    }).join('') + '</ul>' +
-                    '<p>Check the office page before assuming a decision is not published. <a href="/status">See what each office covers</a>.</p></div>';
-            }
-
             function lookupFreshnessHTML(meta, office) {
                 var fresh = meta && meta.freshness;
                 if (!fresh) return '';
@@ -2426,7 +2465,9 @@
                 return '<div class="lookup-result-freshness' + (impact ? ' is-warning' : '') + '"' +
                     (impact ? ' role="note"' : '') + '>' +
                     '<strong>Data freshness:</strong> ' +
-                    (impact ? '<strong>Newer decisions may be missing.</strong> ' + escapeHtml(impact) + ' ' : '') +
+                    // The page-level banner already leads with "newer decisions
+                    // may be missing"; the card only adds this office's detail.
+                    (impact ? escapeHtml(impact) + ' ' : '') +
                     ' <a href="/status">Data status</a>.' +
                     (details ? '<details class="lookup-result-freshness-details"><summary>Report details</summary>' +
                         '<p>' + escapeHtml(details) + '</p></details>' : '') +
@@ -2442,7 +2483,6 @@
             function noResultWatchButtonState(btn, number) {
                 if (!btn) return;
                 var office = noResultOffice();
-                if (!office) return;
                 var saved = lookupWatchSaved(number, office);
                 btn.setAttribute('aria-pressed', saved ? 'true' : 'false');
                 btn.textContent = saved ? 'Tracking' : 'Track this number';
@@ -2575,11 +2615,6 @@
                         'Open the official report file <span aria-hidden="true">\u2197</span></a>' +
                         '<span class="lookup-result-source-note">PDF or ODS from the office</span></p>'
                     : '';
-                var trackerNote = provenance.isTracker
-                    ? '<div class="lookup-result-fact"><dt>Official file</dt><dd>' +
-                        (provenance.officialDate ? 'Latest ' + provenance.officialDate + '; this row is a tracker observation, not part of that file' : 'No official file context available') +
-                        '</dd></div>'
-                    : '';
                 var checkState = provenance.state
                     ? '<span class="status-pill is-warn">' + escapeHtml(provenance.state) + '</span> ' : '';
                 return '<article class="lookup-result-card" data-lookup-result data-source="' +
@@ -2588,8 +2623,16 @@
                     '<div class="lookup-result-head"><div>' +
                     '<p class="lookup-result-kicker">Published decision</p>' +
                     '<h3 class="lookup-result-title">Application <span class="mono">' + escapeHtml(number) + '</span></h3>' +
+                    // The answer in one sentence, before the metadata table.
+                    '<p class="lookup-result-verdict"><strong>' + escapeHtml(decision) + '</strong> \u2014 ' +
+                    escapeHtml(officeName(office)) + (decisionDate ? ', ' + escapeHtml(decisionDate) : '') + '</p>' +
                     '</div><span class="pill ' + (row._pillClass || 'amber') + ' lookup-result-decision">' +
                     escapeHtml(decision) + '</span></div>' +
+                    (provenance.isTracker
+                        ? '<p class="lookup-result-verdict-note">This decision was recorded by the tracker after the latest official file' +
+                            (provenance.officialDate ? ' (' + escapeHtml(provenance.officialDate) + ')' : '') +
+                            ', so that file does not list it yet. It is not a refusal, an appeal or an error.</p>'
+                        : '') +
                     '<dl class="lookup-result-facts">' +
                     '<div class="lookup-result-fact"><dt>Office</dt><dd><a href="/' + escapeHtml(office) +
                     '-visa-decisions">' + escapeHtml(officeName(office)) + ' visa decisions</a></dd></div>' +
@@ -2605,7 +2648,7 @@
                     '<div class="lookup-result-fact"><dt>Decision date</dt><dd>' +
                     (decisionDate ? '<time datetime="' + escapeHtml(row.date) + '">' + decisionDate + '</time>' : 'Not listed') + '</dd></div>' +
                     (provenance.isTracker
-                        ? '<div class="lookup-result-fact"><dt>Source</dt><dd>' + escapeHtml(provenance.sourceLabel) + '</dd></div>' + trackerNote
+                        ? '<div class="lookup-result-fact"><dt>Source</dt><dd>' + escapeHtml(provenance.sourceLabel) + '</dd></div>'
                         : '<div class="lookup-result-fact"><dt>Report date</dt><dd>' +
                             (reportDate ? '<time datetime="' + escapeHtml(row.report_date || meta.report_date || '') + '">' + reportDate + '</time>' : 'Not listed') + '</dd></div>') +
                     '<div class="lookup-result-fact"><dt>Last successful check</dt><dd>' + checkState + checked + '</dd></div>' +
@@ -2621,19 +2664,26 @@
                     lookupOfficeCtaHTML(office, meta) +
                     '<div class="lookup-result-actions">' +
                     lookupWatchButtonHTML(number, office) +
+                    '<button type="button" class="btn secondary lookup-result-btn lookup-result-share" data-lookup-share="' +
+                    escapeHtml(number) + '" data-lookup-share-office="' + escapeHtml(office) +
+                    '" aria-label="Share result for application ' + escapeHtml(number) + '" aria-describedby="' + privacyId +
+                    '">Share result</button>' +
+                    // Six equally weighted buttons used to compete here, so the
+                    // two that answer "what now?" were lost among them.
+                    '<details class="lookup-result-more">' +
+                    '<summary>More actions</summary>' +
+                    '<div class="lookup-result-more-body">' +
                     '<button type="button" class="btn lookup-result-btn lookup-result-alert" data-lookup-alert="' +
                     escapeHtml(number) + '" data-lookup-alert-office="' + escapeHtml(office) +
                     '" aria-label="Set up Telegram alerts for application ' + escapeHtml(number) + '" title="Telegram alerts require linking the bot">Telegram alerts</button>' +
-                    '<button type="button" class="btn secondary lookup-result-btn lookup-result-share" data-lookup-share="' +
-                    escapeHtml(number) + '" data-lookup-share-office="' + escapeHtml(office) +
-                    '" aria-label="Copy result link for application ' + escapeHtml(number) + '" aria-describedby="' + privacyId +
-                    '">Copy result link</button>' +
+                    '<button type="button" class="btn secondary lookup-result-btn" data-lookup-print aria-label="Print this result">Print this result</button>' +
                     '<button type="button" class="btn secondary lookup-result-btn lookup-result-another" data-lookup-another aria-label="Check another number: search a different application">Check another number</button>' +
                     '<div class="lookup-result-feedback" data-lookup-feedback-wrap>' +
-                    '<span>Was this result useful?</span>' +
+                    '<span>Was this decision record useful?</span>' +
                     '<button type="button" class="export-btn tu-btn" data-lookup-feedback="yes">Yes</button>' +
                     '<button type="button" class="export-btn tu-btn" data-lookup-feedback="no">No</button>' +
                     '<span class="note2" data-lookup-feedback-status role="status" aria-live="polite"></span></div>' +
+                    '</div></details>' +
                     '<div class="lookup-result-status" data-lookup-action-status role="status" aria-live="polite"></div>' +
                     '<p class="lookup-result-watch-note">Saving is browser-local and anonymous: the application number stays on this device.</p>' +
                     '<p class="lookup-result-privacy" id="' + privacyId + '">A copied link contains application number ' +
@@ -2780,10 +2830,11 @@
                     return meta && meta.freshness && (meta.freshness.last_success_at || meta.freshness.checked_at || '');
                 }).filter(Boolean).sort().pop();
                 if (!latest) return '';
-                var date = String(latest).slice(0, 10);
-                return '<p class="small-note">Last successful office check: <time datetime="' +
-                    escapeHtml(date) + '">' + escapeHtml(lookupFormatChecked(latest)) +
-                    '</time>. Report dates and next expected updates are listed below.</p>';
+                // lookupFormatChecked returns a <time> element, so it must not
+                // be escaped again here: that printed the raw tag as text.
+                return '<p class="small-note">Last successful office check: ' +
+                    lookupFormatChecked(latest) +
+                    '. Report dates and next expected updates are listed below.</p>';
             }
 
             function homeLookupNoResultHTML(term, metas) {
@@ -2792,10 +2843,13 @@
                     : officeName(homeSearchOffice);
                 var number = normalizeIRL(term || homeSearchTerm);
                 var selectedOffice = homeSearchOffice === 'all' ? '' : homeSearchOffice;
+                // The search already covered all six offices, so tracking does
+                // not need an office the visitor may not know. Default to all
+                // six; the picker only narrows it when they do know it.
                 var officePicker = '<div class="home-noresult-picker">' +
-                    '<label class="home-noresult-label" for="home-noresult-office">Office on your receipt</label>' +
+                    '<label class="home-noresult-label" for="home-noresult-office">Office on your receipt <span class="note2">(optional)</span></label>' +
                     '<select id="home-noresult-office" class="home-noresult-select" data-home-noresult-office>' +
-                    '<option value=""' + (selectedOffice ? '' : ' selected') + '>Choose an office</option>' +
+                    '<option value="all"' + (selectedOffice ? '' : ' selected') + '>All six offices</option>' +
                     WATCH_OFFICES.map(function(office) {
                         return '<option value="' + office + '"' + (office === selectedOffice ? ' selected' : '') + '>' +
                             escapeHtml(WATCH_OFFICE_NAMES[office]) + '</option>';
@@ -2803,7 +2857,7 @@
                 var notify = number.length >= 4 ?
                     '<div class="home-noresult-notify">' +
                     '<h4>Get notified if this number appears</h4>' +
-                    '<p>Choose the office that processed the application. Saving keeps the number on this device; Telegram alerts require linking the bot.</p>' +
+                    '<p>Tracking checks all six offices unless you pick the office on your receipt. The number stays on this device; Telegram alerts need one office and require linking the bot.</p>' +
                     '<div class="home-noresult-controls">' + officePicker +
                     '<button type="button" class="btn lookup-result-btn" data-home-noresult-watch="' + escapeHtml(number) +
                     '" aria-pressed="false">Track this number</button>' +
@@ -2816,12 +2870,11 @@
                     '<p>We searched ' + escapeHtml(scope) + ' for <strong>' +
                         escapeHtml(term || homeSearchTerm.trim()) + '</strong> using the latest report windows listed below. This is not a refusal: the number is not in the reports we could check.</p>' +
                     '<p class="home-lookup-empty-tip">' + (homeSearchOffice === 'all'
-                        ? 'Try another number format, or check that the application is under the office on your receipt. We already searched all six offices.'
+                        ? 'Check the number against your receipt, or check that the application is under the office that handled it. We already searched all six offices.'
                         : 'Try another office in the selector above, or choose <strong>All six offices</strong>.') + '</p>' +
                     lookupLastCheckedHTML(metas) +
                     '<p class="small-note">The latest report dates, searchable windows and next expected updates are below. A delayed file can make a published decision look missing.</p>' +
                     lookupCoverageSummaryHTML(metas) +
-                    staleSearchNoticeHTML(metas, homeSearchOffice) +
                     notify +
                     '<div class="lookup-steps home-lookup-check-next"><h4>What to check next</h4><ol>' +
                     '<li>Use the application number on your receipt or decision email. Do not use a VFS reference or passport number; an <strong>IRL</strong> prefix, spaces and dashes are optional.</li>' +
@@ -2840,7 +2893,7 @@
                     '<a class="home-lookup-link" href="/status">See data status</a>' +
                     '</div>' +
                     '<div class="lookup-result-feedback" data-lookup-feedback-wrap>' +
-                    '<span>Was this page useful?</span>' +
+                    '<span>Was this no-result page useful?</span>' +
                     '<button type="button" class="export-btn tu-btn" data-lookup-feedback="yes">Yes</button>' +
                     '<button type="button" class="export-btn tu-btn" data-lookup-feedback="no">No</button>' +
                     '<span class="note2" data-lookup-feedback-status role="status" aria-live="polite"></span></div>' +
@@ -2850,7 +2903,10 @@
 
             function noResultOffice() {
                 var select = document.getElementById('home-noresult-office');
-                return select && WATCH_OFFICES.indexOf(select.value) !== -1 ? select.value : '';
+                if (!select) return 'all';
+                return select.value === 'all' || WATCH_OFFICES.indexOf(select.value) !== -1
+                    ? select.value
+                    : 'all';
             }
 
             function handleNoResultWatch(btn) {
@@ -2858,10 +2914,6 @@
                 var status = document.querySelector('[data-home-noresult-status]');
                 var office = noResultOffice();
                 if (!number) return;
-                if (!office) {
-                    if (status) { status.textContent = 'Choose the office on your receipt first.'; status.classList.add('is-error'); }
-                    return;
-                }
                 var saved = lookupWatchSaved(number, office);
                 if (saved) {
                     var removal = removeWatchItem(number, office);
@@ -2882,7 +2934,11 @@
                     btn.textContent = 'Tracking';
                     btn.classList.add('is-saved');
                     if (status) {
-                        status.innerHTML = watchNotifyChooserHTML(number, office);
+                        // All-office watches are local only: browser push and
+                        // Telegram need one office slug server-side.
+                        status.innerHTML = office === 'all'
+                            ? '<p class="note2">Saved for all six offices. To enable browser or Telegram alerts, pick the office on your receipt above.</p>'
+                            : watchNotifyChooserHTML(number, office);
                         status.classList.remove('is-error');
                     }
                     if (added === 'added') trackConversion('watchlist_added', 'lookup_empty');
@@ -2900,8 +2956,11 @@
                 var status = document.querySelector('[data-home-noresult-status]');
                 var office = noResultOffice();
                 if (!number) return;
-                if (!office) {
-                    if (status) { status.textContent = 'Choose the office on your receipt first.'; status.classList.add('is-error'); }
+                if (office === 'all') {
+                    if (status) {
+                        status.textContent = 'Alerts need the office on your receipt. Choose it above, then try again.';
+                        status.classList.add('is-error');
+                    }
                     return;
                 }
                 openAlertForResult(number, office, 'lookup_empty', btn);
@@ -2920,6 +2979,14 @@
                     '<a class="home-lookup-link" href="/status">See data status</a></div></div>';
             }
 
+            // One visible answer next to the field. The far status line keeps
+            // the "searching" message only, so the count is not announced or
+            // printed twice on the same screen.
+            function paintLookupCount(text) {
+                var el = document.getElementById('home-search-count');
+                if (el && el.textContent !== text) el.textContent = text;
+            }
+
             function paintHomeLookup(term, rows, total, metas, fallback) {
                 var box = document.getElementById('home-lookup-results');
                 var status = document.getElementById('home-lookup-status');
@@ -2928,10 +2995,8 @@
                 if (!rows.length) {
                     if (fallback) cancelNoResultTracking();
                     else scheduleNoResultTracking(term, 'home_' + homeSearchOffice, homeSearchOffice);
-                    // The card below already carries the heading; keep the live
-                    // status as a count so screen readers do not hear it twice.
-                    if (status) status.textContent = '0 results for ' + (term || homeSearchTerm.trim()) +
-                        (fallback ? ' in the fallback index.' : ' in the latest reports.');
+                    paintLookupCount('No match');
+                    if (status) status.textContent = '';
                     box.innerHTML = fallbackNote + homeLookupNoResultHTML(term, metas);
                     trackAlertCtaView(term, 'lookup_empty', homeSearchOffice);
                     var noResultWatch = box.querySelector('[data-home-noresult-watch]');
@@ -2941,10 +3006,9 @@
                 cancelNoResultTracking();
                 var matchedOffices = [...new Set(rows.map(function(row) { return row.embassy; }).filter(Boolean))];
                 if (matchedOffices.length) trackConversion('search_match_office', 'match_' + matchedOffices.join('-'), matchedOffices[0]);
-                var scope = homeSearchOffice === 'all' ? 'all six offices' : officeName(homeSearchOffice);
-                var countText = total + ' published match' + (total === 1 ? '' : 'es') +
-                    ' across ' + scope + (rows.length < total ? ' \u00b7 showing first ' + rows.length : '');
-                if (status) status.textContent = countText + (fallback ? ' \u00b7 fallback index' : '');
+                paintLookupCount(total + (total === 1 ? ' match' : ' matches') +
+                    (rows.length < total ? ' \u00b7 first ' + rows.length : ''));
+                if (status) status.textContent = fallback ? 'Fallback index \u00b7 fewer records than the live search.' : '';
                 box.innerHTML = fallbackNote + safetyNoticeHTML() + '<div class="home-lookup-result-list">' +
                     rows.map(function(row) { return lookupResultCardHTML(row, metas); }).join('') + '</div>' +
                     pwaInstallPromptHTML('post_search') +
@@ -2980,6 +3044,7 @@
                 }
                 var status = document.getElementById('home-lookup-status');
                 if (status) status.textContent = 'Enter another application number. All six offices are searched by default.';
+                paintLookupCount('');
                 syncUrl('replace');
             }
 
@@ -3022,20 +3087,43 @@
                 if (office) params.set('office', office);
                 url.hash = '';
                 url.search = params.toString();
+                var setStatus = function(text) {
+                    if (!status) return;
+                    status.textContent = text;
+                    status.classList.remove('is-error');
+                };
                 var showCopied = function() {
-                    if (status) {
-                        status.textContent = 'Link copied. It contains the application number, so share it only with people you trust.';
-                        status.classList.remove('is-error');
-                    }
+                    setStatus('Link copied. It contains the application number, so share it only with people you trust.');
                 };
                 var copyPrompt = 'This link contains the application number. Share it only with people you trust. Copy it here:';
-                if (navigator.clipboard && navigator.clipboard.writeText) {
-                    navigator.clipboard.writeText(url.href).then(showCopied).catch(function() {
+                var copyLink = function() {
+                    if (navigator.clipboard && navigator.clipboard.writeText) {
+                        navigator.clipboard.writeText(url.href).then(showCopied).catch(function() {
+                            window.prompt(copyPrompt, url.href);
+                        });
+                    } else {
                         window.prompt(copyPrompt, url.href);
+                    }
+                };
+                // Most of this audience shares through a messaging app, so hand
+                // the link to the system share sheet first and copy only as a
+                // fallback.
+                var canShare = navigator.share && window.matchMedia &&
+                    window.matchMedia('(pointer: coarse)').matches;
+                if (canShare) {
+                    navigator.share({
+                        title: 'Visa decision for application ' + number,
+                        text: 'Irish visa decision recorded for application ' + number + '.',
+                        url: url.href
+                    }).then(function() {
+                        setStatus('Shared. The link contains the application number.');
+                    }).catch(function(error) {
+                        if (error && error.name === 'AbortError') return;
+                        copyLink();
                     });
-                } else {
-                    window.prompt(copyPrompt, url.href);
+                    return;
                 }
+                copyLink();
             }
 
             function handleLookupWatch(btn) {
@@ -3094,12 +3182,14 @@
                     if (status) status.textContent = 'Enter a number. All six offices are searched by default.';
                     box.classList.remove('is-active');
                     box.innerHTML = '';
+                    paintLookupCount('');
                     return;
                 }
                 if (!term) {
                     homeLookupSeq += 1;
                     box.classList.remove('is-active');
                     if (status) status.textContent = 'Enter the digits from the application number.';
+                    paintLookupCount('');
                     box.innerHTML = '<div class="home-lookup-empty home-lookup-empty-small"><h3>Start with your application number</h3>' +
                         '<p>Enter the number on your receipt or decision email. Do not use a VFS reference or passport number. An <strong>IRL</strong> prefix, spaces and dashes are optional.</p></div>';
                     return;
@@ -3118,6 +3208,7 @@
                 var seq = ++homeLookupSeq;
                 var scope = homeSearchOffice === 'all' ? 'all six offices' : officeName(homeSearchOffice);
                 if (status) status.textContent = 'Searching ' + scope + '\u2026';
+                paintLookupCount('');
                 // Reserve the results panel before the answer lands; see the
                 // is-active rule in index.css (field CLS charged this lookup).
                 box.classList.add('is-active');
@@ -3419,11 +3510,27 @@
                 var digits = String(s == null ? '' : s).replace(/\D/g, '');
                 return /^0+$/.test(digits) ? digits : digits.replace(/^0+/, '');
             }
+            // Strip the separators and IRL prefix the copy says are optional
+            // as they are typed or pasted, so the field only ever holds the
+            // number the search uses.
+            function tidyLookupInput(input) {
+                if (!input || typeof input.value !== 'string') return;
+                var raw = input.value;
+                var next = raw.replace(/^\s*irl[\s-]*/i, '').replace(/[\s-]/g, '');
+                if (next === raw) return;
+                var caretAtEnd = input.selectionStart === raw.length;
+                input.value = next;
+                if (caretAtEnd) {
+                    try { input.setSelectionRange(next.length, next.length); } catch (error) { /* not a text control */ }
+                }
+            }
             function searchFormatState(value) {
                 var raw = String(value == null ? '' : value).trim();
                 var digits = raw.replace(/\D/g, '');
                 if (!raw) {
-                    return { state: 'idle', text: 'Use the 8-digit number on your receipt. Example: 48850812 (not a real applicant).' };
+                    // The hint beside the field already says this once; an idle
+                    // restatement made three versions of the same instruction.
+                    return { state: 'idle', text: '' };
                 }
                 if (!digits) {
                     return { state: 'error', text: 'Enter the digits from the application number. Letters and spaces are ignored.' };
@@ -3440,9 +3547,15 @@
                 var el = document.querySelector(selector);
                 if (!el) return;
                 var next = searchFormatState(input && input.value);
-                el.textContent = next.text;
-                el.setAttribute('data-format-state', next.state);
-                if (input) input.setAttribute('aria-invalid', next.state === 'error' ? 'true' : 'false');
+                // Every keystroke used to rewrite the status line whether or not
+                // its text changed, which forced a style and layout pass on the
+                // whole search card for each character typed. Only touch the DOM
+                // when the state actually moves.
+                if (el.textContent !== next.text) el.textContent = next.text;
+                if (el.getAttribute('data-format-state') !== next.state) el.setAttribute('data-format-state', next.state);
+                if (input && input.getAttribute('aria-invalid') !== (next.state === 'error' ? 'true' : 'false')) {
+                    input.setAttribute('aria-invalid', next.state === 'error' ? 'true' : 'false');
+                }
             }
             function getRecentSearches() {
                 try {
@@ -3834,7 +3947,7 @@
                     push = value.push === true;
                 }
                 if (!number) return null;
-                if (WATCH_OFFICES.indexOf(office) === -1) {
+                if (office !== 'all' && WATCH_OFFICES.indexOf(office) === -1) {
                     if (explicitOffice) return null;
                     office = 'new-delhi';
                 }
@@ -4034,7 +4147,7 @@
             function watchRowMatches(row, item) {
                 return !!row && !!item && !row._placeholder &&
                     normalizeIRL(row.irl) === item.number &&
-                    (row.embassy || 'new-delhi') === item.office;
+                    (item.office === 'all' || (row.embassy || 'new-delhi') === item.office);
             }
             // ---- IRP expiry countdown (item 2) ----
             // Renewal window opens 12 weeks (84 days) before expiry.
@@ -4387,7 +4500,7 @@ async function renderLandingPage() {
                     '<label class="bp-search-label" for="landing-q">Search by application number</label>' +
                     '<form class="landing-search" id="landing-search" role="search" novalidate>' +
                     '<div class="searchbar landing-search-number">' + searchIcon() +
-                    '<input type="text" id="landing-q" name="q" inputmode="numeric" autocomplete="off" maxlength="200" aria-label="Search by application number" aria-describedby="landing-search-hint landing-search-format" placeholder="e.g. 48850812" required></div>' +
+                    '<input type="text" id="landing-q" name="q" inputmode="numeric" autocomplete="off" maxlength="15" autofocus aria-label="Search by application number" aria-describedby="landing-search-hint landing-search-format" placeholder="8-digit application number" required></div>' +
                     '<button class="btn" type="submit">Search all offices</button></form>' +
                     '<details class="search-options landing-search-options">' +
                     '<summary>Search options — choose a visa office</summary>' +
@@ -4397,8 +4510,8 @@ async function renderLandingPage() {
                     '<p>All six offices are searched by default. Selecting one narrows the same published-file search.</p>' +
                     '</details>' +
                     '<div class="bp-home-meta">' +
-                    '<p class="landing-search-hint" id="landing-search-hint">8-digit number from your receipt. Example: <strong>48850812</strong> (not a real applicant). <a href="/help#find-number">Where do I find it?</a></p>' +
-                    '<p class="search-format-status landing-search-format" id="landing-search-format" data-landing-search-format data-format-state="idle" role="status" aria-live="polite">Use the 8-digit number on your receipt.</p>' +
+                    '<p class="landing-search-hint" id="landing-search-hint">The 8-digit number from your receipt. Example: <strong>48850812</strong> (not a real applicant). <a href="/help#find-number">Where do I find it?</a></p>' +
+                    '<p class="search-format-status landing-search-format" id="landing-search-format" data-landing-search-format data-format-state="idle" role="status" aria-live="polite"></p>' +
                     '<p class="landing-freshness" id="landing-freshness"><a href="/status">Checking report freshness…</a></p>' +
                     '</div>' +
                     '</div>' +
@@ -4461,14 +4574,23 @@ async function renderLandingPage() {
                     });
                 }
                 var landingInput = document.getElementById('landing-q');
-                if (landingInput) landingInput.addEventListener('input', function() {
-                    paintSearchFormat(this, '[data-landing-search-format]');
-                    if (this.value.trim()) trackSearchStarted('landing');
-                });
+                if (landingInput) {
+                    landingInput.addEventListener('input', function() {
+                        tidyLookupInput(this);
+                        paintSearchFormat(this, '[data-landing-search-format]');
+                        if (this.value.trim()) trackSearchStarted('landing');
+                    });
+                    // Focus the field so arriving from a search result does not
+                    // need a click first. Touch devices keep their keyboard down.
+                    if (document.body.dataset.env !== 'touch' && !homeSearchTerm.trim()) {
+                        try { landingInput.focus({ preventScroll: true }); } catch (error) { landingInput.focus(); }
+                    }
+                }
                 var lform = document.getElementById('landing-search');
                 if (lform) lform.addEventListener('submit', function(e) {
                     e.preventDefault();
                     var q = document.getElementById('landing-q');
+                    tidyLookupInput(q);
                     homeSearchTerm = q ? q.value.trim() : '';
                     if (!homeSearchTerm) {
                         if (q) q.focus();

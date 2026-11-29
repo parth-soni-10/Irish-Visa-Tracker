@@ -152,6 +152,11 @@ body {
   overflow-x: clip;
 }
 html {
+  /* Field CLS reported `html > body` at 0.842 on /help: the document grew
+     enough after first paint to hand the page a vertical scrollbar, and the
+     viewport width change reflowed every line. Reserving the gutter keeps the
+     content width stable when the scrollbar appears or goes away. */
+  scrollbar-gutter: stable;
   scrollbar-color: var(--bp-muted) var(--bp-paper);
   scroll-padding-top: 30px;
 }
@@ -393,6 +398,10 @@ time {
   text-transform: uppercase;
 }
 .sitebar-more-panel {
+  /* Field INP charged the menu summary 274 ms of presentation delay: opening
+     the sheet laid out and painted every link plus the rest of the header.
+     Contain the panel's layout and paint to its own box. */
+  contain: layout paint style;
   top: calc(100% + 5px);
   min-width: 244px;
   padding: 8px;
@@ -1869,6 +1878,67 @@ textarea:focus-visible {
   background: var(--bp-cover-2);
   color: var(--bp-cover-ink);
 }
+/* This engine lays out closed <details> children, so the optional office
+   selector printed its label, select and help text on top of the hint row
+   below the form. Hide the content explicitly while the disclosure is shut. */
+#visa-dash .search-options:not([open]) > *:not(summary) { display: none; }
+/* On the navy cover the search chrome inherited the light-theme inks:
+   #5b6572 measured 1.33:1 for the summary and label and 2.51:1 for the help
+   and format text. The cover tokens measure 8:1 and 13.7:1. */
+#visa-dash .bp-home-cover .search-options {
+  max-width: 840px;
+  margin: 12px 0 0;
+  color: var(--bp-cover-muted);
+  font-family: var(--bp-font-body);
+  font-size: 13px;
+  line-height: 1.5;
+}
+#visa-dash .bp-home-cover .search-options summary {
+  display: inline-block;
+  padding: 6px 0;
+  color: var(--bp-cover-ink);
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: var(--bp-cover-rule-2);
+  text-underline-offset: 3px;
+}
+#visa-dash .bp-home-cover .search-options summary:hover {
+  text-decoration-color: currentColor;
+}
+#visa-dash .bp-home-cover .search-options[open] summary { margin-bottom: 2px; }
+#visa-dash .bp-home-cover .search-options-label {
+  margin: 6px 0 4px;
+  color: var(--bp-cover-muted);
+  font-size: 12px;
+}
+#visa-dash .bp-home-cover .search-options select {
+  margin-top: 2px;
+  border-color: var(--bp-cover-rule-2);
+}
+#visa-dash .bp-home-cover .search-options p {
+  max-width: 65ch;
+  margin: 8px 0 0;
+  color: var(--bp-cover-muted);
+}
+#visa-dash .bp-home-cover .landing-search-format[data-format-state] {
+  margin: 14px 0 0;
+  min-height: 0;
+  color: var(--bp-cover-muted);
+  font-family: var(--bp-font-body);
+  font-size: 12.5px;
+  line-height: 1.5;
+  text-align: left;
+}
+#visa-dash .bp-home-cover .landing-search-format[data-format-state="valid"],
+#visa-dash .bp-home-cover .landing-search-format[data-format-state="pending"] {
+  color: var(--bp-cover-muted);
+}
+/* A format error is stated in words and weight, not by colour alone. */
+#visa-dash .bp-home-cover .landing-search-format[data-format-state="error"] {
+  color: var(--bp-cover-ink);
+  font-weight: 600;
+}
 #visa-dash .bp-home-cover .landing-search .searchbar:focus-within,
 #visa-dash .bp-home-cover .landing-search .btn:focus-visible {
   outline: 2px solid var(--bp-cover-ink);
@@ -1879,7 +1949,7 @@ textarea:focus-visible {
   margin: 12px 0 0;
   color: var(--bp-cover-muted);
   font-family: var(--bp-font-body);
-  font-size: 11.5px;
+  font-size: 12.5px;
   line-height: 1.5;
   text-align: left;
 }
@@ -3564,7 +3634,7 @@ body.home-page .bp-search-label {
   margin: clamp(24px, 3vw, 34px) 0 7px;
   color: var(--bp-cover-ink);
   font-family: var(--bp-font-mono);
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 500;
   letter-spacing: 0.07em;
   line-height: 1.4;
@@ -3597,6 +3667,7 @@ body.home-page #visa-dash .bp-home-cover .landing-search .btn {
 }
 body.home-page #visa-dash .bp-home-meta {
   display: flex;
+  flex-wrap: wrap;
   align-items: flex-start;
   justify-content: space-between;
   gap: 10px 28px;
@@ -3604,22 +3675,32 @@ body.home-page #visa-dash .bp-home-meta {
   margin-top: 12px;
 }
 body.home-page #visa-dash .bp-home-cover .landing-search-hint {
+  flex: 1 1 320px;
   max-width: none;
   margin: 0;
   color: var(--bp-cover-muted);
-  font-family: var(--bp-font-mono);
-  font-size: 10px;
+  font-family: var(--bp-font-body);
+  font-size: 12.5px;
   line-height: 1.55;
 }
+/* The freshness line carries a data-completeness warning, so it reads at body
+   size on its own row instead of as 9.5px fine print beside the hint. */
 body.home-page #visa-dash .bp-home-cover .landing-freshness {
+  flex: 1 1 100%;
   max-width: none;
   margin: 0;
   color: var(--bp-cover-muted);
-  font-family: var(--bp-font-mono);
-  font-size: 10px;
-  line-height: 1.55;
-  text-align: right;
-  white-space: nowrap;
+  font-family: var(--bp-font-body);
+  font-size: 12.5px;
+  line-height: 1.5;
+  text-align: left;
+  white-space: normal;
+}
+body.home-page #visa-dash .bp-home-cover .landing-freshness.is-warn {
+  padding-left: 10px;
+  border-left: 3px solid color-mix(in oklab, var(--bp-pending) 45%, var(--bp-cover-ink));
+  color: var(--bp-cover-ink);
+  font-weight: 600;
 }
 body.home-page #visa-dash .bp-home-cover .landing-freshness::before {
   content: '';
@@ -3655,7 +3736,7 @@ body.home-page #visa-dash .bp-home-cover .landing-freshness.is-warn::before {
   body.home-page .bp-search-label {
     margin-top: 22px;
     margin-bottom: 6px;
-    font-size: 9.5px;
+    font-size: 12px;
   }
   body.home-page #visa-dash .bp-home-cover .landing-search {
     grid-template-columns: minmax(0, 1fr);
@@ -3685,12 +3766,13 @@ body.home-page #visa-dash .bp-home-cover .landing-freshness.is-warn::before {
   }
   body.home-page #visa-dash .bp-home-cover .landing-search-hint {
     max-width: none;
-    font-size: 10px;
+    font-size: 12.5px;
   }
   body.home-page #visa-dash .bp-home-cover .landing-freshness {
     max-width: none;
-    margin-top: 5px;
-    font-size: 9.5px;
+    min-height: 3em;
+    margin-top: 8px;
+    font-size: 12.5px;
     text-align: left;
     white-space: normal;
   }
