@@ -37,7 +37,6 @@ const SERVER_EVENTS = new Set(['alert_telegram_linked', 'alert_first_delivery', 
 const EVENTS = new Set([...CLIENT_EVENTS, ...SERVER_EVENTS]);
 
 export const CLIENT_EVENT_NAMES = Object.freeze([...CLIENT_EVENTS]);
-export const SERVER_EVENT_NAMES = Object.freeze([...SERVER_EVENTS]);
 
 const DEVICES = new Set(['mobile', 'desktop', 'unknown']);
 const OFFICES = new Set(['new-delhi', 'beijing', 'dublin', 'abu-dhabi', 'abuja', 'ankara', 'all']);
