@@ -32,6 +32,10 @@ test('the landing hero ships in the HTML so LCP does not wait for the bundle', a
   assert.ok(hero, 'static landing hero is missing');
   assert.match(hero[1], /<h1>Check your Irish visa decision<\/h1>/);
   assert.match(hero[1], /id="landing-q"/);
+  assert.match(hero[1], /class="home-office-strip" aria-label="Official files by office"/);
+  for (const route of ['new-delhi', 'beijing', 'abu-dhabi', 'abuja', 'ankara', 'dublin']) {
+    assert.match(hero[1], new RegExp(`href="/${route}-visa-decisions"`));
+  }
   assert.equal((html.match(/id="landing-q"/g) || []).length, 1, 'landing search id must appear once');
   assert.match(script, /querySelector\('\.landing-wrap\[data-landing-hero\]'\)/);
   assert.match(script, /staticFallback\.remove\(\)/);

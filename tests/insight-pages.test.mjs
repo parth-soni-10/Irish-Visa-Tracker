@@ -110,6 +110,11 @@ test("build renders the study, schedule, press, embed and community pages from t
   assert.doesNotMatch(study, /official reports through/);
   assert.match(study, /latest office publications dated [^)]+; (?:data checked|offices last successfully checked) [^)]+/);
   assert.match(study, /"@type": "Dataset"[\s\S]*?"dateModified": "\d{4}-\d{2}-\d{2}"/);
+  // GSC reported the old nested Dataset as missing a description and offered no
+  // downloadable distribution. Both now live on a top-level Dataset node.
+  assert.match(study, /"@graph":/);
+  assert.match(study, /"@id": "https:\/\/irishvisaupdatetracker\.pages\.dev\/data-study#dataset"/);
+  assert.match(study, /"distribution": \[[\s\S]*"encodingFormat": "application\/json"[\s\S]*"encodingFormat": "text\/csv"/);
   assert.doesNotMatch(study, /<style[\s>]/i);
   assert.doesNotMatch(study, /<script(?![^>]*\bsrc=)(?![^>]*application\/ld\+json)/i);
 

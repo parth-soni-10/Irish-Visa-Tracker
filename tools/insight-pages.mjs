@@ -793,27 +793,46 @@ function studyPage(data) {
     body,
     jsonLd: {
       '@context': 'https://schema.org',
-      '@type': 'WebPage',
-      url: `${SITE}/data-study`,
-      name: 'Irish visa approval rates by office — 2026 data study',
-      description: 'Approval rates by office from the latest published Irish visa decision files, with volume, New Delhi file growth and method.',
-      inLanguage: 'en',
-      dateModified: asOf,
-      isPartOf: { '@id': `${SITE}/#website` },
-      about: {
-        '@type': 'Dataset',
-        name: 'Irish visa decision files',
-        description: 'Published Irish visa decision files from six offices, used to calculate approval rates, publication volume and file growth.',
-        dateModified: asOf || undefined,
-        url: `${SITE}/data/data_manifest.json`,
-        creator: {
-          '@type': 'Organization',
-          '@id': `${SITE}/#organization`,
-          name: 'Irish Visa Decision Tracker',
-          url: `${SITE}/`,
+      '@graph': [
+        {
+          '@type': 'WebPage',
+          '@id': `${SITE}/data-study#webpage`,
+          url: `${SITE}/data-study`,
+          name: 'Irish visa approval rates by office — 2026 data study',
+          description: 'Approval rates by office from the latest published Irish visa decision files, with volume, New Delhi file growth and method.',
+          inLanguage: 'en',
+          dateModified: asOf,
+          isPartOf: { '@id': `${SITE}/#website` },
+          about: { '@id': `${SITE}/data-study#dataset` },
         },
-        license: `${SITE}/terms`,
-      },
+        {
+          '@type': 'Dataset',
+          '@id': `${SITE}/data-study#dataset`,
+          name: 'Irish visa decision files',
+          description: 'Published Irish visa decision files from six offices, used to calculate approval rates, publication volume and file growth.',
+          dateModified: asOf || undefined,
+          url: `${SITE}/data-study`,
+          creator: {
+            '@type': 'Organization',
+            '@id': `${SITE}/#organization`,
+            name: 'Irish Visa Decision Tracker',
+            url: `${SITE}/`,
+          },
+          license: `${SITE}/terms`,
+          distribution: [
+            {
+              '@type': 'DataDownload',
+              contentUrl: `${SITE}/data/data_manifest.json`,
+              encodingFormat: 'application/json',
+            },
+            {
+              '@type': 'DataDownload',
+              contentUrl: `${SITE}/data/study/office-summary.csv`,
+              encodingFormat: 'text/csv',
+            },
+          ],
+        },
+      ],
     },
   });
 }

@@ -3794,3 +3794,17 @@ body.home-page #visa-dash .bp-home-cover .landing-freshness.is-warn::before {
   body .sitebar-mobile > summary { min-height: 44px; }
   body .skip-link { display: inline-flex; align-items: center; min-height: 44px; }
 }
+
+/* Six-office links sit in the landing hero so the office pages are reachable
+   in one click, not only after the long live sections. The cover palette has
+   to override the light-card .home-office-strip colours. */
+#visa-dash .bp-home-cover .home-office-strip {
+  flex: 1 1 100%;
+  margin: 2px 0 0;
+  color: var(--bp-cover-muted);
+}
+#visa-dash .bp-home-cover .home-office-strip-label { color: var(--bp-cover-muted); }
+#visa-dash .bp-home-cover .home-office-strip a {
+  color: var(--bp-cover-ink);
+  text-decoration-color: var(--bp-cover-rule-2);
+}

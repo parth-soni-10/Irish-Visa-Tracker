@@ -953,12 +953,11 @@ export function injectHomepageSeo(options = {}) {
 
   const reportDate = String(office.report_date).slice(0, 10);
   const count = decisions.toLocaleString('en-IE');
-  // "ireland visa decisions", "ireland visa decisions today" and "ireland visa
-  // decision new delhi" already sit on page one at a ~2% CTR, so the snippet
-  // leads with the query word ("Ireland", not only "Irish"), keeps the count
-  // and file date that no official page states, and stays inside the ~60
-  // characters a desktop result shows before it truncates.
-  const title = `Ireland Visa Decisions Today: 6 Offices, ${count} Decided`;
+  // CTR experiment (started 29 November 2026): the previous title led with
+  // "6 Offices, 44,284 Decided", which did not say what the count measured.
+  // This variant keeps the query words and the six-office scope. The count and
+  // file date stay in the description, so only the title changes for the test.
+  const title = 'Ireland Visa Decisions Today — 6 Offices, Official Files';
   const description = `Ireland visa decisions for all six offices: latest New Delhi file ${longDate(reportDate)}, ${count} decided. Search an application number.`;
   const checked = checkedStamp(office.last_success_at) || checkedStamp(reportDate);
   const nextUpdate = office.next_due_at ? longDate(office.next_due_at) : 'the next weekday';
