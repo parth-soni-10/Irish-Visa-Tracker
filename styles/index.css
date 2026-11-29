@@ -5157,3 +5157,64 @@
 }
 #visa-dash .lookup-result-feedback button { min-height: 32px; }
 #visa-dash .lookup-result-feedback [data-lookup-feedback-status] { flex-basis: 100%; }
+
+/* Tap targets: a standalone control gets a 44px box on touch-sized screens
+   and 32px on wide ones. A link inside a sentence keeps its line box, which
+   WCAG 2.5.8 exempts; everything that stands alone is grown instead. */
+#visa-dash .latest-official-report,
+#visa-dash .latest-official-more a,
+#visa-dash .office-directory-more a,
+#visa-dash .home-task-strip a,
+#visa-dash .home-office-strip a,
+#visa-dash .home-latest-foot a,
+#visa-dash .landing-search-hint a,
+#visa-dash .landing-freshness a,
+#visa-dash .landing-alert-line a,
+#visa-dash .landing-overview-head a,
+#visa-dash .home-lookup-help-link,
+#visa-dash .home-lookup-link,
+#visa-dash .home-freshness-link,
+#visa-dash .home-lookup-empty-foot a,
+#visa-dash .note a,
+#visa-dash .note2 a,
+#visa-dash .export-btn,
+#visa-dash .tu-btn {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+}
+#visa-dash summary { min-height: 32px; align-content: center; }
+@media (max-width: 760px) {
+  #visa-dash .latest-official-report,
+  #visa-dash .latest-official-more a,
+  #visa-dash .office-directory-more a,
+  #visa-dash .home-task-strip a,
+  #visa-dash .home-office-strip a,
+  #visa-dash .home-latest-foot a,
+  #visa-dash .landing-search-hint a,
+  #visa-dash .landing-freshness a,
+  #visa-dash .landing-alert-line a,
+  #visa-dash .landing-overview-head a,
+  #visa-dash .home-lookup-help-link,
+  #visa-dash .home-lookup-link,
+#visa-dash .home-lookup-link,
+  #visa-dash .home-freshness-link,
+  #visa-dash .home-lookup-empty-foot a,
+  #visa-dash .note a,
+  #visa-dash .note2 a,
+  #visa-dash .export-btn,
+  #visa-dash .tu-btn,
+  #visa-dash summary { min-height: 44px; }
+}
+
+/* Breadcrumbs, chips and buttons are standalone controls too: the shared
+   blueprint rules do not reach the SPA shell, which loads only this file. */
+#visa-dash .tracker-breadcrumbs a { display: inline-flex; align-items: center; min-height: 32px; }
+#visa-dash .recent-chip { min-height: 32px; }
+@media (max-width: 760px) {
+  #visa-dash .tracker-breadcrumbs a,
+  #visa-dash .recent-chip,
+  #visa-dash .btn,
+  #visa-dash .lookup-result-btn,
+  #visa-dash .home-noresult-select { min-height: 44px; }
+}

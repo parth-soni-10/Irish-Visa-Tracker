@@ -3706,3 +3706,46 @@ body.home-page #visa-dash .bp-home-cover .landing-freshness.is-warn::before {
     white-space: normal;
   }
 }
+
+/* The landing search sits on the navy cover, where the page's ink-coloured
+   focus ring disappears. Use a ring that reads on navy and on white. */
+#visa-dash .bp-home-cover a:focus-visible,
+#visa-dash .bp-home-cover button:focus-visible,
+#visa-dash .bp-home-cover summary:focus-visible,
+#visa-dash .bp-home-cover select:focus-visible,
+#visa-dash .bp-home-cover input:focus-visible {
+  outline: 3px solid #ffffff;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 6px rgba(7, 20, 40, 0.9);
+}
+@media (max-width: 760px) {
+  .btn, #visa-dash .btn { min-height: 44px; }
+}
+
+/* The landing and tracker breadcrumbs are standalone links, so they get a
+   full tap target instead of a bare line box. */
+.latest-official-report,
+.latest-official-more a,
+.office-directory-more a,
+.bp-home-cover .landing-search-hint a,
+.bp-home-cover .landing-freshness a,
+.bp-home-cover .landing-alert-line a,
+.bp-home-cover .landing-overview-head a,
+.tracker-breadcrumbs a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+}
+#visa-dash .searchbar input { min-height: 36px; }
+#visa-dash .download-menu summary { min-height: 32px; align-content: center; }
+@media (max-width: 760px) {
+  .latest-official-report,
+  .latest-official-more a,
+  .office-directory-more a,
+  .bp-home-cover .landing-search-hint a,
+  .bp-home-cover .landing-freshness a,
+  .bp-home-cover .landing-alert-line a,
+  .bp-home-cover .landing-overview-head a,
+  .tracker-breadcrumbs a,
+  #visa-dash .download-menu summary { min-height: 44px; }
+}

@@ -271,11 +271,35 @@
                     var watch = trigger.closest('[data-watch-notify]');
                     if (watch) return watch.querySelector('[data-watch-notify-status]');
                     var empty = trigger.closest('.home-lookup-empty');
-                    if (empty) return empty.querySelector('[data-home-noresult-status]');
+                    if (empty) return ensureLiveStatus(empty.querySelector('.home-noresult-notify'), 'home-noresult-status', 'data-home-noresult-status');
                     var card = trigger.closest('.lookup-result-card');
-                    if (card) return card.querySelector('[data-lookup-action-status]');
+                    if (card) return resultStatusEl(card);
                 }
                 return document.getElementById('alert-status');
+            }
+
+            // An empty live region is noise in the accessibility tree and in a
+            // screen reader's landmark list, so each status box is created the
+            // first time it has something to say.
+            function ensureLiveStatus(container, className, dataAttr) {
+                if (!container) return null;
+                var el = container.querySelector('[' + dataAttr + ']');
+                if (!el) {
+                    el = document.createElement('div');
+                    el.className = className;
+                    el.setAttribute(dataAttr, '');
+                    el.setAttribute('role', 'status');
+                    el.setAttribute('aria-live', 'polite');
+                    container.appendChild(el);
+                }
+                return el;
+            }
+            function resultStatusEl(card) {
+                return ensureLiveStatus(card, 'lookup-result-status', 'data-lookup-action-status');
+            }
+            function noResultStatusEl() {
+                var notify = document.querySelector('.home-noresult-notify');
+                return ensureLiveStatus(notify, 'home-noresult-status', 'data-home-noresult-status');
             }
 
             function setAlertStatus(element, text, isError) {
@@ -861,11 +885,19 @@
                 const last = parts.pop() + year;
                 return parts.length ? parts.join(', ') + ' and ' + last : last;
             }
+            // The decision count, the meta card and the SEO block all want the
+            // same tiny file; one shared promise means one request, not four.
+            function visaMeta() {
+                if (!window.__ivVisaMeta) {
+                    window.__ivVisaMeta = fetch(VISA_META_URL, { cache: 'no-store' })
+                        .then(function (res) { return res.ok ? res.json() : null; })
+                        .catch(function () { return null; });
+                }
+                return window.__ivVisaMeta;
+            }
             async function loadMeta() {
                 try {
-                    const res = await fetch(VISA_META_URL);
-                    if (!res.ok) return;
-                    const m = await res.json();
+                    const m = await visaMeta();
                     if (m && typeof m === 'object' && m.lastRunAt) metaData = m;
                 } catch (e) { /* pre-migration or outage - card stays hidden */ }
                 renderMetaCard();
@@ -1452,7 +1484,7 @@
                         var feedbackWrap = feedbackBtn.closest('[data-lookup-feedback-wrap]');
                         if (feedbackWrap) {
                             feedbackWrap.querySelectorAll('button').forEach(function(button) { button.disabled = true; });
-                            var feedbackStatus = feedbackWrap.querySelector('[data-lookup-feedback-status]');
+                            var feedbackStatus = ensureLiveStatus(feedbackWrap, 'note2', 'data-lookup-feedback-status');
                             if (feedbackStatus) feedbackStatus.textContent = 'Thanks — recorded. No application number is sent.';
                         }
                         return;
@@ -2700,16 +2732,15 @@
                     '<div class="lookup-result-more-body">' +
                     '<button type="button" class="btn lookup-result-btn lookup-result-alert" data-lookup-alert="' +
                     escapeHtml(number) + '" data-lookup-alert-office="' + escapeHtml(office) +
-                    '" aria-label="Set up Telegram alerts for application ' + escapeHtml(number) + '" title="Telegram alerts require linking the bot">Telegram alerts</button>' +
+                    '" aria-label="Set up Telegram alerts for application ' + escapeHtml(number) + ' — opens Telegram to link the bot">Telegram alerts</button>' +
                     '<button type="button" class="btn secondary lookup-result-btn" data-lookup-print aria-label="Print this result">Print this result</button>' +
                     '<button type="button" class="btn secondary lookup-result-btn lookup-result-another" data-lookup-another aria-label="Check another number: search a different application">Check another number</button>' +
                     '<div class="lookup-result-feedback" data-lookup-feedback-wrap>' +
                     '<span>Was this decision record useful?</span>' +
                     '<button type="button" class="export-btn tu-btn" data-lookup-feedback="yes">Yes</button>' +
                     '<button type="button" class="export-btn tu-btn" data-lookup-feedback="no">No</button>' +
-                    '<span class="note2" data-lookup-feedback-status role="status" aria-live="polite"></span></div>' +
+                    '</div>' +
                     '</div></details>' +
-                    '<div class="lookup-result-status" data-lookup-action-status role="status" aria-live="polite"></div>' +
                     '<p class="lookup-result-watch-note">Saving is browser-local and anonymous: the application number stays on this device.</p>' +
                     '<p class="lookup-result-privacy" id="' + privacyId + '">A copied link contains application number ' +
                     escapeHtml(number) + '. Share it only with people you trust.</p>' +
@@ -2919,8 +2950,7 @@
                     '<button type="button" class="btn lookup-result-btn" data-home-noresult-watch="' + escapeHtml(number) +
                     '" aria-pressed="false">Track this number</button>' +
                     '<button type="button" class="btn lookup-result-btn lookup-result-alert" data-home-noresult-alert="' +
-                    escapeHtml(number) + '" title="Telegram alerts require linking the bot">Telegram alerts</button>' +
-                    '</div><div class="home-noresult-status" data-home-noresult-status role="status" aria-live="polite"></div>' +
+                    escapeHtml(number) + '" aria-label="Set up Telegram alerts for application ' + escapeHtml(number) + ' — opens Telegram to link the bot">Telegram alerts</button>' +
                     '</div>' : '';
                 return '<div class="home-lookup-empty">' +
                     '<h3>No matching decision in the reports we could check</h3>' +
@@ -2953,7 +2983,7 @@
                     '<span>Was this no-result page useful?</span>' +
                     '<button type="button" class="export-btn tu-btn" data-lookup-feedback="yes">Yes</button>' +
                     '<button type="button" class="export-btn tu-btn" data-lookup-feedback="no">No</button>' +
-                    '<span class="note2" data-lookup-feedback-status role="status" aria-live="polite"></span></div>' +
+                    '</div>' +
                     '<p class="home-lookup-empty-foot">Still stuck? <a href="/contact#feedback">Send a correction or ask a question</a>.</p>' +
                     '</div>';
             }
@@ -2968,7 +2998,7 @@
 
             function handleNoResultWatch(btn) {
                 var number = normalizeIRL(btn.getAttribute('data-home-noresult-watch') || '');
-                var status = document.querySelector('[data-home-noresult-status]');
+                var status = noResultStatusEl();
                 var office = noResultOffice();
                 if (!number) return;
                 var saved = lookupWatchSaved(number, office);
@@ -3010,7 +3040,7 @@
 
             function handleNoResultAlert(btn) {
                 var number = normalizeIRL(btn.getAttribute('data-home-noresult-alert') || '');
-                var status = document.querySelector('[data-home-noresult-status]');
+                var status = noResultStatusEl();
                 var office = noResultOffice();
                 if (!number) return;
                 if (office === 'all') {
@@ -3134,7 +3164,7 @@
                 var number = btn.getAttribute('data-lookup-share') || '';
                 var office = btn.getAttribute('data-lookup-share-office') || '';
                 var card = btn.closest('.lookup-result-card');
-                var status = card && card.querySelector('[data-lookup-action-status]');
+                var status = resultStatusEl(card);
                 var url = new URL(location.href);
                 url.search = '';
                 var params = new URLSearchParams();
@@ -3187,7 +3217,7 @@
                 var number = btn.getAttribute('data-lookup-number') || '';
                 var office = btn.getAttribute('data-lookup-office') || '';
                 var card = btn.closest('.lookup-result-card');
-                var status = card && card.querySelector('[data-lookup-action-status]');
+                var status = resultStatusEl(card);
                 var saved = btn.getAttribute('aria-pressed') === 'true';
                 if (!number || WATCH_OFFICES.indexOf(office) === -1) return;
 
@@ -4232,9 +4262,7 @@
             let visaCountCache = null;
             async function loadVisaCount() {                if (visaCountCache !== null) return visaCountCache;
                 try {
-                    const res = await fetch(VISA_META_URL, { cache: 'no-store' });
-                    if (!res.ok) throw new Error('HTTP ' + res.status);
-                    const m = await res.json();
+                    const m = await visaMeta();
                     if (!m || typeof m.sheetRows !== 'number') throw new Error('bad meta');
                     visaCountCache = m.sheetRows;
                 } catch (e) {
@@ -4374,9 +4402,7 @@
                 // in even while the full history is still downloading.
                 Promise.all([
                     loadVisaCount().catch(function() { return null; }),
-                    fetch(VISA_META_URL, { cache: 'no-store' })
-                        .then(function(r) { return r.ok ? r.json() : null; })
-                        .catch(function() { return null; })
+                    visaMeta()
                 ]).then(function(res) {
                     var n = res[0], meta = res[1];
                     if (decisionsEl && n) decisionsEl.textContent = n.toLocaleString();

@@ -4,9 +4,10 @@
   (function () {
     var tag = document.querySelector('script[type="application/ld+json"]');
     if (!tag) return;
-    fetch('/data/visa_meta.json', { cache: 'no-store' })
+    var metaPromise = window.__ivVisaMeta || (window.__ivVisaMeta = fetch('/data/visa_meta.json', { cache: 'no-store' })
       .then(function (r) { return r.ok ? r.json() : null; })
-      .catch(function () { return null; })
+      .catch(function () { return null; }));
+    metaPromise
       .then(function (meta) {
         if (!meta || !meta.lastRunAt) return;
         var day = String(meta.lastRunAt).slice(0, 10);

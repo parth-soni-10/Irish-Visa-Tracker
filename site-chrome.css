@@ -466,3 +466,26 @@ html[data-theme="dark"] .sitebar-footer .brand img {
   .sitebar-footer-col:last-child { display: none; }
   .sitebar-footer-bottom { padding: 16px 16px 12px; }
 }
+
+/* Tap targets: chrome links stand alone, so they get a full 44px box on
+   touch-sized screens and 32px on wide ones. */
+.sitebar-footer-col a,
+.sitebar-footer-index a,
+.sitebar-footer-bottom a,
+.sitebar-mobile a,
+.sitebar-nav > a,
+.brand {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+}
+.sitebar-mobile > summary { min-height: 32px; align-content: center; }
+@media (max-width: 760px) {
+  .sitebar-footer-col a,
+  .sitebar-footer-index a,
+  .sitebar-footer-bottom a,
+  .sitebar-mobile a,
+  .sitebar-nav > a,
+  .brand,
+  .sitebar-mobile > summary { min-height: 44px; }
+}
