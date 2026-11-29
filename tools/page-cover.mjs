@@ -11,10 +11,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
-const TOPLINE =
-  '<div class="bp-cover-topline"><span>Irish Visa Decision Tracker</span>' +
-  '<span>Public record</span><span>Independent and unofficial</span></div>';
-
 const MAIN_OPEN = /<main\b[^>]*\bclass="[^"]*\b(?:page|wrap)\b[^"]*"[^>]*>/i;
 
 function findClose(html, tag, from) {
@@ -70,7 +66,6 @@ export function wrapPageCoverHtml(html) {
   const withOpen =
     html.slice(0, mainOpenEnd) +
     '<div class="bp-page-cover" data-bp-cover>' +
-    TOPLINE +
     html.slice(mainOpenEnd, endClose);
   const wrapped = withOpen + '</div>' + html.slice(endClose);
   return { html: wrapped, wrapped: true };

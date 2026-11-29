@@ -137,10 +137,6 @@
     main.insertBefore(cover, children[0]);
     for (var j = 0; j <= last; j++) cover.appendChild(children[j]);
 
-    var line = document.createElement('div');
-    line.className = 'bp-cover-topline';
-    line.innerHTML = '<span>Irish Visa Decision Tracker</span><span>Public record</span><span>Independent and unofficial</span>';
-    cover.insertBefore(line, cover.firstChild);
   }
 
   wrapPageCover();

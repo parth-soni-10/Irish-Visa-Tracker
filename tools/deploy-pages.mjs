@@ -1208,10 +1208,7 @@ export function injectHomeLatestReports(options = {}) {
     const reportLink = latest
       ? `<a class="latest-official-report" href="/reports/${escapeHtml(slug)}/${latest}"><strong>${escapeHtml(name)}</strong> <time datetime="${latest}">${escapeHtml(longDate(latest))}</time></a>`
       : `<span class="latest-official-report"><strong>${escapeHtml(name)}</strong> <span class="latest-official-missing">No dated report page yet</span></span>`;
-    const officeLink = fs.existsSync(path.resolve(dist, `${slug}-visa-decisions.html`))
-      ? `<a class="latest-official-office" href="/${escapeHtml(slug)}-visa-decisions">${escapeHtml(name)} decisions</a>`
-      : '';
-    return `<li data-latest-office="${escapeHtml(slug)}">${reportLink}${officeLink}</li>`;
+    return `<li data-latest-office="${escapeHtml(slug)}">${reportLink}</li>`;
   }).filter(Boolean);
 
   if (!rows.length) return;

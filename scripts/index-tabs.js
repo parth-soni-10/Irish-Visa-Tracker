@@ -1245,7 +1245,7 @@ function renderG1LagChart(rows) {
 function renderG1Layout(rows, cats, activeCat) {
                 cats = cats && cats.length ? cats : ['1G'];
                 activeCat = activeCat || '1G';
-                var head = ctx.BACK_BTN_HTML +
+                var head = ctx.breadcrumbHTML('Stamp 1G') +
                     '<div class="page-title-block">' +
                     '<h1>Stamp ' + ctx.escapeHtml(activeCat) + ' processing</h1>' +
                     '<p class="page-task">The application date ISD is processing, the current lag, and a date estimate.</p>' +
@@ -1339,7 +1339,7 @@ function renderG1Layout(rows, cats, activeCat) {
 async function renderG1Page() {
                 document.title = 'Stamp 1G Processing Tracker | Irish Visa Decision Tracker';
                 if (!ctx.g1Cache) {
-                    ctx.root.innerHTML = ctx.BACK_BTN_HTML +
+                    ctx.root.innerHTML = ctx.breadcrumbHTML('Visa decisions') +
                         '<div class="page-title-block">' +
                         '<h1>Stamp 1G processing</h1>' +
                         '<p class="page-task">The application date ISD is processing, the current lag, and a date estimate.</p>' +
@@ -1349,7 +1349,6 @@ async function renderG1Page() {
                         '<div class="skel skel-row" style="width:65%"></div>' +
                         '<div class="skel skel-row" style="width:45%"></div>' +
                         '</div>';
-                                        ctx.wireChrome();
                 }
                 await ctx.loadG1Data();
                 // A visa-tab switch may have rendered while we fetched.
@@ -1358,7 +1357,6 @@ async function renderG1Page() {
                 var cat = g1StoredCategory(allRows);
                 ctx.g1ActiveRows = g1RowsFor(allRows, cat);
                 ctx.root.innerHTML = renderG1Layout(ctx.g1ActiveRows, g1Categories(allRows), cat);
-                ctx.wireChrome();
                 renderG1LagChart(ctx.g1ActiveRows);
                 var catRow = document.getElementById('g1-cats');
                 if (catRow) catRow.addEventListener('click', function(e) {
@@ -1440,7 +1438,7 @@ function permitsStoredCategory(rows) {
   // ---- renderPermitsLayout ----
 function renderPermitsLayout(rows, cats, activeCat) {
                 cats = cats && cats.length ? cats : [];
-                var head = ctx.BACK_BTN_HTML +
+                var head = ctx.breadcrumbHTML('Employment permits') +
                     '<div class="page-title-block">' +
                     '<h1>Employment permit processing</h1>' +
                     '<p class="page-task">The processing date and current lag for each DETE permit category.</p>' +
@@ -1483,7 +1481,7 @@ function renderPermitsLayout(rows, cats, activeCat) {
 async function renderPermitsPage() {
                 document.title = 'Employment Permit Tracker | Irish Visa Decision Tracker';
                 if (!ctx.permitsCache) {
-                    ctx.root.innerHTML = ctx.BACK_BTN_HTML +
+                    ctx.root.innerHTML = ctx.breadcrumbHTML('Employment permits') +
                         '<div class="page-title-block">' +
                         '<h1>Employment permit processing</h1>' +
                         '<p class="page-task">The processing date and current lag for each DETE permit category.</p>' +
@@ -1493,14 +1491,12 @@ async function renderPermitsPage() {
                         '<div class="skel skel-row" style="width:65%"></div>' +
                         '<div class="skel skel-row" style="width:45%"></div>' +
                         '</div>';
-                                        ctx.wireChrome();
                 }
                 await ctx.loadPermitsData();
                 if (ctx.activeTracker !== 'permits') return;
                 var allRows = ctx.permitsCache || [];
                 var cat = permitsStoredCategory(allRows);
                 ctx.root.innerHTML = renderPermitsLayout(g1RowsFor(allRows, cat), g1Categories(allRows), cat);
-                ctx.wireChrome();
                 var catRow = document.getElementById('permits-cats');
                 if (catRow) catRow.addEventListener('click', function(e) {
                     var chip = e.target && e.target.closest ? e.target.closest('[data-cat]') : null;

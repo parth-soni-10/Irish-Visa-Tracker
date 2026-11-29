@@ -9,7 +9,7 @@ import { injectHomeLatestReports } from "../tools/deploy-pages.mjs";
 
 const ROOT = fileURLToPath(new URL("../", import.meta.url));
 
-test("homepage latest-report block links the newest permalink and office page for every office", async (t) => {
+test("homepage latest-report block links one dated permalink per office", async (t) => {
   const manifest = JSON.parse(await readFile(path.join(ROOT, "data", "data_manifest.json"), "utf8"));
   const archive = JSON.parse(await readFile(path.join(ROOT, "data", "reports", "index.json"), "utf8"));
   assert.ok(Array.isArray(manifest.offices));
@@ -49,7 +49,11 @@ test("homepage latest-report block links the newest permalink and office page fo
   for (const { office, latest } of expected) {
     assert.match(html, new RegExp(`data-latest-office="${office.slug}"`), office.slug);
     assert.ok(html.includes(`href="/reports/${office.slug}/${latest}"`), `${office.slug} latest report link`);
-    assert.ok(html.includes(`href="/${office.slug}-visa-decisions"`), `${office.slug} office link`);
+    // One tab stop per office: the report link carries the name and the date,
+    // and the office page is one click away from the header's Offices list.
+    const row = html.match(new RegExp(`<li data-latest-office="${office.slug}">[\\s\\S]*?</li>`));
+    assert.ok(row, `${office.slug} row`);
+    assert.equal((row[0].match(/<a /g) || []).length, 1, `${office.slug} has one link, not two`);
   }
 });
 
@@ -61,7 +65,8 @@ test("homepage latest block keeps today and VFS links and the footer links the a
   assert.match(block[0], /href="\/irish-visa-decisions-today"/);
   assert.match(block[0], /href="\/vfs-tracking"/);
   for (const slug of ["new-delhi", "beijing", "abu-dhabi", "abuja", "ankara", "dublin"]) {
-    assert.match(block[0], new RegExp(`href="\/${slug}-visa-decisions"`), slug);
+    assert.match(block[0], new RegExp(`href="/reports/${slug}/`), `${slug} latest report`);
+    assert.doesNotMatch(block[0], new RegExp(`href="/${slug}-visa-decisions"`), `${slug} office link is repeated`);
   }
   const footer = homepage.match(/<!-- site-footer:start -->[\s\S]*?<!-- site-footer:end -->/);
   assert.ok(footer, "shared footer is missing");

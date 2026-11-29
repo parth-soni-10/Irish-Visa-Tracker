@@ -27,8 +27,11 @@ const SKIP_LINKS = {
   content: { href: '#main-content', label: 'Skip to content' },
 };
 
+// Search and Alerts are the two things an applicant comes for, so both sit in
+// the header instead of hiding behind More.
 const PRIMARY_LINKS = [
-  { href: '/', label: 'Tracker' },
+  { href: '/', label: 'Search' },
+  { href: '/?tab=alerts', label: 'Alerts' },
   { href: '/daily-summaries', label: 'Daily summaries' },
   { href: '/visa-processing-times', label: 'Processing times' },
   { href: '/decisions', label: 'Decisions by date' },
@@ -268,12 +271,7 @@ function footerLines() {
     '      <ul>',
     '        <li><a href="/stamp-1g-processing-dates">Stamp 1G</a></li>',
     '        <li><a href="/employment-permit-processing-dates">Employment permits</a></li>',
-    '        <li><a href="/new-delhi-visa-decisions">New Delhi decisions</a></li>',
-    '        <li><a href="/beijing-visa-decisions">Beijing decisions</a></li>',
-    '        <li><a href="/abu-dhabi-visa-decisions">Abu Dhabi decisions</a></li>',
-    '        <li><a href="/abuja-visa-decisions">Abuja decisions</a></li>',
-    '        <li><a href="/ankara-visa-decisions">Ankara decisions</a></li>',
-    '        <li><a href="/dublin-visa-decisions">Dublin decisions</a></li>',
+    '        <li><a href="/status">Latest office reports</a></li>',
     '      </ul>',
     '    </div>',
     '    <div class="sitebar-footer-col">',

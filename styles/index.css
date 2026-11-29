@@ -4941,8 +4941,6 @@
 .latest-official-report strong { margin-right: 4px; color: var(--green-deep); }
 .latest-official-report time { color: var(--ink-soft); font-variant-numeric: tabular-nums; }
 .latest-official-report:hover time { text-decoration: underline; text-underline-offset: 3px; }
-.latest-official-office { color: var(--green-deep); font-size: 12.5px; text-decoration: none; white-space: nowrap; }
-.latest-official-office:hover { text-decoration: underline; text-underline-offset: 3px; }
 .latest-official-missing { color: var(--ink-muted); font-size: 12.5px; }
 .latest-official-more { margin: 14px 0 0 !important; color: var(--ink-soft); font-size: 13px; line-height: 1.6; }
 .latest-official-more a { color: var(--green-deep); }

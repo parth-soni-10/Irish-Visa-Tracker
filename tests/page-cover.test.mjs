@@ -23,7 +23,9 @@ const page = `<!doctype html>
 test('wraps the heading through the page lede and leaves the rest in place', () => {
   const result = wrapPageCoverHtml(page);
   assert.equal(result.wrapped, true);
-  assert.match(result.html, /<main[^>]*>\s*<div class="bp-page-cover" data-bp-cover><div class="bp-cover-topline">/);
+  assert.match(result.html, /<main[^>]*>\s*<div class="bp-page-cover" data-bp-cover>\s*<nav class="breadcrumbs">/);
+  // The cover no longer repeats the brand/disclaimer strip from the header and footer.
+  assert.doesNotMatch(result.html, /bp-cover-topline/);
   assert.match(result.html, /<p class="page-lede">The latest official file\.<\/p><\/div>\s*<section>/);
   assert.equal((result.html.match(/bp-page-cover/g) || []).length, 1);
   assert.equal((result.html.match(/<h1>/g) || []).length, 1);

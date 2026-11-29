@@ -105,9 +105,16 @@ test("each office page links the tracker, all other offices and its CTA", async 
     assert.match(html, /<section id="report-history">/);
     assert.match(html, /aria-label="Recent [^"]+ report history"/);
 
-    const footer = html.slice(html.indexOf('<footer'), html.indexOf('</footer>'));
+    // The header lists all six offices on every page, so the footer no longer
+    // repeats them and keeps only the reporting entry point.
+    const header = html.slice(html.indexOf('<header'), html.indexOf('</header>'));
     for (const other of PAGES) {
-      assert.match(footer, new RegExp(`href="${other.route}"`), `${page.file} footer is missing ${other.route}`);
+      assert.match(header, new RegExp(`href="${other.route}"`), `${page.file} header is missing ${other.route}`);
+    }
+    const footer = html.slice(html.indexOf('<footer'), html.indexOf('</footer>'));
+    assert.match(footer, /href="\/status"/, `${page.file} footer is missing the office reports link`);
+    for (const other of PAGES) {
+      assert.doesNotMatch(footer, new RegExp(`href="${other.route}"`), `${page.file} footer repeats ${other.route}`);
     }
   }
 });

@@ -381,10 +381,10 @@
             // reloads. Tab switches push history entries; search/date updates
             // replace the current one (no per-keystroke history spam).
             const TABS = [
-                { id: 'search', label: 'Check a decision', icon: 'search' },
-                { id: 'history', label: 'Decision history', icon: 'calendar-days' },
+                { id: 'search', label: 'Search', icon: 'search' },
+                { id: 'history', label: 'History', icon: 'calendar-days' },
                 { id: 'alerts', label: 'Alerts', icon: 'bell' },
-                { id: 'saved', label: 'My applications', icon: 'bookmark' },
+                { id: 'saved', label: 'Saved', icon: 'bookmark' },
                 { id: 'tools', label: 'Guides', icon: 'wrench' },
             ];
             const KNOWN_TABS = TABS.map(function(tab) { return tab.id; });
@@ -3811,17 +3811,19 @@
             // tracker cards; 'visa' is the existing embassy-decisions tracker
             // (untouched below); '1g' is the Stamp 1G processing-date tracker
             // fed by data/stamp_1g.json (written daily by track_1g.py).
-            const BACK_BTN_HTML = '<button type="button" class="back-btn" id="back-btn">← All trackers</button>';
+            // The trail replaces the old "← All trackers" button: same target,
+            // read as a breadcrumb above the page title instead.
+            function trackerBreadcrumb(current) {
+                return '<nav class="breadcrumbs tracker-breadcrumbs" aria-label="Breadcrumb"><ol>' +
+                    '<li><a href="/">All trackers</a></li>' +
+                    '<li><span aria-current="page">' + current + '</span></li></ol></nav>';
+            }
+            const BREADCRUMB_HTML = trackerBreadcrumb('Visa decisions');
 
             function setTracker(id, opts) {
                 activeTracker = id;
                 if (!(opts && opts.noUrl)) syncUrl('push');
                 render();
-            }
-
-            function wireChrome() {
-                const backBtn = document.getElementById('back-btn');
-                if (backBtn) backBtn.addEventListener('click', function() { setTracker('home'); });
             }
 
             // First-paint hero reveal shared by landing/1G pages. The visa
@@ -4549,7 +4551,6 @@ async function renderLandingPage() {
                     '<p class="note2 landing-overview-foot">Newest rows in the New Delhi tracker, including observations after the latest official file. <a href="/status">See every office’s latest report and check time</a>.</p>' +
                     '</section>' +
                     '<div class="landing-foot">Source: official Irish visa office reports. Updated when the offices publish.</div></div>';
-                wireChrome();
                 loadOfficeLookupMeta().then(function(map) {
                     if (activeTracker !== 'home') return;
                     _embassyManifest = Object.keys(map).map(function(slug) { return map[slug]; });
@@ -4687,7 +4688,7 @@ async function renderLandingPage() {
                 }).catch(function() { /* the coverage line falls back to raw rows */ });
 
                 root.innerHTML =
-                    BACK_BTN_HTML +
+                    BREADCRUMB_HTML +
                     '<div class="page-title-block">' +
                     '<h1>Visa decisions</h1>' +
                     '<p class="page-task">Search published decisions from six Irish offices by application number.</p>' +
@@ -4726,7 +4727,6 @@ async function renderLandingPage() {
                         switchTab(this.value);
                     });
                 }
-                wireChrome();
                 paintSiteFreshnessBanner();
                 syncTabControls(activeTab);
                 paintTabBody(activeTab, cache || []);
@@ -4826,7 +4826,7 @@ async function renderLandingPage() {
                 get g1Cache() { return g1Cache; }, set g1Cache(value) { g1Cache = value; },
                 get permitsCache() { return permitsCache; }, set permitsCache(value) { permitsCache = value; },
                 ALERT_FORM_HTML: ALERT_FORM_HTML,
-                BACK_BTN_HTML: BACK_BTN_HTML,
+                breadcrumbHTML: trackerBreadcrumb,
                 MIN_SUBMIT_MS: MIN_SUBMIT_MS,
                 TIMELINES_1G_FORM_HTML: TIMELINES_1G_FORM_HTML,
                 OFFICE_ARCHIVE_PREFIX: OFFICE_ARCHIVE_PREFIX,
@@ -4864,7 +4864,6 @@ async function renderLandingPage() {
                 trackConversion: trackConversion,
                 updateWatchItemPush: updateWatchItemPush,
                 watchChangeFor: watchChangeFor,
-                wireChrome: wireChrome,
                 watchNotifyChooserHTML: watchNotifyChooserHTML,
                 watchRowMatches: watchRowMatches,
             };

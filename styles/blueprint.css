@@ -191,7 +191,6 @@ h4 {
 }
 h2 {
   font-size: clamp(1.8rem, 3.2vw, 2.8rem);
-  text-transform: uppercase;
 }
 h3 {
   font-size: 1.3rem;
@@ -700,25 +699,6 @@ time {
 .bp-page-cover {
   padding: var(--bp-cover-pad) max(18px, calc((100vw - var(--bp-container)) / 2 + 32px)) clamp(38px, 5vw, 58px);
 }
-.bp-cover-topline {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: 8px 24px;
-  max-width: 1120px;
-  margin: 0 0 28px;
-  padding-bottom: 13px;
-  border-bottom: 1px solid var(--bp-cover-rule);
-  color: var(--bp-cover-muted);
-  font-family: var(--bp-font-mono);
-  font-size: 10.5px;
-  line-height: 1.4;
-  letter-spacing: 0.025em;
-  text-transform: uppercase;
-}
-.bp-cover-topline span:nth-child(2) {
-  margin-left: auto;
-}
 .bp-page-cover > h1,
 .bp-page-cover > .page-kicker,
 .bp-page-cover > .page-subhead,
@@ -748,7 +728,6 @@ time {
   font-weight: 600;
   letter-spacing: -0.025em;
   line-height: 0.98;
-  text-transform: uppercase;
   text-wrap: balance;
 }
 .bp-page-cover .page-subhead {
@@ -861,7 +840,6 @@ time {
   font-weight: 600;
   letter-spacing: -0.022em;
   line-height: 1;
-  text-transform: uppercase;
 }
 .page h2 {
   margin: 0;
@@ -873,14 +851,12 @@ time {
   font-weight: 600;
   letter-spacing: -0.015em;
   line-height: 1.05;
-  text-transform: uppercase;
 }
 .page h3 {
   font-family: var(--bp-font-display);
   font-weight: 600;
   letter-spacing: 0.002em;
   line-height: 1.15;
-  text-transform: uppercase;
 }
 .page section {
   margin-top: 38px;
@@ -1700,7 +1676,6 @@ textarea:focus-visible {
   font-weight: 600;
   letter-spacing: -0.022em;
   line-height: 0.99;
-  text-transform: uppercase;
   color: var(--bp-ink);
   text-wrap: balance;
 }
@@ -1728,15 +1703,14 @@ textarea:focus-visible {
 #visa-dash .navpill {
   padding: 10px 14px;
   border: 0;
-  border-bottom: 2px solid transparent;
+  border-bottom: 3px solid transparent;
   border-radius: 0;
   background: transparent;
   color: var(--bp-muted);
-  font-family: var(--bp-font-mono);
-  font-size: 10.5px;
-  font-weight: 400;
-  letter-spacing: 0.03em;
-  text-transform: uppercase;
+  font-family: var(--bp-font-body);
+  font-size: 13.5px;
+  font-weight: 600;
+  letter-spacing: 0;
   box-shadow: none;
 }
 #visa-dash .navpill:hover {
@@ -1746,10 +1720,10 @@ textarea:focus-visible {
 }
 #visa-dash .navpill.active {
   border-bottom-color: var(--bp-ink);
-  background: transparent;
+  background: color-mix(in srgb, var(--bp-ink) 7%, transparent);
   color: var(--bp-ink);
   box-shadow: none;
-  font-weight: 500;
+  font-weight: 700;
 }
 #visa-dash .navpill::after {
   content: none;
@@ -1766,10 +1740,6 @@ textarea:focus-visible {
   border-bottom: 1px solid var(--bp-cover-rule);
   background: var(--bp-cover);
   color: var(--bp-cover-ink);
-}
-#visa-dash .bp-home-cover .bp-cover-topline {
-  max-width: 1240px;
-  margin: 0 auto 30px;
 }
 #visa-dash .bp-home-grid {
   display: grid;
@@ -1791,7 +1761,6 @@ textarea:focus-visible {
   font-weight: 600;
   letter-spacing: -0.028em;
   line-height: 0.93;
-  text-transform: uppercase;
   text-wrap: balance;
 }
 #visa-dash .bp-home-cover .page-task {
@@ -2048,7 +2017,6 @@ textarea:focus-visible {
   font-weight: 600;
   line-height: 1.05;
   letter-spacing: 0.005em;
-  text-transform: uppercase;
 }
 #visa-dash .tracker-desc {
   max-width: 38ch;
@@ -2127,7 +2095,6 @@ textarea:focus-visible {
   font-weight: 600;
   letter-spacing: -0.012em;
   line-height: 1.05;
-  text-transform: uppercase;
 }
 #visa-dash .landing-guides ul {
   display: grid;
@@ -2244,7 +2211,6 @@ textarea:focus-visible {
   font-weight: 600;
   line-height: 1.05;
   letter-spacing: -0.012em;
-  text-transform: uppercase;
 }
 #visa-dash .landing-overview-head .note2 {
   max-width: 60ch;
@@ -2311,7 +2277,6 @@ textarea:focus-visible {
   font-weight: 600;
   line-height: 1.05;
   letter-spacing: -0.012em;
-  text-transform: uppercase;
 }
 .latest-official-lede,
 .office-directory p {
@@ -2357,15 +2322,7 @@ textarea:focus-visible {
   font-family: var(--bp-font-mono);
   font-size: 10.5px;
 }
-.latest-official-office {
-  color: var(--bp-accent);
-  font-family: var(--bp-font-mono);
-  font-size: 10px;
-  text-decoration: none;
-  white-space: nowrap;
-}
-.latest-official-report:hover time,
-.latest-official-office:hover {
+.latest-official-report:hover time {
   text-decoration: underline;
   text-underline-offset: 3px;
 }
@@ -2666,7 +2623,6 @@ textarea:focus-visible {
   font-family: var(--bp-font-display);
   font-size: 16px;
   font-weight: 600;
-  text-transform: uppercase;
 }
 #visa-dash .empty {
   max-width: 1080px;
@@ -2734,7 +2690,6 @@ textarea:focus-visible {
 #visa-dash .readme-title {
   font-family: var(--bp-font-display);
   font-weight: 600;
-  text-transform: uppercase;
 }
 #visa-dash .note2 {
   color: var(--bp-muted);
@@ -2846,7 +2801,6 @@ main.wrap h3 {
   font-family: var(--bp-font-display);
   font-weight: 600;
   letter-spacing: -0.015em;
-  text-transform: uppercase;
 }
 main.wrap .cards {
   gap: 0;
@@ -2900,7 +2854,6 @@ main.wrap .story-summary {
   font-weight: 600;
   letter-spacing: -0.02em;
   line-height: 1;
-  text-transform: uppercase;
 }
 .notfound p {
   margin: 18px 0 0;
@@ -3008,9 +2961,6 @@ main.wrap .story-summary {
   .page .bp-page-cover h1 {
     max-width: 18ch;
     font-size: clamp(2.6rem, 7vw, 4rem);
-  }
-  .bp-cover-topline span:nth-child(2) {
-    margin-left: 0;
   }
   .bp-page-cover .page-lede {
     max-width: 60ch;
@@ -3171,10 +3121,6 @@ main.wrap .story-summary {
   .page .bp-page-cover h1 {
     font-size: clamp(2.55rem, 12vw, 3.8rem);
   }
-  .bp-cover-topline {
-    margin-bottom: 20px;
-    font-size: 10px;
-  }
   .bp-page-cover .office-search {
     margin-top: 22px;
     padding: 13px;
@@ -3248,13 +3194,6 @@ main.wrap .story-summary {
   #visa-dash .bp-home-cover h1 {
     font-size: clamp(2.6rem, 14vw, 3.9rem);
   }
-  .bp-cover-topline {
-    display: grid;
-    gap: 3px;
-  }
-  .bp-cover-topline span:nth-child(2) {
-    margin-left: 0;
-  }
   #visa-dash .landing-alert-line strong {
     display: block;
     margin-bottom: 3px;
@@ -3298,10 +3237,6 @@ main.wrap .story-summary {
   .bp-page-cover h1,
   .page .bp-page-cover h1 {
     font-size: clamp(2.25rem, 12vw, 3rem);
-  }
-  .bp-cover-topline {
-    display: grid;
-    gap: 3px;
   }
   #visa-dash .tracker-row-meta {
     display: block;
@@ -3592,14 +3527,8 @@ main.wrap .bp-page-cover .note strong {
    cover and nav until this direction is approved page by page.
    -------------------------------------------------------------------------- */
 
-/* The homepage nav keeps the current page, Processing times, Decisions by
-   date, More and Preferences. The duplicated office index, About and Daily
-   summaries live in the page body or footer. */
-body.home-page .sitebar-nav > a[href='/daily-summaries'],
-body.home-page .sitebar-nav > a[href='/about'],
-body.home-page .sitebar-offices {
-  display: none;
-}
+/* One header everywhere: the homepage used to drop Daily summaries, About
+   and Offices, so the same nav changed shape between page types. */
 body.home-page .sitebar-prefs {
   margin-left: auto;
 }
