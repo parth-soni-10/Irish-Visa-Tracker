@@ -22,6 +22,9 @@ async function openTab(page, tab) {
 }
 
 async function seriousA11yViolations(page, selector) {
+  // The dashboard cards fade in; contrast is measured from the rendered
+  // opacity, so a scan that lands mid-fade reports every string as too faint.
+  await page.waitForFunction(() => document.getAnimations().every((a) => a.playState !== 'running'), null, { timeout: 5000 }).catch(() => {});
   const results = await new AxeBuilder({ page })
     .include(selector)
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
@@ -32,6 +35,7 @@ async function seriousA11yViolations(page, selector) {
       id: violation.id,
       impact: violation.impact,
       targets: violation.nodes.map((node) => node.target),
+      detail: violation.nodes.map((node) => node.failureSummary),
     }));
 }
 
