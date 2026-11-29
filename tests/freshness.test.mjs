@@ -210,7 +210,7 @@ test("the daily page separates official file, observed day and decision date", a
   assert.match(html, /partial observation; not in the official file/);
   assert.doesNotMatch(html, /Published day<\/strong> - the date the embassy published the file/);
   assert.match(html, /Latest official file:/);
-  assert.match(html, /Last successful check:/);
+  assert.match(html, /Last office file check:/);
 });
 
 test("the latest monthly page states its data-through date and partial month", async () => {

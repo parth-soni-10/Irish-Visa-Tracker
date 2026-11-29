@@ -479,16 +479,6 @@
         #visa-dash .meta-dot.ok { background: #22c55e; }
         #visa-dash .meta-dot.bad { background: #ef4444; }
         #visa-dash .meta-dot.stale { background: #f59e0b; }
-        #visa-dash .closure-chips { display: flex; flex-wrap: wrap; gap: 5px; }
-        #visa-dash .closure-chip {
-            font-size: 11px;
-            font-weight: 600;
-            padding: 2px 8px;
-            border-radius: 999px;
-            background: var(--surface);
-            color: var(--ink-soft);
-            border: 1px solid var(--border);
-        }
         /* Busiest-days heatmap (Daily tab): last 14 weeks, shaded by volume. */
         #visa-dash .heat-wrap { overflow-x: auto; margin-bottom: 16px; }
         #visa-dash .heat-head {
@@ -2132,6 +2122,7 @@
     .btn.secondary:hover { background: var(--surface-hover); }
     .search-results { margin-top: 24px; }
     .search-results-header { font-size: 14px; color: var(--ink-soft); margin-bottom: 12px; }
+    .search-results-header .search-stale-note { display: block; margin-top: 4px; font-size: 12.5px; line-height: 1.45; color: var(--ink-soft); }
     .search-results-table { width: 100%; overflow-x: auto; }
     .search-results-table table { width: 100%; border-collapse: collapse; }
     #visa-dash .search-results-table .results-table { min-width: 800px; }
@@ -5019,7 +5010,6 @@
 }
 #visa-dash .watch-change-badge,
 #visa-dash .badge,
-#visa-dash .closure-chip,
 #visa-dash .embassy-status {
   display: inline-flex;
   align-items: center;

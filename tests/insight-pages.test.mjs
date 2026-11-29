@@ -232,7 +232,7 @@ test("the today page lists every office's newest file with a build stamp", async
     assert.match(row, new RegExp(`data-label="Decisions">${office.decisions.toLocaleString("en-IE")}</td>`));
     assert.match(row, new RegExp(`data-label="Approved">${office.approved.toLocaleString("en-IE")}</td>`));
     assert.match(row, new RegExp(`data-label="Refused">${office.refused.toLocaleString("en-IE")}</td>`));
-    assert.match(row, /data-label="Last successful check"><time datetime="/);
+    assert.match(row, /data-label="Last office file check"><time datetime="/);
   }
 
   const changeTable = tables.find((table) => table.includes("Latest distinct file from each office")) || "";
@@ -355,7 +355,7 @@ test("badges, study exports, snapshots and sitemap entries are generated", async
   assert.match(badge, /New Delhi/);
   assert.match(badge, new RegExp(delhi.decisions.toLocaleString("en-IE")));
   assert.match(badge, /role="img"/);
-  assert.ok(badge.includes(`Last successful check ${freshness.bySlug["new-delhi"].last_success_label}`));
+  assert.ok(badge.includes(`Last office file check ${freshness.bySlug["new-delhi"].last_success_label}`));
   assert.match(badge, /Static snapshot, not a live feed/);
   assert.match(badge, /Current|Check status/);
   const allBadge = await readFile(path.join(dist, "badges", "all.svg"), "utf8");
@@ -363,7 +363,7 @@ test("badges, study exports, snapshots and sitemap entries are generated", async
   assert.match(allBadge, /Current|Check status/);
   const beijingBadge = await readFile(path.join(dist, "badges", "beijing.svg"), "utf8");
   const beijingFreshness = freshness.bySlug.beijing;
-  assert.ok(beijingBadge.includes(`Last successful check ${beijingFreshness.last_success_label}`));
+  assert.ok(beijingBadge.includes(`Last office file check ${beijingFreshness.last_success_label}`));
   if (beijingFreshness.status === "error") {
     assert.match(beijingBadge, /latest check failed/);
   } else {

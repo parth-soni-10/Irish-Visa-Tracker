@@ -49,7 +49,7 @@ test("status page answers search freshness and keeps provenance in details", asy
     "Office",
     "What this means for your search",
     "Latest official report",
-    "Last successful check",
+    "Last office file check",
     "Details",
   ]);
   assert.ok(!coverageColumns.includes("Approved share"));

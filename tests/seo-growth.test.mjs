@@ -42,7 +42,7 @@ test("status gets a build-time latest-report row for every office", async (t) =>
   const html = await readFile(path.join(temp, "status.html"), "utf8");
   const freshness = loadFreshness(ROOT);
   const beijing = freshness.bySlug.beijing;
-  assert.match(html, /<th scope="col">Last successful check<\/th>/);
+  assert.match(html, /<th scope="col">Last office file check<\/th>/);
   assert.match(html, /<th scope="col">What this means for your search<\/th>/);
   assert.match(html, /<th scope="col">Details<\/th>/);
   assert.match(html, /id="latest-reports-generated"[^>]*datetime="\d{4}-\d{2}-\d{2}T[^"]+Z"/);

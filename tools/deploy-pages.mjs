@@ -1357,10 +1357,10 @@ export function injectLatestReports(options = {}) {
       `<td data-label="What this means for your search"><span data-freshness-impact>${escapeHtml(impact)}</span>` +
       (ageNote ? `<br><span class="small-note" data-freshness-age>${escapeHtml(ageNote)}</span>` : '') + `</td>` +
       `<td data-label="Latest official report">${reportDate ? `<time datetime="${reportDate}">${escapeHtml(longDate(reportDate))}</time>` : '—'}${observationNote}</td>` +
-      timeCell(successAt, 'Last successful check') +
+      timeCell(successAt, 'Last office file check') +
       `<td data-label="Details"><details><summary>Provenance and counts</summary><dl class="status-details">` +
       `<dt>Official data through</dt><dd>${officialThrough ? escapeHtml(longDate(officialThrough)) : '—'}</dd>` +
-      `<dt>Last successful check</dt><dd>${successAt ? timeHTML(successAt) : '—'}</dd>` +
+      `<dt>Last office file check</dt><dd>${successAt ? timeHTML(successAt) : '—'}</dd>` +
       `<dt>Last attempt</dt><dd>${attemptAt ? timeHTML(attemptAt) : '—'}</dd>` +
       `<dt>Decisions in report</dt><dd>${decisions.toLocaleString('en-IE')}</dd>` +
       `<dt>Approved share</dt><dd>${rate}</dd>` +

@@ -687,8 +687,8 @@ test.describe('All-office search result cards', () => {
     await expect(card).toContainText('Latest published snapshot');
     await expect(card).toContainText('Decision date');
     await expect(card).toContainText('Report date');
-    await expect(card).toContainText('Last successful check');
-    const checked = card.locator('.lookup-result-fact').filter({ hasText: 'Last successful check' });
+    await expect(card).toContainText('Last office file check');
+    const checked = card.locator('.lookup-result-fact').filter({ hasText: 'Last office file check' });
     await expect(checked).toContainText('01:31');
     await expect(checked).not.toContainText('UTC');
     await openPreferences(page);

@@ -310,7 +310,7 @@ function expectedEvent(slug, name, sourcePage, window, schedule, now, dueDate, f
       ? 'The earlier expected window was ' + dateLabel(dueIso) + '; this is the next expected window.'
       : '',
     fresh.status_label ? 'Office check status: ' + fresh.status_label + '.' : '',
-    fresh.last_success_at ? 'Last successful check: ' + String(fresh.last_success_at) + '.' : '',
+    fresh.last_success_at ? 'Last office file check: ' + String(fresh.last_success_at) + '.' : '',
     fresh.last_attempt_at ? 'Last attempt: ' + String(fresh.last_attempt_at) + '.' : '',
     fresh.overdue
       ? 'The expected window has passed without a newer file; this is the next expected window.'

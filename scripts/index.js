@@ -847,11 +847,19 @@
                     while (j + 1 < dates.length && (parse(dates[j + 1]).dt - parse(dates[j]).dt) === 86400000) j++;
                     const a = parse(dates[i]), b = parse(dates[j]);
                     if (j === i) parts.push(dayNum(a) + ' ' + month(a));
-                    else if (a.m === b.m) parts.push(dayNum(a) + '-' + dayNum(b) + ' ' + month(b));
-                    else parts.push(dayNum(a) + ' ' + month(a) + ' - ' + dayNum(b) + ' ' + month(b));
+                    else if (a.m === b.m) parts.push(dayNum(a) + '\u2013' + dayNum(b) + ' ' + month(b));
+                    else parts.push(dayNum(a) + ' ' + month(a) + ' \u2013 ' + dayNum(b) + ' ' + month(b));
                     i = j + 1;
                 }
-                return parts.join(', ');
+                if (!parts.length) return '';
+                // The year appeared nowhere in the old list, so "1 Jan 26 Jan
+                // 2 Feb" read as a run of numbers. One year at the end is enough
+                // while every date shares it.
+                const years = dates.map(iso => String(iso).slice(0, 4));
+                const sameYear = years.every(year => year === years[0]);
+                const year = sameYear ? ' ' + years[0] : '';
+                const last = parts.pop() + year;
+                return parts.length ? parts.join(', ') + ' and ' + last : last;
             }
             async function loadMeta() {
                 try {
@@ -923,9 +931,7 @@
                     html.push('<div class="meta-line">' + line + '</div>');
                 }
                 if (m.closureDates && m.closureDates.length) {
-                    const chips = fmtClosureDates(m.closureDates).split(', ').map(c =>
-                        '<span class="closure-chip">' + escapeHtml(c) + '</span>').join('');
-                    html.push('<div class="meta-line">Embassy closed: <span class="closure-chips">' + chips + '</span></div>');
+                    html.push('<div class="meta-line">Office closed: ' + escapeHtml(fmtClosureDates(m.closureDates)) + '</div>');
                 }
                 box.innerHTML = '<div class="meta-card">' + html.join('') + '</div>';
             }
@@ -1281,10 +1287,10 @@
                     }
                 }
                 var nd = officeLookupMeta && officeLookupMeta['new-delhi'];
-                var next = nd && nd.freshness && nd.freshness.next_due_at;
+                var window = nd && nd.freshness ? freshnessWindowText(nd.freshness, 'new-delhi') : '';
                 el.classList.toggle('is-warn', issues.length > 0);
                 el.innerHTML = escapeHtml(label) +
-                    (next ? ' · <strong>Next New Delhi update:</strong> ' + escapeHtml(lookupFormatDate(next)) : '') +
+                    (window ? ' · <strong>' + window + '</strong>' : '') +
                     ' · <a href="/status">Check data status</a>';
             }
 
@@ -2032,7 +2038,7 @@
                 }
                 return '<span class="search-check is-warning" data-office-stale="true">' +
                     '<span class="status-pill is-warn">' + escapeHtml(state) + '</span><br>' +
-                    '<span class="search-source-note">Last successful check ' + checkedHTML + '</span></span>';
+                    '<span class="search-source-note">Last office file check ' + checkedHTML + '</span></span>';
             }
 
             function renderSearchResults(data, container) {
@@ -2043,13 +2049,32 @@
                         '<p class="note2">Try the application number from your receipt, search all six offices, or read <a href="/missing-decision">what a missing number means</a>.</p>';
                     return;
                 }
+                var offices = data.offices || {};
+                // The same overdue sentence the landing line and the result
+                // card use, so the header cannot disagree with them.
+                var overdue = Object.keys(offices).map(function(slug) {
+                    var meta = offices[slug] || {};
+                    var sentence = reportOverdueText(meta.freshness, slug);
+                    if (sentence) return sentence;
+                    if (meta.stale === true || meta.attention === true || meta.status === 'error') {
+                        var when = meta.report_date ? humanDate(meta.report_date) : '';
+                        return escapeHtml((meta.name || slug) + ' report flagged as overdue' +
+                            (when ? ' (latest file ' + when + ')' : ''));
+                    }
+                    return '';
+                }).filter(Boolean);
                 var html = '<div class="search-results-header">' +
                     '<strong>' + data.results.length + '</strong> of <strong>' + data.pagination.total + '</strong> results' +
+                    (overdue.length
+                        ? '<span class="search-stale-note">' + overdue.join(' · ') +
+                            '. Decisions after that file may be missing.</span>'
+                        : '') +
                     '</div>';
-                var offices = data.offices || {};
                 html += safetyNoticeHTML();
-                html += '<div class="search-results-table"><table class="results-table"><thead>' +
-                    '<tr><th>Decision date</th><th>Application No.</th><th>Decision</th><th>Office</th><th>Report date</th><th>Source</th><th>Office check</th></tr></thead><tbody>';
+                html += '<div class="search-results-table"><table class="results-table">' +
+                    '<caption>Decisions matching the search across six offices.</caption><thead>' +
+                    '<tr><th scope="col">Decision date</th><th scope="col">Application number</th><th scope="col">Decision</th>' +
+                    '<th scope="col">Office</th><th scope="col">Report date</th><th scope="col">Source</th><th scope="col">Office check</th></tr></thead><tbody>';
                 var officeNames = {
                     'new-delhi': 'New Delhi',
                     'beijing': 'Beijing',
@@ -2651,7 +2676,7 @@
                         ? '<div class="lookup-result-fact"><dt>Source</dt><dd>' + escapeHtml(provenance.sourceLabel) + '</dd></div>'
                         : '<div class="lookup-result-fact"><dt>Report date</dt><dd>' +
                             (reportDate ? '<time datetime="' + escapeHtml(row.report_date || meta.report_date || '') + '">' + reportDate + '</time>' : 'Not listed') + '</dd></div>') +
-                    '<div class="lookup-result-fact"><dt>Last successful check</dt><dd>' + checkState + checked + '</dd></div>' +
+                    '<div class="lookup-result-fact"><dt>Last office file check</dt><dd>' + checkState + checked + '</dd></div>' +
                     lookupNextReportFactHTML(meta) +
                     '</dl>' +
                     '<p class="lookup-result-source"><span class="lookup-result-source-label">' +
@@ -2695,31 +2720,48 @@
             // too old for this search or too new to be published. Both windows
             // are derived in data/freshness.json, so show them here rather than
             // letting "not found" imply "not decided yet".
-            function lookupNextReportFactHTML(meta) {
-                var fresh = meta && meta.freshness;
+            // The landing line and the result card used to promise different
+            // things about the same file: "next update 30 Nov" beside "due
+            // since 27 Nov". One helper decides the sentence for both.
+            function reportOverdueText(fresh, slug) {
                 if (!fresh) return '';
-                var parts = [];
                 var due = fresh.due_at ? String(fresh.due_at).slice(0, 10) : '';
                 // New Delhi publishes on weekdays, and the visitor's UTC date
                 // can still be the previous day while the office has already
-                // opened. Judge "not yet published" in the office's own day so
-                // the card never says "expected" about a date that has passed.
-                var today = lookupNewDelhiToday();
-                if (due && today && due < today) {
-                    parts.push('due since ' + lookupFormatDate(due) + ' \u2014 not yet published');
-                    if (fresh.slug === 'new-delhi') {
-                        parts.push('next expected ' + lookupFormatDate(lookupNextWeekday(today)));
-                    } else if (fresh.next_due_label) {
-                        parts.push(fresh.next_due_label);
-                    }
-                } else {
-                    if (fresh.cadence_days) parts.push('about every ' + Number(fresh.cadence_days) + ' days');
-                    var expected = due || (fresh.next_due_at ? String(fresh.next_due_at).slice(0, 10) : '');
-                    if (expected) parts.push('expected ' + lookupFormatDate(expected));
+                // opened. Judge "overdue" in the office's own day.
+                var today = slug === 'new-delhi' || !slug ? lookupNewDelhiToday() : '';
+                if (!due || !today || !(due < today)) return '';
+                var name = officeName(slug || fresh.slug || 'new-delhi');
+                var next = fresh.next_due_at ? String(fresh.next_due_at).slice(0, 10) : '';
+                var nextLabel = slug === 'new-delhi' || !slug
+                    ? lookupFormatDate(lookupNextWeekday(today))
+                    : (next ? lookupFormatDate(next) : '');
+                return escapeHtml(name + ' report overdue since ' + lookupFormatDate(due)) +
+                    (nextLabel ? '; next expected ' + escapeHtml(nextLabel) : '');
+            }
+
+            function freshnessWindowText(fresh, slug) {
+                if (!fresh) return '';
+                var overdue = reportOverdueText(fresh, slug);
+                if (overdue) return overdue;
+                var name = officeName(slug || fresh.slug || 'new-delhi');
+                var next = fresh.next_due_at ? String(fresh.next_due_at).slice(0, 10) : '';
+                var due = fresh.due_at ? String(fresh.due_at).slice(0, 10) : '';
+                var expected = next || due;
+                if (!expected && fresh.cadence_days) {
+                    return escapeHtml('About every ' + Number(fresh.cadence_days) + ' days');
                 }
-                if (!parts.length) return '';
-                return '<div class="lookup-result-fact"><dt>Next report</dt><dd>' +
-                    escapeHtml(parts.join(' \u00b7 ')) + '</dd></div>';
+                return expected
+                    ? escapeHtml('Next ' + name + ' update: ' + lookupFormatDate(expected))
+                    : '';
+            }
+
+            function lookupNextReportFactHTML(meta) {
+                var fresh = meta && meta.freshness;
+                if (!fresh) return '';
+                var text = freshnessWindowText(fresh, fresh.slug);
+                if (!text) return '';
+                return '<div class="lookup-result-fact"><dt>Next report</dt><dd>' + text + '</dd></div>';
             }
 
             function lookupNewDelhiToday() {
@@ -2761,9 +2803,14 @@
             function lookupCoverageLineHTML(metas) {
                 var labels = [];
                 var grouped = Object.create(null);
+                var starts = [];
+                var ends = [];
                 WATCH_OFFICES.forEach(function(office) {
-                    var meta = metas && metas[office];
-                    var label = meta && lookupCoverageLabel(meta.freshness);
+                    var fresh = lookupOfficeMeta(office, metas).freshness;
+                    var label = lookupCoverageLabel(fresh);
+                    if (fresh && fresh.search_from) starts.push(String(fresh.search_from).slice(0, 10));
+                    var through = fresh && (fresh.search_through || fresh.report_date);
+                    if (through) ends.push(String(through).slice(0, 10));
                     if (!label) return;
                     if (!grouped[label]) {
                         grouped[label] = [];
@@ -2772,9 +2819,19 @@
                     grouped[label].push(officeName(office));
                 });
                 if (!labels.length) return '';
-                return '<strong>Coverage:</strong> ' + labels.map(function(label) {
-                    return escapeHtml(grouped[label].join(' and ')) + ': ' + escapeHtml(label);
-                }).join(' \u00b7 ') + '.';
+                starts.sort();
+                ends.sort();
+                var window = starts.length && ends.length
+                    ? escapeHtml(lookupFormatDate(starts[0]) + ' \u2013 ' + lookupFormatDate(ends[ends.length - 1]))
+                    : '';
+                return '<strong>Search window:</strong>' + (window ? ' ' + window + '.' : '') +
+                    ' ' + labels.map(function(label) {
+                        var names = grouped[label];
+                        var joined = names.length > 2
+                            ? names.slice(0, -1).join(', ') + ' and ' + names[names.length - 1]
+                            : names.join(' and ');
+                        return escapeHtml(joined) + ': ' + escapeHtml(label);
+                    }).join(' \u00b7 ') + '.';
             }
 
             function paintLookupCoverageLine(metas) {
@@ -2832,7 +2889,7 @@
                 if (!latest) return '';
                 // lookupFormatChecked returns a <time> element, so it must not
                 // be escaped again here: that printed the raw tag as text.
-                return '<p class="small-note">Last successful office check: ' +
+                return '<p class="small-note">Last office file check: ' +
                     lookupFormatChecked(latest) +
                     '. Report dates and next expected updates are listed below.</p>';
             }
@@ -3310,7 +3367,9 @@
                     publishStatusHTML(rows) +
                     (latestPlaceholder ? '<div class="ph-banner">' + placeholderNote(latestPlaceholder.decision) + '</div>' : '') +
                     '<div class="note" id="home-results-count" aria-live="polite" style="margin-bottom:8px;margin-top:0;"></div>' +
-                    '<div class="table-wrap"><table class="results-table home-results-table"><thead><tr><th>Date</th><th>Application No.</th><th>Decision</th></tr></thead>' +
+                    '<div class="table-wrap"><table class="results-table home-results-table">' +
+                    '<caption>Newest applications in the latest New Delhi file. Their decision date is shown once, beside the first row.</caption>' +
+                    '<thead><tr><th scope="col">Decision date</th><th scope="col">Application number</th><th scope="col">Decision</th></tr></thead>' +
                     '<tbody id="home-rows"></tbody></table></div>' +
                     '<p class="home-latest-foot"><a href="?tracker=visa&amp;tab=history&amp;view=past">View all published decisions</a> &middot; <a href="/help#missing">Why a result may be missing</a></p>' +
                     '</section>';
@@ -3359,7 +3418,19 @@
                         escapeHtml(humanDate(latestPlaceholder.date)) + '</time></td><td colspan="2">' + placeholderNote(latestPlaceholder.decision) + '</td></tr>';
                     return;
                 }
-                renderRowsProgressive(tbody, preview);
+                // Every preview row shares the latest file's decision date, so
+                // printing it in all ten rows said the same thing ten times.
+                var day = model.latestRealDay ? model.latestRealDay[0] : '';
+                tbody.innerHTML = preview.map(function (r, i) {
+                    return '<tr>' +
+                        (i === 0
+                            ? '<td class="mono" rowspan="' + preview.length + '"><time datetime="' + escapeHtml(day) + '">' +
+                                escapeHtml(humanDate(day)) + '</time></td>'
+                            : '') +
+                        '<td class="mono">' + escapeHtml(r.irl) + '</td>' +
+                        '<td><span class="pill ' + (r._pillClass || 'amber') + '">' + escapeHtml(r.decision || '-') + '</span></td>' +
+                        '</tr>';
+                }).join('') || '<tr><td colspan="3" class="empty">No matches.</td></tr>';
             }
 
             // Community-reported waits panel (item 6). Filled once per layout
@@ -3426,7 +3497,7 @@
                     '<strong>No exact match for ' + escapeHtml(searchTerm) + '.</strong>' +
                     '<p style="margin:8px 0 0; font-size:13px; color:var(--ink-soft);">Nearest neighbours:</p>' +
                     '<table style="width:100%; margin-top:8px; border-collapse:collapse;">' +
-                    '<thead><tr><th>Application No.</th><th>Date</th><th>Decision</th></tr></thead>' +
+                    '<thead><tr><th>Application number</th><th>Date</th><th>Decision</th></tr></thead>' +
                     '<tbody>';
 
                 neighbours.forEach(function(n) {
@@ -4345,7 +4416,7 @@
                 el.innerHTML = (decisionLabel
                     ? 'Latest New Delhi decision ' + escapeHtml(decisionLabel)
                     : 'Recent New Delhi decisions') +
-                    (checkLabel ? ' · Last successful check ' + checkLabel : '') + '.';
+                    (checkLabel ? ' · Last office file check ' + checkLabel : '') + '.';
             }
 
             // Community-reported wait times for embassy visas. The JSON is an
@@ -4421,8 +4492,8 @@
                 }
 
                 var recent = real.slice(0, 4);
-                var html = '<div class="table-wrap"><table class="results-table landing-recent-table"><thead><tr>' +
-                    '<th scope="col">Decision date</th><th scope="col">Application no.</th>' +
+                var html = '<div class="table-wrap"><table class="results-table landing-recent-table"><caption>Newest New Delhi decisions, newest first.</caption><thead><tr>' +
+                    '<th scope="col">Decision date</th><th scope="col">Application number</th>' +
                     '<th scope="col">Decision</th><th scope="col">Office</th>' +
                     '</tr></thead><tbody>';
                 recent.forEach(function(r) {

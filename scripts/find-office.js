@@ -101,7 +101,7 @@
           '<p><strong>Country:</strong> ' + esc(form.elements.country.options[form.elements.country.selectedIndex].text) +
           ' &middot; <strong>Category:</strong> ' + esc(CATEGORY[category] || category) + '</p>' +
           '<p><strong>Latest published file:</strong> ' + (reportDate ? esc(longDate(reportDate)) : 'Not recorded') +
-          (checked ? ' &middot; <strong>Last successful check:</strong> ' + esc(checked) : '') + '</p>' +
+          (checked ? ' &middot; <strong>Last office file check:</strong> ' + esc(checked) : '') + '</p>' +
           (days != null ? '<p><strong>Days since the application date you entered:</strong> ' + days + '. This is arithmetic; the public file does not publish a decision window for an individual application.</p>' : '') +
           '<p>' + esc(categoryNote(category)) + '</p>';
         if (!slug) {

@@ -398,8 +398,8 @@ function paintWatchlist() {
                 });
                 var seen = ctx.getWatchSeen();
                 var changed = 0;
-                var html = '<div class="table-wrap watchlist-table-wrap"><table class="results-table"><thead><tr>' +
-                    '<th scope="col">Application</th><th scope="col">Office</th>' +
+                var html = '<div class="table-wrap watchlist-table-wrap"><table class="results-table"><caption>Applications saved on this device.</caption><thead><tr>' +
+                    '<th scope="col">Application number</th><th scope="col">Office</th>' +
                     '<th scope="col">Nickname</th><th scope="col">Latest decision</th>' +
                     '<th scope="col">Date</th><th scope="col">Source report</th>' +
                     '<th scope="col">Last checked</th><th scope="col">&nbsp;</th>' +
@@ -710,7 +710,8 @@ function renderPastLayout(rows) {
                     '<button type="button" class="export-btn" id="past-export-pdf" title="Download the visible rows as PDF">PDF</button>' +
                     '</div></details>' +
                     '</div>' +
-                    '<div class="table-wrap"><table class="results-table past-results-table"><thead><tr><th>Date</th><th>Application No.</th><th>Decision</th></tr></thead>' +
+                    '<div class="table-wrap"><table class="results-table past-results-table"><caption>Published New Delhi decisions, newest first.</caption><thead><tr>' +
+                    '<th scope="col">Decision date</th><th scope="col">Application number</th><th scope="col">Decision</th></tr></thead>' +
                     '<tbody id="past-rows"></tbody></table></div>' +
                     '<div id="past-show-more" class="show-more-wrap"></div>';
                 ctx.pastLayoutCache = { key: cacheKey, html: html };

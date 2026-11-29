@@ -58,7 +58,7 @@ export function freshnessFooterHTML(freshness, { includeTable = true, includeGlo
           <th scope="row"><a href="/${esc(office.slug)}-visa-decisions">${esc(office.name)}</a></th>
           <td data-label="Latest official report">${office.report_date ? `<time datetime="${esc(office.report_date)}">${esc(longDate(office.report_date))}</time>` : '—'}</td>
           <td data-label="Official data through">${through}${observation}</td>
-          <td data-label="Last successful check">${timeHTML(office.last_success_at)}</td>
+          <td data-label="Last office file check">${timeHTML(office.last_success_at)}</td>
           <td data-label="Last attempt">${timeHTML(office.last_attempt_at)}</td>
           <td data-label="Next expected">${esc(expectedCopy(office))}</td>
         </tr>`;
@@ -67,12 +67,12 @@ export function freshnessFooterHTML(freshness, { includeTable = true, includeGlo
   return `<section class="freshness-footer" data-freshness-footer aria-labelledby="freshness-footer-title">
       <h2 id="freshness-footer-title">Dates and provenance</h2>
       <p class="small-note"><strong>Latest office publications:</strong> ${esc(dateRange(reports))} &middot;
-        <strong>Last successful check:</strong> ${timeHTML(latestSuccess)} &middot;
+        <strong>Last office file check:</strong> ${timeHTML(latestSuccess)} &middot;
         <strong>Last attempt:</strong> ${timeHTML(latestAttempt)}.</p>
       ${includeTable ? `<div class="table-wrap" role="region" aria-label="Official publication and check provenance" tabindex="0">
         <table class="office-table stack-table">
           <caption>Each office keeps its report date, official data-through date and tracker observations separate</caption>
-          <thead><tr><th scope="col">Office</th><th scope="col">Latest official report</th><th scope="col">Official data through</th><th scope="col">Last successful check</th><th scope="col">Last attempt</th><th scope="col">Next expected</th></tr></thead>
+          <thead><tr><th scope="col">Office</th><th scope="col">Latest official report</th><th scope="col">Official data through</th><th scope="col">Last office file check</th><th scope="col">Last attempt</th><th scope="col">Next expected</th></tr></thead>
           <tbody>
             ${rows}
           </tbody>
@@ -84,7 +84,7 @@ export function freshnessFooterHTML(freshness, { includeTable = true, includeGlo
           <dt>Report date</dt><dd>The date printed on the office file, or the end of its reporting period. It is not necessarily the date an individual decision was made.</dd>
           <dt>Official data through</dt><dd>The newest decision date inside the latest official file. The decision count belongs to this file only.</dd>
           <dt>Tracker observation</dt><dd>A decision row seen by the tracker outside the latest official file. It is shown separately and is not part of the official count.</dd>
-          <dt>Last successful check</dt><dd>The most recent check that successfully read the office file. A later failed attempt does not replace this timestamp.</dd>
+          <dt>Last office file check</dt><dd>The most recent check that successfully read the office file. A later failed attempt does not replace this timestamp.</dd>
           <dt>Last attempt</dt><dd>The most recent scheduled run for the office, whether it succeeded or failed.</dd>
           <dt>Expected next file</dt><dd>Calculated from the latest report date and the office's usual publication rhythm. It is an expectation, not a guarantee.</dd>
         </dl>

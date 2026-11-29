@@ -963,7 +963,7 @@ function todayPage(data) {
             <td data-label="Decisions">${num(office.decisions)}</td>
             <td data-label="Approved">${num(office.approved)}</td>
             <td data-label="Refused">${num(office.refused)}</td>
-            <td data-label="Last successful check">${checked ? timeHTML(checked) : '—'}${statusNote}</td>
+            <td data-label="Last office file check">${checked ? timeHTML(checked) : '—'}${statusNote}</td>
           </tr>`;
   }).join('\n');
 
@@ -1028,7 +1028,7 @@ ${changeRows}
       <div class="table-wrap" role="region" aria-label="Latest official publication by office" tabindex="0">
         <table class="office-table stack-table">
           <caption>Newest official file from each office as of ${esc(longDate(today))}</caption>
-          <thead><tr><th scope="col">Office</th><th scope="col">Usual pattern</th><th scope="col">Latest publication</th><th scope="col">Decisions</th><th scope="col">Approved</th><th scope="col">Refused</th><th scope="col">Last successful check</th></tr></thead>
+          <thead><tr><th scope="col">Office</th><th scope="col">Usual pattern</th><th scope="col">Latest publication</th><th scope="col">Decisions</th><th scope="col">Approved</th><th scope="col">Refused</th><th scope="col">Last office file check</th></tr></thead>
           <tbody>
 ${rows}
           </tbody>
@@ -2028,7 +2028,7 @@ function badgeSvg(office, fresh) {
   const approved = Number(office.approved) || 0;
   const title = badgeAlt(office);
   const checked = fresh && fresh.last_success_label
-    ? ` Last successful check ${fresh.last_success_label}.`
+    ? ` Last office file check ${fresh.last_success_label}.`
     : '';
   const basis = fresh && fresh.status === 'error'
     ? ' The latest check failed, so this is not a live reading.'
