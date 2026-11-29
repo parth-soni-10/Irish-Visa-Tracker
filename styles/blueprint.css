@@ -3749,3 +3749,12 @@ body.home-page #visa-dash .bp-home-cover .landing-freshness.is-warn::before {
   .tracker-breadcrumbs a,
   #visa-dash .download-menu summary { min-height: 44px; }
 }
+
+/* The search field and its submit button carry their own `outline: none`, so
+   the cover's focus ring needs to outrank that rule rather than follow it. */
+#visa-dash .bp-home-cover .searchbar input:focus-visible,
+#visa-dash .bp-home-cover .searchbar button:focus-visible {
+  outline: 3px solid #ffffff;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 6px rgba(7, 20, 40, 0.9);
+}
