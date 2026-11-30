@@ -466,6 +466,10 @@ function injectLatest(shell, report, months, latestMonth, freshness) {
   const title = `Irish visa decisions — ${report.label} | Monthly report`;
   const description = `Irish visa decisions published in ${report.label}: ${num(report.totals.total)} dated decisions, ${num(report.totals.approved)} approved and ${num(report.totals.refused)} refused. Independent and unofficial.`;
   let html = shell;
+  // The shell is the previously built page, so it can already carry a trail.
+  // Strip it before injecting: stacking one more Breadcrumb landmark on every
+  // rebuild tripped axe's landmark-unique rule on /monthly-report.
+  html = html.replace(/<nav class="breadcrumbs"[^>]*>[\s\S]*?<\/nav>\s*/g, '');
   html = html.replace(/(<main id="main-content"[^>]*>)/, `$1\n    ${breadcrumbNav([
       { name: 'Home', href: '/' },
       { name: 'Monthly report' },
