@@ -14,9 +14,9 @@
   ],
   "totals": {
     "offices": 6,
-    "decisions": 64172,
-    "approved": 52694,
-    "refused": 11478,
+    "decisions": 64129,
+    "approved": 52644,
+    "refused": 11485,
     "approval_rate": "82.1%"
   },
   "offices": [
@@ -63,11 +63,11 @@
     {
       "slug": "ankara",
       "name": "Ankara",
-      "report_date": "2026-11-22",
-      "decisions": 217,
-      "approved": 192,
-      "refused": 25,
-      "approval_rate": "88.5%",
+      "report_date": "2026-11-29",
+      "decisions": 174,
+      "approved": 142,
+      "refused": 32,
+      "approval_rate": "81.6%",
       "source_url": "https://www.ireland.ie/en/turkiye/ankara/services/visas/weekly-decision-report/"
     },
     {
