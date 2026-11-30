@@ -25,6 +25,7 @@ import { getRequestId, logEvent, logRequest, withRequestId } from "./monitoring.
 import { ensureSchema } from "./db-schema.js";
 export { ensureSchema };
 import { checkRateLimit, getClientIp } from "./rate-limit.js";
+import { NOTIFIABLE_FORMS, notifyFeedback } from "./feedback-notify.js";
 import {
   DOCUMENTS,
   MARKDOWN_ALIASES,
@@ -39,6 +40,9 @@ import {
 } from "./_agent-docs.js";
 
 const FORM_NAMES = new Set(["suggestions", "corrections", "timelines-visa", "timelines-1g", "timelines"]);
+// A visitor correcting a typo submits twice, not thirty times. The budget is
+// per form and per client IP, counted in the durable rate-limit table.
+const FORM_SUBMISSIONS_PER_HOUR = 3;
 const TIMELINE_FORMS = ["timelines-visa", "timelines-1g", "timelines"];
 const CORRECTION_OFFICES = new Set(["new-delhi", "beijing", "dublin", "abu-dhabi", "abuja", "ankara"]);
 const CORRECTION_ISSUES = new Set(["wrong_decision", "missing_row", "wrong_date", "wrong_office", "other"]);
@@ -225,6 +229,9 @@ function invalidField(formName, fields) {
   if (formName === "suggestions") {
     if (!fields.name || fields.name.length > 200) return "name";
     if (!fields.suggestion || fields.suggestion.length > 5000) return "suggestion";
+    // Optional reply address. Present but malformed is rejected rather than
+    // stored and forwarded, so the operator never replies to a broken address.
+    if (fields.email && (fields.email.length > 200 || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(fields.email))) return "email";
   }
   if (formName === "corrections") {
     if (!fields.name || fields.name.length > 200) return "name";
@@ -272,6 +279,21 @@ function isHttpUrl(value) {
   } catch {
     return false;
   }
+}
+
+function rateLimited(retryAfter) {
+  const headers = new Headers({ "Content-Type": "application/json", "Retry-After": String(retryAfter) });
+  setNoStore(headers);
+  return addSecurityHeaders(new Response(
+    JSON.stringify({ error: "Too many submissions. Please try again later." }),
+    { status: 429, headers }
+  ));
+}
+
+/** D1 reports the inserted row id on the statement's meta; SQLite-mock paths do not. */
+function submissionId(result) {
+  const id = result && result.meta && result.meta.last_row_id;
+  return Number.isInteger(id) && id > 0 ? id : null;
 }
 
 const json = (body, status = 200) => {
@@ -389,7 +411,7 @@ async function agentDocumentResponse(request, env, document, origin = "") {
 }
 
 // Main request handler
-async function handleRequest(request, env) {
+async function handleRequest(request, env, ctx) {
   const requestUrl = new URL(request.url);
   const { pathname } = requestUrl;
 
@@ -676,14 +698,42 @@ async function handleRequest(request, env) {
     const invalid = invalidField(formName, fields);
     if (invalid) return json({ error: `Invalid ${invalid}` }, 400);
 
+    // Only the two forms a person writes by hand are rate limited. Timeline
+    // rows are structured, public by design and synced nightly, so a budget
+    // there would only punish someone correcting their own dates.
+    const notifiable = NOTIFIABLE_FORMS.has(formName);
+    if (notifiable) {
+      const gate = await checkRateLimit(env, {
+        bucket: "form",
+        subject: `${formName}:${getClientIp(request)}`,
+        limit: FORM_SUBMISSIONS_PER_HOUR,
+        windowSeconds: 3600
+      });
+      if (!gate.allowed) return rateLimited(gate.retryAfter);
+    }
+
+    let stored = null;
+
     try {
       await ensureSchema(env.DB);
-      await env.DB.prepare("INSERT INTO submissions (form, fields) VALUES (?, ?)")
+      stored = await env.DB.prepare("INSERT INTO submissions (form, fields) VALUES (?, ?)")
         .bind(formName, JSON.stringify(fields))
         .run();
     } catch (error) {
       console.error("submission store failed:", error);
       return json({ error: "Could not store submission" }, 500);
+    }
+
+    // The row is the record; the DM is a pointer to it. Delivery problems are
+    // swallowed here so a stored submission never becomes an error page.
+    if (notifiable) {
+      const task = notifyFeedback(env, {
+        formName,
+        fields,
+        rowId: submissionId(stored)
+      }).catch((error) => console.error("feedback notification failed:", error));
+      if (ctx && typeof ctx.waitUntil === "function") ctx.waitUntil(task);
+      else await task;
     }
 
     return ack(request);
@@ -886,7 +936,7 @@ export default {
     const startedAt = Date.now();
     const requestId = getRequestId(request);
     try {
-      const response = await handleRequest(request, env);
+      const response = await handleRequest(request, env, ctx);
       logRequest({ request, response, requestId, startedAt });
       return withRequestId(response, requestId, request);
     } catch (error) {

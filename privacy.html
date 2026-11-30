@@ -232,6 +232,15 @@
         </li>
       </ul>
       <p>
+        <strong>Suggestions and data-error reports</strong> are also forwarded to the operator's
+        private Telegram chat when that is configured. The forward carries the name, the reply
+        address if you gave one, and the message text; it is a notification, never a public post,
+        and nothing about it appears in <code>/api/community-submissions</code> or the public
+        channel. Telegram is the only third party that sees those messages. Operator chat ids live
+        in <code>feedback_notify_chats</code>, which holds no visitor data.
+      </p>
+
+      <p>
         Telegram subscriptions store a chat id, application number, office, digest preference,
         preferred delivery hour and IANA timezone so the bot can deliver alerts at the time you
         choose. They are created only after you press Start in Telegram and can be stopped or

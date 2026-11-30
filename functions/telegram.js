@@ -87,6 +87,10 @@ CREATE TABLE IF NOT EXISTS office_subscriptions (
   created_at TEXT NOT NULL DEFAULT (datetime('now')),
   PRIMARY KEY (chat_id, office)
 );
+CREATE TABLE IF NOT EXISTS feedback_notify_chats (
+  chat_id TEXT PRIMARY KEY,
+  added_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
 CREATE TABLE IF NOT EXISTS telegram_preferences (
   chat_id TEXT PRIMARY KEY,
   digest_frequency TEXT NOT NULL DEFAULT 'off',
@@ -115,7 +119,9 @@ const HELP_TEXT = [
   '/remove 12345678 - stop alerts for one linked application',
   '/office new-delhi - one message when that office publishes a new file, even if your number is not in it',
   '/office off new-delhi - stop updates for that office',
-  '/stop - turn off every Telegram alert for this chat'
+  '/stop - turn off every Telegram alert for this chat',
+  '/notify <code> - get a message in this chat for each suggestion and data-error report',
+  '/notify off - stop those form messages'
 ].join('\n');
 
 export function isTelegramConfigured(env) {
@@ -781,6 +787,30 @@ export async function handleTelegramWebhook(request, env) {
       'UPDATE telegram_subscriptions SET active = 0 WHERE chat_id = ? AND application_number = ? AND active = 1'
     ).bind(id, number).run();
     await reply(env, id, 'Alerts removed for ' + number + '. Other linked applications are unchanged.');
+    return json({ ok: true });
+  }
+
+  if (command === '/notify') {
+    if (String(argument).toLowerCase() === 'off') {
+      await env.DB.prepare('DELETE FROM feedback_notify_chats WHERE chat_id = ?')
+        .bind(id).run().catch(() => {});
+      await reply(env, id, 'Form notifications are off for this chat.');
+      return json({ ok: true });
+    }
+    // The bot is public, so the command is gated on a secret the operator sets.
+    // Without it any visitor could subscribe to other people's complaints.
+    const code = String(env.FEEDBACK_NOTIFY_SECRET || '').trim();
+    if (!code) {
+      await reply(env, id, 'Form notifications are not configured on this deployment.');
+      return json({ ok: true });
+    }
+    if (argument !== code) {
+      await reply(env, id, 'Send /notify with the operator code to get one message here for each suggestion and data-error report. /notify off stops them.');
+      return json({ ok: true });
+    }
+    await env.DB.prepare('INSERT INTO feedback_notify_chats (chat_id) VALUES (?) ON CONFLICT(chat_id) DO NOTHING')
+      .bind(id).run();
+    await reply(env, id, 'Form notifications on: this chat gets one message for each suggestion and data-error report. /notify off to stop.');
     return json({ ok: true });
   }
 
