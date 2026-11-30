@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-11-27T12:11:01.012Z",
+  "generated_at": "2026-11-30T09:25:54.445Z",
   "offices": [
     {
       "slug": "new-delhi",
@@ -8,8 +8,8 @@
       "source_file": "https://www.ireland.ie/5384/20261126_NDVO_Visa_Decisions.ods",
       "source_name": "Embassy of Ireland, New Delhi",
       "report_date": "2026-11-26",
-      "as_of": "2026-11-27",
-      "fetched_at": "2026-11-27T12:10:43.369Z",
+      "as_of": "2026-11-30",
+      "fetched_at": "2026-11-30T09:25:32.654Z",
       "status": "official",
       "note": null,
       "decisions": 44284,
@@ -33,8 +33,8 @@
       "source_file": "https://www.ireland.ie/5352/Beijing_Visa_Decisions_01_January_to_22_November_2026.pdf",
       "source_name": "Embassy of Ireland, Beijing",
       "report_date": "2026-11-22",
-      "as_of": "2026-11-27",
-      "fetched_at": "2026-11-27T12:10:45.402Z",
+      "as_of": "2026-11-30",
+      "fetched_at": "2026-11-30T09:25:34.931Z",
       "status": "official",
       "note": null,
       "decisions": 14425,
@@ -58,8 +58,8 @@
       "source_file": "https://www.ireland.ie/5385/Decisions_for_period_from_22-11-2026_to_27-11-2026.pdf",
       "source_name": "Embassy of Ireland, Abu Dhabi",
       "report_date": "2026-11-27",
-      "as_of": "2026-11-27",
-      "fetched_at": "2026-11-27T12:10:46.349Z",
+      "as_of": "2026-11-30",
+      "fetched_at": "2026-11-30T09:25:36.236Z",
       "status": "official",
       "note": null,
       "decisions": 182,
@@ -127,8 +127,8 @@
       "source_file": "https://www.ireland.ie/5382/ApplicationDecisionReport_15to21.pdf",
       "source_name": "Embassy of Ireland, Abuja",
       "report_date": "2026-11-21",
-      "as_of": "2026-11-27",
-      "fetched_at": "2026-11-27T12:10:46.470Z",
+      "as_of": "2026-11-30",
+      "fetched_at": "2026-11-30T09:25:38.442Z",
       "status": "official",
       "note": null,
       "decisions": 216,
@@ -264,8 +264,8 @@
       "source_file": "https://www.ireland.ie/5354/Ankara_Visa_Decisions_14_November_2026_to_22_November_2026_JxLZv2p.pdf",
       "source_name": "Embassy of Ireland, Ankara",
       "report_date": "2026-11-22",
-      "as_of": "2026-11-27",
-      "fetched_at": "2026-11-27T12:10:48.435Z",
+      "as_of": "2026-11-30",
+      "fetched_at": "2026-11-30T09:25:40.001Z",
       "status": "official",
       "note": "Scanned PDF extracted with poppler+tesseract at 300 DPI (7 pages).",
       "decisions": 217,
@@ -308,9 +308,9 @@
       "source_url": "https://www.irishimmigration.ie/visa-decisions/",
       "source_file": "https://www.irishimmigration.ie/visa-decisions/",
       "source_name": "Immigration Service Delivery, Dublin Visa Office",
-      "report_date": "2026-11-27",
-      "as_of": "2026-11-27",
-      "fetched_at": "2026-11-27T12:10:57.749Z",
+      "report_date": "2026-11-30",
+      "as_of": "2026-11-30",
+      "fetched_at": "2026-11-30T09:25:52.099Z",
       "status": "official",
       "note": null,
       "decisions": 4848,
@@ -318,7 +318,7 @@
       "historical_decisions": 0,
       "archive_reports": [
         {
-          "report_date": "2026-11-27",
+          "report_date": "2026-11-30",
           "decisions": 4848
         }
       ],
@@ -329,12 +329,12 @@
     }
   ],
   "dublin_queue": {
-    "as_of": "2026-11-27",
+    "as_of": "2026-11-30",
     "source_url": "https://www.irishimmigration.ie/visa-decisions/",
     "categories": 13
   },
   "irp_queue": {
-    "as_of": "2026-11-27",
+    "as_of": "2026-11-30",
     "source_url": "https://www.irishimmigration.ie/registering-your-immigration-permission/how-to-renew-your-current-permission/renewing-your-registration-permission-if-you-live-in-the-republic-of-ireland/",
     "categories": 5
   }
