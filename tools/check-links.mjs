@@ -38,6 +38,11 @@ async function main() {
   for (const page of pages) {
     const html = fs.readFileSync(path.join(ROOT, page.file), 'utf8');
     const $ = cheerio.load(html);
+    // injectHomeLatestReports rewrites this list from the report archive at
+    // build time, so the checked-in copy is always one build behind and would
+    // report yesterday's permalink as a broken link. It only links pages the
+    // build actually emitted, so leave it out of the static crawl.
+    $('ul[data-latest-official-list]').remove();
     $('a[href]').each((_, element) => {
       const target = internalTarget($(element).attr('href'));
       if (!target) return;
