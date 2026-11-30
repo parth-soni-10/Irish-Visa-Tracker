@@ -11,7 +11,7 @@ import { MAX_JSON_BODY_BYTES, readJsonBody } from './_json-body.js';
 import { loadReportData } from './report-data.js';
 import { searchLatency, DEFAULT_P95_TARGET_MS } from './api-metrics.js';
 import { CLIENT_EVENT_NAMES } from './events.js';
-import { FEEDBACK_RETENTION_DAYS, deleteOldFeedbackRows } from './feedback-notify.js';
+import { FEEDBACK_RETENTION_DAYS, deleteOldFeedbackRows } from './submission-retention.js';
 
 const FUNNEL_MIN_CLIENT_EVENTS = 20;
 const FUNNEL_MIN_SESSION_COVERAGE = 50;

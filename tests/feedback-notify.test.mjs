@@ -12,11 +12,13 @@ import { test } from 'node:test';
 
 import {
   DAILY_DM_CEILING,
-  FEEDBACK_RETENTION_DAYS,
-  deleteOldFeedbackRows,
   feedbackMessage,
   notifyFeedback
 } from '../functions/feedback-notify.js';
+import {
+  FEEDBACK_RETENTION_DAYS,
+  deleteOldFeedbackRows
+} from '../functions/submission-retention.js';
 import { handleTelegramWebhook } from '../functions/telegram.js';
 import router from '../functions/_router.js';
 

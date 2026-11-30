@@ -12,14 +12,12 @@
 
 import { checkRateLimit } from './rate-limit.js';
 import { sendTelegram } from './telegram.js';
+import { deleteOldFeedbackRows } from './submission-retention.js';
 
 export const NOTIFIABLE_FORMS = new Set(['suggestions', 'corrections']);
 
 /** At most this many DMs a day. Rows keep arriving past it; only messages stop. */
 export const DAILY_DM_CEILING = 50;
-
-/** Suggestions and data-error reports are deleted this many days after arrival. */
-export const FEEDBACK_RETENTION_DAYS = 7;
 
 const LABELS = {
   suggestions: 'New suggestion',
@@ -70,28 +68,6 @@ const CREATE_NOTIFY_TABLE = `CREATE TABLE IF NOT EXISTS feedback_notify_chats (
 // received a webhook update has not run it yet, and the form handler must not
 // depend on the operator having talked to the bot first.
 let notifyTableReady = false;
-
-function changesOf(result) {
-  const count = result && result.meta && result.meta.changes;
-  return Number.isFinite(count) ? Number(count) : 0;
-}
-
-/**
- * Delete suggestion and correction rows past the retention window.
- *
- * Timeline rows are left alone: they feed the public community aggregate, and a
- * week of failed syncs must not silently erase them.
- */
-export async function deleteOldFeedbackRows(env) {
-  if (!env || !env.DB) return 0;
-  const result = await env.DB.prepare(
-    "DELETE FROM submissions WHERE form IN ('suggestions', 'corrections') AND created_at < datetime('now', ?)"
-  ).bind(`-${FEEDBACK_RETENTION_DAYS} days`).run().catch((error) => {
-    console.warn('feedback retention delete failed:', error.message);
-    return null;
-  });
-  return changesOf(result);
-}
 
 async function notifyChats(env) {
   if (!notifyTableReady) {
