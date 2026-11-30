@@ -52,26 +52,27 @@ async function expectInvalid(rawBody, pattern) {
   return data;
 }
 
-test('search rejects a body that is not a JSON object', async () => {
+test("search rejects a body that is not a JSON object (+2 more)", async () => {
+  await (async () => {
   await expectInvalid('null', /JSON object/);
   await expectInvalid([1, 2], /JSON object/);
   await expectInvalid('"query"', /JSON object/);
   await expectInvalid(5, /JSON object/);
-});
-
-test('search rejects an unknown sort instead of returning an arbitrary order', async () => {
+})();
+  await (async () => {
   const data = await expectInvalid({ sort: 'newest-first' }, /Unknown sort/);
   assert.ok(data.sort_options.includes('date_desc'));
   assert.ok(data.sort_options.includes('relevance'));
-});
-
-test('search validates the query type and length', async () => {
+})();
+  await (async () => {
   await expectInvalid({ query: 12345 }, /query must be a string/);
   const data = await expectInvalid({ query: 'a'.repeat(201) }, /at most 200 characters/);
   assert.equal(data.max_length, 200);
+})();
 });
 
-test('search normalizes the decision filter and rejects an unknown value', async () => {
+test("search normalizes the decision filter and rejects an unknown value (+2 more)", async () => {
+  await (async () => {
   const response = await post({ mode: 'filter', filters: { decision: 'approved' }, limit: 1 });
   assert.equal(response.status, 200);
   const data = await response.json();
@@ -81,9 +82,8 @@ test('search normalizes the decision filter and rejects an unknown value', async
 
   const invalid = await expectInvalid({ filters: { decision: 'maybe' } }, /Unknown decision/);
   assert.deepEqual(invalid.decisions, ['Approved', 'Refused']);
-});
-
-test('search echoes only the filters it reads', async () => {
+})();
+  await (async () => {
   const response = await post({
     mode: 'filter',
     filters: { embassy: 'beijing', unexpected: 'value', nested: { a: 1 } },
@@ -94,9 +94,8 @@ test('search echoes only the filters it reads', async () => {
   assert.equal(data.filters.embassy, 'beijing');
   assert.equal('unexpected' in data.filters, false);
   assert.equal('nested' in data.filters, false);
-});
-
-test('the search capability document describes what the endpoint now accepts', async () => {
+})();
+  await (async () => {
   const response = await onRequestGet({ env: testEnv() });
   assert.equal(response.status, 200);
   const data = await response.json();
@@ -114,6 +113,7 @@ test('the search capability document describes what the endpoint now accepts', a
   ]) {
     assert.ok(data.provenance.includes(field), field);
   }
+})();
 });
 
 test('an oversized JSON body is rejected before it is parsed', async () => {

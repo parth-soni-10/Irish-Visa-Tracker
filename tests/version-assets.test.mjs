@@ -9,7 +9,8 @@ import { addVersion, shouldVersion, versionAssets } from '../tools/version-asset
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
-test('only local static assets are versioned', () => {
+test("only local static assets are versioned (+1 more)", async () => {
+  await (async () => {
   assert.equal(shouldVersion('/styles/index.css'), true);
   assert.equal(shouldVersion('/scripts/index-bundle.js?v=old'), true);
   assert.equal(shouldVersion('/fonts/inter-latin.woff2'), true);
@@ -19,9 +20,8 @@ test('only local static assets are versioned', () => {
   assert.equal(shouldVersion('/index.html'), false);
   assert.equal(shouldVersion('https://example.test/styles/index.css'), false);
   assert.equal(addVersion('/styles/index.css', 'abc123'), '/styles/index.css?v=abc123');
-});
-
-test('HTML and CSS references get one stable build version', () => {
+})();
+  await (async () => {
   // Outside the repository: tests/render-consistency walks ROOT, so a temp dir
   // created there is read by another file and deleted mid-read (ENOENT), which
   // failed the scrape gate at random.
@@ -55,4 +55,5 @@ test('HTML and CSS references get one stable build version', () => {
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });
   }
+})();
 });

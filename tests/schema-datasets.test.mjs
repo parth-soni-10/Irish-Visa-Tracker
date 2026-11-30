@@ -16,7 +16,8 @@ function collectDatasets(node, found = []) {
   return found;
 }
 
-test("every Dataset declares the site Organization as creator and the terms licence", async () => {
+test("every Dataset declares the site Organization as creator and the terms licence (+1 more)", async () => {
+  await (async () => {
   const files = (await readdir(ROOT))
     .filter((name) => name.endsWith(".html"))
     .sort();
@@ -40,10 +41,10 @@ test("every Dataset declares the site Organization as creator and the terms lice
   }
 
   assert.ok(count >= 14, `expected at least 14 Dataset nodes, found ${count}`);
-});
-
-test("the homepage title and description target the dominant query language", async () => {
+})();
+  await (async () => {
   const html = await readFile(new URL("index.html", ROOT), "utf8");
   assert.match(html, /<title>Ireland Visa Decisions Today — All 6 Offices<\/title>/);
   assert.match(html, /<meta name="description" content="Check Ireland visa decisions across all six offices by application number/);
+})();
 });

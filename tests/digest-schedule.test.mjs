@@ -37,15 +37,15 @@ function sendRequest(secret) {
   });
 }
 
-test('digest rejects a wrong cron secret', async () => {
+test("digest rejects a wrong cron secret (+2 more)", async () => {
+  await (async () => {
   const response = await handleReports(sendRequest('wrong'), {
     DB: stubDB(),
     SCRAPER_CRON_SECRET: 'right'
   });
   assert.equal(response.status, 401);
-});
-
-test('digest stays green and says why without a Telegram channel', async () => {
+})();
+  await (async () => {
   const response = await handleReports(sendRequest('secret'), {
     DB: stubDB(),
     SCRAPER_CRON_SECRET: 'secret'
@@ -55,9 +55,8 @@ test('digest stays green and says why without a Telegram channel', async () => {
   assert.equal(body.success, true);
   assert.equal(body.sent, 0);
   assert.equal(body.skipped, 'telegram_channel_not_configured');
-});
-
-test('digest announces a month at most once', async () => {
+})();
+  await (async () => {
   const response = await handleReports(sendRequest('secret'), {
     DB: stubDB({ announced: ['2026-10'] }),
     SCRAPER_CRON_SECRET: 'secret',
@@ -69,4 +68,5 @@ test('digest announces a month at most once', async () => {
   assert.equal(body.success, true);
   assert.equal(body.sent, 0);
   assert.equal(body.skipped, 'already_sent_this_month');
+})();
 });

@@ -37,7 +37,8 @@ function envWith(rows, inserts = []) {
   };
 }
 
-test("serves timeline submissions as JSON", async () => {
+test("serves timeline submissions as JSON (+2 more)", async () => {
+  await (async () => {
   const response = await router.fetch(
     new Request("https://tracker.test/api/community-submissions"),
     envWith([ROW]),
@@ -45,26 +46,26 @@ test("serves timeline submissions as JSON", async () => {
   assert.equal(response.status, 200);
   assert.deepEqual((await response.json()).submissions, [ROW]);
   assert.equal(response.headers.get("Cache-Control"), "no-store");
-});
-
-test("HEAD returns the same status without a body", async () => {
+})();
+  await (async () => {
   const response = await router.fetch(
     new Request("https://tracker.test/api/community-submissions", { method: "HEAD" }),
     envWith([ROW]),
   );
   assert.equal(response.status, 200);
   assert.equal(await response.text(), "");
-});
-
-test("rejects writes", async () => {
+})();
+  await (async () => {
   const response = await router.fetch(
     new Request("https://tracker.test/api/community-submissions", { method: "POST", body: "x" }),
     envWith([]),
   );
   assert.equal(response.status, 405);
+})();
 });
 
-test("accepts the fields the current timeline forms submit", async () => {
+test("accepts the fields the current timeline forms submit (+1 more)", async () => {
+  await (async () => {
   const inserts = [];
   const response = await router.fetch(
     new Request("https://tracker.test/", {
@@ -84,9 +85,8 @@ test("accepts the fields the current timeline forms submit", async () => {
   assert.equal(inserts.length, 1);
   assert.equal(inserts[0][0], "timelines-visa");
   assert.match(inserts[0][1], /"applied":"2026-01-02"/);
-});
-
-test("rejects a timeline without valid dates", async () => {
+})();
+  await (async () => {
   const inserts = [];
   const response = await router.fetch(
     new Request("https://tracker.test/", {
@@ -104,4 +104,5 @@ test("rejects a timeline without valid dates", async () => {
   );
   assert.equal(response.status, 400);
   assert.equal(inserts.length, 0);
+})();
 });

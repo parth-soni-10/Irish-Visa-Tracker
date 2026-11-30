@@ -54,7 +54,8 @@ async function readJson(relative) {
   return JSON.parse(await fs.readFile(path.join(ROOT, relative), 'utf8'));
 }
 
-test('search results distinguish tracker observations from official report rows', async () => {
+test("search results distinguish tracker observations from official report rows (+1 more)", async () => {
+  await (async () => {
   const freshness = loadFreshness(ROOT);
   const newDelhi = freshness.bySlug['new-delhi'];
   const tracker = await readJson('data/visa_decisions.json');
@@ -99,9 +100,8 @@ test('search results distinguish tracker observations from official report rows'
   assert.equal(officialResult.report_date, newDelhi.official_data_through);
   assert.equal(officialResult.source_file, official.source_file);
   assert.equal(officialResult.last_success_label, newDelhi.last_success_label);
-});
-
-test('search exposes the last successful check and freshness state for each office', async () => {
+})();
+  await (async () => {
   const beijing = await readJson('data/embassy-beijing.json');
   const beijingRow = (beijing.decisions || []).find((row) => /^(Approved|Refused)$/i.test(String(row.decision)));
   assert.ok(beijingRow, 'fixture needs a Beijing decision row');
@@ -129,4 +129,5 @@ test('search exposes the last successful check and freshness state for each offi
   assert.equal(office.last_success_label, published.last_success_label);
   assert.ok(office.official_data_through);
   assert.ok(office.observed_data_through);
+})();
 });

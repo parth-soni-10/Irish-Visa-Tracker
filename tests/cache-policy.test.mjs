@@ -50,15 +50,15 @@ function assetsEnv() {
 const env = assetsEnv();
 const ctx = { waitUntil() {}, passThroughOnException() {} };
 
-test('a .html to clean-URL redirect is revalidated rather than cached as a static file', async () => {
+test("a .html to clean-URL redirect is revalidated rather than cached as a static file (+2 more)", async () => {
+  await (async () => {
   const response = await router.fetch(new Request('https://tracker.test/search-coverage.html'), env, ctx);
   assert.equal(response.status, 308);
   assert.equal(response.headers.get('Location'), '/search-coverage');
   assert.match(response.headers.get('Cache-Control'), /no-cache/);
   assert.doesNotMatch(response.headers.get('Cache-Control'), /max-age=3600/);
-});
-
-test('the homepage revalidates in the browser but may be edge-cached, while update entry points never cache', async () => {
+})();
+  await (async () => {
   // The browser must revalidate before reuse so a deploy is visible; only the
   // edge is allowed a one-minute copy to remove the round trip per visitor.
   for (const path of ['/', '/index.html']) {
@@ -97,9 +97,8 @@ test('the homepage revalidates in the browser but may be edge-cached, while upda
   assert.match(data.headers.get('Cache-Control'), /no-store/);
   assert.match(data.headers.get('Pragma'), /no-cache/);
   assert.equal(data.headers.get('Expires'), '0');
-});
-
-test('static headers revalidate HTML, cache versioned assets and exempt update entry points', async () => {
+})();
+  await (async () => {
   const headers = await read('_headers');
   const html = headers.match(/\/\*\.html[\s\S]*?(?=\n\/|$)/);
   assert.ok(html, 'HTML _headers block is missing');
@@ -136,10 +135,11 @@ test('static headers revalidate HTML, cache versioned assets and exempt update e
   const global = headers.match(/^\/\*\r?\n([\s\S]*?)(?=\r?\n\r?\n)/m);
   assert.ok(global, 'global security block is missing');
   assert.doesNotMatch(global[1], /Cache-Control/);
+})();
 });
 
-
-test('the deploy smoke check asserts the same homepage policy as _headers', async () => {
+test("the deploy smoke check asserts the same homepage policy as _headers (+2 more)", async () => {
+  await (async () => {
   const headers = await read('_headers');
   const smoke = await read('tools/smoke-deploy.mjs');
 
@@ -182,9 +182,8 @@ test('the deploy smoke check asserts the same homepage policy as _headers', asyn
   assert.match(smoke, /checkSharedCache\('index route', indexRoute\)/);
   assert.match(smoke, /get\('\/scripts\/index-sw\.js'\)/);
   assert.match(smoke, /checkNoStore\('app script', appScript\)/);
-});
-
-test('the old pages.dev host redirects to the configured custom origin', async () => {
+})();
+  await (async () => {
   const redirectEnv = { ...env, PAGES_DEV_REDIRECT_ORIGIN: 'https://tracker.example' };
   const oldHost = await router.fetch(
     new Request('https://irishvisaupdatetracker.pages.dev/about?ref=old'),
@@ -200,27 +199,28 @@ test('the old pages.dev host redirects to the configured custom origin', async (
     ctx,
   );
   assert.equal(customHost.status, 200);
-});
-
-test('the service worker has no fetch cache and clears old caches', async () => {
+})();
+  await (async () => {
   const worker = await read('sw.js');
   assert.doesNotMatch(worker, /caches\.open/);
   assert.doesNotMatch(worker, /event\.respondWith/);
   assert.doesNotMatch(worker, /addEventListener\(['"]fetch['"]/);
   assert.match(worker, /caches\.keys\(\)/);
   assert.match(worker, /caches\.delete/);
+})();
 });
 
-test('registration forces an update check and reloads after a worker change', async () => {
+test("registration forces an update check and reloads after a worker change (+1 more)", async () => {
+  await (async () => {
   const registration = await read('scripts/index-sw.js');
   assert.match(registration, /updateViaCache:\s*'none'/);
   assert.match(registration, /registration\.update\(\)/);
   assert.match(registration, /controllerchange/);
-});
-
-test('API responses that can carry deploy data are no-store', async () => {
+})();
+  await (async () => {
   for (const name of ['functions/api/search.js', 'functions/reports.js', 'functions/vfs-appointments.js']) {
     const source = await read(name);
     assert.doesNotMatch(source, /public,\s*max-age/, name);
   }
+})();
 });

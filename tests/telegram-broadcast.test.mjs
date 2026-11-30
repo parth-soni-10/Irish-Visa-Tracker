@@ -21,7 +21,8 @@ const entry = {
   source_file: 'https://example.test/new-delhi.csv'
 };
 
-test('announcement names the office, report facts and official source', () => {
+test("announcement names the office, report facts and official source (+2 more)", async () => {
+  await (async () => {
   const message = buildAnnouncement(entry, 'https://tracker.test/');
   assert.match(message, /New official file — New Delhi/);
   assert.match(message, /16 November 2026/);
@@ -29,9 +30,8 @@ test('announcement names the office, report facts and official source', () => {
   assert.match(message, /Added since previous report: 120/);
   assert.match(message, /Official file: https:\/\/example\.test\/new-delhi\.csv/);
   assert.match(message, /Tracker: https:\/\/tracker\.test\/status#office-coverage/);
-});
-
-test('broadcast rejects a wrong cron secret', async () => {
+})();
+  await (async () => {
   const response = await handleTelegramBroadcast(
     new Request('https://tracker.test/api/telegram/broadcast', {
       method: 'POST',
@@ -40,9 +40,8 @@ test('broadcast rejects a wrong cron secret', async () => {
     { ALERTS_CRON_SECRET: 'right', DB: {} }
   );
   assert.equal(response.status, 401);
-});
-
-test('broadcast skips cleanly when no channel is configured', async () => {
+})();
+  await (async () => {
   const response = await handleTelegramBroadcast(
     new Request('https://tracker.test/api/telegram/broadcast', {
       method: 'POST',
@@ -58,4 +57,5 @@ test('broadcast skips cleanly when no channel is configured', async () => {
   const body = await response.json();
   assert.equal(body.skipped, 'telegram_channel_not_configured');
   assert.equal(body.sent, 0);
+})();
 });

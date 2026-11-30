@@ -45,23 +45,22 @@ function publishingDays(schedule) {
   return [schedule.weekday];
 }
 
-test('scrape.yml parses into at least one scheduled run', () => {
+test("scrape.yml parses into at least one scheduled run (+2 more)", async () => {
+  await (async () => {
   assert.ok(crons.length > 0, 'scrape.yml needs at least one cron entry');
   for (const cron of crons) {
     assert.ok(Number.isFinite(cron.hour) && Number.isFinite(cron.minute), 'every cron needs a fixed hour and minute');
   }
-});
-
-test('a run is scheduled on every day of the week', () => {
+})();
+  await (async () => {
   for (let day = 0; day < 7; day += 1) {
     assert.ok(
       crons.some((cron) => cron.days.includes(day)),
       `no scrape is scheduled on ${DAYS[day]}, so that day's file waits for the next run`,
     );
   }
-});
-
-test('every fixed office window has a run after it closes', () => {
+})();
+  await (async () => {
   for (const [slug, schedule] of Object.entries(PUBLICATION_SCHEDULES)) {
     if (schedule.kind === 'irregular') continue;
     const closes = schedule.hourUtc * 60 + schedule.minuteUtc + schedule.durationMinutes;
@@ -72,4 +71,5 @@ test('every fixed office window has a run after it closes', () => {
       );
     }
   }
+})();
 });

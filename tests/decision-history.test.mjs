@@ -12,7 +12,8 @@ const offices = PDF_OFFICES.map((slug) =>
   JSON.parse(fs.readFileSync(path.join(ROOT, 'data', `embassy-${slug}.json`), 'utf8'))
 );
 
-test('re-merging the current weekly report preserves every archived row', () => {
+test("re-merging the current weekly report preserves every archived row (+2 more)", async () => {
+  await (async () => {
   for (const office of offices) {
     const currentReport = office.decisions.filter((row) => row.date === office.report_date);
     const merged = mergeDecisionHistory(office.decisions, currentReport);
@@ -24,9 +25,8 @@ test('re-merging the current weekly report preserves every archived row', () => 
       `${office.office} has historical report dates`
     );
   }
-});
-
-test('a new weekly report appends rows without dropping older report dates', () => {
+})();
+  await (async () => {
   for (const office of offices) {
     const currentReport = office.decisions.filter((row) => row.date === office.report_date);
     const historical = {
@@ -53,9 +53,8 @@ test('a new weekly report appends rows without dropping older report dates', () 
       `${office.office} new row`
     );
   }
-});
-
-test('a repeated application number is refreshed in place', () => {
+})();
+  await (async () => {
   for (const office of offices) {
     const target = office.decisions[0];
     const merged = mergeDecisionHistory(office.decisions, [{
@@ -76,4 +75,5 @@ test('a repeated application number is refreshed in place', () => {
       `${office.office} refreshed decision`
     );
   }
+})();
 });

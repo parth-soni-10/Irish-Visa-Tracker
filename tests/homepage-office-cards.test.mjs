@@ -66,7 +66,8 @@ async function fixture(base, offices, html) {
   return dist;
 }
 
-test('homepage office cards update on the second build too', async (t) => {
+test("homepage office cards update on the second build too (+1 more)", async (t) => {
+  await (async (t) => {
   const temp = await mkdtemp(path.join(os.tmpdir(), 'office-cards-'));
   t.after(() => rm(temp, { recursive: true, force: true }));
 
@@ -105,9 +106,8 @@ test('homepage office cards update on the second build too', async (t) => {
     'exactly one stat span per card',
   );
   assert.doesNotMatch(html, /STALE-/);
-});
-
-test('homepage office cards replace an existing stat span in the checked-in markup', async (t) => {
+})(t);
+  await (async (t) => {
   const temp = await mkdtemp(path.join(os.tmpdir(), 'office-cards-existing-'));
   t.after(() => rm(temp, { recursive: true, force: true }));
   const dist = await fixture(temp, manifest(4242, '2026-11-27'), cardMarkup(true));
@@ -115,4 +115,5 @@ test('homepage office cards replace an existing stat span in the checked-in mark
   const html = await readFile(path.join(dist, 'index.html'), 'utf8');
   assert.doesNotMatch(html, /STALE-/);
   assert.match(html, /4,242 decisions in the 27 November 2026 (file|snapshot)/);
+})(t);
 });

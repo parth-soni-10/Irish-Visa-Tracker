@@ -27,14 +27,14 @@ function sqliteD1(sqlite) {
   };
 }
 
-test('push requires both VAPID keys', () => {
+test("push requires both VAPID keys (+2 more)", async () => {
+  await (async () => {
   assert.equal(isPushConfigured({}), false);
   assert.equal(isPushConfigured({ VAPID_PUBLIC_KEY: 'public-only' }), false);
   assert.equal(isPushConfigured({ VAPID_PRIVATE_KEY: 'private-only' }), false);
   assert.equal(isPushConfigured({ VAPID_PUBLIC_KEY: 'public', VAPID_PRIVATE_KEY: 'private' }), true);
-});
-
-test('migrates push subscriptions and keeps both offices for one application', async () => {
+})();
+  await (async () => {
   const sqlite = new DatabaseSync(':memory:');
   sqlite.exec(`
     CREATE TABLE push_subscriptions (
@@ -89,9 +89,8 @@ test('migrates push subscriptions and keeps both offices for one application', a
     'SELECT embassy_slug FROM push_subscriptions WHERE endpoint = ? ORDER BY embassy_slug'
   ).all(endpoint);
   assert.deepEqual(rows.map((row) => row.embassy_slug), ['new-delhi']);
-});
-
-test('unsubscribeFromPush can still remove the whole browser endpoint', async () => {
+})();
+  await (async () => {
   const calls = [];
   const db = {
     prepare(sql) {
@@ -107,6 +106,7 @@ test('unsubscribeFromPush can still remove the whole browser endpoint', async ()
   assert.equal(result.success, true);
   assert.doesNotMatch(calls[0].sql, /application_number/);
   assert.deepEqual(calls[0].args, ['https://push.example/subscription']);
+})();
 });
 
 test('sendDecisionPush sends the encrypted push through fetch', async () => {

@@ -85,38 +85,37 @@ const call = (path, accept, method = "GET") =>
     env
   );
 
-test("negotiate: an explicit Markdown request wins", () => {
+test("negotiate: 4 checks", async () => {
+  await (async () => {
   assert.equal(negotiate("text/markdown"), "markdown");
   assert.equal(negotiate("text/markdown, text/html;q=0.9"), "markdown");
   assert.equal(negotiate("text/markdown;q=0.9, text/html;q=0.8"), "markdown");
-});
-
-test("negotiate: browsers and wildcards still get HTML", () => {
+})();
+  await (async () => {
   assert.equal(negotiate("text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8"), "html");
   assert.equal(negotiate("text/html"), "html");
   assert.equal(negotiate("*/*"), "html");
   assert.equal(negotiate(null), "html");
   assert.equal(negotiate(""), "html");
-});
-
-test("negotiate: a refusal of both formats is 406, not Markdown", () => {
+})();
+  await (async () => {
   assert.equal(negotiate("application/json"), "not-acceptable");
   assert.equal(negotiate("text/markdown;q=0"), "not-acceptable");
   assert.equal(negotiate("text/markdown;q=0, text/html;q=0"), "not-acceptable");
-});
-
-test("negotiate: Markdown with HTML refused is still Markdown", () => {
+})();
+  await (async () => {
   assert.equal(negotiate("text/markdown, text/html;q=0"), "markdown");
+})();
 });
 
-test("agent Markdown follows the editorial dates used by the HTML", async () => {
+test("agent Markdown follows the editorial dates used by the HTML (+2 more)", async () => {
+  await (async () => {
   const dates = JSON.parse(await readFile(new URL("data/content-dates.json", ROOT), "utf8"));
   assert.match(ABOUT_MARKDOWN, new RegExp(`Last updated:\\*\\* ${longDate(dates.pages["/about"])}`));
   assert.match(PRIVACY_MARKDOWN, new RegExp(`Last updated:\\*\\* ${longDate(dates.pages["/privacy"])}`));
   assert.doesNotMatch(ABOUT_MARKDOWN, /21 October 2026/);
-});
-
-test("documents are substantial and start with a single H1", () => {
+})();
+  await (async () => {
   const docs = {
     home: HOME_MARKDOWN,
     about: ABOUT_MARKDOWN,
@@ -129,14 +128,14 @@ test("documents are substantial and start with a single H1", () => {
     assert.equal(headings.filter((line) => line.startsWith("# ")).length, 1, `${name} needs one H1`);
     assert.ok(headings[0].startsWith("# "), `${name} must start its heading outline at H1`);
   }
-});
-
-test("home Markdown names the queues an agent comes for", () => {
+})();
+  await (async () => {
   for (const phrase of ["Embassy of Ireland", "visa decisions", "Stamp 1G", "employment", "community"]) {
     assert.match(HOME_MARKDOWN, new RegExp(phrase, "i"));
   }
   assert.match(HOME_MARKDOWN, /\/data\/visa_decisions\.json/);
   assert.match(HOME_MARKDOWN, /\/llms\.txt/);
+})();
 });
 
 test("404 Markdown explains the miss and links the way back", () => {
@@ -147,33 +146,31 @@ test("404 Markdown explains the miss and links the way back", () => {
   assert.match(body, /llms\.txt/);
 });
 
-test("router: homepage negotiates Markdown with the right headers", async () => {
+test("router: 4 checks", async () => {
+  await (async () => {
   const response = await call("/", "text/markdown");
   assert.equal(response.status, 200);
   assert.equal(response.headers.get("Content-Type"), "text/markdown; charset=utf-8");
   assert.equal(response.headers.get("Vary"), "Accept");
   assert.match(await response.text(), /^# Irish Visa Decision Tracker/);
-});
-
-test("router: homepage still serves HTML to a browser with Vary", async () => {
+})();
+  await (async () => {
   const response = await call("/", "text/html,application/xhtml+xml,*/*;q=0.8");
   assert.equal(response.status, 200);
   assert.match(response.headers.get("Content-Type"), /^text\/html/);
   assert.match(response.headers.get("Vary"), /Accept/);
   assert.match(response.headers.get("Link"), /rel="alternate"/);
   assert.match(await response.text(), /<h1>/);
-});
-
-test("router: .md aliases always answer Markdown", async () => {
+})();
+  await (async () => {
   for (const [path, body] of MARKDOWN_ALIASES) {
     const response = await call(path, "text/html");
     assert.equal(response.status, 200, path);
     assert.equal(response.headers.get("Content-Type"), "text/markdown; charset=utf-8", path);
     assert.match(await response.text(), new RegExp(`^# ${body.split("\n")[0].slice(2)}`), path);
   }
-});
-
-test("router: a missing path is a Markdown 404 when Markdown is requested", async () => {
+})();
+  await (async () => {
   const response = await call("/__ora-404-probe-c88mv9ow", "text/markdown");
   assert.equal(response.status, 404);
   assert.equal(response.headers.get("Content-Type"), "text/markdown; charset=utf-8");
@@ -181,25 +178,25 @@ test("router: a missing path is a Markdown 404 when Markdown is requested", asyn
   const body = await response.text();
   assert.match(body, /__ora-404-probe-c88mv9ow/);
   assert.match(body, /llms\.txt/);
+})();
 });
 
-test("router: the same missing path keeps the HTML 404 for browsers", async () => {
+test("router: 4 checks", async () => {
+  await (async () => {
   const response = await call("/__ora-404-probe-c88mv9ow", "text/html");
   assert.equal(response.status, 404);
   assert.match(response.headers.get("Content-Type"), /^text\/html/);
   assert.match(response.headers.get("Vary"), /Accept/);
-});
-
-test("router: /404 and /404.html answer the page with a real 404 status", async () => {
+})();
+  await (async () => {
   for (const path of ["/404", "/404/", "/404.html"]) {
     const response = await call(path, "text/html");
     assert.equal(response.status, 404, path);
     assert.match(response.headers.get("Content-Type"), /^text\/html/, path);
     assert.match(await response.text(), /Page not found/, path);
   }
-});
-
-test("router: the HTML 404 uses the internal page when /404.html redirects", async () => {
+})();
+  await (async () => {
   const redirectingAssets = {
     async fetch(request) {
       const path = new URL(request.url).pathname;
@@ -234,9 +231,8 @@ test("router: the HTML 404 uses the internal page when /404.html redirects", asy
   const body = await response.text();
   assert.match(body, /Page not found/);
   assert.match(body, /sitemap\.xml/);
-});
-
-test("router: the HTML 404 falls back to a usable inline page", async () => {
+})();
+  await (async () => {
   const missingAssets = {
     async fetch() {
       return new Response(null, { status: 404, headers: { Location: "/404" } });
@@ -252,9 +248,11 @@ test("router: the HTML 404 falls back to a usable inline page", async () => {
   const body = await response.text();
   assert.match(body, /Page not found/);
   assert.match(body, /Back to the tracker/);
+})();
 });
 
-test("router: /404 keeps Markdown negotiation and the HEAD contract", async () => {
+test("router: 3 checks", async () => {
+  await (async () => {
   const markdown = await call("/404", "text/markdown");
   assert.equal(markdown.status, 404);
   assert.equal(markdown.headers.get("Content-Type"), "text/markdown; charset=utf-8");
@@ -265,19 +263,18 @@ test("router: /404 keeps Markdown negotiation and the HEAD contract", async () =
   assert.equal(head.status, 404);
   assert.match(head.headers.get("Content-Type"), /^text\/html/);
   assert.equal(await head.text(), "");
-});
-
-test("router: 406 when neither format is acceptable", async () => {
+})();
+  await (async () => {
   const response = await call("/", "application/json");
   assert.equal(response.status, 406);
   assert.equal(response.headers.get("Content-Type"), "text/markdown; charset=utf-8");
-});
-
-test("router: HEAD has no body but keeps the Markdown contract", async () => {
+})();
+  await (async () => {
   const response = await call("/about.md", null, "HEAD");
   assert.equal(response.status, 200);
   assert.equal(response.headers.get("Content-Type"), "text/markdown; charset=utf-8");
   assert.equal(await response.text(), "");
+})();
 });
 
 test("markdownResponse: body-free for HEAD, Vary preserved on merge", () => {
@@ -292,7 +289,8 @@ test("markdownResponse: body-free for HEAD, Vary preserved on merge", () => {
   assert.equal(headers.get("Vary"), "Accept-Encoding, Accept");
 });
 
-test("every page title the app sets carries the brand", async () => {
+test("every page title the app sets carries the brand (+2 more)", async () => {
+  await (async () => {
   // Search and the result card live in index.js; the other tabs and the two
   // secondary trackers live in the lazy index-tabs.js chunk.
   const [core, tabs] = await Promise.all([read("scripts/index.js"), read("scripts/index-tabs.js")]);
@@ -304,9 +302,8 @@ test("every page title the app sets carries the brand", async () => {
     if (title === homeTitle) continue;
     assert.match(title, /Irish Visa Decision Tracker/);
   }
-});
-
-test("homepage HTML has content without JavaScript", async () => {
+})();
+  await (async () => {
   const html = await read("index.html");
   assert.match(html, /<html lang="en">/);
   const article = html.match(/<article class="static-fallback"[^>]*>([\s\S]*?)<\/article>/);
@@ -325,9 +322,8 @@ test("homepage HTML has content without JavaScript", async () => {
   }
   assert.match(directory[0], /href="\/irish-visa-decisions-today"/);
   assert.match(directory[0], /href="\/reports"/);
-});
-
-test("homepage metadata and structured data are complete", async () => {
+})();
+  await (async () => {
   const html = await read("index.html");
   assert.match(html, /<link rel="canonical" href="https:\/\/irishvisaupdatetracker\.pages\.dev\/">/);
   assert.match(html, /<meta property="og:type" content="website">/);
@@ -351,9 +347,11 @@ test("homepage metadata and structured data are complete", async () => {
   assert.ok(organization.address.addressLocality);
   assert.equal(app.offers.price, "0");
   assert.ok(app.featureList.length >= 3);
+})();
 });
 
-test("trust pages are real pages with the expected content", async () => {
+test("trust pages are real pages with the expected content (+2 more)", async () => {
+  await (async () => {
   for (const [file, needles] of [
     ["about.html", ["About the Irish Visa Decision Tracker", "What it tracks", "What it is not"]],
     ["contact.html", ["Contact and corrections", "Where to send it", "soni.soni.parth@gmail.com"]],
@@ -366,14 +364,12 @@ test("trust pages are real pages with the expected content", async () => {
     assert.match(html, /<link rel="canonical"/);
     for (const needle of needles) assert.match(text, new RegExp(needle));
   }
-});
-
-test("community timelines stays out of the index until it has enough aggregate data", async () => {
+})();
+  await (async () => {
   const html = await read("community-timelines.html");
   assert.match(html, /<meta name="robots" content="noindex, follow">/);
-});
-
-test("sitemap, robots and llms.txt point at the published pages", async () => {
+})();
+  await (async () => {
   const sitemap = await read("sitemap.xml");
   for (const path of ["/", "/about", "/contact", "/corrections", "/privacy"]) {
     assert.match(sitemap, new RegExp(`<loc>https://irishvisaupdatetracker\\.pages\\.dev${path}</loc>`));
@@ -398,6 +394,7 @@ test("sitemap, robots and llms.txt point at the published pages", async () => {
   const llms = await read("llms.txt");
   assert.match(llms, /## When to use this/);
   assert.match(llms, /Accept: text\/markdown/);
+})();
 });
 
 test("every negotiated document maps to a Markdown alternate and an HTML file", () => {

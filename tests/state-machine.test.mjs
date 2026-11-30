@@ -70,7 +70,8 @@ function counter(SM, el) {
   }, el);
 }
 
-test('create projects the initial state onto the host', () => {
+test("create projects the initial state onto the host (+2 more)", async () => {
+  await (async () => {
   const { SM } = boot();
   const el = host();
   const machine = counter(SM, el);
@@ -79,9 +80,8 @@ test('create projects the initial state onto the host', () => {
   assert.equal(el.attrs['data-machine'], 'counter');
   assert.equal(el.attrs['data-machine-state'], 'zero');
   assert.equal(el.attrs['data-counter-state'], 'zero');
-});
-
-test('send follows the declared transition and announces it', () => {
+})();
+  await (async () => {
   const { SM } = boot();
   const el = host();
   const machine = counter(SM, el);
@@ -98,9 +98,8 @@ test('send follows the declared transition and announces it', () => {
   assert.equal(change.detail.event, 'INC');
   assert.equal(change.detail.source, 'send');
   assert.equal(machine.trail.length, 1);
-});
-
-test('an event with no transition changes nothing and returns false', () => {
+})();
+  await (async () => {
   const { SM } = boot();
   const el = host();
   const machine = counter(SM, el);
@@ -109,9 +108,11 @@ test('an event with no transition changes nothing and returns false', () => {
   assert.equal(machine.state, 'zero');
   assert.equal(machine.seq, 0);
   assert.equal(el.events.length, 0);
+})();
 });
 
-test('a guard can refuse a transition', () => {
+test("a guard can refuse a transition (+2 more)", async () => {
+  await (async () => {
   const { SM } = boot();
   const el = host();
   let allowed = false;
@@ -129,9 +130,8 @@ test('a guard can refuse a transition', () => {
   allowed = true;
   assert.equal(machine.send('OPEN'), true);
   assert.equal(machine.state, 'open');
-});
-
-test('a "*" target takes the state named by the event detail', () => {
+})();
+  await (async () => {
   const { SM } = boot();
   const el = host();
   const machine = SM.create('tabs', {
@@ -147,9 +147,8 @@ test('a "*" target takes the state named by the event detail', () => {
   assert.equal(machine.state, 'c');
   assert.equal(machine.send('GO', { to: 'nope' }), false);
   assert.equal(machine.state, 'c');
-});
-
-test('a mirrored machine reads its source and refuses send()', () => {
+})();
+  await (async () => {
   const { SM } = boot();
   const el = host();
   let lit = false;
@@ -169,9 +168,11 @@ test('a mirrored machine reads its source and refuses send()', () => {
   assert.equal(machine.observed, true);
   assert.equal(machine.send('OFF'), false);
   assert.equal(machine.state, 'on');
+})();
 });
 
-test('snapshot reports every machine with its state and events', () => {
+test("snapshot reports every machine with its state and events (+1 more)", async () => {
+  await (async () => {
   const { SM, root } = boot();
   counter(SM, host());
 
@@ -180,9 +181,8 @@ test('snapshot reports every machine with its state and events', () => {
   assert.equal(snapshot.machines.counter.state, 'zero');
   assert.deepEqual(snapshot.machines.counter.events, ['INC']);
   assert.equal(root.attrs['data-machines'], '1');
-});
-
-test('destroy removes the machine and its attributes', () => {
+})();
+  await (async () => {
   const { SM } = boot();
   const el = host();
   const machine = counter(SM, el);
@@ -193,4 +193,5 @@ test('destroy removes the machine and its attributes', () => {
   assert.equal(el.attrs['data-machine'], undefined);
   assert.equal(el.attrs['data-counter-state'], undefined);
   assert.equal(el.attrs['data-machine-state'], undefined);
+})();
 });

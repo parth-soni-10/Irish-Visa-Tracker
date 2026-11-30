@@ -75,7 +75,8 @@ function correctionBody(overrides = {}) {
   }).toString();
 }
 
-test('ledger keeps office, report date, source URL and changed rows', () => {
+test("ledger keeps office, report date, source URL and changed rows (+2 more)", async () => {
+  await (async () => {
   const ledger = buildCorrectionLedger({
     offices: {
       'new-delhi': [REPORT],
@@ -111,9 +112,8 @@ test('ledger keeps office, report date, source URL and changed rows', () => {
   );
   assert.equal(ledger.entries[0].source_url, ledger.entries[0].source_file);
   assert.deepEqual(ledger.entries[0].changed, REPORT.changed);
-});
-
-test('ledger falls back to the office page when a file URL is absent', () => {
+})();
+  await (async () => {
   const ledger = buildCorrectionLedger({
     offices: {
       ankara: [{
@@ -137,9 +137,8 @@ test('ledger falls back to the office page when a file URL is absent', () => {
   assert.equal(ledger.entries[0].source_file, null);
   assert.equal(ledger.entries[0].source_page, 'https://www.ireland.ie/en/turkey/ankara/services/visas/');
   assert.equal(ledger.entries[0].source_url, ledger.entries[0].source_page);
-});
-
-test('GET /api/reports/corrections returns a no-store public ledger', async () => {
+})();
+  await (async () => {
   const response = await router.fetch(
     new Request('https://tracker.test/api/reports/corrections'),
     envWith()
@@ -154,9 +153,11 @@ test('GET /api/reports/corrections returns a no-store public ledger', async () =
   assert.match(changedEntry.report_date, /^\d{4}-\d{2}-\d{2}$/);
   assert.match(changedEntry.source_url, /^https:\/\/www\.ireland\.ie\//);
   assert.ok(changedEntry.office_name);
+})();
 });
 
-test('serves the public correction ledger page', async () => {
+test("serves the public correction ledger page (+2 more)", async () => {
+  await (async () => {
   const response = await router.fetch(
     new Request('https://tracker.test/corrections'),
     envWith()
@@ -166,9 +167,8 @@ test('serves the public correction ledger page', async () => {
   assert.match(html, /<h1>Correction ledger<\/h1>/);
   assert.match(html, /\/api\/reports\/corrections/);
   assert.match(html, /href="\/contact#report-error"/);
-});
-
-test('structured correction reports are validated and stored', async () => {
+})();
+  await (async () => {
   const inserts = [];
   const response = await router.fetch(
     new Request('https://tracker.test/contact', {
@@ -191,9 +191,8 @@ test('structured correction reports are validated and stored', async () => {
   assert.equal(fields.source_url, REPORT.source_file);
   assert.equal(fields.issue, 'wrong_decision');
   assert.equal(fields.application_number, '83289482');
-});
-
-test('a correction report without the required office, date or source is rejected', async () => {
+})();
+  await (async () => {
   for (const [overrides, field] of [
     [{ office: '' }, 'office'],
     [{ report_date: '2026-02-31' }, 'report_date'],
@@ -217,4 +216,5 @@ test('a correction report without the required office, date or source is rejecte
     assert.equal(response.status, 400, field);
     assert.equal(inserts.length, 0, field);
   }
+})();
 });

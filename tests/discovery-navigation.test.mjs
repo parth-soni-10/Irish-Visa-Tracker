@@ -17,7 +17,8 @@ async function page(name) {
   return readFile(file, 'utf8');
 }
 
-test('office pages expose a visible breadcrumb and a related-pages path', async () => {
+test("office pages expose a visible breadcrumb and a related-pages path (+2 more)", async () => {
+  await (async () => {
   for (const slug of OFFICES) {
     const html = await page(`${slug}-visa-decisions.html`);
     assert.match(html, /<nav class="breadcrumbs" aria-label="Breadcrumb">/, `${slug}: no visible breadcrumb`);
@@ -27,9 +28,8 @@ test('office pages expose a visible breadcrumb and a related-pages path', async 
     assert.ok(html.includes(`href="/reports/${slug}"`), `${slug}: related pages do not link the report archive`);
     assert.ok(html.includes('"@type": "BreadcrumbList"'), `${slug}: missing BreadcrumbList schema`);
   }
-});
-
-test('report index and report pages expose breadcrumbs and prior/next navigation', async () => {
+})();
+  await (async () => {
   const index = await page('reports/new-delhi.html');
   assert.match(index, /<nav class="breadcrumbs" aria-label="Breadcrumb">/);
   assert.ok(index.includes('href="/reports"'));
@@ -43,9 +43,8 @@ test('report index and report pages expose breadcrumbs and prior/next navigation
   assert.ok(report.includes('href="/reports/new-delhi/2026-11-25"'));
   assert.ok(report.includes('href="/reports/new-delhi/2026-11-23"'));
   assert.ok(report.includes('aria-label="Related pages"'));
-});
-
-test('date and monthly pages expose a visible breadcrumb', async () => {
+})();
+  await (async () => {
   const date = await page('decisions/2026-11-24.html');
   assert.match(date, /<nav class="breadcrumbs" aria-label="Breadcrumb">/);
   assert.ok(date.includes('href="/decisions"'));
@@ -56,9 +55,11 @@ test('date and monthly pages expose a visible breadcrumb', async () => {
 
   const latest = await page('monthly-report.html');
   assert.match(latest, /<nav class="breadcrumbs" aria-label="Breadcrumb">/);
+})();
 });
 
-test('the rendered homepage keeps task-first links after hydration', async () => {
+test("the rendered homepage keeps task-first links after hydration (+1 more)", async () => {
+  await (async () => {
   const js = await page('scripts/index.js');
   assert.match(js, /class="home-task-strip"/);
   for (const href of [
@@ -70,11 +71,11 @@ test('the rendered homepage keeps task-first links after hydration', async () =>
   ]) {
     assert.ok(js.includes(`href="${href}"`), `homepage task strip is missing ${href}`);
   }
-});
-
-test('every sitemap URL is reachable from the homepage within three clicks', () => {
+})();
+  await (async () => {
   const result = auditDiscovery({ distDir: PAGES });
   assert.deepEqual(result.failures, []);
   assert.ok(result.maxDepth <= 3, `crawl depth is ${result.maxDepth}`);
   assert.ok(result.checked > 100, 'the audit did not read the full sitemap');
+})();
 });

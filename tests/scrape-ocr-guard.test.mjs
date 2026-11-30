@@ -107,7 +107,8 @@ function context(state, ocrImpl) {
   };
 }
 
-test('unreadable scanned Ankara PDF keeps the previous snapshot and report index', async () => {
+test("unreadable scanned Ankara PDF keeps the previous snapshot and report index (+1 more)", async () => {
+  await (async () => {
   const state = setup();
   const beforeOffice = fs.readFileSync(state.officePath);
   const beforeIndex = fs.readFileSync(state.indexPath);
@@ -136,9 +137,8 @@ test('unreadable scanned Ankara PDF keeps the previous snapshot and report index
   } finally {
     fs.rmSync(state.dir, { recursive: true, force: true });
   }
-});
-
-test('readable OCR output is ingested and recorded in the report index', async () => {
+})();
+  await (async () => {
   const state = setup();
   const ocrText = [
     'Application Decisions:',
@@ -170,4 +170,5 @@ test('readable OCR output is ingested and recorded in the report index', async (
   } finally {
     fs.rmSync(state.dir, { recursive: true, force: true });
   }
+})();
 });

@@ -9,7 +9,8 @@ import { onRequestGet, onRequestPost } from '../functions/api/search.js';
 
 const ROOT = fileURLToPath(new URL('../', import.meta.url));
 
-test('the compact index covers every office and keeps tracker rows distinct', async () => {
+test("the compact index covers every office and keeps tracker rows distinct (+2 more)", async () => {
+  await (async () => {
   const outFile = path.join(ROOT, '.cache', 'search-index-test.json');
   await fs.mkdir(path.dirname(outFile), { recursive: true });
   try {
@@ -30,9 +31,8 @@ test('the compact index covers every office and keeps tracker rows distinct', as
   } finally {
     await fs.rm(outFile, { force: true });
   }
-});
-
-test('a rebuild with the same rows keeps generated_at stable', async () => {
+})();
+  await (async () => {
   const outFile = path.join(ROOT, '.cache', 'search-index-determinism.json');
   await fs.mkdir(path.dirname(outFile), { recursive: true });
   try {
@@ -46,9 +46,8 @@ test('a rebuild with the same rows keeps generated_at stable', async () => {
   } finally {
     await fs.rm(outFile, { force: true });
   }
-});
-
-test('the search API rejects filters it cannot honour instead of returning no results', async () => {
+})();
+  await (async () => {
   const env = {
     DB: { prepare() { return { async run() {} }; } },
     ASSETS: { async fetch() { return new Response('missing', { status: 404 }); } },
@@ -83,9 +82,11 @@ test('the search API rejects filters it cannot honour instead of returning no re
   const broken = await post('{not json');
   assert.equal(broken.status, 400);
   assert.match((await broken.json()).error, /valid JSON/);
+})();
 });
 
-test('the search API advertises the office alias and accepts a well-formed range', async () => {
+test("the search API advertises the office alias and accepts a well-formed range (+2 more)", async () => {
+  await (async () => {
   const response = await onRequestGet({
     env: {
       DB: { prepare() { return { async run() {} }; } },
@@ -95,9 +96,8 @@ test('the search API advertises the office alias and accepts a well-formed range
   const body = await response.json();
   assert.ok(body.filters.includes('office'));
   assert.equal(body.aliases.office, 'embassy');
-});
-
-test('the search API accepts the office spelling used by the site forms', async () => {
+})();
+  await (async () => {
   const env = {
     DB: { prepare() { return { async run() {} }; } },
     ASSETS: {
@@ -121,9 +121,8 @@ test('the search API accepts the office spelling used by the site forms', async 
   const payload = await response.json();
   assert.ok(payload.results.length > 0);
   assert.ok(payload.results.every((row) => row.embassy === 'beijing'));
-});
-
-test('the search API answers from the compact index without the full archives', async () => {
+})();
+  await (async () => {
   const env = {
     DB: { prepare() { return { async run() {} }; } },
     ASSETS: {
@@ -150,4 +149,5 @@ test('the search API answers from the compact index without the full archives', 
   assert.equal(payload.results[0].number, '86826162');
   assert.equal(payload.results[0].embassy, 'new-delhi');
   assert.equal(payload.results[0].source, 'tracker');
+})();
 });

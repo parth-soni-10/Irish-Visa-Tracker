@@ -9,7 +9,8 @@ import {
   requiredInternalLinks,
 } from '../tools/audit-search-bots.mjs';
 
-test('a normal HTML response passes the bot check', () => {
+test("a normal HTML response passes the bot check (+2 more)", async () => {
+  await (async () => {
   const result = assessBotResponse({
     pathname: '/irish-visa-decisions-today',
     status: 200,
@@ -19,9 +20,8 @@ test('a normal HTML response passes the bot check', () => {
   });
   assert.equal(result.ok, true);
   assert.deepEqual(result.issues, []);
-});
-
-test('a Cloudflare challenge is a failure, not a successful fetch', () => {
+})();
+  await (async () => {
   const result = assessBotResponse({
     pathname: '/',
     status: 403,
@@ -31,9 +31,8 @@ test('a Cloudflare challenge is a failure, not a successful fetch', () => {
   });
   assert.equal(result.ok, false);
   assert.ok(result.issues.some((issue) => issue.includes('Cloudflare challenge')));
-});
-
-test('a malformed sitemap or wrong key is a failure', () => {
+})();
+  await (async () => {
   const sitemap = assessBotResponse({
     pathname: '/sitemap.xml',
     status: 200,
@@ -55,9 +54,11 @@ test('a malformed sitemap or wrong key is a failure', () => {
   });
   assert.equal(key.ok, false);
   assert.ok(key.issues.some((issue) => issue.includes('does not match')));
+})();
 });
 
-test('a redirect is reported even when the final response is 200', async () => {
+test("a redirect is reported even when the final response is 200 (+2 more)", async () => {
+  await (async () => {
   const report = await auditSearchBots({
     base: 'https://example.test',
     paths: ['/'],
@@ -75,9 +76,8 @@ test('a redirect is reported even when the final response is 200', async () => {
   });
   assert.equal(report.failures.length, 1);
   assert.ok(report.failures[0].issues.some((issue) => issue.includes('redirected to https://elsewhere.test/')));
-});
-
-test('office links must be in the served HTML, not injected later', () => {
+})();
+  await (async () => {
   const routes = ['/new-delhi-visa-decisions', '/beijing-visa-decisions'];
   assert.deepEqual(requiredInternalLinks('/', routes), routes);
   assert.deepEqual(
@@ -91,9 +91,8 @@ test('office links must be in the served HTML, not injected later', () => {
   assert.deepEqual(findMissingLinks(html, routes), ['/beijing-visa-decisions']);
   // The markdown alternate is not the page link Googlebot needs to follow.
   assert.equal(findMissingLinks('<a href="/new-delhi-visa-decisions.md">md</a>', ['/new-delhi-visa-decisions']).length, 1);
-});
-
-test('a page whose office links only exist after JavaScript fails the audit', async () => {
+})();
+  await (async () => {
   const report = await auditSearchBots({
     base: 'https://example.test',
     paths: ['/'],
@@ -108,9 +107,11 @@ test('a page whose office links only exist after JavaScript fails the audit', as
   assert.equal(report.failures.length, 1);
   assert.ok(report.failures[0].issues.some((issue) => issue.includes('missing crawlable link to /new-delhi-visa-decisions')));
   assert.deepEqual(report.failures[0].missingLinks, ['/new-delhi-visa-decisions']);
+})();
 });
 
-test('the audited office list comes from the manifest', () => {
+test("the audited office list comes from the manifest (+1 more)", async () => {
+  await (async () => {
   assert.deepEqual(officeRoutes(), [
     '/new-delhi-visa-decisions',
     '/beijing-visa-decisions',
@@ -119,9 +120,8 @@ test('the audited office list comes from the manifest', () => {
     '/ankara-visa-decisions',
     '/dublin-visa-decisions',
   ]);
-});
-
-test('the audit checks every bot and path with that bot user agent', async () => {
+})();
+  await (async () => {
   const seen = [];
   const report = await auditSearchBots({
     base: 'https://example.test',
@@ -148,4 +148,5 @@ test('the audit checks every bot and path with that bot user agent', async () =>
   assert.equal(report.failures.length, 0);
   assert.equal(report.results.length, 4);
   assert.deepEqual(seen.map((item) => item.userAgent), ['test-bingbot', 'test-bingbot', 'test-yandexbot', 'test-yandexbot']);
+})();
 });

@@ -7,15 +7,15 @@ const ROOT = new URL('../', import.meta.url);
 
 const manifest = JSON.parse(await readFile(new URL('manifest.json', ROOT), 'utf8'));
 
-test('the web app manifest names an identity and a language', () => {
+test("the web app manifest names an identity and a language (+2 more)", async () => {
+  await (async () => {
   assert.equal(manifest.id, '/');
   assert.equal(manifest.lang, 'en');
   assert.equal(manifest.start_url, '/');
   assert.equal(manifest.display, 'standalone');
   assert.equal('screenshots' in manifest, false, 'an empty screenshots array adds nothing');
-});
-
-test('every install shortcut opens a page that exists', async () => {
+})();
+  await (async () => {
   // A shortcut that lands on a legacy tab alias resolves elsewhere: `?tab=analytics`
   // used to open the search tab, so the install menu promised charts it never showed.
   // `home` -> search and `daily` -> the daily history view are intended aliases;
@@ -34,9 +34,8 @@ test('every install shortcut opens a page that exists', async () => {
       assert.ok(existsSync(new URL(icon.src.replace(/^\//, ''), ROOT)), icon.src);
     }
   }
-});
-
-test('every declared icon exists and is a PNG of the size it claims', async () => {
+})();
+  await (async () => {
   for (const icon of manifest.icons) {
     const src = icon.src.replace(/^\//, '');
     assert.ok(existsSync(new URL(src, ROOT)), src);
@@ -45,4 +44,5 @@ test('every declared icon exists and is a PNG of the size it claims', async () =
     const height = bytes.readUInt32BE(20);
     assert.equal(`${width}x${height}`, icon.sizes, src);
   }
+})();
 });

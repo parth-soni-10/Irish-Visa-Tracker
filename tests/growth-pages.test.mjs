@@ -11,7 +11,8 @@ import { pageFamily, refreshCoverage, renderCoverageDashboard, summariseSearchIn
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
-test('the growth hub has a plain link path and a quality-gated date archive', async (t) => {
+test("the growth hub has a plain link path and a quality-gated date archive (+2 more)", async (t) => {
+  await (async (t) => {
   const dist = await mkdtemp(path.join(tmpdir(), 'iv-growth-'));
   t.after(() => rm(dist, { recursive: true, force: true }));
   const result = buildGrowthPages({ assetsRootDir: ROOT, outDir: dist });
@@ -67,9 +68,8 @@ test('the growth hub has a plain link path and a quality-gated date archive', as
   assert.match(datesArchive, /\/decisions\/2026-11-23/);
   assert.match(datesArchive, /\/reports\/new-delhi\/2026-11-23/);
   assert.match(allPages, /\/irish-visa-decision-dates-2026/);
-});
-
-test('trust guides carry a visible byline, reviewed date and a source path', async (t) => {
+})(t);
+  await (async (t) => {
   const dist = await mkdtemp(path.join(tmpdir(), 'iv-growth-trust-'));
   t.after(() => rm(dist, { recursive: true, force: true }));
   buildGrowthPages({ assetsRootDir: ROOT, outDir: dist });
@@ -92,9 +92,8 @@ test('trust guides carry a visible byline, reviewed date and a source path', asy
   assert.match(method, /Latest source file/);
   assert.match(method, /href="\/corrections"/);
   assert.match(method, /isPartOf/);
-});
-
-test('after-decision and bulk pages keep the official-source caveat', async (t) => {
+})(t);
+  await (async (t) => {
   const dist = await mkdtemp(path.join(tmpdir(), 'iv-growth-copy-'));
   t.after(() => rm(dist, { recursive: true, force: true }));
   buildGrowthPages({ assetsRootDir: ROOT, outDir: dist });
@@ -113,9 +112,11 @@ test('after-decision and bulk pages keep the official-source caveat', async (t) 
   const finder = await readFile(path.join(dist, 'find-my-office.html'), 'utf8');
   assert.match(finder, /not a prediction/i);
   assert.match(finder, /scripts\/find-office\.js/);
+})(t);
 });
 
-test('IndexNow covers report permalinks, date pages and growth pages without duplicates', () => {
+test("IndexNow covers report permalinks, date pages and growth pages without duplicates (+2 more)", async () => {
+  await (async () => {
   const urls = buildIndexNowUrls(ROOT);
   assert.equal(new Set(urls).size, urls.length);
   assert.ok(urls.some((url) => /\/reports\/new-delhi\/2026-11-23$/.test(url)));
@@ -130,9 +131,8 @@ test('IndexNow covers report permalinks, date pages and growth pages without dup
   }
   assert.ok(urls.every((url) => url.startsWith('https://irishvisaupdatetracker.pages.dev/')));
   assert.ok(eligibleDecisionDates(ROOT).every((date) => new Date(`${date}T00:00:00Z`).getUTCDay() !== 0 && new Date(`${date}T00:00:00Z`).getUTCDay() !== 6));
-});
-
-test('IndexNow can announce only the URLs changed in a deploy', () => {
+})();
+  await (async () => {
   const urls = buildIndexNowUrls(ROOT);
   const filtered = filterIndexNowUrls(urls, [
     '/irish-visa-decisions-today',
@@ -145,9 +145,8 @@ test('IndexNow can announce only the URLs changed in a deploy', () => {
     'https://irishvisaupdatetracker.pages.dev/help',
     'https://irishvisaupdatetracker.pages.dev/irish-visa-decisions-today',
   ]);
-});
-
-test('the coverage dashboard renders the seed without pretending it is fresh', async () => {
+})();
+  await (async () => {
   const seed = JSON.parse(await readFile(path.join(ROOT, 'data', 'search-coverage.json'), 'utf8'));
   const html = renderCoverageDashboard(seed);
   assert.match(html, /<meta name="robots" content="noindex, follow">/);
@@ -168,9 +167,11 @@ test('the coverage dashboard renders the seed without pretending it is fresh', a
   assert.match(html, /132/);
   assert.match(html, /Request indexing/);
   assert.match(html, /search-coverage/);
+})();
 });
 
-test('leading indicators classify office pages and keep branding narrow', () => {
+test("leading indicators classify office pages and keep branding narrow (+1 more)", async () => {
+  await (async () => {
   assert.equal(pageFamily('https://irishvisaupdatetracker.pages.dev/'), 'homepage');
   assert.equal(pageFamily('/new-delhi-visa-decisions'), 'office');
   assert.equal(pageFamily('/reports/new-delhi/2026-11-26'), 'report');
@@ -196,9 +197,8 @@ test('leading indicators classify office pages and keep branding narrow', () => 
   assert.equal(intent.brandedClicks, 11);
   assert.equal(intent.nonBrandedClicks, 2);
   assert.equal(intent.bingIndexed, 32);
-});
-
-test('the coverage refresh keeps seeded sections when a source has no credentials', async () => {
+})();
+  await (async () => {
   const seed = JSON.parse(await readFile(path.join(ROOT, 'data', 'search-coverage.json'), 'utf8'));
   // No env, and no .dev.vars/.env lookup, so every source is unreachable and
   // nothing is measured against a live API.
@@ -212,4 +212,5 @@ test('the coverage refresh keeps seeded sections when a source has no credential
   assert.match(warnings, /Search Console credentials were not provided/);
   assert.match(warnings, /Bing Webmaster credentials were not provided/);
   assert.match(warnings, /CLOUDFLARE_API_TOKEN is not set/);
+})();
 });

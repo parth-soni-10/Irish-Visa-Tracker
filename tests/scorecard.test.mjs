@@ -3,12 +3,12 @@ import { test } from 'node:test';
 
 import { buildScorecard, quarterOf } from '../tools/scorecard.mjs';
 
-test('quarter labels use the UTC calendar quarter', () => {
+test("quarter labels use the UTC calendar quarter (+2 more)", async () => {
+  await (async () => {
   assert.equal(quarterOf(new Date('2026-01-01T00:00:00Z')).label, '2026-Q1');
   assert.equal(quarterOf(new Date('2026-11-28T00:00:00Z')).label, '2026-Q4');
-});
-
-test('the scorecard reports indexed URLs and leaves absent funnel data unmeasured', () => {
+})();
+  await (async () => {
   const { body } = buildScorecard({
     coverage: {
       gsc: {
@@ -30,9 +30,8 @@ test('the scorecard reports indexed URLs and leaves absent funnel data unmeasure
   assert.match(body, /950 ms/);
   assert.match(body, /Search start → valid search \| Not measured/);
   assert.match(body, /Adding another content page would not change that/);
-});
-
-test('a funnel export produces completion and alert rates', () => {
+})();
+  await (async () => {
   const { body } = buildScorecard({
     coverage: { gsc: { priorityUrls: [], sitemaps: [] } },
     funnel: { events: { search_started: 200, application_search: 100, alert_telegram_click: 10 } },
@@ -40,4 +39,5 @@ test('a funnel export produces completion and alert rates', () => {
   });
   assert.match(body, /50%/);
   assert.match(body, /10%/);
+})();
 });

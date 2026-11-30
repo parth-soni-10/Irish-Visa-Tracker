@@ -25,16 +25,16 @@ async function latestRunDate(name) {
   return rows.map((row) => String(row.run_date).slice(0, 10)).sort().at(-1);
 }
 
-test("custom origins are https-only bare origins", () => {
+test("custom origins are https-only bare origins (+2 more)", async (t) => {
+  await (async () => {
   assert.equal(siteOrigin({}), DEFAULT_SITE_ORIGIN);
   assert.equal(siteOrigin({ SITE_ORIGIN: "https://example.ie" }), "https://example.ie");
   assert.equal(siteOrigin({ SITE_ORIGIN: "https://example.ie/" }), "https://example.ie");
   assert.equal(siteOrigin({ SITE_ORIGIN: "http://example.ie" }), DEFAULT_SITE_ORIGIN);
   assert.equal(siteOrigin({ SITE_ORIGIN: "https://example.ie/path" }), DEFAULT_SITE_ORIGIN);
   assert.equal(siteOrigin({ SITE_ORIGIN: "https://user:pass@example.ie" }), DEFAULT_SITE_ORIGIN);
-});
-
-test("status gets a build-time latest-report row for every office", async (t) => {
+})();
+  await (async (t) => {
   const temp = await mkdtemp(path.join(os.tmpdir(), "status-latest-"));
   t.after(() => rm(temp, { recursive: true, force: true }));
   await copyFile(path.join(ROOT, "status.html"), path.join(temp, "status.html"));
@@ -88,9 +88,8 @@ test("status gets a build-time latest-report row for every office", async (t) =>
   assert.ok(html.includes(`<time datetime="${newDelhi.report_date}">${longDate(newDelhi.report_date)}</time>`));
   const tbody = html.match(/<tbody[^>]*data-latest-reports[^>]*>([\s\S]*?)<\/tbody>/)[1];
   assert.doesNotMatch(tbody, /Loading/);
-});
-
-test("the homepage today line is rewritten from the newest publication", async (t) => {
+})(t);
+  await (async (t) => {
   const temp = await mkdtemp(path.join(os.tmpdir(), "today-line-"));
   t.after(() => rm(temp, { recursive: true, force: true }));
   await copyFile(path.join(ROOT, "index.html"), path.join(temp, "index.html"));
@@ -101,9 +100,11 @@ test("the homepage today line is rewritten from the newest publication", async (
     /As of [^<]+, (?:the newest official office publication is dated [^<]+\. No office has published a newer decision file today\.|an official decision file dated today has been published\.)/,
   );
   assert.match(html, /data-today-line/);
+})(t);
 });
 
-test("the homepage Dataset dates come from their own data files", async (t) => {
+test("the homepage Dataset dates come from their own data files (+2 more)", async (t) => {
+  await (async (t) => {
   const temp = await mkdtemp(path.join(os.tmpdir(), "homepage-dates-"));
   t.after(() => rm(temp, { recursive: true, force: true }));
   const source = await readFile(path.join(ROOT, "index.html"), "utf8");
@@ -120,9 +121,8 @@ test("the homepage Dataset dates come from their own data files", async (t) => {
   assert.match(html, new RegExp(`#dataset-visa-decisions"[\\s\\S]*?"dateModified": "${visaDate}"`));
   assert.match(html, new RegExp(`#dataset-stamp-1g"[\\s\\S]*?"dateModified": "${stampDate}"`));
   assert.match(html, new RegExp(`#dataset-work-permits"[\\s\\S]*?"dateModified": "${permitDate}"`));
-});
-
-test("sitemap lastmod follows each page's data, not the build date", async () => {
+})(t);
+  await (async () => {
   const map = buildLastmodMap(ROOT);
   const manifest = JSON.parse(await readFile(path.join(ROOT, "data", "data_manifest.json"), "utf8"));
   const contentDates = JSON.parse(await readFile(path.join(ROOT, "data", "content-dates.json"), "utf8"));
@@ -154,9 +154,8 @@ test("sitemap lastmod follows each page's data, not the build date", async () =>
   } finally {
     await rm(temp, { recursive: true, force: true });
   }
-});
-
-test("social cards are 1200x630 PNGs for every office and month", async () => {
+})();
+  await (async () => {
   const files = [
     "office-new-delhi.png", "office-beijing.png", "office-abu-dhabi.png",
     "office-abuja.png", "office-ankara.png", "office-dublin.png",
@@ -168,9 +167,11 @@ test("social cards are 1200x630 PNGs for every office and month", async () => {
     assert.equal(buffer.readUInt32BE(16), 1200, file);
     assert.equal(buffer.readUInt32BE(20), 630, file);
   }
+})();
 });
 
-test("daily summaries is scoped to New Delhi and links the cross-office view", async () => {
+test("daily summaries is scoped to New Delhi and links the cross-office view (+2 more)", async () => {
+  await (async () => {
   const html = await readFile(path.join(ROOT, "daily-summaries.html"), "utf8");
   assert.match(html, /<title>New Delhi Ireland Visa Decisions by Date — Daily Counts<\/title>/);
   assert.match(html, /<h1>New Delhi Ireland visa decisions by date<\/h1>/);
@@ -181,9 +182,8 @@ test("daily summaries is scoped to New Delhi and links the cross-office view", a
   assert.match(html, /<section id="recent-days">/);
   assert.match(html, /class="office-table stack-table"/);
   assert.doesNotMatch(html, /<title>Ireland Visa Decisions by Date/);
-});
-
-test("the search baseline records dated, comparable windows", async () => {
+})();
+  await (async () => {
   const baseline = JSON.parse(await readFile(path.join(ROOT, "data", "search-baseline.json"), "utf8"));
   assert.match(baseline.capturedOn, /^\d{4}-\d{2}-\d{2}$/);
   const { current, previous } = baseline.google;
@@ -210,9 +210,8 @@ test("the search baseline records dated, comparable windows", async () => {
   assert.equal(typeof baseline.bing.inboundLinks, "number");
   assert.equal(typeof baseline.bing.inIndex, "number");
   assert.equal(baseline.submissions.date, baseline.capturedOn);
-});
-
-test("Help answers the new query gaps and keeps the FAQ schema in sync", async () => {
+})();
+  await (async () => {
   const html = await readFile(path.join(ROOT, "help.html"), "utf8");
   for (const [id, text] of [
     ["passport", "My result says Approved — where is my passport?"],
@@ -242,4 +241,5 @@ test("Help answers the new query gaps and keeps the FAQ schema in sync", async (
   ]) {
     assert.ok(faq.mainEntity.some((item) => item.name === question), `${question} schema entry is missing`);
   }
+})();
 });

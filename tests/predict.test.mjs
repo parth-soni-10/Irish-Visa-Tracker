@@ -12,7 +12,8 @@ function post(body) {
   });
 }
 
-test('predict returns the transparent baseline, not the unvalidated tree ensemble', async () => {
+test("predict returns the transparent baseline, not the unvalidated tree ensemble (+2 more)", async () => {
+  await (async () => {
   const response = await post({
     application_number: 'IRL2026123456',
     application_date: '2026-01-15',
@@ -29,16 +30,14 @@ test('predict returns the transparent baseline, not the unvalidated tree ensembl
   assert.match(data.prediction.estimated_decision_date, /^2026-\d{2}-\d{2}$/);
   assert.equal(data.prediction.gate.eligible_for_individual_estimates, false);
   assert.match(data.prediction.gate.reason, /baseline/);
-});
-
-test('predict rejects missing dates and unknown embassies', async () => {
+})();
+  await (async () => {
   const missing = await post({ application_date: '', visa_type: 'visit', embassy: 'new-delhi' });
   assert.equal(missing.status, 400);
   const unknown = await post({ application_date: '2026-01-15', visa_type: 'visit', embassy: 'nowhere' });
   assert.equal(unknown.status, 400);
-});
-
-test('predict metadata describes a synthetic prototype, not a guarantee', async () => {
+})();
+  await (async () => {
   const response = await onRequestGet();
   const data = await response.json();
   assert.equal(data.model.training_data, 'synthetic-illustrative');
@@ -46,4 +45,5 @@ test('predict metadata describes a synthetic prototype, not a guarantee', async 
   assert.equal(data.model.validation.eligible_for_individual_estimates, false);
   assert.equal(data.model.metrics, null);
   assert.match(data.model.validation.backtesting, /cannot be shown/);
+})();
 });

@@ -29,7 +29,8 @@ function eventDB() {
   };
 }
 
-test('conversion events accept only the fixed vocabulary', async () => {
+test("conversion events accept only the fixed vocabulary (+2 more)", async () => {
+  await (async () => {
   const env = { DB: eventDB() };
   const accepted = await handleEvents(request({
     event: 'alert_telegram_click',
@@ -57,9 +58,8 @@ test('conversion events accept only the fixed vocabulary', async () => {
   const rejected = await handleEvents(request({ event: 'pasted-free-text', source: 'home' }), env);
   assert.equal(rejected.status, 400);
   assert.equal(env.DB.inserts.length, 5);
-});
-
-test('application numbers are stored only when they are public eight-digit values', async () => {
+})();
+  await (async () => {
   const env = { DB: eventDB() };
   await handleEvents(request({
     event: 'application_search',
@@ -75,9 +75,8 @@ test('application numbers are stored only when they are public eight-digit value
     ['application_search', 'home', '12345678', null, null, null],
     ['application_search', 'home', null, null, null, null]
   ]);
-});
-
-test('a page-session key is validated and stored, while server events stay server-only', async () => {
+})();
+  await (async () => {
   const env = { DB: eventDB() };
   const accepted = await handleEvents(request({
     event: 'homepage_view',
@@ -96,6 +95,7 @@ test('a page-session key is validated and stored, while server events stay serve
   }), env);
   assert.equal(rejected.status, 400);
   assert.equal(env.DB.inserts.length, 1);
+})();
 });
 
 test('the event endpoint rejects non-POST requests and a missing database', async () => {

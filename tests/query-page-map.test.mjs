@@ -3,22 +3,22 @@ import { test } from 'node:test';
 
 import { mapRows, suggestPage } from '../tools/query-page-map.mjs';
 
-test('office and country queries map to the responsible office page', () => {
+test("office and country queries map to the responsible office page (+2 more)", async () => {
+  await (async () => {
   assert.equal(suggestPage('new delhi visa decision').page, '/new-delhi-visa-decisions');
   assert.equal(suggestPage('Nigeria visa approval').page, '/abuja-visa-decisions');
   assert.equal(suggestPage('Beijing Ireland visa').page, '/beijing-visa-decisions');
-});
-
-test('specific intent wins over a generic office page', () => {
+})();
+  await (async () => {
   assert.equal(suggestPage('stamp 1G processing time').page, '/stamp-1g-processing-dates');
   assert.equal(suggestPage('which Irish visa office processed my application').page, '/find-my-office');
   assert.equal(suggestPage('Irish visa decision today').page, '/irish-visa-decisions-today');
   assert.equal(suggestPage('Ireland vfs tracking').page, '/vfs-tracking');
   assert.equal(suggestPage('Ireland data status last updated').page, '/status');
-});
-
-test('unrecognised queries stay on the homepage', () => {
+})();
+  await (async () => {
   assert.deepEqual(suggestPage('ireland visa'), { page: '/', reason: 'General tracker intent' });
+})();
 });
 
 test('the map keeps the Search Console metrics and groups by suggested page', () => {

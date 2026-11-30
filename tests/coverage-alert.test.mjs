@@ -15,7 +15,8 @@ const snapshot = (urls, sitemaps = []) => ({
   }
 });
 
-test('indexed to unknown is a regression; unknown to unknown is not', () => {
+test("indexed to unknown is a regression; unknown to unknown is not (+2 more)", async () => {
+  await (async () => {
   const before = snapshot([
     ['/', 'Submitted and indexed'],
     ['/today', 'URL is unknown to Google'],
@@ -31,21 +32,20 @@ test('indexed to unknown is a regression; unknown to unknown is not', () => {
   assert.equal(alerts[0].kind, 'index-regression');
   assert.equal(alerts[0].subject, '/');
   assert.match(formatAlerts(alerts), /Submitted and indexed → URL is unknown to Google/);
-});
-
-test('a sitemap that gains errors alerts; an unchanged or reduced count does not', () => {
+})();
+  await (async () => {
   const before = snapshot([], [['/sitemap.xml', 0], ['/sitemap-reports.xml', 3]]);
   const after = snapshot([], [['/sitemap.xml', 2], ['/sitemap-reports.xml', 1]]);
   const alerts = diffCoverage(before, after);
   assert.equal(alerts.length, 1);
   assert.equal(alerts[0].kind, 'sitemap-errors');
   assert.match(alerts[0].to, /2 errors/);
-});
-
-test('missing snapshots or missing sections produce no alerts', () => {
+})();
+  await (async () => {
   assert.deepEqual(diffCoverage(null, null), []);
   assert.deepEqual(diffCoverage({}, snapshot([['/', 'Submitted and indexed']])), []);
   assert.equal(formatAlerts([]), '');
+})();
 });
 
 test('coverage state helpers do not confuse indexed with not indexed', () => {

@@ -23,7 +23,8 @@ function blocks(headers) {
   return map;
 }
 
-test('the static layer treats the root icons as immutable, like the router does', async () => {
+test("the static layer treats the root icons as immutable, like the router does (+2 more)", async () => {
+  await (async () => {
   const headers = blocks(await read('_headers'));
   const router = await read('functions/_router.js');
   for (const path of ['/icon.svg', '/apple-touch-icon.png']) {
@@ -35,9 +36,8 @@ test('the static layer treats the root icons as immutable, like the router does'
     assert.match(rules, /Cache-Control: public, max-age=31536000, immutable/, path);
     assert.match(rules, /CDN-Cache-Control: public, max-age=31536000, immutable/, path);
   }
-});
-
-test('the error and internal pages are excluded from the index under every name', async () => {
+})();
+  await (async () => {
   const headers = blocks(await read('_headers'));
 
   for (const selector of ['/search-coverage', '/search-coverage.html']) {
@@ -52,9 +52,8 @@ test('the error and internal pages are excluded from the index under every name'
     assert.match(rules, /X-Robots-Tag: noindex/, selector);
   }
   assert.match(headers.get('/404.html'), /Cache-Control: no-store/);
-});
-
-test('no selector block is declared twice', async () => {
+})();
+  await (async () => {
   const headers = await read('_headers');
   const selectors = headers
     .split(/\r?\n/)
@@ -65,4 +64,5 @@ test('no selector block is declared twice', async () => {
     assert.equal(seen.has(selector), false, `${selector} is declared twice`);
     seen.add(selector);
   }
+})();
 });

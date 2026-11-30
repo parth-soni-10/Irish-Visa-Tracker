@@ -5,7 +5,8 @@ import monitor from '../monitoring/worker.js';
 import { buildWebhookPayload, sendAlert } from '../tools/alert-webhook.mjs';
 import { getRequestId, logEvent, logRequest, withRequestId } from '../functions/monitoring.js';
 
-test('structured logs are JSON and omit query strings', () => {
+test("structured logs are JSON and omit query strings (+2 more)", async () => {
+  await (async () => {
   const originalLog = console.log;
   const lines = [];
   console.log = (line) => lines.push(line);
@@ -28,16 +29,14 @@ test('structured logs are JSON and omit query strings', () => {
   assert.equal(second.path, '/api/search');
   assert.equal(second.request_id, 'req-12345678');
   assert.doesNotMatch(lines[1], /private-value/);
-});
-
-test('request ids prefer a safe CF-Ray and fall back to a UUID', () => {
+})();
+  await (async () => {
   const withRay = new Request('https://tracker.test/', { headers: { 'cf-ray': '8a1b2c3d4e5f-SIN' } });
   assert.equal(getRequestId(withRay), '8a1b2c3d4e5f-SIN');
   const withoutRay = new Request('https://tracker.test/');
   assert.match(getRequestId(withoutRay), /^[0-9a-f-]{36}$/);
-});
-
-test('private API responses default to no-store while explicit public caching survives', () => {
+})();
+  await (async () => {
   const privateResponse = withRequestId(
     new Response('{}'),
     'req-12345678',
@@ -51,9 +50,11 @@ test('private API responses default to no-store while explicit public caching su
     new Request('https://tracker.test/api/search')
   );
   assert.equal(publicResponse.headers.get('Cache-Control'), 'public, max-age=3600');
+})();
 });
 
-test('webhook payloads match the configured provider', () => {
+test("webhook payloads match the configured provider (+2 more)", async () => {
+  await (async () => {
   assert.deepEqual(buildWebhookPayload('https://hooks.slack.com/services/x', 'down'), { text: 'down' });
   assert.deepEqual(buildWebhookPayload('https://discord.com/api/webhooks/x', 'down'), {
     content: 'down',
@@ -64,16 +65,14 @@ test('webhook payloads match the configured provider', () => {
     text: 'down'
   });
   assert.deepEqual(buildWebhookPayload('https://alerts.example.test/hook', 'down'), { text: 'down' });
-});
-
-test('sendAlert reports HTTP failures instead of silently succeeding', async () => {
+})();
+  await (async () => {
   const result = await sendAlert('https://alerts.example.test/hook', 'down', {
     fetchImpl: async () => new Response('nope', { status: 500 })
   }).catch((error) => error);
   assert.match(String(result.message), /HTTP 500/);
-});
-
-test('monitor Worker records a healthy Pages response', async () => {
+})();
+  await (async () => {
   const originalFetch = globalThis.fetch;
   globalThis.fetch = async (url) => {
     assert.equal(String(url), 'https://tracker.test/api/health');
@@ -93,4 +92,5 @@ test('monitor Worker records a healthy Pages response', async () => {
   } finally {
     globalThis.fetch = originalFetch;
   }
+})();
 });

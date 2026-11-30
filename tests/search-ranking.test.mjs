@@ -44,7 +44,8 @@ async function search(body) {
   return response.json();
 }
 
-test('a text query ranks by relevance, not by decision date', async () => {
+test("a text query ranks by relevance, not by decision date (+2 more)", async () => {
+  await (async () => {
   // Before relevance ranking, a newer New Delhi approval outranked every
   // Beijing approval because the results were re-sorted by date.
   const payload = await search({ query: 'approved beijing', limit: 10 });
@@ -54,9 +55,8 @@ test('a text query ranks by relevance, not by decision date', async () => {
     assert.equal(row.embassy, 'beijing');
     assert.equal(row.decision, 'Approved');
   }
-});
-
-test('an exact application number ranks first even for an old decision', async () => {
+})();
+  await (async () => {
   const office = JSON.parse(await fs.readFile(path.join(ROOT, 'data/embassy-new-delhi.json'), 'utf8'));
   const oldest = (office.decisions || [])
     .filter((row) => /^\d{8}$/.test(String(row.number)))
@@ -70,9 +70,8 @@ test('an exact application number ranks first even for an old decision', async (
   assert.ok(payload.results.length);
   assert.equal(String(payload.results[0].number), String(oldest.number));
   assert.equal(payload.results[0].embassy, 'new-delhi');
-});
-
-test('ranking scores stay internal and an explicit sort is still honoured', async () => {
+})();
+  await (async () => {
   const payload = await search({ query: 'approved beijing', limit: 5, sort: 'date_desc' });
   for (const row of payload.results) {
     assert.equal(Object.hasOwn(row, '_search_score'), false);
@@ -80,4 +79,5 @@ test('ranking scores stay internal and an explicit sort is still honoured', asyn
   }
   const dates = payload.results.map((row) => row.date);
   assert.deepEqual(dates, [...dates].sort().reverse());
+})();
 });

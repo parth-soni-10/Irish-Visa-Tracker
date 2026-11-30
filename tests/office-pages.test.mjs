@@ -27,7 +27,8 @@ async function read(name) {
   return readFile(new URL(name, ROOT), "utf8");
 }
 
-test("office pages carry unique crawl metadata and working schema", async () => {
+test("office pages carry unique crawl metadata and working schema (+2 more)", async () => {
+  await (async () => {
   for (const page of PAGES) {
     const html = await read(page.file);
     assert.match(html, new RegExp(`<title>[^<]*${page.name}[^<]*</title>`), page.file);
@@ -65,9 +66,8 @@ test("office pages carry unique crawl metadata and working schema", async () => 
     assert.match(html, /src="\/scripts\/time-mode.js"/, page.file);
     assert.doesNotMatch(html, /src="\/time-mode.js"/, page.file);
   }
-});
-
-test("New Delhi separates the official-file day from later tracker rows", async () => {
+})();
+  await (async () => {
   const html = await read("new-delhi-visa-decisions.html");
   assert.match(html, /href="\/daily-summaries">New Delhi decisions by date<\/a>/);
   assert.match(html, /Latest official-file day/);
@@ -81,9 +81,8 @@ test("New Delhi separates the official-file day from later tracker rows", async 
     /data-office="tracker-latest">\d{1,2} [A-Z][a-z]+ \d{4}: [\d,]+ decisions \([\d,]+ approved, [\d,]+ refused; partial day, not in the .* official file\)/,
   );
   assert.match(html, /partial day, not in the .* official file/);
-});
-
-test("each office page links the tracker, all other offices and its CTA", async () => {
+})();
+  await (async () => {
   for (const page of PAGES) {
     const html = await read(page.file);
     assert.match(html, new RegExp(`\\?tracker=visa&amp;tab=search&amp;office=${page.slug}`, "i"), page.file);
@@ -117,9 +116,11 @@ test("each office page links the tracker, all other offices and its CTA", async 
       assert.doesNotMatch(footer, new RegExp(`href="${other.route}"`), `${page.file} footer repeats ${other.route}`);
     }
   }
+})();
 });
 
-test("the sitemap lists every office page with a lastmod", async () => {
+test("the sitemap lists every office page with a lastmod (+1 more)", async () => {
+  await (async () => {
   const sitemap = await read("sitemap.xml");
   for (const page of PAGES) {
     assert.match(sitemap, new RegExp(`<loc>${SITE}${page.route}</loc>`), page.file);
@@ -127,9 +128,8 @@ test("the sitemap lists every office page with a lastmod", async () => {
     assert.ok(block, `${page.file} is missing a sitemap entry`);
     assert.match(block[0], /<lastmod>\d{4}-\d{2}-\d{2}<\/lastmod>/, page.file);
   }
-});
-
-test("Abu Dhabi excludes Pakistan and cross-links Dublin instead", async () => {
+})();
+  await (async () => {
   const html = await read("abu-dhabi-visa-decisions.html");
   assert.doesNotMatch(html, /<title>[^<]*Pakistan/);
   assert.doesNotMatch(html, /Pakistan,/);
@@ -162,4 +162,5 @@ test("Abu Dhabi excludes Pakistan and cross-links Dublin instead", async () => {
   assert.doesNotMatch(abuDhabiDocs, /title: "[^"]*Pakistan/);
   assert.doesNotMatch(abuDhabiDocs, /countries: "[^"]*Pakistan/);
   assert.match(abuDhabiDocs, /\[Dublin Visa Office\]\(https:\/\/irishvisaupdatetracker\.pages\.dev\/dublin-visa-decisions\)/);
+})();
 });

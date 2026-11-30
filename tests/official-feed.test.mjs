@@ -42,7 +42,8 @@ const manifest = {
   offices: [{ slug: 'new-delhi', name: 'New Delhi' }, { slug: 'beijing', name: 'Beijing' }]
 };
 
-test('feed is one item per official report, newest first, with no applicant rows', () => {
+test("feed is one item per official report, newest first, with no applicant rows (+2 more)", async () => {
+  await (async () => {
   const feed = buildOfficialFeed(reports, { manifest, baseUrl: 'https://tracker.test/' });
   assert.equal(feed.base_url, 'https://tracker.test');
   assert.equal(feed.entries.length, 3);
@@ -52,9 +53,8 @@ test('feed is one item per official report, newest first, with no applicant rows
   assert.equal(feed.entries[0].corrections, 1);
   assert.equal(feed.entries[0].added, 103);
   assert.equal(JSON.stringify(feed).includes('83289482'), false, 'the feed must not expose row-level applicant numbers');
-});
-
-test('feed redirects a retired New Delhi file to the live official page', () => {
+})();
+  await (async () => {
   const feed = buildOfficialFeed({
     offices: {
       'new-delhi': [
@@ -75,9 +75,8 @@ test('feed redirects a retired New Delhi file to the live official page', () => 
   assert.equal(oldEntry.source_file, NDVO_SOURCE_PAGE);
   assert.equal(feed.entries.find((entry) => entry.report_date === '2026-11-26').source_file,
     'https://www.ireland.ie/5384/20261126_NDVO_Visa_Decisions.ods');
-});
-
-test('JSON Feed 1.1 carries the official source and report facts', () => {
+})();
+  await (async () => {
   const json = buildJsonFeed(buildOfficialFeed(reports, { manifest, baseUrl: 'https://tracker.test' }));
   assert.equal(json.version, 'https://jsonfeed.org/version/1.1');
   assert.equal(json.feed_url, 'https://tracker.test/official-file-feed.json');
@@ -88,6 +87,7 @@ test('JSON Feed 1.1 carries the official source and report facts', () => {
   assert.equal(json.items[0].date_published, "2026-11-16T00:00:00.000Z", "pubDate is the report's date, not the observation time");
   assert.equal(json.items[0]._observed_at, "2026-11-17T13:44:49.663Z");
   assert.match(json.items[0].content_text, /Observed by tracker: 2026-11-17T13:44:49\.663Z/);
+})();
 });
 
 test('RSS escapes XML and uses a stable guid', () => {

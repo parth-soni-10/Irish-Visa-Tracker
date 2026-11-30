@@ -9,7 +9,8 @@ const weekly = [
   { report_date: "2026-11-15", decisions: 50, approved: 20, refused: 30 },
 ];
 
-test("one row per file date keeps the largest published row", () => {
+test("one row per file date keeps the largest published row (+2 more)", async () => {
+  await (async () => {
   const rows = seriesFromEntries([
     { report_date: "2026-11-08", decisions: 120, approved: 70, refused: 50 },
     { report_date: "2026-11-08", decisions: 200, approved: 150, refused: 50 },
@@ -18,9 +19,8 @@ test("one row per file date keeps the largest published row", () => {
   ]);
   assert.deepEqual(rows.map((row) => row.date), ["2026-11-01", "2026-11-08"]);
   assert.equal(rows[1].decisions, 200);
-});
-
-test("weekly reports are summed because each covers its own period", () => {
+})();
+  await (async () => {
   const analysis = officeAnalysis("abuja", weekly);
   assert.equal(analysis.kind, "weekly");
   assert.equal(analysis.rows, 3);
@@ -31,9 +31,8 @@ test("weekly reports are summed because each covers its own period", () => {
   assert.equal(analysis.cadenceDays, 7);
   assert.equal(analysis.largest.decisions, 200);
   assert.equal(analysis.smallest.decisions, 50);
-});
-
-test("a cumulative file is never summed and reports growth between files", () => {
+})();
+  await (async () => {
   const analysis = officeAnalysis("new-delhi", [
     { report_date: "2026-11-20", decisions: 43600, approved: 36700, refused: 6900 },
     { report_date: "2026-11-23", decisions: 43800, approved: 36932, refused: 6868 },
@@ -48,9 +47,11 @@ test("a cumulative file is never summed and reports growth between files", () =>
   assert.match(html, /not 87,400|43,800/);
   assert.match(html, /What this file cannot tell you/);
   assert.match(html, /publication output, not demand/);
+})();
 });
 
-test("a single snapshot shows only measures that mean something", () => {
+test("a single snapshot shows only measures that mean something (+2 more)", async () => {
+  await (async () => {
   const analysis = officeAnalysis("beijing", [
     { report_date: "2026-11-01", decisions: 13724, approved: 11373, refused: 2351 },
   ], { checkedDate: "2026-11-21" });
@@ -77,9 +78,8 @@ test("a single snapshot shows only measures that mean something", () => {
   assert.match(html, /Age at last check/);
   assert.doesNotMatch(html, /Publication cadence/);
   assert.match(html, /Snapshot, not a series/);
-});
-
-test("a cumulative office compares its files without a median-per-file nonsense", () => {
+})();
+  await (async () => {
   const analysis = officeAnalysis("new-delhi", [
     { report_date: "2026-11-20", decisions: 43600, approved: 36700, refused: 6900 },
     { report_date: "2026-11-23", decisions: 43800, approved: 36932, refused: 6868 },
@@ -92,14 +92,14 @@ test("a cumulative office compares its files without a median-per-file nonsense"
   // A median of running totals would describe the archive's length, not the office.
   assert.doesNotMatch(html, /Median decisions per/);
   assert.doesNotMatch(html, /Largest file|Smallest file/);
-});
-
-test("comparable weekly reports keep the range and the extremes", () => {
+})();
+  await (async () => {
   const html = officeAnalysisHtml(officeAnalysis("abuja", weekly), { name: "Abuja" });
   assert.match(html, /Approval share range/);
   assert.match(html, /Median decisions per report/);
   assert.match(html, /Largest report/);
   assert.match(html, /Smallest report/);
+})();
 });
 
 test("an empty series makes no claim", () => {

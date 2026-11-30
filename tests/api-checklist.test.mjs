@@ -17,15 +17,15 @@ function assertNoStore(response) {
   assert.match(response.headers.get('Cache-Control') || '', /no-store/);
 }
 
-test('checklist answers a malformed body with 400, not 500', async () => {
+test("checklist answers a malformed body with 400, not 500 (+2 more)", async () => {
+  await (async () => {
   const response = await post('{');
   assert.equal(response.status, 400);
   assertNoStore(response);
   const data = await response.json();
   assert.match(data.error, /valid JSON/);
-});
-
-test('checklist keeps its personalized response out of every cache', async () => {
+})();
+  await (async () => {
   const response = await post({ visa_type: 'study', embassy: 'new-delhi', age: 17 });
   assert.equal(response.status, 200);
   assertNoStore(response);
@@ -38,9 +38,8 @@ test('checklist keeps its personalized response out of every cache', async () =>
   const invalid = await post({ visa_type: 'nope', embassy: 'new-delhi' });
   assert.equal(invalid.status, 400);
   assertNoStore(invalid);
-});
-
-test('checklist copies only the profile fields it reads', async () => {
+})();
+  await (async () => {
   const response = await post({
     visa_type: 'study',
     embassy: 'new-delhi',
@@ -51,6 +50,7 @@ test('checklist copies only the profile fields it reads', async () => {
   assert.equal(data.checklist.applicant_profile.age, 30);
   assert.equal(data.checklist.applicant_profile.nationality, 'India');
   assert.equal('tracer' in data.checklist.applicant_profile, false);
+})();
 });
 
 test('checklist info lists the profile fields it accepts', async () => {

@@ -18,7 +18,8 @@ function unicodeRanges(rule) {
   return declared ? declared[1].split(',').map((range) => range.trim()) : [];
 }
 
-test('the latin-ext subset stays behind its own unicode-range', () => {
+test("the latin-ext subset stays behind its own unicode-range (+2 more)", async () => {
+  await (async () => {
   const faces = faceRules(read('styles/index.css'));
   const latin = faces.find((rule) => rule.includes("'/fonts/inter-latin.woff2'"));
   const latinExt = faces.find((rule) => rule.includes("'/fonts/inter-latin-ext.woff2'"));
@@ -32,9 +33,8 @@ test('the latin-ext subset stays behind its own unicode-range', () => {
   assert.ok(!unicodeRanges(latin).includes('U+0100-02BA'));
   assert.ok(unicodeRanges(latinExt).includes('U+0100-02BA'));
   assert.ok(!unicodeRanges(latinExt).includes('U+0000-00FF'));
-});
-
-test('only the latin subset is ever preloaded, and never on the homepage', () => {
+})();
+  await (async () => {
   const pages = [];
   const walk = (dir) => {
     for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
@@ -62,9 +62,8 @@ test('only the latin subset is ever preloaded, and never on the homepage', () =>
   // and the preload competed with the stylesheet (see the discovery audit).
   const homepage = preloads.filter((preload) => /^(\.pages-dist\/)?index\.html$/.test(preload.file));
   assert.deepEqual(homepage, []);
-});
-
-test('pages that render no latin-ext text only reference the latin file', () => {
+})();
+  await (async () => {
   // The trust pages and the shared site chrome carry no latin-ext text, so they
   // declare one face instead of two. Only the dashboard stylesheet knows the
   // extended subset, and its unicode-range keeps it unloaded until it is needed.
@@ -74,4 +73,5 @@ test('pages that render no latin-ext text only reference the latin file', () => 
     assert.ok(!source.includes('/fonts/inter-latin-ext.woff2'), `${file} does not reference the latin-ext subset`);
     assert.ok(!source.includes('unicode-range'), `${file} declares no ranged faces to evaluate`);
   }
+})();
 });

@@ -9,7 +9,8 @@ import { injectHomeLatestReports } from "../tools/deploy-pages.mjs";
 
 const ROOT = fileURLToPath(new URL("../", import.meta.url));
 
-test("homepage latest-report block links one dated permalink per office", async (t) => {
+test("homepage latest-report block links one dated permalink per office (+1 more)", async (t) => {
+  await (async (t) => {
   const manifest = JSON.parse(await readFile(path.join(ROOT, "data", "data_manifest.json"), "utf8"));
   const archive = JSON.parse(await readFile(path.join(ROOT, "data", "reports", "index.json"), "utf8"));
   assert.ok(Array.isArray(manifest.offices));
@@ -55,9 +56,8 @@ test("homepage latest-report block links one dated permalink per office", async 
     assert.ok(row, `${office.slug} row`);
     assert.equal((row[0].match(/<a /g) || []).length, 1, `${office.slug} has one link, not two`);
   }
-});
-
-test("homepage latest block keeps today and VFS links and the footer links the all-pages index", async () => {
+})(t);
+  await (async () => {
   const homepage = await readFile(path.join(ROOT, "index.html"), "utf8");
   const block = homepage.match(/<section class="latest-official"[\s\S]*?<\/section>/);
   assert.ok(block, "latest official reports block is missing");
@@ -73,4 +73,5 @@ test("homepage latest block keeps today and VFS links and the footer links the a
   assert.match(footer[0], /All pages index:/);
   assert.match(footer[0], /href="\/all-pages"/);
   assert.match(footer[0], /href="\/sitemap\.xml"/);
+})();
 });

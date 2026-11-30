@@ -5,28 +5,28 @@ import { auditMentions, classifyMention } from "../tools/link-reclamation.mjs";
 
 const SITE = "https://irishvisaupdatetracker.pages.dev";
 
-test("an anchor to the site is a link, not just a mention", () => {
+test("an anchor to the site is a link, not just a mention (+2 more)", async () => {
+  await (async () => {
   const html = '<p>Source: <a href="https://irishvisaupdatetracker.pages.dev/data-study">the tracker</a></p>';
   assert.equal(classifyMention(html, SITE).status, "linked");
-});
-
-test("a mention without a link is unlinked", () => {
+})();
+  await (async () => {
   const html = "<p>According to the Irish Visa Decision Tracker, approvals rose.</p>";
   const result = classifyMention(html, SITE);
   assert.equal(result.status, "unlinked");
   assert.equal(result.detail, "Irish Visa Decision Tracker");
-});
-
-test("a bare host in prose counts as an unlinked mention", () => {
+})();
+  await (async () => {
   const html = "<p>Data from irishvisaupdatetracker.pages.dev shows 43,800 decisions.</p>";
   assert.equal(classifyMention(html, SITE).status, "unlinked");
+})();
 });
 
-test("an unrelated page is none, not a missing link", () => {
+test("an unrelated page is none, not a missing link (+2 more)", async () => {
+  await (async () => {
   assert.equal(classifyMention("<p>Irish visa processing times explained.</p>", SITE).status, "none");
-});
-
-test("an unreachable page is reported separately from an unlinked one", async () => {
+})();
+  await (async () => {
   const report = await auditMentions([
     "https://example.test/ok",
     "https://example.test/down",
@@ -46,9 +46,8 @@ test("an unreachable page is reported separately from an unlinked one", async ()
   assert.equal(report.unreachable, 1);
   assert.equal(report.linked, 0);
   assert.equal(report.rows.find((row) => row.status === "invalid").detail, "not an http(s) URL");
-});
-
-test("a non-HTML response is not treated as a page without a link", async () => {
+})();
+  await (async () => {
   const report = await auditMentions(["https://example.test/file.pdf"], {
     origin: SITE,
     fetchImpl: async () => new Response("%PDF", {
@@ -58,4 +57,5 @@ test("a non-HTML response is not treated as a page without a link", async () => 
   });
   assert.equal(report.rows[0].status, "unreachable");
   assert.match(report.rows[0].detail, /not HTML/);
+})();
 });

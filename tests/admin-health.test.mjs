@@ -63,7 +63,8 @@ function stubFetch() {
   return () => { globalThis.fetch = original; };
 }
 
-test('health and quality reject a missing or invalid token', async () => {
+test("health and quality reject a missing or invalid token (+2 more)", async () => {
+  await (async () => {
   for (const handler of [handleScraperHealth, handleDataQuality]) {
     const missing = await handler(request('/api/admin/health'), env());
     assert.equal(missing.status, 401);
@@ -80,9 +81,8 @@ test('health and quality reject a missing or invalid token', async () => {
     );
     assert.equal(noDb.status, 503);
   }
-});
-
-test('scraper health reports every office from the published snapshots', async () => {
+})();
+  await (async () => {
   const restore = stubFetch();
   try {
     const response = await handleScraperHealth(
@@ -106,9 +106,8 @@ test('scraper health reports every office from the published snapshots', async (
   } finally {
     restore();
   }
-});
-
-test('data quality reports completeness and a monthly trend per office', async () => {
+})();
+  await (async () => {
   const restore = stubFetch();
   try {
     const response = await handleDataQuality(
@@ -130,4 +129,5 @@ test('data quality reports completeness and a monthly trend per office', async (
   } finally {
     restore();
   }
+})();
 });

@@ -45,7 +45,8 @@ function office(overrides = {}) {
   };
 }
 
-test("relative age changes at the UTC midnight boundary", () => {
+test("relative age changes at the UTC midnight boundary (+2 more)", async () => {
+  await (async () => {
   const freshness = loadClient();
   const before = freshness.compute(office(), new Date("2026-11-14T23:59:59Z"));
   const after = freshness.compute(office(), new Date("2026-11-15T00:00:00Z"));
@@ -55,9 +56,8 @@ test("relative age changes at the UTC midnight boundary", () => {
   assert.equal(after.age_days, 8);
   assert.equal(after.age_label, "8 days old");
   assert.equal(freshness.ageLabel(2, true), "2 days old at last build");
-});
-
-test("New Delhi's next file is judged on the New Delhi calendar day", () => {
+})();
+  await (async () => {
   const freshness = loadClient();
   const delhi = office({ slug: "new-delhi", name: "New Delhi", report_date: "2026-11-26", cadence_days: 1 });
 
@@ -72,9 +72,8 @@ test("New Delhi's next file is judged on the New Delhi calendar day", () => {
   const view = freshness.compute(delhi, new Date("2026-11-27T23:30:00Z"));
   assert.match(view.due_label, /Due since 27 November 2026/);
   assert.doesNotMatch(view.due_label, /Expected 30 November/);
-});
-
-test("a missed weekly window becomes overdue at UTC midnight", () => {
+})();
+  await (async () => {
   const freshness = loadClient();
   const before = freshness.compute(office(), new Date("2026-11-14T23:59:59Z"));
   const after = freshness.compute(office(), new Date("2026-11-15T00:00:00Z"));
@@ -85,9 +84,11 @@ test("a missed weekly window becomes overdue at UTC midnight", () => {
   assert.equal(after.overdue, true);
   assert.match(after.due_label, /Due since 14 November 2026 — not yet published/);
   assert.match(after.next_due_label, /Next expected 21 November 2026/);
+})();
 });
 
-test("New Delhi weekend boundaries keep a Friday report expected, not overdue", () => {
+test("New Delhi weekend boundaries keep a Friday report expected, not overdue (+2 more)", async () => {
+  await (async () => {
   const freshness = loadClient();
   const newDelhi = office({
     slug: "new-delhi",
@@ -109,9 +110,8 @@ test("New Delhi weekend boundaries keep a Friday report expected, not overdue", 
   assert.match(saturday.due_label, /Expected 23 November 2026/);
   assert.match(sunday.due_label, /Expected 23 November 2026/);
   assert.equal(tuesday.overdue, true);
-});
-
-test("the browser paint updates tagged static rows from absolute dates", () => {
+})();
+  await (async () => {
   const officeBlock = { getAttribute: () => "abuja", innerHTML: "" };
   const age = { textContent: "14 days old at last build · Due since 14 Nov 2026" };
   const pill = {
@@ -142,9 +142,8 @@ test("the browser paint updates tagged static rows from absolute dates", () => {
   assert.match(officeBlock.innerHTML, /expected since 14 November 2026/);
   assert.equal(age.textContent, "14 days old · Due since 14 Nov 2026");
   assert.equal(pill.className, "status-pill is-warn");
-});
-
-test("a failed refresh explains the failed check, not the office's snapshot format", () => {
+})();
+  await (async () => {
   const freshness = loadClient();
   const beijing = office({
     slug: "beijing",
@@ -159,6 +158,7 @@ test("a failed refresh explains the failed check, not the office's snapshot form
   assert.match(view.search_impact, /^We couldn't refresh Beijing this time\./);
   assert.match(view.search_impact, /latest official report is 1 November 2026/);
   assert.doesNotMatch(view.search_impact, /Live snapshot/);
+})();
 });
 
 test("schedule view keeps Dublin on Tuesdays and Abuja on its report cadence", () => {

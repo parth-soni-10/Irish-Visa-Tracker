@@ -69,7 +69,8 @@ function send(res, status, type, body) {
   res.end(body);
 }
 
-test('deploy verifier removes only the Pages analytics injection', () => {
+test("deploy verifier removes only the Pages analytics injection (+2 more)", async () => {
+  await (async () => {
   const local = '<!doctype html><html><body><h1>Tracker</h1>\n</body></html>\n';
   const live =
     '<!doctype html><html><body><h1>Tracker</h1>\n' +
@@ -77,9 +78,8 @@ test('deploy verifier removes only the Pages analytics injection', () => {
     '</body></html>\n';
   assert.equal(stripCloudflareAnalytics(live), local);
   assert.equal(normaliseAsset('index.html', Buffer.from(live)).toString('utf8'), local);
-});
-
-test('deploy verifier normalises CRLF for text but not binary files', () => {
+})();
+  await (async () => {
   const html = Buffer.from('<p>line</p>\r\n<p>next</p>\r\n');
   assert.equal(normaliseAsset('page.html', html).toString('utf8'), '<p>line</p>\n<p>next</p>\n');
 
@@ -88,38 +88,39 @@ test('deploy verifier normalises CRLF for text but not binary files', () => {
 
   const csv = Buffer.from('office,decisions\r\nNew Delhi,43599\r\n');
   assert.equal(normaliseAsset('data/snapshots/2026-11-20/office-summary.csv', csv).toString('utf8'), 'office,decisions\nNew Delhi,43599\n');
-});
-
-test('deploy verifier ignores the generated timestamp in the search indexes', () => {
+})();
+  await (async () => {
   const first = Buffer.from(JSON.stringify({ generated_at: '2026-11-17T10:00:00Z', rows: [['x']] }));
   const second = Buffer.from(JSON.stringify({ generated_at: '2026-11-17T11:00:00Z', rows: [['x']] }));
   for (const name of ['data/search_fallback.json', 'data/search_preview.json']) {
     assert.deepEqual(normaliseAsset(name, first), normaliseAsset(name, second), name);
   }
+})();
 });
 
-test('deploy verifier skips Pages-consumed platform files', () => {
+test("deploy verifier skips Pages-consumed platform files (+2 more)", async () => {
+  await (async () => {
   assert.equal(isIgnored('_redirects'), true);
   assert.equal(isIgnored('_headers'), true);
   assert.equal(isIgnored('404.html'), true);
   assert.equal(isIgnored('index.html'), false);
-});
-
-test('deploy verifier ignores the status table build clock', () => {
+})();
+  await (async () => {
   const first = '<time id="latest-reports-generated" datetime="2026-11-17T10:00:00Z">10:00 UTC</time>';
   const second = '<time id="latest-reports-generated" datetime="2026-11-17T11:00:00Z">11:00 UTC</time>';
   assert.equal(stripGeneratedBuildTime(first), '<time id="latest-reports-generated"></time>');
   assert.equal(stripGeneratedBuildTime(first), stripGeneratedBuildTime(second));
-});
-
-test('deploy verifier ignores the today page build clock', () => {
+})();
+  await (async () => {
   const first = '<strong>Page built:</strong> <time datetime="2026-11-17T10:00:00Z">17 November 2026 at 10:00</time> Dublin time';
   const second = '<strong>Page built:</strong> <time datetime="2026-11-17T11:00:00Z">17 November 2026 at 11:00</time> Dublin time';
   assert.equal(stripGeneratedBuildTime(first), '<strong>Page built:</strong><time></time> Dublin time');
   assert.equal(stripGeneratedBuildTime(first), stripGeneratedBuildTime(second));
+})();
 });
 
-test('deploy verifier retries a transient edge mismatch', async (t) => {
+test("deploy verifier retries a transient edge mismatch (+2 more)", async (t) => {
+  await (async (t) => {
   const commit = 'a'.repeat(40);
   const dist = makeDist(commit);
   let assetRequests = 0;
@@ -143,9 +144,8 @@ test('deploy verifier retries a transient edge mismatch', async (t) => {
   assert.match(result.stdout, /Deployment verified/);
   assert.match(result.stdout, /after 2 attempts/);
   assert.ok(assetRequests >= 2, `expected a retry, saw ${assetRequests} asset request(s)`);
-});
-
-test('deploy verifier accepts a newer deployment taking over', async (t) => {
+})(t);
+  await (async (t) => {
   const commit = 'b'.repeat(40);
   const newer = 'c'.repeat(40);
   const dist = makeDist(commit);
@@ -172,9 +172,8 @@ test('deploy verifier accepts a newer deployment taking over', async (t) => {
   assert.match(result.stdout, /Deployment superseded/);
   assert.match(result.stdout, new RegExp(newer.slice(0, 12)));
   assert.match(fs.readFileSync(outputPath, 'utf8'), /superseded=true/);
-});
-
-test('deploy verifier still fails on persistent content differences', async (t) => {
+})(t);
+  await (async (t) => {
   const commit = 'd'.repeat(40);
   const dist = makeDist(commit);
   const { base, close } = await startServer((req, res) => {
@@ -193,4 +192,5 @@ test('deploy verifier still fails on persistent content differences', async (t) 
   assert.equal(result.code, 1, result.stderr + result.stdout);
   assert.match(result.stderr, /artifacts still differ/);
   assert.match(result.stderr, /asset\.txt: content differs/);
+})(t);
 });

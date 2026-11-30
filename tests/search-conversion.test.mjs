@@ -5,16 +5,16 @@ import { test } from 'node:test';
 const ROOT = new URL('../', import.meta.url);
 const read = (name) => readFile(new URL(name, ROOT), 'utf8');
 
-test('the homepage answers the query in visible copy and keeps freshness current', async () => {
+test("the homepage answers the query in visible copy and keeps freshness current (+2 more)", async () => {
+  await (async () => {
   const html = await read('index.html');
   assert.match(html, /What this page answers/);
   assert.match(html, /<strong>Is my number published\?<\/strong>/);
   assert.match(html, /data-freshness-line/);
   assert.match(html, /Next expected New Delhi update/);
   assert.match(html, /Last checked/);
-});
-
-test('primary search forms keep the office selector behind an optional disclosure', async () => {
+})();
+  await (async () => {
   const [script, html] = await Promise.all([read('scripts/index.js'), read('index.html')]);
   const homeForm = script.slice(script.indexOf('home-lookup-form'), script.indexOf('home-search-options'));
   const landingForm = html.slice(html.indexOf('class="landing-search"'), html.indexOf('landing-search-options'));
@@ -24,9 +24,8 @@ test('primary search forms keep the office selector behind an optional disclosur
   assert.match(script, /<details class="search-options" id="home-search-options">/);
   assert.match(html, /<details class="search-options landing-search-options">/);
   assert.match(html, /All six offices are searched by default/);
-});
-
-test('the landing hero ships in the HTML so LCP does not wait for the bundle', async () => {
+})();
+  await (async () => {
   const [script, html] = await Promise.all([read('scripts/index.js'), read('index.html')]);
   const hero = html.match(/<div class="landing-wrap page-title-block" data-landing-hero>([\s\S]*?)<article class="static-fallback"/);
   assert.ok(hero, 'static landing hero is missing');
@@ -39,9 +38,11 @@ test('the landing hero ships in the HTML so LCP does not wait for the bundle', a
   assert.equal((html.match(/id="landing-q"/g) || []).length, 1, 'landing search id must appear once');
   assert.match(script, /querySelector\('\.landing-wrap\[data-landing-hero\]'\)/);
   assert.match(script, /staticFallback\.remove\(\)/);
+})();
 });
 
-test('funnel events carry device and office dimensions', async () => {
+test("funnel events carry device and office dimensions (+2 more)", async () => {
+  await (async () => {
   const script = await read('scripts/index.js');
   assert.match(script, /trackConversion\('homepage_view', 'landing'\)/);
   assert.match(script, /trackSearchStarted\('landing'\)/);
@@ -50,27 +51,27 @@ test('funnel events carry device and office dimensions', async () => {
   assert.match(script, /window\.__IVT_TRACK__ = trackConversion/);
   assert.match(script, /device: \(document\.body/);
   assert.match(script, /payload\.office = selectedOffice/);
-});
-
-test('push permission outcomes are part of the activation vocabulary', async () => {
+})();
+  await (async () => {
   const push = await read('scripts/index-push.js');
   assert.match(push, /push_permission_granted/);
   assert.match(push, /push_permission_denied/);
   assert.match(push, /push_subscribed/);
   assert.match(push, /push_subscription_failed/);
   assert.match(push, /window\.__IVT_TRACK__/);
-});
-
-test('result and saved-application alert CTAs use the direct handoff', async () => {
+})();
+  await (async () => {
   const script = await read('scripts/index.js');
   assert.match(script, /window\.__IVT_TELEGRAM_POLL__ = pollTelegramLink/);
   assert.match(script, /openAlertForResult\(number, office, 'lookup_empty', btn\)/);
   assert.match(script, /openAlertForResult\(\s*telegram\.getAttribute\('data-watch-notify-telegram'\),/);
   assert.match(script, /alert_telegram_link_confirmed/);
   assert.match(script, /trackConversion\('alert_prompt_view', 'watch_notify', office\)/);
+})();
 });
 
-test('funnel instrumentation deduplicates searches and records card CTAs', async () => {
+test("funnel instrumentation deduplicates searches and records card CTAs (+1 more)", async () => {
+  await (async () => {
   const script = await read('scripts/index.js');
   assert.match(script, /function trackSearchStarted\(source, office\)/);
   assert.match(script, /function trackApplicationSearch\(term, source, office\)/);
@@ -80,9 +81,8 @@ test('funnel instrumentation deduplicates searches and records card CTAs', async
   assert.match(script, /trackAlertCtaView\(term, 'lookup_empty', homeSearchOffice\)/);
   assert.match(script, /trackAlertCtaView\(term, 'lookup_result', homeSearchOffice\)/);
   assert.match(script, /trackConversion\('watchlist_added', 'lookup_result', office\)/);
-});
-
-test('search guidance, result recovery and install prompts are present', async () => {
+})();
+  await (async () => {
   const [script, html] = await Promise.all([read('scripts/index.js'), read('index.html')]);
   assert.match(script, /function searchFormatState/);
   assert.match(script, /data-home-search-format/);
@@ -93,4 +93,5 @@ test('search guidance, result recovery and install prompts are present', async (
   assert.match(script, /Why a number may be missing/);
   assert.match(script, /function promptPWAInstall/);
   assert.match(script, /data-pwa-install/);
+})();
 });

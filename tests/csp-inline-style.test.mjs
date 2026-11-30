@@ -13,7 +13,8 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
 const read = (relative) => fs.readFileSync(path.join(ROOT, relative), 'utf8');
 
-test('the build writes well-formed inline stylesheet hashes for every inlined page', () => {
+test("the build writes well-formed inline stylesheet hashes for every inlined page (+2 more)", async () => {
+  await (async () => {
   const module = read('functions/_csp-inline-style.js');
   const match = module.match(/INLINE_STYLE_SHA256S = (\[[^\]]*\])/);
   assert.ok(match, 'the generated module exports INLINE_STYLE_SHA256S');
@@ -22,9 +23,8 @@ test('the build writes well-formed inline stylesheet hashes for every inlined pa
   for (const hash of hashes) {
     assert.match(hash, /^sha256-[A-Za-z0-9+/]{43}=$/, 'the value is a base64 SHA-256 digest');
   }
-});
-
-test('the CSP adds every hash as a quoted style-src-elem source', () => {
+})();
+  await (async () => {
   const router = read('functions/_router.js');
   assert.match(router, /import \{ INLINE_STYLE_SHA256S \} from '\.\/_csp-inline-style\.js'/);
   assert.match(
@@ -33,9 +33,9 @@ test('the CSP adds every hash as a quoted style-src-elem source', () => {
     'a CSP hash source must be single-quoted, or the browser ignores it',
   );
   assert.doesNotMatch(router, /style-src-elem 'self' 'unsafe-inline'/);
-});
-
-test('the inliner normalises line endings before hashing', () => {
+})();
+  await (async () => {
   const build = read('tools/deploy-pages.mjs');
   assert.match(build, /\.replace\(\/\\r\\n\?\/g, '\\n'\)/, 'CRLF from a Windows checkout would change the hash');
+})();
 });

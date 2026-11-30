@@ -58,7 +58,8 @@ function post(body) {
   });
 }
 
-test('client errors accept only the fixed vocabulary', async () => {
+test("client errors accept only the fixed vocabulary (+2 more)", async () => {
+  await (async () => {
   const env = { DB: metricDB() };
   const accepted = await handleClientError(post({ kind: 'script_error', path: '/help?q=private' }), env);
   assert.equal(accepted.status, 202);
@@ -67,19 +68,18 @@ test('client errors accept only the fixed vocabulary', async () => {
   const rejected = await handleClientError(post({ kind: 'free text', path: '/help' }), env);
   assert.equal(rejected.status, 400);
   assert.equal(env.DB.rows.client_errors.length, 1);
-});
-
-test('client error paths never retain query strings or arbitrary characters', () => {
+})();
+  await (async () => {
   assert.equal(sanitizePath('/reports/new-delhi/2026-11-24?utm=1'), '/reports/new-delhi/2026-11-24');
   assert.equal(sanitizePath('/<script>'), '/');
   assert.equal(sanitizePath('https://elsewhere.test/private'), '/');
-});
-
-test('percentiles and durations are bounded', () => {
+})();
+  await (async () => {
   assert.equal(percentile([100, 200, 900], 95), 900);
   assert.equal(percentile([], 95), null);
   assert.equal(clampDuration(-10), 0);
   assert.equal(clampDuration(999999), 60000);
+})();
 });
 
 test('search latency reports samples, failures, p95 and the target', async () => {

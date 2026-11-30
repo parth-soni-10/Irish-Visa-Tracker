@@ -28,7 +28,8 @@ async function page(name) {
   return readFile(file, 'utf8');
 }
 
-test('the homepage office cards agree with data/freshness.json', async () => {
+test("the homepage office cards agree with data/freshness.json (+2 more)", async () => {
+  await (async () => {
   const html = await page('index.html');
   for (const office of freshness.offices) {
     const label = office.snapshot ? 'snapshot' : 'file';
@@ -38,9 +39,8 @@ test('the homepage office cards agree with data/freshness.json', async () => {
       `${office.slug} card says something else; expected "${expected}"`,
     );
   }
-});
-
-test('the homepage summary, status table and office pages use the same latest dates', async () => {
+})();
+  await (async () => {
   const index = await page('index.html');
   const delhi = freshness.bySlug['new-delhi'];
   assert.ok(
@@ -71,9 +71,8 @@ test('the homepage summary, status table and office pages use the same latest da
       `${office.slug} office page report date disagrees with freshness.json`,
     );
   }
-});
-
-test('the status table names each office searchable window', async () => {
+})();
+  await (async () => {
   const html = await page('status.html');
   assert.ok(html.includes('Searchable in tracker'));
   for (const office of freshness.offices) {
@@ -83,9 +82,11 @@ test('the status table names each office searchable window', async () => {
       `${office.slug} search window missing from status.html (${from})`,
     );
   }
+})();
 });
 
-test('office pages offer the office-publication link and the today page its snapshot marker', async () => {
+test("office pages offer the office-publication link and the today page its snapshot marker (+2 more)", async () => {
+  await (async () => {
   for (const office of freshness.offices) {
     const html = await page(`${office.slug}-visa-decisions.html`);
     assert.ok(
@@ -96,9 +97,8 @@ test('office pages offer the office-publication link and the today page its snap
   const today = await page('irish-visa-decisions-today.html');
   assert.match(today, /data-snapshot-day="\d{4}-\d{2}-\d{2}"/);
   assert.ok(today.includes('Snapshot day:'));
-});
-
-test('office pages state their searchable window and the monthly report keeps its anchor', async () => {
+})();
+  await (async () => {
   for (const office of freshness.offices) {
     const html = await page(`${office.slug}-visa-decisions.html`);
     assert.ok(
@@ -109,9 +109,8 @@ test('office pages state their searchable window and the monthly report keeps it
   const monthly = await page('monthly-report.html');
   assert.ok(monthly.includes('id="story-package"'), 'monthly report lost its story-package anchor');
   assert.ok(!monthly.includes('1 more dated decisions'), 'story package pluralisation regressed');
-});
-
-test('every social image has alt text and office titles fit a search result', async () => {
+})();
+  await (async () => {
   const files = readdirSync(PAGES).filter((file) => file.endsWith('.html'));
   assert.ok(files.length > 30, 'run npm run build before this check');
   for (const file of files) {
@@ -124,9 +123,11 @@ test('every social image has alt text and office titles fit a search result', as
     const title = (html.match(/<title>([\s\S]*?)<\/title>/) || [])[1] || '';
     assert.ok(title.length <= 65, `${office.slug} title is ${title.length} characters: ${title}`);
   }
+})();
 });
 
-test('status and help advertise their Markdown alternates', async () => {
+test("status and help advertise their Markdown alternates (+2 more)", async () => {
+  await (async () => {
   const status = await page('status.html');
   assert.match(status, /<link rel="alternate" type="text\/markdown" href="\/status\.md"/);
   assert.match(status, /<a href="\/status\.md">this page as Markdown<\/a>/);
@@ -134,15 +135,13 @@ test('status and help advertise their Markdown alternates', async () => {
   const help = await page('help.html');
   assert.match(help, /<link rel="alternate" type="text\/markdown" href="\/help\.md"/);
   assert.ok(help.includes('Office updates:'), 'help does not explain office-level alerts');
-});
-
-test('the data page documents the lookup index and the Markdown status', async () => {
+})();
+  await (async () => {
   const data = await page('data.html');
   assert.ok(data.includes('/data/search_index.json'), 'lookup index missing from the data page');
   assert.ok(data.includes('/status.md'), 'data page does not link the Markdown status');
-});
-
-test('status offers office updates and the 404 page can recover with a search', async () => {
+})();
+  await (async () => {
   const status = await page('status.html');
   for (const office of freshness.offices) {
     assert.ok(status.includes(`data-office-alerts="${office.slug}"`), `${office.slug} update link missing`);
@@ -162,9 +161,11 @@ test('status offers office updates and the 404 page can recover with a search', 
   assert.match(notFound, /<form class="notfound-search" action="\/" method="get" role="search">/);
   assert.match(notFound, /name="q"/);
   assert.match(notFound, /name="tracker" value="visa"/);
+})();
 });
 
-test('archived New Delhi source links use the live official page', async () => {
+test("archived New Delhi source links use the live official page (+2 more)", async () => {
+  await (async () => {
   assert.equal(RETIRED_NDVO_SOURCE_URLS.size, 12);
 
   const files = new Set();
@@ -193,9 +194,8 @@ test('archived New Delhi source links use the live official page', async () => {
 
   const archived = await page('reports/new-delhi/2026-11-25.html');
   assert.ok(archived.includes(NDVO_SOURCE_PAGE), 'retired New Delhi report does not link the official page');
-});
-
-test('every page keeps its meta description within a search result', async () => {
+})();
+  await (async () => {
   const { readdir } = await import('node:fs/promises');
   const names = (await readdir(PAGES)).filter((name) => name.endsWith('.html'));
   for (const name of names) {
@@ -207,9 +207,8 @@ test('every page keeps its meta description within a search result', async () =>
       `${name} description is ${match[1].length} characters`,
     );
   }
-});
-
-test('freshness.json publishes the searchable window for every office', async () => {
+})();
+  await (async () => {
   const saved = JSON.parse(await readFile(path.join(ROOT, 'data', 'freshness.json'), 'utf8'));
   for (const office of saved.offices) {
     assert.match(office.search_from, /^\d{4}-\d{2}-\d{2}$/, `${office.slug} search_from`);
@@ -217,4 +216,5 @@ test('freshness.json publishes the searchable window for every office', async ()
     assert.ok(office.search_from <= office.search_through, `${office.slug} window order`);
     assert.ok(office.search_scope, `${office.slug} search_scope`);
   }
+})();
 });

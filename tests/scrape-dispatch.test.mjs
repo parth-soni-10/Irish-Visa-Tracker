@@ -24,12 +24,13 @@ function dispatchBlock(text) {
   return end === -1 ? rest : rest.slice(0, end);
 }
 
-test('every dispatch input is optional, so a caller that sends no body still gets a run', () => {
+test("every dispatch input is optional, so a caller that sends no body still gets a run (+1 more)", async () => {
+  await (async () => {
   const block = dispatchBlock(workflow);
   assert.doesNotMatch(block, /required:\s*true/, 'a required input turns a bodyless dispatch into HTTP 422');
   assert.match(block, /confirm:/, 'the kill-switch input must stay declared');
-});
-
-test('a dispatch without confirm=run hands the run to the skip guard', () => {
+})();
+  await (async () => {
   assert.match(workflow, /github\.event\.inputs\.confirm == 'run'/);
+})();
 });

@@ -43,7 +43,8 @@ function fixturePdf({ mission, periodStart, periodEnd, rows = [] }) {
   );
 }
 
-test('Abuja text PDF extraction uses the PDF text layer without OCR', async () => {
+test("Abuja text PDF extraction uses the PDF text layer without OCR (+2 more)", async () => {
+  await (async () => {
   const rows = Array.from({ length: 10 }, (_, index) => {
     const number = String(20000000 + index);
     return [number, index % 2 === 0 ? 'Approved' : 'Refused'];
@@ -73,9 +74,8 @@ test('Abuja text PDF extraction uses the PDF text layer without OCR', async () =
     parsed.decisions,
     rows.map(([number, decision]) => ({ number, decision }))
   );
-});
-
-test('Ankara scanned PDF falls back to OCR and deduplicates its rows', async () => {
+})();
+  await (async () => {
   const ocrText = [
     'Application Decisions:',
     'Decisions for period from 17/10/2026 to 25/10/2026',
@@ -119,9 +119,8 @@ test('Ankara scanned PDF falls back to OCR and deduplicates its rows', async () 
     parsed.decisions.find((row) => row.number === '30000010'),
     { number: '30000010', decision: 'Approved' }
   );
-});
-
-test('Ankara OCR failure is surfaced without discarding extracted text', async () => {
+})();
+  await (async () => {
   const parsed = await parsePdfReport(
     fixturePdf({
       mission: 'Ankara',
@@ -140,4 +139,5 @@ test('Ankara OCR failure is surfaced without discarding extracted text', async (
   assert.match(parsed.note, /OCR failed: OCR found only 0 decision rows/);
   assert.match(parsed.text, /Mission: Ankara/);
   assert.deepEqual(parsed.decisions, []);
+})();
 });

@@ -141,7 +141,8 @@ function env(extra = {}) {
   return { ADMIN_DASHBOARD_TOKEN: BOOTSTRAP, DB: adminDB(), ...extra };
 }
 
-test('admin endpoints reject a missing or invalid bearer token', async () => {
+test("admin endpoints reject a missing or invalid bearer token (+2 more)", async () => {
+  await (async () => {
   const missing = await handleSystemMetrics(request('/api/admin/metrics'), env());
   assert.equal(missing.status, 401);
 
@@ -156,9 +157,8 @@ test('admin endpoints reject a missing or invalid bearer token', async () => {
     { ADMIN_DASHBOARD_TOKEN: BOOTSTRAP }
   );
   assert.equal(noDb.status, 503);
-});
-
-test('metrics expose subscription counts and conversion events', async () => {
+})();
+  await (async () => {
   const restore = stubFetch();
   try {
     const response = await handleSystemMetrics(
@@ -175,9 +175,8 @@ test('metrics expose subscription counts and conversion events', async () => {
   } finally {
     restore();
   }
-});
-
-test('conversion funnel reports ordered steps with device and office splits', async () => {
+})();
+  await (async () => {
   const response = await handleConversionFunnel(
     request('/api/admin/funnel', { headers: authHeader(BOOTSTRAP) }),
     env()
@@ -202,9 +201,11 @@ test('conversion funnel reports ordered steps with device and office splits', as
   assert.equal(body.cohort.confirmed, 1);
   assert.equal(body.noResult.total, 3);
   assert.equal(body.noResult.byOffice['all'], 6);
+})();
 });
 
-test('retention deletes only aggregate measurement rows', async () => {
+test("retention deletes only aggregate measurement rows (+2 more)", async () => {
+  await (async () => {
   const environment = env();
   const response = await handleRetention(
     request('/api/admin/retention', { method: 'POST', headers: authHeader(BOOTSTRAP) }),
@@ -217,9 +218,8 @@ test('retention deletes only aggregate measurement rows', async () => {
   assert.equal(environment.DB.deletes.length, 2);
   assert.match(environment.DB.deletes[0].sql, /conversion_events/);
   assert.match(environment.DB.deletes[1].sql, /rate_limits/);
-});
-
-test('conversion funnel accepts a bounded seven-day window', async () => {
+})();
+  await (async () => {
   const response = await handleConversionFunnel(
     request('/api/admin/funnel?days=7', { headers: authHeader(BOOTSTRAP) }),
     env()
@@ -233,9 +233,8 @@ test('conversion funnel accepts a bounded seven-day window', async () => {
     env()
   );
   assert.equal((await bounded.json()).windowDays, 90);
-});
-
-test('named admin tokens are hashed, listed, and revoked immediately', async () => {
+})();
+  await (async () => {
   const restore = stubFetch();
   try {
     const environment = env();
@@ -279,6 +278,7 @@ test('named admin tokens are hashed, listed, and revoked immediately', async () 
   } finally {
     restore();
   }
+})();
 });
 
 test('the error endpoint reads the privacy-light client error table', async () => {

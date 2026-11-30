@@ -59,7 +59,8 @@ async function send(text, db) {
   return replies;
 }
 
-test('/office <slug> subscribes the chat and records a baseline report date', async () => {
+test("/office <slug> subscribes the chat and records a baseline report date (+2 more)", async () => {
+  await (async () => {
   const db = fakeDb();
   const replies = await send('/office new-delhi', db);
   assert.match(replies[0], /Office updates on for New Delhi/);
@@ -68,9 +69,8 @@ test('/office <slug> subscribes the chat and records a baseline report date', as
   assert.ok(insert, 'expected an office_subscriptions insert');
   assert.equal(insert.values[0], '12345678');
   assert.equal(insert.values[1], 'new-delhi');
-});
-
-test('/office rejects an unknown office and /office off removes one', async () => {
+})();
+  await (async () => {
   const db = fakeDb();
   const invalid = await send('/office atlantis', db);
   assert.match(invalid[0], /Choose an office/);
@@ -80,11 +80,11 @@ test('/office rejects an unknown office and /office off removes one', async () =
   const deleteStatement = db.statements.find((entry) => /DELETE FROM office_subscriptions/.test(entry.sql));
   assert.ok(deleteStatement, 'expected an office_subscriptions delete');
   assert.deepEqual(deleteStatement.values, ['12345678', 'dublin']);
-});
-
-test('/office with no argument explains how to subscribe', async () => {
+})();
+  await (async () => {
   const db = fakeDb();
   const replies = await send('/office', db);
   assert.match(replies[0], /No office updates/);
   assert.match(replies[0], /\/office new-delhi/);
+})();
 });

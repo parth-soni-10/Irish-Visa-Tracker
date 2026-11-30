@@ -121,7 +121,8 @@ function communityRow(id, applied, decided, extra = {}) {
   };
 }
 
-test('feedback stores anonymous dates only when they match a community timeline', async () => {
+test("feedback stores anonymous dates only when they match a community timeline (+2 more)", async () => {
+  await (async () => {
   const db = feedbackDB({
     community: [communityRow(11, '2026-01-01', '2026-02-01')]
   });
@@ -146,9 +147,8 @@ test('feedback stores anonymous dates only when they match a community timeline'
   const calibrationBody = await calibration.json();
   assert.equal(calibrationBody.calibration.samples, 1);
   assert.equal(calibrationBody.calibration.meets_minimum_samples, false);
-});
-
-test('feedback rejects dates that were never shared in the community timeline', async () => {
+})();
+  await (async () => {
   const db = feedbackDB();
   const response = await post({
     embassy: 'new-delhi',
@@ -162,9 +162,8 @@ test('feedback rejects dates that were never shared in the community timeline', 
 
   const calibration = await onRequestGet({ env: { DB: db } });
   assert.equal((await calibration.json()).calibration.samples, 0);
-});
-
-test('a community timeline can calibrate at most one sample', async () => {
+})();
+  await (async () => {
   const db = feedbackDB({
     community: [communityRow(12, '2026-03-01', '2026-04-01')]
   });
@@ -185,9 +184,11 @@ test('a community timeline can calibrate at most one sample', async () => {
   assert.equal(duplicate.status, 409);
   assert.match((await duplicate.json()).error, /already been used/);
   assert.equal(db.state.inserts.length, 1);
+})();
 });
 
-test('one client cannot submit enough dates to unlock the calibration gate', async () => {
+test("one client cannot submit enough dates to unlock the calibration gate (+2 more)", async () => {
+  await (async () => {
   const community = [];
   for (let index = 0; index < 200; index += 1) {
     const applied = addDays('2026-01-01', index);
@@ -221,9 +222,8 @@ test('one client cannot submit enough dates to unlock the calibration gate', asy
   assert.equal(body.calibration.meets_minimum_samples, false);
   assert.equal(body.calibration.baseline_mae, null);
   assert.equal(body.calibration.within_14_day_share, null);
-});
-
-test('legacy unverified feedback rows cannot unlock the metrics gate', async () => {
+})();
+  await (async () => {
   const legacy = [];
   for (let index = 0; index < 240; index += 1) {
     legacy.push({
@@ -240,9 +240,8 @@ test('legacy unverified feedback rows cannot unlock the metrics gate', async () 
   assert.equal(body.calibration.meets_minimum_samples, false);
   assert.equal(body.calibration.baseline_mae, null);
   assert.match(body.calibration.note, /verified community timelines/);
-});
-
-test('calibration metrics are exposed once verified samples reach the gate', async () => {
+})();
+  await (async () => {
   const verified = [];
   for (let index = 0; index < 240; index += 1) {
     verified.push({
@@ -259,6 +258,7 @@ test('calibration metrics are exposed once verified samples reach the gate', asy
   assert.equal(body.calibration.meets_minimum_samples, true);
   assert.equal(body.calibration.baseline_mae, 7.5);
   assert.equal(body.calibration.within_14_day_share, 100);
+})();
 });
 
 test('feedback still rejects invalid dates, offices and visa types', async () => {

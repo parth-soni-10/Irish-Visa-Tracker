@@ -12,16 +12,16 @@ const BOOKING_URL = 'https://visa.vfsglobal.com/ind/en/irl/book-an-appointment';
 const LOGIN_URL = 'https://visa.vfsglobal.com/ind/en/irl/login';
 const TRACKING_URL = 'https://visa.vfsglobal.com/ind/en/irl/track-application';
 
-test('VFS office names normalize to the supported VAC slugs', () => {
+test("VFS office names normalize to the supported VAC slugs (+2 more)", async () => {
+  await (async () => {
   assert.equal(normalizeOffice('New Delhi'), 'new-delhi');
   assert.equal(normalizeOffice('  bengaluru '), 'bengaluru');
   assert.equal(normalizeOffice(''), 'new-delhi');
   assert.equal(normalizeOffice('not-a-vac'), null);
   assert.ok(OFFICES.chandigarh);
   assert.ok(OFFICES.cochin);
-});
-
-test('the handoff never calls VFS and never claims a slot', async () => {
+})();
+  await (async () => {
   const originalFetch = globalThis.fetch;
   let calls = 0;
   globalThis.fetch = async () => {
@@ -54,9 +54,8 @@ test('the handoff never calls VFS and never claims a slot', async () => {
   } finally {
     globalThis.fetch = originalFetch;
   }
-});
-
-test('the compatibility handler returns the static handoff', async () => {
+})();
+  await (async () => {
   const response = await handleVFSAppointments(
     new Request('https://tracker.test/api/vfs/appointments?office=New%20Delhi&visa_type=study')
   );
@@ -74,9 +73,11 @@ test('the compatibility handler returns the static handoff', async () => {
   assert.equal(body.login_url, LOGIN_URL);
   assert.equal(body.tracking_url, TRACKING_URL);
   assert.match(body.message, /cannot see, hold, or book a slot/i);
+})();
 });
 
-test('unknown offices and unsupported methods are rejected', async () => {
+test("unknown offices and unsupported methods are rejected (+1 more)", async () => {
+  await (async () => {
   const unknown = await handleVFSAppointments(
     new Request('https://tracker.test/api/vfs/appointments?office=not-a-vac')
   );
@@ -88,11 +89,11 @@ test('unknown offices and unsupported methods are rejected', async () => {
     new Request('https://tracker.test/api/vfs/appointments?office=new-delhi', { method: 'POST' })
   );
   assert.equal(post.status, 405);
-});
-
-test('an unknown office is rejected by the shared check function', async () => {
+})();
+  await (async () => {
   const result = await checkVFSAppointment({ office: 'not-a-vac' });
   assert.equal(result.success, false);
   assert.equal(result.status, 400);
   assert.equal(result.error, 'Unknown VFS office');
+})();
 });

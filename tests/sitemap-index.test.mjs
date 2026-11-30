@@ -20,7 +20,8 @@ const URLS = [
   ["/all-pages", "2026-11-25"],
 ];
 
-test("routes are classified into four page families", () => {
+test("routes are classified into four page families (+2 more)", async (t) => {
+  await (async () => {
   assert.equal(sitemapFamily("/"), "pages");
   assert.equal(sitemapFamily("/new-delhi-visa-decisions"), "offices");
   assert.equal(sitemapFamily("/reports/abuja"), "offices");
@@ -29,9 +30,8 @@ test("routes are classified into four page families", () => {
   assert.equal(sitemapFamily("/decisions/2026-11-24"), "decisions");
   assert.equal(sitemapFamily("/monthly-report/2026-10"), "decisions");
   assert.equal(sitemapFamily("/all-pages"), "pages");
-});
-
-test("the split writes one urlset per family and an index at /sitemap.xml", async (t) => {
+})();
+  await (async (t) => {
   const dir = await mkdtemp(path.join(os.tmpdir(), "sitemap-split-"));
   t.after(() => rm(dir, { recursive: true, force: true }));
   const blocks = URLS.map(([loc, lastmod]) => `  <url>\n    <loc>${SITE}${loc}</loc>\n    <lastmod>${lastmod}</lastmod>\n  </url>`);
@@ -67,12 +67,12 @@ test("the split writes one urlset per family and an index at /sitemap.xml", asyn
   assert.equal(again.split, false);
   assert.equal(again.reason, "already split");
   assert.equal(again.total, 9);
-});
-
-test("a missing sitemap is reported, not guessed", async (t) => {
+})(t);
+  await (async (t) => {
   const dir = await mkdtemp(path.join(os.tmpdir(), "sitemap-missing-"));
   t.after(() => rm(dir, { recursive: true, force: true }));
   const result = splitSitemap(dir);
   assert.equal(result.split, false);
   assert.equal(result.total, 0);
+})(t);
 });

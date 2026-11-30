@@ -3,7 +3,8 @@ import { test } from "node:test";
 
 import { buildOutreachPacket } from "../tools/outreach-packet.mjs";
 
-test("the monthly outreach packet uses the report figures and keeps pitches distinct", async () => {
+test("the monthly outreach packet uses the report figures and keeps pitches distinct (+1 more)", async () => {
+  await (async () => {
   const packet = await buildOutreachPacket({ month: "2026-11" });
   assert.equal(packet.month, "2026-11");
   assert.equal(packet.targets.length, 6);
@@ -18,11 +19,11 @@ test("the monthly outreach packet uses the report figures and keeps pitches dist
   assert.match(packet.markdown, /https:\/\/thementorscircle\.com\//);
   assert.match(packet.markdown, /No reply is needed if it does not fit\./);
   assert.match(packet.markdown, /\| Target \| Status \| Page \|/);
-});
-
-test("the packet refuses a month with no dated decisions", async () => {
+})();
+  await (async () => {
   await assert.rejects(
     () => buildOutreachPacket({ month: "1999-01" }),
     /No dated decisions are available/,
   );
+})();
 });

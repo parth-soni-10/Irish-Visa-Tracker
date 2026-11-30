@@ -20,7 +20,8 @@ const page = `<!doctype html>
 </main>
 </body></html>`;
 
-test('wraps the heading through the page lede and leaves the rest in place', () => {
+test("wraps the heading through the page lede and leaves the rest in place (+2 more)", async () => {
+  await (async () => {
   const result = wrapPageCoverHtml(page);
   assert.equal(result.wrapped, true);
   assert.match(result.html, /<main[^>]*>\s*<div class="bp-page-cover" data-bp-cover>\s*<nav class="breadcrumbs">/);
@@ -29,23 +30,22 @@ test('wraps the heading through the page lede and leaves the rest in place', () 
   assert.match(result.html, /<p class="page-lede">The latest official file\.<\/p><\/div>\s*<section>/);
   assert.equal((result.html.match(/bp-page-cover/g) || []).length, 1);
   assert.equal((result.html.match(/<h1>/g) || []).length, 1);
-});
-
-test('is idempotent and does not wrap a second time', () => {
+})();
+  await (async () => {
   const once = wrapPageCoverHtml(page).html;
   const twice = wrapPageCoverHtml(once);
   assert.equal(twice.wrapped, false);
   assert.equal(twice.reason, 'already-wrapped');
   assert.equal(twice.html, once);
-});
-
-test('uses the note class for the monthly wrap layout', () => {
+})();
+  await (async () => {
   const monthly = page
     .replace('class="page"', 'class="wrap"')
     .replace('class="page-lede"', 'class="note"');
   const result = wrapPageCoverHtml(monthly);
   assert.equal(result.wrapped, true);
   assert.match(result.html, /<p class="note">The latest official file\.<\/p><\/div>/);
+})();
 });
 
 test('leaves pages without a main or heading untouched', () => {

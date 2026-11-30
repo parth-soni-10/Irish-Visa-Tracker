@@ -93,24 +93,23 @@ function runRequest(secret = SECRET) {
   });
 }
 
-test("rejects a wrong cron secret", async () => {
+test("rejects a wrong cron secret (+2 more)", async () => {
+  await (async () => {
   const response = await handleAlertsRun(runRequest("nope"), {
     ALERTS_CRON_SECRET: SECRET,
     DB: stubDB(),
   });
   assert.equal(response.status, 401);
-});
-
-test("reports a missing delivery channel instead of throwing", async () => {
+})();
+  await (async () => {
   const response = await handleAlertsRun(runRequest(), {
     ALERTS_CRON_SECRET: SECRET,
     DB: stubDB(),
   });
   assert.equal(response.status, 503);
   assert.match(await response.text(), /No alert delivery channel/);
-});
-
-test("digest due windows are measured from the last successful digest", () => {
+})();
+  await (async () => {
   const now = Date.parse("2026-11-17T12:00:00Z");
   assert.equal(dueForDigest(null, "off", now), false);
   assert.equal(dueForDigest(null, "daily", now), true);
@@ -118,9 +117,11 @@ test("digest due windows are measured from the last successful digest", () => {
   assert.equal(dueForDigest("2026-11-16T01:00:00Z", "daily", now), true);
   assert.equal(dueForDigest("2026-11-17T01:00:00Z", "weekly", now), false);
   assert.equal(dueForDigest("2026-11-10T12:00:00Z", "weekly", now), true);
+})();
 });
 
-test("preferred hour and timezone gate the digest window", () => {
+test("preferred hour and timezone gate the digest window (+2 more)", async () => {
+  await (async () => {
   const lastSent = "2026-11-16T09:00:00Z";
   const dublinEarly = Date.parse("2026-11-17T08:30:00Z");
   const dublinOnTime = Date.parse("2026-11-17T09:00:00Z");
@@ -163,17 +164,15 @@ test("preferred hour and timezone gate the digest window", () => {
     dueForDigest(null, "daily", Date.parse("2026-11-17T09:00:00Z"), { hour: 9, timeZone: "UTC" }),
     true
   );
-});
-
-test("daily sends only changes, weekly sends no-change summaries", () => {
+})();
+  await (async () => {
   assert.equal(shouldSendDigest("daily", 0), false);
   assert.equal(shouldSendDigest("daily", 1), true);
   assert.equal(shouldSendDigest("weekly", 0), true);
   assert.equal(shouldSendDigest("weekly", 2), true);
   assert.equal(shouldSendDigest("off", 1), false);
-});
-
-test("digest groups by office and states no-change applications", () => {
+})();
+  await (async () => {
   const message = buildDigestMessage([
     { application_number: "12345678", embassy: "new-delhi", decision: { decision: "Approved", date: "2026-11-16", report_date: "2026-11-16" } },
     { application_number: "87654321", embassy: "new-delhi", decision: null },
@@ -185,9 +184,11 @@ test("digest groups by office and states no-change applications", () => {
   assert.match(message, /No change for 1 other application/);
   assert.match(message, /No change for 1 other application: 87654321/);
   assert.match(message, /Beijing: no change \(1 application: 11112222\)/);
+})();
 });
 
-test("a digest with no changes states that explicitly", () => {
+test("a digest with no changes states that explicitly (+2 more)", async () => {
+  await (async () => {
   const message = buildDigestMessage([
     { application_number: "12345678", embassy: "new-delhi", decision: null },
     { application_number: "87654321", embassy: "beijing", decision: null }
@@ -196,9 +197,8 @@ test("a digest with no changes states that explicitly", () => {
   assert.match(message, /No new published decisions for your linked applications\./);
   assert.match(message, /New Delhi: no change \(1 application: 12345678\)/);
   assert.match(message, /Beijing: no change \(1 application: 87654321\)/);
-});
-
-test("runs with Telegram configured and returns the counters", async () => {
+})();
+  await (async () => {
   const restore = stubFetch();
   try {
     const response = await handleAlertsRun(runRequest(), {
@@ -215,9 +215,8 @@ test("runs with Telegram configured and returns the counters", async () => {
   } finally {
     restore();
   }
-});
-
-test("checks every Telegram subscription beyond the first 500-row page", async () => {
+})();
+  await (async () => {
   const rows = Array.from({ length: 501 }, (_, index) => ({
     id: index + 1,
     chat_id: "123456789",
@@ -245,9 +244,11 @@ test("checks every Telegram subscription beyond the first 500-row page", async (
   } finally {
     restore();
   }
+})();
 });
 
-test("does not alert for an existing decision already stored as the link baseline", async () => {
+test("does not alert for an existing decision already stored as the link baseline (+2 more)", async () => {
+  await (async () => {
   const rows = [{
     id: 1,
     chat_id: "123456789",
@@ -276,9 +277,8 @@ test("does not alert for an existing decision already stored as the link baselin
   } finally {
     restore();
   }
-});
-
-test("does not put an immediate-only application into the chat digest", async () => {
+})();
+  await (async () => {
   const rows = [{
     id: 1,
     chat_id: "123456789",
@@ -306,9 +306,8 @@ test("does not put an immediate-only application into the chat digest", async ()
   } finally {
     restore();
   }
-});
-
-test("records a delivery failure and deactivates a permanently blocked Telegram chat", async () => {
+})();
+  await (async () => {
   const row = {
     id: 1,
     chat_id: "123456789",
@@ -370,4 +369,5 @@ test("records a delivery failure and deactivates a permanently blocked Telegram 
     globalThis.fetch = originalFetch;
     restore();
   }
+})();
 });

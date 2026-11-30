@@ -97,7 +97,8 @@ const ABUJA = {
   official: 'Embassy of Ireland, Abuja'
 };
 
-test('Beijing ingests the cumulative PDF it switched to from ODS', async () => {
+test("Beijing ingests the cumulative PDF it switched to from ODS (+2 more)", async () => {
+  await (async () => {
   const state = setup();
   const pdfUrl = 'https://example.test/files/Beijing_Visa_Decisions_01_January_to_22_November_2026.pdf';
   const html =
@@ -122,9 +123,8 @@ test('Beijing ingests the cumulative PDF it switched to from ODS', async () => {
   } finally {
     fs.rmSync(state.dir, { recursive: true, force: true });
   }
-});
-
-test('Beijing still prefers a spreadsheet when the office publishes one', async () => {
+})();
+  await (async () => {
   const state = setup();
   const html =
     '<html><body>' +
@@ -149,9 +149,8 @@ test('Beijing still prefers a spreadsheet when the office publishes one', async 
   } finally {
     fs.rmSync(state.dir, { recursive: true, force: true });
   }
-});
-
-test('Abuja keeps the file content date when an upload is mislabelled', async () => {
+})();
+  await (async () => {
   const state = setup();
   const newerLabelUrl = 'https://example.test/5331/decision_01_to_07_novem.pdf';
   const otherUrl = 'https://example.test/5336/decision_01_to_07_novem_QqUA2e5.pdf';
@@ -176,6 +175,7 @@ test('Abuja keeps the file content date when an upload is mislabelled', async ()
   } finally {
     fs.rmSync(state.dir, { recursive: true, force: true });
   }
+})();
 });
 
 test('Abuja picks a later week even when it is not the first link', async () => {

@@ -17,24 +17,24 @@ const sample = (overrides = {}) => ({
   ...overrides,
 });
 
-test('a p95 above the target alerts', () => {
+test("a p95 above the target alerts (+2 more)", async () => {
+  await (async () => {
   const result = evaluateLatency(sample({ p95Ms: 1200 }), 1000);
   assert.equal(result.alert, true);
   assert.equal(result.reason, 'above-target');
   assert.match(formatLatencyAlert(result, 'https://example.test'), /p95: 1200 ms/);
   assert.match(formatLatencyAlert(result, 'https://example.test'), /target: 1000 ms/);
-});
-
-test('a p95 equal to or below the target does not alert', () => {
+})();
+  await (async () => {
   assert.equal(evaluateLatency(sample({ p95Ms: 1000 }), 1000).alert, false);
   assert.equal(evaluateLatency(sample({ p95Ms: 999 }), 1000).alert, false);
   assert.equal(formatLatencyAlert(evaluateLatency(sample(), 1000)), '');
-});
-
-test('missing configuration or samples is a skip, not a latency failure', () => {
+})();
+  await (async () => {
   assert.equal(evaluateLatency({ configured: false }, 1000).reason, 'not-configured');
   assert.equal(evaluateLatency({ configured: true, samples: 0, p95Ms: null }, 1000).reason, 'no-samples');
   assert.equal(evaluateLatency(null, 1000).alert, false);
+})();
 });
 
 test('the target is always a positive number', () => {

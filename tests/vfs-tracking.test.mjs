@@ -12,7 +12,8 @@ async function read(name) {
   return readFile(new URL(name, ROOT), "utf8");
 }
 
-test("the VFS handoff page uses one native GET form", async () => {
+test("the VFS handoff page uses one native GET form (+2 more)", async () => {
+  await (async () => {
   const html = await read("vfs-tracking.html");
   const form = html.match(/<form[^>]*id="vfs-track-form"[^>]*>/)?.[0] || "";
 
@@ -23,17 +24,15 @@ test("the VFS handoff page uses one native GET form", async () => {
   assert.match(html, /id="vfs-reference"[^>]*required/);
   assert.match(html, /id="vfs-last-name"[^>]*required/);
   assert.doesNotMatch(html, /scripts\/vfs-tracking\.js/);
-});
-
-test("the VFS form target is allowed by the CSP in both delivery paths", async () => {
+})();
+  await (async () => {
   const headers = await read("_headers");
   const router = await read("functions/_router.js");
 
   assert.match(headers, /form-action 'self' https:\/\/visa\.vfsglobal\.com;/);
   assert.match(router, /"form-action 'self' https:\/\/visa\.vfsglobal\.com; "/);
-});
-
-test("the VFS page is routed and copied into the deployment", async () => {
+})();
+  await (async () => {
   const page = await read("vfs-tracking.html");
   const env = {
     ASSETS: {
@@ -50,6 +49,7 @@ test("the VFS page is routed and copied into the deployment", async () => {
 
   const deploy = await read("tools/deploy-pages.mjs");
   assert.match(deploy, /'vfs-tracking\.html'/);
+})();
 });
 
 test("the homepage Help anchor points at the existing track section", async () => {

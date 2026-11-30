@@ -19,7 +19,8 @@ const TABLE_PAGES = [
   'visa-processing-times.html',
 ];
 
-test('status and terms carry Open Graph and Twitter card metadata', async () => {
+test("status and terms carry Open Graph and Twitter card metadata (+1 more)", async () => {
+  await (async () => {
   for (const name of ['status.html', 'terms.html']) {
     const html = await read(name);
     for (const property of ['og:type', 'og:title', 'og:description', 'og:url', 'og:image']) {
@@ -28,12 +29,12 @@ test('status and terms carry Open Graph and Twitter card metadata', async () => 
     assert.match(html, /name="twitter:card" content="summary_large_image"/, name);
     assert.match(html, /name="twitter:title" content="[^"]+"/, name);
   }
-});
-
-test('every table header on a generated page declares its scope', async () => {
+})();
+  await (async () => {
   for (const name of TABLE_PAGES) {
     const html = await read(name);
     assert.doesNotMatch(html, /<th>/, `${name} has a <th> without scope`);
     assert.doesNotMatch(html, /<th\s+class="[^"]*">/, `${name} has a classed <th> without scope`);
   }
+})();
 });

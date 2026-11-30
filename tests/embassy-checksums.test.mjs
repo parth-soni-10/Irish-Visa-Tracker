@@ -16,7 +16,8 @@ const offices = fs
   .map((file) => JSON.parse(fs.readFileSync(path.join(DATA, file), 'utf8')));
 const otherOffices = offices.filter((office) => office.office !== 'ankara');
 
-test('every non-Ankara office checksum matches its decision rows', () => {
+test("every non-Ankara office checksum matches its decision rows (+2 more)", async () => {
+  await (async () => {
   assert.ok(otherOffices.length > 0);
   for (const office of otherOffices) {
     assert.equal(
@@ -25,9 +26,8 @@ test('every non-Ankara office checksum matches its decision rows', () => {
       `${office.office} office checksum`
     );
   }
-});
-
-test('every non-Ankara report-index checksum matches its current report', () => {
+})();
+  await (async () => {
   for (const office of otherOffices) {
     const current = office.decisions.filter((row) => row.date === office.report_date);
     const entry = reportIndex.offices[office.office].find(
@@ -37,13 +37,14 @@ test('every non-Ankara report-index checksum matches its current report', () => 
     assert.equal(entry.decisions, current.length, `${office.office} current-report count`);
     assert.equal(entry.checksum, decisionChecksum(current), `${office.office} report-index checksum`);
   }
-});
-
-test('the verifier accepts all checked-in embassy files', () => {
+})();
+  await (async () => {
   assert.deepEqual(verifyEmbassyChecksums(offices, reportIndex), []);
+})();
 });
 
-test('the verifier rejects duplicate and empty report-index entries', () => {
+test("the verifier rejects duplicate and empty report-index entries (+2 more)", async () => {
+  await (async () => {
   const duplicateIndex = structuredClone(reportIndex);
   const template = duplicateIndex.offices.ankara.find((entry) => entry.decisions > 0);
   duplicateIndex.offices.ankara.push({ ...template });
@@ -67,9 +68,8 @@ test('the verifier rejects duplicate and empty report-index entries', () => {
     emptyErrors.some((error) => error.includes('invalid decisions 0')),
     emptyErrors.join('\n')
   );
-});
-
-test('manifest archive report dates reconcile to archived rows', () => {
+})();
+  await (async () => {
   for (const office of manifest.offices) {
     assert.ok(Array.isArray(office.archive_reports), `${office.slug} archive_reports`);
     assert.ok(office.archive_reports.length > 0, `${office.slug} archive report dates`);
@@ -83,9 +83,8 @@ test('manifest archive report dates reconcile to archived rows', () => {
     }
     assert.equal(total, Number(office.archive_decisions), `${office.slug} archived row total`);
   }
-});
-
-test('office archives have unique application numbers and valid dated rows', () => {
+})();
+  await (async () => {
   for (const office of offices) {
     const numbers = new Set();
     assert.ok(office.decisions.length > 0, `${office.office} has decisions`);
@@ -97,6 +96,7 @@ test('office archives have unique application numbers and valid dated rows', () 
       numbers.add(String(row.number));
     }
   }
+})();
 });
 
 test('the verifier rejects a stale checksum for every non-Ankara office', () => {

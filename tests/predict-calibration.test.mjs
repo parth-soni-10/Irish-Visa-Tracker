@@ -40,7 +40,8 @@ function predictRequest(body = {
   });
 }
 
-test('the prediction API and feedback endpoint share the same zero-sample gate', async () => {
+test("the prediction API and feedback endpoint share the same zero-sample gate (+2 more)", async () => {
+  await (async () => {
   const env = { DB: calibrationDB() };
   const modelResponse = await onRequestGet({ env });
   const modelBody = await modelResponse.json();
@@ -59,9 +60,8 @@ test('the prediction API and feedback endpoint share the same zero-sample gate',
   assert.deepEqual(predictionBody.calibration, modelBody.calibration);
   assert.equal(predictionBody.prediction.gate.real_outcome_samples, 0);
   assert.equal(predictionBody.prediction.gate.meets_minimum_samples, false);
-});
-
-test('below-gate samples keep MAE hidden in both public reads', async () => {
+})();
+  await (async () => {
   const env = {
     DB: calibrationDB({
       samples: 12,
@@ -79,9 +79,8 @@ test('below-gate samples keep MAE hidden in both public reads', async () => {
   assert.equal(modelBody.calibration.within_14_day_share, null);
   assert.equal(modelBody.calibration.last_calibrated_at, '2026-11-17 09:30:00');
   assert.deepEqual(feedbackBody.calibration, modelBody.calibration);
-});
-
-test('at the gate both reads expose the same MAE and last-calibrated date', async () => {
+})();
+  await (async () => {
   const env = {
     DB: calibrationDB({
       samples: 240,
@@ -108,4 +107,5 @@ test('at the gate both reads expose the same MAE and last-calibrated date', asyn
   assert.equal(predictionBody.prediction.gate.meets_minimum_samples, true);
   assert.equal(predictionBody.prediction.gate.baseline_mae, 7.42);
   assert.equal(predictionBody.prediction.gate.last_calibrated_at, '2026-11-17 12:00:00');
+})();
 });

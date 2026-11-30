@@ -45,7 +45,8 @@ const FRESHNESS = {
   }],
 };
 
-test('office Markdown uses the manifest report date and counts', async () => {
+test("office Markdown uses the manifest report date and counts (+2 more)", async () => {
+  await (async () => {
   const response = await router.fetch(new Request('https://tracker.test/new-delhi-visa-decisions.md'),
     { ASSETS: assetsWith(MANIFEST, FRESHNESS) });
   assert.equal(response.status, 200);
@@ -54,17 +55,15 @@ test('office Markdown uses the manifest report date and counts', async () => {
   assert.match(body, /\*\*Decisions in that file:\*\* 44,284 \(37,290 approved, 6,994 refused\)/);
   assert.match(body, /Searchable in this tracker:\*\* 12 July 2026 to 27 November 2026 \(daily tracker\)/);
   assert.doesNotMatch(body, /19 November/);
-});
-
-test('office Markdown is negotiated from the clean URL too', async () => {
+})();
+  await (async () => {
   const response = await router.fetch(new Request('https://tracker.test/new-delhi-visa-decisions', {
     headers: { Accept: 'text/markdown' },
   }), { ASSETS: assetsWith(MANIFEST, FRESHNESS) });
   assert.equal(response.status, 200);
   assert.match(await response.text(), /44,284/);
-});
-
-test('status Markdown is built from the manifest and freshness files', async () => {
+})();
+  await (async () => {
   const response = await router.fetch(new Request('https://tracker.test/status.md'),
     { ASSETS: assetsWith(MANIFEST, FRESHNESS) });
   assert.equal(response.status, 200);
@@ -77,9 +76,11 @@ test('status Markdown is built from the manifest and freshness files', async () 
   assert.match(body, /\[New Delhi\]\(https:\/\/tracker\.test\/new-delhi-visa-decisions\)/);
   assert.match(body, /checked 27 November 2026/);
   assert.match(body, /Manifest generated 27 November 2026/);
+})();
 });
 
-test('help Markdown answers the common questions without assets', async () => {
+test("help Markdown answers the common questions without assets (+2 more)", async () => {
+  await (async () => {
   const response = await router.fetch(new Request('https://tracker.test/help.md'),
     { ASSETS: { async fetch() { return new Response('missing', { status: 404 }); } } });
   assert.equal(response.status, 200);
@@ -87,16 +88,14 @@ test('help Markdown answers the common questions without assets', async () => {
   assert.match(body, /# How to check an Irish visa application/);
   assert.match(body, /A missing number is not a refusal/);
   assert.match(body, /\/office/);
-});
-
-test('office Markdown falls back to the static document without assets', async () => {
+})();
+  await (async () => {
   const response = await router.fetch(new Request('https://tracker.test/beijing-visa-decisions.md'),
     { ASSETS: { async fetch() { return new Response('missing', { status: 404 }); } } });
   assert.equal(response.status, 200);
   assert.match(await response.text(), /Beijing visa decisions for China/);
-});
-
-test('config publishes a validated Telegram bot username for office deep links', async () => {
+})();
+  await (async () => {
   const response = await router.fetch(new Request('https://tracker.test/api/config'),
     { TELEGRAM_BOT_USERNAME: '@IrishVisaTrackerBot', ASSETS: assetsWith(MANIFEST, FRESHNESS) });
   const config = await response.json();
@@ -105,6 +104,7 @@ test('config publishes a validated Telegram bot username for office deep links',
   const invalid = await router.fetch(new Request('https://tracker.test/api/config'),
     { TELEGRAM_BOT_USERNAME: 'not a username', ASSETS: assetsWith(MANIFEST, FRESHNESS) });
   assert.equal((await invalid.json()).telegram_bot_username, '');
+})();
 });
 
 test('config resolves the bot handle through getMe when no username is configured', async () => {

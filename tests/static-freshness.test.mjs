@@ -27,13 +27,13 @@ function office(overrides) {
   };
 }
 
-test('no issue means no banner in the served HTML', () => {
+test("no issue means no banner in the served HTML (+2 more)", async () => {
+  await (async () => {
   const result = staticFreshnessBannerHTML({ offices: [office({})] });
   assert.equal(result.html, '');
   assert.deepEqual(result.offices, []);
-});
-
-test('an overdue office renders the same sentence the browser renders', () => {
+})();
+  await (async () => {
   const result = staticFreshnessBannerHTML({
     offices: [office({ overdue: true })],
   });
@@ -44,9 +44,8 @@ test('an overdue office renders the same sentence the browser renders', () => {
     /The Abu Dhabi report is overdue \(expected since 27 Nov 2026\)\. The latest official report is 20 Nov 2026\. A decision published after that may not appear in a search yet\./);
   assert.match(result.html, /href="\/abu-dhabi-visa-decisions"/);
   assert.match(result.html, /href="\/status"/);
-});
-
-test('error and stale offices keep their own wording and are escaped', () => {
+})();
+  await (async () => {
   const result = staticFreshnessBannerHTML({
     offices: [
       office({ slug: 'abuja', name: 'Abuja <office>', status: 'error' }),
@@ -57,6 +56,7 @@ test('error and stale offices keep their own wording and are escaped', () => {
   assert.match(result.html, /We couldn't refresh Abuja &lt;office&gt; this time\./);
   assert.match(result.html, /The latest Ankara report is 9 days old\./);
   assert.ok(!result.html.includes('<office>'), 'office names are escaped');
+})();
 });
 
 test('the banner is written between the markers in the built homepage', () => {

@@ -55,7 +55,8 @@ async function build(t) {
   return { dist, result };
 }
 
-test("the latest monthly report is static and keeps the interactive shell", async (t) => {
+test("the latest monthly report is static and keeps the interactive shell (+2 more)", async (t) => {
+  await (async (t) => {
   const { dist, result } = await build(t);
   const { latestMonth, previousMonth, report } = await monthly();
   assert.equal(result.latestMonth, latestMonth);
@@ -112,9 +113,8 @@ test("the latest monthly report is static and keeps the interactive shell", asyn
   assert.equal(article.author.name, 'Parth Soni');
   assert.equal(article.publisher.logo.url, `${SITE}/icon-512.png`);
   assert.equal(breadcrumb.itemListElement.length, 2);
-});
-
-test("offices with no dated rows leave their dated cells empty", async (t) => {
+})(t);
+  await (async (t) => {
   const { dist } = await build(t);
   const html = await readFile(path.join(dist, "monthly-report.html"), "utf8");
   const $ = cheerio.load(html);
@@ -146,9 +146,8 @@ test("offices with no dated rows leave their dated cells empty", async (t) => {
   assert.equal(januaryRow('Abu Dhabi').find('td[data-label="Dated"]').text().trim(), '0');
   assert.equal(januaryRow('Abu Dhabi').find('td[data-label="Dated approval"]').text().trim(), '—');
   assert.notEqual(januaryRow('Abuja').find('td[data-label="Dated approval"]').text().trim(), '—');
-});
-
-test("prior months are self-canonical archive pages without a duplicate current month", async (t) => {
+})(t);
+  await (async (t) => {
   const { dist } = await build(t);
   const { data, latestMonth, previousMonth } = await monthly();
   const archiveReport = buildMonthlyReport(data.rows, previousMonth, data.officeList);
@@ -183,4 +182,5 @@ test("prior months are self-canonical archive pages without a duplicate current 
   const sitemap = await readFile(path.join(dist, "sitemap.xml"), "utf8");
   assert.ok(sitemap.includes(`${SITE}/monthly-report/${previousMonth}`), "the archive is in the sitemap");
   assert.ok(!sitemap.includes(`${SITE}/monthly-report/${latestMonth}<`), "the current month is not duplicated in the sitemap");
+})(t);
 });

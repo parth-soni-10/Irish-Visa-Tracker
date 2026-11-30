@@ -26,7 +26,8 @@ function counterDB() {
   };
 }
 
-test('the D1 limiter counts a shared fixed window and blocks over the limit', async () => {
+test("the D1 limiter counts a shared fixed window and blocks over the limit (+2 more)", async () => {
+  await (async () => {
   const env = { DB: counterDB() };
   const options = {
     bucket: 'test-api',
@@ -44,17 +45,15 @@ test('the D1 limiter counts a shared fixed window and blocks over the limit', as
   assert.equal(third.allowed, false);
   assert.equal(third.durable, true);
   assert.ok(third.retryAfter >= 1);
-});
-
-test('different buckets do not share a counter', async () => {
+})();
+  await (async () => {
   const env = { DB: counterDB() };
   const base = { subject: '203.0.113.11', limit: 1, windowSeconds: 60 };
   assert.equal((await checkRateLimit(env, { ...base, bucket: 'api' })).allowed, true);
   assert.equal((await checkRateLimit(env, { ...base, bucket: 'alerts' })).allowed, true);
   assert.equal((await checkRateLimit(env, { ...base, bucket: 'api' })).allowed, false);
-});
-
-test('a missing database falls back to a local limiter instead of failing open', async () => {
+})();
+  await (async () => {
   const options = {
     bucket: 'fallback-test',
     subject: '203.0.113.12',
@@ -66,4 +65,5 @@ test('a missing database falls back to a local limiter instead of failing open',
   assert.equal(first.allowed, true);
   assert.equal(second.allowed, false);
   assert.equal(second.durable, false);
+})();
 });
