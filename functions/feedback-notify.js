@@ -116,8 +116,9 @@ export async function notifyFeedback(env, payload = {}) {
   if (!env || !env.DB) return { sent: 0, skipped: 'no-database' };
 
   // Belt and braces: the daily retention workflow does this too, but a deploy
-  // with no admin token would otherwise never delete a row.
-  if (Math.random() < 0.1) await deleteOldFeedbackRows(env);
+  // with no admin token would otherwise never delete a row. Every submission
+  // prunes, because the only way a row arrives is a submission.
+  await deleteOldFeedbackRows(env);
 
   let chats = [];
   try {
