@@ -63,14 +63,15 @@ test("New Delhi's next file is judged on the New Delhi calendar day", () => {
 
   assert.equal(freshness.schedule(delhi, new Date("2026-11-27T12:00:00Z")).expected_at, "2026-11-27");
 
-  // 23:30 UTC on Friday is already Saturday in Delhi: the Friday file is due
-  // but not overdue, and the next expected file is Monday, not a stale Friday.
+  // 23:30 UTC on Friday is already Saturday in Delhi, so Friday's window closed
+  // without a file. The browser must keep naming 27 November, the same window
+  // the build publishes, instead of rolling the label forward to Monday.
   const saturday = freshness.schedule(delhi, new Date("2026-11-27T23:30:00Z"));
-  assert.equal(saturday.expected_at, "2026-11-30");
-  assert.equal(saturday.overdue, false);
+  assert.equal(saturday.due_at, "2026-11-27");
+  assert.equal(saturday.overdue, true);
   const view = freshness.compute(delhi, new Date("2026-11-27T23:30:00Z"));
-  assert.match(view.due_label, /30 November 2026/);
-  assert.doesNotMatch(view.due_label, /Expected 27 November/);
+  assert.match(view.due_label, /Due since 27 November 2026/);
+  assert.doesNotMatch(view.due_label, /Expected 30 November/);
 });
 
 test("a missed weekly window becomes overdue at UTC midnight", () => {

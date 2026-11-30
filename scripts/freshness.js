@@ -90,11 +90,6 @@
     return base == null ? -1 : new Date(base).getUTCDay();
   }
 
-  function isWeekend(value) {
-    var day = weekday(value);
-    return day === 0 || day === 6;
-  }
-
   function longDate(value) {
     var key = dateKey(value);
     var parts = key.split('-');
@@ -289,8 +284,9 @@
     var rule = ruleFor(office);
     var dueAt = expectedDate(reportDate, slug, rule);
     var nextDueAt = expectedAfter(reportDate, slug, today, rule);
-    var overdue = Boolean(dueAt && today && dueAt < today &&
-      !(slug === 'new-delhi' && isWeekend(today)));
+    // Same rule as the build: a window that closed without a file stays visible
+    // and names the file that was missed, on weekends too.
+    var overdue = Boolean(dueAt && today && dueAt < today);
     var cadence = Number(office.cadence_days) || CADENCE_DAYS[slug] || 14;
     var stale = age != null && age > cadence;
     var status = String(office.status || 'official');
@@ -298,7 +294,7 @@
     var dueLabel = dueAt
       ? overdue
         ? 'Due since ' + longDate(dueAt) + ' — not yet published'
-        : 'Expected ' + longDate(dueAt >= today ? dueAt : nextDueAt)
+        : 'Expected ' + longDate(dueAt)
       : '';
     var nextDueLabel = overdue && nextDueAt ? 'Next expected ' + longDate(nextDueAt) : '';
     var view = {
@@ -335,8 +331,7 @@
     var rule = ruleFor(office);
     var dueAt = scheduleDate(reportDate, slug, rule);
     var nextDueAt = scheduleAfter(reportDate, slug, today, rule);
-    var overdue = Boolean(dueAt && today && dueAt < today &&
-      !(slug === 'new-delhi' && isWeekend(today)));
+    var overdue = Boolean(dueAt && today && dueAt < today);
     return {
       age_days: age,
       age_label: ageLabel(age),
