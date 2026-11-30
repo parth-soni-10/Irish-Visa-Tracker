@@ -1,6 +1,6 @@
 {
   "generated_at": "2026-11-28T21:26:27.589Z",
-  "source": "gsc+bing+cloudflare",
+  "source": "seed",
   "notes": "Refreshed 28 November 2026. Google: Search Analytics for 30 October-26 November, the five submitted sitemaps, and URL Inspection on the six requested URLs plus the existing sample. Bing: crawl statistics through 27 November. Cloudflare: Web Analytics RUM over 28 days. Per-family Bing cells are blank because the Bing API exposes site-level crawl stats only.",
   "gsc": {
     "site": "https://irishvisaupdatetracker.pages.dev/",
@@ -421,7 +421,8 @@
   },
   "errors": [
     "Search Console credentials were not provided; the seeded Search Console section was kept.",
-    "Bing Webmaster credentials were not provided; the seeded Bing section was kept."
+    "Bing Webmaster credentials were not provided; the seeded Bing section was kept.",
+    "CLOUDFLARE_API_TOKEN is not set; the seeded Cloudflare section was kept."
   ],
   "indexing_scorecard": {
     "checked_at": "2026-11-28",
