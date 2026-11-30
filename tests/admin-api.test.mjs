@@ -102,6 +102,10 @@ function adminDB() {
             deletes.push({ sql, args: this.args });
             return { meta: { changes: 2 } };
           }
+          if (/DELETE FROM submissions/.test(sql)) {
+            deletes.push({ sql, args: this.args });
+            return { meta: { changes: 3 } };
+          }
           if (/INSERT INTO admin_tokens/.test(sql)) {
             const [id, token_hash, name, expires_at] = this.args;
             tokens.set(id, { id, token_hash, name, expires_at, revoked: 0, last_used_at: null });
@@ -204,7 +208,7 @@ test("admin endpoints reject a missing or invalid bearer token (+2 more)", async
 })();
 });
 
-test("retention deletes only aggregate measurement rows (+2 more)", async () => {
+test("retention deletes aggregate rows and week-old form entries (+2 more)", async () => {
   await (async () => {
   const environment = env();
   const response = await handleRetention(
@@ -213,11 +217,14 @@ test("retention deletes only aggregate measurement rows (+2 more)", async () => 
   );
   assert.equal(response.status, 200);
   const body = await response.json();
-  assert.deepEqual(body.deleted, { conversionEvents: 4, rateLimits: 2 });
+  assert.deepEqual(body.deleted, { conversionEvents: 4, rateLimits: 2, formSubmissions: 3 });
   assert.equal(body.retention.conversionEventDays, 180);
-  assert.equal(environment.DB.deletes.length, 2);
+  assert.equal(body.retention.formSubmissionDays, 7);
+  assert.equal(environment.DB.deletes.length, 3);
   assert.match(environment.DB.deletes[0].sql, /conversion_events/);
   assert.match(environment.DB.deletes[1].sql, /rate_limits/);
+  assert.match(environment.DB.deletes[2].sql, /DELETE FROM submissions/);
+  assert.doesNotMatch(environment.DB.deletes[2].sql, /timelines/);
 })();
   await (async () => {
   const response = await handleConversionFunnel(

@@ -250,7 +250,10 @@
       </p>
       <p>
         Rows carry a creation timestamp and are kept until they are no longer useful or you ask for
-        removal. There is no automatic expiry. Bot-field honeypot submissions are discarded.
+        removal. Timeline rows have no automatic expiry. Suggestions and data-error reports are
+        deleted automatically seven days after they arrive, so the Telegram forward becomes the
+        copy that is kept; ask for earlier removal and it is deleted by hand. Bot-field honeypot
+        submissions are discarded.
       </p>
     </section>
 

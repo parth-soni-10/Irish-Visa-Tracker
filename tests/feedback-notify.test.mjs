@@ -10,7 +10,13 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { DAILY_DM_CEILING, feedbackMessage, notifyFeedback } from '../functions/feedback-notify.js';
+import {
+  DAILY_DM_CEILING,
+  FEEDBACK_RETENTION_DAYS,
+  deleteOldFeedbackRows,
+  feedbackMessage,
+  notifyFeedback
+} from '../functions/feedback-notify.js';
 import { handleTelegramWebhook } from '../functions/telegram.js';
 import router from '../functions/_router.js';
 
@@ -22,6 +28,7 @@ const OPERATOR_CODE = 'operator-code';
 function makeDb({ notifyChats = [], rateCounts = () => 1 } = {}) {
   const chats = new Set(notifyChats.map(String));
   const inserts = [];
+  const deletes = [];
   let nextId = 77;
   const db = {
     prepare(sql) {
@@ -45,6 +52,10 @@ function makeDb({ notifyChats = [], rateCounts = () => 1 } = {}) {
             chats.delete(String(statement.args[0]));
             return { success: true };
           }
+          if (/DELETE FROM submissions/i.test(sql)) {
+            deletes.push({ sql, args: statement.args });
+            return { meta: { changes: 3 } };
+          }
           return { success: true };
         },
         async first() {
@@ -62,7 +73,7 @@ function makeDb({ notifyChats = [], rateCounts = () => 1 } = {}) {
     },
     batch: async () => []
   };
-  return { db, chats, inserts };
+  return { db, chats, deletes, inserts };
 }
 
 function stubTelegram() {
@@ -179,6 +190,21 @@ test('a suggestion DM names the sender and quotes the message (+3 more)', async 
     assert.ok(text.length < 1400, 'long messages are clipped for Telegram');
     assert.match(text, /…/);
   })();
+});
+
+/* -------------------------------------------------------------- retention */
+
+test('week-old suggestions and corrections are deleted; timelines are not', async () => {
+  assert.equal(FEEDBACK_RETENTION_DAYS, 7);
+  const { db, deletes } = makeDb();
+  const removed = await deleteOldFeedbackRows(telegramEnv(db));
+
+  assert.equal(removed, 3);
+  assert.equal(deletes.length, 1);
+  assert.match(deletes[0].sql, /DELETE FROM submissions/i);
+  assert.match(deletes[0].sql, /'suggestions', 'corrections'/);
+  assert.doesNotMatch(deletes[0].sql, /timelines/i);
+  assert.deepEqual(deletes[0].args, ['-7 days']);
 });
 
 /* ---------------------------------------------------------------- ceiling */

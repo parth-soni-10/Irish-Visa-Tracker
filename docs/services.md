@@ -94,9 +94,12 @@ D1 also stores the operational counters and the activation funnel:
 
 `POST /api/admin/retention` deletes aggregate `conversion_events` older than
 `RETENTION_DAYS` (default 180) and `rate_limits` rows older than
-`RATE_LIMIT_RETENTION_HOURS` (default 48). It never touches submissions,
-subscriptions, application rows or alert history. The weekly **Funnel data
-retention** workflow calls it with the admin token.
+`RATE_LIMIT_RETENTION_HOURS` (default 48), and `submissions` rows for the
+`suggestions` and `corrections` forms once they are more than 7 days old. It
+never touches timeline submissions, subscriptions, application rows or alert
+history. The daily **Funnel and form retention** workflow calls it with the
+admin token; the form path also deletes expired rows opportunistically so a
+deployment without that token still prunes.
 
 ## Current status
 

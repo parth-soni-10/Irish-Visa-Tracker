@@ -11,6 +11,7 @@ import { MAX_JSON_BODY_BYTES, readJsonBody } from './_json-body.js';
 import { loadReportData } from './report-data.js';
 import { searchLatency, DEFAULT_P95_TARGET_MS } from './api-metrics.js';
 import { CLIENT_EVENT_NAMES } from './events.js';
+import { FEEDBACK_RETENTION_DAYS, deleteOldFeedbackRows } from './feedback-notify.js';
 
 const FUNNEL_MIN_CLIENT_EVENTS = 20;
 const FUNNEL_MIN_SESSION_COVERAGE = 50;
@@ -511,19 +512,25 @@ export async function handleRetention(request, env) {
   if (request.method !== 'POST') return json({ error: 'Method not allowed' }, 405);
   const { days, hours } = retentionWindow(env);
   const cutoffMs = Date.now() - hours * 3600000;
-  const [conversion, rateLimits] = await Promise.all([
+  const [conversion, rateLimits, formSubmissions] = await Promise.all([
     env.DB.prepare("DELETE FROM conversion_events WHERE created_at < datetime('now', ?)")
       .bind(`-${days} days`).run().catch(() => null),
     env.DB.prepare('DELETE FROM rate_limits WHERE window_start < ?')
       .bind(cutoffMs).run().catch(() => null),
+    deleteOldFeedbackRows(env),
   ]);
   return json({
     ok: true,
     deleted: {
       conversionEvents: changes(conversion),
       rateLimits: changes(rateLimits),
+      formSubmissions,
     },
-    retention: { conversionEventDays: days, rateLimitHours: hours },
+    retention: {
+      conversionEventDays: days,
+      rateLimitHours: hours,
+      formSubmissionDays: FEEDBACK_RETENTION_DAYS,
+    },
   });
 }
 
