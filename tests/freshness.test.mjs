@@ -166,8 +166,19 @@ test("missed publication windows stay visible instead of rolling forward", () =>
 
   const newDelhi = freshness.bySlug["new-delhi"];
   assert.ok(newDelhi.due_at >= newDelhi.report_date);
-  assert.equal(newDelhi.overdue, false, "the next scheduled file is not overdue before its window closes");
-  assert.match(newDelhi.due_label, new RegExp(`Expected ${longDate(newDelhi.due_at)}`));
+  // A late file is a real state of the world, not a gate failure: whichever way
+  // the data lands, the flag and the label must agree with due_at instead of
+  // assuming the latest New Delhi file is always current.
+  assert.equal(
+    newDelhi.overdue,
+    newDelhi.due_at < freshness.as_of,
+    "overdue follows the closed window, whichever way it lands",
+  );
+  if (newDelhi.overdue) {
+    assert.equal(newDelhi.due_label, `Due since ${longDate(newDelhi.due_at)} — not yet published`);
+  } else {
+    assert.match(newDelhi.due_label, new RegExp(`Expected ${longDate(newDelhi.due_at)}`));
+  }
 });
 
 test("citation pages use the oldest office check, not the newest build date", async () => {

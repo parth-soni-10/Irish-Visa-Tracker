@@ -28,7 +28,6 @@ import {
   expectedAfter,
   expectedDate,
   expectedRule,
-  isWeekend,
   scheduleFor,
 } from '../shared/publication-schedule.js';
 
@@ -264,13 +263,16 @@ export function loadFreshness(assetsRoot = ROOT) {
     const ageLabelAtBuild = ageLabel(age) ? `${ageLabel(age)} at last build` : '';
     const dueAt = expectedDate(reportDate, slug);
     const nextDueAt = expectedAfter(reportDate, slug, asOf);
-    // New Delhi publishes on weekdays. A Friday file is not overdue just
-    // because the build ran on Saturday, so suppress that weekend-only gap.
-    const overdue = Boolean(dueAt && asOf && dueAt < asOf && !(slug === 'new-delhi' && isWeekend(asOf)));
+    // A closed window is a missed file, so it has to stay visible. Suppressing
+    // the gap on a weekend build never helped a Friday file (its next expected
+    // date already skips the weekend) - it only hid a weekday file that never
+    // arrived, while due_at still pointed at it and the label jumped forward to
+    // the next window. Keep the label on the window that was actually missed.
+    const overdue = Boolean(dueAt && asOf && dueAt < asOf);
     const dueLabel = dueAt
       ? overdue
         ? `Due since ${longDate(dueAt)} — not yet published`
-        : `Expected ${longDate(dueAt >= asOf ? dueAt : nextDueAt)}`
+        : `Expected ${longDate(dueAt)}`
       : '';
     const nextDueLabel = overdue && nextDueAt ? `Next expected ${longDate(nextDueAt)}` : '';
     const statusTone = status === 'error'
