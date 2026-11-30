@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { test } from 'node:test';
@@ -21,7 +22,10 @@ test('only local static assets are versioned', () => {
 });
 
 test('HTML and CSS references get one stable build version', () => {
-  const dir = fs.mkdtempSync(path.join(ROOT, '.tmp-version-assets-'));
+  // Outside the repository: tests/render-consistency walks ROOT, so a temp dir
+  // created there is read by another file and deleted mid-read (ENOENT), which
+  // failed the scrape gate at random.
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'iv-version-assets-'));
   try {
     fs.mkdirSync(path.join(dir, 'styles'));
     fs.mkdirSync(path.join(dir, 'scripts'));
