@@ -1,14 +1,17 @@
 name: Scrape Visa Decisions
 
 on:
-  # The confirm input is the kill switch for blind API dispatches: a caller that
-  # sends no inputs still creates a run, but the job below skips it. The UI
-  # requires the field, so a human "Run workflow" click must type the word.
+  # The confirm input is the kill switch for blind API dispatches, and it has to
+  # stay optional: GitHub validates inputs on every dispatch and answers a
+  # dispatch that omits a required one with HTTP 422 and no run at all, which is
+  # what broke the external weekday dispatcher. Optional means a caller that
+  # sends no inputs still creates a run, and the job below skips it.
   workflow_dispatch:
     inputs:
       confirm:
         description: 'Type run to start a manual scrape'
-        required: true
+        required: false
+        default: ''
         type: string
   # One poll per publication window, just after it closes, so a file that
   # lands anywhere in its office's window is caught the same day. Windows come
