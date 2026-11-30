@@ -78,11 +78,14 @@ test('search results distinguish tracker observations from official report rows'
   assert.equal(trackerResult.source_file, null);
   assert.ok(trackerResult.source_url);
   assert.equal(trackerResult.last_success_label, newDelhi.last_success_label);
-  assert.equal(trackerResult.stale, false);
-  assert.equal(trackerResult.office_status_label, 'Official');
+  // Search must mirror the freshness the site publishes for the office, not
+  // assume the office is current: an office that stops publishing is overdue
+  // and stale, and that state has to reach search results too.
+  assert.equal(trackerResult.stale, newDelhi.stale);
+  assert.equal(trackerResult.office_status_label, newDelhi.status_label);
 
   assert.equal(trackerPayload.offices['new-delhi'].last_success_label, newDelhi.last_success_label);
-  assert.equal(trackerPayload.offices['new-delhi'].stale, false);
+  assert.equal(trackerPayload.offices['new-delhi'].stale, newDelhi.stale);
 
   const official = await readJson('data/embassy-new-delhi.json');
   const officialRow = (official.decisions || []).find((row) => row.date === newDelhi.official_data_through);
