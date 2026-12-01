@@ -15,6 +15,20 @@ CREATE TABLE IF NOT EXISTS submissions (
   created_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
 
+CREATE TABLE IF NOT EXISTS wait_times (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  fields TEXT NOT NULL,
+  office TEXT NOT NULL,
+  visa_type TEXT NOT NULL,
+  applied_date TEXT NOT NULL,
+  decided_date TEXT NOT NULL,
+  outcome TEXT NOT NULL,
+  days_waited INTEGER NOT NULL,
+  submitted_at TEXT NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS idx_wait_times_filters ON wait_times(office, visa_type);
+
 CREATE TABLE IF NOT EXISTS push_subscriptions (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   endpoint TEXT NOT NULL,

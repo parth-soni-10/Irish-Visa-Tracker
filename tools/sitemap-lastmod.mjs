@@ -11,6 +11,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { SITE_ORIGIN } from './site-config.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July',
@@ -152,6 +153,28 @@ export function buildLastmodMap(assetsRoot = ROOT) {
     map.set('/visa-processing-times', maxDate([stampDate, permitDate]));
   }
 
+  // New traffic-growth pages
+  const editorialLatest = latest || '';
+  const newPages = [
+    '/refusal-reasons',
+    '/refusal-reasons/new-delhi',
+    '/refusal-reasons/beijing',
+    '/refusal-reasons/abu-dhabi',
+    '/refusal-reasons/abuja',
+    '/refusal-reasons/ankara',
+    '/refusal-reasons/dublin',
+    '/wait-times',
+    '/agent-widget',
+    '/seasonal',
+    '/seasonal/january-intake',
+    '/seasonal/summer-work-permits',
+    '/seasonal/autumn-intake',
+    '/seasonal/holiday-season',
+  ];
+  for (const route of newPages) {
+    map.set(route, editorialLatest);
+  }
+
   const monthlyDir = path.join(assetsRoot, 'monthly-report');
   if (latestMonth) map.set(`/monthly-report/${latestMonth}`, latest);
   if (fs.existsSync(monthlyDir)) {
@@ -166,18 +189,41 @@ export function buildLastmodMap(assetsRoot = ROOT) {
   return map;
 }
 
+/** A sitemap URL is only publishable when the build emitted the page it
+ *  points at. Report indexes can repeat a date (the audit dedupes those), and
+ *  the newest monthly report lives at /monthly-report instead of an archive
+ *  page, so the lastmod map is a candidate list, not a page list. */
+function routeExists(pathname, root) {
+  const clean = decodeURIComponent(String(pathname || '/')).replace(/\/+$/, '') || '/';
+  if (clean === '/') return fs.existsSync(path.join(root, 'index.html'));
+  const rel = clean.slice(1);
+  if (/\.[a-z0-9]+$/i.test(clean)) return fs.existsSync(path.join(root, rel));
+  return fs.existsSync(path.join(root, `${rel}.html`))
+    || fs.existsSync(path.join(root, rel, 'index.html'));
+}
+
 export function updateSitemap(file, map) {
-  if (!fs.existsSync(file)) return { updated: 0, removed: 0 };
+  if (!fs.existsSync(file)) return { updated: 0, removed: 0, added: 0 };
+  const root = path.dirname(file);
   let xml = fs.readFileSync(file, 'utf8');
   let updated = 0;
   let removed = 0;
+  let added = 0;
+
+  // Track which paths from the map are already in the sitemap
+  const seenPaths = new Set();
   xml = xml.replace(/<url>\s*<loc>([^<]+)<\/loc>([\s\S]*?)<\/url>/g, (block, loc, rest) => {
     const pathname = (() => {
       try { return new URL(loc).pathname; } catch { return loc; }
     })();
+    seenPaths.add(pathname);
+    if (!routeExists(pathname, root)) {
+      removed += 1;
+      return '';
+    }
     const lastmod = map.get(pathname);
     let body = rest.replace(/\s*<lastmod>[^<]*<\/lastmod>/, '');
-    if (lastmod) {
+    if ( lastmod) {
       body = `${body.replace(/\s*$/, '')}\n    <lastmod>${lastmod}</lastmod>\n  `;
     } else {
       removed += 1;
@@ -185,8 +231,24 @@ export function updateSitemap(file, map) {
     updated += 1;
     return `<url>\n    <loc>${loc}</loc>${body}</url>`;
   });
+
+  // Add missing URLs from the map that aren't in the sitemap
+  const newUrls = [];
+  for (const [pathname, lastmod] of map.entries()) {
+    if (!seenPaths.has(pathname) && routeExists(pathname, root)) {
+      const loc = new URL(pathname, SITE_ORIGIN).toString();
+      const lastmodTag = lastmod ? `\n    <lastmod>${lastmod}</lastmod>` : '';
+      newUrls.push(`  <url>\n    <loc>${loc}</loc>${lastmodTag}\n  </url>`);
+      added += 1;
+    }
+  }
+
+  if (newUrls.length > 0) {
+    xml = xml.replace(/<\/urlset>/, newUrls.join('\n') + '\n</urlset>');
+  }
+
   fs.writeFileSync(file, xml);
-  return { updated, removed };
+  return { updated, removed, added };
 }
 
 const isMain = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);

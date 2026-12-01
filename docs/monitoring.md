@@ -150,10 +150,15 @@ checks:
 2. `/data/freshness.json` has every office within its own `cadence_days + 1`
    limit. There is no flat maximum age: Beijing is expected to be quiet for
    weeks while New Delhi is checked daily.
-3. `/data/stamp_1g.json` has a verified 1G row newer than two consecutive UTC
-   calendar days, checked after the 18:10 UTC final attempt. Carried-forward
-   placeholders and other stamp categories do not count; one missing day
-   passes and the second fails.
+3. `/data/stamp_1g.json` has a verified 1G row for every completed UTC day.
+   Carried-forward placeholders and other stamp categories do not count. The
+   first completed day without a verified observation fails the probe; a
+   second consecutive day is the stale-source threshold.
+
+The 1G workflow records a blocked final attempt as `skipped` with a warning
+rather than a failed run. The day-level alert lives here: once a UTC day ends
+without a verified observation, the next probe names the missing day instead
+of waiting for a second one.
 
 A failure fails the workflow and posts to `ALERT_WEBHOOK_URL` when the
 repository secret is configured. Without the secret, the failed workflow is the

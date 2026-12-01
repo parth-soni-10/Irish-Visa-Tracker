@@ -37,8 +37,9 @@ on:
     # job for one and polls until the capture is readable. These GitHub
     # schedules are the only 1G scheduler; the monitoring Worker does not
     # dispatch this workflow. The evening slots also cover a morning whose
-    # crawl never ran (2026-12-01 had no 09:00 capture at all). track_1g.py
-    # only alerts from 18:00 UTC, so a recoverable morning never pages.
+    # crawl never ran (2026-12-01 had no 09:00 capture at all). A skipped
+    # final attempt is only recorded from 18:00 UTC, so a recoverable morning
+    # never becomes an alert.
     - cron: '17 2 * * *'
     - cron: '0 3 * * *'   # the original 08:30 IST slot, kept as the nominal one
     - cron: '23 5 * * *'
@@ -90,31 +91,53 @@ jobs:
       # The capture uses SPN's default 200-only mode; capture_all is never set,
       # so a challenge page cannot become the day's data. A copy that is merely
       # older than today and already recorded is a quiet skip before 18:00 UTC.
-      # After 18:00, one missing day is a warning; the job fails only after two
-      # consecutive days without a verified observation.
+      # After 18:00, a blocked final attempt (including Save Page Now being
+      # unavailable or refused) is recorded as a skipped attempt with a
+      # warning, so a red run means real breakage. This job does not go red for
+      # an upstream block, however long it lasts; the monitor alerts as soon as
+      # one completed UTC day has no verified observation.
       - name: Run Stamp 1G tracker
         id: track
         if: github.event_name != 'workflow_dispatch' || inputs.processing_date == ''
         env:
           IA_ACCESS_KEY: ${{ secrets.IA_ACCESS_KEY }}
           IA_SECRET_KEY: ${{ secrets.IA_SECRET_KEY }}
-        run: python track_1g.py
+          TRACK_OUTCOME_FILE: ${{ runner.temp }}/track-1g-outcome.json
+        run: python track_1g.py --outcome-file "$TRACK_OUTCOME_FILE"
 
+      # A blocked final attempt exits 0; the tracker writes the skipped
+      # outcome so the ledger records `skipped` (not a successful read) and
+      # the run shows a warning annotation. Genuine failures keep the step's
+      # own outcome and stay red.
       - name: Record ingestion attempt
         if: always()
         env:
           TRACK_OUTCOME: ${{ steps.track.outcome }}
-        run: >-
-          node tools/record-attempt.mjs
-          --stream stamp-1g
-          --outcome "$TRACK_OUTCOME"
-          --reason "$([ "$TRACK_OUTCOME" = success ] && echo '' || echo 'track_1g step failed; see run log')"
-          --source-url "https://www.irishimmigration.ie/processing-times-and-decisions/"
+          TRACK_OUTCOME_FILE: ${{ runner.temp }}/track-1g-outcome.json
+        run: |
+          OUTCOME="$TRACK_OUTCOME"
+          REASON=""
+          if [ "$TRACK_OUTCOME" = "success" ] && [ -f "$TRACK_OUTCOME_FILE" ]; then
+            OUTCOME=$(node -e "process.stdout.write(String(JSON.parse(require('node:fs').readFileSync(process.argv[1], 'utf8')).outcome || ''))" "$TRACK_OUTCOME_FILE")
+            REASON=$(node -e "process.stdout.write(String(JSON.parse(require('node:fs').readFileSync(process.argv[1], 'utf8')).reason || ''))" "$TRACK_OUTCOME_FILE")
+          fi
+          if [ "$OUTCOME" = "skipped" ] && [ -n "$REASON" ]; then
+            echo "::warning::Stamp 1G attempt skipped: $REASON"
+          fi
+          if [ "$OUTCOME" = "failure" ] && [ -z "$REASON" ]; then
+            REASON="track_1g step failed; see run log"
+          fi
+          node tools/record-attempt.mjs \
+            --stream stamp-1g \
+            --outcome "$OUTCOME" \
+            --reason "$REASON" \
+            --source-url "https://www.irishimmigration.ie/processing-times-and-decisions/"
 
       # Commit even when the tracker step failed: a blocked day writes a flagged
       # carried-forward row, and a fetched-but-unparseable page is archived
       # before parsing. Both must reach the repo before the failure alert is
-      # worth anything. The job still fails, so the alert fires.
+      # worth anything. A genuine failure still fails the job, so the alert
+      # fires.
       - name: Commit updated history
         if: always()
         run: |

@@ -1143,7 +1143,7 @@ class MainStaleSourceTests(unittest.TestCase):
                 return moment.astimezone(tz) if tz else moment
         return FrozenDateTime
 
-    def _run_final_archive_attempt(self, last_verified, now):
+    def _run_final_archive_attempt(self, last_verified, now, args=()):
         rows = [{
             "run_date": last_verified, "category": "1G",
             "processing_date": "2026-10-03", "lag_days": 58,
@@ -1161,42 +1161,100 @@ class MainStaleSourceTests(unittest.TestCase):
              patch.object(track_1g, "is_final_attempt", return_value=True), \
              patch.object(track_1g, "datetime", self._frozen_now(now)), \
              patch("sys.stdout"), patch("sys.stderr"):
-            return track_1g.main([])
+            return track_1g.main(list(args))
 
     def test_one_carried_day_does_not_fail_the_final_run(self):
-        self._run_final_archive_attempt(
-            "2026-11-30",
-            datetime(2026, 12, 1, 18, 10, tzinfo=timezone.utc),
-        )
+        with tempfile.TemporaryDirectory() as tmp:
+            outcome_file = os.path.join(tmp, "track-1g-outcome.json")
+            self._run_final_archive_attempt(
+                "2026-11-30",
+                datetime(2026, 12, 1, 18, 10, tzinfo=timezone.utc),
+                args=["--outcome-file", outcome_file],
+            )
+            recorded = json.loads(
+                Path(outcome_file).read_text(encoding="utf-8"))
+        self.assertEqual(recorded["outcome"], "skipped")
+        self.assertIn("no observation for 2026-12-01", recorded["reason"])
 
-    def test_two_missing_days_fail_the_final_run(self):
-        with self.assertRaises(SystemExit) as raised:
+    def test_two_missing_days_still_skip_the_final_run(self):
+        # The monitor owns the day-level alert; an upstream block never turns
+        # the run red, however long it lasts. The ledger must still see it as
+        # skipped, not as a successful read.
+        with tempfile.TemporaryDirectory() as tmp:
+            outcome_file = os.path.join(tmp, "track-1g-outcome.json")
             self._run_final_archive_attempt(
                 "2026-11-30",
                 datetime(2026, 12, 2, 18, 10, tzinfo=timezone.utc),
+                args=["--outcome-file", outcome_file],
             )
-        self.assertEqual(raised.exception.code, 1)
+            recorded = json.loads(
+                Path(outcome_file).read_text(encoding="utf-8"))
+        self.assertEqual(recorded["outcome"], "skipped")
+        self.assertIn("2 consecutive day(s)", recorded["reason"])
 
-    def test_save_page_now_refusal_fails_even_on_the_first_missing_day(self):
-        # SPN is the last fresh-capture route. A refusal must not become a
-        # green send-off just because the two-day threshold has not been met.
-        with patch.object(
-                track_1g, "fetch_isd_page",
-                side_effect=track_1g.SavePageNowError(
-                    "the Internet Archive refused Save Page Now with HTTP 429")), \
-             patch.object(track_1g, "append_carried_forward_row",
-                          return_value=1) as carried, \
-             patch.object(track_1g, "find_all_stamp_dates") as parse, \
-             patch.object(track_1g, "is_final_attempt", return_value=True), \
-             patch.object(track_1g, "datetime",
-                          self._frozen_now(datetime(
-                              2026, 12, 1, 18, 10, tzinfo=timezone.utc))), \
-             patch("sys.stdout"), patch("sys.stderr"):
-            with self.assertRaises(SystemExit) as raised:
-                track_1g.main([])
-        self.assertEqual(raised.exception.code, 1)
+    @staticmethod
+    def _spn_blocked_rows():
+        return [{
+            "run_date": "2026-11-30", "category": "1G",
+            "processing_date": "2026-10-03", "lag_days": 58,
+        }]
+
+    def test_save_page_now_refusal_skips_the_first_missing_day(self):
+        # An unavailable upstream is a skipped attempt with a warning, not a
+        # red run. The workflow must still see it as skipped (so it never
+        # counts as a successful read), not as a successful observation.
+        with tempfile.TemporaryDirectory() as tmp:
+            outcome_file = os.path.join(tmp, "track-1g-outcome.json")
+            with patch.object(
+                    track_1g, "fetch_isd_page",
+                    side_effect=track_1g.SavePageNowError(
+                        "the live page answered HTTP 403 Cloudflare "
+                        "challenge; Save Page Now is not configured")), \
+                 patch.object(track_1g, "append_carried_forward_row",
+                              return_value=1) as carried, \
+                 patch.object(track_1g, "find_all_stamp_dates") as parse, \
+                 patch.object(track_1g, "load_history",
+                              return_value=self._spn_blocked_rows()), \
+                 patch.object(track_1g, "is_final_attempt", return_value=True), \
+                 patch.object(track_1g, "datetime",
+                              self._frozen_now(datetime(
+                                  2026, 12, 1, 18, 10,
+                                  tzinfo=timezone.utc))), \
+                 patch("sys.stdout"), patch("sys.stderr"):
+                track_1g.main(["--outcome-file", outcome_file])
+            recorded = json.loads(
+                Path(outcome_file).read_text(encoding="utf-8"))
+        self.assertEqual(recorded["outcome"], "skipped")
+        self.assertIn("Cloudflare challenge", recorded["reason"])
         carried.assert_called_once_with()
         parse.assert_not_called()
+
+    def test_save_page_now_refusal_still_skips_on_the_second_missing_day(self):
+        # The monitor, not this run, carries the alert for a lost day. A
+        # persistent upstream block stays a skipped attempt so red keeps
+        # meaning a defect in the tracker itself.
+        with tempfile.TemporaryDirectory() as tmp:
+            outcome_file = os.path.join(tmp, "track-1g-outcome.json")
+            with patch.object(
+                    track_1g, "fetch_isd_page",
+                    side_effect=track_1g.SavePageNowError(
+                        "the Internet Archive refused Save Page Now with HTTP "
+                        "429")), \
+                 patch.object(track_1g, "append_carried_forward_row",
+                              return_value=1), \
+                 patch.object(track_1g, "load_history",
+                              return_value=self._spn_blocked_rows()), \
+                 patch.object(track_1g, "is_final_attempt", return_value=True), \
+                 patch.object(track_1g, "datetime",
+                              self._frozen_now(datetime(
+                                  2026, 12, 2, 18, 10,
+                                  tzinfo=timezone.utc))), \
+                 patch("sys.stdout"), patch("sys.stderr"):
+                track_1g.main(["--outcome-file", outcome_file])
+            recorded = json.loads(
+                Path(outcome_file).read_text(encoding="utf-8"))
+        self.assertEqual(recorded["outcome"], "skipped")
+        self.assertIn("Save Page Now", recorded["reason"])
 
 
 class FinalAttemptTests(unittest.TestCase):

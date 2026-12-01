@@ -1,0 +1,67 @@
+/* Community wait-times page */
+
+#stats-meta {
+  margin: 8px 0 16px;
+  color: var(--bp-muted);
+  font-size: 13.5px;
+}
+
+#stats-table th { text-align: left; }
+#stats-table td { font-family: var(--bp-font-mono); }
+#stats-table td:first-child { font-family: var(--bp-font-body); font-weight: 600; }
+
+.wait-time-form-section {
+  margin: 32px 0;
+  padding: 24px;
+  border: 1px solid var(--bp-rule);
+  border-radius: 8px;
+  background: var(--bp-paper);
+}
+.wait-time-form-section h2 { margin-top: 0; }
+
+.wait-time-form .form-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin-bottom: 16px;
+}
+.wait-time-form .form-field { display: flex; flex-direction: column; gap: 6px; }
+.wait-time-form label { font-weight: 600; font-size: 13.5px; }
+.wait-time-form select,
+.wait-time-form input[type="date"],
+.wait-time-form input[type="number"] {
+  min-height: 44px;
+  padding: 10px 12px;
+  border: 1px solid var(--bp-rule);
+  border-radius: 6px;
+  background: var(--bp-form);
+  color: var(--bp-ink);
+  font-family: var(--bp-font-body);
+  font-size: 16px;
+}
+.wait-time-form input[readonly] { background: var(--bp-wash); color: var(--bp-muted); }
+.wait-time-form .form-actions {
+  display: flex;
+  gap: 12px;
+  margin-top: 8px;
+}
+.wait-time-status {
+  margin-top: 12px;
+  padding: 10px 12px;
+  border-radius: 6px;
+  font-size: 13.5px;
+  display: none;
+}
+.wait-time-status.success { display: block; background: #f0fdf4; border: 1px solid #86efac; color: #166534; }
+.wait-time-status.error { display: block; background: #fef2f2; border: 1px solid #fecaca; color: #991b1b; }
+
+.wait-time-notes { margin: 32px 0; }
+.wait-time-notes h2 { margin-bottom: 12px; }
+.wait-time-notes ul { margin: 8px 0 0 18px; }
+.wait-time-notes li { margin: 6px 0; line-height: 1.5; }
+
+@media (max-width: 640px) {
+  .wait-time-form .form-row { grid-template-columns: 1fr; }
+  .wait-time-form .form-actions { flex-direction: column; }
+  .wait-time-form .form-actions button { width: 100%; }
+}

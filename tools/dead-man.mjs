@@ -101,6 +101,34 @@ export function stamp1gIsStale(rows, now = Date.now()) {
   return stamp1gFinalAttemptReached(now) && stamp1gMissingDays(rows, now) >= 2;
 }
 
+/**
+ * The most recent completed UTC day with no verified 1G row, or null when
+ * every completed day has one.
+ *
+ * The workflow records a blocked final attempt as a skipped attempt, so the
+ * run stays green. This check is the day-level alert: once a UTC day is over
+ * without a verified observation, the monitor must not wait for a second day.
+ * Carried-forward placeholders never satisfy it.
+ */
+export function stamp1gMissingCompletedDay(rows, now = Date.now()) {
+  const current = new Date(now);
+  if (!Number.isFinite(current.getTime())) return null;
+  const today = current.toISOString().slice(0, 10);
+  const yesterday = new Date(Date.parse(`${today}T00:00:00Z`) - DAY_MS)
+    .toISOString().slice(0, 10);
+  const last = stamp1gLastVerified(rows, now);
+  if (last && last >= yesterday) return null;
+  return yesterday;
+}
+
+export function formatMissingCompletedDay(rows, now = Date.now()) {
+  const day = stamp1gMissingCompletedDay(rows, now);
+  if (!day) return '';
+  const last = stamp1gLastVerified(rows, now);
+  return `Stamp 1G: no verified observation for ${day} `
+    + `(last verified ${last || 'never'}; alert at one completed day)`;
+}
+
 export function formatStaleStamp1G(rows, now = Date.now()) {
   const last = stamp1gLastVerified(rows, now);
   if (!last) return 'Stamp 1G: no verified observation on record';

@@ -27,8 +27,8 @@ on:
       - 'perf/**'
   pull_request:
   schedule:
-    # The full-route and second-engine checks run nightly; pushes keep the
-    # fast functional gate.
+    # The full-route sweep also runs on pushes to main; the nightly run adds
+    # the second-engine check.
     - cron: '0 4 * * *'
   workflow_dispatch: {}
 
@@ -174,8 +174,9 @@ jobs:
     # The full-route pass covers every sitemap URL at both target widths. It is
     # separate from the focused accessibility job because a route-level layout
     # or link regression should fail with its own named check. It runs on pull
-    # requests, the nightly schedule and manual dispatch, not every push.
-    if: github.event_name != 'push'
+    # requests, the nightly schedule, manual dispatch and every code push to
+    # main, so the route sweep guards the branch Cloudflare Pages deploys.
+    if: github.event_name != 'push' || github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:

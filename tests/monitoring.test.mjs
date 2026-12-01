@@ -6,9 +6,11 @@ import { test } from 'node:test';
 import { buildWebhookPayload, sendAlert } from '../tools/alert-webhook.mjs';
 import { getRequestId, logEvent, logRequest, withRequestId } from '../functions/monitoring.js';
 import {
+  formatMissingCompletedDay,
   stamp1gFinalAttemptReached,
   stamp1gIsStale,
   stamp1gLastVerified,
+  stamp1gMissingCompletedDay,
   stamp1gMissingDays
 } from '../tools/dead-man.mjs';
 test("structured logs are JSON and omit query strings (+2 more)", async () => {
@@ -102,6 +104,30 @@ test('Stamp 1G only trusts a real 1G row with a valid processing date', () => {
   ];
   assert.equal(stamp1gLastVerified(future, now), '2026-11-30');
   assert.equal(stamp1gIsStale(future, now), true);
+});
+
+test('a completed UTC day with no observation is the day-level alert', () => {
+  const rows = [
+    { run_date: '2026-11-30', category: '1G', processing_date: '2026-10-03' },
+    { run_date: '2026-12-01', category: '1G', processing_date: '2026-10-03', carried_forward: true }
+  ];
+  const duringMissingDay = Date.parse('2026-12-01T23:59:00Z');
+  const afterMissingDay = Date.parse('2026-12-02T00:17:00Z');
+
+  // While the day is still running the workflow may yet observe it.
+  assert.equal(stamp1gMissingCompletedDay(rows, duringMissingDay), null);
+  // Once it has ended, the next probe names the missing day.
+  assert.equal(stamp1gMissingCompletedDay(rows, afterMissingDay), '2026-12-01');
+  assert.match(formatMissingCompletedDay(rows, afterMissingDay), /2026-12-01/);
+  assert.equal(stamp1gMissingCompletedDay([], afterMissingDay), '2026-12-01');
+
+  // A real row for the new day clears the alert; a carried row never does.
+  const recovered = [
+    ...rows,
+    { run_date: '2026-12-02', category: '1G', processing_date: '2026-10-04' }
+  ];
+  assert.equal(stamp1gMissingCompletedDay(recovered, afterMissingDay), null);
+  assert.equal(formatMissingCompletedDay(recovered, afterMissingDay), '');
 });
 
 test("webhook payloads match the configured provider (+2 more)", async () => {

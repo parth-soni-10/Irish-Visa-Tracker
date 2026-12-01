@@ -1,0 +1,50 @@
+/* Education agent embed widget page */
+
+.widget-demo {
+  margin: 24px 0;
+  padding: 16px;
+  border: 1px solid var(--bp-rule);
+  border-radius: 8px;
+  background: var(--bp-paper);
+}
+.widget-demo h2 { margin-top: 0; }
+
+.widget-config h3 { margin-top: 24px; }
+.widget-config pre { overflow-x: auto; }
+.widget-config code {
+  background: var(--bp-wash);
+  padding: 2px 6px;
+  border-radius: 4px;
+  font-family: var(--bp-font-mono);
+  font-size: 13px;
+}
+.widget-config pre code {
+  display: block;
+  padding: 16px;
+  background: #1e1e1e;
+  color: #d4d4d4;
+  border-radius: 6px;
+  overflow-x: auto;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.widget-styling pre code,
+.widget-demo pre code {
+  display: block;
+  padding: 16px;
+  background: #1e1e1e;
+  color: #d4d4d4;
+  border-radius: 6px;
+  overflow-x: auto;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.widget-privacy { margin: 24px 0; }
+.widget-privacy ul { margin: 8px 0 0 18px; }
+.widget-privacy li { margin: 6px 0; line-height: 1.5; }
+
+@media (max-width: 640px) {
+  .widget-demo iframe { min-height: 480px !important; }
+}

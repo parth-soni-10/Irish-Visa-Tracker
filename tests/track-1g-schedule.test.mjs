@@ -92,3 +92,16 @@ test('the always() commit step keeps the raw source archive', () => {
   assert.match(commitStep, /if: always\(\)/);
   assert.match(commitStep, /git add data\/source-artifacts/);
 });
+
+test('a blocked final attempt is recorded as skipped with a warning', () => {
+  // The tracker exits 0 for an upstream block so red means real breakage;
+  // the outcome file is what stops the ledger counting it as a success.
+  assert.match(workflow, /python track_1g\.py --outcome-file/);
+  const recordStep = workflow.slice(
+    workflow.indexOf('- name: Record ingestion attempt'),
+    workflow.indexOf('- name: Commit updated history'),
+  );
+  assert.match(recordStep, /TRACK_OUTCOME_FILE/);
+  assert.match(recordStep, /::warning::/);
+  assert.match(recordStep, /--outcome "\$OUTCOME"/);
+});

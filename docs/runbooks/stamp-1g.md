@@ -11,8 +11,14 @@ node tools/dead-man.mjs
 ```
 
 A row marked `carried_forward` is not a successful source read. The dead-man
-requires two consecutive verified days; a carried row must never satisfy the
-check. The Cloudflare monitor also probes `/data/stamp_1g.json` directly.
+requires a verified row for every completed UTC day; a carried row must
+never satisfy the check. The Cloudflare monitor also probes `/data/stamp_1g.json` directly.
+
+When the final attempt is blocked upstream (Cloudflare challenge, unusable
+archive copy or unavailable Save Page Now) the tracker exits 0 and records the
+attempt as `skipped` with its reason, so a red run means real breakage. The
+monitor alerts as soon as one completed UTC day has no verified observation.
+Red is reserved for real breakage such as a parser failure, a write error or a network exception.
 
 ## Recovery
 
@@ -23,5 +29,6 @@ node tools/reliability.mjs --write
 ```
 
 If the source is blocked, leave the last verified date in place and let the
-stream show `source_unavailable`; do not fabricate a run date. The public
-freshness warning must name the source problem, not just the age.
+stream record the skipped attempt (`ingest-attempts.json` carries the reason);
+do not fabricate a run date. The public freshness warning must name the source
+problem, not just the age.

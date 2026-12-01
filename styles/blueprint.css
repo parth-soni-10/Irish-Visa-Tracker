@@ -1860,7 +1860,7 @@ textarea:focus-visible {
   background: transparent;
   color: var(--bp-ink);
   font-family: var(--bp-font-body);
-  font-size: 17px;
+  font-size: 17px !important;
   outline: none;
 }
 #visa-dash .bp-home-cover .landing-search .searchbar input::placeholder {
@@ -1877,7 +1877,7 @@ textarea:focus-visible {
   background-color: transparent;
   color: var(--bp-ink);
   font-family: var(--bp-font-body);
-  font-size: 13px;
+  font-size: 16px !important;
 }
 #visa-dash .bp-home-cover .landing-search .btn {
   min-height: 62px;
@@ -3807,12 +3807,35 @@ body.home-page #visa-dash .bp-home-cover .landing-freshness.is-warn::before {
   body.home-page #visa-dash .bp-home-cover .landing-search .searchbar input {
     min-height: 52px;
     padding: 0 9px;
-    font-size: 17px;
+    font-size: 17px !important;
   }
   body.home-page #visa-dash .bp-home-cover .landing-office-select {
     min-height: 48px;
     padding: 0 14px;
-    font-size: 14px;
+    font-size: 16px !important;
+  }
+  body.home-page #visa-dash .bp-home-cover .landing-search .searchbar input {
+    font-size: 17px !important;
+  }
+
+  /* Force these to win over the inlined bundle rules */
+  /* High-specificity ID-targeted rules to override the 13px rule from index.css */
+  body.home-page #visa-dash #landing-q,
+  body.home-page #visa-dash #landing-office {
+    font-size: 17px !important;
+  }
+  body.home-page #visa-dash #landing-office {
+    font-size: 16px !important;
+  }
+  body.home-page #visa-dash .landing-search .searchbar input,
+  body.home-page #visa-dash .landing-search .searchbar input[type="text"],
+  body.home-page #visa-dash .landing-office-select,
+  body.home-page #visa-dash select.landing-office-select {
+    font-size: 17px !important;
+  }
+  body.home-page #visa-dash .landing-office-select,
+  body.home-page #visa-dash select.landing-office-select {
+    font-size: 16px !important;
   }
   body.home-page #visa-dash .bp-home-cover .landing-search .btn {
     min-height: 52px;
@@ -4152,7 +4175,7 @@ body.home-page #visa-dash .bp-home-cover .landing-freshness.is-warn::before {
   main:is(.page, .wrap, #visa-dash) input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):not([type="submit"]):not([type="button"]):not([type="range"]),
   main:is(.page, .wrap, #visa-dash) select,
   main:is(.page, .wrap, #visa-dash) textarea {
-    font-size: 16px;
+    font-size: 16px !important;
   }
   main details > summary {
     min-height: 44px;
@@ -4195,6 +4218,7 @@ body.home-page #visa-dash .bp-home-cover .landing-freshness.is-warn::before {
     border-top: 1px solid var(--bp-rule-2);
     background: var(--bp-paper);
   }
+  body.home-page .mobile-quicknav { display: none; }
   .mobile-quicknav a {
     display: flex;
     align-items: center;
@@ -4242,4 +4266,8 @@ body.home-page #visa-dash .bp-home-cover .landing-freshness.is-warn::before {
 
 @media print {
   .mobile-quicknav { display: none !important; }
+  .sitebar { display: none !important; }
+  .sitebar-footer { display: none !important; }
+  .mobile-quicknav { display: none !important; }
+  .status-jumpnav { display: none !important; }
 }

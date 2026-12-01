@@ -36,15 +36,16 @@ Fetching:
     capture through the normal archive path. Save Page Now runs in its
     default HTTP-200-only mode, so a challenge response is never stored as
     data. A Save Page Now refusal is reported with its HTTP status and error
-    detail and is a hard failure even when an older crawler capture exists;
-    the run never parses that stale copy and exits non-zero. Archived rows are
+    detail and is recorded as a skipped attempt with a warning, even when an
+    older crawler capture exists; the run never parses that stale copy and
+    never fails for an upstream block, so a red run means real breakage. The
+    monitor alerts once a completed UTC day has no verified observation.
+    Archived rows are
     dated by the capture time, never by the run date, so a cached copy cannot
     pass as a fresh observation; copies older than MAX_ARCHIVE_AGE are refused.
     When no route yields a usable page the run writes a flagged
-    carried-forward row. Without an SPN failure, a single carried day is a
-    warning, not a failure; from the final attempt (any run from 18:00 UTC)
-    the run exits non-zero only when two consecutive days have no verified
-    observation. A transient archive failure (connection reset, 429 or 5xx)
+    carried-forward row and records a skipped attempt; an upstream block never
+    fails the run. A transient archive failure (connection reset, 429 or 5xx)
     is retried with a short backoff that honours Retry-After; a failure that
     survives the retries is reported as an Internet Archive failure, not as an
     ISD page failure.
@@ -198,6 +199,25 @@ def is_final_attempt(now: datetime | None = None) -> bool:
     """
     now = now or datetime.now(timezone.utc)
     return now.hour >= FINAL_ATTEMPT_UTC_HOUR
+
+
+def _write_attempt_outcome(path: str | None, reason: str) -> None:
+    """Leave the workflow a machine-readable skipped outcome.
+
+    An upstream block exits 0 so a red run keeps meaning real breakage; this
+    file is how the workflow records the attempt as `skipped`, with the
+    reason, instead of counting it as a successful observation.
+    """
+    if not path:
+        return
+    try:
+        Path(path).write_text(
+            json.dumps({"outcome": "skipped", "reason": reason}),
+            encoding="utf-8",
+        )
+    except OSError as exc:
+        print(f"WARNING: could not write the attempt outcome to {path}: "
+              f"{exc}", file=sys.stderr)
 
 
 def _challenge_reason(response: requests.Response) -> str | None:
@@ -1139,6 +1159,12 @@ def main(argv: list[str] | None = None) -> None:
                         help="person recording the manual observation")
     parser.add_argument("--manual-note", default="",
                         help="optional note for the manual observation")
+    parser.add_argument(
+        "--outcome-file",
+        help="write a skipped-attempt outcome here when the final run is "
+             "blocked upstream, so the workflow records `skipped` instead "
+             "of a successful read",
+    )
     args = parser.parse_args(argv)
 
     if args.manual_processing_date:
@@ -1223,34 +1249,28 @@ def main(argv: list[str] | None = None) -> None:
         if carried:
             print(f"JSON:    {carried} carried-forward row(s) written from "
                   f"the last known dates -> {DATA_FILE}")
-        if isinstance(exc, SavePageNowError):
-            # SPN is the last fresh-capture route. Its failure is not a
-            # first-missing-day warning: fail the run so the broken archive
-            # path is visible in GitHub Actions.
-            print(f"ERROR: {exc}", file=sys.stderr)
-            sys.exit(1)
+        # An upstream block, including Save Page Now being unavailable or
+        # refusing the job, is an external condition rather than a defect in
+        # this job. It is recorded as a skipped attempt with a warning, so a
+        # red run keeps meaning real breakage. The day-level alert does not
+        # depend on this run: the monitor alerts as soon as one completed UTC
+        # day has no verified observation.
         today = datetime.now(timezone.utc).date()
         missing_days = missing_days_since_verified(load_history(), today)
-        if is_final_attempt() and (missing_days is None or missing_days >= 2):
-            print(f"ERROR: {exc}", file=sys.stderr)
-            if missing_days is not None:
-                print(
-                    f"ERROR: {missing_days} consecutive day(s) have no "
-                    f"verified observation; the two-day stale-source alert "
-                    f"is due.",
-                    file=sys.stderr,
-                )
-            sys.exit(1)
+        final = is_final_attempt()
         streak = ("no verified observation on record"
                   if missing_days is None
                   else f"{missing_days} consecutive day(s) without a "
                        f"verified read")
-        if is_final_attempt():
+        if final:
             print(
                 f"WARNING: {exc} ({streak}). This is still the first missing "
-                f"day; the alert threshold is two consecutive days.",
+                f"day. Recording the attempt as skipped, not a failed run; "
+                f"the monitor will alert once the day has ended without a "
+                f"verified observation.",
                 file=sys.stderr,
             )
+            _write_attempt_outcome(args.outcome_file, f"{exc} ({streak})")
         else:
             print(
                 f"WARNING: {exc} ({streak}). The final 18:00 UTC attempt has "
@@ -1268,10 +1288,10 @@ def main(argv: list[str] | None = None) -> None:
     # Falling back to an older capture keeps recording what the archive saw,
     # but it cannot cover today. The morning attempts run before a capture
     # that can still cover the day, so "already recorded" is expected there
-    # and exits 0. At the final attempt a single carried day is still a
-    # warning: the independent stale-source monitor and this job only fail
-    # after two consecutive days without a verified observation.
-    # A stale or unreadable archive already failed in fetch_isd_page().
+    # and exits 0. The final attempt records the day as a skipped attempt with
+    # a warning instead of failing: the independent monitor alerts once a
+    # completed UTC day has no verified observation.
+    # A stale or unreadable archive already raised in fetch_isd_page().
     today_str = datetime.now(timezone.utc).date().isoformat()
     real_today = any(
         row.get("run_date") == today_str and _is_verified_1g(row)
@@ -1305,23 +1325,18 @@ def main(argv: list[str] | None = None) -> None:
             return
         today = datetime.now(timezone.utc).date()
         missing_days = missing_days_since_verified(load_history(), today)
-        if missing_days is not None and missing_days < 2:
-            print(
-                f"WARNING: {reason} This is the first missing day; the "
-                f"two-day stale-source alert is not due yet.",
-                file=sys.stderr,
-            )
-            return
-        if missing_days is not None:
-            reason = (f"{reason} {missing_days} consecutive day(s) have no "
-                      f"verified observation.")
+        streak = ("no verified observation on record"
+                  if missing_days is None
+                  else f"{missing_days} consecutive day(s) without a "
+                       f"verified read")
         print(
-            f"ERROR: {reason} The series has a carried-forward row for the "
-            f"day until ISD answers a plain request again or Save Page Now "
-            f"creates a newer capture. Check the page manually: {ISD_URL}",
+            f"WARNING: {reason} ({streak}). The attempt is recorded as "
+            f"skipped, not a failed run; the monitor alerts once the day has "
+            f"ended without a verified observation.",
             file=sys.stderr,
         )
-        sys.exit(1)
+        _write_attempt_outcome(args.outcome_file, f"{reason} ({streak})")
+        return
 
 
 if __name__ == "__main__":

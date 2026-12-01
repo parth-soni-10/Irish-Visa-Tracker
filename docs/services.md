@@ -154,14 +154,17 @@ today's row from the last date it actually saw, flagged
 is not a hole and cannot be mistaken for an observation. The 17:40 UTC
 recovery attempt runs after the archive's ~17:00 capture but before the final
 alert hour. The final attempt (the 18:10 slot, or any run that lands after
-18:00 UTC) is the one that asks Save Page Now for a fresh capture. A Save Page
-Now failure exits non-zero immediately, even when a usable older crawler
-capture exists. Otherwise that final run fails only after two consecutive days
-have no verified observation; one carried day is a warning, not a failure. The
+18:00 UTC) is the one that asks Save Page Now for a fresh capture. A blocked
+page, an unusable archive copy and a refused Save Page Now job are recorded as
+a skipped attempt with a warning, even when an older crawler capture exists, so
+a red run means real breakage. An upstream block never fails this job, however
+many days it lasts; the monitor alerts after the first completed UTC day
+without a verified observation. The
 commit step runs with `if:
 always()`, so the carried row still lands. Earlier runs exit 0 with a `SKIP:`
 because a later capture can still cover the day. The monitor also checks
-`data/stamp_1g.json` independently and applies the same two-day threshold. A
+`data/stamp_1g.json` independently, so the alert does not depend on this
+workflow running. A
 human can also record the date shown on the page through the
 **Track Stamp 1G Processing Date** workflow's `processing_date` input. That
 writes a row with `manual: true`, `operator`, `note` and the entry time; it

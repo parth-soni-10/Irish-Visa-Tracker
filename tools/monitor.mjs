@@ -20,7 +20,9 @@ import { sendAlert } from './alert-webhook.mjs';
 import {
   formatStaleOffice,
   formatStaleStream,
+  formatMissingCompletedDay,
   formatStaleStamp1G,
+  stamp1gMissingCompletedDay,
   staleOffices,
   staleStreams,
   stamp1gIsStale,
@@ -87,11 +89,18 @@ async function checkStamp1G() {
     }
     const last = stamp1gLastVerified(rows);
     const missing = stamp1gMissingDays(rows);
+    // A completed day with no verified observation is the day-level alert.
+    // The workflow records a blocked final attempt as skipped, so waiting for
+    // the second missing day would hide the first whole day without data.
+    if (stamp1gMissingCompletedDay(rows)) {
+      failures.push(formatMissingCompletedDay(rows));
+      return;
+    }
     if (stamp1gIsStale(rows)) {
       failures.push(formatStaleStamp1G(rows));
       return;
     }
-    console.log(`PASS stamp 1G (last verified ${last || 'none'}, ${Number.isFinite(missing) ? missing : 'unknown'} missing day(s); alert at 2)`);
+    console.log(`PASS stamp 1G (last verified ${last || 'none'}, ${Number.isFinite(missing) ? missing : 'unknown'} missing day(s); alert at one completed day)`);
   } catch (error) {
     failures.push(`stamp 1G: ${String(error.message || error).slice(0, 300)}`);
   }
