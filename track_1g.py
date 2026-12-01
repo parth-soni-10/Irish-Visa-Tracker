@@ -474,7 +474,10 @@ def main() -> None:
         if added:
             print(f"JSON:    {added} NEW ROW(S) APPENDED -> {DATA_FILE}")
         else:
-            print("JSON:    NOT APPENDED (this run date is already recorded)")
+            print(
+                f"JSON:    NOT APPENDED "
+                f"(rows for {today:%d/%m/%Y} are already recorded)"
+            )
 
     except IsdFetchError as exc:
         print(f"ERROR: {exc}", file=sys.stderr)
