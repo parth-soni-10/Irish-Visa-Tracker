@@ -43,8 +43,13 @@ jobs:
 
       # track_1g.py falls back to the newest Internet Archive capture when the
       # ISD page answers with Cloudflare's bot challenge, and exits non-zero
-      # when that copy is missing, too old, or adds nothing for today.
+      # when that copy is missing or too old. A copy that is merely older than
+      # today and already recorded is a quiet skip on the early attempts; the
+      # 10:30 attempt is marked final and fails so a genuinely missing day
+      # still alerts.
       - name: Run Stamp 1G tracker
+        env:
+          TRACK_1G_FINAL_ATTEMPT: ${{ github.event_name == 'schedule' && (github.event.schedule == '30 10 * * *' && '1' || '0') || '' }}
         run: python track_1g.py
 
       - name: Commit updated history

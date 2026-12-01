@@ -128,9 +128,10 @@ Internet Archive: the CDX index picks the last HTTP 200 capture and the
 copy are dated by the capture time, not by the run date, so a cached table is
 never recorded as a fresh observation. Captures older than 36 hours are
 refused; the crawler captures this page about twice a day (09:00 and 17:00
-UTC). If the archive has no usable copy, or its rows add nothing while today
-has no observation, the run exits non-zero with the reason, so **Cron Failure
-Alerts** reports the outage instead of the day disappearing silently.
+UTC). If the archive has no usable copy the run exits non-zero. When its rows
+add nothing while today has no observation, only the last 10:30 UTC attempt
+fails; the earlier attempts run before the 09:00 capture, so they exit 0 with
+a `SKIP:` and **Cron Failure Alerts** pages once a morning, not four times.
 
 The same challenge blocks the Dublin decisions table and the IRP renewal queue
 in `tools/scrape-embassies.mjs`. Both fall back to the newest archive capture

@@ -34,9 +34,11 @@ Fetching:
     Internet Archive capture of the same URL instead. Archived rows are dated
     by the capture time, never by the run date, so a cached copy cannot pass
     as a fresh observation; copies older than MAX_ARCHIVE_AGE are refused.
-    When neither route yields a usable page, or the archive copy adds no row
-    while today still has none, the run exits non-zero with the reason. A
-    transient archive failure (connection reset, 429 or 5xx) is retried once
+    When neither route yields a usable page the run exits non-zero. When the
+    archive copy adds no row while today still has none, the early scheduled
+    attempts exit 0 with a SKIP: they run before the ~09:00 UTC capture; only
+    the final 10:30 attempt (or a run after the capture window) reports the
+    missing day and exits non-zero. A transient archive failure (connection reset, 429 or 5xx) is retried once
     after a short backoff; a failure that survives the retry is reported as an
     Internet Archive failure, not as an ISD page failure.
 
@@ -50,6 +52,7 @@ Run:
 from __future__ import annotations
 
 import json
+import os
 import re
 import sys
 import time
@@ -97,9 +100,31 @@ WAYBACK_SNAPSHOT_URL = "https://web.archive.org/web/{timestamp}id_/{url}"
 ARCHIVE_RETRY_DELAY_SECONDS = 2.0
 ARCHIVE_RETRY_STATUSES = frozenset({429, 500, 502, 503, 504})
 
+# The 10:30 UTC slot is the last scheduled attempt. Earlier slots run before
+# the archive's ~09:00 capture, so a copy that only has yesterday's rows is
+# expected there; the workflow marks only the last slot as final.
+ARCHIVE_CAPTURE_UTC_HOUR = 9
+FINAL_ATTEMPT_ENV = "TRACK_1G_FINAL_ATTEMPT"
+
 
 class IsdFetchError(RuntimeError):
     """The ISD page could not be read live or from the Internet Archive."""
+
+
+def is_final_attempt(now: datetime | None = None) -> bool:
+    """Whether this run must fail when today has no new observation.
+
+    The workflow marks the 10:30 UTC slot as final. The earlier slots run
+    before the archive's ~09:00 capture, so the previous day's rows are still
+    the newest thing there and a missing day is not yet an outage. Without the
+    marker (a manual or local run), the clock decides: before the capture
+    window a skip is expected, after it a missing day is a real outage.
+    """
+    flag = os.environ.get(FINAL_ATTEMPT_ENV, "").strip().lower()
+    if flag:
+        return flag in {"1", "true", "yes"}
+    now = now or datetime.now(timezone.utc)
+    return now.hour >= ARCHIVE_CAPTURE_UTC_HOUR
 
 
 def _challenge_reason(response: requests.Response) -> str | None:
@@ -456,18 +481,18 @@ def main() -> None:
                     f"stamp table ({exc})") from exc
             raise
 
-        today = observed_at.date()
+        row_date = observed_at.date()
         already = {r.get("run_date") for r in load_history()}
-        added = append_tracking_rows(dates, today, observed_at=observed_at)
+        added = append_tracking_rows(dates, row_date, observed_at=observed_at)
 
         print()
         label = ("Internet Archive capture" if source == "archive"
                  else "live page")
         print(f"Source:  {label} observed "
               f"{observed_at.strftime('%d/%m/%Y %H:%M')}")
-        print(f"Row date: {today.strftime('%d/%m/%Y')}")
+        print(f"Row date: {row_date.strftime('%d/%m/%Y')}")
         for category, proc in dates.items():
-            lag_days = (today - proc).days
+            lag_days = (row_date - proc).days
             print(f"  {category:12s} {proc.strftime('%d/%m/%Y')}  "
                   f"(lag {lag_days} days / {lag_days / 7:.2f} weeks)")
 
@@ -476,7 +501,7 @@ def main() -> None:
         else:
             print(
                 f"JSON:    NOT APPENDED "
-                f"(rows for {today:%d/%m/%Y} are already recorded)"
+                f"(capture row date {row_date:%d/%m/%Y} is already recorded)"
             )
 
     except IsdFetchError as exc:
@@ -490,18 +515,28 @@ def main() -> None:
         sys.exit(1)
 
     # Falling back to an older capture keeps recording what the archive saw,
-    # but it cannot cover today. Once there is nothing new to add, fail so
-    # Cron Failure Alerts reports the outage instead of the day disappearing
-    # silently; a run that added rows is a success and commits them.
+    # but it cannot cover today. The early attempts run before the archive's
+    # ~09:00 capture, so "already recorded" is expected there and exits 0;
+    # only the final attempt (or a run after the capture window) reports the
+    # missing day, so Cron Failure Alerts does not page four times a morning.
+    # A stale or unreadable archive already failed in fetch_isd_page().
     if source == "archive" and not added \
             and date.today().isoformat() not in already:
+        reason = (
+            f"no observation for {date.today().isoformat()}: the live ISD "
+            f"page is behind a Cloudflare challenge and the newest Internet "
+            f"Archive copy is from {observed_at:%Y-%m-%d %H:%M} UTC, whose "
+            f"rows are already recorded."
+        )
+        if not is_final_attempt():
+            print(
+                f"SKIP: {reason} A later attempt after the ~09:00 UTC "
+                f"archive capture will record the day."
+            )
+            return
         print(
-            f"ERROR: no observation for {date.today().isoformat()}: the live "
-            f"ISD page is behind a Cloudflare challenge and the newest "
-            f"Internet Archive copy is from "
-            f"{observed_at:%Y-%m-%d %H:%M} UTC, whose rows are already "
-            f"recorded. The series is missing today until ISD answers a "
-            f"plain request again or the archive captures a newer copy. "
+            f"ERROR: {reason} The series is missing today until ISD answers "
+            f"a plain request again or the archive captures a newer copy. "
             f"Check the page manually: {ISD_URL}",
             file=sys.stderr,
         )

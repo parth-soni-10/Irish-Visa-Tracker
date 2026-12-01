@@ -384,5 +384,26 @@ class ArchiveRetryTests(unittest.TestCase):
         self.assertEqual(get.call_count, 3)
 
 
+class FinalAttemptTests(unittest.TestCase):
+    def test_the_last_slot_is_final_even_before_the_window(self):
+        with patch.dict("os.environ", {"TRACK_1G_FINAL_ATTEMPT": "1"}):
+            self.assertTrue(track_1g.is_final_attempt(
+                datetime(2026, 12, 1, 1, 0, tzinfo=timezone.utc)))
+
+    def test_an_early_slot_is_not_final_even_after_the_window(self):
+        with patch.dict("os.environ", {"TRACK_1G_FINAL_ATTEMPT": "0"}):
+            self.assertFalse(track_1g.is_final_attempt(
+                datetime(2026, 12, 1, 12, 0, tzinfo=timezone.utc)))
+
+    def test_a_manual_run_waits_for_the_capture_window(self):
+        with patch.dict("os.environ", {"TRACK_1G_FINAL_ATTEMPT": ""}):
+            before = track_1g.is_final_attempt(
+                datetime(2026, 12, 1, 8, 59, tzinfo=timezone.utc))
+            after = track_1g.is_final_attempt(
+                datetime(2026, 12, 1, 9, 0, tzinfo=timezone.utc))
+        self.assertFalse(before)
+        self.assertTrue(after)
+
+
 if __name__ == "__main__":
     unittest.main()
