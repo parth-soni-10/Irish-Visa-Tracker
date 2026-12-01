@@ -35,7 +35,10 @@ Fetching:
     by the capture time, never by the run date, so a cached copy cannot pass
     as a fresh observation; copies older than MAX_ARCHIVE_AGE are refused.
     When neither route yields a usable page, or the archive copy adds no row
-    while today still has none, the run exits non-zero with the reason.
+    while today still has none, the run exits non-zero with the reason. A
+    transient archive failure (connection reset, 429 or 5xx) is retried once
+    after a short backoff; a failure that survives the retry is reported as an
+    Internet Archive failure, not as an ISD page failure.
 
 Requirements:
     pip install requests beautifulsoup4
@@ -49,6 +52,7 @@ from __future__ import annotations
 import json
 import re
 import sys
+import time
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
@@ -87,6 +91,11 @@ HEADERS = {
 MAX_ARCHIVE_AGE = timedelta(hours=36)
 WAYBACK_CDX_URL = "https://web.archive.org/cdx/search/cdx"
 WAYBACK_SNAPSHOT_URL = "https://web.archive.org/web/{timestamp}id_/{url}"
+# One retry covers the archive's transient connection resets, 429s and 5xx
+# responses. A 403 challenge will not improve on a second request, so it is
+# returned immediately for _challenge_reason() to report.
+ARCHIVE_RETRY_DELAY_SECONDS = 2.0
+ARCHIVE_RETRY_STATUSES = frozenset({429, 500, 502, 503, 504})
 
 
 class IsdFetchError(RuntimeError):
@@ -120,22 +129,44 @@ def _archive_url(captured_at: datetime) -> str:
         timestamp=captured_at.strftime("%Y%m%d%H%M%S"), url=ISD_URL)
 
 
+def _archive_get(url: str, **kwargs) -> requests.Response:
+    """GET the Internet Archive, retrying once on a transient failure."""
+    for attempt in range(2):
+        try:
+            response = requests.get(url, **kwargs)
+        except requests.RequestException:
+            if attempt:
+                raise
+            time.sleep(ARCHIVE_RETRY_DELAY_SECONDS)
+            continue
+        if attempt == 0 and response.status_code in ARCHIVE_RETRY_STATUSES:
+            time.sleep(ARCHIVE_RETRY_DELAY_SECONDS)
+            continue
+        return response
+    raise RuntimeError("archive retry loop did not return")  # pragma: no cover
+
+
 def latest_archive_capture() -> datetime | None:
     """Newest HTTP 200 capture of the ISD page, as an aware UTC datetime."""
-    response = requests.get(
-        WAYBACK_CDX_URL,
-        params={
-            "url": ISD_URL,
-            "output": "json",
-            "fl": "timestamp,statuscode",
-            # Ask for a few and filter here rather than relying on the index's
-            # filter syntax; ten captures is roughly five days of crawls.
-            "limit": "-10",
-        },
-        headers=HEADERS,
-        timeout=60,
-    )
-    response.raise_for_status()
+    try:
+        response = _archive_get(
+            WAYBACK_CDX_URL,
+            params={
+                "url": ISD_URL,
+                "output": "json",
+                "fl": "timestamp,statuscode",
+                # Ask for a few and filter here rather than relying on the
+                # index's filter syntax; ten captures is about five days.
+                "limit": "-10",
+            },
+            headers=HEADERS,
+            timeout=60,
+        )
+        response.raise_for_status()
+    except requests.RequestException as exc:
+        raise IsdFetchError(
+            f"the Internet Archive capture index could not be read ({exc}); "
+            f"check the page manually: {ISD_URL}") from exc
     try:
         rows = response.json() or []
     except ValueError as exc:
@@ -182,7 +213,15 @@ def fetch_isd_page() -> tuple[str, datetime, str]:
             f"{MAX_ARCHIVE_AGE.total_seconds() / 3600:.0f} h are refused. "
             f"Nothing was written; check the page manually: {ISD_URL}")
 
-    archived = requests.get(_archive_url(captured_at), headers=HEADERS, timeout=60)
+    try:
+        archived = _archive_get(_archive_url(captured_at),
+                                headers=HEADERS, timeout=60)
+    except requests.RequestException as exc:
+        raise IsdFetchError(
+            f"the live page answered {reason} and the Internet Archive copy "
+            f"from {captured_at:%Y-%m-%d %H:%M} UTC could not be fetched "
+            f"({exc}). Nothing was written; check the page manually: "
+            f"{ISD_URL}") from exc
     archived_reason = _challenge_reason(archived)
     if archived_reason is not None:
         raise IsdFetchError(

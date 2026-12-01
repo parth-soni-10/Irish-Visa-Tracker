@@ -300,5 +300,89 @@ class FetchFallbackTests(unittest.TestCase):
         self.assertIn("Internet Archive copy", str(raised.exception))
 
 
+class ArchiveRetryTests(unittest.TestCase):
+    @staticmethod
+    def _index_response():
+        response = _response(200)
+        response.json.return_value = [
+            ["timestamp", "statuscode"],
+            ["20261130170037", "200"],
+        ]
+        return response
+
+    def test_cdx_retries_once_then_succeeds(self):
+        responses = [track_1g.requests.ConnectionError("reset"),
+                     self._index_response()]
+        with patch.object(track_1g.requests, "get",
+                          side_effect=responses) as get, \
+             patch.object(track_1g.time, "sleep") as sleep:
+            captured = track_1g.latest_archive_capture()
+        self.assertEqual(captured, datetime(2026, 11, 30, 17, 0, 37,
+                                            tzinfo=timezone.utc))
+        self.assertEqual(get.call_count, 2)
+        sleep.assert_called_once_with(track_1g.ARCHIVE_RETRY_DELAY_SECONDS)
+
+    def test_cdx_retries_a_503(self):
+        responses = [_response(503, "busy"), self._index_response()]
+        with patch.object(track_1g.requests, "get",
+                          side_effect=responses) as get, \
+             patch.object(track_1g.time, "sleep"):
+            captured = track_1g.latest_archive_capture()
+        self.assertIsNotNone(captured)
+        self.assertEqual(get.call_count, 2)
+
+    def test_cdx_failure_names_the_archive(self):
+        with patch.object(track_1g.requests, "get",
+                          side_effect=track_1g.requests.ConnectionError(
+                              "timed out")) as get, \
+             patch.object(track_1g.time, "sleep"):
+            with self.assertRaises(track_1g.IsdFetchError) as raised:
+                track_1g.latest_archive_capture()
+        message = str(raised.exception)
+        self.assertIn("Internet Archive capture index", message)
+        self.assertNotIn("ISD website", message)
+        self.assertEqual(get.call_count, 2)
+
+    def test_snapshot_retries_once_then_succeeds(self):
+        captured = datetime.now(timezone.utc) - timedelta(hours=1)
+        responses = [
+            _response(403, "<title>Just a moment...</title>",
+                      {"cf-mitigated": "challenge"}),
+            _response(503, "busy"),
+            _response(200, FetchFallbackTests.TABLE),
+        ]
+        with patch.object(track_1g, "latest_archive_capture",
+                          return_value=captured), \
+             patch.object(track_1g.requests, "get",
+                          side_effect=responses) as get, \
+             patch.object(track_1g.time, "sleep") as sleep:
+            html, observed_at, source = track_1g.fetch_isd_page()
+        self.assertEqual(source, "archive")
+        self.assertEqual(html, FetchFallbackTests.TABLE)
+        self.assertEqual(observed_at, captured)
+        self.assertEqual(get.call_count, 3)
+        sleep.assert_called_once_with(track_1g.ARCHIVE_RETRY_DELAY_SECONDS)
+
+    def test_snapshot_failure_names_the_archive(self):
+        captured = datetime.now(timezone.utc) - timedelta(hours=1)
+        responses = [
+            _response(403, "<title>Just a moment...</title>",
+                      {"cf-mitigated": "challenge"}),
+            track_1g.requests.ConnectionError("reset"),
+            track_1g.requests.ConnectionError("reset"),
+        ]
+        with patch.object(track_1g, "latest_archive_capture",
+                          return_value=captured), \
+             patch.object(track_1g.requests, "get",
+                          side_effect=responses) as get, \
+             patch.object(track_1g.time, "sleep"):
+            with self.assertRaises(track_1g.IsdFetchError) as raised:
+                track_1g.fetch_isd_page()
+        message = str(raised.exception)
+        self.assertIn("Internet Archive copy", message)
+        self.assertIn("could not be fetched", message)
+        self.assertEqual(get.call_count, 3)
+
+
 if __name__ == "__main__":
     unittest.main()
