@@ -578,15 +578,17 @@ test.describe('Five-tab deep links', () => {
   test('keeps all five tabs current inside the mobile viewport', async ({ page }) => {
     await page.setViewportSize({ width: 375, height: 667 });
     await page.goto(`${BASE_URL}/?tracker=visa&tab=search`, { waitUntil: 'domcontentloaded' });
-    const section = page.locator('#tracker-section');
-    await expect(section).toBeVisible();
+    const pills = page.locator('.navpills .navpill');
+    await expect(pills).toHaveCount(5);
+    await expect(pills.first()).toBeVisible();
+    // Mobile uses the five visible pills; the old section dropdown is hidden.
+    await expect(page.locator('#tracker-section')).toBeHidden();
     const tabs = ['search', 'history', 'alerts', 'saved', 'tools'];
     for (const tab of tabs) {
-      await section.selectOption(tab);
       const button = page.locator(`.navpill[data-tab="${tab}"]`);
+      await button.click();
       await expect(button).toHaveClass(/active/);
       await expect(button).toHaveAttribute('aria-current', 'page');
-      await expect(section).toHaveValue(tab);
       const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
       expect(overflow, `horizontal overflow on ${tab}`).toBeLessThanOrEqual(2);
     }
