@@ -1,52 +1,16 @@
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
 import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
 
-import monitor from '../monitoring/worker.js';
 import { buildWebhookPayload, sendAlert } from '../tools/alert-webhook.mjs';
 import { getRequestId, logEvent, logRequest, withRequestId } from '../functions/monitoring.js';
 import {
-  officeLimitDays,
-  staleOffices,
   stamp1gFinalAttemptReached,
   stamp1gIsStale,
   stamp1gLastVerified,
   stamp1gMissingDays
 } from '../tools/dead-man.mjs';
-
-function stamp1GRowsAgo(days) {
-  const runDate = new Date(Date.now() - days * 86400000).toISOString().slice(0, 10);
-  return [{ run_date: runDate, category: '1G', processing_date: '2026-10-01', lag_days: 1 }];
-}
-
-test('the scrape workflow is the only scheduled retention trigger', async () => {
-  const [config, worker, docs, heartbeat] = await Promise.all([
-    readFile(new URL('../monitoring/wrangler.toml', import.meta.url), 'utf8'),
-    readFile(new URL('../monitoring/worker.js', import.meta.url), 'utf8'),
-    readFile(new URL('../docs/monitoring.md', import.meta.url), 'utf8'),
-    readFile(new URL('../tools/dispatch-heartbeat.mjs', import.meta.url), 'utf8')
-  ]);
-  assert.doesNotMatch(config, /^\s*"0 7 \* \* \*"\s*,?/m);
-  assert.doesNotMatch(config, /retention purge/i);
-  assert.doesNotMatch(worker, /RETENTION_CRON|\/api\/admin\/retention|retention purge/);
-  assert.doesNotMatch(heartbeat, /\/api\/admin\/retention/);
-  assert.match(worker, /const ALERTS_CRON = '15 \* \* \* \*';/);
-  assert.match(config, /"15 \* \* \* \*"\s*,?\s+#/);
-  assert.doesNotMatch(docs, /configured but not deployed/);
-  assert.match(docs, /irish-visa-tracker-monitor/);
-});
-
-test('the Worker does not dispatch the 1G workflow', async () => {
-  const [config, worker, heartbeat] = await Promise.all([
-    readFile(new URL('../monitoring/wrangler.toml', import.meta.url), 'utf8'),
-    readFile(new URL('../monitoring/worker.js', import.meta.url), 'utf8'),
-    readFile(new URL('../tools/dispatch-heartbeat.mjs', import.meta.url), 'utf8')
-  ]);
-  assert.doesNotMatch(config, /^\s*"30 17 \* \* \*"\s*,?/m);
-  assert.doesNotMatch(worker, /TRACK_1G_CRON|track_1g\.yml/);
-  assert.doesNotMatch(heartbeat, /track_1g\.yml/);
-});
-
 test("structured logs are JSON and omit query strings (+2 more)", async () => {
   await (async () => {
   const originalLog = console.log;
@@ -140,57 +104,6 @@ test('Stamp 1G only trusts a real 1G row with a valid processing date', () => {
   assert.equal(stamp1gIsStale(future, now), true);
 });
 
-test('monitor alerts when two consecutive Stamp 1G days have no verified read', async (t) => {
-  t.mock.timers.enable({ apis: ['Date'], now: Date.parse('2026-12-02T18:10:00Z') });
-  const originalFetch = globalThis.fetch;
-  const urls = [];
-  globalThis.fetch = async (url) => {
-    urls.push(String(url));
-    if (String(url) === 'https://tracker.test/api/health') {
-      return new Response(JSON.stringify({
-        status: 'healthy',
-        services: { database: 'healthy', storage: 'healthy' }
-      }), { status: 200, headers: { 'Content-Type': 'application/json' } });
-    }
-    if (String(url) === 'https://tracker.test/data/freshness.json') {
-      return new Response(JSON.stringify({
-        generated_at: new Date().toISOString(),
-        offices: [{
-          slug: 'new-delhi',
-          name: 'New Delhi',
-          cadence_days: 3,
-          last_success_at: new Date().toISOString()
-        }]
-      }), { status: 200, headers: { 'Content-Type': 'application/json' } });
-    }
-    if (String(url) === 'https://tracker.test/data/stamp_1g.json') {
-      return new Response(JSON.stringify(stamp1GRowsAgo(2)), {
-        status: 200,
-        headers: { 'Content-Type': 'application/json' }
-      });
-    }
-    if (String(url) === 'https://tracker.test/data/stream-freshness.json') {
-      return new Response(JSON.stringify({ generated_at: new Date().toISOString(), streams: [] }), {
-        status: 200,
-        headers: { 'Content-Type': 'application/json' }
-      });
-    }
-    return new Response('{}', { status: 200 });
-  };
-  try {
-    const result = await monitor.scheduled({ cron: '*/10 * * * *' }, {
-      APP_BASE_URL: 'https://tracker.test',
-      ALERT_WEBHOOK_URL: 'https://alerts.example.test/hook'
-    });
-    assert.equal(result.ok, false);
-    assert.equal(result.stamp_1g.ok, false);
-    assert.match(result.stamp_1g.message, /Stamp 1G: last verified/);
-    assert.ok(urls.includes('https://alerts.example.test/hook'));
-  } finally {
-    globalThis.fetch = originalFetch;
-  }
-});
-
 test("webhook payloads match the configured provider (+2 more)", async () => {
   await (async () => {
   assert.deepEqual(buildWebhookPayload('https://hooks.slack.com/services/x', 'down'), { text: 'down' });
@@ -211,17 +124,13 @@ test("webhook payloads match the configured provider (+2 more)", async () => {
   assert.match(String(result.message), /HTTP 500/);
 })();
   await (async () => {
-  const [config, worker] = await Promise.all([
-    readFile(new URL('../monitoring/wrangler.toml', import.meta.url), 'utf8'),
-    readFile(new URL('../monitoring/worker.js', import.meta.url), 'utf8')
-  ]);
-  // GitHub owns the scrape and source-contract clocks, so the Worker must not
-  // hold a dispatch cron: it could drift from, or double, those jobs.
-  assert.doesNotMatch(config, /"30 6 \* \* 1-5"/);
-  assert.doesNotMatch(config, /"0 8 \* \* 0,2,5,6"/);
-  assert.doesNotMatch(config, /"30 7 \* \* \*"/);
-  assert.doesNotMatch(worker, /dispatchWorkflow|SCRAPE_CRONS|CONTRACT_CRON|GITHUB_DISPATCH_TOKEN/);
-  assert.match(config, /"\*\/10 \* \* \* \*"/);
-  assert.match(config, /"15 \* \* \* \*"/);
+  // Scheduled work lives on GitHub: no Cloudflare Worker may come back without
+  // a decision to spend cron, request and Logpush quota again.
+  for (const file of ['monitoring/worker.js', 'monitoring/wrangler.toml']) {
+    assert.equal(fs.existsSync(new URL('../' + file, import.meta.url)), false, file + ' must stay deleted');
+  }
+  const docs = await readFile(new URL('../docs/monitoring.md', import.meta.url), 'utf8');
+  assert.doesNotMatch(docs, /npx wrangler deploy --config monitoring/);
+  assert.match(docs, /There is no monitoring Worker/);
 })();
 });

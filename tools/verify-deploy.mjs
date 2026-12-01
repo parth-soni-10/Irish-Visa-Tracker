@@ -120,6 +120,42 @@ async function waitForCommit(commit) {
   throw new Error('deployment did not become current: ' + last);
 }
 
+/** A site with 300 files would spend 300 edge requests on every push.
+ *  Check a fixed set of entry points plus evenly spaced samples instead:
+ *  build-info.json already proves production serves this commit, and the
+ *  smoke check covers the routes that carry behaviour. */
+const MAX_ARTIFACTS = Math.max(4, Number(process.env.VERIFY_MAX_ARTIFACTS || 20) || 20);
+const PRIORITY_ARTIFACTS = [
+  'index.html',
+  'status.html',
+  'data/data_manifest.json',
+  'data/freshness.json',
+  'manifest.json',
+  'sw.js',
+  'pages.css',
+  'site-chrome.css'
+];
+
+export function limitFiles(files, limit = MAX_ARTIFACTS) {
+  const usable = files.filter((name) => !isIgnored(name) && name !== 'build-info.json');
+  if (usable.length <= limit) return usable;
+  const picked = new Set();
+  for (const name of PRIORITY_ARTIFACTS) {
+    if (picked.size >= limit) break;
+    if (usable.includes(name)) picked.add(name);
+  }
+  const remaining = limit - picked.size;
+  for (let slot = 0; slot < remaining; slot += 1) {
+    const index = Math.min(usable.length - 1, Math.floor(((slot + 0.5) * usable.length) / remaining));
+    picked.add(usable[index]);
+  }
+  for (const name of usable) {
+    if (picked.size >= limit) break;
+    picked.add(name);
+  }
+  return usable.filter((name) => picked.has(name));
+}
+
 async function compareAll(files) {
   const failures = [];
   const checked = [];
@@ -197,10 +233,10 @@ async function main() {
   let attempts = 0;
   while (attempts < ATTEMPTS) {
     attempts += 1;
-    const result = await compareAll(files);
+    const result = await compareAll(limitFiles(files));
     if (!result.failures.length) {
       console.log(
-        `Deployment verified: ${result.checked} artifacts match build ${String(info.commit).slice(0, 12)} at ${BASE}` +
+        `Deployment verified: ${result.checked} of ${files.length} artifacts match build ${String(info.commit).slice(0, 12)} at ${BASE}` +
         (attempts > 1 ? ` after ${attempts} attempts` : '')
       );
       return;

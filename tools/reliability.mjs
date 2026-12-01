@@ -414,25 +414,6 @@ export function ledgerSummary(dataDir = DATA) {
 
 export function dispatchSlo(dataDir = DATA, now = Date.now()) {
   const summary = ledgerSummary(dataDir);
-  const persisted = readJson(path.join(dataDir, 'dispatch-heartbeat.json'), { heartbeats: [] });
-  const latestPersisted = (persisted.heartbeats || [])
-    .filter((row) => row.kind === 'dispatch')
-    .sort((a, b) => String(b.at).localeCompare(String(a.at)))[0];
-  if (latestPersisted) {
-    const dispatchAgeMinutes = (now - Date.parse(latestPersisted.at)) / 60000;
-    return {
-      heartbeat_at: latestPersisted.at,
-      heartbeat_age_days: Number.isFinite(dispatchAgeMinutes) ? Math.round((dispatchAgeMinutes / 1440) * 10) / 10 : null,
-      heartbeat_age_minutes: Number.isFinite(dispatchAgeMinutes) ? Math.round(dispatchAgeMinutes) : null,
-      heartbeat_status: latestPersisted.outcome === 'failed'
-        ? 'failed'
-        : dispatchAgeMinutes > 26 * 60
-          ? 'stale'
-          : 'ok',
-      reason: latestPersisted.detail || '',
-      source: 'dispatch-heartbeat.json',
-    };
-  }
   const dispatchAge = summary.dispatch ? ageDays(summary.dispatch.attempted_at, now) : null;
   return {
     heartbeat_at: summary.dispatch ? summary.dispatch.attempted_at : '',

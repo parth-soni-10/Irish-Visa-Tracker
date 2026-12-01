@@ -8,12 +8,12 @@
 - Hosting: Cloudflare Pages project `irishvisaupdatetracker`.
 - Server: `functions/[[path]].js` catches every request and delegates to
   `functions/_router.js`. The Pages app has no separate Worker.
-- Monitoring: `monitoring/worker.js` is a separate cron-only Worker, deployed as
-  `irish-visa-tracker-monitor`, that persists Workers Logs/Logpush uptime checks
-  every ten minutes and calls the alert endpoint hourly. It dispatches nothing;
-  GitHub Actions are the only schedulers for data jobs, and `scrape.yml` is the
-  only scheduled retention purge. The app itself uses structured Pages Function
-  logs and `/api/health`.
+- Monitoring: GitHub Actions only. `uptime.yml` runs `tools/monitor.mjs` every
+  six hours (readiness, per-office freshness, stream contracts, Stamp 1G);
+  `alerts.yml` runs hourly; `cron-failure-alerts.yml` reports failed runs. There
+  is no Cloudflare monitoring Worker and no cron trigger on the account, so
+  keep new scheduled work in a workflow rather than a Worker. The app itself
+  uses structured Pages Function logs and `/api/health`.
 - D1 binding: `DB`, database `irish-visa-tracker-submissions`.
 - Static data: `data/*.json`. The Pages assets and the router serve it with a
   short cache; generated decisions are committed by the scraper workflow.

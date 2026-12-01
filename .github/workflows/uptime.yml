@@ -1,10 +1,10 @@
 name: External Uptime Check
 
-# The monitor Worker is the primary ten-minute probe. This job is the
-# independent fallback: it runs on GitHub's infrastructure, so a Pages outage
-# cannot suppress it. GitHub delivered only a few of the previous 96 daily
-# */15 events, so four attempts a day leaves scheduler capacity for the data
-# workflows while still checking from outside Cloudflare.
+# The only scheduled probe: there is no Cloudflare-side monitor Worker, so
+# this job is what notices a Pages outage. It runs on GitHub's infrastructure and
+# checks readiness plus the published freshness, stream and Stamp 1G files.
+# GitHub delivered only a few of the previous 96 daily */15 events, so four
+# attempts a day is the cadence that actually arrives.
 on:
   workflow_dispatch: {}
   schedule:

@@ -1,9 +1,11 @@
 # Safety-net activation runbook
 
-The monitoring Worker is configured but not deployed. The code is not
-protection until the Worker is deployed, its secrets exist, the contract
-baseline is accepted and one real ingest succeeds. This runbook is deliberately
-explicit about the production step.
+The safety net is the GitHub Actions set plus an accepted contract baseline:
+`uptime.yml` probes readiness, freshness, stream contracts and Stamp 1G every
+six hours, `alerts.yml` runs hourly, and `scrape.yml` keeps the retention
+purge. There is no monitoring Worker to deploy, so nothing here touches the
+Cloudflare account. Code alone is not protection until the contract baseline
+is accepted and one real ingest succeeds.
 
 ## 1. Preflight (safe, local)
 
@@ -16,38 +18,29 @@ node --test tests/*.test.mjs
 Resolve every `block`. A missing secret can only be verified in Cloudflare or
 GitHub; this shell never prints a secret value.
 
-## 2. Fix the Worker plan and schedule
+## 2. Configure the GitHub secrets
 
-`monitoring/wrangler.toml` currently has five cron triggers, within Workers
-Free's five-trigger limit, so no dispatch slot needs to be dropped. `logpush =
-true` still requires Workers Paid. Do not deploy a config that silently loses a
-dispatch slot.
+No deploy step exists. The workflows need these repository secrets
+(Settings → Secrets and variables → Actions):
 
-## 3. Deploy only with authorization
-
-This repository's policy is no deploy without explicit user authorization.
-When authorized, the commands are:
-
-```bash
-npx wrangler deploy --config monitoring/wrangler.toml
-npx wrangler secret put GITHUB_DISPATCH_TOKEN --config monitoring/wrangler.toml
-npx wrangler secret put ALERT_WEBHOOK_URL --config monitoring/wrangler.toml
-npx wrangler secret put ALERTS_CRON_SECRET --config monitoring/wrangler.toml
-npx wrangler secret put MONITOR_READ_SECRET --config monitoring/wrangler.toml
+```text
+ALERT_WEBHOOK_URL      shared alert destination (optional)
+SCRAPER_CRON_SECRET    same value as the Pages secret; retention and alerts
+IA_ACCESS_KEY          Save Page Now fallback for the final 1G attempt
+IA_SECRET_KEY          Save Page Now fallback for the final 1G attempt
 ```
 
-The D1 binding is in the config; deploy creates/attaches the heartbeat table on
-the first invocation.
+A missing secret must be verified in GitHub, never in this shell; nothing
+here prints a secret value.
 
-## 4. Prove the chain
+## 3. Prove the chain
 
-1. Wait for `/heartbeats` to show an `invocation` row, then a `dispatch` row.
-2. Confirm GitHub accepted the dispatch and the workflow run appears.
-3. Confirm the raw artifact appears in `data/source-artifacts/index.json`.
-4. Run `node tools/source-contract-probe.mjs` and confirm the accepted baseline.
-5. Run `node tools/verify-data-invariants.mjs --require-official`.
-6. Capture `GET /heartbeats` into `data/dispatch-heartbeat.json`.
-7. Check the public `data/stream-freshness.json` and status page.
+1. Confirm the workflow run appears in the Actions tab and succeeds.
+2. Confirm the raw artifact appears in `data/source-artifacts/index.json`.
+3. Run `node tools/source-contract-probe.mjs` and confirm the accepted baseline.
+4. Run `node tools/verify-data-invariants.mjs --require-official`.
+5. Check the public `data/stream-freshness.json` and status page.
+6. Run `node tools/monitor.mjs` and confirm it passes.
 
-Only after all seven is the safety net active. A saved URL or a successful
-deploy alone is not proof.
+Only after all six is the safety net active. A saved URL or a successful
+run alone is not proof.

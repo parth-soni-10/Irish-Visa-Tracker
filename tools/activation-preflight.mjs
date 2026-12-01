@@ -53,30 +53,13 @@ export function preflight() {
   if (!stale.length) add('streams', 'pass', 'all stream freshness contracts are current');
   else add('streams', 'warn', `${stale.length} stream(s) stale/failed`, { streams: stale.map((stream) => stream.id) });
 
-  const wrangler = fs.readFileSync(path.join(ROOT, 'monitoring/wrangler.toml'), 'utf8');
-  const cronCount = (wrangler.match(/^\s*"[^"]+"\s*,?\s*(?:#.*)?$/gm) || []).length;
-  if (cronCount <= 5) add('cron-limit', 'pass', `${cronCount} cron trigger(s) fit the Workers Free limit`);
-  else add('cron-limit', 'block', `${cronCount} cron triggers exceed the Workers Free limit of 5; use Workers Paid or split the Worker`);
-  if (/logpush\s*=\s*true/.test(wrangler)) add('logpush', 'warn', 'logpush=true requires Workers Paid; Workers Logs still works without it');
-  if (/\[\[d1_databases\]\]/.test(wrangler)) add('monitor-db', 'pass', 'monitoring Worker has a D1 binding for dispatch heartbeats');
-  else add('monitor-db', 'block', 'monitoring Worker has no D1 binding; heartbeats cannot persist');
-
   for (const [name, id] of [
-    ['GITHUB_DISPATCH_TOKEN', 'github-dispatch'],
     ['ALERT_WEBHOOK_URL', 'alert-webhook'],
-    ['MONITOR_READ_SECRET', 'monitor-read-secret'],
   ]) {
     add(id, envPresent(name) ? 'pass' : 'block', `${name} is ${envPresent(name) ? 'present' : 'not present in this shell'}; verify it in Cloudflare/GitHub, not here`);
   }
   const cronSecretPresent = envPresent('ALERTS_CRON_SECRET') || envPresent('SCRAPER_CRON_SECRET');
   add('cron-secret', cronSecretPresent ? 'pass' : 'block', `ALERTS_CRON_SECRET (or SCRAPER_CRON_SECRET) is ${cronSecretPresent ? 'present' : 'not present in this shell'}; verify it in Cloudflare/GitHub, not here`);
-
-  const heartbeats = readJson('data/dispatch-heartbeat.json', null);
-  if (heartbeats && heartbeats.heartbeats && heartbeats.heartbeats.length) {
-    add('dispatch-heartbeat', 'pass', `${heartbeats.heartbeats.length} heartbeat row(s) captured`);
-  } else {
-    add('dispatch-heartbeat', 'block', 'no dispatch heartbeat evidence yet; deploy the Worker and capture GET /heartbeats');
-  }
 
   const anomalies = readJson('data/anomalies.json', { counts: {} });
   add('anomaly-layer', 'pass', `anomaly review layer has ${anomalies.counts?.total || 0} candidate(s)`);

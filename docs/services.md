@@ -15,12 +15,7 @@ never stored in this repository and must not be pasted into chat or committed.
   `TELEGRAM_CHANNEL_URL`.
   Optional custom-domain cutover setting: `PAGES_DEV_REDIRECT_ORIGIN` (the new
   `https://` origin; absent means no old-host redirect).
-- Optional monitoring secret: `ALERT_WEBHOOK_URL` (GitHub Actions and the
-  separate monitoring Worker).
-- Monitor Worker secret `MONITOR_READ_SECRET` (read-only `GET /heartbeats`)
-  and its D1 binding `DB` for `dispatch_heartbeats`. The Worker uses the same
-  database as Pages; no new database is required. It is deployed as
-  `irish-visa-tracker-monitor`.
+- Optional monitoring secret: `ALERT_WEBHOOK_URL` (GitHub Actions).
 
 The raw evidence archive is in Git under `data/source-artifacts/`; see
 `docs/archive-policy.md` for the retention and restore decision. The daily
@@ -195,7 +190,7 @@ while the other offices still commit.
 | `PAGES_DEV_REDIRECT_ORIGIN` | Optional until a custom domain is live | The old `pages.dev` host returns no redirect |
 | `ALERT_WEBHOOK_URL` | Optional shared alert destination | External uptime and cron-failure alerts have no out-of-band delivery |
 | `SCRAPER_CRON_SECRET` | Configured | `/api/alerts/run` and `/api/digest/send` return 503; the daily retention purge cannot authenticate |
-| `ALERTS_CRON_SECRET` | Optional alias for `SCRAPER_CRON_SECRET` | The monitor Worker falls back to `SCRAPER_CRON_SECRET` for direct cron calls |
+| `ALERTS_CRON_SECRET` | Optional alias for `SCRAPER_CRON_SECRET` | `/api/alerts/run` returns 503 when neither is set, so the hourly alerts workflow cannot authenticate |
 | `IA_ACCESS_KEY` / `IA_SECRET_KEY` | Required GitHub Actions secrets for the final 1G fallback | The final 1G attempt cannot submit an authenticated Save Page Now job, so it fails instead of parsing an older crawler capture; earlier runs can still use a usable capture |
 | `TELEGRAM_BOT_TOKEN` | Configured (deployment secret) | Telegram alerts report disabled |
 | `TELEGRAM_WEBHOOK_SECRET` | Configured (deployment secret) | The Telegram webhook rejects every update with 503 |
@@ -321,33 +316,22 @@ Sentry was removed by product decision on 2026-11-12. The supported stack is:
 - `GET /api/health` — D1 and static-asset readiness, `200` or `503`.
 - `functions/monitoring.js` — structured JSON request/error logs for Pages
   Functions (live tail and dashboard Functions view).
-- `monitoring/wrangler.toml` — a separate Worker that enables Workers Logs and
-  keeps `logpush = false` (this account has no Logpush entitlement; the API
-  rejects the deploy with code 10023). It checks `/api/health`, per-office
-  freshness, stream
-  freshness and the 1G source every ten minutes, and calls the alert endpoint
-  hourly. It dispatches nothing; every data job stays on GitHub's schedule.
-  Deploy it with `npx wrangler deploy --config monitoring/wrangler.toml` and
-  set its `ALERTS_CRON_SECRET`, `ALERT_WEBHOOK_URL` and `MONITOR_READ_SECRET`
-  secrets.
 - `data/source-artifacts/` — raw fetched PDF/ODS/HTML bytes, deduplicated by
   SHA-256 and bounded to 30 files per office. Embassy artifacts are indexed for
   `tools/replay-source.mjs`; Stamp 1G raw pages are not indexed. They are
   committed for audit but excluded from the published Pages assets.
-- `.github/workflows/uptime.yml` — an external, independent readiness and data
-  freshness fallback every six hours; the monitor Worker is the ten-minute
-  primary probe.
+- `.github/workflows/uptime.yml` — the only readiness and data-freshness probe,
+  every six hours, from GitHub rather than Cloudflare; there is no monitoring
+  Worker.
 - `.github/workflows/cron-failure-alerts.yml` — posts failed scheduled scraper,
   alert, digest, ML and data workflows to `ALERT_WEBHOOK_URL`.
 
-Cloudflare Pages Functions do not persist logs and cannot use Workers Logs or
-Workers Logpush. App errors therefore use the live structured stream; the
-separate monitoring Worker is the Workers Logs path. Logpush is not enabled on
-this account (`logpush = false`); it requires a plan and an account-level
-Logpush job with an R2/S3 or log-provider destination.
+Cloudflare Pages Functions do not persist logs, so app errors use the live
+structured stream and the GitHub run log. Every scheduled check runs on GitHub
+Actions, so the account has no Worker, no cron trigger and no Logpush
+requirement.
 
-See [`docs/monitoring.md`](monitoring.md) for deployment and verification
-commands.
+See [`docs/monitoring.md`](monitoring.md) for the checks and what they assert.
 
 ## Raw source archive and replay
 
@@ -373,15 +357,15 @@ path for an OCR misread or a parser regression.
 
 ## Schedulers
 
-Pages Functions do not support Cloudflare cron triggers, so the separate
-`monitoring` Worker runs two schedules from `monitoring/wrangler.toml`: the
-ten-minute freshness dead-man and the hourly alert endpoint call. It dispatches
-nothing, because GitHub already schedules `scrape.yml`, `source-contract.yml`
-and `alerts.yml` at those slots; it does not run retention or dispatch
-`track_1g.yml`. GitHub Actions remains the only scheduler for data jobs, and
-`scrape.yml` is the only scheduled retention purge.
-`track_1g.yml` keeps all seven of its daily GitHub attempts; the Worker only
-monitors the published 1G freshness.
+Pages Functions do not support Cloudflare cron triggers, so every scheduled
+job is a GitHub Actions workflow: `scrape.yml` (ingestion, the data commit and
+the only retention purge), `uptime.yml` (the only readiness, freshness, stream
+and 1G probe, every six hours), `alerts.yml` (hourly), `track_1g.yml`,
+`track_permits.yml`, `timelines.yml`, `source-contract.yml`, `digest.yml`,
+`perf-field.yml`, `replay-archive.yml`, `archive-scrub.yml`, `source-canary.yml`
+and `cron-failure-alerts.yml`. There is no monitor Worker and no cron trigger
+on the Cloudflare account, so adding scheduled work means adding a workflow.
+`track_1g.yml` keeps all seven of its daily attempts.
 
 The GitHub alert and digest workflows call their `/api/*` endpoints with
 `X-Cron-Secret` and skip with a workflow warning when the repository’s

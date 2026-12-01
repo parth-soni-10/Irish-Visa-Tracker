@@ -8,7 +8,6 @@ and a missing stream. They deliberately avoid editing office data by hand.
 ```bash
 node tools/activation-preflight.mjs
 node tools/reliability.mjs --summary
-node tools/dispatch-heartbeat.mjs --summary
 node tools/replay-archive.mjs --office <slug>
 ```
 
