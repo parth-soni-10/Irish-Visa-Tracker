@@ -61,16 +61,22 @@ export function stripGeneratedBuildTime(html) {
     );
 }
 
-/** Build clocks are stamped into generated JSON the same way, so compare
- *  the payload and not the moment it was assembled. */
-const VOLATILE_JSON_KEYS = new Set(['generated_at', 'checked_at', 'built_at']);
+/** Build clocks and the durations derived from them are stamped into generated
+ *  JSON, so compare the payload rather than the moment it was assembled. Only
+ *  clock-relative values are dropped: absolute timestamps such as due_at or
+ *  last_success_at still have to match. */
+function isVolatileJsonKey(key) {
+  return key === 'generated_at' || key === 'checked_at' || key === 'built_at'
+    || /(?:^|_)age_(?:days|minutes|hours|label)$/.test(key)
+    || /_(?:hours|minutes)$/.test(key);
+}
 
 function withoutVolatileKeys(value) {
   if (Array.isArray(value)) return value.map(withoutVolatileKeys);
   if (value && typeof value === 'object') {
     const next = {};
     for (const [key, entry] of Object.entries(value)) {
-      if (VOLATILE_JSON_KEYS.has(key)) continue;
+      if (isVolatileJsonKey(key)) continue;
       next[key] = withoutVolatileKeys(entry);
     }
     return next;

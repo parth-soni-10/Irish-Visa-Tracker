@@ -102,6 +102,14 @@ test("deploy verifier removes only the Pages analytics injection (+2 more)", asy
   assert.deepEqual(normaliseAsset('data/run-slo.json', nestedA), normaliseAsset('data/run-slo.json', nestedB));
   const changed = Buffer.from(JSON.stringify({ generated_at: 'b', checks: [{ checked_at: 'b', status: 'failed' }] }));
   assert.notDeepEqual(normaliseAsset('data/run-slo.json', nestedA), normaliseAsset('data/run-slo.json', changed));
+
+  // Durations are measured from "now", so two builds minutes apart differ by a
+  // tenth; absolute timestamps still have to match.
+  const timed = Buffer.from(JSON.stringify({ generated_at: 'a', streams: [{ detection_hours: 2.2, due_at: '2026-12-01T00:00:00.000Z' }] }));
+  const later = Buffer.from(JSON.stringify({ generated_at: 'b', streams: [{ detection_hours: 2.3, due_at: '2026-12-01T00:00:00.000Z' }] }));
+  assert.deepEqual(normaliseAsset('data/run-slo.json', timed), normaliseAsset('data/run-slo.json', later));
+  const movedDue = Buffer.from(JSON.stringify({ generated_at: 'b', streams: [{ detection_hours: 2.3, due_at: '2026-12-02T00:00:00.000Z' }] }));
+  assert.notDeepEqual(normaliseAsset('data/run-slo.json', timed), normaliseAsset('data/run-slo.json', movedDue));
 })();
 });
 
