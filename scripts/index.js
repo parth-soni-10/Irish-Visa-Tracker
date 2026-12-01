@@ -1996,7 +1996,7 @@
                     '<p class="search-sub">Filter the same six-office dataset by office, decision, date or application number.</p>' +
                     '<form id="search-form" class="search-form" novalidate>' +
                     '<div class="search-field"><label for="search-query">Search query</label>' +
-                    '<input type="text" id="search-query" name="query" placeholder="e.g. study visa, 48850812"></div>' +
+                    '<input type="text" id="search-query" name="query" placeholder="e.g. study visa, 12345678"></div>' +
                     '<div class="search-row">' +
                     '<div class="search-field"><label for="search-embassy">Visa office</label>' +
                     '<select id="search-embassy" name="embassy">' +
@@ -2311,7 +2311,7 @@
                     '<a href="/reports">Official reports</a>' +
                     '<a href="/help">Help</a>' +
                     '</nav>' +
-                    '<p class="home-lookup-copy" id="home-lookup-copy">Search all six offices at once. Use the 8-digit application number on your receipt; an IRL prefix, spaces and dashes are optional. Example: <strong>48850812</strong> (not a real applicant).</p>' +
+                    '<p class="home-lookup-copy" id="home-lookup-copy">Search all six offices at once. Use the 8-digit application number on your receipt; an IRL prefix, spaces and dashes are optional. Example: <strong>12345678</strong> (example number, not a published application).</p>' +
                     '<form class="home-lookup-form" id="home-lookup-form" role="search" novalidate>' +
                     '<div class="home-lookup-field home-lookup-number">' +
                     '<div class="home-lookup-field-head">' +

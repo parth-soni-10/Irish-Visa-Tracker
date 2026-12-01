@@ -87,7 +87,7 @@ test("funnel instrumentation deduplicates searches and records card CTAs (+1 mor
   assert.match(script, /function searchFormatState/);
   assert.match(script, /data-home-search-format/);
   assert.match(script, /data-landing-search-format/);
-  assert.match(html, /Example: <strong>48850812<\/strong> \(not a real applicant\)/);
+  assert.match(html, /Example: <strong>12345678<\/strong> \(example number, not a published application\)/);
   assert.match(script, /data-lookup-another/);
   assert.match(script, /Find my office/);
   assert.match(script, /Why a number may be missing/);
