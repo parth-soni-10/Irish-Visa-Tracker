@@ -138,16 +138,30 @@ test("the search API advertises the office alias and accepts a well-formed range
       },
     },
   };
+  // Look up a tracker observation the official file does not cover yet. The
+  // index resolves a same-number, same-date tie to the official row by
+  // design, so a hard-coded number stops being a tracker row as soon as a
+  // scrape ingests it - which is exactly what turned this test red.
+  const freshness = JSON.parse(await fs.readFile(path.join(ROOT, 'data/freshness.json'), 'utf8'));
+  const newDelhi = (freshness.offices || []).find((office) => office.slug === 'new-delhi') || {};
+  const trackerRows = JSON.parse(await fs.readFile(path.join(ROOT, 'data/visa_decisions.json'), 'utf8'));
+  const trackerRow = trackerRows.find((row) => Array.isArray(row) &&
+    row[0] > newDelhi.official_data_through &&
+    /^(approved|refused)$/i.test(String(row[2])));
+  assert.ok(trackerRow, 'fixture needs a New Delhi tracker observation newer than the official file');
+  const trackerNumber = String(trackerRow[1]).replace(/\D/g, '');
+
   const request = new Request('https://tracker.test/api/search', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ query: '86826162', limit: 5 }),
+    body: JSON.stringify({ query: trackerNumber, limit: 5 }),
   });
   const response = await onRequestPost({ request, env });
   assert.equal(response.status, 200);
   const payload = await response.json();
-  assert.equal(payload.results[0].number, '86826162');
-  assert.equal(payload.results[0].embassy, 'new-delhi');
-  assert.equal(payload.results[0].source, 'tracker');
+  const hit = payload.results.find((row) => String(row.number).replace(/\D/g, '') === trackerNumber);
+  assert.ok(hit, 'tracker observation should be findable in the compact index');
+  assert.equal(hit.embassy, 'new-delhi');
+  assert.equal(hit.source, 'tracker');
 })();
 });
