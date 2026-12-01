@@ -129,10 +129,11 @@ copy are dated by the capture time, not by the run date, so a cached table is
 never recorded as a fresh observation. Captures older than 36 hours are
 refused; the crawler captures this page about twice a day (09:00 and 17:00
 UTC). If the archive has no usable copy the run exits non-zero. When its rows
-add nothing while today has no observation, only the last 17:40 UTC attempt
-fails; the earlier attempts run before a capture that can still cover the
-day, so they exit 0 with a `SKIP:` and **Cron Failure Alerts** pages once,
-only when the whole day is lost.
+add nothing while today has no observation, the last 17:40 UTC attempt (or
+any run after 18:00 UTC, since GitHub can deliver a slot hours late) fails;
+the earlier attempts run before a capture that can still cover the day, so
+they exit 0 with a `SKIP:` and **Cron Failure Alerts** pages once, only when
+the whole day is lost.
 
 The same challenge blocks the Dublin decisions table and the IRP renewal queue
 in `tools/scrape-embassies.mjs`. Both fall back to the newest archive capture

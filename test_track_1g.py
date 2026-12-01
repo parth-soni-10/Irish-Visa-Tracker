@@ -416,17 +416,24 @@ class FinalAttemptTests(unittest.TestCase):
             self.assertTrue(track_1g.is_final_attempt(
                 datetime(2026, 12, 1, 1, 0, tzinfo=timezone.utc)))
 
-    def test_an_early_slot_is_not_final_even_after_the_window(self):
+    def test_an_early_slot_stays_quiet_before_the_evening_window(self):
         with patch.dict("os.environ", {"TRACK_1G_FINAL_ATTEMPT": "0"}):
             self.assertFalse(track_1g.is_final_attempt(
                 datetime(2026, 12, 1, 12, 0, tzinfo=timezone.utc)))
 
+    def test_a_late_delivered_early_slot_still_reports_a_lost_day(self):
+        # GitHub can hand a 02:17 slot over at 23:00; by then the evening
+        # capture has passed, so "already recorded" means the day is lost.
+        with patch.dict("os.environ", {"TRACK_1G_FINAL_ATTEMPT": "0"}):
+            self.assertTrue(track_1g.is_final_attempt(
+                datetime(2026, 12, 1, 23, 0, tzinfo=timezone.utc)))
+
     def test_a_manual_run_waits_for_the_evening_capture_window(self):
         with patch.dict("os.environ", {"TRACK_1G_FINAL_ATTEMPT": ""}):
             before = track_1g.is_final_attempt(
-                datetime(2026, 12, 1, 16, 59, tzinfo=timezone.utc))
+                datetime(2026, 12, 1, 17, 59, tzinfo=timezone.utc))
             after = track_1g.is_final_attempt(
-                datetime(2026, 12, 1, 17, 0, tzinfo=timezone.utc))
+                datetime(2026, 12, 1, 18, 0, tzinfo=timezone.utc))
         self.assertFalse(before)
         self.assertTrue(after)
 

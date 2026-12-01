@@ -107,10 +107,10 @@ ARCHIVE_MAX_RETRY_DELAY_SECONDS = 15.0
 ARCHIVE_RETRY_STATUSES = frozenset({429, 500, 502, 503, 504})
 
 # The archive captures this page about twice a day (~09:00 and ~17:00 UTC).
-# The 17:40 UTC slot is the last scheduled attempt, so it is the only final
-# one: an earlier slot that finds just yesterday's rows is expected, and the
-# evening capture can still record the day.
-FINAL_ATTEMPT_UTC_HOUR = 17
+# The 17:40 UTC slot is the last scheduled attempt and is marked final; the
+# hour below is the backstop for a slot GitHub delivers hours late, after the
+# evening capture has happened and the day really is lost.
+FINAL_ATTEMPT_UTC_HOUR = 18
 FINAL_ATTEMPT_ENV = "TRACK_1G_FINAL_ATTEMPT"
 
 
@@ -124,14 +124,14 @@ def is_final_attempt(now: datetime | None = None) -> bool:
     The workflow marks the 17:40 UTC slot as final. The earlier slots run
     before a capture that can still cover the day, so the previous day's rows
     are still the newest thing there and a missing day is not yet an outage.
-    Without the marker (a manual or local run), the clock decides: before the
-    evening capture window a skip is expected, after it a missing day is a
-    real outage.
+    The clock decides too: past the evening capture window a missing day is a
+    real outage whichever slot this run was queued for, because GitHub can
+    deliver a scheduled slot hours late or skip it entirely.
     """
-    flag = os.environ.get(FINAL_ATTEMPT_ENV, "").strip().lower()
-    if flag:
-        return flag in {"1", "true", "yes"}
     now = now or datetime.now(timezone.utc)
+    flag = os.environ.get(FINAL_ATTEMPT_ENV, "").strip().lower()
+    if flag in {"1", "true", "yes"}:
+        return True
     return now.hour >= FINAL_ATTEMPT_UTC_HOUR
 
 
