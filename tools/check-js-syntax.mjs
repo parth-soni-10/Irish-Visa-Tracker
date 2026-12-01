@@ -25,7 +25,6 @@ const files = [
   ...walk(path.join(root, 'functions')),
   ...walk(path.join(root, 'scripts')),
   ...walk(path.join(root, 'tools')),
-  ...walk(path.join(root, 'monitoring')),
   ...fs.readdirSync(root)
     .filter((name) => extensions.has(path.extname(name)) && !name.endsWith('.min.js'))
     .map((name) => path.join(root, name)),
