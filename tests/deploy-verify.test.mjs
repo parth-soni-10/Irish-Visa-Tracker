@@ -7,7 +7,7 @@ import path from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 
-import { isIgnored, normaliseAsset, stripCloudflareAnalytics, stripGeneratedBuildTime } from '../tools/verify-deploy.mjs';
+import { isIgnored, limitFiles, normaliseAsset, stripCloudflareAnalytics, stripGeneratedBuildTime } from '../tools/verify-deploy.mjs';
 
 const VERIFY_SCRIPT = fileURLToPath(new URL('../tools/verify-deploy.mjs', import.meta.url));
 
@@ -193,4 +193,13 @@ test("deploy verifier retries a transient edge mismatch (+2 more)", async (t) =>
   assert.match(result.stderr, /artifacts still differ/);
   assert.match(result.stderr, /asset\.txt: content differs/);
 })(t);
+});
+
+test('every artifact is compared unless sampling is asked for', () => {
+  const files = Array.from({ length: 40 }, (_, index) => `page-${index}.html`);
+  assert.equal(limitFiles(files).length, 40);
+  assert.equal(limitFiles(files, 0).length, 40);
+  assert.equal(limitFiles(files, 5).length, 5);
+  const withEntryPoint = ['index.html', ...files];
+  assert.ok(limitFiles(withEntryPoint, 5).includes('index.html'), 'a sample keeps the entry point');
 });

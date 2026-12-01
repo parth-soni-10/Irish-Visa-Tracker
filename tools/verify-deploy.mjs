@@ -120,11 +120,12 @@ async function waitForCommit(commit) {
   throw new Error('deployment did not become current: ' + last);
 }
 
-/** A site with 300 files would spend 300 edge requests on every push.
- *  Check a fixed set of entry points plus evenly spaced samples instead:
- *  build-info.json already proves production serves this commit, and the
- *  smoke check covers the routes that carry behaviour. */
-const MAX_ARTIFACTS = Math.max(4, Number(process.env.VERIFY_MAX_ARTIFACTS || 20) || 20);
+/** Every artifact is compared by default: a partially failed upload can leave
+ *  a file missing or stale while build-info.json already serves the new
+ *  commit, and only a full pass notices that. Set VERIFY_MAX_ARTIFACTS to a
+ *  count when edge request volume matters more than full parity; the check
+ *  then keeps the entry points plus evenly spaced samples. */
+const MAX_ARTIFACTS = Number(process.env.VERIFY_MAX_ARTIFACTS || 0) || 0;
 const PRIORITY_ARTIFACTS = [
   'index.html',
   'status.html',
@@ -138,7 +139,7 @@ const PRIORITY_ARTIFACTS = [
 
 export function limitFiles(files, limit = MAX_ARTIFACTS) {
   const usable = files.filter((name) => !isIgnored(name) && name !== 'build-info.json');
-  if (usable.length <= limit) return usable;
+  if (!Number.isFinite(limit) || limit <= 0 || usable.length <= limit) return usable;
   const picked = new Set();
   for (const name of PRIORITY_ARTIFACTS) {
     if (picked.size >= limit) break;
