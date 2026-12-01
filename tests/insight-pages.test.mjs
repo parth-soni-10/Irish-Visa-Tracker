@@ -312,7 +312,9 @@ test("every archived report gets a source-linked permalink and no duplicate snap
   );
   const dublinFiles = (await readdir(path.join(dist, "reports", "dublin")))
     .filter((name) => name.endsWith(".html"));
-  assert.equal(dublinFiles.length, Math.min(dublinDates.size, 8), "repeated identical snapshots should not get duplicate pages");
+  // One page per distinct snapshot, unbounded: capping the expected count at 8
+  // made the test pass only while Dublin had that few distinct lists.
+  assert.equal(dublinFiles.length, dublinDates.size, "repeated identical snapshots should not get duplicate pages");
   assert.ok(result.reportPages > 10);
 
   const officeIndex = await readFile(path.join(dist, "reports", "new-delhi.html"), "utf8");

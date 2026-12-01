@@ -231,12 +231,15 @@ class FetchFallbackTests(unittest.TestCase):
     TABLE = FindAllStampDatesTests.TABLEPRESS_HTML
 
     def test_live_page_used_when_available(self):
+        before = date.today()
         with patch.object(track_1g.requests, "get",
                           return_value=_response(200, self.TABLE)) as get:
             html, observed_at, source = track_1g.fetch_isd_page()
+        after = date.today()
         self.assertEqual(source, "live")
         self.assertEqual(html, self.TABLE)
-        self.assertEqual(observed_at.date(), date.today())
+        # A run that crosses local midnight legitimately observes either day.
+        self.assertIn(observed_at.date(), {before, after})
         self.assertEqual(get.call_count, 1)
 
     def test_blocked_page_falls_back_to_newest_capture(self):
