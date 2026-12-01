@@ -335,13 +335,15 @@ class ArchiveRetryTests(unittest.TestCase):
         with patch.object(track_1g.requests, "get",
                           side_effect=track_1g.requests.ConnectionError(
                               "timed out")) as get, \
-             patch.object(track_1g.time, "sleep"):
+             patch.object(track_1g.time, "sleep") as sleep:
             with self.assertRaises(track_1g.IsdFetchError) as raised:
                 track_1g.latest_archive_capture()
         message = str(raised.exception)
         self.assertIn("Internet Archive capture index", message)
         self.assertNotIn("ISD website", message)
-        self.assertEqual(get.call_count, 2)
+        self.assertEqual(get.call_count, 3)
+        self.assertEqual([call.args[0] for call in sleep.call_args_list],
+                         [2.0, 4.0])
 
     def test_snapshot_retries_once_then_succeeds(self):
         captured = datetime.now(timezone.utc) - timedelta(hours=1)
@@ -370,6 +372,7 @@ class ArchiveRetryTests(unittest.TestCase):
                       {"cf-mitigated": "challenge"}),
             track_1g.requests.ConnectionError("reset"),
             track_1g.requests.ConnectionError("reset"),
+            track_1g.requests.ConnectionError("reset"),
         ]
         with patch.object(track_1g, "latest_archive_capture",
                           return_value=captured), \
@@ -381,7 +384,30 @@ class ArchiveRetryTests(unittest.TestCase):
         message = str(raised.exception)
         self.assertIn("Internet Archive copy", message)
         self.assertIn("could not be fetched", message)
-        self.assertEqual(get.call_count, 3)
+        self.assertEqual(get.call_count, 4)
+
+    def test_snapshot_respects_a_429_retry_after(self):
+        """A rate-limited runner gets the archive's own delay, not a 2 s retry."""
+        captured = datetime.now(timezone.utc) - timedelta(hours=1)
+        responses = [
+            _response(403, "<title>Just a moment...</title>",
+                      {"cf-mitigated": "challenge"}),
+            _response(429, "slow down", {"Retry-After": "7"}),
+            _response(429, "slow down", {"Retry-After": "7"}),
+            _response(200, FetchFallbackTests.TABLE),
+        ]
+        with patch.object(track_1g, "latest_archive_capture",
+                          return_value=captured), \
+             patch.object(track_1g.requests, "get",
+                          side_effect=responses) as get, \
+             patch.object(track_1g.time, "sleep") as sleep:
+            html, observed_at, source = track_1g.fetch_isd_page()
+        self.assertEqual(source, "archive")
+        self.assertEqual(html, FetchFallbackTests.TABLE)
+        self.assertEqual(observed_at, captured)
+        self.assertEqual(get.call_count, 4)
+        self.assertEqual([call.args[0] for call in sleep.call_args_list],
+                         [7.0, 7.0])
 
 
 class FinalAttemptTests(unittest.TestCase):

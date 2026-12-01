@@ -35,13 +35,13 @@ Fetching:
     by the capture time, never by the run date, so a cached copy cannot pass
     as a fresh observation; copies older than MAX_ARCHIVE_AGE are refused.
     When neither route yields a usable page the run exits non-zero. When the
-    archive copy adds no row while today still has none, the early scheduled
-    attempts exit 0 with a SKIP: they run before a capture that can still
-    cover the day (the crawler visits at ~09:00 and ~17:00 UTC); only the
+    archive copy adds no row while today still has none, the early     scheduled attempts exit 0 with a SKIP: they run before a capture that can
+    still cover the day (the crawler visits at ~09:00 and ~17:00 UTC); only the
     final 17:40 attempt (or a run after the evening capture window) reports
-    the missing day and exits non-zero. A transient archive failure (connection reset, 429 or 5xx) is retried once
-    after a short backoff; a failure that survives the retry is reported as an
-    Internet Archive failure, not as an ISD page failure.
+    the missing day and exits non-zero. A transient archive failure (connection reset, 429 or 5xx) is retried with
+    a short backoff that honours Retry-After; a failure that survives the
+    retries is reported as an Internet Archive failure, not as an ISD page
+    failure.
 
 Requirements:
     pip install requests beautifulsoup4
@@ -95,10 +95,15 @@ HEADERS = {
 MAX_ARCHIVE_AGE = timedelta(hours=36)
 WAYBACK_CDX_URL = "https://web.archive.org/cdx/search/cdx"
 WAYBACK_SNAPSHOT_URL = "https://web.archive.org/web/{timestamp}id_/{url}"
-# One retry covers the archive's transient connection resets, 429s and 5xx
-# responses. A 403 challenge will not improve on a second request, so it is
-# returned immediately for _challenge_reason() to report.
+# The archive's public endpoints are shared and rate-limited: a GitHub runner
+# can see 429 where the same request works from a laptop, so transient
+# connection resets, 429s and 5xx responses are retried a few times with
+# backoff, honouring Retry-After when it is a plain number of seconds. A 403
+# challenge will not improve on a second request, so it is returned
+# immediately for _challenge_reason() to report.
+ARCHIVE_ATTEMPTS = 3
 ARCHIVE_RETRY_DELAY_SECONDS = 2.0
+ARCHIVE_MAX_RETRY_DELAY_SECONDS = 15.0
 ARCHIVE_RETRY_STATUSES = frozenset({429, 500, 502, 503, 504})
 
 # The archive captures this page about twice a day (~09:00 and ~17:00 UTC).
@@ -157,18 +162,31 @@ def _archive_url(captured_at: datetime) -> str:
         timestamp=captured_at.strftime("%Y%m%d%H%M%S"), url=ISD_URL)
 
 
+def _retry_delay(response: requests.Response | None, attempt: int) -> float:
+    """Backoff before the next archive attempt, honouring Retry-After."""
+    delay = ARCHIVE_RETRY_DELAY_SECONDS * (2 ** attempt)
+    retry_after = ""
+    if response is not None:
+        retry_after = str(response.headers.get("Retry-After", "")).strip()
+    if retry_after.isdigit():
+        delay = max(delay, float(retry_after))
+    return min(delay, ARCHIVE_MAX_RETRY_DELAY_SECONDS)
+
+
 def _archive_get(url: str, **kwargs) -> requests.Response:
-    """GET the Internet Archive, retrying once on a transient failure."""
-    for attempt in range(2):
+    """GET the Internet Archive, retrying transient failures with backoff."""
+    last_attempt = ARCHIVE_ATTEMPTS - 1
+    for attempt in range(ARCHIVE_ATTEMPTS):
         try:
             response = requests.get(url, **kwargs)
         except requests.RequestException:
-            if attempt:
+            if attempt == last_attempt:
                 raise
-            time.sleep(ARCHIVE_RETRY_DELAY_SECONDS)
+            time.sleep(_retry_delay(None, attempt))
             continue
-        if attempt == 0 and response.status_code in ARCHIVE_RETRY_STATUSES:
-            time.sleep(ARCHIVE_RETRY_DELAY_SECONDS)
+        if attempt < last_attempt \
+                and response.status_code in ARCHIVE_RETRY_STATUSES:
+            time.sleep(_retry_delay(response, attempt))
             continue
         return response
     raise RuntimeError("archive retry loop did not return")  # pragma: no cover
