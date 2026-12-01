@@ -24,8 +24,19 @@ test("the compact index covers every office and keeps tracker rows distinct (+2 
       assert.match(String(row[2]), /^\d{4}-\d{2}-\d{2}$/);
       assert.ok(['A', 'R'].includes(row[3]));
     }
+    // Tracker-only rows exist exactly while the official file lags the
+    // tracker. A scrape that ingests those dates leaves none behind, and that
+    // is a data state, not a broken index.
+    const freshness = JSON.parse(await fs.readFile(path.join(ROOT, 'data/freshness.json'), 'utf8'));
+    const newDelhi = (freshness.offices || []).find((office) => office.slug === 'new-delhi') || {};
+    const visaRows = JSON.parse(await fs.readFile(path.join(ROOT, 'data/visa_decisions.json'), 'utf8'));
+    const trackerOnly = visaRows.some((row) => Array.isArray(row) &&
+      row[0] > newDelhi.official_data_through &&
+      /^(approved|refused)$/i.test(String(row[2])));
     const trackerRows = payload.rows.filter((row) => row[5] === 2);
-    assert.ok(trackerRows.length > 0, 'New Delhi tracker observations must stay in the index');
+    if (trackerOnly) {
+      assert.ok(trackerRows.length > 0, 'New Delhi tracker observations must stay in the index');
+    }
     const officialRows = payload.rows.filter((row) => row[5] === 0);
     assert.ok(officialRows.length > 0, 'official report rows must stay in the index');
   } finally {
