@@ -457,11 +457,74 @@ def append_tracking_rows(dates: dict, today: date | None = None,
     run_date_str = today.isoformat()
 
     rows = load_history()
-    seen = {(r.get("run_date"), r.get("category", "1G")) for r in rows}
+    seen = {(r.get("run_date"), r.get("category", "1G")): r for r in rows}
     added = 0
     for category, processing_date in dates.items():
-        if (run_date_str, category) in seen:
+        lag_days = (today - processing_date).days
+        previous = seen.get((run_date_str, category))
+        if previous is not None and not previous.get("carried_forward"):
             continue
+        if previous is not None:
+            # A real read replaces the placeholder written while the source was
+            # unreadable, so the day ends with the observed date, not the
+            # carried one.
+            previous.pop("carried_forward", None)
+            previous.update({
+                "run_time": now.strftime("%H:%M:%S"),
+                "processing_date": processing_date.isoformat(),
+                "lag_days": lag_days,
+                "lag_weeks": round(lag_days / 7, 2),
+            })
+            added += 1
+            continue
+        row = {
+            "run_date": run_date_str,
+            "run_time": now.strftime("%H:%M:%S"),
+            "category": category,
+            "processing_date": processing_date.isoformat(),
+            "lag_days": lag_days,
+            "lag_weeks": round(lag_days / 7, 2),
+        }
+        rows.append(row)
+        seen[(run_date_str, category)] = row
+        added += 1
+    if added:
+        save_history(rows)
+    return added
+
+
+def _latest_real_rows(rows: list[dict]) -> dict:
+    """The newest row per category that carries an actual observation."""
+    latest = {}
+    for row in sorted(rows, key=lambda r: str(r.get("run_date", ""))):
+        if row.get("carried_forward") or not row.get("processing_date"):
+            continue
+        latest[row.get("category", "1G")] = row
+    return latest
+
+
+def append_carried_forward_row(today: date | None = None,
+                               observed_at: datetime | None = None) -> int:
+    """Write today's row from the last known processing date when the page
+    could not be read, so no run date is a hole in the series.
+
+    This is not an observation: it records that the last date we actually saw
+    was still the newest one, which is the lag the day is known to be at least.
+    The row carries `carried_forward: true`, and a later real read for the same
+    date replaces it, so a day blocked by the bot challenge corrects itself as
+    soon as the page or the archive answers again.
+    """
+    today = today or date.today()
+    now = observed_at or datetime.now()
+    run_date_str = today.isoformat()
+
+    rows = load_history()
+    current = {(r.get("run_date"), r.get("category", "1G")) for r in rows}
+    added = 0
+    for category, last in _latest_real_rows(rows).items():
+        if (run_date_str, category) in current:
+            continue
+        processing_date = date.fromisoformat(str(last["processing_date"])[:10])
         lag_days = (today - processing_date).days
         rows.append({
             "run_date": run_date_str,
@@ -470,8 +533,8 @@ def append_tracking_rows(dates: dict, today: date | None = None,
             "processing_date": processing_date.isoformat(),
             "lag_days": lag_days,
             "lag_weeks": round(lag_days / 7, 2),
+            "carried_forward": True,
         })
-        seen.add((run_date_str, category))
         added += 1
     if added:
         save_history(rows)
@@ -495,7 +558,6 @@ def main() -> None:
             raise
 
         row_date = observed_at.date()
-        already = {r.get("run_date") for r in load_history()}
         added = append_tracking_rows(dates, row_date, observed_at=observed_at)
 
         print()
@@ -518,6 +580,15 @@ def main() -> None:
             )
 
     except IsdFetchError as exc:
+        try:
+            carried = append_carried_forward_row()
+        except Exception as write_exc:  # never mask the fetch error
+            carried = 0
+            print(f"WARNING: could not write a carried-forward row: {write_exc}",
+                  file=sys.stderr)
+        if carried:
+            print(f"JSON:    {carried} carried-forward row(s) written from "
+                  f"the last known dates -> {DATA_FILE}")
         print(f"ERROR: {exc}", file=sys.stderr)
         sys.exit(1)
     except requests.RequestException as exc:
@@ -534,14 +605,31 @@ def main() -> None:
     # window) reports the missing day, so Cron Failure Alerts pages at most
     # once a day and only when the day is really lost.
     # A stale or unreadable archive already failed in fetch_isd_page().
-    if source == "archive" and not added \
-            and date.today().isoformat() not in already:
+    today_str = date.today().isoformat()
+    real_today = any(
+        row.get("run_date") == today_str and not row.get("carried_forward")
+        for row in load_history()
+    )
+    if source == "archive" and not real_today:
         reason = (
-            f"no observation for {date.today().isoformat()}: the live ISD "
+            f"no observation for {today_str}: the live ISD "
             f"page is behind a Cloudflare challenge and the newest Internet "
             f"Archive copy is from {observed_at:%Y-%m-%d %H:%M} UTC, whose "
             f"rows are already recorded."
         )
+        # Write the day anyway, from the last dates we actually saw, and flag
+        # it so it is not mistaken for a fresh read. A later attempt replaces
+        # it with the real observation; this is what keeps the series from
+        # having a hole on a blocked day.
+        try:
+            carried = append_carried_forward_row()
+        except Exception as write_exc:  # never mask the missing-day alert
+            carried = 0
+            print(f"WARNING: could not write a carried-forward row: {write_exc}",
+                  file=sys.stderr)
+        if carried:
+            print(f"JSON:    {carried} carried-forward row(s) written so "
+                  f"{today_str} is not a hole -> {DATA_FILE}")
         if not is_final_attempt():
             print(
                 f"SKIP: {reason} A later attempt after the ~09:00 or ~17:00 "
@@ -549,9 +637,9 @@ def main() -> None:
             )
             return
         print(
-            f"ERROR: {reason} The series is missing today until ISD answers "
-            f"a plain request again or the archive captures a newer copy. "
-            f"Check the page manually: {ISD_URL}",
+            f"ERROR: {reason} The series has a carried-forward row for the "
+            f"day until ISD answers a plain request again or the archive "
+            f"captures a newer copy. Check the page manually: {ISD_URL}",
             file=sys.stderr,
         )
         sys.exit(1)

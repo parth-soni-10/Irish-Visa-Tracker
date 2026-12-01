@@ -53,7 +53,11 @@ jobs:
       - name: Run Stamp 1G tracker
         run: python track_1g.py
 
+      # Commit even when the tracker step failed: a blocked day now writes a
+      # flagged carried-forward row, and that row must reach the repo before the
+      # failure alert is worth anything. The job still fails, so the alert fires.
       - name: Commit updated history
+        if: always()
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"

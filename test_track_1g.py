@@ -148,6 +148,51 @@ class HistoryTests(unittest.TestCase):
             self.assertEqual(added, 1)
             self.assertEqual(len(save.call_args.args[0]), 2)
 
+    def test_carried_forward_row_uses_the_last_real_date(self):
+        # A blocked day still gets a dated row, built from the newest real
+        # observation rather than from a placeholder carried the day before.
+        existing = [
+            {"run_date": "2026-11-29", "category": "1G",
+             "processing_date": "2026-10-01", "lag_days": 59,
+             "lag_weeks": 8.43},
+            {"run_date": "2026-11-30", "category": "1G",
+             "processing_date": "2026-10-03", "lag_days": 58,
+             "lag_weeks": 8.29, "carried_forward": True},
+        ]
+        with patch.object(track_1g, "load_history", return_value=list(existing)), \
+             patch.object(track_1g, "save_history") as save:
+            added = track_1g.append_carried_forward_row(today=date(2026, 12, 1))
+        self.assertEqual(added, 1)
+        row = save.call_args.args[0][-1]
+        self.assertEqual(row["run_date"], "2026-12-01")
+        self.assertEqual(row["processing_date"], "2026-10-01")
+        self.assertEqual(row["lag_days"], 61)
+        self.assertTrue(row["carried_forward"])
+
+    def test_carried_forward_row_is_not_written_twice(self):
+        existing = [{"run_date": "2026-12-01", "category": "1G",
+                     "processing_date": "2026-10-01", "lag_days": 61,
+                     "lag_weeks": 8.71, "carried_forward": True}]
+        with patch.object(track_1g, "load_history", return_value=list(existing)), \
+             patch.object(track_1g, "save_history") as save:
+            added = track_1g.append_carried_forward_row(today=date(2026, 12, 1))
+        self.assertEqual(added, 0)
+        save.assert_not_called()
+
+    def test_real_observation_replaces_a_carried_forward_row(self):
+        existing = [{"run_date": "2026-12-01", "category": "1G",
+                     "processing_date": "2026-10-01", "lag_days": 61,
+                     "lag_weeks": 8.71, "carried_forward": True}]
+        with patch.object(track_1g, "load_history", return_value=list(existing)), \
+             patch.object(track_1g, "save_history") as save:
+            added = track_1g.append_tracking_rows(
+                {"1G": date(2026, 10, 5)}, today=date(2026, 12, 1))
+        self.assertEqual(added, 1)
+        row = save.call_args.args[0][0]
+        self.assertEqual(row["processing_date"], "2026-10-05")
+        self.assertEqual(row["lag_days"], 57)
+        self.assertNotIn("carried_forward", row)
+
     def test_archive_rows_use_the_capture_time(self):
         # A cached copy must not look like a fresh observation: run_date and
         # run_time both come from the capture, not from the runner's clock.

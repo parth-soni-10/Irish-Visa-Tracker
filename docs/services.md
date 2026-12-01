@@ -129,10 +129,14 @@ copy are dated by the capture time, not by the run date, so a cached table is
 never recorded as a fresh observation. Captures older than 36 hours are
 refused; the crawler captures this page about twice a day (09:00 and 17:00
 UTC). If the archive has no usable copy the run exits non-zero. When its rows
-add nothing while today has no observation, any run from 18:00 UTC fails;
-earlier runs are before the evening capture that can still cover the day, so
-they exit 0 with a `SKIP:` and **Cron Failure Alerts** pages once, only when
-the whole day is lost.
+add nothing while today has no observation, the run still writes today's row
+from the last date it actually saw, flagged `carried_forward: true`; a later
+real read replaces that row, so a blocked day is not a hole and cannot be
+mistaken for an observation. Any run from 18:00 UTC then fails (the commit
+step runs with `if: always()`, so the carried row still lands); earlier runs
+are before the evening capture that can still cover the day, so they exit 0
+with a `SKIP:` and **Cron Failure Alerts** pages once, only when the whole day
+is lost.
 
 The same challenge blocks the Dublin decisions table and the IRP renewal queue
 in `tools/scrape-embassies.mjs`. Both fall back to the newest archive capture

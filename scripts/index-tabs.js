@@ -1299,7 +1299,10 @@ function renderG1Layout(rows, cats, activeCat) {
                     '<div class="g1-lag" id="g1-lag" data-ac-label="average lag"></div>' +
                     '<div class="note2">Weekly mean of the observations in <code>data/stamp_1g.json</code>.</div></div>';
                 var histRows = rows.slice().reverse().map(function(r) {
-                    return '<tr><td class="mono">' + r.run_date + '</td><td class="mono">' + r.processing_date +
+                    // A carried-forward row has no fresh read behind it: say so,
+                    // so the plateau is not read as a checked day.
+                    var carried = r.carried_forward ? ' <span class="small-note">last checked, not re-read</span>' : '';
+                    return '<tr><td class="mono">' + r.run_date + '</td><td class="mono">' + r.processing_date + carried +
                         '</td><td>' + r.lag_days + '</td><td>' + r.lag_weeks.toFixed(2) + '</td></tr>';
                 }).join('');
                 var hist = '<div class="table-wrap"><table class="results-table"><thead><tr><th>Observed</th><th>ISD processing date</th><th>Lag (days)</th><th>Lag (weeks)</th></tr></thead>' +
