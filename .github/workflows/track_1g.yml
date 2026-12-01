@@ -16,18 +16,17 @@ on:
     # quick no-ops, which is a cheap price for never losing a day.
     #
     # The 10:30 slot lands after the Internet Archive's ~09:00 UTC capture and
-    # the 17:40 slot after its ~17:00 capture, so a day whose live page is
-    # challenged can still be recorded from a same-day capture instead of
-    # waiting for the next morning. The evening slot also covers a morning
-    # whose crawl never ran: on 2026-12-01 there was no 09:00 capture at all,
-    # so the 10:30 attempt had nothing to record yet. Only the last slot is
-    # final, so a recoverable morning never alerts.
+    # the 18:10 slot after its ~17:00 capture, so a challenged day can still be
+    # recorded from a same-day capture instead of waiting for the next morning.
+    # The evening slot also covers a morning whose crawl never ran (2026-12-01
+    # had no 09:00 capture at all). track_1g.py only alerts from 18:00 UTC, so
+    # a recoverable morning never pages.
     - cron: '17 2 * * *'
     - cron: '0 3 * * *'   # the original 08:30 IST slot, kept as the nominal one
     - cron: '23 5 * * *'
     - cron: '41 7 * * *'
     - cron: '30 10 * * *'
-    - cron: '40 17 * * *' # after the archive's ~17:00 capture: the last attempt of the day
+    - cron: '10 18 * * *' # after the archive's ~17:00 capture: the last attempt of the day
 
 jobs:
   track-1g:
@@ -49,12 +48,9 @@ jobs:
       # track_1g.py falls back to the newest Internet Archive capture when the
       # ISD page answers with Cloudflare's bot challenge, and exits non-zero
       # when that copy is missing or too old. A copy that is merely older than
-      # today and already recorded is a quiet skip on the early attempts; the
-      # 17:40 attempt is marked final and fails so a genuinely missing day
-      # still alerts.
+      # today and already recorded is a quiet skip before 18:00 UTC; after it,
+      # a still-missing day fails so the alert fires.
       - name: Run Stamp 1G tracker
-        env:
-          TRACK_1G_FINAL_ATTEMPT: ${{ github.event_name == 'schedule' && (github.event.schedule == '40 17 * * *' && '1' || '0') || '' }}
         run: python track_1g.py
 
       - name: Commit updated history

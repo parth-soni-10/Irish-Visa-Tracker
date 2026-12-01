@@ -5,9 +5,9 @@
  *
  * track_1g.py records at most one observation per day, so a missing attempt
  * only shows up as a lost day. The 10:30 UTC slot lands after the Internet
- * Archive's ~09:00 capture and the 17:40 slot after its ~17:00 capture; the
+ * Archive's ~09:00 capture and the 18:10 slot after its ~17:00 capture; the
  * evening slot is what saves a day when the morning crawl never ran (as on
- * 2026-12-01), and it is the only attempt marked final.
+ * 2026-12-01).
  */
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -54,7 +54,7 @@ test('track_1g.yml keeps all six daily attempts', () => {
   const times = parsed
     .map((cron) => `${String(cron.hour).padStart(2, '0')}:${String(cron.minute).padStart(2, '0')}`)
     .sort();
-  assert.deepEqual(times, ['02:17', '03:00', '05:23', '07:41', '10:30', '17:40']);
+  assert.deepEqual(times, ['02:17', '03:00', '05:23', '07:41', '10:30', '18:10']);
 });
 
 test('the 10:30 attempt stays after the archive 09:00 capture', () => {
@@ -66,11 +66,11 @@ test('the 10:30 attempt stays after the archive 09:00 capture', () => {
   );
 });
 
-test('the 17:40 attempt stays after the archive 17:00 capture', () => {
-  const slot = crons.map(parse).find((cron) => cron.hour === 17 && cron.minute === 40);
-  assert.ok(slot, 'the 17:40 UTC attempt is missing');
+test('the evening attempt lands after its alert hour', () => {
+  const slot = crons.map(parse).find((cron) => cron.hour === 18 && cron.minute === 10);
+  assert.ok(slot, 'the 18:10 UTC attempt is missing');
   assert.ok(
-    slot.minuteOfDay > 17 * 60,
-    'the last attempt must land after the archive capture window at 17:00 UTC',
+    slot.minuteOfDay >= 18 * 60,
+    'the evening attempt must land after the 18:00 UTC alert hour',
   );
 });

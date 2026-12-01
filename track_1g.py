@@ -37,8 +37,8 @@ Fetching:
     When neither route yields a usable page the run exits non-zero. When the
     archive copy adds no row while today still has none, the early     scheduled attempts exit 0 with a SKIP: they run before a capture that can
     still cover the day (the crawler visits at ~09:00 and ~17:00 UTC); only the
-    final 17:40 attempt (or a run after the evening capture window) reports
-    the missing day and exits non-zero. A transient archive failure (connection reset, 429 or 5xx) is retried with
+    evening attempt (any run from 18:00 UTC) reports the missing day and
+    exits non-zero. A transient archive failure (connection reset, 429 or 5xx) is retried with
     a short backoff that honours Retry-After; a failure that survives the
     retries is reported as an Internet Archive failure, not as an ISD page
     failure.
@@ -53,7 +53,6 @@ Run:
 from __future__ import annotations
 
 import json
-import os
 import re
 import sys
 import time
@@ -106,12 +105,10 @@ ARCHIVE_RETRY_DELAY_SECONDS = 2.0
 ARCHIVE_MAX_RETRY_DELAY_SECONDS = 15.0
 ARCHIVE_RETRY_STATUSES = frozenset({429, 500, 502, 503, 504})
 
-# The archive captures this page about twice a day (~09:00 and ~17:00 UTC).
-# The 17:40 UTC slot is the last scheduled attempt and is marked final; the
-# hour below is the backstop for a slot GitHub delivers hours late, after the
-# evening capture has happened and the day really is lost.
+# From this hour on, a day that is still missing is a real outage: the
+# archive's evening capture has happened and nothing later can fill the gap.
+# Earlier runs (and late deliveries before this hour) just skip.
 FINAL_ATTEMPT_UTC_HOUR = 18
-FINAL_ATTEMPT_ENV = "TRACK_1G_FINAL_ATTEMPT"
 
 
 class IsdFetchError(RuntimeError):
@@ -121,17 +118,12 @@ class IsdFetchError(RuntimeError):
 def is_final_attempt(now: datetime | None = None) -> bool:
     """Whether this run must fail when today has no new observation.
 
-    The workflow marks the 17:40 UTC slot as final. The earlier slots run
-    before a capture that can still cover the day, so the previous day's rows
-    are still the newest thing there and a missing day is not yet an outage.
-    The clock decides too: past the evening capture window a missing day is a
-    real outage whichever slot this run was queued for, because GitHub can
-    deliver a scheduled slot hours late or skip it entirely.
+    Runs land at whatever hour GitHub delivers them, so the clock alone
+    decides: before the evening window a missing day is expected and a later
+    capture can still cover it; from FINAL_ATTEMPT_UTC_HOUR on it is a real
+    outage.
     """
     now = now or datetime.now(timezone.utc)
-    flag = os.environ.get(FINAL_ATTEMPT_ENV, "").strip().lower()
-    if flag in {"1", "true", "yes"}:
-        return True
     return now.hour >= FINAL_ATTEMPT_UTC_HOUR
 
 
