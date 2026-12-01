@@ -963,6 +963,14 @@ function g1RowsFor(rows, cat) {
                 return (rows || []).filter(function(r) { return (r.category || '1G') === cat; });
             }
 
+  // ---- g1VerifiedRows ----
+function g1VerifiedRows(rows) {
+                // A carried-forward row copies the last date because the page
+                // could not be read; it is not an observation and must not drive
+                // the lag, the fit or the ETA.
+                return (rows || []).filter(function(r) { return !r.carried_forward; });
+            }
+
   // ---- g1StoredCategory ----
 function g1StoredCategory(rows) {
                 var cats = g1Categories(rows);
@@ -998,6 +1006,7 @@ function g1LinReg(pts) {
 
   // ---- computeG1Projections ----
 function computeG1Projections(rows) {
+                rows = g1VerifiedRows(rows);
                 if (!rows || !rows.length) return { ok: false, count: 0 };
                 if (rows.length < 2) {
                     // Thin history: assume the queue keeps a 1:1 pace
@@ -1119,7 +1128,12 @@ function paintG1Estimate() {
                     box.innerHTML = '<span class="note2">Enter your date above - your estimate appears here and refreshes with every cron run.</span>';
                     return;
                 }
-                var latest = rows[rows.length - 1];
+                var verified = g1VerifiedRows(rows);
+                var latest = verified[verified.length - 1];
+                if (!latest) {
+                    box.innerHTML = '<span class="note2">No verified observation yet - today\u2019s row is carried forward, so no lag is confirmed.</span>';
+                    return;
+                }
                 var mode = g1StoredMode();
                 var when = mode === 'plan' ? 'Apply on ' + ctx.fmtG1Date(entered) : 'Applied ' + ctx.fmtG1Date(entered);
                 if (entered <= latest.processing_date) {
@@ -1133,9 +1147,9 @@ function paintG1Estimate() {
                 var inDays = Math.round(g1ToDay(tentative) - g1ToDay(new Date().toISOString().slice(0, 10)));
                 box.innerHTML = '<div class="g1-estimate">' + when +
                     ' \u2192 tentative outcome around <strong>' + ctx.fmtG1Date(tentative) + '</strong> (in ~' + inDays + ' days)' +
-                    ' <span class="pill blue">current lag ' + latest.lag_days + 'd (~' + ctx.fmtLagMonths(latest.lag_days) + ' mo)</span>' +
+                    ' <span class="pill blue">last verified lag ' + latest.lag_days + 'd (~' + ctx.fmtLagMonths(latest.lag_days) + ' mo) \u00b7 ' + ctx.fmtG1Date(latest.run_date) + '</span>' +
                     (buffer ? ' <span class="pill">+' + buffer + 'w buffer</span>' : '') + '</div>' +
-                    '<div class="note2" style="margin-top:6px;">Your date + the current lag' +
+                    '<div class="note2" style="margin-top:6px;">Your date + the last verified lag' +
                     (buffer ? ' + your ' + buffer + '-week buffer' : '') +
                     ', recalculated automatically when new observations arrive.</div>';
             }
@@ -1211,6 +1225,7 @@ function g1WeekKey(iso) {
 
   // ---- renderG1LagChart ----
 function renderG1LagChart(rows) {
+                rows = g1VerifiedRows(rows);
                 var host = document.getElementById('g1-lag');
                 if (!host) return;
                 
@@ -1264,14 +1279,23 @@ function renderG1Layout(rows, cats, activeCat) {
                       }).join('') + '</div>'
                     : '';
                 var proj = computeG1Projections(rows);
-                var latest = rows[rows.length - 1];
+                // The cards speak for the newest verified read, and say which
+                // read that was, so a carried-forward day cannot appear as a
+                // confirmed lag.
+                var verified = g1VerifiedRows(rows);
+                var latest = verified[verified.length - 1];
+                var checked = latest ? ctx.fmtG1Date(latest.run_date) : '';
                 var cards = '<div class="cards">' +
-                    '<div class="card"><div class="label"><i data-lucide="calendar-check"></i>ISD processing date</div><div class="value">' + ctx.fmtG1Date(latest.processing_date) + '</div></div>' +
-                    '<div class="card"><div class="label"><i data-lucide="hourglass"></i>Current lag</div><div class="value">' + latest.lag_days + ' days <span style="font-size:13px;font-weight:600;">(~' + ctx.fmtLagMonths(latest.lag_days) + ' mo)</span></div></div>' +
+                    '<div class="card"><div class="label"><i data-lucide="calendar-check"></i>ISD processing date</div><div class="value">' + (latest ? ctx.fmtG1Date(latest.processing_date) : '-') + '</div>' +
+                    (latest ? '<div class="note2">from the verified ' + checked + ' read</div>' : '') + '</div>' +
+                    '<div class="card"><div class="label"><i data-lucide="hourglass"></i>Last verified lag</div><div class="value">' +
+                    (latest ? latest.lag_days + ' days <span style="font-size:13px;font-weight:600;">(~' + ctx.fmtLagMonths(latest.lag_days) + ' mo)</span>' : '-') + '</div>' +
+                    (latest ? '<div class="note2">verified ' + checked + '</div>' : '') + '</div>' +
                     '<div class="card"><div class="label"><i data-lucide="trending-up"></i>Advancement rate</div><div class="value">' +
                     (proj.ok ? proj.recentWeek.toFixed(1) + ' <span style="font-size:13px;font-weight:600;">days/week</span>' : '-') + '</div></div>' +
                     '<div class="card"><div class="label"><i data-lucide="flag"></i>ETA to today</div><div class="value">' +
-                    (proj.ok && proj.etaDate ? ctx.fmtG1Date(proj.etaDate) + ' <span style="font-size:13px;font-weight:600;">(in ~' + proj.etaDays + 'd)</span>' : (proj.ok ? 'Stalled' : '-')) + '</div></div>' +
+                    (proj.ok && proj.etaDate ? ctx.fmtG1Date(proj.etaDate) + ' <span style="font-size:13px;font-weight:600;">(in ~' + proj.etaDays + 'd)</span>' : (proj.ok ? 'Stalled' : '-')) + '</div>' +
+                    (proj.ok && latest ? '<div class="note2">from verified observations, last ' + checked + '</div>' : '') + '</div>' +
                     '</div>';
                 var projHtml;
                 if (!proj.ok) {
