@@ -23,6 +23,7 @@ import { freshnessFooterHTML, freshnessHistoryHTML } from './freshness-ui.mjs';
 import { loadStreamFreshness } from './reliability.mjs';
 import { injectStreamsSection } from './reliability-ui.mjs';
 import { versionAssets } from './version-assets.mjs';
+import { withInlineStyleHashes } from './csp-headers.mjs';
 import { auditDiscovery } from './audit-discovery.mjs';
 import { OFFICE_SEO, officeTitle } from './office-seo.mjs';
 import { reportSource } from './report-sources.mjs';
@@ -384,6 +385,20 @@ function writeInlineStyleHashes(hashes) {
     fs.writeFileSync(INLINE_STYLE_MODULE, source);
   }
   return list;
+}
+
+/** The policy Pages serves with static assets comes from the built `_headers`
+ *  file, and that header is the one the browser enforces on the homepage. Write
+ *  the hashes there too, or the inlined stylesheet is refused and the page ships
+ *  without any CSS. */
+function allowInlineStylesInHeaders(list) {
+  const file = path.resolve(distDir, '_headers');
+  if (!fs.existsSync(file)) return false;
+  const current = fs.readFileSync(file, 'utf8');
+  const next = withInlineStyleHashes(current, list);
+  if (next === current) return false;
+  fs.writeFileSync(file, next);
+  return true;
 }
 
 function inlineContentPageStyles() {
@@ -1774,7 +1789,8 @@ async function main() {
     console.log(`Inlined homepage styles: ${(indexStyles.bytes / 1024).toFixed(1)} KiB (one render-blocking request removed).`);
   }
   const inlineHashes = writeInlineStyleHashes([contentStyles.hash, indexStyles && indexStyles.hash]);
-  console.log(`CSP inline style hashes: ${inlineHashes.length}.`);
+  const headersPolicy = allowInlineStylesInHeaders(inlineHashes);
+  console.log(`CSP inline style hashes: ${inlineHashes.length}${headersPolicy ? ' (also in _headers)' : ''}.`);
 
   const discovery = auditDiscovery({ assetsRootDir, distDir });
   console.log(`Discovery audit: ${discovery.checked} sitemap URLs, ${discovery.reportPermalinks} report permalinks, ${discovery.datePages} date pages` +

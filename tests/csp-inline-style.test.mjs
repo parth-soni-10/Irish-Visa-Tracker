@@ -39,3 +39,20 @@ test("the build writes well-formed inline stylesheet hashes for every inlined pa
   assert.match(build, /\.replace\(\/\\r\\n\?\/g, '\\n'\)/, 'CRLF from a Windows checkout would change the hash');
 })();
 });
+
+
+test("the built _headers policy carries the inline style hashes", async () => {
+  const { withInlineStyleHashes } = await import('../tools/csp-headers.mjs');
+  const policy = "Content-Security-Policy: default-src 'none'; style-src 'self'; style-src-elem 'self'; font-src 'self'";
+  const one = withInlineStyleHashes(policy, ['sha256-aaa', 'sha256-bbb']);
+  assert.match(one, /style-src-elem 'self' 'sha256-aaa' 'sha256-bbb'/, 'both inlined sheets are allowed');
+  assert.doesNotMatch(one, /default-src 'none' 'sha256/, 'only style-src-elem gains hashes');
+  assert.equal(withInlineStyleHashes(one, ['sha256-aaa', 'sha256-bbb']), one, 'a rebuild must not extend the list');
+  assert.equal(withInlineStyleHashes(policy, []), policy, 'no hashes leaves the policy untouched');
+
+  const build = fs.readFileSync(new URL('../tools/deploy-pages.mjs', import.meta.url), 'utf8');
+  assert.ok(
+    build.includes('allowInlineStylesInHeaders(inlineHashes)'),
+    'the build writes the hashes into the served _headers file'
+  );
+});
