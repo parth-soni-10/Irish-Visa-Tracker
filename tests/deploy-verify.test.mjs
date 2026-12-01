@@ -92,15 +92,23 @@ test("deploy verifier removes only the Pages analytics injection (+2 more)", asy
   await (async () => {
   const first = Buffer.from(JSON.stringify({ generated_at: '2026-11-17T10:00:00Z', rows: [['x']] }));
   const second = Buffer.from(JSON.stringify({ generated_at: '2026-11-17T11:00:00Z', rows: [['x']] }));
-  for (const name of ['data/search_fallback.json', 'data/search_preview.json']) {
+  for (const name of ['data/search_fallback.json', 'data/search_preview.json', 'data/run-slo.json']) {
     assert.deepEqual(normaliseAsset(name, first), normaliseAsset(name, second), name);
   }
+
+  // Nested build clocks are noise too; real content still differs.
+  const nestedA = Buffer.from(JSON.stringify({ generated_at: 'a', checks: [{ checked_at: 'a', status: 'ok' }] }));
+  const nestedB = Buffer.from(JSON.stringify({ generated_at: 'b', checks: [{ checked_at: 'b', status: 'ok' }] }));
+  assert.deepEqual(normaliseAsset('data/run-slo.json', nestedA), normaliseAsset('data/run-slo.json', nestedB));
+  const changed = Buffer.from(JSON.stringify({ generated_at: 'b', checks: [{ checked_at: 'b', status: 'failed' }] }));
+  assert.notDeepEqual(normaliseAsset('data/run-slo.json', nestedA), normaliseAsset('data/run-slo.json', changed));
 })();
 });
 
 test("deploy verifier skips Pages-consumed platform files (+2 more)", async () => {
   await (async () => {
   assert.equal(isIgnored('_redirects'), true);
+  assert.equal(isIgnored('_routes.json'), true);
   assert.equal(isIgnored('_headers'), true);
   assert.equal(isIgnored('404.html'), true);
   assert.equal(isIgnored('index.html'), false);

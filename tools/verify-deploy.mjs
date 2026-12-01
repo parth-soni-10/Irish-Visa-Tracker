@@ -61,14 +61,27 @@ export function stripGeneratedBuildTime(html) {
     );
 }
 
+/** Build clocks are stamped into generated JSON the same way, so compare
+ *  the payload and not the moment it was assembled. */
+const VOLATILE_JSON_KEYS = new Set(['generated_at', 'checked_at', 'built_at']);
+
+function withoutVolatileKeys(value) {
+  if (Array.isArray(value)) return value.map(withoutVolatileKeys);
+  if (value && typeof value === 'object') {
+    const next = {};
+    for (const [key, entry] of Object.entries(value)) {
+      if (VOLATILE_JSON_KEYS.has(key)) continue;
+      next[key] = withoutVolatileKeys(entry);
+    }
+    return next;
+  }
+  return value;
+}
+
 export function normaliseAsset(name, bytes) {
-  if (name === 'data/search_fallback.json' || name === 'data/search_preview.json') {
-    // The generators stamp each build. The rows and office metadata are the
-    // parts that must match the deployed data.
+  if (/\.json$/i.test(name)) {
     try {
-      const payload = JSON.parse(bytes.toString('utf8'));
-      delete payload.generated_at;
-      return Buffer.from(JSON.stringify(payload));
+      return Buffer.from(JSON.stringify(withoutVolatileKeys(JSON.parse(bytes.toString('utf8')))));
     } catch {
       return bytes;
     }
@@ -82,9 +95,9 @@ export function normaliseAsset(name, bytes) {
 
 export function isIgnored(name) {
   // These are platform files, not served as ordinary static assets. Pages
-  // consumes _redirects/_headers during deployment, so probing them would
-  // always return the 404 page even when the deployment is correct.
-  return name === '_headers' || name === '_redirects' || name === '404.html';
+  // consumes _redirects/_headers/_routes.json during deployment, so probing
+  // them would always return the 404 page even when the deployment is correct.
+  return name === '_headers' || name === '_redirects' || name === '_routes.json' || name === '404.html';
 }
 
 async function fetchAsset(name) {
