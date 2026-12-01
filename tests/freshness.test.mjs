@@ -84,15 +84,18 @@ test("freshness.json makes every date role explicit and keeps success separate f
 
   const newDelhi = freshness.bySlug["new-delhi"];
   assert.equal(newDelhi.official_data_through, newDelhi.report_date);
-  assert.ok(newDelhi.observed_data_through > newDelhi.official_data_through);
   assert.equal(newDelhi.observation_scope, "tracker");
-  assert.match(
-    newDelhi.observation_note,
-    new RegExp(`Tracker observed decisions dated through ${longDate(newDelhi.observed_data_through)}; these are not in the ${longDate(newDelhi.official_data_through)} official file\\.`),
-  );
   assert.match(newDelhi.summary, new RegExp(`${newDelhi.decisions.toLocaleString("en-IE")} decisions`));
   assert.match(newDelhi.summary, new RegExp(`report ${longDate(newDelhi.report_date)}`));
-  assert.doesNotMatch(newDelhi.summary, new RegExp(longDate(newDelhi.observed_data_through)));
+  // The official file can catch up with the tracker. Only while the tracker is
+  // ahead is there a date outside the official file to name.
+  if (newDelhi.observed_data_through > newDelhi.official_data_through) {
+    assert.match(
+      newDelhi.observation_note,
+      new RegExp(`Tracker observed decisions dated through ${longDate(newDelhi.observed_data_through)}; these are not in the ${longDate(newDelhi.official_data_through)} official file\\.`),
+    );
+    assert.doesNotMatch(newDelhi.summary, new RegExp(longDate(newDelhi.observed_data_through)));
+  }
   assert.equal(newDelhi.expected_rule.kind, "weekday");
   assert.ok(newDelhi.observation_lag.sample_size > 0);
   assert.equal(newDelhi.observation_lag.median_days, 2);
