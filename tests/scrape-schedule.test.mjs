@@ -73,3 +73,21 @@ test("scrape.yml parses into at least one scheduled run (+2 more)", async () => 
   }
 })();
 });
+
+test('one shared script is the only retention purge caller', () => {
+  const dir = new URL('../.github/workflows/', import.meta.url);
+  const callers = [];
+  const direct = [];
+  for (const name of fs.readdirSync(dir).filter((entry) => entry.endsWith('.yml'))) {
+    const body = fs.readFileSync(new URL(name, dir), 'utf8');
+    if (/retention-purge\.sh/.test(body)) callers.push(name);
+    if (/api\/admin\/retention/.test(body)) direct.push(name);
+  }
+
+  // Two callers, one implementation: the daily scrape step and the manual
+  // re-run both shell out to the script, and neither reimplements the purge.
+  assert.deepEqual(callers.sort(), ['retention.yml', 'scrape.yml']);
+  assert.deepEqual(direct, [], 'workflows run the script instead of calling the endpoint');
+  const manual = fs.readFileSync(new URL('retention.yml', dir), 'utf8');
+  assert.doesNotMatch(manual, /^\s*schedule:/m, 'retention.yml stays manual-only');
+});

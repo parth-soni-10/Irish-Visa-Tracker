@@ -42,5 +42,5 @@ node tools/replay-archive.mjs --office <slug>
 - A failed stream attempt is evidence; do not delete the ledger entry.
 - After a manual recovery, run `node tools/verify-data-invariants.mjs --write-baseline`,
   `node tools/reliability.mjs --write`, `npm run build`, then inspect the diff.
-- The monitoring Worker is configured but not deployed. Do not deploy it or
-  change production secrets without explicit authorization.
+- Every scheduled check is a GitHub Actions workflow; there is no Cloudflare
+  Worker. Do not change production secrets without explicit authorization.

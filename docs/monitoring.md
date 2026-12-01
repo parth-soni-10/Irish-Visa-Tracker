@@ -98,14 +98,14 @@ shared alert path instead of only a log line. Permanent Telegram failures
 `POST /api/admin/retention` removes aggregate funnel rows, expired rate-limit
 counters and suggestion, feedback and correction rows older than seven days.
 The daily **Scrape Visa Decisions** workflow runs `tools/retention-purge.sh`
-with the cron secret after the data commit. That is the only scheduled purge
-trigger. No other scheduler calls this endpoint. The response reports
-both the expired rows
-`found` and the rows `deleted`, and a count or delete failure, or a table with
-more expired rows `found` than `deleted`, returns HTTP 500 with `ok: false`, so
-a failed prune cannot look like a clean run. A missing secret or a failed prune
-fails the workflow. Set `RETENTION_DAYS` or
-`RATE_LIMIT_RETENTION_HOURS` only when changing the documented defaults.
+with the cron secret after the data commit; that shared script is the only
+caller, and the manual **Funnel and form retention** workflow re-runs it. The
+response reports both the expired rows `found` and the rows `deleted`, and a
+count or delete failure, or a table with more expired rows `found` than
+`deleted`, returns HTTP 500 with `ok: false`, so a failed prune cannot look like
+a clean run. A missing secret or a failed prune fails the workflow. Set
+`RETENTION_DAYS` or `RATE_LIMIT_RETENTION_HOURS` only when changing the
+documented defaults.
 
 ## Scheduled checks run on GitHub, not Cloudflare
 
