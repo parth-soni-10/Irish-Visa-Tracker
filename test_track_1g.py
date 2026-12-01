@@ -2,10 +2,19 @@
 
 import json
 import unittest
-from datetime import date
-from unittest.mock import patch
+from datetime import date, datetime, timedelta, timezone
+from unittest.mock import Mock, patch
 
 import track_1g
+
+
+def _response(status, body="", headers=None):
+    """Stand-in for requests.Response with the fields the fetcher reads."""
+    response = Mock()
+    response.status_code = status
+    response.text = body
+    response.headers = headers or {}
+    return response
 
 
 class ParseDateTests(unittest.TestCase):
@@ -139,6 +148,20 @@ class HistoryTests(unittest.TestCase):
             self.assertEqual(added, 1)
             self.assertEqual(len(save.call_args.args[0]), 2)
 
+    def test_archive_rows_use_the_capture_time(self):
+        # A cached copy must not look like a fresh observation: run_date and
+        # run_time both come from the capture, not from the runner's clock.
+        captured = datetime(2026, 11, 30, 17, 0, 37, tzinfo=timezone.utc)
+        with patch.object(track_1g, "load_history", return_value=[]), \
+             patch.object(track_1g, "save_history") as save:
+            track_1g.append_tracking_rows(
+                {"1G": date(2026, 10, 2)}, today=captured.date(),
+                observed_at=captured)
+        row = save.call_args.args[0][0]
+        self.assertEqual(row["run_date"], "2026-11-30")
+        self.assertEqual(row["run_time"], "17:00:37")
+        self.assertEqual(row["lag_days"], 59)
+
     def test_save_sorts_by_run_date(self):
         import tempfile
         from pathlib import Path
@@ -152,6 +175,129 @@ class HistoryTests(unittest.TestCase):
                 saved = json.loads(target.read_text(encoding="utf-8"))
                 self.assertEqual([r["run_date"] for r in saved],
                                  ["2026-09-07", "2026-09-09"])
+
+
+class ChallengeDetectionTests(unittest.TestCase):
+    def test_normal_page_is_not_a_challenge(self):
+        self.assertIsNone(track_1g._challenge_reason(
+            _response(200, "<html><table>1G</table></html>")))
+
+    def test_cf_mitigated_header_is_a_challenge(self):
+        reason = track_1g._challenge_reason(
+            _response(403, "<html>blocked</html>", {"cf-mitigated": "challenge"}))
+        self.assertIn("Cloudflare challenge", reason)
+
+    def test_interstitial_body_is_a_challenge_even_on_200(self):
+        reason = track_1g._challenge_reason(
+            _response(200, "<title>Just a moment...</title>"))
+        self.assertIn("Cloudflare challenge", reason)
+
+    def test_plain_error_status_is_reported(self):
+        self.assertEqual(track_1g._challenge_reason(_response(503, "busy")),
+                         "HTTP 503")
+
+
+class ArchiveIndexTests(unittest.TestCase):
+    def test_newest_http_200_capture_is_used(self):
+        index = [
+            ["timestamp", "statuscode"],
+            ["20261129161833", "200"],
+            ["20261130090038", "200"],
+            ["20261130170037", "200"],
+            ["20261130175959", "503"],
+        ]
+        response = _response(200)
+        response.json.return_value = index
+        with patch.object(track_1g.requests, "get", return_value=response):
+            captured = track_1g.latest_archive_capture()
+        self.assertEqual(captured, datetime(2026, 11, 30, 17, 0, 37,
+                                            tzinfo=timezone.utc))
+
+    def test_no_capture_returns_none(self):
+        response = _response(200)
+        response.json.return_value = []
+        with patch.object(track_1g.requests, "get", return_value=response):
+            self.assertIsNone(track_1g.latest_archive_capture())
+
+    def test_non_json_index_is_reported(self):
+        response = _response(200)
+        response.json.side_effect = ValueError("not json")
+        with patch.object(track_1g.requests, "get", return_value=response):
+            with self.assertRaises(track_1g.IsdFetchError):
+                track_1g.latest_archive_capture()
+
+
+class FetchFallbackTests(unittest.TestCase):
+    TABLE = FindAllStampDatesTests.TABLEPRESS_HTML
+
+    def test_live_page_used_when_available(self):
+        with patch.object(track_1g.requests, "get",
+                          return_value=_response(200, self.TABLE)) as get:
+            html, observed_at, source = track_1g.fetch_isd_page()
+        self.assertEqual(source, "live")
+        self.assertEqual(html, self.TABLE)
+        self.assertEqual(observed_at.date(), date.today())
+        self.assertEqual(get.call_count, 1)
+
+    def test_blocked_page_falls_back_to_newest_capture(self):
+        captured = datetime.now(timezone.utc) - timedelta(hours=2)
+        responses = [
+            _response(403, "<title>Just a moment...</title>",
+                      {"cf-mitigated": "challenge"}),
+            _response(200, self.TABLE),
+        ]
+        with patch.object(track_1g, "latest_archive_capture",
+                          return_value=captured), \
+             patch.object(track_1g.requests, "get",
+                          side_effect=responses) as get:
+            html, observed_at, source = track_1g.fetch_isd_page()
+        self.assertEqual(source, "archive")
+        self.assertEqual(html, self.TABLE)
+        self.assertEqual(observed_at, captured)
+        self.assertIn(captured.strftime("%Y%m%d%H%M%S"),
+                      get.call_args.args[0])
+        self.assertIn("id_", get.call_args.args[0])
+
+    def test_stale_capture_is_refused(self):
+        captured = datetime.now(timezone.utc) - timedelta(hours=40)
+        with patch.object(track_1g, "latest_archive_capture",
+                          return_value=captured), \
+             patch.object(track_1g.requests, "get",
+                          return_value=_response(
+                              403, "<title>Just a moment...</title>",
+                              {"cf-mitigated": "challenge"})) as get:
+            with self.assertRaises(track_1g.IsdFetchError) as raised:
+                track_1g.fetch_isd_page()
+        self.assertIn("40.0 h old", str(raised.exception))
+        self.assertIn("Nothing was written", str(raised.exception))
+        self.assertEqual(get.call_count, 1)  # the stale copy is never fetched
+
+    def test_missing_capture_is_reported(self):
+        with patch.object(track_1g, "latest_archive_capture",
+                          return_value=None), \
+             patch.object(track_1g.requests, "get",
+                          return_value=_response(
+                              403, "<title>Just a moment...</title>",
+                              {"cf-mitigated": "challenge"})):
+            with self.assertRaises(track_1g.IsdFetchError) as raised:
+                track_1g.fetch_isd_page()
+        self.assertIn("has no capture", str(raised.exception))
+        self.assertIn("page manually", str(raised.exception))
+
+    def test_challenged_archive_copy_is_reported(self):
+        captured = datetime.now(timezone.utc) - timedelta(hours=1)
+        responses = [
+            _response(403, "<title>Just a moment...</title>",
+                      {"cf-mitigated": "challenge"}),
+            _response(403, "<title>Just a moment...</title>",
+                      {"cf-mitigated": "challenge"}),
+        ]
+        with patch.object(track_1g, "latest_archive_capture",
+                          return_value=captured), \
+             patch.object(track_1g.requests, "get", side_effect=responses):
+            with self.assertRaises(track_1g.IsdFetchError) as raised:
+                track_1g.fetch_isd_page()
+        self.assertIn("Internet Archive copy", str(raised.exception))
 
 
 if __name__ == "__main__":

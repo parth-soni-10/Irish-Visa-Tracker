@@ -16,7 +16,9 @@ directly and builds advancement-rate + ETA projections from it.
 Row schema:
     {
         "run_date": "2026-09-09",        # YYYY-MM-DD
-        "run_time": "08:31:05",          # HH:MM:SS local runner time
+        "run_time": "08:31:05",          # HH:MM:SS the page was observed:
+                                         # runner local time live, UTC when
+                                         # read from the archive fallback
         "category": "1G",                # ISD stamp category (rows written
                                          # before multi-category support
                                          # have no key and count as 1G)
@@ -24,6 +26,16 @@ Row schema:
         "lag_days": 67,                  # (run_date - processing_date).days
         "lag_weeks": 9.57                # round(lag_days / 7, 2)
     }
+
+Fetching:
+    The ISD page now sits behind a Cloudflare managed challenge that answers
+    ordinary HTTP clients with 403 and "Just a moment...". When that happens
+    (or the page answers any other non-200), the tracker reads the newest
+    Internet Archive capture of the same URL instead. Archived rows are dated
+    by the capture time, never by the run date, so a cached copy cannot pass
+    as a fresh observation; copies older than MAX_ARCHIVE_AGE are refused.
+    When neither route yields a usable page, or the archive copy adds no row
+    while today still has none, the run exits non-zero with the reason.
 
 Requirements:
     pip install requests beautifulsoup4
@@ -37,7 +49,7 @@ from __future__ import annotations
 import json
 import re
 import sys
-from datetime import date, datetime
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
 
@@ -67,12 +79,121 @@ HEADERS = {
     )
 }
 
+# Fallback source when the live page is behind Cloudflare's challenge. The
+# Internet Archive crawls this page about twice a day (09:00 and 17:00 UTC on
+# 2026-11-27..30), so an early-morning run can use the previous afternoon's
+# capture. 36 h accepts that; anything older is refused, because its dates
+# cannot be presented as today's observation.
+MAX_ARCHIVE_AGE = timedelta(hours=36)
+WAYBACK_CDX_URL = "https://web.archive.org/cdx/search/cdx"
+WAYBACK_SNAPSHOT_URL = "https://web.archive.org/web/{timestamp}id_/{url}"
 
-def fetch_isd_page() -> str:
-    """Download the ISD page and return its text."""
-    response = requests.get(ISD_URL, headers=HEADERS, timeout=30)
+
+class IsdFetchError(RuntimeError):
+    """The ISD page could not be read live or from the Internet Archive."""
+
+
+def _challenge_reason(response: requests.Response) -> str | None:
+    """Why a response is not the stamp table, or None when it is usable.
+
+    Cloudflare answers the challenge with 403 and either the `cf-mitigated`
+    header or the "Just a moment..." interstitial. Treat every non-200 as
+    unusable too, so a 429 or 503 takes the same fallback instead of failing
+    the day outright.
+    """
+    body = (response.text or "")[:4000].lower()
+    challenged = (
+        response.headers.get("cf-mitigated", "").strip().lower() == "challenge"
+        or "just a moment" in body
+        or "performing security verification" in body
+    )
+    if response.status_code == 200 and not challenged:
+        return None
+    if challenged:
+        return f"HTTP {response.status_code} Cloudflare challenge"
+    return f"HTTP {response.status_code}"
+
+
+def _archive_url(captured_at: datetime) -> str:
+    """Raw-html snapshot URL for a capture timestamp (the `id_` keeps it clean)."""
+    return WAYBACK_SNAPSHOT_URL.format(
+        timestamp=captured_at.strftime("%Y%m%d%H%M%S"), url=ISD_URL)
+
+
+def latest_archive_capture() -> datetime | None:
+    """Newest HTTP 200 capture of the ISD page, as an aware UTC datetime."""
+    response = requests.get(
+        WAYBACK_CDX_URL,
+        params={
+            "url": ISD_URL,
+            "output": "json",
+            "fl": "timestamp,statuscode",
+            # Ask for a few and filter here rather than relying on the index's
+            # filter syntax; ten captures is roughly five days of crawls.
+            "limit": "-10",
+        },
+        headers=HEADERS,
+        timeout=60,
+    )
     response.raise_for_status()
-    return response.text
+    try:
+        rows = response.json() or []
+    except ValueError as exc:
+        raise IsdFetchError(
+            f"the Internet Archive index did not return JSON ({exc}); "
+            f"check the page manually: {ISD_URL}") from exc
+    if rows and rows[0] and str(rows[0][0]) == "timestamp":
+        rows = rows[1:]
+    captures = [r for r in rows if len(r) >= 2 and str(r[1]) == "200"]
+    if not captures:
+        return None
+    try:
+        return datetime.strptime(str(captures[-1][0]), "%Y%m%d%H%M%S").replace(
+            tzinfo=timezone.utc)
+    except ValueError:
+        return None
+
+
+def fetch_isd_page() -> tuple[str, datetime, str]:
+    """Return (html, observed_at, source) for the ISD processing-date page.
+
+    Tries the live page first. When Cloudflare (or any other non-200) blocks
+    it, uses the newest Internet Archive capture and returns its timestamp as
+    `observed_at`, so the rows carry the time the page was actually seen.
+    Raises IsdFetchError with the reason when neither route is usable.
+    """
+    response = requests.get(ISD_URL, headers=HEADERS, timeout=30)
+    reason = _challenge_reason(response)
+    if reason is None:
+        return response.text, datetime.now(), "live"
+
+    captured_at = latest_archive_capture()
+    if captured_at is None:
+        raise IsdFetchError(
+            f"the live page answered {reason} and the Internet Archive has no "
+            f"capture of it. Nothing was written; check the page manually: "
+            f"{ISD_URL}")
+    age = datetime.now(timezone.utc) - captured_at
+    if age > MAX_ARCHIVE_AGE:
+        raise IsdFetchError(
+            f"the live page answered {reason}; the newest Internet Archive "
+            f"capture is {age.total_seconds() / 3600:.1f} h old "
+            f"({captured_at:%Y-%m-%d %H:%M} UTC) and copies older than "
+            f"{MAX_ARCHIVE_AGE.total_seconds() / 3600:.0f} h are refused. "
+            f"Nothing was written; check the page manually: {ISD_URL}")
+
+    archived = requests.get(_archive_url(captured_at), headers=HEADERS, timeout=60)
+    archived_reason = _challenge_reason(archived)
+    if archived_reason is not None:
+        raise IsdFetchError(
+            f"the live page answered {reason} and the Internet Archive copy "
+            f"from {captured_at:%Y-%m-%d %H:%M} UTC answered "
+            f"{archived_reason}. Nothing was written; check the page "
+            f"manually: {ISD_URL}")
+    print(f"ARCHIVE: live page blocked ({reason}); using the capture from "
+          f"{captured_at:%Y-%m-%d %H:%M} UTC "
+          f"({age.total_seconds() / 3600:.1f} h old).", file=sys.stderr)
+    return archived.text, captured_at, "archive"
 
 
 def parse_date(text: str) -> date | None:
@@ -236,7 +357,8 @@ def save_history(rows: list[dict]) -> None:
     DATA_FILE.write_text(json.dumps(rows, indent=2) + "\n", encoding="utf-8")
 
 
-def append_tracking_rows(dates: dict, today: date | None = None) -> int:
+def append_tracking_rows(dates: dict, today: date | None = None,
+                         observed_at: datetime | None = None) -> int:
     """
     Append one row per stamp category unless that (run date, category) pair
     is already recorded. Rows without a category (pre-multi-category
@@ -247,10 +369,14 @@ def append_tracking_rows(dates: dict, today: date | None = None) -> int:
     stalls - flat stretches are exactly what the dashboard's advancement-rate
     projections need to see.
 
+    `today` dates the rows; `observed_at` supplies run_time. They are the
+    same moment on the live path, but the archive fallback passes the capture
+    time so an older copy is not stamped as a fresh observation.
+
     Returns the number of rows added.
     """
     today = today or date.today()
-    now = datetime.now()
+    now = observed_at or datetime.now()
     run_date_str = today.isoformat()
 
     rows = load_history()
@@ -280,14 +406,27 @@ def main() -> None:
     print(f"URL: {ISD_URL}")
 
     try:
-        html = fetch_isd_page()
-        dates = find_all_stamp_dates(html)
+        html, observed_at, source = fetch_isd_page()
+        try:
+            dates = find_all_stamp_dates(html)
+        except RuntimeError as exc:
+            if source == "archive":
+                raise IsdFetchError(
+                    f"the Internet Archive copy from "
+                    f"{observed_at:%Y-%m-%d %H:%M} UTC does not contain the "
+                    f"stamp table ({exc})") from exc
+            raise
 
-        today = date.today()
-        added = append_tracking_rows(dates, today)
+        today = observed_at.date()
+        already = {r.get("run_date") for r in load_history()}
+        added = append_tracking_rows(dates, today, observed_at=observed_at)
 
         print()
-        print(f"Today: {today.strftime('%d/%m/%Y')}")
+        label = ("Internet Archive capture" if source == "archive"
+                 else "live page")
+        print(f"Source:  {label} observed "
+              f"{observed_at.strftime('%d/%m/%Y %H:%M')}")
+        print(f"Row date: {today.strftime('%d/%m/%Y')}")
         for category, proc in dates.items():
             lag_days = (today - proc).days
             print(f"  {category:12s} {proc.strftime('%d/%m/%Y')}  "
@@ -298,11 +437,32 @@ def main() -> None:
         else:
             print("JSON:    NOT APPENDED (this run date is already recorded)")
 
+    except IsdFetchError as exc:
+        print(f"ERROR: {exc}", file=sys.stderr)
+        sys.exit(1)
     except requests.RequestException as exc:
         print(f"ERROR: Could not fetch the ISD website: {exc}", file=sys.stderr)
         sys.exit(1)
     except Exception as exc:
         print(f"ERROR: {exc}", file=sys.stderr)
+        sys.exit(1)
+
+    # Falling back to an older capture keeps recording what the archive saw,
+    # but it cannot cover today. Once there is nothing new to add, fail so
+    # Cron Failure Alerts reports the outage instead of the day disappearing
+    # silently; a run that added rows is a success and commits them.
+    if source == "archive" and not added \
+            and date.today().isoformat() not in already:
+        print(
+            f"ERROR: no observation for {date.today().isoformat()}: the live "
+            f"ISD page is behind a Cloudflare challenge and the newest "
+            f"Internet Archive copy is from "
+            f"{observed_at:%Y-%m-%d %H:%M} UTC, whose rows are already "
+            f"recorded. The series is missing today until ISD answers a "
+            f"plain request again or the archive captures a newer copy. "
+            f"Check the page manually: {ISD_URL}",
+            file=sys.stderr,
+        )
         sys.exit(1)
 
 

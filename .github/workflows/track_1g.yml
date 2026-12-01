@@ -36,6 +36,9 @@ jobs:
       - name: Install dependencies
         run: pip install requests beautifulsoup4
 
+      # track_1g.py falls back to the newest Internet Archive capture when the
+      # ISD page answers with Cloudflare's bot challenge, and exits non-zero
+      # when that copy is missing, too old, or adds nothing for today.
       - name: Run Stamp 1G tracker
         run: python track_1g.py
 
