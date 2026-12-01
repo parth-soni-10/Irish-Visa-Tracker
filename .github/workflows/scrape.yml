@@ -122,31 +122,15 @@ jobs:
           # any missing rows by IRL dedupe and reconciles automatically.
           git push || echo "push failed - next scheduled run reconciles"
 
-      # The retention workflow's own daily cron has never been delivered, so
-      # the seven-day purge rides this schedule instead. always() keeps it
-      # running when an earlier scrape step fails: the endpoint prunes by age,
-      # not by whether this run produced new data.
-      - name: Purge week-old suggestion and correction rows
+      # The retention workflow is manual-only, so the daily purge rides this
+      # schedule. always() keeps it running when an earlier scrape step fails:
+      # the endpoint prunes by age, not by whether this run produced new data.
+      - name: Purge expired retention rows
         if: always()
         env:
           APP_BASE_URL: ${{ vars.APP_BASE_URL || 'https://irishvisaupdatetracker.pages.dev' }}
           RETENTION_SECRET: ${{ secrets.ALERTS_CRON_SECRET || secrets.SCRAPER_CRON_SECRET }}
-        run: |
-          if [ -z "${RETENTION_SECRET}" ]; then
-            echo "::error::ALERTS_CRON_SECRET / SCRAPER_CRON_SECRET is not configured; suggestion and correction rows would outlive their seven-day window."
-            exit 1
-          fi
-          response=$(curl --fail-with-body --silent --show-error \
-            --retry 3 --retry-delay 10 --max-time 60 \
-            -X POST \
-            -H "X-Cron-Secret: ${RETENTION_SECRET}" \
-            -H "Accept: application/json" \
-            "${APP_BASE_URL%/}/api/admin/retention")
-          printf '%s\n' "$response"
-          printf '%s' "$response" | jq -e '.ok == true' > /dev/null || {
-            echo "::error::Retention endpoint did not confirm the purge"
-            exit 1
-          }
+        run: bash tools/retention-purge.sh
 
       - name: Fail when an office could not refresh
         # The commit above deliberately preserves good offices. This final gate

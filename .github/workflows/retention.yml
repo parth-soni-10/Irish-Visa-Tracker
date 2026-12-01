@@ -6,11 +6,11 @@ name: Funnel and form retention
 # person writes by hand cannot accumulate; timeline rows, subscriptions and
 # application data are untouched.
 #
-# The daily purge runs at the end of the Scrape Visa Decisions workflow, whose
-# schedule GitHub delivers every day. This file remains for a manual re-run of
-# the same endpoint: deleting only when a new form arrives could never bound a
-# row's age, because the row that needs deleting is the one nothing new follows.
-# A missing secret therefore fails the job instead of skipping it.
+# The daily purge runs in the Scrape Visa Decisions workflow. This file remains
+# for a manual re-run of the same endpoint and script: deleting only when a new
+# form arrives could never bound a row's age, because the row that needs
+# deleting is the one nothing new follows. A missing secret or a failed prune
+# therefore fails the job instead of skipping it.
 
 on:
   workflow_dispatch: {}
@@ -23,23 +23,11 @@ jobs:
   purge:
     runs-on: ubuntu-latest
     steps:
-      - name: Purge expired aggregate and form rows
+      - name: Check out repo
+        uses: actions/checkout@v5
+
+      - name: Purge expired retention rows
         env:
           APP_BASE_URL: ${{ vars.APP_BASE_URL || 'https://irishvisaupdatetracker.pages.dev' }}
           RETENTION_SECRET: ${{ secrets.ALERTS_CRON_SECRET || secrets.SCRAPER_CRON_SECRET }}
-        run: |
-          if [ -z "${RETENTION_SECRET}" ]; then
-            echo "::error::ALERTS_CRON_SECRET / SCRAPER_CRON_SECRET is not configured; suggestion and correction rows would outlive their seven-day window."
-            exit 1
-          fi
-          response=$(curl --fail-with-body --silent --show-error \
-            --retry 3 --retry-delay 10 --max-time 60 \
-            -X POST \
-            -H "X-Cron-Secret: ${RETENTION_SECRET}" \
-            -H "Accept: application/json" \
-            "${APP_BASE_URL%/}/api/admin/retention")
-          printf '%s\n' "$response"
-          printf '%s' "$response" | jq -e '.ok == true' > /dev/null || {
-            echo "::error::Retention endpoint did not confirm the purge"
-            exit 1
-          }
+        run: bash tools/retention-purge.sh

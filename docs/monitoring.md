@@ -97,13 +97,15 @@ shared alert path instead of only a log line. Permanent Telegram failures
 (blocked bot, missing chat, deactivated user) deactivate that subscription.
 
 `POST /api/admin/retention` removes aggregate funnel rows, expired rate-limit
-counters and suggestion/correction rows older than seven days. The daily
-**Scrape Visa Decisions** workflow runs it as its final step with the cron
-secret and fails when that secret is missing, because this run is the only
-thing that bounds those form rows. The response reports both the expired rows
-`found` and the rows `deleted`, so a caught database error cannot look like a
-clean zero-row prune. Set `RETENTION_DAYS` or `RATE_LIMIT_RETENTION_HOURS` only when
-changing the documented defaults.
+counters and suggestion, feedback and correction rows older than seven days.
+The daily **Scrape Visa Decisions** workflow runs `tools/retention-purge.sh`
+with the cron secret after the data commit; the monitoring Worker also calls
+the endpoint directly when deployed. The response reports both the expired rows
+`found` and the rows `deleted`, and a count or delete failure, or a table with
+`found > 0` and `deleted === 0`, returns HTTP 500 with `ok: false`, so a failed
+prune cannot look like a clean zero-row run. A missing secret or a failed prune
+fails the workflow. Set `RETENTION_DAYS` or
+`RATE_LIMIT_RETENTION_HOURS` only when changing the documented defaults.
 
 ## Monitoring Worker (Workers Logs and Logpush)
 

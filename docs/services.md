@@ -95,17 +95,19 @@ D1 also stores the operational counters and the activation funnel:
 `POST /api/admin/retention` deletes aggregate `conversion_events` older than
 `RETENTION_DAYS` (default 180) and `rate_limits` rows older than
 `RATE_LIMIT_RETENTION_HOURS` (default 48), and `submissions` rows for the
-`suggestions` and `corrections` forms once they are more than 7 days old. It
-never touches timeline submissions, subscriptions, application rows or alert
-history. This is the only place those form rows are pruned: pruning only when a
-new form arrived could not bound a row's age, because the row that needs
+`suggestions`, `feedback` and `corrections` forms once they are more than 7 days
+old. It never touches timeline submissions, subscriptions, application rows or
+alert history. This is the only place those form rows are pruned: pruning only
+when a new form arrived could not bound a row's age, because the row that needs
 deleting is the one nothing new follows. The daily **Scrape Visa Decisions**
-workflow calls it as its final step with `X-Cron-Secret` (`ALERTS_CRON_SECRET`
-or `SCRAPER_CRON_SECRET`); an admin bearer token works too. The response reports
-both the expired rows `found` and the rows `deleted`, so a caught database error
-cannot pass as a clean zero-row prune. The workflow fails
-instead of skipping when no secret is configured, and its failures are forwarded
-by **Cron Failure Alerts**.
+workflow runs `tools/retention-purge.sh` with `X-Cron-Secret`
+(`ALERTS_CRON_SECRET` or `SCRAPER_CRON_SECRET`); an admin bearer token works
+too. The response reports both the expired rows `found` and the rows `deleted`,
+and a count or delete failure, or a table with `found > 0` and `deleted === 0`,
+returns HTTP 500 with `ok: false`, so a failed prune cannot pass as a clean
+zero-row run. The workflow fails instead of
+skipping when no secret is configured, and its failures are forwarded by
+**Cron Failure Alerts**.
 
 `GET /api/admin/feedback?limit=50` returns the most recent suggestion, complaint and
 data-error rows, newest first (1–200 entries, default 50). It is admin-only and
@@ -339,8 +341,8 @@ path for an OCR misread or a parser regression.
 ## Schedulers
 
 Pages Functions do not support Cloudflare cron triggers, so the separate
-`monitoring` Worker owns them (seven schedules in
-`monitoring/wrangler.toml`): it dispatches `scrape.yml`,
+`monitoring` Worker is configured to own them (seven schedules in
+`monitoring/wrangler.toml`): once deployed, it dispatches `scrape.yml`,
 `source-contract.yml` and `track_1g.yml`, calls retention and alert endpoints
 directly, and runs the ten-minute freshness dead-man. The 17:30 UTC `track_1g`
 dispatch is the reliable evening attempt after the archive's ~17:00 capture;

@@ -217,7 +217,7 @@ test('week-old suggestions and corrections are deleted; timelines are not', asyn
   const { db, deletes } = makeDb();
   const pruned = await pruneOldFeedbackRows(telegramEnv(db));
 
-  assert.deepEqual(pruned, { found: 3, deleted: 3 });
+  assert.deepEqual(pruned, { found: 3, deleted: 3, ok: true });
   assert.equal(deletes.length, 1);
   assert.match(deletes[0].sql, /DELETE FROM submissions/i);
   assert.match(deletes[0].sql, /'suggestions', 'corrections', 'feedback'/);

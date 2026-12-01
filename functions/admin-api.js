@@ -501,7 +501,8 @@ function retentionWindow(env) {
 }
 
 function changes(result) {
-  return Number(result && result.meta && result.meta.changes) || 0;
+  const count = result && result.meta && result.meta.changes;
+  return Number.isFinite(count) ? count : null;
 }
 
 function expiredCount(result) {
@@ -581,42 +582,52 @@ export async function handleRetention(request, env) {
     if (!auth.authorized) return auth.response;
   }
   if (request.method !== 'POST') return json({ error: 'Method not allowed' }, 405);
+  if (!env.DB) return json({ ok: false, error: 'Database not configured' }, 503);
   const { days, hours } = retentionWindow(env);
   const cutoffMs = Date.now() - hours * 3600000;
   const conversionFilter = "created_at < datetime('now', ?)";
-  // Take each expired count before its delete. A caught D1 failure would
-  // otherwise report the same 0 as a table that had nothing to prune.
+  const rateLimitFilter = 'window_start < ?';
+  let failed = false;
+  // Count before deleting so a failed delete still reports what was there.
+  // Both statements reuse the same predicate, so they select the same rows.
   const [conversionFound, rateLimitFound, formPrune] = await Promise.all([
     env.DB.prepare(`SELECT COUNT(*) AS expired_rows FROM conversion_events WHERE ${conversionFilter}`)
-      .bind(`-${days} days`).first().catch(() => null),
-    env.DB.prepare('SELECT COUNT(*) AS expired_rows FROM rate_limits WHERE window_start < ?')
-      .bind(cutoffMs).first().catch(() => null),
+      .bind(`-${days} days`).first().catch(() => { failed = true; return null; }),
+    env.DB.prepare(`SELECT COUNT(*) AS expired_rows FROM rate_limits WHERE ${rateLimitFilter}`)
+      .bind(cutoffMs).first().catch(() => { failed = true; return null; }),
     pruneOldFeedbackRows(env),
   ]);
+  if (!formPrune.ok) failed = true;
   const [conversion, rateLimits] = await Promise.all([
     env.DB.prepare(`DELETE FROM conversion_events WHERE ${conversionFilter}`)
-      .bind(`-${days} days`).run().catch(() => null),
-    env.DB.prepare('DELETE FROM rate_limits WHERE window_start < ?')
-      .bind(cutoffMs).run().catch(() => null),
+      .bind(`-${days} days`).run().catch(() => { failed = true; return null; }),
+    env.DB.prepare(`DELETE FROM rate_limits WHERE ${rateLimitFilter}`)
+      .bind(cutoffMs).run().catch(() => { failed = true; return null; }),
   ]);
+  const found = {
+    conversionEvents: expiredCount(conversionFound),
+    rateLimits: expiredCount(rateLimitFound),
+    formSubmissions: formPrune.found,
+  };
+  const deleted = {
+    conversionEvents: changes(conversion),
+    rateLimits: changes(rateLimits),
+    formSubmissions: formPrune.deleted,
+  };
+  // A successful DELETE that removes nothing is still a failed purge. The
+  // pre-delete count proves expired rows existed, so a zero result must not
+  // turn the daily run green.
+  if (Object.keys(found).some((table) => found[table] > 0 && deleted[table] === 0)) failed = true;
   return json({
-    ok: true,
-    found: {
-      conversionEvents: expiredCount(conversionFound),
-      rateLimits: expiredCount(rateLimitFound),
-      formSubmissions: formPrune.found,
-    },
-    deleted: {
-      conversionEvents: changes(conversion),
-      rateLimits: changes(rateLimits),
-      formSubmissions: formPrune.deleted,
-    },
+    ok: !failed,
+    found,
+    deleted,
     retention: {
       conversionEventDays: days,
       rateLimitHours: hours,
       formSubmissionDays: FEEDBACK_RETENTION_DAYS,
     },
-  });
+  }, failed ? 500 : 200);
 }
 
 export async function handleErrorLogs(request, env) {

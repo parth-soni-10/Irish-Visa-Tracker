@@ -35,17 +35,20 @@ function authHeader(token) {
 }
 
 /** Small stateful D1 stand-in for the admin tables and metric queries. */
-function adminDB({ failDeletes = false } = {}) {
+function adminDB({ failDeletes = false, zeroDeleteTables = [] } = {}) {
   const tokens = new Map();
   const deletes = [];
+  const reads = [];
   return {
     tokens,
     deletes,
+    reads,
     prepare(sql) {
       const statement = {
         args: [],
         bind(...args) { this.args = args; return this; },
         async first() {
+          if (/SELECT COUNT\(\*\) AS expired_rows/.test(sql)) reads.push({ sql, args: this.args });
           if (/SELECT COUNT\(\*\) AS expired_rows FROM conversion_events/.test(sql)) return { expired_rows: 4 };
           if (/SELECT COUNT\(\*\) AS expired_rows FROM rate_limits/.test(sql)) return { expired_rows: 2 };
           if (/SELECT COUNT\(\*\) AS expired_rows FROM submissions/.test(sql)) return { expired_rows: 3 };
@@ -104,6 +107,10 @@ function adminDB({ failDeletes = false } = {}) {
         },
         async run() {
           if (failDeletes && /^DELETE/.test(sql.trim())) throw new Error('D1 delete failed');
+          if (zeroDeleteTables.some((table) => sql.includes(`DELETE FROM ${table} `))) {
+            deletes.push({ sql, args: this.args });
+            return { meta: { changes: 0 } };
+          }
           if (/CREATE TABLE|CREATE INDEX|ALTER TABLE/.test(sql)) return { success: true };
           if (/DELETE FROM conversion_events/.test(sql)) {
             deletes.push({ sql, args: this.args });
@@ -219,18 +226,55 @@ test("admin endpoints reject a missing or invalid bearer token (+2 more)", async
 })();
 });
 
-test("a caught retention delete still reports the expired rows it found", async () => {
+test("a failed retention delete returns 500 and reports what it found", async () => {
   const environment = { ...env(), DB: adminDB({ failDeletes: true }) };
   const response = await handleRetention(
     request('/api/admin/retention', { method: 'POST', headers: authHeader(BOOTSTRAP) }),
     environment
   );
-  assert.equal(response.status, 200);
+  assert.equal(response.status, 500);
   const body = await response.json();
-  // The delete was caught, so it reports 0; the count taken before the delete
-  // proves those rows existed instead of the zero looking like a clean run.
+  assert.equal(body.ok, false);
+  // The delete failed, so it reports null; the count taken before the delete
+  // proves those rows existed instead of the null looking like a clean run.
   assert.deepEqual(body.found, { conversionEvents: 4, rateLimits: 2, formSubmissions: 3 });
-  assert.deepEqual(body.deleted, { conversionEvents: 0, rateLimits: 0, formSubmissions: 0 });
+  assert.deepEqual(body.deleted, { conversionEvents: null, rateLimits: null, formSubmissions: null });
+});
+
+test("one expired table with zero deleted fails the retention run", async () => {
+  const environment = { ...env(), DB: adminDB({ zeroDeleteTables: ['conversion_events'] }) };
+  const response = await handleRetention(
+    request('/api/admin/retention', { method: 'POST', headers: authHeader(BOOTSTRAP) }),
+    environment
+  );
+  assert.equal(response.status, 500);
+  const body = await response.json();
+  assert.equal(body.ok, false);
+  assert.deepEqual(body.found, { conversionEvents: 4, rateLimits: 2, formSubmissions: 3 });
+  assert.deepEqual(body.deleted, { conversionEvents: 0, rateLimits: 2, formSubmissions: 3 });
+});
+
+test("retention count and delete predicates stay aligned", async () => {
+  const environment = env();
+  const response = await handleRetention(
+    request('/api/admin/retention', { method: 'POST', headers: authHeader(BOOTSTRAP) }),
+    environment
+  );
+  assert.equal(response.status, 200);
+
+  const predicate = (sql) => {
+    const index = sql.indexOf(' WHERE ');
+    assert.notEqual(index, -1, 'retention query has a predicate');
+    return sql.slice(index);
+  };
+  for (const table of ['conversion_events', 'rate_limits', 'submissions']) {
+    const count = environment.DB.reads.find(({ sql }) => /^SELECT COUNT/.test(sql.trim()) && sql.includes(`FROM ${table} `));
+    const deleteQuery = environment.DB.deletes.find(({ sql }) => /^DELETE/.test(sql.trim()) && sql.includes(`FROM ${table} `));
+    assert.ok(count, `${table} count query`);
+    assert.ok(deleteQuery, `${table} delete query`);
+    assert.equal(predicate(count.sql), predicate(deleteQuery.sql), `${table} predicate matches`);
+    assert.deepEqual(count.args, deleteQuery.args, `${table} bind values match`);
+  }
 });
 
 test("retention deletes aggregate rows and week-old form entries (+2 more)", async () => {
@@ -242,6 +286,7 @@ test("retention deletes aggregate rows and week-old form entries (+2 more)", asy
   );
   assert.equal(response.status, 200);
   const body = await response.json();
+  assert.equal(body.ok, true);
   assert.deepEqual(body.found, { conversionEvents: 4, rateLimits: 2, formSubmissions: 3 });
   assert.deepEqual(body.deleted, { conversionEvents: 4, rateLimits: 2, formSubmissions: 3 });
   assert.equal(body.retention.conversionEventDays, 180);
