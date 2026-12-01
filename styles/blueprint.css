@@ -3366,10 +3366,6 @@ main.wrap .story-summary {
   #visa-dash .bp-home-cover h1 {
     font-size: clamp(2.35rem, 13.5vw, 3.2rem);
   }
-  .bp-page-cover h1,
-  .page .bp-page-cover h1 {
-    font-size: clamp(2.25rem, 12vw, 3rem);
-  }
   #visa-dash .tracker-row-meta {
     display: block;
   }
@@ -4144,6 +4140,17 @@ body.home-page #visa-dash .bp-home-cover .landing-freshness.is-warn::before {
   main button,
   main select,
   main input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):not([type="range"]) {
+    min-height: 44px;
+  }
+  /* The model-feedback class selectors outrank the generic control rule, so
+     their 42px fields and 40px submit button survived on /status. */
+  .model-feedback-grid input,
+  .model-feedback-grid select,
+  .model-feedback .btn,
+  main .est-field select,
+  main .est-submit .btn,
+  main.page .contact-field select,
+  main .contact-form .btn {
     min-height: 44px;
   }
   main .month-nav a {
