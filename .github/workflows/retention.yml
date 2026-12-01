@@ -5,6 +5,11 @@ name: Funnel and form retention
 # suggestion and correction rows once they are a week old, so the two forms a
 # person writes by hand cannot accumulate; timeline rows, subscriptions and
 # application data are untouched.
+#
+# This daily run is the only thing that prunes those form rows: deleting only
+# when a new form arrives could never bound a row's age, because the row that
+# needs deleting is the one nothing new follows. A missing secret therefore
+# fails the job instead of skipping it, so the gap is visible.
 
 on:
   schedule:
@@ -19,18 +24,23 @@ jobs:
   purge:
     runs-on: ubuntu-latest
     steps:
-      - name: Purge expired aggregate rows
+      - name: Purge expired aggregate and form rows
         env:
           APP_BASE_URL: ${{ vars.APP_BASE_URL || 'https://irishvisaupdatetracker.pages.dev' }}
-          ADMIN_DASHBOARD_TOKEN: ${{ secrets.ADMIN_DASHBOARD_TOKEN }}
+          RETENTION_SECRET: ${{ secrets.ALERTS_CRON_SECRET || secrets.SCRAPER_CRON_SECRET }}
         run: |
-          if [ -z "${ADMIN_DASHBOARD_TOKEN}" ]; then
-            echo "::warning::ADMIN_DASHBOARD_TOKEN is not set; skipping retention purge."
-            exit 0
+          if [ -z "${RETENTION_SECRET}" ]; then
+            echo "::error::ALERTS_CRON_SECRET / SCRAPER_CRON_SECRET is not configured; suggestion and correction rows would outlive their seven-day window."
+            exit 1
           fi
-          curl --fail-with-body --silent --show-error \
+          response=$(curl --fail-with-body --silent --show-error \
             --retry 3 --retry-delay 10 --max-time 60 \
             -X POST \
-            -H "Authorization: Bearer ${ADMIN_DASHBOARD_TOKEN}" \
+            -H "X-Cron-Secret: ${RETENTION_SECRET}" \
             -H "Accept: application/json" \
-            "${APP_BASE_URL%/}/api/admin/retention"
+            "${APP_BASE_URL%/}/api/admin/retention")
+          printf '%s\n' "$response"
+          printf '%s' "$response" | jq -e '.ok == true' > /dev/null || {
+            echo "::error::Retention endpoint did not confirm the purge"
+            exit 1
+          }

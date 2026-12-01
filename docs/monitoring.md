@@ -96,9 +96,12 @@ any failed send, so a blocked Telegram chat or expired push endpoint reaches the
 shared alert path instead of only a log line. Permanent Telegram failures
 (blocked bot, missing chat, deactivated user) deactivate that subscription.
 
-`POST /api/admin/retention` removes aggregate funnel and expired rate-limit rows.
-The weekly **Funnel data retention** workflow runs it; set `RETENTION_DAYS` or
-`RATE_LIMIT_RETENTION_HOURS` only when changing the documented defaults.
+`POST /api/admin/retention` removes aggregate funnel rows, expired rate-limit
+counters and suggestion/correction rows older than seven days. The daily
+**Funnel and form retention** workflow runs it with the cron secret and fails
+when that secret is missing, because this run is the only thing that bounds
+those form rows. Set `RETENTION_DAYS` or `RATE_LIMIT_RETENTION_HOURS` only when
+changing the documented defaults.
 
 ## Monitoring Worker (Workers Logs and Logpush)
 

@@ -5,6 +5,7 @@ export const CONTENT_DATES = {
   "/help": "24 November 2026",
   "/vfs-tracking": "28 November 2026",
   "/contact": "21 November 2026",
+  "/feedback": "30 November 2026",
   "/corrections": "21 November 2026",
   "/privacy": "21 November 2026",
   "/terms": "21 November 2026",

@@ -94,6 +94,7 @@
             <a href="/employment-permit-processing-dates">Employment permits</a>
             <a href="/vfs-tracking">VFS tracking</a>
             <a href="/help">Help</a>
+            <a href="/feedback">Feedback</a>
             <a href="/contact">Contact</a>
             <a href="/privacy" aria-current="page">Privacy</a>
             <a href="/terms">Terms</a>
@@ -144,6 +145,7 @@
           <a href="/employment-permit-processing-dates">Employment permits</a>
           <a href="/vfs-tracking">VFS tracking</a>
           <a href="/help">Help</a>
+          <a href="/feedback">Feedback</a>
           <a href="/contact">Contact</a>
           <a href="/privacy" aria-current="page">Privacy</a>
           <a href="/terms">Terms</a>
@@ -198,7 +200,7 @@
     <section>
       <h2>Form submissions</h2>
       <p>
-        Three kinds of form write to the site's Cloudflare D1 database:
+        The forms on this site write to its Cloudflare D1 database:
       </p>
       <ul>
         <li>
@@ -209,8 +211,9 @@
           Do not include personal details in a timeline – the form does not ask for a name.
         </li>
         <li>
-          <strong>Feedback</strong> (<code>suggestions</code>) stores the name and free text you
-          enter. It is used to improve the tracker, is not published, and is not served by the
+          <strong>Feedback</strong> (<code>feedback</code>) stores the name, the free text you
+          enter, whether you marked it a suggestion or a complaint, and the reply address if you
+          gave one. It is used to improve the tracker, is not published, and is not served by the
           public submissions endpoint.
         </li>
         <li>
@@ -232,8 +235,8 @@
         </li>
       </ul>
       <p>
-        <strong>Suggestions and data-error reports</strong> are also forwarded to the operator's
-        private Telegram chat when that is configured. The forward carries the name, the reply
+        <strong>Suggestions, complaints and data-error reports</strong> are also forwarded to the
+        operator's private Telegram chat when that is configured. The forward carries the name, the reply
         address if you gave one, and the message text; it is a notification, never a public post,
         and nothing about it appears in <code>/api/community-submissions</code> or the public
         channel. Telegram is the only third party that sees those messages. Operator chat ids live
@@ -250,10 +253,10 @@
       </p>
       <p>
         Rows carry a creation timestamp and are kept until they are no longer useful or you ask for
-        removal. Timeline rows have no automatic expiry. Suggestions and data-error reports are
-        deleted automatically seven days after they arrive, so the Telegram forward becomes the
-        copy that is kept; ask for earlier removal and it is deleted by hand. Bot-field honeypot
-        submissions are discarded.
+        removal. Timeline rows have no automatic expiry. Suggestions, complaints and data-error
+        reports are deleted automatically seven days after they arrive, so the Telegram forward
+        becomes the copy that is kept; ask for earlier removal and it is deleted by hand. Bot-field
+        honeypot submissions are discarded.
       </p>
     </section>
 

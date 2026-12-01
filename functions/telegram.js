@@ -120,7 +120,7 @@ const HELP_TEXT = [
   '/office new-delhi - one message when that office publishes a new file, even if your number is not in it',
   '/office off new-delhi - stop updates for that office',
   '/stop - turn off every Telegram alert for this chat',
-  '/notify <code> - get a message in this chat for each suggestion and data-error report',
+  '/notify <code> - get a message in this chat for each suggestion, complaint and data-error report',
   '/notify off - stop those form messages'
 ].join('\n');
 
@@ -805,12 +805,12 @@ export async function handleTelegramWebhook(request, env) {
       return json({ ok: true });
     }
     if (argument !== code) {
-      await reply(env, id, 'Send /notify with the operator code to get one message here for each suggestion and data-error report. /notify off stops them.');
+      await reply(env, id, 'Send /notify with the operator code to get one message here for each suggestion, complaint and data-error report. /notify off stops them.');
       return json({ ok: true });
     }
     await env.DB.prepare('INSERT INTO feedback_notify_chats (chat_id) VALUES (?) ON CONFLICT(chat_id) DO NOTHING')
       .bind(id).run();
-    await reply(env, id, 'Form notifications on: this chat gets one message for each suggestion and data-error report. /notify off to stop.');
+    await reply(env, id, 'Form notifications on: this chat gets one message for each suggestion, complaint and data-error report. /notify off to stop.');
     return json({ ok: true });
   }
 

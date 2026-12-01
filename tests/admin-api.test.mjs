@@ -15,6 +15,7 @@ import {
   handleAdminTokens,
   handleConversionFunnel,
   handleErrorLogs,
+  handleFeedbackEntries,
   handleRetention,
   handleSystemMetrics
 } from '../functions/admin-api.js';
@@ -88,6 +89,12 @@ function adminDB() {
               { event: 'search_no_result', count: 3, sessioned: 3, sessions: 3 },
               { event: 'alert_telegram_click', count: 2, sessioned: 0, sessions: 0 },
               { event: 'alert_telegram_opened', count: 1, sessioned: 0, sessions: 0 }
+            ] };
+          }
+          if (/FROM submissions/.test(sql)) {
+            return { results: [
+              { id: 12, form: 'feedback', fields: JSON.stringify({ topic: 'complaint', name: 'A', email: 'a@example.com', message: 'Late report.' }), created_at: '2026-11-30 11:00:00' },
+              { id: 9, form: 'suggestions', fields: JSON.stringify({ name: 'B', message: 'Add CSV.' }), created_at: '2026-11-29 09:00:00' }
             ] };
           }
           return { results: [] };
@@ -226,6 +233,26 @@ test("retention deletes aggregate rows and week-old form entries (+2 more)", asy
   assert.match(environment.DB.deletes[2].sql, /DELETE FROM submissions/);
   assert.doesNotMatch(environment.DB.deletes[2].sql, /timelines/);
 })();
+
+  await (async () => {
+  // The scheduled workflow has no admin token. Without this path the seven-day
+  // window would only hold while the endpoint happened to be called by hand.
+  const environment = { ...env(), SCRAPER_CRON_SECRET: 'retention-cron-secret' };
+  const response = await handleRetention(
+    request('/api/admin/retention', { method: 'POST', headers: { 'X-Cron-Secret': 'retention-cron-secret' } }),
+    environment
+  );
+  assert.equal(response.status, 200);
+  const body = await response.json();
+  assert.equal(body.deleted.formSubmissions, 3);
+
+  const wrong = await handleRetention(
+    request('/api/admin/retention', { method: 'POST', headers: { 'X-Cron-Secret': 'wrong-secret' } }),
+    environment
+  );
+  assert.equal(wrong.status, 401);
+})();
+
   await (async () => {
   const response = await handleConversionFunnel(
     request('/api/admin/funnel?days=7', { headers: authHeader(BOOTSTRAP) }),
@@ -286,6 +313,28 @@ test("retention deletes aggregate rows and week-old form entries (+2 more)", asy
     restore();
   }
 })();
+});
+
+test('recent feedback entries are admin-only and newest first', async () => {
+  const missing = await handleFeedbackEntries(request('/api/admin/feedback'), env());
+  assert.equal(missing.status, 401);
+
+  const response = await handleFeedbackEntries(
+    request('/api/admin/feedback?limit=2', { headers: authHeader(BOOTSTRAP) }),
+    env()
+  );
+  assert.equal(response.status, 200);
+  assert.equal(response.headers.get('Cache-Control'), 'no-store');
+  const body = await response.json();
+  assert.equal(body.count, 2);
+  assert.equal(body.limit, 2);
+  assert.deepEqual(body.forms, ['feedback', 'suggestions', 'corrections']);
+  assert.equal(body.entries[0].form, 'feedback');
+  assert.equal(body.entries[0].topic, 'complaint');
+  assert.equal(body.entries[0].email, 'a@example.com');
+  assert.match(body.entries[0].message, /Late report/);
+  assert.equal(body.entries[1].topic, 'suggestion');
+  assert.match(body.note, /seven days/);
 });
 
 test('the error endpoint reads the privacy-light client error table', async () => {

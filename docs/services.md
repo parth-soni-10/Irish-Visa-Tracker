@@ -97,9 +97,40 @@ D1 also stores the operational counters and the activation funnel:
 `RATE_LIMIT_RETENTION_HOURS` (default 48), and `submissions` rows for the
 `suggestions` and `corrections` forms once they are more than 7 days old. It
 never touches timeline submissions, subscriptions, application rows or alert
-history. The daily **Funnel and form retention** workflow calls it with the
-admin token; the form path also deletes expired rows opportunistically so a
-deployment without that token still prunes.
+history. This is the only place those form rows are pruned: pruning only when a
+new form arrived could not bound a row's age, because the row that needs
+deleting is the one nothing new follows. The daily **Funnel and form retention**
+workflow calls it with `X-Cron-Secret` (`ALERTS_CRON_SECRET` or
+`SCRAPER_CRON_SECRET`); an admin bearer token works too. The workflow fails
+instead of skipping when no secret is configured, and its failures are forwarded
+by **Cron Failure Alerts**.
+
+`GET /api/admin/feedback?limit=50` returns the most recent suggestion, complaint and
+data-error rows, newest first (1–200 entries, default 50). It is admin-only and
+`Cache-Control: no-store`: each row carries a visitor's name and an optional reply
+address. Entries are shaped `{ id, form, topic, name, email, message, created_at }`,
+where `topic` is `suggestion`, `complaint` or `data-error`. Timeline rows are
+excluded, and the same seven-day retention applies.
+
+## ISD processing-date fetch
+
+`track_1g.py` reads the Stamp tables from `irishimmigration.ie`. Since
+2026-11-30 that host answers every non-browser request with a Cloudflare
+managed challenge (`403`, `Cf-Mitigated: challenge`, "Just a moment...") — the
+whole zone, including `robots.txt`, feeds and the WordPress REST API. A
+TLS-impersonating client and public readers (r.jina.ai, Google's translate
+proxy, allorigins) are challenged too, so no plain HTTP route reaches the page
+directly.
+
+The tracker therefore falls back to the newest capture of the same URL in the
+Internet Archive: the CDX index picks the last HTTP 200 capture and the
+`…/web/<timestamp>id_/<url>` endpoint returns the original HTML. Rows from that
+copy are dated by the capture time, not by the run date, so a cached table is
+never recorded as a fresh observation. Captures older than 36 hours are
+refused; the crawler captures this page about twice a day (09:00 and 17:00
+UTC). If the archive has no usable copy, or its rows add nothing while today
+has no observation, the run exits non-zero with the reason, so **Cron Failure
+Alerts** reports the outage instead of the day disappearing silently.
 
 ## Current status
 
@@ -108,10 +139,10 @@ deployment without that token still prunes.
 | `APP_BASE_URL` | Configured | Links fall back to the production origin |
 | `PAGES_DEV_REDIRECT_ORIGIN` | Optional until a custom domain is live | The old `pages.dev` host returns no redirect |
 | `ALERT_WEBHOOK_URL` | Optional shared alert destination | External uptime and cron-failure alerts have no out-of-band delivery |
-| `SCRAPER_CRON_SECRET` | Configured | `/api/alerts/run` and `/api/digest/send` return 503 |
+| `SCRAPER_CRON_SECRET` | Configured | `/api/alerts/run` and `/api/digest/send` return 503; the daily retention purge cannot authenticate |
 | `TELEGRAM_BOT_TOKEN` | Configured (deployment secret) | Telegram alerts report disabled |
 | `TELEGRAM_WEBHOOK_SECRET` | Configured (deployment secret) | The Telegram webhook rejects every update with 503 |
-| `FEEDBACK_NOTIFY_SECRET` | Optional | `/notify` replies that form notifications are not configured; suggestions and data-error reports are stored but not forwarded |
+| `FEEDBACK_NOTIFY_SECRET` | Optional | `/notify` replies that form notifications are not configured; suggestions, complaints and data-error reports are stored but not forwarded |
 | `TELEGRAM_BOT_USERNAME` | Optional | The worker calls `getMe` to resolve the bot handle; `/api/config` publishes it for office deep links |
 | `TELEGRAM_CHANNEL_ID` | Optional | `/api/telegram/broadcast` skips without posting to a public channel |
 | `TELEGRAM_CHANNEL_URL` | Optional | The Data status page does not show a public channel link |

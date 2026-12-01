@@ -94,6 +94,7 @@
             <a href="/employment-permit-processing-dates">Employment permits</a>
             <a href="/vfs-tracking">VFS tracking</a>
             <a href="/help">Help</a>
+            <a href="/feedback">Feedback</a>
             <a href="/corrections">Correction ledger</a>
             <a href="/contact" aria-current="page">Contact</a>
             <a href="/privacy">Privacy</a>
@@ -145,6 +146,7 @@
           <a href="/employment-permit-processing-dates">Employment permits</a>
           <a href="/vfs-tracking">VFS tracking</a>
           <a href="/help">Help</a>
+          <a href="/feedback">Feedback</a>
           <a href="/corrections">Correction ledger</a>
           <a href="/contact" aria-current="page">Contact</a>
           <a href="/privacy">Privacy</a>
@@ -191,8 +193,8 @@
           <span>Best for a reproducible bug in the dashboard or the scrapers. The code and data are public.</span>
         </li>
         <li>
-          <a href="#feedback">Use the feedback form</a>
-          <span>Best for a feature request or a general note. It is stored in the site's D1 database.</span>
+          <a href="/feedback">Use the feedback form</a>
+          <span>Best for a feature request or a complaint. It is stored in the site's D1 database.</span>
         </li>
         <li>
           <a href="/corrections">Read the correction ledger</a>
@@ -252,24 +254,8 @@
 
     <section id="feedback">
       <h2>Send feedback</h2>
-      <p>Use this for a feature request, a general note or a correction that does not fit GitHub. Your name and message are stored in the site's D1 database and are not published.</p>
-      <form class="contact-form" id="feedback-form" name="suggestions" action="/contact" method="post" data-async-form>
-        <input type="hidden" name="form-name" value="suggestions">
-        <input class="contact-honeypot" type="text" name="bot-field" tabindex="-1" autocomplete="off" aria-hidden="true">
-        <div class="contact-form-fields">
-          <label class="contact-field contact-field-wide" for="feedback-name">Name
-            <input id="feedback-name" name="name" type="text" maxlength="200" autocomplete="name" required placeholder="Your name">
-          </label>
-          <label class="contact-field contact-field-wide" for="feedback-email">Email (optional, only if you want a reply)
-            <input id="feedback-email" name="email" type="email" maxlength="200" autocomplete="email" placeholder="you@example.com">
-          </label>
-          <label class="contact-field contact-field-wide" for="feedback-message">Feedback
-            <textarea id="feedback-message" name="suggestion" maxlength="5000" required placeholder="What would you like to share?"></textarea>
-          </label>
-        </div>
-        <button class="btn primary" type="submit">Send feedback</button>
-        <p class="contact-form-status" id="feedback-status" role="status" aria-live="polite"></p>
-      </form>
+      <p>For a feature request, a general note or a complaint, use the <a href="/feedback">feedback form</a>. It asks whether the message is a suggestion or a complaint, takes an optional reply email, stores the entry in the site's D1 database and is not published.</p>
+      <p><a href="/feedback">Open the feedback form</a></p>
     </section>
 
     <section id="share-timeline">

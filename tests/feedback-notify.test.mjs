@@ -144,7 +144,7 @@ function postForm(body, headers = {}) {
 
 /* ------------------------------------------------------------- message body */
 
-test('a suggestion DM names the sender and quotes the message (+3 more)', async () => {
+test('a suggestion DM names the sender and quotes the message (+4 more)', async () => {
   await (async () => {
     const text = feedbackMessage({
       formName: 'suggestions',
@@ -185,6 +185,21 @@ test('a suggestion DM names the sender and quotes the message (+3 more)', async 
   })();
 
   await (async () => {
+    const complaint = feedbackMessage({
+      formName: 'feedback',
+      fields: { topic: 'complaint', name: 'Amy', message: 'The status page is stale.' }
+    });
+    assert.match(complaint, /^New complaint/);
+    assert.match(complaint, /The status page is stale\./);
+
+    const suggestion = feedbackMessage({
+      formName: 'feedback',
+      fields: { topic: 'suggestion', name: 'Amy', message: 'Add a filter.' }
+    });
+    assert.match(suggestion, /^New suggestion\n/);
+  })();
+
+  await (async () => {
     const text = feedbackMessage({
       formName: 'suggestions',
       fields: { name: 'Amy', suggestion: 'x'.repeat(4000) }
@@ -204,7 +219,7 @@ test('week-old suggestions and corrections are deleted; timelines are not', asyn
   assert.equal(removed, 3);
   assert.equal(deletes.length, 1);
   assert.match(deletes[0].sql, /DELETE FROM submissions/i);
-  assert.match(deletes[0].sql, /'suggestions', 'corrections'/);
+  assert.match(deletes[0].sql, /'suggestions', 'corrections', 'feedback'/);
   assert.doesNotMatch(deletes[0].sql, /timelines/i);
   assert.deepEqual(deletes[0].args, ['-7 days']);
 });
@@ -318,14 +333,15 @@ test('/notify only subscribes a chat that sends the operator code (+3 more)', as
 
 /* --------------------------------------------------------- the form route */
 
-test('a stored suggestion sends one DM; abuse is capped; bad input never sends (+3 more)', async () => {
+test('a stored suggestion sends one DM; abuse is capped; bad input never sends (+4 more)', async () => {
   await (async () => {
-    const { db, inserts } = makeDb({ notifyChats: ['123456789'] });
+    const { db, inserts, deletes } = makeDb({ notifyChats: ['123456789'] });
     const stub = stubTelegram();
     try {
       const response = await router.fetch(postForm(suggestionBody()), telegramEnv(db));
       assert.equal(response.status, 200);
       assert.equal(inserts.length, 1);
+      assert.equal(deletes.length, 0, 'a submission must not run the retention prune');
       assert.equal(inserts[0][0], 'suggestions');
       assert.equal(JSON.parse(inserts[0][1]).name, 'Test Visitor');
       assert.equal(stub.sent.length, 1);
@@ -381,6 +397,54 @@ test('a stored suggestion sends one DM; abuse is capped; bad input never sends (
         telegramEnv(db)
       );
       assert.equal(response.status, 200);
+      assert.equal(inserts.length, 0);
+      assert.equal(stub.sent.length, 0);
+    } finally {
+      stub.restore();
+    }
+  })();
+
+  await (async () => {
+    const { db, inserts, deletes } = makeDb({ notifyChats: ['123456789'] });
+    const stub = stubTelegram();
+    try {
+      const response = await router.fetch(
+        postForm(new URLSearchParams({
+          'form-name': 'feedback',
+          topic: 'complaint',
+          name: 'Test Visitor',
+          email: 'visitor@example.com',
+          message: 'The office list is stale.'
+        }).toString()),
+        telegramEnv(db)
+      );
+      assert.equal(response.status, 200);
+      assert.equal(inserts[0][0], 'feedback');
+      assert.equal(JSON.parse(inserts[0][1]).topic, 'complaint');
+      assert.equal(deletes.length, 0, 'a submission must not run the retention prune');
+      assert.equal(stub.sent.length, 1);
+      assert.match(stub.sent[0].text, /^New complaint #\d+/);
+      assert.match(stub.sent[0].text, /Reply to: visitor@example\.com/);
+      assert.match(stub.sent[0].text, /The office list is stale\./);
+    } finally {
+      stub.restore();
+    }
+  })();
+
+  await (async () => {
+    const { db, inserts } = makeDb({ notifyChats: ['123456789'] });
+    const stub = stubTelegram();
+    try {
+      const response = await router.fetch(
+        postForm(new URLSearchParams({
+          'form-name': 'feedback',
+          topic: 'rant',
+          name: 'Test Visitor',
+          message: 'No type given.'
+        }).toString()),
+        telegramEnv(db)
+      );
+      assert.equal(response.status, 400);
       assert.equal(inserts.length, 0);
       assert.equal(stub.sent.length, 0);
     } finally {

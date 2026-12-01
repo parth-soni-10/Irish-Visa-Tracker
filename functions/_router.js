@@ -39,13 +39,16 @@ import {
   notFoundMarkdown,
 } from "./_agent-docs.js";
 
-const FORM_NAMES = new Set(["suggestions", "corrections", "timelines-visa", "timelines-1g", "timelines"]);
+const FORM_NAMES = new Set(["suggestions", "corrections", "feedback", "timelines-visa", "timelines-1g", "timelines"]);
 // A visitor correcting a typo submits twice, not thirty times. The budget is
 // per form and per client IP, counted in the durable rate-limit table.
 const FORM_SUBMISSIONS_PER_HOUR = 3;
 const TIMELINE_FORMS = ["timelines-visa", "timelines-1g", "timelines"];
 const CORRECTION_OFFICES = new Set(["new-delhi", "beijing", "dublin", "abu-dhabi", "abuja", "ankara"]);
 const CORRECTION_ISSUES = new Set(["wrong_decision", "missing_row", "wrong_date", "wrong_office", "other"]);
+const FEEDBACK_TOPICS = new Set(["suggestion", "complaint"]);
+// One reply-address rule for every form that accepts an optional email.
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 // Read-only feed for the nightly community sync. Deliberately narrow: only the
 // three timeline form names are ever returned, never `suggestions`, which holds
 // a visitor's name and free text.
@@ -54,7 +57,7 @@ const MAX_TIMELINE_ROWS = 5000;
 const PUSH_PATHS = new Set(["/api/push/subscribe", "/api/push/unsubscribe"]);
 const TELEGRAM_PATHS = new Set(["/api/telegram/start", "/api/telegram/webhook"]);
 const TELEGRAM_LINK_STATUS_PATH = "/api/telegram/link/status";
-const ADMIN_PATHS = new Set(["/api/admin/health", "/api/admin/quality", "/api/admin/metrics", "/api/admin/funnel", "/api/admin/errors", "/api/admin/latency", "/api/admin/trigger", "/api/admin/tokens", "/api/admin/retention"]);
+const ADMIN_PATHS = new Set(["/api/admin/health", "/api/admin/quality", "/api/admin/metrics", "/api/admin/funnel", "/api/admin/errors", "/api/admin/feedback", "/api/admin/latency", "/api/admin/trigger", "/api/admin/tokens", "/api/admin/retention"]);
 const PREDICT_PATH = "/api/predict";
 const PREDICT_FEEDBACK_PATH = "/api/predict/feedback";
 const TELEGRAM_BROADCAST_PATH = "/api/telegram/broadcast";
@@ -231,7 +234,7 @@ function invalidField(formName, fields) {
     if (!fields.suggestion || fields.suggestion.length > 5000) return "suggestion";
     // Optional reply address. Present but malformed is rejected rather than
     // stored and forwarded, so the operator never replies to a broken address.
-    if (fields.email && (fields.email.length > 200 || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(fields.email))) return "email";
+    if (fields.email && (fields.email.length > 200 || !EMAIL_PATTERN.test(fields.email))) return "email";
   }
   if (formName === "corrections") {
     if (!fields.name || fields.name.length > 200) return "name";
@@ -243,6 +246,12 @@ function invalidField(formName, fields) {
     if (!CORRECTION_ISSUES.has(fields.issue)) return "issue";
     if (fields.application_number && !/^\d{8}$/.test(fields.application_number)) return "application_number";
     if (!fields.details || fields.details.length > 5000) return "details";
+  }
+  if (formName === "feedback") {
+    if (!fields.name || fields.name.length > 200) return "name";
+    if (!FEEDBACK_TOPICS.has(fields.topic)) return "topic";
+    if (!fields.message || fields.message.length > 5000) return "message";
+    if (fields.email && (fields.email.length > 200 || !EMAIL_PATTERN.test(fields.email))) return "email";
   }
   if (formName === "timelines-visa" || formName === "timelines-1g" || formName === "timelines") {
     // The current forms submit dates, outcome and tracker. `visa_type` and
@@ -742,7 +751,7 @@ async function handleRequest(request, env, ctx) {
   // Admin routes
   if (ADMIN_PATHS.has(pathname)) {
     const { handleScraperHealth, handleDataQuality, handleSystemMetrics,
-            handleConversionFunnel, handleErrorLogs, handleSearchLatency,
+            handleConversionFunnel, handleErrorLogs, handleFeedbackEntries, handleSearchLatency,
             handleTriggerScraper, handleAdminTokens, handleRetention } = await import("./admin-api.js");
     
     if (pathname === '/api/admin/health' && (request.method === 'GET' || request.method === 'HEAD')) {
@@ -759,6 +768,9 @@ async function handleRequest(request, env, ctx) {
     }
     if (pathname === '/api/admin/errors' && (request.method === 'GET' || request.method === 'HEAD')) {
       return handleErrorLogs(request, env);
+    }
+    if (pathname === '/api/admin/feedback' && (request.method === 'GET' || request.method === 'HEAD')) {
+      return handleFeedbackEntries(request, env);
     }
     if (pathname === '/api/admin/latency' && (request.method === 'GET' || request.method === 'HEAD')) {
       return handleSearchLatency(request, env);
@@ -823,6 +835,7 @@ async function handleRequest(request, env, ctx) {
     { path: "/help", file: "help.html" },
     { path: "/vfs-tracking", file: "vfs-tracking.html" },
     { path: "/contact", file: "contact.html" },
+    { path: "/feedback", file: "feedback.html" },
     { path: "/corrections", file: "corrections.html" },
     { path: "/privacy", file: "privacy.html" },
     { path: "/terms", file: "terms.html" },

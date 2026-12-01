@@ -1,5 +1,6 @@
 /**
- * Operator notifications for the two forms a person writes by hand.
+ * Operator notifications for the forms a person writes by hand: suggestions,
+ * complaints and data-error reports.
  *
  * A suggestion or a data-error report is stored in D1 whether or not delivery
  * works: a submission must not fail because Telegram is unavailable. The DM is
@@ -8,25 +9,30 @@
  *
  * Timeline rows are deliberately excluded. They are structured, public by
  * design and synced nightly, so a message per row would be noise.
+ *
+ * Retention is not this module's job. Rows are pruned by the scheduled
+ * retention endpoint alone (see submission-retention.js); a submission must not
+ * also spend a D1 write on a cleanup that only the schedule can bound.
  */
 
 import { checkRateLimit } from './rate-limit.js';
 import { sendTelegram } from './telegram.js';
-import { deleteOldFeedbackRows } from './submission-retention.js';
 
-export const NOTIFIABLE_FORMS = new Set(['suggestions', 'corrections']);
+export const NOTIFIABLE_FORMS = new Set(['suggestions', 'corrections', 'feedback']);
 
 /** At most this many DMs a day. Rows keep arriving past it; only messages stop. */
 export const DAILY_DM_CEILING = 50;
 
 const LABELS = {
   suggestions: 'New suggestion',
-  corrections: 'New data-error report'
+  corrections: 'New data-error report',
+  feedback: 'New suggestion'
 };
 
 const MESSAGE_FIELD = {
   suggestions: 'suggestion',
-  corrections: 'details'
+  corrections: 'details',
+  feedback: 'message'
 };
 
 const MAX_QUOTED = 1200;
@@ -41,21 +47,27 @@ function utcStamp(at) {
   return at.toISOString().slice(0, 16).replace('T', ' ') + ' UTC';
 }
 
-/** The DM body. Pure, so the wording is testable without Telegram or D1. */
+/** The DM body. Pure, so the wording is testable without Telegram or D1.
+ *
+ *  formName is gated by NOTIFIABLE_FORMS, and the router requires a name and a
+ *  message on both forms (plus office, date and issue on corrections), so there
+ *  is no missing value to fall back to. */
 export function feedbackMessage({ formName, fields = {}, rowId = null, at = new Date() }) {
-  const lines = [LABELS[formName] || 'New form entry'];
+  // The /feedback page asks which type it is; the older suggestions form is a
+  // suggestion by construction.
+  const complaint = formName === 'feedback' && fields.topic === 'complaint';
+  const lines = [complaint ? 'New complaint' : LABELS[formName]];
   if (rowId) lines[0] += ' #' + rowId;
-  lines.push('From: ' + (clip(fields.name, 120) || 'not given'));
+  lines.push('From: ' + clip(fields.name, 120));
   if (fields.email) lines.push('Reply to: ' + clip(fields.email, 200));
   if (formName === 'corrections') {
     const where = [fields.office, fields.report_date].filter(Boolean).join(' \u00b7 ');
     if (where) lines.push('Report: ' + where);
     if (fields.issue) lines.push('Issue: ' + clip(fields.issue, 60));
   }
-  if (fields.page) lines.push('Page: ' + clip(fields.page, 200));
   lines.push(utcStamp(at));
   lines.push('');
-  lines.push(clip(fields[MESSAGE_FIELD[formName]] || '', MAX_QUOTED) || '(empty message)');
+  lines.push(clip(fields[MESSAGE_FIELD[formName]], MAX_QUOTED));
   return lines.join('\n');
 }
 
@@ -90,11 +102,6 @@ async function notifyChats(env) {
  */
 export async function notifyFeedback(env, payload = {}) {
   if (!env || !env.DB) return { sent: 0, skipped: 'no-database' };
-
-  // Belt and braces: the daily retention workflow does this too, but a deploy
-  // with no admin token would otherwise never delete a row. Every submission
-  // prunes, because the only way a row arrives is a submission.
-  await deleteOldFeedbackRows(env);
 
   let chats = [];
   try {

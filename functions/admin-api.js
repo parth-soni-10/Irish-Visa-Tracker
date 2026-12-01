@@ -504,11 +504,76 @@ function changes(result) {
   return Number(result && result.meta && result.meta.changes) || 0;
 }
 
-/** Delete only aggregate measurement rows and expired rate-limit counters.
- *  No submission, alert subscription or application data is touched. */
-export async function handleRetention(request, env) {
+/** The forms a person writes by hand. The /feedback page stores `feedback`;
+ *  `suggestions` is the older contact form and is still read here. */
+const FEEDBACK_FORMS = ['feedback', 'suggestions', 'corrections'];
+
+/** Recent hand-written form entries, newest first.
+ *
+ *  Admin-only. These rows hold a visitor's name and possibly a reply address,
+ *  so the response is personalized and must never be cached. */
+export async function handleFeedbackEntries(request, env) {
   const auth = await requireAdmin(request, env);
   if (!auth.authorized) return auth.response;
+  if (request.method !== 'GET' && request.method !== 'HEAD') {
+    return json({ error: 'Method not allowed' }, 405);
+  }
+
+  const requested = Number(new URL(request.url).searchParams.get('limit'));
+  const limit = Number.isFinite(requested) && requested > 0 ? Math.min(200, Math.floor(requested)) : 50;
+  const placeholders = FEEDBACK_FORMS.map(() => '?').join(', ');
+  const rows = await env.DB.prepare(`
+    SELECT id, form, fields, created_at
+    FROM submissions
+    WHERE form IN (${placeholders})
+    ORDER BY id DESC
+    LIMIT ?
+  `).bind(...FEEDBACK_FORMS, limit).all().catch(() => null);
+  if (!rows) return json({ error: 'Could not read feedback entries' }, 500);
+
+  const entries = (rows.results || []).map((row) => {
+    let fields = {};
+    try {
+      fields = JSON.parse(row.fields || '{}') || {};
+    } catch {
+      fields = {};
+    }
+    return {
+      id: row.id,
+      form: row.form,
+      topic: fields.topic || (row.form === 'corrections' ? 'data-error' : 'suggestion'),
+      name: String(fields.name || '').slice(0, 200),
+      email: String(fields.email || '').slice(0, 200),
+      message: String(fields.message || fields.suggestion || fields.details || '').slice(0, 5000),
+      created_at: row.created_at
+    };
+  });
+  return json({
+    entries,
+    count: entries.length,
+    limit,
+    forms: FEEDBACK_FORMS,
+    source: 'd1:submissions',
+    note: 'Newest first. Timeline rows are excluded; rows are deleted seven days after they arrive.'
+  });
+}
+
+/** Delete aggregate measurement rows, expired rate-limit counters and
+ *  suggestion/correction rows past their seven-day window. No timeline
+ *  submission, alert subscription or application data is touched.
+ *
+ *  This is the only place those form rows are pruned. That makes it the
+ *  retention guarantee: a prune that only ran when a new form arrived could not
+ *  bound the age of anything, because rows stop arriving while old ones remain.
+ *  The daily workflow therefore has to authenticate here, using the cron secret
+ *  the alert and digest jobs already send. */
+export async function handleRetention(request, env) {
+  const cronSecret = env.ALERTS_CRON_SECRET || env.SCRAPER_CRON_SECRET;
+  const provided = request.headers.get('X-Cron-Secret') || '';
+  if (!(cronSecret && provided && tokenMatches(provided, cronSecret))) {
+    const auth = await requireAdmin(request, env);
+    if (!auth.authorized) return auth.response;
+  }
   if (request.method !== 'POST') return json({ error: 'Method not allowed' }, 405);
   const { days, hours } = retentionWindow(env);
   const cutoffMs = Date.now() - hours * 3600000;

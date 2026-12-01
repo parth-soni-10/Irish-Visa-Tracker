@@ -189,7 +189,7 @@ current. Community timelines and projections are estimates, not official process
 - Email: soni.soni.parth@gmail.com (data corrections, privacy, general questions)
 - GitHub issues: https://github.com/parth-soni-10/Irish-Visa-Tracker/issues
 - Structured error report: https://irishvisaupdatetracker.pages.dev/contact#report-error
-- Feedback form: https://irishvisaupdatetracker.pages.dev/contact#feedback
+- Feedback form: https://irishvisaupdatetracker.pages.dev/feedback
 - Timeline form: https://irishvisaupdatetracker.pages.dev/contact#share-timeline
 
 For an individual immigration case, contact the Embassy of Ireland in New Delhi, ISD or a
