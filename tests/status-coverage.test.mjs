@@ -75,11 +75,11 @@ test("status page answers search freshness and keeps provenance in details", asy
   // The failed-refresh copy appears only while that office is actually in the
   // error state; a healthy office must not be dressed up as failing either.
   if (beijing.status === "error") {
-    assert.ok(beijingRow.includes("Couldn't refresh"), "Beijing status uses plain language");
-    assert.ok(beijingRow.includes("We couldn't refresh Beijing this time."), "Beijing explains the search impact");
+    assert.ok(beijingRow.includes("Source unavailable"), "Beijing status uses plain language");
+    assert.ok(beijingRow.includes("The Beijing source was unavailable at the last check."), "Beijing explains the search impact");
     assert.ok(beijingRow.includes("is-error"), "Beijing should keep its error state");
   } else {
-    assert.doesNotMatch(beijingRow, /Couldn't refresh|is-error/, "a healthy office is not marked as failed");
+    assert.doesNotMatch(beijingRow, /Source unavailable|is-error/, "a healthy office is not marked as failed");
     assert.ok(beijingRow.includes(beijing.status_label), "Beijing shows its published status");
   }
   const newDelhiRow = rows.find((row) => row.includes(">New Delhi<"));

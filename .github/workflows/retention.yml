@@ -6,14 +6,13 @@ name: Funnel and form retention
 # person writes by hand cannot accumulate; timeline rows, subscriptions and
 # application data are untouched.
 #
-# This daily run is the only thing that prunes those form rows: deleting only
-# when a new form arrives could never bound a row's age, because the row that
-# needs deleting is the one nothing new follows. A missing secret therefore
-# fails the job instead of skipping it, so the gap is visible.
+# The daily purge runs at the end of the Scrape Visa Decisions workflow, whose
+# schedule GitHub delivers every day. This file remains for a manual re-run of
+# the same endpoint: deleting only when a new form arrives could never bound a
+# row's age, because the row that needs deleting is the one nothing new follows.
+# A missing secret therefore fails the job instead of skipping it.
 
 on:
-  schedule:
-    - cron: '0 7 * * *' # daily 07:00 UTC: a week-old form row is gone within a day
   workflow_dispatch: {}
 
 concurrency:

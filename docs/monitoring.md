@@ -98,28 +98,57 @@ shared alert path instead of only a log line. Permanent Telegram failures
 
 `POST /api/admin/retention` removes aggregate funnel rows, expired rate-limit
 counters and suggestion/correction rows older than seven days. The daily
-**Funnel and form retention** workflow runs it with the cron secret and fails
-when that secret is missing, because this run is the only thing that bounds
-those form rows. Set `RETENTION_DAYS` or `RATE_LIMIT_RETENTION_HOURS` only when
+**Scrape Visa Decisions** workflow runs it as its final step with the cron
+secret and fails when that secret is missing, because this run is the only
+thing that bounds those form rows. The response reports both the expired rows
+`found` and the rows `deleted`, so a caught database error cannot look like a
+clean zero-row prune. Set `RETENTION_DAYS` or `RATE_LIMIT_RETENTION_HOURS` only when
 changing the documented defaults.
 
 ## Monitoring Worker (Workers Logs and Logpush)
 
-`monitoring/worker.js` is a separate, tiny Worker. Every ten minutes it probes
-the Pages readiness endpoint, writes a `monitor_check` JSON record and sends the
-alert webhook when the check fails. It has no user data or request-proxying
-responsibility.
+`monitoring/worker.js` is a separate Worker that owns the clock for jobs
+GitHub's scheduler can delay. Every ten minutes it probes the Pages readiness
+endpoint and `/data/freshness.json`, applies the per-office dead-man
+(`cadence_days + 1`), writes a `monitor_check` record and sends the alert
+webhook when either check fails. It also dispatches the scrape and
+source-contract workflows, runs the evening Stamp 1G check at 17:30 UTC, and
+calls the retention and alert endpoints directly. It has no user data or
+request-proxying responsibility.
 
 Deploy it once:
 
 ```bash
 npx wrangler deploy --config monitoring/wrangler.toml
 npx wrangler secret put ALERT_WEBHOOK_URL --config monitoring/wrangler.toml
+npx wrangler secret put GITHUB_DISPATCH_TOKEN --config monitoring/wrangler.toml
+npx wrangler secret put ALERTS_CRON_SECRET --config monitoring/wrangler.toml
 ```
+
+`GITHUB_DISPATCH_TOKEN` is a fine-grained token with **Actions: write** on this
+repository. It cannot start a scrape by itself: the workflow ignores a dispatch
+unless its `confirm` input is `run`, and the Worker supplies it. The cron secret
+is the same value as the Pages `ALERTS_CRON_SECRET` (or
+`SCRAPER_CRON_SECRET`). The seven schedules in `monitoring/wrangler.toml` cover
+the scrape windows, daily retention, the daily source-contract probe, the
+17:30 UTC Stamp 1G evening check, the hourly alert safety net and the
+ten-minute dead-man.
 
 `monitoring/wrangler.toml` enables Workers Logs and `logpush = true`. View the
 stored checks under **Workers & Pages → irish-visa-tracker-monitor →
 Observability**.
+
+## Manual Stamp 1G observation
+
+If both the live page and the archive fail, an operator can record the date
+shown on the ISD page without waiting for a scrape. Run **Track Stamp 1G
+Processing Date** from the Actions tab, enter the page's processing date in
+`YYYY-MM-DD`, and add a note saying where it was read. The workflow calls
+`track_1g.py --manual-processing-date`, which writes the row with `manual:
+true`, `operator` (the GitHub actor), `note` and the entry time. It is an
+observation, not a backfill: it does not invent rows, does not run a scrape,
+does not overwrite a real automated observation, and refuses a date older than
+the newest verified one. Leave `processing_date` empty for a normal scrape.
 
 Workers Trace Events Logpush requires the Workers Paid plan and a Logpush job
 with an R2/S3/log-provider destination. Create that job in **Analytics & Logs →
@@ -133,7 +162,9 @@ infrastructure every 15 minutes. It is independent of Cloudflare, so a Pages
 outage cannot suppress it. It checks:
 
 1. `/api/health` returns HTTP 200 with healthy D1 and asset checks.
-2. `/data/data_manifest.json` was generated within the last 72 hours.
+2. `/data/freshness.json` has every office within its own `cadence_days + 1`
+   limit. There is no flat maximum age: Beijing is expected to be quiet for
+   weeks while New Delhi is checked daily.
 
 A failure fails the workflow and posts to `ALERT_WEBHOOK_URL` when the
 repository secret is configured. Without the secret, the failed workflow is the
@@ -167,6 +198,8 @@ the external health and data-freshness probe covers that case.
 |---|---|---|
 | `ALERT_WEBHOOK_URL` | GitHub Actions secrets and the monitor Worker secret | Shared Slack/Teams/Discord/Telegram/generic alert destination |
 | `APP_BASE_URL` | Optional GitHub Actions repository variable | Overrides the production origin for the external probe |
+| `GITHUB_DISPATCH_TOKEN` | Monitor Worker secret | Fine-grained token with Actions: write; dispatches scrape, source-contract and track_1g workflows |
+| `ALERTS_CRON_SECRET` (or `SCRAPER_CRON_SECRET`) | Pages and monitor Worker secret | Authenticates direct retention and alert calls from Cloudflare |
 
 No secret values are stored in this repository.
 

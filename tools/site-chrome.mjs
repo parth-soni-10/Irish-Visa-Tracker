@@ -236,6 +236,15 @@ function headerLines(page) {
     '    </details>',
     '  </div>',
     '</header>',
+    // On a content page the main task is otherwise several screens and a menu
+    // away. Keep the three applicant actions within thumb reach; the home page
+    // already has the search form and the five tracker tabs, so it opts out in
+    // CSS rather than rendering two navigation systems at once.
+    '<nav class="mobile-quicknav" aria-label="Quick actions">',
+    '  <a href="/?tracker=visa&amp;tab=search">Search</a>',
+    '  <a href="/daily-summaries">Daily</a>',
+    '  <a href="/?tracker=visa&amp;tab=alerts">Alerts</a>',
+    '</nav>',
     HEADER_END,
   ];
   return lines;

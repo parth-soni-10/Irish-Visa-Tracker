@@ -329,3 +329,85 @@ npm run lighthouse
 node tools/cloudflare-analytics.mjs --since=<deploy date> --by=all --gate --write-field
 npm test
 ```
+
+## 8. 29 November–1 December tail pull and the 1 December fixes
+
+The weekly p75 gate was green, but the dashboard's "needs improvement" and
+"poor" entries were real: they were the p90–p99 tail. The RUM dataset exposes
+P50/P75/P90/P95/P99, so the window was re-pulled with those quantiles. Window:
+**29 November 2026 00:00 UTC to 1 December 2026 00:00 UTC**, human traffic
+(`bot: 0`).
+
+| Device | Samples | LCP p75 / p95 / p99 | INP p75 / p95 / p99 | CLS p75 / p95 / p99 |
+|---|---:|---|---|---|
+| Mobile | 506 | 944 / 1,952 / 4,343 ms | 80 / 304 / 1,256 ms | 0.000 / 0.131 / 0.229 |
+| Desktop | 200 | 700 / 1,456 / 3,196 ms | 56 / 200 / 1,624 ms | 0.004 / 0.192 / 0.747 |
+
+LCP p95 is Good on both devices; the Poor band is p99. INP p95 is the real
+Needs-improvement bucket on mobile (304 ms) and sits exactly on the 200 ms
+boundary on desktop. CLS p95 is Needs improvement on both devices.
+
+Named element/interaction buckets in that window:
+
+- LCP `#site-freshness-banner > ul.site-freshness-list > li`: mobile 50
+  samples, p75 1,144 ms, p95 1,952 ms; desktop 14 samples, p95 2,548 ms.
+- LCP `#visa-dash > div.page-title-block > h1`: desktop 27 samples, p75
+  1,136 ms, p95 3,196 ms.
+- LCP homepage hero `h1`: mobile 39 samples, p75 1,161 ms, p95 2,636 ms.
+- LCP `#tab-body > p.note`: mobile 40 samples, p75 1,416 ms, p95 1,652 ms.
+- INP: mobile pointer p95 304 ms, mobile keyboard p95 432 ms, desktop pointer
+  p95 296 ms.
+- CLS `section.office-directory`: desktop 4 samples, p95 0.747.
+- CLS `section.latest-official`: desktop 8 samples, p95 0.716.
+- CLS `#tab-body`: mobile 11 samples, p95 0.229; desktop 15 samples, p95 0.103.
+- CLS `#office-coverage` on `/status`: desktop 4 samples, p95 0.192.
+
+### What changed on 1 December
+
+1. The freshness `<details>` no longer opens by default, in the hydrated banner
+   or the build-time copy. Its list text was the largest late-painted element
+   on desktop. The summary still names the number of late offices and opens on
+   tap.
+2. `paintTabBody()` no longer injects "Loading this section…" text. A non-search
+   deep link paints an empty, `aria-busy` skeleton instead, so the placeholder
+   cannot become the LCP element.
+3. `setTracker()` yields with the existing `afterNextPaint()` helper before it
+   rebuilds the tracker shell. The landing search's Enter interaction and the
+   tracker-card clicks get a paint before the expensive render.
+4. `renderLandingPage()` removes the long static article only when the reader is
+   at the top and `.office-directory` is below the viewport. A reader already
+   scrolled into the article keeps the real content; the live sections are
+   inserted when they return to the top. This removes the collapse that moved
+   `office-directory` and `latest-official` by 0.7 of a viewport.
+5. Non-search tracker deep links now wait for the lazy tab chunk before inserting
+   `#tab-body`, so the first paint is the final table height rather than a 360 px
+   skeleton growing to 1,717 px.
+6. `/status` reserves the final KPI height (133 px desktop, 232 px mobile), so
+   `#office-coverage` does not move when the manifest replaces its loading line.
+
+### Verified locally
+
+- `npm run build` passes.
+- `npm run lighthouse` passes all six URLs and all three runs each; the previous
+  `new-delhi-visa-decisions.html` CLS 0.02092 failure cleared after a clean
+  rebuild.
+- Focused tests (`render-consistency`, `csp-inline-style`, `static-freshness`,
+  `search-conversion`): 10/10 pass.
+- Delayed-hydration probes: the scrolled homepage keeps `[data-landing-static]`
+  and does not insert cards; the top-of-page load still inserts all three cards
+  and fills the New Delhi count; a delayed `index-tabs.js` history deep link
+  paints at 1,717 px with CLS 0.0076 and no page errors.
+- Full Node suite: 213/214 with only the pre-existing
+  `tests/status-coverage.test.mjs` Beijing last-success label failure. (A full
+  suite run can also leave generated-file tests such as `csp-inline-style` and
+  `render-consistency` failing because those tests write shared build outputs;
+  rerunning `npm run build` restores them.)
+
+### What is still not established
+
+No deploy has been made, so the field numbers above still describe the 29
+November build. The 0.7 CLS source and the 1.2 s landing-keyboard INP are fixed
+in source and lab-checked, but only a deploy followed by a clean 7-day window can
+show the field change. p99 outliers (old devices, very slow networks) can remain
+Poor even when p75 and p95 are Good; "Good only" is an official p75 statement,
+not a promise that every individual pageview is in the Good band.

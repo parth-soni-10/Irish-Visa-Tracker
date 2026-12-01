@@ -556,40 +556,6 @@
                 return false;
             }
 
-            // Visa type detection heuristic
-            const VISA_TYPE_RANGES = {
-                study: [ { min: 80000000, max: 89999999, confidence: 0.7, subtype: 'Stamp 2/2A' }, { min: 90000000, max: 99999999, confidence: 0.6, subtype: 'Stamp 2/2A' } ],
-                work: [ { min: 50000000, max: 69999999, confidence: 0.6, subtype: 'Stamp 1/1G/4' }, { min: 70000000, max: 79999999, confidence: 0.5, subtype: 'Stamp 1/1H' } ],
-                visit: [ { min: 10000000, max: 29999999, confidence: 0.7, subtype: 'Short Stay C' }, { min: 30000000, max: 49999999, confidence: 0.6, subtype: 'Short Stay C' } ],
-                family: [ { min: 40000000, max: 59999999, confidence: 0.5, subtype: 'Stamp 3/4' } ],
-                transit: [ { min: 1000000, max: 9999999, confidence: 0.8, subtype: 'Transit' } ],
-                research: [ { min: 60000000, max: 69999999, confidence: 0.4, subtype: 'Research/Scientific' } ]
-            };
-            const EMBASSY_VISA_FOCUS = {
-                'new-delhi': ['study', 'work', 'visit', 'family'],
-                'beijing': ['study', 'visit', 'work'],
-                'dublin': ['work', 'family', 'transfer'],
-                'abu-dhabi': ['visit', 'work', 'family'],
-                'abuja': ['visit', 'family', 'study'],
-                'ankara': ['visit', 'work', 'family']
-            };
-
-            function detectVisaType(appNum, embassySlug) {
-                const num = parseInt(appNum, 10);
-                if (isNaN(num)) return { type: 'unknown', confidence: 0, subtype: '' };
-                let best = { type: 'unknown', confidence: 0, subtype: '' };
-                for (const [type, ranges] of Object.entries(VISA_TYPE_RANGES)) {
-                    for (const range of ranges) {
-                        if (num >= range.min && num <= range.max) {
-                            let conf = range.confidence;
-                            if (embassySlug && EMBASSY_VISA_FOCUS[embassySlug]?.includes(type)) conf += 0.15;
-                            if (conf > best.confidence) best = { type, confidence: Math.min(conf, 0.95), subtype: range.subtype };
-                        }
-                    }
-                }
-                return best;
-            }
-
             // Real application rows only (filters placeholder notices out).
             function realRows(list) {
                 return (list || []).filter(function(r) { return !r._placeholder; });
@@ -614,14 +580,8 @@
                 r._pillClass = c === 'accepted' ? 'green' : c === 'rejected' ? 'red' : 'amber';
                 r._placeholder = isPlaceholderRow(r);
 
-                // Visa type detection is metadata used by aggregates. Row HTML
-                // is deliberately built only for rows that are actually painted.
-                if (!r._placeholder && r.irl) {
-                    const detection = detectVisaType(r.irl, r.embassy);
-                    r._visaType = detection.type;
-                    r._visaSubtype = detection.subtype;
-                    r._visaConfidence = detection.confidence;
-                }
+                // Row HTML is deliberately built only for rows that are actually
+                // painted; preloading stays to classification and status.
                 return r;
             }
 
@@ -630,7 +590,7 @@
             // asked for the history. Yielding between batches keeps each task
             // short so the next tap stays responsive while the table fills.
             async function preloadRowsProgressively(raw) {
-                const CHUNK = 1000;
+                const CHUNK = 500;
                 const rows = new Array(raw.length);
                 const builder = createDatasetModelBuilder(dataVersion + 1);
                 for (let start = 0; start < raw.length; start += CHUNK) {
@@ -1308,7 +1268,16 @@
             function siteFreshnessBannerHTML() {
                 var issues = siteFreshnessIssues();
                 if (!issues.length) return '';
-                return '<strong>Some search results may be incomplete.</strong>' +
+                // The warning sits above the search box, which is the reason the
+                // visitor is here. On a phone one paragraph per stale office
+                // pushed the number field below the fold, so the same text is a
+                // summary row that opens on tap. It is still open by default on
+                // a wide screen, where the height costs nothing.
+                return '<details class="site-freshness-details">' +
+                    '<summary><strong>Some search results may be incomplete.</strong>' +
+                    '<span class="site-freshness-count">' + issues.length +
+                    (issues.length === 1 ? ' office' : ' offices') + ' late</span></summary>' +
+                    '<div class="site-freshness-body">' +
                     '<ul class="site-freshness-list">' + issues.map(function(office) {
                         var impact = officeSearchImpact(office.slug, office);
                         return '<li>' + escapeHtml(impact) +
@@ -1316,7 +1285,8 @@
                             escapeHtml(officeName(office.slug)) + ' visa decisions</a></li>';
                     }).join('') + '</ul>' +
                     '<p>Check the office page before assuming a decision is not published. ' +
-                    '<a href="/status">See what each office covers</a>.</p>';
+                    '<a href="/status">See what each office covers</a>.</p>' +
+                    '</div></details>';
             }
 
             function paintSiteFreshnessBanner() {
@@ -1325,6 +1295,11 @@
                 var html = siteFreshnessBannerHTML();
                 el.innerHTML = html;
                 el.hidden = !html;
+                if (!html) return;
+                // Keep the detail list closed on every viewport. Opening it on
+                // desktop made its <li> text the LCP element (field p95 2,548 ms)
+                // after the banner was injected; the summary still names the
+                // number of late offices and opens on tap.
             }
 
             // The landing page keeps freshness in a single pre-reserved line.
@@ -1835,11 +1810,21 @@
             function paintTabBody(tabId, rows) {
                 var tabBody = document.getElementById('tab-body');
                 if (!tabBody) return;
+                tabBody.removeAttribute('aria-busy');
                 if (tabId !== 'search' && !tabsModule()) {
-                    tabBody.innerHTML = '<div class="note" role="status">Loading this section\u2026</div>';
+                    // Paint a skeleton, not a text placeholder. The old
+                    // "Loading this section..." node was injected after first
+                    // paint and became the LCP element in 40 mobile sessions.
+                    tabBody.setAttribute('aria-busy', 'true');
+                    tabBody.innerHTML = '<div class="skel-wrap" aria-hidden="true">' +
+                        '<div class="skel skel-row" style="width:70%"></div>' +
+                        '<div class="skel skel-row" style="width:55%"></div>' +
+                        '<div class="skel skel-row" style="width:65%"></div>' +
+                        '</div>';
                     return ensureTabs().then(function() {
                         if (activeTab === tabId) return paintTabBody(tabId, rows);
                     }).catch(function() {
+                        tabBody.removeAttribute('aria-busy');
                         tabBody.innerHTML = '<div class="empty">This section could not load. Reload the page to try again.</div>';
                     });
                 }
@@ -2533,7 +2518,7 @@
                 var report = lookupFormatDate(fresh.report_date || (meta && meta.report_date));
                 var missing = ' A decision published after that may not appear in a search yet.';
                 if (fresh.status === 'error') {
-                    return 'We couldn\'t refresh ' + name + ' this time.' +
+                    return 'The ' + name + ' source was unavailable at the last check.' +
                         (report ? ' The latest official report is ' + report + '.' : '') + missing;
                 }
                 if (fresh.overdue) {
@@ -3634,6 +3619,20 @@
                 t.setAttribute('aria-expanded', open ? 'true' : 'false');
                 const caret = t.querySelector('.dd-caret');
                 if (caret) caret.textContent = open ? '\u25be' : '\u25b8';
+                // Keep the hidden day lists out of the initial History paint.
+                // A day can hold hundreds of applications; building them only
+                // when the row is opened keeps the tab switch responsive.
+                if (open) {
+                    const list = detail.querySelector('.dd-list');
+                    if (list && !list.hasChildNodes()) {
+                        const date = detail.getAttribute('data-dd-date');
+                        const rows = date ? (getDatasetModel(cache || []).realByDate.get(date) || []) : [];
+                        list.innerHTML = rows.map(function(r) {
+                            return '<div class="dd-list-item"><span class="mono">' + escapeHtml(r.irl) +
+                                '</span><span class="pill ' + r._pillClass + '">' + escapeHtml(r.decision || '-') + '</span></div>';
+                        }).join('');
+                    }
+                }
             }
 
             // ---- search power-ups + export ----
@@ -3866,12 +3865,9 @@
                         (diff === null ? '-' : ('<span class="pill ' + (diff >= 0 ? 'green' : 'red') + '">' + (
                             diff >= 0 ? '+' : '') + diff + '</span>')) +
                         '</td><td title="Based on ' + real.length + ' published decisions">' + fmtPct(acc) + '</td><td title="Based on ' + real.length + ' published decisions">' + fmtPct(rej) + '</td></tr>' +
-                        '<tr class="dd-row"><td colspan="5"><div class="dd-note">These ' + real.length +
+                        '<tr class="dd-row" data-dd-date="' + escapeHtml(date) + '"><td colspan="5"><div class="dd-note">These ' + real.length +
                         ' rows were first recorded on ' + escapeHtml(humanDate(date)) + '. The embassy file is sorted by application number, so this is the day the tracker first saw them, not their decision date.</div>' +
-                        '<div class="dd-list">' + real.map(function(r) {
-                            return '<div class="dd-list-item"><span class="mono">' + escapeHtml(r.irl) +
-                                '</span><span class="pill ' + r._pillClass + '">' + escapeHtml(r.decision || '-') + '</span></div>';
-                        }).join('') + '</div></td></tr>';
+                        '<div class="dd-list"></div></td></tr>';
                 }).join('');
                 return heatmapHTML(byDate, model.realByDate) +
                     '<div class="table-wrap"><table class="daily-table"><thead><tr><th>Date</th><th>Applications Processed</th><th>Day-on-Day</th><th>Approved Share</th><th>Refused Share</th></tr></thead>' +
@@ -3959,7 +3955,10 @@
             function setTracker(id, opts) {
                 activeTracker = id;
                 if (!(opts && opts.noUrl)) syncUrl('push');
-                render();
+                // Let the click or Enter paint before the next tracker builds its
+                // shell. This is the same yield switchTab() uses; without it the
+                // landing search's keyboard interaction carried a 1.2 s tail.
+                afterNextPaint().then(function() { render(); });
             }
 
             // First-paint hero reveal shared by landing/1G pages. The visa
@@ -3995,7 +3994,11 @@
                                 category: String(r.category || '1G'),
                                 processing_date: String(r.processing_date).slice(0, 10),
                                 lag_days: +r.lag_days || 0,
-                                lag_weeks: +r.lag_weeks || 0
+                                lag_weeks: +r.lag_weeks || 0,
+                                // Keep the placeholder marker: the cards, fit and
+                                // history must be able to tell a carried-forward
+                                // day from a real read (see g1VerifiedRows).
+                                carried_forward: !!r.carried_forward
                             };
                         })
                         .sort(function(a, b) { return a.run_date.localeCompare(b.run_date); });
@@ -4670,26 +4673,9 @@ async function renderLandingPage() {
                 // is what restarted LCP and produced the 2.7s lab samples.
                 var staticFallback = root.querySelector('[data-landing-static]');
                 var staticHero = root.querySelector('.landing-wrap[data-landing-hero]');
-                if (staticFallback && staticHero) {
-                    staticFallback.remove();
-                    staticHero.insertAdjacentHTML('beforeend', sectionsHTML);
-                } else if (_landingHeroHTML) {
-                    // A later visit to Home has no static hero left; rebuild it
-                    // from the markup captured before the first render.
-                    root.innerHTML = _landingHeroHTML;
-                    var rebuiltHero = root.querySelector('.landing-wrap');
-                    if (rebuiltHero) rebuiltHero.insertAdjacentHTML('beforeend', sectionsHTML);
-                    else root.innerHTML = sectionsHTML;
-                } else {
-                    root.innerHTML = sectionsHTML;
-                }
-                var landingOffice = document.getElementById('landing-office');
-                if (landingOffice) {
-                    landingOffice.value = homeSearchOffice === 'all' ||
-                        WATCH_OFFICES.indexOf(homeSearchOffice) !== -1 ? homeSearchOffice : 'all';
-                }
-                loadOfficeLookupMeta().then(function(map) {
-                    if (activeTracker !== 'home') return;
+                var landingMetaMap = null;
+
+                function paintLandingMeta(map) {
                     _embassyManifest = Object.keys(map).map(function(slug) { return map[slug]; });
                     var nd = map['new-delhi'];
                     var visaCard = document.getElementById('visa-meta');
@@ -4701,17 +4687,77 @@ async function renderLandingPage() {
                     refreshOfficeSelects();
                     paintLandingCoverageSummary(_embassyManifest);
                     paintLookupCoverageLine(map);
+                }
+
+                function bindLandingCards() {
+                    var cards = root.querySelectorAll('.tracker-card');
+                    for (var i = 0; i < cards.length; i++) {
+                        cards[i].addEventListener('click', function() {
+                            setTracker(this.getAttribute('data-tracker'));
+                        });
+                    }
+                }
+
+                function insertLandingSections() {
+                    if (!staticFallback || !staticHero || !staticFallback.isConnected) return;
+                    staticFallback.remove();
+                    staticHero.insertAdjacentHTML('beforeend', sectionsHTML);
+                    bindLandingCards();
+                    if (landingMetaMap) paintLandingMeta(landingMetaMap);
+                }
+
+                // Removing the long article above .office-directory moves every
+                // section below it. On a slow phone or Safari that can happen
+                // after the reader has scrolled into the office directory, which
+                // is the 0.716-0.747 CLS bucket in the field data. Swap only when
+                // the directory is still below the viewport; otherwise keep the
+                // real article and try again when the reader returns to the top.
+                function landingCanSwap() {
+                    if ((window.scrollY || 0) > 2) return false;
+                    var below = root.querySelector('.office-directory');
+                    return !below || below.getBoundingClientRect().top >=
+                        (window.innerHeight || 0);
+                }
+
+                if (staticFallback && staticHero) {
+                    if (landingCanSwap()) {
+                        insertLandingSections();
+                    } else {
+                        var settleLanding = function() {
+                            if (!landingCanSwap()) return;
+                            window.removeEventListener('scroll', settleLanding);
+                            window.removeEventListener('resize', settleLanding);
+                            insertLandingSections();
+                        };
+                        window.addEventListener('scroll', settleLanding, { passive: true });
+                        window.addEventListener('resize', settleLanding);
+                    }
+                } else if (_landingHeroHTML) {
+                    // A later visit to Home has no static hero left; rebuild it
+                    // from the markup captured before the first render.
+                    root.innerHTML = _landingHeroHTML;
+                    var rebuiltHero = root.querySelector('.landing-wrap');
+                    if (rebuiltHero) rebuiltHero.insertAdjacentHTML('beforeend', sectionsHTML);
+                    else root.innerHTML = sectionsHTML;
+                    bindLandingCards();
+                } else {
+                    root.innerHTML = sectionsHTML;
+                    bindLandingCards();
+                }
+                var landingOffice = document.getElementById('landing-office');
+                if (landingOffice) {
+                    landingOffice.value = homeSearchOffice === 'all' ||
+                        WATCH_OFFICES.indexOf(homeSearchOffice) !== -1 ? homeSearchOffice : 'all';
+                }
+                loadOfficeLookupMeta().then(function(map) {
+                    if (activeTracker !== 'home') return;
+                    landingMetaMap = map;
+                    paintLandingMeta(map);
                 }).catch(function() {
                     paintLandingFreshnessUnavailable();
                     var meta = document.getElementById('landing-overview-meta');
                     if (meta) meta.innerHTML = 'Office check times are unavailable right now. <a href="/status">Open data status</a>.';
                 });
-                var cards = root.querySelectorAll('.tracker-card');
-                for (var i = 0; i < cards.length; i++) {
-                    cards[i].addEventListener('click', function() {
-                        setTracker(this.getAttribute('data-tracker'));
-                    });
-                }
                 var landingInput = document.getElementById('landing-q');
                 if (landingInput) {
                     landingInput.addEventListener('input', function() {
@@ -4817,6 +4863,13 @@ async function renderLandingPage() {
                 }
                 await loadPreview();
                 if (!dataComplete && (activeTab === 'history' || activeTab === 'saved')) await loadData();
+                // A non-search deep link needs the lazy tab chunk. Wait for it
+                // before inserting the shell so #tab-body paints at its final
+                // height instead of growing from the 360px skeleton (field
+                // CLS 0.229 on mobile).
+                if (activeTab !== 'search' && !tabsModule()) {
+                    try { await ensureTabs(); } catch (error) { /* paintTabBody shows the error state */ }
+                }
                 loadMeta(); // health card / reconciliation / closures (non-blocking)
                 loadOfficeLookupMeta().then(function(map) {
                     paintHomeFreshness();

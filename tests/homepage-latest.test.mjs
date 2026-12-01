@@ -27,8 +27,17 @@ test("homepage latest-report block links one dated permalink per office (+1 more
   await writeFile(path.join(data, "reports", "index.json"), JSON.stringify(archive));
   await writeFile(
     path.join(dist, "index.html"),
-    '<section class="latest-official"><ul data-latest-official-list><li>STALE-report</li></ul></section>',
+    '<section class="latest-official"><ul data-latest-official-list><li>STALE-report</li></ul><p><a data-latest-decision-link href="/decisions">STALE-decision</a></p></section>',
   );
+
+  const decisionDates = [...new Set(Object.values(archive.offices).flatMap((entries) =>
+    (Array.isArray(entries) ? entries : [])
+      .map((entry) => String(entry.report_date).slice(0, 10))
+      .filter((date) => /^\d{4}-\d{2}-\d{2}$/.test(date)),
+  ))].sort((a, b) => b.localeCompare(a));
+  assert.ok(decisionDates.length, "the archive has dated reports");
+  await mkdir(path.join(dist, "decisions"), { recursive: true });
+  await writeFile(path.join(dist, "decisions", `${decisionDates[0]}.html`), "decision");
 
   const expected = [];
   for (const office of manifest.offices) {
@@ -47,6 +56,12 @@ test("homepage latest-report block links one dated permalink per office (+1 more
 
   const html = await readFile(path.join(dist, "index.html"), "utf8");
   assert.doesNotMatch(html, /STALE-report/);
+  assert.doesNotMatch(html, /STALE-decision/);
+  assert.ok(
+    html.includes(`data-latest-decision-link href="/decisions/${decisionDates[0]}"`),
+    "the newest decision page is linked",
+  );
+  assert.doesNotMatch(html, /data-latest-decision-link href="\/decisions"[ >]/, "a stale generic decision link is replaced");
   for (const { office, latest } of expected) {
     assert.match(html, new RegExp(`data-latest-office="${office.slug}"`), office.slug);
     assert.ok(html.includes(`href="/reports/${office.slug}/${latest}"`), `${office.slug} latest report link`);
@@ -64,6 +79,7 @@ test("homepage latest-report block links one dated permalink per office (+1 more
   assert.match(block[0], /Latest official reports/);
   assert.match(block[0], /href="\/irish-visa-decisions-today"/);
   assert.match(block[0], /href="\/vfs-tracking"/);
+  assert.match(block[0], /data-latest-decision-link href="\/decisions\/\d{4}-\d{2}-\d{2}"/);
   for (const slug of ["new-delhi", "beijing", "abu-dhabi", "abuja", "ankara", "dublin"]) {
     assert.match(block[0], new RegExp(`href="/reports/${slug}/`), `${slug} latest report`);
     assert.doesNotMatch(block[0], new RegExp(`href="/${slug}-visa-decisions"`), `${slug} office link is repeated`);

@@ -99,9 +99,11 @@ D1 also stores the operational counters and the activation funnel:
 never touches timeline submissions, subscriptions, application rows or alert
 history. This is the only place those form rows are pruned: pruning only when a
 new form arrived could not bound a row's age, because the row that needs
-deleting is the one nothing new follows. The daily **Funnel and form retention**
-workflow calls it with `X-Cron-Secret` (`ALERTS_CRON_SECRET` or
-`SCRAPER_CRON_SECRET`); an admin bearer token works too. The workflow fails
+deleting is the one nothing new follows. The daily **Scrape Visa Decisions**
+workflow calls it as its final step with `X-Cron-Secret` (`ALERTS_CRON_SECRET`
+or `SCRAPER_CRON_SECRET`); an admin bearer token works too. The response reports
+both the expired rows `found` and the rows `deleted`, so a caught database error
+cannot pass as a clean zero-row prune. The workflow fails
 instead of skipping when no secret is configured, and its failures are forwarded
 by **Cron Failure Alerts**.
 
@@ -122,8 +124,12 @@ TLS-impersonating client and public readers (r.jina.ai, Google's translate
 proxy, allorigins) are challenged too, so no plain HTTP route reaches the page
 directly.
 
-The tracker therefore falls back to the newest capture of the same URL in the
-Internet Archive: the CDX index picks the last HTTP 200 capture and the
+The tracker first asks Internet Archive's anonymous Save Page Now endpoint for
+a fresh capture. This is best-effort: Save Page Now is rate-limited and its
+crawler can meet the same challenge. A refusal is reported with the archive's
+HTTP status and `Retry-After`, and nothing is written. If Save Page Now is
+unavailable, the tracker falls back to the newest crawler capture of the same
+URL: the CDX index picks the last HTTP 200 capture and the
 `…/web/<timestamp>id_/<url>` endpoint returns the original HTML. Rows from that
 copy are dated by the capture time, not by the run date, so a cached table is
 never recorded as a fresh observation. Captures older than 36 hours are
@@ -136,17 +142,24 @@ mistaken for an observation. Any run from 18:00 UTC then fails (the commit
 step runs with `if: always()`, so the carried row still lands); earlier runs
 are before the evening capture that can still cover the day, so they exit 0
 with a `SKIP:` and **Cron Failure Alerts** pages once, only when the whole day
-is lost.
+is lost. A human can also record the date shown on the page through the
+**Track Stamp 1G Processing Date** workflow's `processing_date` input. That
+writes a row with `manual: true`, `operator`, `note` and the entry time; it
+does not scrape, does not overwrite an automated row, and rejects a date older
+than the newest verified one.
 
 The same challenge blocks the Dublin decisions table and the IRP renewal queue
-in `tools/scrape-embassies.mjs`. Both fall back to the newest archive capture
-when the live read fails, date the rows by that capture, and refuse a capture
-that is older than the snapshot already stored, so a long block cannot rewind
-the site. Dublin's crawler visits roughly weekly, so the archive often lags the
-last live read; until a capture overtakes it, the office keeps its last good
-snapshot and the site shows “Couldn't refresh”. A failed office is also
-annotated with `::warning::` in the scrape run while the other offices still
-commit.
+in `tools/scrape-embassies.mjs`. Both use Save Page Now as a best-effort fresh
+capture, then fall back to the newest archive capture when the live read fails.
+Rows are dated by the capture, and a capture older than the stored report is
+refused, so a long block cannot rewind the site. A capture on the same report
+date is accepted only when its capture time is later than the stored check, so
+a re-crawl can refresh the checked timestamp without moving the report date.
+Dublin's crawler visits roughly weekly, so the archive often lags the last live
+read; until a capture overtakes it, the office keeps its last good snapshot and
+the site shows “Source unavailable” rather than implying the report itself is
+wrong. A failed office is also annotated with `::warning::` in the scrape run
+while the other offices still commit.
 
 ## Current status
 
@@ -156,6 +169,8 @@ commit.
 | `PAGES_DEV_REDIRECT_ORIGIN` | Optional until a custom domain is live | The old `pages.dev` host returns no redirect |
 | `ALERT_WEBHOOK_URL` | Optional shared alert destination | External uptime and cron-failure alerts have no out-of-band delivery |
 | `SCRAPER_CRON_SECRET` | Configured | `/api/alerts/run` and `/api/digest/send` return 503; the daily retention purge cannot authenticate |
+| `ALERTS_CRON_SECRET` | Optional alias for `SCRAPER_CRON_SECRET` | The monitor Worker falls back to `SCRAPER_CRON_SECRET` for direct cron calls |
+| `GITHUB_DISPATCH_TOKEN` | Monitor Worker secret | The Worker cannot dispatch `scrape.yml`, `source-contract.yml` or `track_1g.yml`; GitHub's own schedules remain a second channel |
 | `TELEGRAM_BOT_TOKEN` | Configured (deployment secret) | Telegram alerts report disabled |
 | `TELEGRAM_WEBHOOK_SECRET` | Configured (deployment secret) | The Telegram webhook rejects every update with 503 |
 | `FEEDBACK_NOTIFY_SECRET` | Optional | `/notify` replies that form notifications are not configured; suggestions, complaints and data-error reports are stored but not forwarded |
@@ -281,9 +296,14 @@ Sentry was removed by product decision on 2026-11-12. The supported stack is:
 - `functions/monitoring.js` — structured JSON request/error logs for Pages
   Functions (live tail and dashboard Functions view).
 - `monitoring/wrangler.toml` — a separate Worker with Workers Logs and
-  `logpush = true`; it checks `/api/health` every ten minutes. Deploy it with
+  `logpush = true`; it checks `/api/health` and per-office freshness every ten
+  minutes, dispatches the scrape and source-contract workflows, and runs the
+  Stamp 1G evening workflow at 17:30 UTC. Deploy it with
   `npx wrangler deploy --config monitoring/wrangler.toml` and set its
-  `ALERT_WEBHOOK_URL` secret.
+  `ALERT_WEBHOOK_URL`, `GITHUB_DISPATCH_TOKEN` and cron-secret secrets.
+- `data/source-artifacts/` — raw fetched PDF/ODS/HTML bytes, deduplicated by
+  SHA-256 and bounded to 30 files per office. They are committed for audit and
+  `tools/replay-source.mjs`, but excluded from the published Pages assets.
 - `.github/workflows/uptime.yml` — an external, independent readiness and data
   freshness check every 15 minutes.
 - `.github/workflows/cron-failure-alerts.yml` — posts failed scheduled scraper,
@@ -298,19 +318,40 @@ log-provider destination.
 See [`docs/monitoring.md`](monitoring.md) for deployment and verification
 commands.
 
+## Raw source archive and replay
+
+Both scrapers archive the exact fetched bytes before parsing under
+`data/source-artifacts/` (not R2 or D1). `data/source-artifacts/index.json`
+records the office, URL, byte length, content type, SHA-256, report date and
+row checksum. Identical bytes are stored once; each office keeps the newest 30
+artifacts. The directory is committed to the repository for audit but is
+excluded from the published Pages assets.
+
+```bash
+node tools/replay-source.mjs --office abuja --sha <sha256>
+node tools/replay-source.mjs --office ankara --sha <sha256> --ocr
+```
+
+Replay uses the same parser and diffs the resulting rows against the published
+office file; it never writes data. A mismatch exits non-zero, which is the audit
+path for an OCR misread or a parser regression.
+
 ## Schedulers
 
-Pages Functions do not support Cloudflare cron triggers. The GitHub Actions
-workflows provide them:
+Pages Functions do not support Cloudflare cron triggers, so the separate
+`monitoring` Worker owns them (seven schedules in
+`monitoring/wrangler.toml`): it dispatches `scrape.yml`,
+`source-contract.yml` and `track_1g.yml`, calls retention and alert endpoints
+directly, and runs the ten-minute freshness dead-man. The 17:30 UTC `track_1g`
+dispatch is the reliable evening attempt after the archive's ~17:00 capture;
+the GitHub Actions schedules remain a second channel and still run if
+Cloudflare is unavailable.
 
-- `.github/workflows/alerts.yml` — hourly decision-alert safety net.
-- `.github/workflows/digest.yml` — monthly digest on the first of the month.
-
-Both call the corresponding `/api/*` endpoint with `X-Cron-Secret` and skip
-with a workflow warning when the repository’s `SCRAPER_CRON_SECRET` secret is
-absent. Add that repository secret (Actions → Secrets and variables → Actions)
-with the same value as the Pages secret, then run each workflow once with
-`workflow_dispatch` to verify it.
+The GitHub alert and digest workflows call their `/api/*` endpoints with
+`X-Cron-Secret` and skip with a workflow warning when the repository’s
+`SCRAPER_CRON_SECRET` secret is absent. Add that repository secret (Actions →
+Secrets and variables → Actions) with the same value as the Pages secret, then
+run each workflow once with `workflow_dispatch` to verify it.
 
 Failed runs of those workflows are forwarded to the shared alert webhook by
 `cron-failure-alerts.yml`, whatever triggered them. The external uptime and freshness check does not use

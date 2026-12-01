@@ -53,7 +53,7 @@ test("no issue means no banner in the served HTML (+2 more)", async () => {
     ],
   });
   assert.deepEqual(result.offices, ['abuja', 'ankara']);
-  assert.match(result.html, /We couldn't refresh Abuja &lt;office&gt; this time\./);
+  assert.match(result.html, /The Abuja &lt;office&gt; source was unavailable at the last check\./);
   assert.match(result.html, /The latest Ankara report is 9 days old\./);
   assert.ok(!result.html.includes('<office>'), 'office names are escaped');
 })();

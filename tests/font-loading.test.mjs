@@ -59,7 +59,8 @@ test("the latin-ext subset stays behind its own unicode-range (+2 more)", async 
   assert.deepEqual(extended, []);
 
   // The dashboard deliberately has no font preload: its LCP is a text heading
-  // and the preload competed with the stylesheet (see the discovery audit).
+  // and a same-build A/B measured the preload slowing LCP on mobile and
+  // desktop (see perf/BASELINE.md). The extended subset stays demand-loaded.
   const homepage = preloads.filter((preload) => /^(\.pages-dist\/)?index\.html$/.test(preload.file));
   assert.deepEqual(homepage, []);
 })();

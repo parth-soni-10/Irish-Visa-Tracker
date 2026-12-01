@@ -10,11 +10,12 @@ import { datedMonths, loadMonthlyData } from "../tools/monthly-pages.mjs";
 import { buildMonthlyReport } from "../functions/report-data.js";
 
 const ROOT = fileURLToPath(new URL("../", import.meta.url));
-// Page assertions read the build output when a caller provides it. The scrape
-// job sets SITE_HTML_BASE=.pages-dist: it rebuilds the data, so the checked-in
-// root pages are a snapshot from before that refresh. Data files always come
-// from the repository root.
-const PAGES = path.resolve(ROOT, process.env.SITE_HTML_BASE || ".");
+// Page assertions read the built tree: the checked-in root pages are the last
+// committed snapshot and lag a data refresh by one build. CI sets
+// SITE_HTML_BASE=.pages-dist after building, and the scrape job does the same;
+// locally, prefer that same build output. Data files always come from the
+// repository root.
+const PAGES = path.resolve(ROOT, process.env.SITE_HTML_BASE || ".pages-dist");
 const MONTHS = ["January", "February", "March", "April", "May", "June", "July",
   "August", "September", "October", "November", "December"];
 
@@ -32,7 +33,67 @@ async function readPage(name) {
   return readFile(path.join(PAGES, name), "utf8");
 }
 
-assert.ok(fs.existsSync(path.join(PAGES, "status.html")), `missing status.html under ${PAGES}`);
+assert.ok(
+  fs.existsSync(path.join(PAGES, "status.html")),
+  "freshness page tests need built pages; run `npm run build` first " +
+    `(missing ${path.join(PAGES, "status.html")})`,
+);
+
+// Delivery timing moves: a five-day wait is a normal week, not a scrape failure,
+// so the gate must not pin this week's median. Check that the summary numbers
+// describe the same sample as the rows the record kept, and that every retained
+// row agrees with its own dates.
+function assertConsistentObservationLag(lag, slug) {
+  const label = `${slug} observation lag`;
+  assert.ok(Number.isInteger(lag.sample_size) && lag.sample_size > 0, `${label}: needs a positive sample`);
+  for (const key of ["min_days", "max_days", "median_days"]) {
+    assert.ok(Number.isInteger(lag[key]), `${label}: ${key} must be an integer for a non-empty sample`);
+  }
+  assert.ok(
+    lag.min_days <= lag.median_days && lag.median_days <= lag.max_days,
+    `${label}: expected min <= median <= max, got ${lag.min_days}/${lag.median_days}/${lag.max_days}`,
+  );
+  assert.ok(Array.isArray(lag.history) && lag.history.length > 0, `${label}: keeps its history`);
+  assert.equal(lag.history[0].report_date, lag.latest_report_date, `${label}: latest_report_date names the newest history row`);
+  assert.equal(lag.history[0].observed_at, lag.latest_observed_at, `${label}: latest_observed_at names the newest history row`);
+
+  let previousReportDate = "";
+  const sampled = [];
+  for (const entry of lag.history) {
+    assert.match(entry.report_date, /^\d{4}-\d{2}-\d{2}$/, `${label}: history needs a report date`);
+    const observedDate = String(entry.observed_at || "").slice(0, 10);
+    assert.match(observedDate, /^\d{4}-\d{2}-\d{2}$/, `${label}: ${entry.report_date} needs a parseable observation time`);
+    const observedAt = Date.parse(`${observedDate}T00:00:00Z`);
+    const reportAt = Date.parse(`${entry.report_date}T00:00:00Z`);
+    const expectedLag = Math.round((observedAt - reportAt) / 86400000);
+    assert.ok(expectedLag >= 0, `${label}: ${entry.report_date} was observed before its report date`);
+    assert.equal(entry.lag_days, expectedLag, `${label}: ${entry.report_date} lag must equal its dates`);
+    if (previousReportDate) {
+      assert.ok(entry.report_date < previousReportDate, `${label}: history must be newest first`);
+    }
+    previousReportDate = entry.report_date;
+    if (!entry.backfilled) {
+      assert.ok(
+        entry.lag_days >= lag.min_days && entry.lag_days <= lag.max_days,
+        `${label}: ${entry.report_date} sits outside the recorded range`,
+      );
+      sampled.push(entry.lag_days);
+    }
+  }
+  // History is capped, so the sample can be larger than the rows it kept.
+  assert.ok(lag.sample_size >= sampled.length, `${label}: the sample cannot be smaller than the rows it kept`);
+  // When every sampled row is still retained, the summary numbers can be
+  // recomputed exactly; otherwise the range checks above are all history supports.
+  if (lag.sample_size === sampled.length) {
+    const sorted = [...sampled].sort((a, b) => a - b);
+    const middle = sorted.length % 2
+      ? sorted[(sorted.length - 1) / 2]
+      : Math.round((sorted[sorted.length / 2 - 1] + sorted[sorted.length / 2]) / 2);
+    assert.equal(lag.min_days, sorted[0], `${label}: min_days must be the smallest sample`);
+    assert.equal(lag.max_days, sorted[sorted.length - 1], `${label}: max_days must be the largest sample`);
+    assert.equal(lag.median_days, middle, `${label}: median_days must be the median of the sample`);
+  }
+}
 
 test("freshness.json makes every date role explicit and keeps success separate from attempts", async () => {
   const freshness = loadFreshness(ROOT);
@@ -98,7 +159,7 @@ test("freshness.json makes every date role explicit and keeps success separate f
   }
   assert.equal(newDelhi.expected_rule.kind, "weekday");
   assert.ok(newDelhi.observation_lag.sample_size > 0);
-  assert.equal(newDelhi.observation_lag.median_days, 2);
+  assertConsistentObservationLag(newDelhi.observation_lag, "new-delhi");
   assert.ok(newDelhi.observation_lag.history.length > 0);
   assert.ok(
     Number.isInteger(freshness.bySlug.beijing.observation_lag.sample_size),

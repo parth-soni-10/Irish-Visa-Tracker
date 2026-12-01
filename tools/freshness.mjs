@@ -162,7 +162,11 @@ function observationText(office) {
 
 function freshnessWarning(office) {
   if (office.status === 'error') {
-    return office.note || 'The tracker could not read a newer official file for this office.';
+    const checked = checkedStamp(office.last_success_at || office.checked_at);
+    const report = longDate(office.report_date);
+    return `The ${office.name || 'office'} source was unavailable at the last check` +
+      (checked ? ` (last successful check ${checked})` : '') +
+      (report ? `; the latest official report shown is ${report}.` : '.');
   }
   if (office.overdue) {
     return `This office report is overdue: expected since ${longDate(office.due_at)}.` +
@@ -299,7 +303,7 @@ export function loadFreshness(assetsRoot = ROOT) {
       last_success_label: checkedStamp(successAt),
       last_attempt_label: checkedStamp(attemptAt),
       status,
-      status_label: status === 'error' ? 'Couldn\'t refresh' : overdue ? 'Report overdue' : snapshot ? 'Snapshot' : status.charAt(0).toUpperCase() + status.slice(1),
+      status_label: status === 'error' ? 'Source unavailable' : overdue ? 'Report overdue' : snapshot ? 'Snapshot' : status.charAt(0).toUpperCase() + status.slice(1),
       status_tone: statusTone,
       attention: Boolean(statusTone),
       note: office.note || '',

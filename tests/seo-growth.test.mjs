@@ -64,7 +64,7 @@ test("custom origins are https-only bare origins (+2 more)", async (t) => {
         `${office.slug}: a failed attempt must not look like a successful check`,
       );
       assert.ok(
-        html.includes(`We couldn't refresh ${office.name} this time.`),
+        html.includes(`The ${office.name} source was unavailable at the last check.`),
         `${office.slug} explains the search impact`,
       );
     }
@@ -72,7 +72,7 @@ test("custom origins are https-only bare origins (+2 more)", async (t) => {
   if (!freshness.offices.some((office) => office.status === "error")) {
     assert.doesNotMatch(
       html,
-      /We couldn't refresh [^<]+ this time\./,
+      /The [^<]+ source was unavailable at the last check\./,
       "no office claims a failed refresh when every office was read",
     );
   }

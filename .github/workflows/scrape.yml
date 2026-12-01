@@ -69,6 +69,10 @@ jobs:
         run: npm ci --ignore-scripts
 
       - name: Ingest official office decisions
+        id: ingest
+        # A stale office must not stop the other offices from being committed;
+        # the final gate below turns the failed outcome red.
+        continue-on-error: true
         run: node tools/scrape-embassies.mjs
 
       - name: Verify embassy checksums
@@ -83,10 +87,19 @@ jobs:
         # commit so a data push can never leave them stale.
         run: npm run rebuild:pages
 
+      - name: Verify data invariants and update baseline
+        id: invariants
+        # Runs after freshness.json is rebuilt, so the manifest, office files
+        # and freshness agree. A total that fell or a report date that moved
+        # backwards aborts here; a bad ingest can never bless itself.
+        run: node tools/verify-data-invariants.mjs --write-baseline
+
       - name: Verify the full site build
+        id: build
         run: npm run build
 
       - name: Run the full Node suite against the rebuilt data
+        id: tests
         # The page-level tests compare generated HTML with data/. The root pages
         # are only the last committed snapshot, so after a scrape they are one
         # data refresh behind; the build output is what this run produced.
@@ -95,6 +108,10 @@ jobs:
         run: node --test tests/*.test.mjs
 
       - name: Commit updated data and derived pages
+        # Commit good offices even when another office is stale or quarantined.
+        # Never commit after an invariant violation: the final check below still
+        # fails the run so the gap is visible.
+        if: always() && steps.invariants.outcome == 'success' && steps.build.outcome == 'success' && steps.tests.outcome == 'success'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
@@ -104,3 +121,40 @@ jobs:
           # ignore: the embassy file is cumulative, so the next run re-derives
           # any missing rows by IRL dedupe and reconciles automatically.
           git push || echo "push failed - next scheduled run reconciles"
+
+      # The retention workflow's own daily cron has never been delivered, so
+      # the seven-day purge rides this schedule instead. always() keeps it
+      # running when an earlier scrape step fails: the endpoint prunes by age,
+      # not by whether this run produced new data.
+      - name: Purge week-old suggestion and correction rows
+        if: always()
+        env:
+          APP_BASE_URL: ${{ vars.APP_BASE_URL || 'https://irishvisaupdatetracker.pages.dev' }}
+          RETENTION_SECRET: ${{ secrets.ALERTS_CRON_SECRET || secrets.SCRAPER_CRON_SECRET }}
+        run: |
+          if [ -z "${RETENTION_SECRET}" ]; then
+            echo "::error::ALERTS_CRON_SECRET / SCRAPER_CRON_SECRET is not configured; suggestion and correction rows would outlive their seven-day window."
+            exit 1
+          fi
+          response=$(curl --fail-with-body --silent --show-error \
+            --retry 3 --retry-delay 10 --max-time 60 \
+            -X POST \
+            -H "X-Cron-Secret: ${RETENTION_SECRET}" \
+            -H "Accept: application/json" \
+            "${APP_BASE_URL%/}/api/admin/retention")
+          printf '%s\n' "$response"
+          printf '%s' "$response" | jq -e '.ok == true' > /dev/null || {
+            echo "::error::Retention endpoint did not confirm the purge"
+            exit 1
+          }
+
+      - name: Fail when an office could not refresh
+        # The commit above deliberately preserves good offices. This final gate
+        # makes a source-shape, monotonicity, OCR or stale-office gap red.
+        if: always()
+        run: |
+          if [ "${{ steps.ingest.outcome }}" != "success" ]; then
+            echo "::error::At least one office ingest failed; see the ingest step."
+            exit 1
+          fi
+          node tools/verify-data-invariants.mjs --require-official --pages .pages-dist

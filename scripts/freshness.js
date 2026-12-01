@@ -242,7 +242,11 @@
 
   function warning(office, view) {
     if (office.status === 'error') {
-      return office.note || 'The tracker could not read a newer official file for this office.';
+      var checked = checkedStamp(office.last_success_at || office.checked_at);
+      var report = longDate(office.report_date);
+      return 'The ' + (office.name || 'office') + ' source was unavailable at the ' +
+        'last check' + (checked ? ' (last successful check ' + checked + ')' : '') +
+        (report ? '; the latest official report shown is ' + report + '.' : '.');
     }
     if (view.overdue) {
       return 'This office report is overdue: expected since ' + longDate(view.due_at) + '.' +
@@ -259,7 +263,7 @@
     var report = longDate(view.report_date);
     var missing = ' A decision published after that may not appear in a search yet.';
     if (view.status === 'error') {
-      return 'We couldn\'t refresh ' + name + ' this time.' +
+      return 'The ' + name + ' source was unavailable at the last check.' +
         (report ? ' The latest official report is ' + report + '.' : '') + missing;
     }
     if (view.overdue) {
@@ -313,7 +317,7 @@
       status_tone: statusTone,
       attention: Boolean(statusTone)
     };
-    view.status_label = status === 'error' ? 'Couldn\'t refresh' : overdue ? 'Report overdue' :
+    view.status_label = status === 'error' ? 'Source unavailable' : overdue ? 'Report overdue' :
       (office.status_label || (office.snapshot ? 'Snapshot' : status.charAt(0).toUpperCase() + status.slice(1)));
     view.observation_note = observationNote(office);
     view.summary = summary(office, view);

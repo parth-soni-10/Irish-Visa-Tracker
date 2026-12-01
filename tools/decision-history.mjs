@@ -6,16 +6,39 @@
  * so the latest row wins when a number is published again.
  */
 export function mergeDecisionHistory(existing, incoming) {
-  const byNumber = new Map();
+  const byKey = new Map();
+  const keyByNumber = new Map();
+
+  const keyFor = (row) => {
+    const number = String(row && row.number != null ? row.number : '').trim();
+    if (!number) return null;
+    return `${String(row && row.date || '')}|${number}`;
+  };
 
   for (const row of Array.isArray(existing) ? existing : []) {
-    const number = String(row && row.number != null ? row.number : '').trim();
-    if (number) byNumber.set(number, row);
+    const key = keyFor(row);
+    if (!key) continue;
+    byKey.set(key, row);
+    keyByNumber.set(String(row.number).trim(), key);
   }
   for (const row of Array.isArray(incoming) ? incoming : []) {
-    const number = String(row && row.number != null ? row.number : '').trim();
-    if (number) byNumber.set(number, row);
+    const key = keyFor(row);
+    if (!key) continue;
+    const number = String(row.number).trim();
+    const previousKey = keyByNumber.get(number);
+    // A number is stable across reports. If the same number reappears under a
+    // new date, move it rather than keeping both rows; independent copies of
+    // the same (date, number) still collapse to one.
+    if (previousKey && previousKey !== key) byKey.delete(previousKey);
+    byKey.set(key, row);
+    keyByNumber.set(number, key);
   }
 
-  return [...byNumber.values()];
+  return [...byKey.values()].sort((a, b) => {
+    const date = String(a && a.date || '').localeCompare(String(b && b.date || ''));
+    if (date) return date;
+    return String(a && a.number || '').localeCompare(String(b && b.number || ''), undefined, {
+      numeric: true,
+    });
+  });
 }

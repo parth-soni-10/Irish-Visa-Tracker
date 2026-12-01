@@ -57,5 +57,8 @@ _headers
 record_web_vitals.py
 perf/
 
+# Raw source files are committed for audit/replay, not served by the site.
+data/source-artifacts/
+
 # Generated accessibility audit output.
 accessibility-report.md

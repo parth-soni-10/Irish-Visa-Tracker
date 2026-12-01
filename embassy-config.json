@@ -10,6 +10,8 @@
       "schedule": "daily-11ist",
       "parser": "ods-cumulative",
       "decisionCols": { "number": 0, "decision": 2, "date": 1 },
+      "minRows": 1000,
+      "requiredMarkers": [],
       "enabled": true
     },
     {
@@ -21,6 +23,8 @@
       "url": "https://www.ireland.ie/en/china/beijing/services/visas/visa-decisions/",
       "schedule": "weekly-monday",
       "parser": "ods-cumulative",
+      "minRows": 1000,
+      "requiredMarkers": ["decisions?\\s+for\\s+period", "approved", "refused"],
       "enabled": true
     },
     {
@@ -32,6 +36,8 @@
       "url": "https://www.irishimmigration.ie/visa-decisions/",
       "schedule": "weekly-tuesday",
       "parser": "html-paginated",
+      "minRows": 1,
+      "requiredMarkers": ["Application\\s*(?:Number\\s*)?Decision", "Approved|Refused"],
       "enabled": true
     },
     {
@@ -43,6 +49,8 @@
       "url": "https://www.ireland.ie/en/uae/abudhabi/services/visas/weekly-decision-reports/",
       "schedule": "weekly-friday",
       "parser": "pdf-weekly",
+      "minRows": 10,
+      "requiredMarkers": ["decisions?\\s+for\\s+period", "approved", "refused"],
       "enabled": true
     },
     {
@@ -54,6 +62,8 @@
       "url": "https://www.ireland.ie/en/nigeria/abuja/services/visas/weekly-decision-reports/",
       "schedule": "weekly-sunday",
       "parser": "pdf-weekly",
+      "minRows": 10,
+      "requiredMarkers": ["decisions?\\s+for\\s+period", "approved", "refused"],
       "enabled": true
     },
     {
@@ -65,6 +75,8 @@
       "url": "https://www.ireland.ie/en/turkiye/ankara/services/visas/weekly-decision-report/",
       "schedule": "weekly-sunday",
       "parser": "pdf-weekly",
+      "minRows": 10,
+      "requiredMarkers": ["decisions?\\s+for\\s+period", "approved", "refused"],
       "enabled": true
     }
   ]

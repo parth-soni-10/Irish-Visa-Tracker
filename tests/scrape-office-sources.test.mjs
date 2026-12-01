@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 
-import { fetchArchivedPage, ingestOffice } from '../tools/scrape-embassies.mjs';
+import { fetchArchivedPage, ingestOffice, savePageNow, validateOfficeSource } from '../tools/scrape-embassies.mjs';
 
 /**
  * Minimal text-layer PDF fixture, the same shape the real weekly and
@@ -87,6 +87,24 @@ const BEIJING = {
   kind: 'cumulative',
   official: 'Embassy of Ireland, Beijing'
 };
+
+test('office source canary refuses a thin or regressed file', () => {
+  const base = {
+    slug: 'abuja',
+    config: { kind: 'pdf', minRows: 10, requiredMarkers: ['Decisions for period', 'Approved'] },
+    text: 'Decisions for period from 01/11/2026 to 07/11/2026\nApproved',
+    rows: Array.from({ length: 10 }, (_, index) => ({ number: String(40000000 + index), decision: 'Approved' })),
+    reportDate: '2026-11-07',
+    previous: { report_date: '2026-11-01' },
+  };
+  validateOfficeSource(base);
+  assert.throws(() => validateOfficeSource({ ...base, rows: base.rows.slice(0, 3) }), /source shape/);
+  assert.throws(() => validateOfficeSource({ ...base, text: 'no marker here' }), /missing marker/);
+  assert.throws(
+    () => validateOfficeSource({ ...base, reportDate: '2026-10-31' }),
+    /precedes stored/
+  );
+});
 
 const ABUJA = {
   name: 'Abuja',
@@ -172,6 +190,23 @@ test("Beijing ingests the cumulative PDF it switched to from ODS (+2 more)", asy
     assert.match(summary.note, /labelled up to 2026-11-14/);
     assert.match(summary.note, /covers up to 2026-11-07/);
     assert.equal(summary.status, 'official');
+  } finally {
+    fs.rmSync(state.dir, { recursive: true, force: true });
+  }
+})();
+  await (async () => {
+  const state = setup();
+  const url = 'https://example.test/abuja/week.pdf';
+  const html = `<html><body><a href="/abuja/week.pdf">Abuja Visa Decisions 01 November to 07 November 2026</a></body></html>`;
+  const files = { [url]: fixturePdf({ periodStart: '01/11/2026', periodEnd: '07/11/2026', rows: rows(11) }) };
+  try {
+    const first = await ingestOffice('abuja', ABUJA, context(state, html, files));
+    const firstBytes = fs.readFileSync(path.join(state.dataDir, 'embassy-abuja.json'));
+    const second = await ingestOffice('abuja', ABUJA, context(state, html, files));
+    const secondBytes = fs.readFileSync(path.join(state.dataDir, 'embassy-abuja.json'));
+    assert.deepEqual(secondBytes, firstBytes, 'a repeat ingest rewrote the office snapshot');
+    assert.equal(second.fetched_at, first.fetched_at, 'a repeat ingest churned fetched_at');
+    assert.equal(second.decisions, first.decisions);
   } finally {
     fs.rmSync(state.dir, { recursive: true, force: true });
   }
@@ -271,13 +306,121 @@ test('Dublin refuses an archive capture older than the stored snapshot', async (
     fetchPage: async () => {
       throw new Error('HTTP 403 for https://example.test/dublin/visa-decisions/');
     },
-    fetchArchivedPage: async () => ({ html: DUBLIN_HTML, capturedAt: '2026-11-22T15:26:20.000Z' })
+    fetchArchivedPage: async () => ({ html: DUBLIN_HTML, capturedAt: '2026-11-22T15:26:20.000Z' }),
+    savePageNow: async () => {
+      throw new Error('Save Page Now refused the capture with HTTP 429 (Retry-After: 120).');
+    }
   };
 
   try {
     await assert.rejects(
       () => ingestOffice('dublin', DUBLIN, ctx),
-      /not newer than the stored snapshot \(2026-11-30\)/
+      /not newer than the stored snapshot \(2026-11-30\).*Save Page Now also failed/
+    );
+  } finally {
+    fs.rmSync(state.dir, { recursive: true, force: true });
+  }
+});
+
+test('Dublin accepts a later capture on the same report date', async () => {
+  const state = setup();
+  fs.writeFileSync(
+    path.join(state.dataDir, 'embassy-dublin.json'),
+    JSON.stringify({
+      decisions: [
+        { date: '2026-11-30', number: '11111111', decision: 'Approved', embassy: 'dublin', date_basis: 'fetched' }
+      ],
+      report_date: '2026-11-30',
+      fetched_at: '2026-11-30T10:19:00.000Z'
+    })
+  );
+  let saveCalls = 0;
+  const ctx = {
+    ...context(state, '', {}),
+    fetchPage: async () => {
+      throw new Error('HTTP 403 for https://example.test/dublin/visa-decisions/');
+    },
+    fetchArchivedPage: async () => ({ html: DUBLIN_HTML, capturedAt: '2026-11-30T16:18:33.000Z' }),
+    savePageNow: async () => {
+      saveCalls += 1;
+      return { html: DUBLIN_HTML, capturedAt: '2026-12-01T12:00:00.000Z' };
+    }
+  };
+
+  try {
+    const summary = await ingestOffice('dublin', DUBLIN, ctx);
+
+    assert.equal(summary.report_date, '2026-11-30');
+    assert.equal(summary.fetched_at, '2026-11-30T16:18:33.000Z');
+    assert.equal(saveCalls, 0, 'a later same-date capture is enough');
+    const stored = JSON.parse(fs.readFileSync(path.join(state.dataDir, 'embassy-dublin.json'), 'utf8'));
+    assert.equal(stored.fetched_at, '2026-11-30T16:18:33.000Z');
+  } finally {
+    fs.rmSync(state.dir, { recursive: true, force: true });
+  }
+});
+
+test('Dublin requests Save Page Now when the newest archive capture is older', async () => {
+  const state = setup();
+  fs.writeFileSync(
+    path.join(state.dataDir, 'embassy-dublin.json'),
+    JSON.stringify({
+      decisions: [],
+      report_date: '2026-11-30',
+      fetched_at: '2026-11-30T10:19:00.000Z'
+    })
+  );
+  let saveCalls = 0;
+  const ctx = {
+    ...context(state, '', {}),
+    fetchPage: async () => {
+      throw new Error('HTTP 403 for https://example.test/dublin/visa-decisions/');
+    },
+    fetchArchivedPage: async () => ({ html: DUBLIN_HTML, capturedAt: '2026-11-29T16:18:33.000Z' }),
+    savePageNow: async () => {
+      saveCalls += 1;
+      return { html: DUBLIN_HTML, capturedAt: '2026-12-01T12:00:00.000Z' };
+    }
+  };
+
+  try {
+    const summary = await ingestOffice('dublin', DUBLIN, ctx);
+
+    assert.equal(saveCalls, 1);
+    assert.equal(summary.report_date, '2026-12-01');
+    assert.match(summary.note, /Save Page Now capture from 2026-12-01/);
+    const stored = JSON.parse(fs.readFileSync(path.join(state.dataDir, 'embassy-dublin.json'), 'utf8'));
+    assert.equal(stored.fetched_at, '2026-12-01T12:00:00.000Z');
+  } finally {
+    fs.rmSync(state.dir, { recursive: true, force: true });
+  }
+});
+
+test('Dublin refuses an earlier capture on the same report date', async () => {
+  const state = setup();
+  fs.writeFileSync(
+    path.join(state.dataDir, 'embassy-dublin.json'),
+    JSON.stringify({
+      decisions: [],
+      report_date: '2026-11-30',
+      fetched_at: '2026-11-30T16:00:00.000Z'
+    })
+  );
+  const ctx = {
+    ...context(state, '', {}),
+    fetchPage: async () => {
+      throw new Error('HTTP 403 for https://example.test/dublin/visa-decisions/');
+    },
+    fetchArchivedPage: async () => ({ html: DUBLIN_HTML, capturedAt: '2026-11-30T12:00:00.000Z' }),
+    savePageNow: async () => {
+      throw new Error('Save Page Now refused the capture with HTTP 429.');
+    }
+  };
+
+  try {
+    await assert.rejects(
+      () => ingestOffice('dublin', DUBLIN, ctx),
+      /not newer than the stored snapshot \(2026-11-30\).*Save Page Now also failed/
     );
   } finally {
     fs.rmSync(state.dir, { recursive: true, force: true });
@@ -313,4 +456,49 @@ test('archive lookup picks the newest HTTP 200 capture', async () => {
 test('archive lookup reports a missing capture as null', async () => {
   const fetchImpl = async () => ({ ok: true, json: async () => [] });
   assert.equal(await fetchArchivedPage('https://example.test/page', fetchImpl), null);
+});
+
+test('Save Page Now follows its capture location to the raw archived page', async () => {
+  const calls = [];
+  const fetchImpl = async (url) => {
+    calls.push(url);
+    if (calls.length === 1) {
+      return {
+        ok: true,
+        status: 200,
+        url: 'https://web.archive.org/web/20261201120000/https://example.test/page',
+        headers: new Headers({
+          'content-location': '/web/20261201120000/https://example.test/page'
+        }),
+        text: async () => ''
+      };
+    }
+    return { ok: true, status: 200, text: async () => '<html>saved</html>' };
+  };
+
+  const saved = await savePageNow('https://example.test/page', fetchImpl);
+
+  assert.equal(saved.capturedAt, '2026-12-01T12:00:00.000Z');
+  assert.equal(saved.html, '<html>saved</html>');
+  assert.match(calls[0], /web\.archive\.org\/save\/https:\/\/example\.test\/page$/);
+  assert.match(calls[1], /20261201120000id_\/https:\/\/example\.test\/page$/);
+});
+
+test('Save Page Now reports a refusal with its status and Retry-After', async () => {
+  const fetchImpl = async () => ({
+    ok: false,
+    status: 429,
+    headers: new Headers({ 'retry-after': '120' }),
+    text: async () => '<html><title>Wayback Machine</title><script>noisy</script>' +
+      '<body>rate limited</body></html>'
+  });
+
+  await assert.rejects(() => savePageNow('https://example.test/page', fetchImpl), (error) => {
+    assert.match(error.message, /Save Page Now refused the capture with HTTP 429/);
+    assert.match(error.message, /Retry-After: 120/);
+    assert.match(error.message, /Wayback Machine/);
+    assert.match(error.message, /rate limited/);
+    assert.doesNotMatch(error.message, /<script|noisy/);
+    return true;
+  });
 });

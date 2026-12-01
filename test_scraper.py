@@ -210,10 +210,13 @@ class MainPlaceholderTests(unittest.TestCase):
         source_irls.extend("IRL" + irl for irl in new_irls)
         source_irls = list(dict.fromkeys(source_irls))
         df = scraper.pd.DataFrame(
-            [[irl, "Granted"] for irl in source_irls],
+            [[irl, "Approved"] for irl in source_irls],
             columns=["IRL Number", "Decision"],
         )
         with patch("scraper.now_ist", return_value=now), \
+             patch("scraper.MIN_SOURCE_ROWS", 1), \
+             patch("scraper.MAX_LATE_BUSINESS_DAYS", 30), \
+             patch("scraper._stored_file_date", return_value=None), \
              patch("scraper.load_history", return_value=existing_rows), \
              patch("scraper.check_holiday", return_value=holiday), \
              patch("scraper._closure_dates", return_value=set(closure_dates or ())), \
@@ -268,7 +271,7 @@ class MainPlaceholderTests(unittest.TestCase):
         self.assertIsNone(exited)
         push.assert_called_once()
         self.assertEqual(push.call_args.args[1],
-                         [{"date": "2026-08-12", "irl": "IRL101", "decision": "Granted"}])
+                         [{"date": "2026-08-12", "irl": "IRL101", "decision": "Approved"}])
         set_ph.assert_not_called()
         clear_ph.assert_called_once()
         self.assertEqual(clear_ph.call_args.args[1], "2026-08-12")
@@ -363,7 +366,7 @@ class MainPlaceholderTests(unittest.TestCase):
         push, set_ph, clear_ph, exited, upd_meta, save = self.run_main(
             now, existing, new_irls=("100",))
         self.assertIsNone(exited)
-        self.assertEqual(existing[0], ["2026-08-12", "IRL100", "Granted"])
+        self.assertEqual(existing[0], ["2026-08-12", "IRL100", "Approved"])
         push.assert_not_called()
         set_ph.assert_not_called()
         clear_ph.assert_not_called()
@@ -791,6 +794,55 @@ class RunMetaTests(unittest.TestCase):
         upd_meta.assert_called_once()
         self.assertTrue(upd_meta.call_args.args[0]["ok"])
         self.assertEqual(upd_meta.call_args.args[0]["newRows"], 0)
+class SourceShapeGuardTests(unittest.TestCase):
+    """A 200 response is not an ingest until the source shape is safe."""
+
+    TODAY = datetime(2026, 12, 1, 12, 0, tzinfo=timezone.utc)
+
+    def test_rejects_too_few_rows(self):
+        with patch("scraper.MIN_SOURCE_ROWS", 1000):
+            with self.assertRaisesRegex(ValueError, "source shape: only 1"):
+                scraper.validate_source_shape(
+                    {"123456": "Approved"}, "2026-12-01", [], self.TODAY)
+
+    def test_rejects_unexpected_decision(self):
+        with patch("scraper.MIN_SOURCE_ROWS", 1):
+            with self.assertRaisesRegex(ValueError, "unexpected decisions"):
+                scraper.validate_source_shape(
+                    {"123456": "Maybe"}, "2026-12-01", [], self.TODAY)
+
+    def test_rejects_future_and_stale_report_dates(self):
+        with patch("scraper.MIN_SOURCE_ROWS", 1):
+            with self.assertRaisesRegex(ValueError, "future report date"):
+                scraper.validate_source_shape(
+                    {"123456": "Approved"}, "2026-12-02", [], self.TODAY)
+            with self.assertRaisesRegex(ValueError, "older than the allowed"):
+                scraper.validate_source_shape(
+                    {"123456": "Approved"}, "2026-11-20", [], self.TODAY)
+
+    def test_rejects_a_smaller_cumulative_file(self):
+        existing = [["2026-11-30", "123456", "Approved"],
+                    ["2026-11-30", "123457", "Refused"]]
+        with patch("scraper.MIN_SOURCE_ROWS", 1):
+            with self.assertRaisesRegex(ValueError, "cumulative regression"):
+                scraper.validate_cumulative_source(
+                    existing, {"123456": "Approved"}, "2026-11-30")
+
+    def test_rejects_an_older_report_date(self):
+        existing = [["2026-11-30", "123456", "Approved"]]
+        with self.assertRaisesRegex(ValueError, "report 2026-11-29"):
+            scraper.validate_cumulative_source(
+                existing, {"123456": "Approved"}, "2026-11-29",
+                stored_report_date="2026-11-30")
+
+    def test_push_new_rows_does_not_duplicate_a_date_irl_pair(self):
+        rows = [["2026-12-01", "123456", "Approved"]]
+        scraper.push_new_rows(rows, [
+            {"date": "2026-12-01", "irl": "123456", "decision": "Refused"},
+            {"date": "2026-12-01", "irl": "123457", "decision": "Approved"},
+        ])
+        self.assertEqual(len(rows), 2)
+        self.assertEqual(rows[0], ["2026-12-01", "123456", "Approved"])
 
 
 if __name__ == "__main__":

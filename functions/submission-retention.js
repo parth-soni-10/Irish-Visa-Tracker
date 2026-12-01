@@ -22,21 +22,37 @@ function changesOf(result) {
   return Number.isFinite(count) ? Number(count) : 0;
 }
 
+const FEEDBACK_WHERE = "form IN ('suggestions', 'corrections', 'feedback') AND created_at < datetime('now', ?)";
+
 /**
- * Delete suggestion and correction rows past the retention window.
+ * Count then delete suggestion and correction rows past the retention window.
  *
  * Timeline rows are left alone: they feed the public community aggregate, and a
  * week of failed syncs must not silently erase them.
  *
- * @returns {Promise<number>} rows deleted, or 0 when the database is missing or the delete failed
+ * The expired count is taken first so the endpoint can report both numbers. A
+ * caught D1 delete failure would otherwise return 0 and look identical to a
+ * clean run with nothing to prune.
+ *
+ * @returns {Promise<{found: number|null, deleted: number}>} expired rows found
+ *   (null when the count failed) and rows deleted (0 when the delete failed)
  */
-export async function deleteOldFeedbackRows(env) {
-  if (!env || !env.DB) return 0;
+export async function pruneOldFeedbackRows(env) {
+  if (!env || !env.DB) return { found: null, deleted: 0 };
+  const expired = await env.DB.prepare(
+    `SELECT COUNT(*) AS expired_rows FROM submissions WHERE ${FEEDBACK_WHERE}`
+  ).bind(`-${FEEDBACK_RETENTION_DAYS} days`).first().catch((error) => {
+    console.warn('feedback retention count failed:', error.message);
+    return null;
+  });
+  const found = expired && Number.isFinite(Number(expired.expired_rows))
+    ? Number(expired.expired_rows)
+    : null;
   const result = await env.DB.prepare(
-    "DELETE FROM submissions WHERE form IN ('suggestions', 'corrections', 'feedback') AND created_at < datetime('now', ?)"
+    `DELETE FROM submissions WHERE ${FEEDBACK_WHERE}`
   ).bind(`-${FEEDBACK_RETENTION_DAYS} days`).run().catch((error) => {
     console.warn('feedback retention delete failed:', error.message);
     return null;
   });
-  return changesOf(result);
+  return { found, deleted: changesOf(result) };
 }

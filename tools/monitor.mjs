@@ -1,9 +1,9 @@
 /**
- * External uptime and data-freshness check.
+ * External uptime and per-office data-freshness check.
  *
  * Runs from GitHub Actions (outside Cloudflare), so it still detects a broken
  * Pages deployment when the Worker monitor itself cannot run. It is deliberately
- * dependency-free and read-only: GET /api/health plus the public data manifest.
+ * dependency-free and read-only: GET /api/health plus the public freshness file.
  *
  *   node tools/monitor.mjs
  *   MONITOR_BASE_URL=http://127.0.0.1:8788 node tools/monitor.mjs
@@ -15,10 +15,9 @@
 import process from 'node:process';
 
 import { sendAlert } from './alert-webhook.mjs';
+import { formatStaleOffice, staleOffices } from './dead-man.mjs';
 
 const BASE_URL = String(process.env.MONITOR_BASE_URL || 'https://irishvisaupdatetracker.pages.dev').replace(/\/+$/, '');
-const configuredMaxAge = Number(process.env.MAX_DATA_AGE_HOURS);
-const MAX_DATA_AGE_HOURS = Number.isFinite(configuredMaxAge) && configuredMaxAge > 0 ? configuredMaxAge : 72;
 const failures = [];
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -69,21 +68,19 @@ async function checkHealth() {
 
 async function checkFreshness() {
   try {
-    const { response, text } = await get('/data/data_manifest.json');
-    const manifest = parseJson(text);
-    const generatedAt = manifest && Date.parse(manifest.generated_at);
-    if (response.status !== 200 || !manifest || !Number.isFinite(generatedAt)) {
-      failures.push(`data manifest: HTTP ${response.status}, missing generated_at`);
+    const { response, text } = await get('/data/freshness.json');
+    const freshness = parseJson(text);
+    const generatedAt = freshness && Date.parse(freshness.generated_at);
+    if (response.status !== 200 || !freshness || !Array.isArray(freshness.offices) || !Number.isFinite(generatedAt)) {
+      failures.push(`freshness: HTTP ${response.status}, missing generated_at/offices`);
       return;
     }
-    const ageHours = (Date.now() - generatedAt) / 3600000;
-    if (ageHours > MAX_DATA_AGE_HOURS) {
-      failures.push(`data: last generated ${Math.round(ageHours)}h ago (limit ${MAX_DATA_AGE_HOURS}h)`);
-      return;
-    }
-    console.log(`PASS data manifest (generated ${Math.round(ageHours)}h ago)`);
+    const stale = staleOffices(freshness);
+    for (const office of stale) failures.push(`freshness: ${formatStaleOffice(office)}`);
+    if (stale.length) return;
+    console.log(`PASS freshness (${freshness.offices.length} offices within their cadence)`);
   } catch (error) {
-    failures.push(`data manifest: ${String(error.message || error).slice(0, 300)}`);
+    failures.push(`freshness: ${String(error.message || error).slice(0, 300)}`);
   }
 }
 

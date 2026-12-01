@@ -76,4 +76,9 @@ test("re-merging the current weekly report preserves every archived row (+2 more
     );
   }
 })();
+  await (async () => {
+  const once = mergeDecisionHistory(offices[0].decisions, offices[0].decisions);
+  const twice = mergeDecisionHistory(once, offices[0].decisions);
+  assert.deepEqual(twice, once, 'a second merge must be byte-stable');
+})();
 });

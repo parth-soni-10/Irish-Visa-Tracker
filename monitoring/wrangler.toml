@@ -19,7 +19,16 @@ head_sampling_rate = 1
 invocation_logs = true
 
 [triggers]
-crons = ["*/10 * * * *"]
+crons = [
+  "*/10 * * * *",       # health + per-office freshness dead-man
+  "30 6 * * 1-5",      # dispatch scrape.yml after the New Delhi window
+  "0 7 * * *",         # retention purge, independent of GitHub
+  "30 7 * * *",        # dispatch source-contract.yml
+  "0 8 * * 0,2,5,6",   # dispatch scrape.yml after the weekly windows
+  "30 17 * * *",       # dispatch track_1g.yml after the archive's ~17:00 capture
+  "15 * * * *"          # decision alerts safety net
+]
 
 [vars]
 APP_BASE_URL = "https://irishvisaupdatetracker.pages.dev"
+GITHUB_REPO = "parth-soni-10/Irish-Visa-Tracker"

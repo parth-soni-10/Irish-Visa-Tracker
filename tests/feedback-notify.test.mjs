@@ -17,7 +17,7 @@ import {
 } from '../functions/feedback-notify.js';
 import {
   FEEDBACK_RETENTION_DAYS,
-  deleteOldFeedbackRows
+  pruneOldFeedbackRows
 } from '../functions/submission-retention.js';
 import { handleTelegramWebhook } from '../functions/telegram.js';
 import router from '../functions/_router.js';
@@ -61,6 +61,7 @@ function makeDb({ notifyChats = [], rateCounts = () => 1 } = {}) {
           return { success: true };
         },
         async first() {
+          if (/SELECT COUNT\(\*\) AS expired_rows FROM submissions/i.test(sql)) return { expired_rows: 3 };
           if (/RETURNING count/i.test(sql)) return { count: rateCounts(statement.args[0]) };
           return null;
         },
@@ -214,9 +215,9 @@ test('a suggestion DM names the sender and quotes the message (+4 more)', async 
 test('week-old suggestions and corrections are deleted; timelines are not', async () => {
   assert.equal(FEEDBACK_RETENTION_DAYS, 7);
   const { db, deletes } = makeDb();
-  const removed = await deleteOldFeedbackRows(telegramEnv(db));
+  const pruned = await pruneOldFeedbackRows(telegramEnv(db));
 
-  assert.equal(removed, 3);
+  assert.deepEqual(pruned, { found: 3, deleted: 3 });
   assert.equal(deletes.length, 1);
   assert.match(deletes[0].sql, /DELETE FROM submissions/i);
   assert.match(deletes[0].sql, /'suggestions', 'corrections', 'feedback'/);

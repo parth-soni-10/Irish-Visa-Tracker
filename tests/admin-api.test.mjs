@@ -35,7 +35,7 @@ function authHeader(token) {
 }
 
 /** Small stateful D1 stand-in for the admin tables and metric queries. */
-function adminDB() {
+function adminDB({ failDeletes = false } = {}) {
   const tokens = new Map();
   const deletes = [];
   return {
@@ -46,6 +46,9 @@ function adminDB() {
         args: [],
         bind(...args) { this.args = args; return this; },
         async first() {
+          if (/SELECT COUNT\(\*\) AS expired_rows FROM conversion_events/.test(sql)) return { expired_rows: 4 };
+          if (/SELECT COUNT\(\*\) AS expired_rows FROM rate_limits/.test(sql)) return { expired_rows: 2 };
+          if (/SELECT COUNT\(\*\) AS expired_rows FROM submissions/.test(sql)) return { expired_rows: 3 };
           if (/SELECT last_used_at FROM admin_tokens/.test(sql)) return { last_used_at: null };
           if (/FROM telegram_subscriptions/.test(sql)) return { total: 3, active: 2 };
           if (/FROM admin_tokens\s+WHERE token_hash/.test(sql)) {
@@ -100,6 +103,7 @@ function adminDB() {
           return { results: [] };
         },
         async run() {
+          if (failDeletes && /^DELETE/.test(sql.trim())) throw new Error('D1 delete failed');
           if (/CREATE TABLE|CREATE INDEX|ALTER TABLE/.test(sql)) return { success: true };
           if (/DELETE FROM conversion_events/.test(sql)) {
             deletes.push({ sql, args: this.args });
@@ -215,6 +219,20 @@ test("admin endpoints reject a missing or invalid bearer token (+2 more)", async
 })();
 });
 
+test("a caught retention delete still reports the expired rows it found", async () => {
+  const environment = { ...env(), DB: adminDB({ failDeletes: true }) };
+  const response = await handleRetention(
+    request('/api/admin/retention', { method: 'POST', headers: authHeader(BOOTSTRAP) }),
+    environment
+  );
+  assert.equal(response.status, 200);
+  const body = await response.json();
+  // The delete was caught, so it reports 0; the count taken before the delete
+  // proves those rows existed instead of the zero looking like a clean run.
+  assert.deepEqual(body.found, { conversionEvents: 4, rateLimits: 2, formSubmissions: 3 });
+  assert.deepEqual(body.deleted, { conversionEvents: 0, rateLimits: 0, formSubmissions: 0 });
+});
+
 test("retention deletes aggregate rows and week-old form entries (+2 more)", async () => {
   await (async () => {
   const environment = env();
@@ -224,14 +242,16 @@ test("retention deletes aggregate rows and week-old form entries (+2 more)", asy
   );
   assert.equal(response.status, 200);
   const body = await response.json();
+  assert.deepEqual(body.found, { conversionEvents: 4, rateLimits: 2, formSubmissions: 3 });
   assert.deepEqual(body.deleted, { conversionEvents: 4, rateLimits: 2, formSubmissions: 3 });
   assert.equal(body.retention.conversionEventDays, 180);
   assert.equal(body.retention.formSubmissionDays, 7);
   assert.equal(environment.DB.deletes.length, 3);
-  assert.match(environment.DB.deletes[0].sql, /conversion_events/);
-  assert.match(environment.DB.deletes[1].sql, /rate_limits/);
-  assert.match(environment.DB.deletes[2].sql, /DELETE FROM submissions/);
-  assert.doesNotMatch(environment.DB.deletes[2].sql, /timelines/);
+  const deletedSql = environment.DB.deletes.map((entry) => entry.sql);
+  assert.ok(deletedSql.some((sql) => /DELETE FROM conversion_events/.test(sql)));
+  assert.ok(deletedSql.some((sql) => /DELETE FROM rate_limits/.test(sql)));
+  assert.ok(deletedSql.some((sql) => /DELETE FROM submissions/.test(sql)));
+  assert.ok(!deletedSql.some((sql) => /timelines/.test(sql)));
 })();
 
   await (async () => {

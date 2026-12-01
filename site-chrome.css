@@ -386,6 +386,12 @@ html[data-theme="dark"] .sitebar-footer .brand img {
     overscroll-behavior: contain;
     padding-bottom: max(24px, env(safe-area-inset-bottom));
   }
+  .sitebar-mobile-panel > a {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 10px 12px;
+  }
 }
 
 .sitebar-footer {

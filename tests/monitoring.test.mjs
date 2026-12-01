@@ -4,6 +4,7 @@ import { test } from 'node:test';
 import monitor from '../monitoring/worker.js';
 import { buildWebhookPayload, sendAlert } from '../tools/alert-webhook.mjs';
 import { getRequestId, logEvent, logRequest, withRequestId } from '../functions/monitoring.js';
+import { officeLimitDays, staleOffices } from '../tools/dead-man.mjs';
 
 test("structured logs are JSON and omit query strings (+2 more)", async () => {
   await (async () => {
@@ -53,6 +54,28 @@ test("structured logs are JSON and omit query strings (+2 more)", async () => {
 })();
 });
 
+test('evening 1G cron dispatches the workflow', async () => {
+  const originalFetch = globalThis.fetch;
+  const calls = [];
+  globalThis.fetch = async (url, options) => {
+    calls.push({ url: String(url), options });
+    return new Response(null, { status: 204 });
+  };
+  try {
+    const result = await monitor.scheduled({ cron: '30 17 * * *' }, {
+      GITHUB_DISPATCH_TOKEN: 'fixture-token',
+      GITHUB_REPO: 'owner/repo'
+    });
+    assert.equal(result.ok, true);
+    assert.equal(calls.length, 1);
+    assert.match(calls[0].url, /actions\/workflows\/track_1g\.yml\/dispatches$/);
+    assert.equal(calls[0].options.method, 'POST');
+    assert.deepEqual(JSON.parse(calls[0].options.body), { ref: 'main', inputs: {} });
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
 test("webhook payloads match the configured provider (+2 more)", async () => {
   await (async () => {
   assert.deepEqual(buildWebhookPayload('https://hooks.slack.com/services/x', 'down'), { text: 'down' });
@@ -75,12 +98,25 @@ test("webhook payloads match the configured provider (+2 more)", async () => {
   await (async () => {
   const originalFetch = globalThis.fetch;
   globalThis.fetch = async (url) => {
-    assert.equal(String(url), 'https://tracker.test/api/health');
-    return new Response(JSON.stringify({
-      status: 'healthy',
-      services: { database: 'healthy', storage: 'healthy' },
-      commit: 'abc123'
-    }), { status: 200, headers: { 'Content-Type': 'application/json' } });
+    if (String(url) === 'https://tracker.test/api/health') {
+      return new Response(JSON.stringify({
+        status: 'healthy',
+        services: { database: 'healthy', storage: 'healthy' },
+        commit: 'abc123'
+      }), { status: 200, headers: { 'Content-Type': 'application/json' } });
+    }
+    if (String(url) === 'https://tracker.test/data/freshness.json') {
+      return new Response(JSON.stringify({
+        generated_at: new Date().toISOString(),
+        offices: [{
+          slug: 'new-delhi',
+          name: 'New Delhi',
+          cadence_days: 3,
+          last_success_at: new Date(Date.now() - 86400000).toISOString()
+        }]
+      }), { status: 200, headers: { 'Content-Type': 'application/json' } });
+    }
+    throw new Error(`unexpected fetch ${url}`);
   };
   try {
     const result = await monitor.scheduled({ cron: '*/10 * * * *' }, {
@@ -89,6 +125,77 @@ test("webhook payloads match the configured provider (+2 more)", async () => {
     assert.equal(result.ok, true);
     assert.equal(result.status_code, 200);
     assert.equal(result.commit, 'abc123');
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+})();
+  await (async () => {
+  const now = Date.now();
+  const stale = staleOffices({
+    offices: [
+      { slug: 'old', cadence_days: 3, last_success_at: new Date(now - 5 * 86400000).toISOString() },
+      { slug: 'fresh', cadence_days: 3, last_success_at: new Date(now - 2 * 86400000).toISOString() },
+      { slug: 'unknown', cadence_days: 7 }
+    ]
+  }, now);
+  assert.deepEqual(stale.map((office) => office.slug), ['old', 'unknown']);
+  assert.equal(officeLimitDays({ cadence_days: 3 }), 4);
+  assert.equal(officeLimitDays({}), 8);
+})();
+  await (async () => {
+  const originalFetch = globalThis.fetch;
+  const urls = [];
+  globalThis.fetch = async (url) => {
+    urls.push(String(url));
+    if (String(url) === 'https://tracker.test/data/freshness.json') {
+      return new Response(JSON.stringify({
+        generated_at: new Date().toISOString(),
+        offices: [{
+          slug: 'new-delhi',
+          name: 'New Delhi',
+          cadence_days: 3,
+          last_success_at: new Date(Date.now() - 7 * 86400000).toISOString()
+        }]
+      }), { status: 200, headers: { 'Content-Type': 'application/json' } });
+    }
+    if (String(url) === 'https://tracker.test/api/health') {
+      return new Response(JSON.stringify({
+        status: 'healthy',
+        services: { database: 'healthy', storage: 'healthy' }
+      }), { status: 200, headers: { 'Content-Type': 'application/json' } });
+    }
+    return new Response('{}', { status: 200 });
+  };
+  try {
+    const result = await monitor.scheduled({ cron: '*/10 * * * *' }, {
+      APP_BASE_URL: 'https://tracker.test',
+      ALERT_WEBHOOK_URL: 'https://alerts.example.test/hook'
+    });
+    assert.equal(result.ok, false);
+    assert.equal(result.freshness.stale.length, 1);
+    assert.ok(urls.includes('https://alerts.example.test/hook'));
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+})();
+  await (async () => {
+  const originalFetch = globalThis.fetch;
+  const calls = [];
+  globalThis.fetch = async (url, options) => {
+    calls.push({ url: String(url), options });
+    return new Response(null, { status: 204 });
+  };
+  try {
+    const result = await monitor.scheduled({ cron: '30 6 * * 1-5' }, {
+      GITHUB_DISPATCH_TOKEN: 'fixture-token',
+      GITHUB_REPO: 'owner/repo'
+    });
+    assert.equal(result.ok, true);
+    assert.equal(calls.length, 1);
+    assert.match(calls[0].url, /actions\/workflows\/scrape\.yml\/dispatches$/);
+    assert.equal(calls[0].options.method, 'POST');
+    assert.match(calls[0].options.headers.Authorization, /fixture-token/);
+    assert.deepEqual(JSON.parse(calls[0].options.body), { ref: 'main', inputs: { confirm: 'run' } });
   } finally {
     globalThis.fetch = originalFetch;
   }

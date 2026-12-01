@@ -37,6 +37,7 @@ import { PDFParse } from 'pdf-parse';
 import { ocrPdfBuffer, parseOcrDecisionText } from './ankara-ocr.mjs';
 import { decisionChecksum } from './embassy-checksum.mjs';
 import { mergeDecisionHistory } from './decision-history.mjs';
+import { annotateSourceArtifact, archiveSourceArtifact } from './source-artifacts.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const DATA = path.join(ROOT, 'data');
@@ -103,6 +104,19 @@ const OFFICES = {
   },
 };
 
+// Keep the public embassy config (used by the Pages Functions and the office
+// pages) as the single source for validation thresholds and source markers.
+// The parser still owns its runtime options; this only merges the integrity
+// fields so a threshold cannot drift between the site and the ingester.
+const publicOfficeConfig = readJSON(path.join(ROOT, 'embassy-config.json'), { embassies: [] });
+for (const office of publicOfficeConfig.embassies || []) {
+  if (!office || !OFFICES[office.slug]) continue;
+  if (office.minRows != null) OFFICES[office.slug].minRows = office.minRows;
+  if (Array.isArray(office.requiredMarkers)) {
+    OFFICES[office.slug].requiredMarkers = office.requiredMarkers;
+  }
+}
+
 const DUBLIN_QUEUE_URL =
   'https://www.irishimmigration.ie/visa-decisions/';
 const IRP_QUEUE_URL =
@@ -110,6 +124,8 @@ const IRP_QUEUE_URL =
 
 const WAYBACK_CDX_URL = 'https://web.archive.org/cdx/search/cdx';
 const WAYBACK_SNAPSHOT_URL = 'https://web.archive.org/web/';
+const SAVE_PAGE_NOW_URL = 'https://web.archive.org/save/';
+const SAVE_PAGE_NOW_TIMEOUT_MS = 120000;
 
 const args = process.argv.slice(2);
 const only = args.includes('--office') ? args[args.indexOf('--office') + 1] : null;
@@ -134,7 +150,11 @@ function writeJSON(file, value) {
   ensureDir(path.dirname(file));
   const existing = fs.existsSync(file) ? fs.readFileSync(file, 'utf8') : '';
   const newline = existing.includes('\r\n') ? '\r\n' : '\n';
-  fs.writeFileSync(file, JSON.stringify(value, null, 2).replace(/\n/g, newline) + newline);
+  const next = JSON.stringify(value, null, 2).replace(/\n/g, newline) + newline;
+  // A no-op ingest must not touch a byte, including CRLF files on Windows.
+  if (existing === next) return false;
+  fs.writeFileSync(file, next);
+  return true;
 }
 
 async function fetchText(url, referer = 'https://www.ireland.ie/') {
@@ -195,6 +215,138 @@ export async function fetchArchivedPage(pageUrl, fetchImpl = fetch) {
   return { html: await snapshot.text(), capturedAt: archiveTimestampISO(timestamp) };
 }
 
+function savePageNowError(response, detail = '') {
+  const status = Number(response && response.status) || 'unknown';
+  const retryAfter = response && response.headers && response.headers.get
+    ? String(response.headers.get('retry-after') || '').trim()
+    : '';
+  const runtime = response && response.headers && response.headers.get
+    ? String(response.headers.get('x-archive-wayback-runtime-error') || '').trim()
+    : '';
+  const extra = [runtime, retryAfter ? `Retry-After: ${retryAfter}` : '', detail]
+    .filter(Boolean)
+    .join('; ');
+  return `Save Page Now refused the capture with HTTP ${status}` +
+    (extra ? ` (${extra})` : '') + '.';
+}
+
+function plainArchiveErrorBody(raw) {
+  return String(raw || '')
+    .replace(/<(?:script|style)\b[^>]*>[\s\S]*?<\/(?:script|style)>/gi, ' ')
+    .replace(/<[^>]+>/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .slice(0, 240);
+}
+
+/**
+ * Ask Internet Archive's Save Page Now for a fresh capture of a page.
+ *
+ * This is best-effort: anonymous Save Page Now is rate-limited, and the
+ * archive's crawler can meet the same bot challenge as this scraper. A refusal
+ * therefore carries the archive's HTTP status, Retry-After and error detail so
+ * the caller can report a real gap rather than substituting an older page.
+ */
+export async function savePageNow(pageUrl, fetchImpl = fetch) {
+  let response;
+  try {
+    response = await fetchImpl(SAVE_PAGE_NOW_URL + pageUrl, {
+      headers: {
+        'User-Agent': UA,
+        Accept: 'text/html,application/xhtml+xml,*/*',
+      },
+      redirect: 'follow',
+      signal: AbortSignal.timeout(SAVE_PAGE_NOW_TIMEOUT_MS),
+    });
+  } catch (error) {
+    throw new Error(`Save Page Now request failed: ${error.message}`);
+  }
+
+  let body = '';
+  if (typeof response.text === 'function') {
+    try {
+      body = plainArchiveErrorBody(await response.text());
+    } catch {
+      body = '';
+    }
+  }
+  if (response.ok === false || Number(response.status) >= 400) {
+    throw new Error(savePageNowError(response, body));
+  }
+  const runtime = response.headers && response.headers.get
+    ? String(response.headers.get('x-archive-wayback-runtime-error') || '').trim()
+    : '';
+  if (runtime) throw new Error(savePageNowError(response, body));
+
+  const candidates = [];
+  for (const header of ['content-location', 'location']) {
+    const value = response.headers && response.headers.get
+      ? String(response.headers.get(header) || '').trim()
+      : '';
+    if (value) candidates.push(value);
+  }
+  const link = response.headers && response.headers.get
+    ? String(response.headers.get('link') || '')
+    : '';
+  for (const match of link.matchAll(/<([^>]+)>\s*;\s*rel="?(?:memento|timegate)"?/gi)) {
+    candidates.push(match[1]);
+  }
+  if (typeof response.url === 'string' && response.url) candidates.push(response.url);
+
+  let capturedAt = null;
+  for (const candidate of candidates) {
+    let absolute;
+    try {
+      absolute = new URL(candidate, 'https://web.archive.org').href;
+    } catch {
+      continue;
+    }
+    const match = absolute.match(/\/web\/(\d{14})(?:id_)?(?:\/|$)/);
+    if (!match) continue;
+    const parsed = archiveTimestampISO(match[1]);
+    if (Number.isNaN(Date.parse(parsed))) continue;
+    capturedAt = parsed;
+    break;
+  }
+  if (!capturedAt) {
+    throw new Error(
+      'Save Page Now refused the capture: the response did not name a capture timestamp.'
+    );
+  }
+  if (Date.parse(capturedAt) > Date.now() + 5 * 60 * 1000) {
+    throw new Error(`Save Page Now returned a future capture timestamp (${capturedAt}).`);
+  }
+
+  const rawUrl = `${WAYBACK_SNAPSHOT_URL}${capturedAt.replace(/[-:TZ.]/g, '').slice(0, 14)}id_/${pageUrl}`;
+  let snapshot;
+  try {
+    snapshot = await fetchImpl(rawUrl, { headers: { 'User-Agent': UA }, redirect: 'follow' });
+  } catch (error) {
+    throw new Error(
+      `Save Page Now created ${capturedAt} but its capture could not be read: ${error.message}`
+    );
+  }
+  if (!snapshot.ok) {
+    throw new Error(
+      `Save Page Now created ${capturedAt} but its capture answered HTTP ${snapshot.status}.`
+    );
+  }
+  return { html: await snapshot.text(), capturedAt };
+}
+
+/** Whether an archive capture can replace the stored snapshot without rewinding it. */
+function captureIsNewer(capturedAt, previous) {
+  const storedAt = String(previous.fetched_at || '');
+  if (!storedAt) return true;
+  const capturedDay = String(capturedAt).slice(0, 10);
+  const storedDay = String(previous.report_date || storedAt).slice(0, 10);
+  if (capturedDay !== storedDay) return capturedDay > storedDay;
+  const captured = Date.parse(capturedAt);
+  const stored = Date.parse(storedAt);
+  if (Number.isNaN(captured) || Number.isNaN(stored)) return String(capturedAt) > storedAt;
+  return captured > stored;
+}
+
 function absolute(url, base) {
   try {
     return new URL(url, base).href;
@@ -242,6 +394,35 @@ function validDecision(value) {
   if (v === 'approved' || v === 'granted') return 'Approved';
   if (v === 'refused' || v === 'rejected') return 'Refused';
   return null;
+}
+
+/**
+ * Reject a 200 response that cannot be the office's official file.
+ *
+ * Called after the decisions are parsed and before any JSON is written. A
+ * failure leaves the previous snapshot untouched and marks the office as an
+ * error in the manifest.
+ */
+export function validateOfficeSource({ slug, config, text, rows, reportDate, previous }) {
+  const minimum = Number(config.minRows) || (config.kind === 'html' ? 1 : 10);
+  if (!Array.isArray(rows) || rows.length < minimum) {
+    throw new Error(`source shape: ${slug} returned ${rows ? rows.length : 0} rows < ${minimum}`);
+  }
+  if (previous && previous.report_date && reportDate && reportDate < previous.report_date) {
+    throw new Error(
+      `source shape: report ${reportDate} precedes stored ${previous.report_date}`
+    );
+  }
+  if (!reportDate || Number.isNaN(Date.parse(`${reportDate}T00:00:00Z`))) {
+    throw new Error(`source shape: invalid report date ${reportDate}`);
+  }
+  const haystack = String(text || '');
+  for (const marker of config.requiredMarkers || []) {
+    const expression = marker instanceof RegExp ? marker : new RegExp(marker, 'i');
+    if (!expression.test(haystack)) {
+      throw new Error(`source shape: ${slug} is missing marker ${expression}`);
+    }
+  }
 }
 
 function decisionMap(rows) {
@@ -345,7 +526,7 @@ async function probeNewestPdf($, pageUrl, firstLink, firstBuffer, fetchFile, slu
   return best;
 }
 
-function parseOds(buffer) {
+export function parseOds(buffer) {
   const wb = XLSX.read(buffer, { type: 'buffer' });
   const ws = wb.Sheets[wb.SheetNames[0]];
   const rows = XLSX.utils.sheet_to_json(ws, { header: 1, raw: false, defval: '' });
@@ -408,13 +589,22 @@ export async function parsePdfReport(buffer, options = {}) {
     if (ocrDecisions.length < 10) {
       throw new Error(`OCR found only ${ocrDecisions.length} decision rows`);
     }
+    const meanConfidence = ocr.confidence == null ? null : Number(ocr.confidence);
+    if (meanConfidence != null && (!Number.isFinite(meanConfidence) || meanConfidence < 85)) {
+      throw new Error(`OCR mean confidence ${meanConfidence} is below 85`);
+    }
+    const decisionConfidence = ocr.decisionConfidence == null ? null : Number(ocr.decisionConfidence);
+    if (decisionConfidence != null && (!Number.isFinite(decisionConfidence) || decisionConfidence < 60)) {
+      throw new Error(`OCR decision-line confidence ${decisionConfidence} is below 60`);
+    }
     if (options.log) {
       options.log(`[${options.slug || 'pdf'}] OCR extracted ${ocrDecisions.length} decisions with ${ocr.engine}`);
     }
     return {
       decisions: ocrDecisions,
       text: ocr.text || '',
-      note: `Scanned PDF extracted with ${ocr.engine} at ${ocr.dpi} DPI (${ocr.pages} pages).`,
+      note: `Scanned PDF extracted with ${ocr.engine} at ${ocr.dpi} DPI (${ocr.pages} pages` +
+        `${Number.isFinite(meanConfidence) ? `, mean confidence ${meanConfidence.toFixed(1)}` : ''}).`,
       ocrUsed: true,
       ocrError: null
     };
@@ -430,7 +620,7 @@ export async function parsePdfReport(buffer, options = {}) {
   }
 }
 
-function parseDublin(html) {
+export function parseDublin(html) {
   const $ = cheerio.load(html);
   const tables = $('table');
   let decisions = [];
@@ -506,6 +696,7 @@ export async function ingestOffice(slug, config, context = {}) {
   const fetchFile = context.fetchFile || fetchBuffer;
   const previous = readJSON(path.join(dataDir, `embassy-${slug}.json`), { decisions: [] });
   const fetchArchived = context.fetchArchivedPage || fetchArchivedPage;
+  const requestSavePageNow = context.savePageNow || savePageNow;
   let fetchedAt = new Date().toISOString();
   let pageResponse;
   let archiveNote = null;
@@ -517,20 +708,54 @@ export async function ingestOffice(slug, config, context = {}) {
     // instead - but never one older than the snapshot already stored, or the
     // site would move backwards while the live page stays blocked.
     if (config.kind !== 'html') throw error;
-    const archived = await fetchArchived(config.page);
-    if (!archived) throw error;
-    if (previous.fetched_at && archived.capturedAt <= previous.fetched_at) {
-      throw new Error(
-        `${error.message}; the newest Internet Archive capture ` +
-          `(${archived.capturedAt.slice(0, 10)}) is not newer than the stored ` +
-          `snapshot (${String(previous.fetched_at).slice(0, 10)})`
-      );
+    let archived = null;
+    let archiveError = null;
+    try {
+      archived = await fetchArchived(config.page);
+    } catch (archiveFailure) {
+      archiveError = archiveFailure;
     }
-    fetchedAt = archived.capturedAt;
-    archiveNote =
-      `The live page returned ${error.message}, so this snapshot is the ` +
-      `Internet Archive capture from ${archived.capturedAt.slice(0, 10)}.`;
-    pageResponse = { text: async () => archived.html };
+    const usableArchive = archived && captureIsNewer(archived.capturedAt, previous);
+    let saved = null;
+    let saveError = null;
+    // A crawler capture can be older than the stored snapshot. In that case
+    // (or when the index has no capture) ask Save Page Now for a fresh one;
+    // never accept an older copy just to make the run succeed.
+    if (!usableArchive) {
+      try {
+        saved = await requestSavePageNow(config.page);
+        if (!captureIsNewer(saved.capturedAt, previous)) {
+          saveError = new Error(
+            `Save Page Now returned ${saved.capturedAt}, which is not newer than ` +
+              `the stored snapshot (${String(previous.fetched_at || previous.report_date).slice(0, 10)})`
+          );
+          saved = null;
+        }
+      } catch (saveFailure) {
+        saveError = saveFailure;
+      }
+    }
+    const chosen = usableArchive ? archived : saved;
+    if (!chosen) {
+      const archiveReason = archived
+        ? `the newest Internet Archive capture ` +
+          `(${archived.capturedAt.slice(0, 10)}) is not newer than the stored ` +
+          `snapshot (${String(previous.report_date || previous.fetched_at).slice(0, 10)})`
+        : archiveError
+          ? `the Internet Archive lookup failed (${archiveError.message})`
+          : 'the Internet Archive has no capture of the page';
+      const saveReason = saveError
+        ? `; Save Page Now also failed: ${saveError.message}`
+        : '';
+      throw new Error(`${error.message}; ${archiveReason}${saveReason}`);
+    }
+    fetchedAt = chosen.capturedAt;
+    archiveNote = usableArchive
+      ? `The live page returned ${error.message}, so this snapshot is the ` +
+        `Internet Archive capture from ${chosen.capturedAt.slice(0, 10)}.`
+      : `The live page returned ${error.message}, so this snapshot is the ` +
+        `Save Page Now capture from ${chosen.capturedAt.slice(0, 10)}.`;
+    pageResponse = { text: async () => chosen.html };
     console.warn(`${slug}: ${archiveNote}`);
   }
   const html = await pageResponse.text();
@@ -541,8 +766,23 @@ export async function ingestOffice(slug, config, context = {}) {
   let reportDate = null;
   let status = 'official';
   let note = null;
+  // Match markers against rendered text: raw HTML puts tags between
+  // "Application" and "Decision" in adjacent table cells.
+  let sourceText = $('body').text().replace(/\s+/g, ' ');
+  let artifactEntry = null;
 
   if (config.kind === 'html') {
+    sourceFile = config.page;
+    artifactEntry = archiveSourceArtifact({
+      dataDir,
+      office: slug,
+      url: sourceFile,
+      buffer: Buffer.from(html, 'utf8'),
+      fetchedAt,
+      contentType: pageResponse.headers && pageResponse.headers.get
+        ? pageResponse.headers.get('content-type') || 'text/html'
+        : 'text/html',
+    });
     const parsed = parseDublin(html);
     decisions = parsed.decisions;
     // The Dublin table is a live snapshot; ISD updates it weekly but the page
@@ -552,8 +792,11 @@ export async function ingestOffice(slug, config, context = {}) {
     sourceFile = config.page;
     if (archiveNote) note = archiveNote;
     if (!decisions.length) throw new Error('Dublin decision table empty');
+    const storedQueue = readJSON(path.join(dataDir, 'dublin_queues.json'), {});
+    const sameQueue = JSON.stringify(storedQueue.categories) === JSON.stringify(parsed.queue)
+      && storedQueue.as_of;
     const queue = {
-      as_of: fetchedAt.slice(0, 10),
+      as_of: sameQueue ? storedQueue.as_of : fetchedAt.slice(0, 10),
       source_url: DUBLIN_QUEUE_URL,
       categories: parsed.queue,
     };
@@ -582,6 +825,14 @@ export async function ingestOffice(slug, config, context = {}) {
     }
 
     sourceFile = link.url;
+    artifactEntry = archiveSourceArtifact({
+      dataDir,
+      office: slug,
+      url: sourceFile,
+      buffer,
+      fetchedAt,
+      contentType: /\.pdf(\?|$)/i.test(sourceFile) ? 'application/pdf' : 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+    });
     const spreadsheet = /\.(?:ods|xlsx)(\?|$)/i.test(sourceFile);
 
     if (spreadsheet) {
@@ -592,6 +843,9 @@ export async function ingestOffice(slug, config, context = {}) {
       const periodRow = rows.find((row) => row.some((cell) => /decisions?\s+for\s+period/i.test(String(cell))));
       const periodText2 = periodRow ? periodRow.join(' ') : '';
       reportDate = periodEnd(periodText2) || periodEnd(link.text) || fetchedAt.slice(0, 10);
+      // Include the decision column so spreadsheet offices can enforce the
+      // same approved/refused markers as their PDF counterparts.
+      sourceText = rows.map((row) => row.join(' ')).join('\n');
     } else {
       const parsed = preparedPdf || await parsePdfReport(buffer, {
         ocr: Boolean(config.ocr),
@@ -602,6 +856,7 @@ export async function ingestOffice(slug, config, context = {}) {
       });
       decisions = parsed.decisions;
       const text = parsed.text;
+      sourceText = text || html;
       if (parsed.ocrError) {
         status = 'ocr_required';
         note = parsed.note;
@@ -642,11 +897,21 @@ export async function ingestOffice(slug, config, context = {}) {
     date_basis: config.kind === 'html' ? 'fetched' : 'report_period_end',
   }));
 
+  if (artifactEntry) {
+    annotateSourceArtifact({
+      dataDir,
+      office: slug,
+      sha256: artifactEntry.sha256,
+      reportDate,
+      sourceChecksum: rows.length ? decisionChecksum(rows) : null,
+    });
+  }
+
   // A scanned PDF we could not read must not replace the last good snapshot:
   // writing a zero-decision report would fail checksum verification and block
   // every other office from committing. Keep the previous report instead and
   // surface the OCR status in the manifest.
-  if (!rows.length && status === 'ocr_required') {
+  if (status === 'ocr_required') {
     const archived = Array.isArray(previous.decisions) ? previous.decisions : [];
     const counts = new Map();
     for (const row of archived) {
@@ -688,9 +953,34 @@ export async function ingestOffice(slug, config, context = {}) {
     return summary;
   }
 
+  validateOfficeSource({
+    slug,
+    config,
+    text: sourceText,
+    rows,
+    reportDate,
+    previous,
+  });
+
+  const previousDecisions = Array.isArray(previous.decisions) ? previous.decisions : [];
+  const previousSameDate = previousDecisions.filter((row) => row && row.date === reportDate).length;
+  if (previousSameDate && rows.length < previousSameDate) {
+    throw new Error(
+      `cumulative regression: ` +
+        `${slug} report ${reportDate} has ${rows.length} rows < ${previousSameDate} stored rows; ` +
+        `refusing the write`
+    );
+  }
+
   const fileRows = config.preserveHistory
     ? mergeDecisionHistory(previous.decisions || [], rows)
     : rows;
+  if (fileRows.length < previousDecisions.length) {
+    throw new Error(
+      `cumulative regression: ${slug} archive would shrink from ` +
+        `${previousDecisions.length} to ${fileRows.length} rows; refusing the write`
+    );
+  }
   const archiveCounts = new Map();
   for (const row of fileRows) {
     if (!row || !row.date) continue;
@@ -703,6 +993,13 @@ export async function ingestOffice(slug, config, context = {}) {
   const diff = diffDecisions(previous.decisions || [], fileRows);
   const officeChecksum = decisionChecksum(fileRows);
   const reportChecksum = decisionChecksum(rows);
+  const sameRows = Boolean(previous.checksum === officeChecksum
+    && Array.isArray(previous.decisions)
+    && previous.decisions.length === fileRows.length
+    && JSON.stringify(previous.decisions) === JSON.stringify(fileRows));
+  const stableFetchedAt = sameRows && previous.fetched_at ? previous.fetched_at : fetchedAt;
+  const stableAsOf = sameRows && previous.as_of ? previous.as_of : fetchedAt.slice(0, 10);
+  const stableNote = sameRows && previous.data_status === status ? previous.note : note;
 
   const officeFile = {
     office: slug,
@@ -711,21 +1008,22 @@ export async function ingestOffice(slug, config, context = {}) {
     source_file: sourceFile,
     source_name: config.official,
     report_date: reportDate,
-    as_of: fetchedAt.slice(0, 10),
-    fetched_at: fetchedAt,
+    as_of: stableAsOf,
+    fetched_at: stableFetchedAt,
     data_status: status,
     date_basis: config.kind === 'html' ? 'fetched' : 'report_period_end',
-    note,
+    note: stableNote,
     checksum: officeChecksum,
     decisions: fileRows,
   };
   writeJSON(path.join(dataDir, `embassy-${slug}.json`), officeFile);
 
-  // Provenance / corrections log.
+  // Provenance / corrections log. A retry of the same report must not churn
+  // fetched_at or rewrite an identical entry.
   const entries = reportIndexState.offices[slug] || [];
   const entry = {
     report_date: reportDate,
-    fetched_at: fetchedAt,
+    fetched_at: stableFetchedAt,
     decisions: rows.length,
     approved,
     refused: rows.length - approved,
@@ -736,8 +1034,14 @@ export async function ingestOffice(slug, config, context = {}) {
     changed: diff.changed.slice(0, 200),
   };
   const existingEntry = entries.findIndex((candidate) => candidate.report_date === reportDate);
-  if (existingEntry >= 0) entries[existingEntry] = entry;
-  else entries.unshift(entry);
+  if (existingEntry >= 0) {
+    const previousEntry = entries[existingEntry];
+    if (previousEntry.checksum !== reportChecksum || previousEntry.decisions !== rows.length) {
+      entries[existingEntry] = entry;
+    }
+  } else {
+    entries.unshift(entry);
+  }
   reportIndexState.offices[slug] = entries.slice(0, 100);
 
   const summary = {
@@ -747,10 +1051,10 @@ export async function ingestOffice(slug, config, context = {}) {
     source_file: sourceFile,
     source_name: config.official,
     report_date: reportDate,
-    as_of: fetchedAt.slice(0, 10),
-    fetched_at: fetchedAt,
+    as_of: stableAsOf,
+    fetched_at: stableFetchedAt,
     status,
-    note,
+    note: stableNote,
     decisions: rows.length,
     archive_decisions: fileRows.length,
     historical_decisions: Math.max(0, fileRows.length - rows.length),
@@ -779,13 +1083,19 @@ async function ingestIrpQueue(fetchArchived = fetchArchivedPage) {
     const archived = await fetchArchived(IRP_QUEUE_URL);
     if (!archived) throw error;
     const stored = readJSON(path.join(DATA, 'irp_queues.json'), {});
-    if (stored.as_of && archived.capturedAt.slice(0, 10) <= stored.as_of) throw error;
+    // A same-day capture can be newer than the stored queue snapshot; only a
+    // capture from an earlier day would rewind the site.
+    if (stored.as_of && archived.capturedAt.slice(0, 10) < stored.as_of) throw error;
     html = archived.html;
     asOf = archived.capturedAt.slice(0, 10);
     console.warn(`irp-queue: ${error.message}; used the capture from ${asOf}.`);
   }
   const categories = parseIrpQueue(html);
   if (!categories.length) throw new Error('IRP queue table empty');
+  const storedQueue = readJSON(path.join(DATA, 'irp_queues.json'), {});
+  if (JSON.stringify(storedQueue.categories) === JSON.stringify(categories) && storedQueue.as_of) {
+    asOf = storedQueue.as_of;
+  }
   const file = {
     as_of: asOf,
     source_url: IRP_QUEUE_URL,
@@ -805,6 +1115,7 @@ async function main() {
   ensureDir(REPORTS);
 
   const targets = only ? [[only, OFFICES[only]]] : Object.entries(OFFICES);
+  let hadError = false;
   for (const [slug, config] of targets) {
     if (!config) throw new Error(`Unknown office: ${slug}`);
     try {
@@ -818,11 +1129,12 @@ async function main() {
         as_of: todayISO(),
       });
       console.error(`${slug}: ${error.message}`);
-      // Keep the run green so the other offices still commit, but make the
-      // stale office an annotation instead of a line in a long log.
+      // Keep writing the other offices, but make the run fail at the end so a
+      // stale office is not silently green. The workflow marks this step
+      // continue-on-error so the invariant/commit steps still run.
       console.log(`::warning::${slug} could not be refreshed: ${error.message}`);
+      hadError = true;
       if (!only) continue;
-      process.exitCode = 1;
     }
   }
 
@@ -834,14 +1146,21 @@ async function main() {
     }
   }
 
-  manifest.generated_at = new Date().toISOString();
+  const beforeState = JSON.stringify({ offices: manifest.offices, irp_queue: manifest.irp_queue });
   manifest.offices = Object.keys(OFFICES)
     .map((slug) => manifestBySlug.get(slug))
     .filter(Boolean);
+  const afterState = JSON.stringify({ offices: manifest.offices, irp_queue: manifest.irp_queue });
+  // A no-op run keeps the previous generation timestamp, so the manifest is
+  // byte-identical and a scheduled rerun creates no commit.
+  if (beforeState !== afterState || !manifest.generated_at) {
+    manifest.generated_at = new Date().toISOString();
+  }
   writeJSON(path.join(DATA, 'data_manifest.json'), manifest);
   writeJSON(path.join(REPORTS, 'index.json'), reportIndex);
 
   console.log(`\nWrote data/data_manifest.json and data/reports/index.json`);
+  if (hadError) process.exitCode = 1;
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === path.resolve(fileURLToPath(import.meta.url))) {

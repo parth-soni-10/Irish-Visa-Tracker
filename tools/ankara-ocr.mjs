@@ -67,6 +67,57 @@ function pageNumber(file) {
   return match ? Number(match[1]) : 0;
 }
 
+/**
+ * Tesseract TSV is the only reliable source of per-word confidence. Rebuild
+ * the page text from level-5 word rows and compute both the page mean and the
+ * minimum confidence of a line that actually carries a decision.
+ */
+export function parseTesseractTsv(tsv) {
+  const rows = String(tsv || '').split(/\r?\n/);
+  if (!rows.length) return { text: '', confidence: null, decisionConfidence: null, lowConfidenceWords: [] };
+  const header = rows[0].split('\t');
+  const index = Object.fromEntries(header.map((name, position) => [name, position]));
+  const confIndex = index.conf != null ? index.conf : 10;
+  const textIndex = index.text != null ? index.text : 11;
+  const lineMap = new Map();
+  const words = [];
+
+  for (const row of rows.slice(1)) {
+    if (!row) continue;
+    const cells = row.split('\t');
+    const level = Number(cells[0]);
+    if (level !== 5) continue;
+    const text = String(cells[textIndex] || '').trim();
+    const confidence = Number(cells[confIndex]);
+    if (!text || !Number.isFinite(confidence) || confidence < 0) continue;
+    const key = [cells[1], cells[2], cells[3], cells[4]].join('|');
+    if (!lineMap.has(key)) lineMap.set(key, []);
+    lineMap.get(key).push({ text, confidence });
+    words.push({ text, confidence });
+  }
+
+  const lines = [...lineMap.entries()]
+    .sort(([a], [b]) => a.localeCompare(b, undefined, { numeric: true }))
+    .map(([, lineWords]) => ({
+      text: lineWords.map((word) => word.text).join(' '),
+      confidence: lineWords.reduce((sum, word) => sum + word.confidence, 0) / lineWords.length,
+    }));
+  const decisionLines = lines.filter((line) => /\b\d{7,10}\b\s+(?:Approved|Refused)\b/i.test(line.text));
+  return {
+    text: lines.map((line) => line.text).join('\n'),
+    confidence: words.length
+      ? words.reduce((sum, word) => sum + word.confidence, 0) / words.length
+      : null,
+    decisionConfidence: decisionLines.length
+      ? Math.min(...decisionLines.map((line) => line.confidence))
+      : null,
+    lowConfidenceWords: words
+      .filter((word) => word.confidence < 60)
+      .map((word) => word.text)
+      .slice(0, 40),
+  };
+}
+
 async function ocrWithCli(buffer, { dpi, pdftoppm, tesseract }) {
   const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'irish-visa-ocr-'));
   try {
@@ -80,16 +131,30 @@ async function ocrWithCli(buffer, { dpi, pdftoppm, tesseract }) {
       .sort((a, b) => pageNumber(a) - pageNumber(b));
     if (!images.length) throw new Error('pdftoppm produced no page images');
 
-    const pages = images.map((image) =>
-      run(tesseract, [path.join(tempDir, image), 'stdout', '-l', OCR_LANG, '--psm', OCR_PSM], {
+    const pages = images.map((image) => {
+      const imagePath = path.join(tempDir, image);
+      const text = run(tesseract, [imagePath, 'stdout', '-l', OCR_LANG, '--psm', OCR_PSM], {
         cwd: tempDir,
-      })
-    );
+      });
+      const tsv = run(tesseract, [imagePath, 'stdout', '-l', OCR_LANG, '--psm', OCR_PSM, 'tsv'], {
+        cwd: tempDir,
+      });
+      return { text, ...parseTesseractTsv(tsv) };
+    });
+    const measured = pages.filter((page) => Number.isFinite(page.confidence));
     return {
-      text: pages.join('\n\f\n'),
+      text: pages.map((page) => page.text).join('\n\f\n'),
       pages: pages.length,
       dpi,
       engine: 'poppler+tesseract',
+      confidence: measured.length
+        ? measured.reduce((sum, page) => sum + page.confidence, 0) / measured.length
+        : null,
+      decisionConfidence: (() => {
+        const values = pages.map((page) => page.decisionConfidence).filter(Number.isFinite);
+        return values.length ? Math.min(...values) : null;
+      })(),
+      lowConfidenceWords: pages.flatMap((page) => page.lowConfidenceWords).slice(0, 40),
     };
   } finally {
     fs.rmSync(tempDir, { recursive: true, force: true });
@@ -120,17 +185,44 @@ async function ocrWithNode(buffer, { dpi }) {
       });
       for (const image of images) {
         const result = await worker.recognize(path.join(tempDir, image));
-        pages.push(result.data.text || '');
+        const data = result.data || {};
+        const lines = Array.isArray(data.lines) ? data.lines : [];
+        const decisionLines = lines.filter((line) =>
+          /\b\d{7,10}\b\s+(?:Approved|Refused)\b/i.test(String(line.text || ''))
+        );
+        const words = Array.isArray(data.words) ? data.words : [];
+        pages.push({
+          text: data.text || '',
+          confidence: Number.isFinite(Number(data.confidence)) ? Number(data.confidence) : null,
+          decisionConfidence: decisionLines.length
+            ? Math.min(...decisionLines.map((line) => Number(line.confidence)).filter(Number.isFinite))
+            : null,
+          lowConfidenceWords: words
+            .filter((word) => Number(word.confidence) < 60)
+            .map((word) => String(word.text || '').trim())
+            .filter(Boolean)
+            .slice(0, 40),
+        });
       }
     } finally {
       await worker.terminate().catch(() => {});
     }
 
     return {
-      text: pages.join('\n\f\n'),
+      text: pages.map((page) => page.text).join('\n\f\n'),
       pages: pages.length,
       dpi,
       engine: 'poppler+tesseract.js',
+      confidence: pages.filter((page) => Number.isFinite(page.confidence)).length
+        ? pages.filter((page) => Number.isFinite(page.confidence))
+          .reduce((sum, page) => sum + page.confidence, 0)
+          / pages.filter((page) => Number.isFinite(page.confidence)).length
+        : null,
+      decisionConfidence: (() => {
+        const values = pages.map((page) => page.decisionConfidence).filter(Number.isFinite);
+        return values.length ? Math.min(...values) : null;
+      })(),
+      lowConfidenceWords: pages.flatMap((page) => page.lowConfidenceWords).slice(0, 40),
     };
   } finally {
     fs.rmSync(tempDir, { recursive: true, force: true });

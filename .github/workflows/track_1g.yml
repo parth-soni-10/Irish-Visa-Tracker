@@ -1,7 +1,21 @@
 name: Track Stamp 1G Processing Date
 
 on:
-  workflow_dispatch: {}   # manual "Run workflow" button - still available for on-demand runs
+  workflow_dispatch:
+    inputs:
+      processing_date:
+        description: 'Manual only: processing date read on the ISD page (YYYY-MM-DD). Leave empty for a normal scrape.'
+        required: false
+        type: string
+      category:
+        description: 'Manual only: stamp category for the observation.'
+        required: false
+        default: '1G'
+        type: string
+      note:
+        description: 'Manual only: where/how the date was observed (optional).'
+        required: false
+        type: string
   schedule:
     # One observation per day for the dashboard's advancement-rate + ETA
     # projections. track_1g.py skips when the run date is already recorded, so
@@ -18,9 +32,11 @@ on:
     # The 10:30 slot lands after the Internet Archive's ~09:00 UTC capture and
     # the 18:10 slot after its ~17:00 capture, so a challenged day can still be
     # recorded from a same-day capture instead of waiting for the next morning.
-    # The evening slot also covers a morning whose crawl never ran (2026-12-01
-    # had no 09:00 capture at all). track_1g.py only alerts from 18:00 UTC, so
-    # a recoverable morning never pages.
+    # The Cloudflare monitoring Worker also dispatches this workflow at 17:30
+    # UTC, after the ~17:00 capture, so a late or missing GitHub evening slot
+    # does not lose the attempt. The evening slot also covers a morning whose
+    # crawl never ran (2026-12-01 had no 09:00 capture at all). track_1g.py
+    # only alerts from 18:00 UTC, so a recoverable morning never pages.
     - cron: '17 2 * * *'
     - cron: '0 3 * * *'   # the original 08:30 IST slot, kept as the nominal one
     - cron: '23 5 * * *'
@@ -45,12 +61,30 @@ jobs:
       - name: Install dependencies
         run: pip install requests beautifulsoup4
 
-      # track_1g.py falls back to the newest Internet Archive capture when the
-      # ISD page answers with Cloudflare's bot challenge, and exits non-zero
-      # when that copy is missing or too old. A copy that is merely older than
-      # today and already recorded is a quiet skip before 18:00 UTC; after it,
-      # a still-missing day fails so the alert fires.
+      # A manual dispatch is an operator observation, not a scrape. The date
+      # must be the date shown on the page; the row records github.actor and
+      # the time it was entered, and never overwrites a real automated row.
+      - name: Record manual observation
+        if: github.event_name == 'workflow_dispatch' && inputs.processing_date != ''
+        env:
+          MANUAL_PROCESSING_DATE: ${{ inputs.processing_date }}
+          MANUAL_CATEGORY: ${{ inputs.category || '1G' }}
+          MANUAL_NOTE: ${{ inputs.note }}
+        run: >-
+          python track_1g.py
+          --manual-processing-date "$MANUAL_PROCESSING_DATE"
+          --manual-category "$MANUAL_CATEGORY"
+          --manual-operator "$GITHUB_ACTOR"
+          --manual-note "$MANUAL_NOTE"
+
+      # track_1g.py asks Internet Archive's Save Page Now for a same-day
+      # capture when the ISD page answers with Cloudflare's bot challenge,
+      # falling back to the newest crawler capture. It exits non-zero with the
+      # archive's refusal when neither route yields a usable page. A copy that
+      # is merely older than today and already recorded is a quiet skip before
+      # 18:00 UTC; after it, a still-missing day fails so the alert fires.
       - name: Run Stamp 1G tracker
+        if: github.event_name != 'workflow_dispatch' || inputs.processing_date == ''
         run: python track_1g.py
 
       # Commit even when the tracker step failed: a blocked day now writes a

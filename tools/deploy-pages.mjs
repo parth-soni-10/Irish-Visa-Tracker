@@ -161,6 +161,9 @@ async function copyDir(src, dest) {
   for (const entry of entries) {
     const srcPath = path.join(src, entry.name);
     const destPath = path.join(dest, entry.name);
+    // Raw source PDFs/ODS files are committed for audit and replay only. They
+    // are not site assets and must not be uploaded to Pages.
+    if (path.relative(rootDir, srcPath).replace(/\\/g, '/') === 'data/source-artifacts') continue;
     if (entry.isDirectory()) {
       await copyDir(srcPath, destPath);
     } else {
@@ -203,6 +206,36 @@ function rewriteSiteOrigin() {
   };
   walk(distDir);
   console.log(`Site origin: rewrote ${changed} generated file(s) to ${SITE_ORIGIN}.`);
+}
+
+/** Let fixed phone controls respect the notch and home-indicator safe areas. */
+export function withSafeAreaViewport(html) {
+  return html.replace(/<meta\b(?=[^>]*\bname=["']viewport["'])[^>]*>/gi, (tag) => {
+    if (/viewport-fit\s*=\s*cover/i.test(tag)) return tag;
+    return tag.replace(/\bcontent=(["'])(.*?)\1/i, (attribute, quote, content) =>
+      `content=${quote}${content}, viewport-fit=cover${quote}`);
+  });
+}
+
+function enableSafeAreaViewport() {
+  let changed = 0;
+  const walk = (dir) => {
+    for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+      const file = path.join(dir, entry.name);
+      if (entry.isDirectory()) {
+        walk(file);
+        continue;
+      }
+      if (path.extname(entry.name).toLowerCase() !== '.html') continue;
+      const before = fs.readFileSync(file, 'utf8');
+      const after = withSafeAreaViewport(before);
+      if (after === before) continue;
+      fs.writeFileSync(file, after);
+      changed += 1;
+    }
+  };
+  walk(distDir);
+  return changed;
 }
 
 function buildCommit() {
@@ -877,7 +910,7 @@ function staticOfficeImpact(office) {
   const report = shortDateLabel(office.report_date);
   const missing = ' A decision published after that may not appear in a search yet.';
   if (office.status === 'error') {
-    return `We couldn't refresh ${name} this time.` +
+    return `The ${name} source was unavailable at the last check.` +
       (report ? ` The latest official report is ${report}.` : '') + missing;
   }
   if (office.overdue) {
@@ -912,10 +945,12 @@ export function staticFreshnessBannerHTML(freshness = loadFreshness(assetsRootDi
     `${escapeHtml(office.name || office.slug)} visa decisions</a></li>`).join('');
   return {
     offices: issues.map((office) => office.slug),
-    html: '<div class="site-freshness" role="status"><strong>Some search results may be incomplete.</strong>' +
-      `<ul class="site-freshness-list">${items}</ul>` +
+    html: '<div class="site-freshness" role="status"><details class="site-freshness-details">' +
+      '<summary><strong>Some search results may be incomplete.</strong>' +
+      `<span class="site-freshness-count">${issues.length}${issues.length === 1 ? ' office' : ' offices'} late</span></summary>` +
+      `<div class="site-freshness-body"><ul class="site-freshness-list">${items}</ul>` +
       '<p>Check the office page before assuming a decision is not published. ' +
-      '<a href="/status">See what each office covers</a>.</p></div>',
+      '<a href="/status">See what each office covers</a>.</p></div></details></div>',
   };
 }
 
@@ -1171,8 +1206,9 @@ export function injectOfficePages(options = {}) {
 }
 
 /** The homepage's compact latest-report block. One newest dated permalink per
- *  office, next to that office's landing page, outside the hydrating dashboard
- *  so it stays in the initial HTML for readers and crawlers. */
+ *  office plus one link to the newest quality-gated date page, outside the
+ *  hydrating dashboard so both stay in the initial HTML for readers and
+ *  crawlers. */
 export function injectHomeLatestReports(options = {}) {
   const assetsRoot = path.resolve(options.assetsRootDir || assetsRootDir);
   const dist = path.resolve(options.distDir || distDir);
@@ -1190,6 +1226,19 @@ export function injectHomeLatestReports(options = {}) {
   if (!Array.isArray(manifest.offices) || !manifest.offices.length) return;
 
   const reports = loadReportArchive(assetsRoot);
+  const decisionDates = reports && reports.offices
+    ? [...new Set(Object.values(reports.offices).flatMap((entries) =>
+        (Array.isArray(entries) ? entries : [])
+          .map((entry) => String(entry && entry.report_date || '').slice(0, 10))
+          .filter((date) => /^\d{4}-\d{2}-\d{2}$/.test(date)),
+      ))].sort((a, b) => b.localeCompare(a))
+    : [];
+  // A report date does not always have a date page: weekends and days below
+  // the quality threshold are deliberately absent. Link only what this build
+  // emitted, just as the office report rows do.
+  const latestDecisionDate = decisionDates.find((date) =>
+    fs.existsSync(path.resolve(dist, 'decisions', `${date}.html`)),
+  );
   const rows = manifest.offices.map((office) => {
     const slug = String(office.slug || '');
     const name = String(office.name || slug);
@@ -1213,13 +1262,20 @@ export function injectHomeLatestReports(options = {}) {
 
   if (!rows.length) return;
   const html = fs.readFileSync(pagePath, 'utf8');
-  const updated = html.replace(
+  let updated = html.replace(
     /(<ul[^>]*data-latest-official-list[^>]*>)[\s\S]*?(<\/ul>)/i,
     `$1\n        ${rows.join('\n        ')}\n      $2`,
   );
+  if (latestDecisionDate) {
+    const decisionLink = `<a data-latest-decision-link href="/decisions/${latestDecisionDate}">Newest decision page — ${escapeHtml(longDate(latestDecisionDate))}</a>`;
+    updated = updated.replace(
+      /<a[^>]*data-latest-decision-link[^>]*>[\s\S]*?<\/a>/i,
+      decisionLink,
+    );
+  }
   if (updated === html) return;
   fs.writeFileSync(pagePath, updated);
-  console.log(`Homepage latest reports: ${rows.length} office links.`);
+  console.log(`Homepage latest reports: ${rows.length} office links; newest decision: ${latestDecisionDate || 'none'}.`);
 }
 
 /** Homepage office cards: the six descriptive anchors already exist, and this
@@ -1308,7 +1364,7 @@ export function injectLatestReports(options = {}) {
     const decisions = Number(office.decisions) || 0;
     const approved = Number(office.approved) || 0;
     const rate = decisions ? `${((approved / decisions) * 100).toFixed(1)}%` : '—';
-    const statusLabel = office.status === 'error' ? "Couldn't refresh" :
+    const statusLabel = office.status === 'error' ? "Source unavailable" :
       office.overdue ? 'Report overdue' : (office.status_label || 'Published');
     const statusClass = office.status_tone ? ` is-${office.status_tone}` : '';
     const statusTitle = office.status === 'error'
@@ -1328,7 +1384,7 @@ export function injectLatestReports(options = {}) {
     const missing = ' A decision published after that may not appear in a search yet.';
     let impact;
     if (office.status === 'error') {
-      impact = `We couldn't refresh ${office.name} this time.` +
+      impact = `The ${office.name} source was unavailable at the last check.` +
         (reportLabel ? ` The latest official report is ${reportLabel}.` : '') + missing;
     } else if (office.overdue) {
       impact = `The ${office.name} report is overdue` +
@@ -1700,6 +1756,8 @@ async function main() {
     + `${Object.entries(sitemapIndex.counts).map(([family, count]) => `${family} ${count}`).join(', ')}.`);
 
   rewriteSiteOrigin();
+  const safeAreaPages = enableSafeAreaViewport();
+  console.log(`Safe-area viewport: ${safeAreaPages} HTML page(s) updated.`);
   const socialAlt = injectSocialImageAlt(distDir);
   console.log(`Social image alt: ${socialAlt} page(s) gained an og:image:alt.`);
   const assetVersion = versionAssets(distDir);

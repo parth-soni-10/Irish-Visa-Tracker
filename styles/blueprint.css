@@ -30,6 +30,26 @@
   src: url('/fonts/ibm-plex-sans-var.woff2') format('woff2');
 }
 @font-face {
+  font-family: 'Chakra Petch Fallback';
+  font-style: normal;
+  font-weight: 500 600;
+  src: local('Arial'), local('Helvetica Neue'), local('Liberation Sans');
+  size-adjust: 96.0%;
+  ascent-override: 99.2%;
+  descent-override: 30.8%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: 'IBM Plex Sans Fallback';
+  font-style: normal;
+  font-weight: 400 500;
+  src: local('Arial'), local('Helvetica Neue'), local('Liberation Sans');
+  size-adjust: 99.5%;
+  ascent-override: 102.5%;
+  descent-override: 27.5%;
+  line-gap-override: 0%;
+}
+@font-face {
   font-family: 'IBM Plex Mono';
   font-style: normal;
   font-weight: 400;
@@ -70,8 +90,8 @@
   --bp-refused-soft: oklch(95% 0.035 27);
   --bp-pending: oklch(54% 0.13 75);
   --bp-pending-soft: oklch(96% 0.045 85);
-  --bp-font-display: 'Chakra Petch', ui-sans-serif, sans-serif;
-  --bp-font-body: 'IBM Plex Sans', ui-sans-serif, sans-serif;
+  --bp-font-display: 'Chakra Petch', 'Chakra Petch Fallback', ui-sans-serif, sans-serif;
+  --bp-font-body: 'IBM Plex Sans', 'IBM Plex Sans Fallback', ui-sans-serif, sans-serif;
   --bp-font-mono: 'IBM Plex Mono', ui-monospace, monospace;
   --bp-container: 1240px;
   --bp-reading: 860px;
@@ -159,6 +179,10 @@ html {
   scrollbar-gutter: stable;
   scrollbar-color: var(--bp-muted) var(--bp-paper);
   scroll-padding-top: 30px;
+  /* Keep the type scale authored here in landscape instead of letting iOS
+     inflate some paragraphs and not others. */
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
 }
 body {
   margin: 0;
@@ -252,6 +276,7 @@ time {
   color: var(--bp-cover-ink);
   font-family: var(--bp-font-body);
 }
+.mobile-quicknav { display: none; }
 .sitebar-inner {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
@@ -630,6 +655,22 @@ time {
   .sitebar-footer-bottom {
     padding: 16px 18px 18px;
   }
+  /* 10.5px mono was set for a desktop footer; at arm's length on a phone it
+     is unreadable, and 17px-tall links are below every touch guidance. */
+  .sitebar-mobile-title,
+  .sitebar-footer-title,
+  .sitebar-footer-brand > p,
+  .sitebar-footer-bottom {
+    font-size: 12px;
+  }
+  .sitebar-footer-col ul { gap: 0; }
+  .sitebar-footer-col a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding-block: 8px;
+  }
+  .sitebar-pref-button { min-height: 44px; }
 }
 @media (max-width: 480px) {
   .sitebar-footer-inner {
@@ -1455,6 +1496,13 @@ textarea:focus-visible {
   margin: 24px 0 12px;
   border-top: 1px solid var(--bp-ink);
   border-bottom: 1px solid var(--bp-ink);
+}
+/* The manifest loads after first paint. Reserve the final KPI height so
+   #office-coverage does not move down when "Loading..." becomes four metrics
+   (field CLS 0.192 on /status). */
+#status-summary.status-kpis { min-height: 133px; }
+@media (max-width: 640px) {
+  #status-summary.status-kpis { min-height: 232px; }
 }
 .status-metric {
   min-width: 0;
@@ -2703,7 +2751,49 @@ textarea:focus-visible {
   border-radius: 0;
   background: var(--bp-pending-soft);
   color: var(--bp-pending);
+  padding: 0;
 }
+#visa-dash .site-freshness-details > summary {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 9px 14px;
+  cursor: pointer;
+  list-style: none;
+}
+#visa-dash .site-freshness-details > summary::-webkit-details-marker { display: none; }
+#visa-dash .site-freshness-details > summary:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: -2px;
+}
+#visa-dash .site-freshness-count {
+  flex: 0 0 auto;
+  margin-left: auto;
+  padding: 1px 8px;
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  font-family: var(--bp-font-mono);
+  font-size: 11px;
+  white-space: nowrap;
+}
+#visa-dash .site-freshness-details > summary::after {
+  content: '';
+  flex: 0 0 auto;
+  width: 7px;
+  height: 7px;
+  margin: -3px 0 0 2px;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  transform: rotate(45deg);
+}
+#visa-dash .site-freshness-details[open] > summary::after {
+  margin-top: 3px;
+  transform: rotate(-135deg);
+}
+#visa-dash .site-freshness-details[open] > summary { padding-bottom: 6px; }
+#visa-dash .site-freshness-body { padding: 0 14px 11px; }
+#visa-dash .site-freshness-body > p:last-child { margin-top: 6px; }
 #visa-dash .stale-banner {
   border: 1px solid color-mix(in oklab, var(--bp-pending) 45%, transparent);
   border-radius: 0;
@@ -3114,15 +3204,41 @@ main.wrap .story-summary {
   .page {
     padding-inline: 18px;
   }
+  /* A phone should reach the first number, not a full screen of blue. The h1
+     stays the LCP element; it just stops being 47px tall on a 390px screen. */
   .bp-page-cover {
-    padding: 20px 18px 38px;
+    padding: 16px 18px 24px;
   }
   .bp-page-cover h1,
   .page .bp-page-cover h1 {
-    font-size: clamp(2.55rem, 12vw, 3.8rem);
+    max-width: 24ch;
+    font-size: clamp(1.65rem, 7.4vw, 2.05rem);
+    line-height: 1.04;
+    letter-spacing: -0.018em;
+  }
+  .bp-page-cover .page-kicker {
+    margin-bottom: 8px;
+    font-size: 12px;
+  }
+  .bp-page-cover .page-subhead {
+    margin-top: 10px;
+    font-size: 14.5px;
+    line-height: 1.45;
+  }
+  .bp-page-cover .page-lede,
+  .bp-page-cover .lede {
+    margin-top: 12px;
+    font-size: 15px;
+    line-height: 1.5;
+  }
+  .bp-page-cover .page-meta,
+  .bp-page-cover .note {
+    margin-top: 10px;
+    font-size: 12px;
+    line-height: 1.45;
   }
   .bp-page-cover .office-search {
-    margin-top: 22px;
+    margin-top: 16px;
     padding: 13px;
   }
   .bp-page-cover .office-search-row {
@@ -3139,22 +3255,38 @@ main.wrap .story-summary {
   .page section {
     margin-top: 30px;
   }
-  .status-grid,
-  .status-kpis,
-  .page .status-kpis {
+  .status-grid {
     grid-template-columns: 1fr;
   }
+  /* Six KPIs one per row cost twelve hundred pixels of scrolling before the
+     first table. Two columns halve it and still read as a register. */
+  .status-kpis,
+  .page .status-kpis {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
   .status-card,
-  .status-card:nth-child(2n),
-  .status-metric,
-  .status-metric + .status-metric {
+  .status-card:nth-child(2n) {
     padding: 13px 0;
     border-right: 0;
     border-top: 0;
     border-bottom: 1px solid var(--bp-rule);
   }
-  .status-card:last-child,
-  .status-metric:last-child {
+  .status-metric,
+  .status-metric + .status-metric {
+    padding: 12px 12px 12px 0;
+    border-right: 1px solid var(--bp-rule);
+    border-top: 0;
+    border-bottom: 1px solid var(--bp-rule);
+  }
+  .status-metric:nth-child(2n) {
+    padding-right: 0;
+    padding-left: 12px;
+    border-right: 0;
+  }
+  .status-metric:nth-last-child(-n + 2) {
+    border-bottom: 0;
+  }
+  .status-card:last-child {
     border-bottom: 0;
   }
   .study-grid {
@@ -3647,15 +3779,15 @@ body.home-page #visa-dash .bp-home-cover .landing-freshness.is-warn::before {
 
 @media (max-width: 760px) {
   body.home-page #visa-dash .bp-home-cover {
-    padding-top: 26px;
+    padding-top: 20px;
     padding-right: 18px;
-    padding-bottom: 34px;
+    padding-bottom: 24px;
     padding-left: 18px;
   }
   body.home-page #visa-dash .bp-home-cover h1 {
     max-width: 15ch;
-    font-size: clamp(2.55rem, 10.8vw, 3.6rem);
-    line-height: 0.96;
+    font-size: clamp(1.95rem, 8.6vw, 3rem);
+    line-height: 1.02;
   }
   body.home-page #visa-dash .bp-home-cover .page-task {
     max-width: 38ch;
@@ -3663,7 +3795,7 @@ body.home-page #visa-dash .bp-home-cover .landing-freshness.is-warn::before {
     font-size: 14.5px;
   }
   body.home-page .bp-search-label {
-    margin-top: 22px;
+    margin-top: 18px;
     margin-bottom: 6px;
     font-size: 12px;
   }
@@ -3688,6 +3820,30 @@ body.home-page #visa-dash .bp-home-cover .landing-freshness.is-warn::before {
   body.home-page #visa-dash .bp-home-cover .landing-search .btn {
     min-height: 52px;
     padding: 0 16px;
+    /* The primary action read as a ghost button: navy fill, navy border and
+       white outline on a navy cover. Invert it so it is the brightest control
+       on the page. */
+    border-color: var(--bp-cover-ink);
+    background: var(--bp-cover-ink);
+    color: var(--bp-cover-2);
+    font-weight: 700;
+  }
+  /* One focus ring, on the field container. The input's own white ring plus a
+     dark halo drew a black rectangle around the white field. */
+  body.home-page #visa-dash .bp-home-cover .landing-search .searchbar input:focus-visible {
+    outline: none;
+    box-shadow: none;
+  }
+  body.home-page #visa-dash .bp-home-cover .landing-search .searchbar:focus-within {
+    outline: 2px solid var(--bp-ink);
+    outline-offset: 2px;
+  }
+  /* Office links are inline anchors, so the 44px min-height set for them never
+     applied and every one of the six was a 17px tap target. */
+  body.home-page #visa-dash .bp-home-cover .home-office-strip a:not(.btn):not(.navpill) {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
   }
   body.home-page #visa-dash .bp-home-meta {
     display: block;
@@ -3819,4 +3975,234 @@ body.home-page #visa-dash .bp-home-cover .landing-freshness.is-warn::before {
 @media (max-width: 760px) {
   #visa-dash .bp-home-cover .home-office-strip { gap: 4px 10px; }
   #visa-dash .bp-home-cover .home-office-strip-label { flex: 0 0 100%; }
+}
+
+/* --------------------------------------------------------------------------
+   Phone pass, 2026-12
+
+   Most sessions are on a phone, so three defaults change below 761px:
+   1. The tracker's five sections are visible pills, not a single select
+      labelled "Section" that hides History, Alerts, Saved and Guides.
+   2. Nothing interactive is shorter than 44px.
+   3. Text never drops below 12px and fields are 16px, because iOS Safari
+      zooms the entire page when a smaller field takes focus.
+   -------------------------------------------------------------------------- */
+
+@media (max-width: 760px) {
+  /* Five equal cells fit at 360px, so no section hides behind a scroll or a
+     select. The older 3x2 icon grid in styles/index.css fought this and left
+     every pill at 100% width; these rules reset that shape as well as colour. */
+  #visa-dash .navpills {
+    display: flex;
+    flex-flow: row nowrap;
+    gap: 4px;
+    margin: 0 0 14px;
+    padding: 0;
+    border-bottom: 0;
+    overflow: visible;
+    position: static;
+    z-index: auto;
+    background: transparent;
+  }
+  #visa-dash .navpill {
+    flex: 1 1 0;
+    width: auto;
+    min-width: 0;
+    min-height: 44px;
+    flex-direction: row;
+    gap: 0;
+    padding: 10px 4px;
+    border: 1px solid var(--bp-rule);
+    border-radius: 999px;
+    background: var(--bp-paper);
+    color: var(--bp-ink-soft);
+    font-size: 12.5px;
+    font-weight: 600;
+    line-height: 1.1;
+    white-space: nowrap;
+    text-align: center;
+  }
+  #visa-dash .navpill i,
+  #visa-dash .navpill .lucide { display: none; }
+  #visa-dash .navpill:hover {
+    background: var(--bp-paper);
+    color: var(--bp-ink-soft);
+  }
+  #visa-dash .navpills .navpill.active,
+  #visa-dash .navpills .navpill[aria-current="page"] {
+    border-color: var(--bp-ink) !important;
+    background: var(--bp-ink) !important;
+    color: var(--bp-paper) !important;
+  }
+  #visa-dash .navpill:focus-visible {
+    outline: 2px solid var(--bp-ink);
+    outline-offset: 2px;
+  }
+  #visa-dash .navpills-mobile { display: none; }
+
+  /* Two KPI columns are only useful if the number fits; 26px pushed each date
+     onto three lines. */
+  .status-metric strong,
+  .page .status-metric strong {
+    font-size: 20px;
+    line-height: 1.15;
+  }
+  .status-metric > span:last-child {
+    font-size: 12px;
+  }
+
+  /* Row actions inside a stacked table were 19px inline text, and the office
+     name, the alert button and the status pill collided on one line. */
+  .page .office-table.stack-table tbody th [data-office-alerts],
+  .page .office-table.stack-table tbody td [data-office-alerts] {
+    display: inline-flex;
+    align-items: center;
+    width: fit-content;
+    min-height: 44px;
+    margin: 4px 0 8px;
+    padding: 5px 12px;
+    border: 1px solid var(--bp-rule-2);
+    border-radius: 999px;
+    font-size: 12px;
+  }
+  .page .office-table.stack-table tbody th .status-pill,
+  .page .office-table.stack-table tbody td .status-pill {
+    display: inline-block;
+    margin-top: 2px;
+  }
+  .page .office-table.stack-table summary {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    list-style: none;
+  }
+  .page .office-table.stack-table summary::-webkit-details-marker { display: none; }
+  .page .office-table.stack-table summary::after {
+    content: '';
+    flex: 0 0 auto;
+    width: 7px;
+    height: 7px;
+    margin: -3px 4px 0 auto;
+    border-right: 1.5px solid currentColor;
+    border-bottom: 1.5px solid currentColor;
+    transform: rotate(45deg);
+  }
+  .page .office-table.stack-table details[open] summary::after {
+    margin-top: 3px;
+    transform: rotate(-135deg);
+  }
+
+  main time,
+  main caption,
+  main th,
+  main dt,
+  main dd,
+  main .page-meta,
+  main .page-kicker,
+  main .note,
+  main .note2,
+  main .small-note,
+  main .status-metric-label,
+  main .status-pill,
+  main .office-directory-stat,
+  main .tracker-meta,
+  main .tracker-cta,
+  main .queue-lag-sub,
+  main summary,
+  main .est-field,
+  main .est-field label {
+    font-size: 12px;
+    line-height: 1.45;
+  }
+
+  /* The 10-11.5px meta above is re-declared by component rules with deeper
+     selectors (".status-page .status-table details summary", ".page
+     .office-table time"). This floor is the one place that has to win on a
+     phone, so it wins outright rather than by matching each selector. */
+  main :is(time, caption, th, dt, dd, summary, code, .page-meta, .page-kicker,
+    .note, .note2, .small-note, .status-metric-label, .status-metric > span,
+    .status-pill, .office-directory-stat, .tracker-meta, .tracker-cta,
+    .queue-lag-sub, .breadcrumbs, .breadcrumbs a, .page-nav, .page-nav a,
+    .page-data-freshness, .page-data-freshness a, .month-nav a,
+    .controls label) {
+    font-size: 12px !important;
+  }
+
+  /* `main:is(...)` carries the id/class weight of the page shell, so this beats
+     the component-level selectors that set 13-15px on individual fields. */
+  main:is(.page, .wrap, #visa-dash) input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):not([type="submit"]):not([type="button"]):not([type="range"]),
+  main:is(.page, .wrap, #visa-dash) select,
+  main:is(.page, .wrap, #visa-dash) textarea {
+    font-size: 16px;
+  }
+  main details > summary {
+    min-height: 44px;
+    padding-top: 10px;
+    padding-bottom: 10px;
+  }
+  main button,
+  main select,
+  main input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):not([type="range"]) {
+    min-height: 44px;
+  }
+  main .month-nav a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+
+  /* The three applicant routes stay in thumb reach on long content pages. The
+     home page keeps its own search form and tracker tabs instead. */
+  body:not(.home-page) .mobile-quicknav {
+    position: fixed;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 45;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    padding: 0 max(0px, env(safe-area-inset-right)) env(safe-area-inset-bottom) max(0px, env(safe-area-inset-left));
+    border-top: 1px solid var(--bp-rule-2);
+    background: var(--bp-paper);
+  }
+  .mobile-quicknav a {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 0;
+    min-height: 52px;
+    padding: 10px 8px;
+    color: var(--bp-ink);
+    font-size: 14px;
+    font-weight: 650;
+    text-align: center;
+    text-decoration: none;
+    touch-action: manipulation;
+  }
+  .mobile-quicknav a + a { border-left: 1px solid var(--bp-rule); }
+  .mobile-quicknav a:active { background: var(--bp-wash); }
+  .mobile-quicknav a:focus-visible {
+    outline: 2px solid var(--bp-ink);
+    outline-offset: -3px;
+  }
+  body:not(.home-page) .sitebar-footer-bottom {
+    padding-bottom: calc(70px + env(safe-area-inset-bottom));
+  }
+  body.home-page .sitebar-footer-bottom {
+    padding-bottom: max(18px, calc(12px + env(safe-area-inset-bottom)));
+  }
+  .sitebar-inner { padding-top: env(safe-area-inset-top); }
+  .page {
+    padding-right: max(18px, env(safe-area-inset-right));
+    padding-left: max(18px, env(safe-area-inset-left));
+  }
+  #visa-dash {
+    padding-right: max(18px, env(safe-area-inset-right));
+    padding-left: max(18px, env(safe-area-inset-left));
+  }
+}
+
+@media print {
+  .mobile-quicknav { display: none !important; }
 }

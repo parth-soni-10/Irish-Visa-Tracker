@@ -61,6 +61,7 @@ Flags (env vars, all optional):
 import json
 import re
 import io
+import hashlib
 import os
 import sys
 import time
@@ -116,6 +117,16 @@ WEEKEND_MESSAGE = "Saturday/Sunday, Visa Office is closed"
 # broken parse, not a legitimate mass removal; updating matching rows is still
 # safe, but deleting the rest is not.
 MIN_SOURCE_COVERAGE = 0.8
+# A successful HTTP fetch is not a successful ingest. Refuse a response that is
+# too small, has an unexpected decision value, has no usable report date, or is
+# older than the short late-publication window. This runs before any mutation,
+# so the last good snapshot survives in main()'s finally block.
+MIN_SOURCE_ROWS = _env_int("MIN_SOURCE_ROWS", 1000)
+MAX_LATE_BUSINESS_DAYS = 3
+# Raw fetches are committed under data/source-artifacts. Keep a bounded window
+# per office so a daily file cannot grow the repository forever; the replay
+# tool needs the exact bytes, not a parsed approximation.
+SOURCE_ARTIFACTS_RETENTION = _env_int("SOURCE_ARTIFACTS_RETENTION", 30)
 
 _PLACEHOLDER_DECISIONS = {
     WEEKEND_MESSAGE,
@@ -193,6 +204,138 @@ def parse_date_from_filename(filename: str) -> str:
     return now_ist().strftime("%Y-%m-%d")
 
 
+def _artifact_extension(url: str, content_type: str = "") -> str:
+    suffix = Path(urlsplit(url).path).suffix.lower()
+    if suffix in {".pdf", ".ods", ".xlsx", ".html", ".htm", ".csv", ".zip"}:
+        return suffix
+    kind = (content_type or "").lower()
+    if "pdf" in kind:
+        return ".pdf"
+    if "spreadsheet" in kind or "excel" in kind:
+        return ".xlsx"
+    if "html" in kind:
+        return ".html"
+    return ".bin"
+
+
+def _artifact_index_path(data_dir=None):
+    return Path(data_dir or DATA_DIR) / "source-artifacts" / "index.json"
+
+
+def _load_artifact_index(data_dir=None):
+    path = _artifact_index_path(data_dir)
+    try:
+        parsed = json.loads(path.read_text(encoding="utf-8"))
+        return {"artifacts": parsed.get("artifacts", [])}
+    except (OSError, ValueError):
+        return {"artifacts": []}
+
+
+def _write_artifact_index(index, data_dir=None):
+    path = _artifact_index_path(data_dir)
+    text = json.dumps(index, ensure_ascii=False, indent=2) + "\n"
+    if path.exists() and path.read_text(encoding="utf-8") == text:
+        return
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(text, encoding="utf-8")
+
+
+def _source_checksum(source_rows):
+    digest = hashlib.sha256(
+        json.dumps(sorted(source_rows.items()), ensure_ascii=False).encode("utf-8")
+    ).hexdigest()
+    return digest[:16]
+
+
+def _archive_source_artifact(office, url, content, fetched_at=None,
+                             report_date=None, content_type=None, data_dir=None):
+    """Store the exact fetched bytes before parsing and return the index entry.
+
+    Deduplication is by (office, sha256), so a repeated identical download is a
+    no-op. The archive is a hard failure: a parse must never be the only record
+    of a source, or an OCR misread cannot be audited later.
+    """
+    if not content:
+        raise ValueError("archive: refusing to store an empty response")
+    sha = hashlib.sha256(content).hexdigest()
+    index = _load_artifact_index(data_dir)
+    for entry in index["artifacts"]:
+        if entry.get("office") == office and entry.get("sha256") == sha:
+            changed = False
+            if report_date and entry.get("report_date") != report_date:
+                entry["report_date"] = report_date
+                changed = True
+            if changed:
+                _write_artifact_index(index, data_dir)
+            return entry
+
+    fetched_at = fetched_at or datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    compact = fetched_at.replace("-", "").replace(":", "")
+    relative = "/".join([
+        "source-artifacts", office,
+        f"{compact}-{sha}{_artifact_extension(url, content_type)}",
+    ])
+    absolute = Path(data_dir or DATA_DIR) / relative
+    absolute.parent.mkdir(parents=True, exist_ok=True)
+    if not absolute.exists():
+        absolute.write_bytes(content)
+
+    entry = {
+        "office": office,
+        "sha256": sha,
+        "bytes": len(content),
+        "content_type": content_type,
+        "url": url,
+        "fetched_at": fetched_at,
+        "report_date": report_date,
+        "source_checksum": None,
+        "file": relative,
+        "first_seen_at": fetched_at,
+    }
+    index["artifacts"].append(entry)
+
+    office_entries = [e for e in index["artifacts"] if e.get("office") == office]
+    if len(office_entries) > SOURCE_ARTIFACTS_RETENTION:
+        keep = {
+            e.get("sha256") for e in sorted(
+                office_entries,
+                key=lambda e: str(e.get("first_seen_at") or ""),
+                reverse=True,
+            )[:SOURCE_ARTIFACTS_RETENTION]
+        }
+        for entry in office_entries:
+            if entry.get("sha256") not in keep:
+                try:
+                    (Path(data_dir or DATA_DIR) / entry["file"]).unlink()
+                except OSError:
+                    pass
+        index["artifacts"] = [
+            e for e in index["artifacts"]
+            if e.get("office") != office or e.get("sha256") in keep
+        ]
+
+    _write_artifact_index(index, data_dir)
+    return entry
+
+
+def _annotate_source_artifact(office, sha, report_date=None, source_checksum=None, data_dir=None):
+    index = _load_artifact_index(data_dir)
+    for entry in index["artifacts"]:
+        if entry.get("office") != office or entry.get("sha256") != sha:
+            continue
+        changed = False
+        if report_date and entry.get("report_date") != report_date:
+            entry["report_date"] = report_date
+            changed = True
+        if source_checksum and entry.get("source_checksum") != source_checksum:
+            entry["source_checksum"] = source_checksum
+            changed = True
+        if changed:
+            _write_artifact_index(index, data_dir)
+        return entry
+    return None
+
+
 def download_and_parse_decisions(file_url: str):
     filename = file_url.split("/")[-1].split("?")[0]
     resp = requests.get(file_url, headers=BROWSER_HEADERS, timeout=60)
@@ -200,6 +343,12 @@ def download_and_parse_decisions(file_url: str):
     if resp.status_code != 200:
         raise RuntimeError(
             f"Blocked fetching decision file - status {resp.status_code}")
+
+    artifact = _archive_source_artifact(
+        "new-delhi", file_url, resp.content,
+        report_date=parse_date_from_filename(filename),
+        content_type=resp.headers.get("Content-Type"),
+    )
 
     # pandas needs a different engine per container: odf for .ods, openpyxl
     # for .xlsx. Picking it from the filename keeps both formats working.
@@ -211,7 +360,7 @@ def download_and_parse_decisions(file_url: str):
     df = raw.iloc[header_row_idx + 1:].copy()
     df.columns = raw.iloc[header_row_idx]
     df = df.reset_index(drop=True)
-    return filename, df
+    return filename, df, artifact
 
 
 def find_header_row(raw: pd.DataFrame, scan_rows: int = 25) -> int:
@@ -445,17 +594,111 @@ def load_history():
         raise HistoryError(str(e))
 
 
+def _write_text_if_changed(path, text):
+    """Write only when bytes change, so a no-op run leaves git untouched."""
+    try:
+        if path.exists() and path.read_text(encoding="utf-8") == text:
+            return False
+    except OSError:
+        pass
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(text, encoding="utf-8")
+    return True
+
+
 def save_history(rows):
     """Persist rows in append order (the dashboard sorts by date itself)."""
-    DATA_DIR.mkdir(parents=True, exist_ok=True)
-    _history_path().write_text(
-        json.dumps(rows, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    _write_text_if_changed(
+        _history_path(),
+        json.dumps(rows, ensure_ascii=False, indent=1) + "\n",
+    )
 
 
 def push_new_rows(rows, new_rows):
-    """Append {date, irl, decision} dicts as [date, irl, decision] arrays."""
+    """Append {date, irl, decision} dicts as [date, irl, decision] arrays.
+
+    The same (date, IRL) pair is refused rather than appended twice. This makes
+    a retried run idempotent even if reconcile_rows hands over a duplicate.
+    """
+    existing = {(str(r[0]), str(r[1])) for r in rows if len(r) >= 2}
     for r in new_rows:
+        key = (str(r["date"]), str(r["irl"]))
+        if key in existing:
+            continue
         rows.append([r["date"], r["irl"], r["decision"]])
+        existing.add(key)
+
+
+def validate_source_shape(source_rows, fetch_date, existing_rows, today_dt):
+    """Reject a 200 response that cannot be the official cumulative file.
+
+    The existing rows are passed so a future check can compare identity, but
+    the hard total/date checks live in validate_cumulative_source().
+    """
+    if len(source_rows) < MIN_SOURCE_ROWS:
+        raise ValueError(
+            f"source shape: only {len(source_rows)} decision rows "
+            f"(minimum {MIN_SOURCE_ROWS})"
+        )
+    bad = {
+        str(decision).strip()
+        for decision in source_rows.values()
+        if str(decision).strip().lower() not in {"approved", "refused"}
+    }
+    if bad:
+        raise ValueError(f"source shape: unexpected decisions {sorted(bad)[:5]}")
+    if not fetch_date:
+        raise ValueError("source shape: no report date in the filename")
+    if fetch_date > today_dt.date().isoformat():
+        raise ValueError(f"source shape: future report date {fetch_date}")
+    latest_allowed = today_dt.date() - timedelta(days=MAX_LATE_BUSINESS_DAYS)
+    if fetch_date < latest_allowed.isoformat():
+        raise ValueError(
+            f"source shape: report {fetch_date} is older than the allowed "
+            f"window ({latest_allowed.isoformat()})"
+        )
+
+
+def _stored_file_date():
+    """The report date from the previous run's meta, if it is readable.
+
+    History rows are stamped with the scrape date, not the file's report date,
+    so they cannot prove whether a new file moved backwards. The meta file
+    records the previous fileDate explicitly.
+    """
+    try:
+        meta = json.loads((DATA_DIR / META_FILENAME).read_text(encoding="utf-8"))
+        value = meta.get("fileDate")
+        return value if isinstance(value, str) and value else None
+    except (OSError, ValueError, TypeError):
+        return None
+
+
+def validate_cumulative_source(existing_rows, source_rows, fetch_date,
+                               stored_report_date=None):
+    """Refuse a cumulative file that moves the year or the report date back.
+
+    The file is authoritative, but a smaller file is usually a partial parse,
+    not a legitimate correction. A genuinely corrected file that removes an
+    IRL now needs manual reconciliation instead of silently pruning history.
+    """
+    source_year = (fetch_date or "")[:4]
+    if source_year:
+        existing_in_year = [
+            row for row in existing_rows
+            if not _is_placeholder_row(row)
+            and str(row[0]).startswith(source_year)
+        ]
+        if existing_in_year and len(source_rows) < len(existing_in_year):
+            raise ValueError(
+                f"cumulative regression: {len(source_rows)} source rows < "
+                f"{len(existing_in_year)} stored rows; refusing the write"
+            )
+    if fetch_date and stored_report_date and fetch_date < stored_report_date:
+        raise ValueError(
+            f"cumulative regression: report {fetch_date} < stored "
+            f"{stored_report_date}; refusing the write"
+        )
 
 
 def reconcile_rows(existing_rows, source_rows, scrape_date, source_year=None):
@@ -540,12 +783,25 @@ def update_meta(meta):
     """Best-effort: store the run-status object for the dashboard.
 
     Local file write replaces the old ?action=meta POST; still non-fatal -
-    the history data is the source of truth, not the meta file.
+    the history data is the source of truth, not the meta file. If every field
+    except lastRunAt is unchanged, keep the old timestamp so a no-op rerun is
+    byte-identical.
     """
     try:
-        DATA_DIR.mkdir(parents=True, exist_ok=True)
-        _meta_path().write_text(
-            json.dumps(meta, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+        next_meta = dict(meta)
+        try:
+            previous = json.loads(_meta_path().read_text(encoding="utf-8"))
+            if isinstance(previous, dict):
+                previous_without = {k: v for k, v in previous.items() if k != "lastRunAt"}
+                next_without = {k: v for k, v in next_meta.items() if k != "lastRunAt"}
+                if previous.get("lastRunAt") and previous_without == next_without:
+                    next_meta["lastRunAt"] = previous["lastRunAt"]
+        except (OSError, ValueError):
+            pass
+        _write_text_if_changed(
+            _meta_path(),
+            json.dumps(next_meta, ensure_ascii=False, indent=1) + "\n",
+        )
     except OSError as e:
         print(f"Update meta failed ({e}) - continuing (non-fatal).")
 
@@ -802,9 +1058,17 @@ def _run(existing_rows):
     fetch_date = None  # date embedded in the downloaded file's name - used for
                        # staleness/placeholder decisions only; rows are dated today
     file_rows = None   # decision rows in the latest file - for the reconciliation line
+    artifact = None    # exact fetched bytes, archived before parsing
     try:
         decisions_url = find_decisions_link()
-        filename, df = download_and_parse_decisions(decisions_url)
+        downloaded = download_and_parse_decisions(decisions_url)
+        # Older tests and fixtures return (filename, df); production returns
+        # the archive entry as a third value.
+        if len(downloaded) == 3:
+            filename, df, artifact = downloaded
+        else:
+            filename, df = downloaded
+            artifact = None
         fetch_date = parse_date_from_filename(filename)
         file_rows = len(df)
 
@@ -824,6 +1088,19 @@ def _run(existing_rows):
             if looks_like_header(irl, decision):
                 continue
             source_rows[irl] = decision
+
+        if artifact:
+            _annotate_source_artifact(
+                "new-delhi", artifact["sha256"],
+                report_date=fetch_date,
+                source_checksum=_source_checksum(source_rows),
+            )
+
+        # Validate before reconcile_rows mutates existing_rows. A failure keeps
+        # the last good snapshot and marks the run failed in meta.
+        validate_source_shape(source_rows, fetch_date, existing_rows, today_dt)
+        validate_cumulative_source(
+            existing_rows, source_rows, fetch_date, _stored_file_date())
 
         new_rows, corrected, removed, prune_skipped = reconcile_rows(
             existing_rows, source_rows, today_ist,
@@ -938,7 +1215,10 @@ def _run(existing_rows):
     # --- Store run status for the dashboard (?action=meta) ---
     # The health card, "fully synced" line and closure calendar on Home all
     # render from this object, so a run only ends after it is recorded.
-    update_meta(_run_meta(today_dt, existing_irl, new_rows, fetch_date, file_rows,
+    # A rejected file must not become the next run's monotonic baseline: only
+    # a successful parse may advance the stored source report date.
+    meta_fetch_date = None if scrape_failed else fetch_date
+    update_meta(_run_meta(today_dt, existing_irl, new_rows, meta_fetch_date, file_rows,
                           ok=not scrape_failed, closure_dates=closure_dates))
 
     if scrape_failed:

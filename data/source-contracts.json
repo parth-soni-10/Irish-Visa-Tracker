@@ -1,0 +1,83 @@
+{
+  "generated_at": "2026-12-01T00:00:00.000Z",
+  "offices": {
+    "new-delhi": {
+      "page_url": "https://www.ireland.ie/en/india/newdelhi/services/visas/processing-times-and-decisions/",
+      "file_url": null,
+      "page_status": 200,
+      "content_type": null,
+      "file_extension": null,
+      "bytes": null,
+      "sha256": null,
+      "rows": null,
+      "report_date": "2026-11-30",
+      "min_rows": 1000,
+      "required_markers": []
+    },
+    "beijing": {
+      "page_url": "https://www.ireland.ie/en/china/beijing/services/visas/visa-decisions/",
+      "file_url": null,
+      "page_status": 200,
+      "content_type": null,
+      "file_extension": null,
+      "bytes": null,
+      "sha256": null,
+      "rows": null,
+      "report_date": "2026-11-22",
+      "min_rows": 1000,
+      "required_markers": ["decisions?\\s+for\\s+period", "approved", "refused"]
+    },
+    "dublin": {
+      "page_url": "https://www.irishimmigration.ie/visa-decisions/",
+      "file_url": null,
+      "page_status": 200,
+      "content_type": null,
+      "file_extension": null,
+      "bytes": null,
+      "sha256": null,
+      "rows": null,
+      "report_date": "2026-11-30",
+      "min_rows": 1,
+      "required_markers": ["Application\\s*(?:Number\\s*)?Decision", "Approved|Refused"]
+    },
+    "abu-dhabi": {
+      "page_url": "https://www.ireland.ie/en/uae/abudhabi/services/visas/weekly-decision-reports/",
+      "file_url": null,
+      "page_status": 200,
+      "content_type": null,
+      "file_extension": null,
+      "bytes": null,
+      "sha256": null,
+      "rows": null,
+      "report_date": "2026-11-27",
+      "min_rows": 10,
+      "required_markers": ["decisions?\\s+for\\s+period", "approved", "refused"]
+    },
+    "abuja": {
+      "page_url": "https://www.ireland.ie/en/nigeria/abuja/services/visas/weekly-decision-reports/",
+      "file_url": null,
+      "page_status": 200,
+      "content_type": null,
+      "file_extension": null,
+      "bytes": null,
+      "sha256": null,
+      "rows": null,
+      "report_date": "2026-11-21",
+      "min_rows": 10,
+      "required_markers": ["decisions?\\s+for\\s+period", "approved", "refused"]
+    },
+    "ankara": {
+      "page_url": "https://www.ireland.ie/en/turkiye/ankara/services/visas/weekly-decision-report/",
+      "file_url": null,
+      "page_status": 200,
+      "content_type": null,
+      "file_extension": null,
+      "bytes": null,
+      "sha256": null,
+      "rows": null,
+      "report_date": "2026-11-29",
+      "min_rows": 10,
+      "required_markers": ["decisions?\\s+for\\s+period", "approved", "refused"]
+    }
+  }
+}

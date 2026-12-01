@@ -155,7 +155,7 @@ test("New Delhi weekend boundaries keep a Friday report expected, not overdue (+
   const view = freshness.compute(beijing, new Date("2026-11-21T12:00:00Z"));
 
   assert.equal(view.status, "error");
-  assert.match(view.search_impact, /^We couldn't refresh Beijing this time\./);
+  assert.match(view.search_impact, /^The Beijing source was unavailable at the last check\./);
   assert.match(view.search_impact, /latest official report is 1 November 2026/);
   assert.doesNotMatch(view.search_impact, /Live snapshot/);
 })();

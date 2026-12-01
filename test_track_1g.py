@@ -156,6 +156,33 @@ class HistoryTests(unittest.TestCase):
             self.assertEqual(added, 0)
             save.assert_not_called()
 
+    def test_same_day_ordering_compares_utc_instants_not_wall_clock(self):
+        # 18:30 in UTC+05:30 is 13:00 UTC: the same instant as the stored row,
+        # so it must not overwrite it even though the local clock string is
+        # later. 19:00 IST is 13:30 UTC and must overwrite with UTC time.
+        existing = [{"run_date": "2026-09-09", "category": "1G",
+                     "run_time": "13:00:00",
+                     "processing_date": "2026-07-05",
+                     "lag_days": 66, "lag_weeks": 9.43}]
+        ist = timezone(timedelta(hours=5, minutes=30))
+        with patch.object(track_1g, "load_history", return_value=list(existing)), \
+             patch.object(track_1g, "save_history") as save:
+            added = track_1g.append_tracking_rows(
+                {"1G": date(2026, 7, 4)}, today=date(2026, 9, 9),
+                observed_at=datetime(2026, 9, 9, 18, 30, tzinfo=ist))
+            self.assertEqual(added, 0)
+            save.assert_not_called()
+
+        with patch.object(track_1g, "load_history", return_value=list(existing)), \
+             patch.object(track_1g, "save_history") as save:
+            added = track_1g.append_tracking_rows(
+                {"1G": date(2026, 7, 4)}, today=date(2026, 9, 9),
+                observed_at=datetime(2026, 9, 9, 19, 0, tzinfo=ist))
+            self.assertEqual(added, 1)
+            row = save.call_args.args[0][0]
+            self.assertEqual(row["run_time"], "13:30:00")
+            self.assertEqual(row["processing_date"], "2026-07-04")
+
     def test_legacy_rows_without_category_count_as_1g(self):
         existing = [{"run_date": "2026-09-09",
                      "processing_date": "2026-07-04",
@@ -215,6 +242,25 @@ class HistoryTests(unittest.TestCase):
         row = save.call_args.args[0][-1]
         self.assertEqual(row["processing_date"], "2026-10-02")
         self.assertEqual(row["lag_days"], 60)
+
+    def test_carried_forward_row_does_not_use_a_stale_archive_date(self):
+        # A verified 3 Oct row is newer than the 1 Oct archive capture. The
+        # carried row must keep 3 Oct so lag cannot jump backwards from 59 to
+        # 61 days just because the archive was captured earlier.
+        existing = [{"run_date": "2026-11-30", "category": "1G",
+                     "processing_date": "2026-10-03", "lag_days": 58,
+                     "lag_weeks": 8.29}]
+        with patch.object(track_1g, "load_history", return_value=list(existing)), \
+             patch.object(track_1g, "save_history") as save, \
+             patch("sys.stderr"):
+            added = track_1g.append_carried_forward_row(
+                {"1G": date(2026, 10, 1)}, today=date(2026, 12, 1),
+                observed_at=datetime(2026, 12, 1, 12, 0))
+        self.assertEqual(added, 1)
+        row = save.call_args.args[0][-1]
+        self.assertEqual(row["processing_date"], "2026-10-03")
+        self.assertEqual(row["lag_days"], 59)
+        self.assertTrue(row["carried_forward"])
 
     def test_carried_forward_row_refreshes_a_stale_placeholder(self):
         existing = [{"run_date": "2026-12-01", "category": "1G",
@@ -284,6 +330,68 @@ class HistoryTests(unittest.TestCase):
                                  ["2026-09-07", "2026-09-09"])
 
 
+class ManualObservationTests(unittest.TestCase):
+    def test_manual_observation_replaces_a_carried_placeholder(self):
+        existing = [{"run_date": "2026-12-01", "category": "1G",
+                     "run_time": "08:00:00",
+                     "processing_date": "2026-10-01", "lag_days": 61,
+                     "lag_weeks": 8.71, "carried_forward": True}]
+        with patch.object(track_1g, "load_history", return_value=list(existing)), \
+             patch.object(track_1g, "save_history") as save:
+            added = track_1g.record_manual_observation(
+                "2026-10-05", operator="Parth",
+                note="Read on the ISD page", today=date(2026, 12, 1),
+                observed_at=datetime(2026, 12, 1, 12, 30))
+
+        self.assertEqual(added, 1)
+        row = save.call_args.args[0][0]
+        self.assertEqual(row["run_date"], "2026-12-01")
+        self.assertEqual(row["run_time"], "12:30:00")
+        self.assertEqual(row["processing_date"], "2026-10-05")
+        self.assertEqual(row["lag_days"], 57)
+        self.assertTrue(row["manual"])
+        self.assertEqual(row["operator"], "Parth")
+        self.assertEqual(row["note"], "Read on the ISD page")
+        self.assertNotIn("carried_forward", row)
+
+    def test_manual_observation_does_not_overwrite_a_real_row(self):
+        existing = [{"run_date": "2026-12-01", "category": "1G",
+                     "run_time": "08:00:00",
+                     "processing_date": "2026-10-01", "lag_days": 61,
+                     "lag_weeks": 8.71}]
+        with patch.object(track_1g, "load_history", return_value=list(existing)), \
+             patch.object(track_1g, "save_history") as save:
+            added = track_1g.record_manual_observation(
+                "2026-10-05", operator="Parth", today=date(2026, 12, 1),
+                observed_at=datetime(2026, 12, 1, 12, 30))
+
+        self.assertEqual(added, 0)
+        save.assert_not_called()
+
+    def test_manual_observation_rejects_an_older_verified_date(self):
+        existing = [{"run_date": "2026-11-30", "category": "1G",
+                     "processing_date": "2026-10-05", "lag_days": 56,
+                     "lag_weeks": 8.0}]
+        with patch.object(track_1g, "load_history", return_value=list(existing)), \
+             patch.object(track_1g, "save_history") as save:
+            with self.assertRaisesRegex(ValueError, "older than the newest verified"):
+                track_1g.record_manual_observation(
+                    "2026-10-01", operator="Parth", today=date(2026, 12, 1),
+                    observed_at=datetime(2026, 12, 1, 12, 30))
+
+        save.assert_not_called()
+
+    def test_manual_observation_rejects_a_future_date(self):
+        with patch.object(track_1g, "load_history", return_value=[]), \
+             patch.object(track_1g, "save_history") as save:
+            with self.assertRaisesRegex(ValueError, "in the future"):
+                track_1g.record_manual_observation(
+                    "2026-12-02", operator="Parth", today=date(2026, 12, 1),
+                    observed_at=datetime(2026, 12, 1, 12, 30))
+
+        save.assert_not_called()
+
+
 class ChallengeDetectionTests(unittest.TestCase):
     def test_normal_page_is_not_a_challenge(self):
         self.assertIsNone(track_1g._challenge_reason(
@@ -338,15 +446,16 @@ class FetchFallbackTests(unittest.TestCase):
     TABLE = FindAllStampDatesTests.TABLEPRESS_HTML
 
     def test_live_page_used_when_available(self):
-        before = date.today()
+        before = datetime.now(timezone.utc).date()
         with patch.object(track_1g.requests, "get",
                           return_value=_response(200, self.TABLE)) as get:
             html, observed_at, source = track_1g.fetch_isd_page()
-        after = date.today()
+        after = datetime.now(timezone.utc).date()
         self.assertEqual(source, "live")
         self.assertEqual(html, self.TABLE)
-        # A run that crosses local midnight legitimately observes either day.
+        # The live observation is stamped in UTC, even on a non-UTC runner.
         self.assertIn(observed_at.date(), {before, after})
+        self.assertEqual(observed_at.utcoffset(), timedelta(0))
         self.assertEqual(get.call_count, 1)
 
     def test_blocked_page_falls_back_to_newest_capture(self):
@@ -368,31 +477,61 @@ class FetchFallbackTests(unittest.TestCase):
                       get.call_args.args[0])
         self.assertIn("id_", get.call_args.args[0])
 
-    def test_stale_capture_is_refused(self):
+    def test_stale_capture_falls_back_to_save_page_now(self):
+        # A blocked day with only an old crawler copy asks Save Page Now for a
+        # current capture instead of waiting for the next scheduled crawl.
         captured = datetime.now(timezone.utc) - timedelta(hours=40)
+        saved_at = datetime.now(timezone.utc)
         with patch.object(track_1g, "latest_archive_capture",
                           return_value=captured), \
+             patch.object(track_1g, "save_page_now",
+                          return_value=(self.TABLE, saved_at)) as save, \
+             patch.object(track_1g.requests, "get",
+                          return_value=_response(
+                              403, "<title>Just a moment...</title>",
+                              {"cf-mitigated": "challenge"})):
+            html, observed_at, source = track_1g.fetch_isd_page()
+        self.assertEqual(source, "archive")
+        self.assertEqual(html, self.TABLE)
+        self.assertEqual(observed_at, saved_at)
+        save.assert_called_once_with()
+
+    def test_stale_capture_with_refused_save_page_now_is_reported(self):
+        captured = datetime.now(timezone.utc) - timedelta(hours=40)
+        refusal = track_1g.IsdFetchError(
+            "the Internet Archive refused Save Page Now with HTTP 429")
+        with patch.object(track_1g, "latest_archive_capture",
+                          return_value=captured), \
+             patch.object(track_1g, "save_page_now", side_effect=refusal), \
              patch.object(track_1g.requests, "get",
                           return_value=_response(
                               403, "<title>Just a moment...</title>",
                               {"cf-mitigated": "challenge"})) as get:
             with self.assertRaises(track_1g.IsdFetchError) as raised:
                 track_1g.fetch_isd_page()
-        self.assertIn("40.0 h old", str(raised.exception))
-        self.assertIn("Nothing was written", str(raised.exception))
+        message = str(raised.exception)
+        self.assertIn("40.0 h old", message)
+        self.assertIn("Save Page Now", message)
+        self.assertIn("refused", message)
+        self.assertIn("Nothing was written", message)
         self.assertEqual(get.call_count, 1)  # the stale copy is never fetched
 
-    def test_missing_capture_is_reported(self):
+    def test_missing_capture_is_reported_after_save_page_now_refuses(self):
+        refusal = track_1g.IsdFetchError(
+            "the Internet Archive refused Save Page Now with HTTP 403")
         with patch.object(track_1g, "latest_archive_capture",
                           return_value=None), \
+             patch.object(track_1g, "save_page_now", side_effect=refusal), \
              patch.object(track_1g.requests, "get",
                           return_value=_response(
                               403, "<title>Just a moment...</title>",
                               {"cf-mitigated": "challenge"})):
             with self.assertRaises(track_1g.IsdFetchError) as raised:
                 track_1g.fetch_isd_page()
-        self.assertIn("has no capture", str(raised.exception))
-        self.assertIn("page manually", str(raised.exception))
+        message = str(raised.exception)
+        self.assertIn("has no capture", message)
+        self.assertIn("Save Page Now", message)
+        self.assertIn("page manually", message)
 
     def test_challenged_archive_copy_is_reported(self):
         captured = datetime.now(timezone.utc) - timedelta(hours=1)
@@ -408,6 +547,90 @@ class FetchFallbackTests(unittest.TestCase):
             with self.assertRaises(track_1g.IsdFetchError) as raised:
                 track_1g.fetch_isd_page()
         self.assertIn("Internet Archive copy", str(raised.exception))
+
+
+class SavePageNowTests(unittest.TestCase):
+    def test_uses_content_location_capture(self):
+        saved_at = datetime.now(timezone.utc)
+        stamp = saved_at.strftime("%Y%m%d%H%M%S")
+        spn = _response(200, "saved", {
+            "Content-Location": f"/web/{stamp}/{track_1g.ISD_URL}",
+        })
+        archived = _response(200, FetchFallbackTests.TABLE)
+        with patch.object(track_1g.requests, "get",
+                          side_effect=[spn, archived]) as get:
+            html, observed_at = track_1g.save_page_now()
+        self.assertEqual(html, FetchFallbackTests.TABLE)
+        self.assertEqual(observed_at, saved_at.replace(microsecond=0))
+        self.assertEqual(get.call_count, 2)
+        self.assertEqual(get.call_args_list[0].args[0],
+                         track_1g.SAVE_PAGE_NOW_URL + track_1g.ISD_URL)
+        self.assertIn(stamp, get.call_args_list[1].args[0])
+        self.assertIn("id_", get.call_args_list[1].args[0])
+
+    def test_uses_memento_link_when_content_location_is_missing(self):
+        saved_at = datetime.now(timezone.utc)
+        stamp = saved_at.strftime("%Y%m%d%H%M%S")
+        spn = _response(200, "saved", {
+            "Link": f'<https://web.archive.org/web/{stamp}/{track_1g.ISD_URL}>; '
+                    f'rel="memento"',
+        })
+        archived = _response(200, FetchFallbackTests.TABLE)
+        with patch.object(track_1g.requests, "get",
+                          side_effect=[spn, archived]):
+            html, observed_at = track_1g.save_page_now()
+        self.assertEqual(html, FetchFallbackTests.TABLE)
+        self.assertEqual(observed_at, saved_at.replace(microsecond=0))
+
+    def test_refusal_reports_status_and_retry_after(self):
+        response = _response(429, "slow down", {"Retry-After": "7"})
+        with patch.object(track_1g.requests, "get", return_value=response):
+            with self.assertRaises(track_1g.IsdFetchError) as raised:
+                track_1g.save_page_now()
+        message = str(raised.exception)
+        self.assertIn("refused Save Page Now", message)
+        self.assertIn("HTTP 429", message)
+        self.assertIn("Retry-After: 7", message)
+        self.assertIn("Nothing was written", message)
+
+    def test_runtime_error_header_is_reported(self):
+        response = _response(200, "saved", {
+            "X-Archive-Wayback-Runtime-Error": "RobotAccessControlException: "
+                                                  "Blocked By Robots",
+        })
+        with patch.object(track_1g.requests, "get", return_value=response):
+            with self.assertRaises(track_1g.IsdFetchError) as raised:
+                track_1g.save_page_now()
+        self.assertIn("Blocked By Robots", str(raised.exception))
+
+    def test_refusal_strips_html_from_the_archive_error_page(self):
+        response = _response(
+            520,
+            "<html><head><title>Wayback Machine</title>"
+            "<script>var noisy = true;</script></head>"
+            "<body><h1>Service unavailable</h1></body></html>",
+        )
+        with patch.object(track_1g.requests, "get", return_value=response):
+            with self.assertRaises(track_1g.IsdFetchError) as raised:
+                track_1g.save_page_now()
+        message = str(raised.exception)
+        self.assertIn("HTTP 520", message)
+        self.assertIn("Wayback Machine", message)
+        self.assertIn("Service unavailable", message)
+        self.assertNotIn("<script", message)
+        self.assertNotIn("noisy", message)
+
+    def test_older_capture_is_refused(self):
+        old = datetime.now(timezone.utc) - timedelta(days=1)
+        stamp = old.strftime("%Y%m%d%H%M%S")
+        response = _response(200, "saved", {
+            "Content-Location": f"/web/{stamp}/{track_1g.ISD_URL}",
+        })
+        with patch.object(track_1g.requests, "get", return_value=response):
+            with self.assertRaises(track_1g.IsdFetchError) as raised:
+                track_1g.save_page_now()
+        self.assertIn("older capture", str(raised.exception))
+        self.assertIn("today's capture is required", str(raised.exception))
 
 
 class ArchiveRetryTests(unittest.TestCase):

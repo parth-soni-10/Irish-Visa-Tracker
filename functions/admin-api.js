@@ -11,7 +11,7 @@ import { MAX_JSON_BODY_BYTES, readJsonBody } from './_json-body.js';
 import { loadReportData } from './report-data.js';
 import { searchLatency, DEFAULT_P95_TARGET_MS } from './api-metrics.js';
 import { CLIENT_EVENT_NAMES } from './events.js';
-import { FEEDBACK_RETENTION_DAYS, deleteOldFeedbackRows } from './submission-retention.js';
+import { FEEDBACK_RETENTION_DAYS, pruneOldFeedbackRows } from './submission-retention.js';
 
 const FUNNEL_MIN_CLIENT_EVENTS = 20;
 const FUNNEL_MIN_SESSION_COVERAGE = 50;
@@ -504,6 +504,12 @@ function changes(result) {
   return Number(result && result.meta && result.meta.changes) || 0;
 }
 
+function expiredCount(result) {
+  if (!result) return null;
+  const count = Number(result.expired_rows);
+  return Number.isFinite(count) ? count : null;
+}
+
 /** The forms a person writes by hand. The /feedback page stores `feedback`;
  *  `suggestions` is the older contact form and is still read here. */
 const FEEDBACK_FORMS = ['feedback', 'suggestions', 'corrections'];
@@ -577,19 +583,33 @@ export async function handleRetention(request, env) {
   if (request.method !== 'POST') return json({ error: 'Method not allowed' }, 405);
   const { days, hours } = retentionWindow(env);
   const cutoffMs = Date.now() - hours * 3600000;
-  const [conversion, rateLimits, formSubmissions] = await Promise.all([
-    env.DB.prepare("DELETE FROM conversion_events WHERE created_at < datetime('now', ?)")
+  const conversionFilter = "created_at < datetime('now', ?)";
+  // Take each expired count before its delete. A caught D1 failure would
+  // otherwise report the same 0 as a table that had nothing to prune.
+  const [conversionFound, rateLimitFound, formPrune] = await Promise.all([
+    env.DB.prepare(`SELECT COUNT(*) AS expired_rows FROM conversion_events WHERE ${conversionFilter}`)
+      .bind(`-${days} days`).first().catch(() => null),
+    env.DB.prepare('SELECT COUNT(*) AS expired_rows FROM rate_limits WHERE window_start < ?')
+      .bind(cutoffMs).first().catch(() => null),
+    pruneOldFeedbackRows(env),
+  ]);
+  const [conversion, rateLimits] = await Promise.all([
+    env.DB.prepare(`DELETE FROM conversion_events WHERE ${conversionFilter}`)
       .bind(`-${days} days`).run().catch(() => null),
     env.DB.prepare('DELETE FROM rate_limits WHERE window_start < ?')
       .bind(cutoffMs).run().catch(() => null),
-    deleteOldFeedbackRows(env),
   ]);
   return json({
     ok: true,
+    found: {
+      conversionEvents: expiredCount(conversionFound),
+      rateLimits: expiredCount(rateLimitFound),
+      formSubmissions: formPrune.found,
+    },
     deleted: {
       conversionEvents: changes(conversion),
       rateLimits: changes(rateLimits),
-      formSubmissions,
+      formSubmissions: formPrune.deleted,
     },
     retention: {
       conversionEventDays: days,

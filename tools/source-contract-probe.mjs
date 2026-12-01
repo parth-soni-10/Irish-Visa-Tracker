@@ -1,0 +1,331 @@
+#!/usr/bin/env node
+/**
+ * Read-only daily source-contract probe.
+ *
+ * It fetches each office page and newest file, parses the shape (not the
+ * published data), and compares it with data/source-contracts.json. A missing
+ * marker, a changed content type, a smaller-than-minimum file, or a report
+ * date that moved backwards raises an alert and a GitHub issue. It never
+ * writes office data. `--accept` updates the baseline after a human review.
+ */
+
+import crypto from 'node:crypto';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import * as cheerio from 'cheerio';
+import XLSX from 'xlsx';
+
+import {
+  fetchArchivedPage,
+  parseDublin,
+  parseOds,
+  parsePdfReport,
+} from './scrape-embassies.mjs';
+import { sendAlert } from './alert-webhook.mjs';
+import { writeJSONIfChanged } from './write-json.mjs';
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const DATA = path.join(ROOT, 'data');
+const CONTRACT_FILE = path.join(DATA, 'source-contracts.json');
+const UA =
+  'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 ' +
+  '(KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36';
+const MONTHS = ['january','february','march','april','may','june','july','august','september','october','november','december'];
+
+function readJSON(file, fallback = null) {
+  try {
+    return JSON.parse(fs.readFileSync(file, 'utf8'));
+  } catch {
+    return fallback;
+  }
+}
+
+function absolute(href, pageUrl) {
+  try {
+    return new URL(href, pageUrl).toString();
+  } catch {
+    return null;
+  }
+}
+
+function findFileLink(html, pageUrl, parser) {
+  const $ = cheerio.load(html);
+  const patterns = parser === 'pdf-weekly'
+    ? [/\.pdf(\?|$)/i]
+    : parser === 'ods-cumulative'
+      ? [/\.(?:ods|xlsx)(\?|$)/i, /\.pdf(\?|$)/i]
+      : [];
+  for (const pattern of patterns) {
+    const anchor = $('a').toArray().find((el) => pattern.test($(el).attr('href') || ''));
+    if (anchor) {
+      const url = absolute($(anchor).attr('href'), pageUrl);
+      const label = $(anchor).text().replace(/\s+/g, ' ').trim();
+      if (url) return { url, label };
+    }
+  }
+  return null;
+}
+
+function lastLongDate(text) {
+  const value = String(text || '');
+  const numeric = [...value.matchAll(/\b(\d{1,2})[\/.\-](\d{1,2})[\/.\-](20\d{2})\b/g)];
+  if (numeric.length) {
+    const [, day, month, year] = numeric[numeric.length - 1];
+    if (Number(month) >= 1 && Number(month) <= 12) {
+      return `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+    }
+  }
+  const matches = [...value.matchAll(/(\d{1,2})\s+([A-Za-z]{3,9})\s+(20\d{2})/g)];
+  if (!matches.length) return null;
+  const [, day, monthName, year] = matches[matches.length - 1];
+  const month = MONTHS.indexOf(monthName.toLowerCase()) + 1;
+  if (!month) return null;
+  return `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+}
+
+async function fetchPage(url) {
+  const response = await fetch(url, {
+    headers: { 'User-Agent': UA, 'Cache-Control': 'no-cache' },
+  });
+  if (!response.ok) throw new Error(`HTTP ${response.status}`);
+  return { html: await response.text(), status: response.status, contentType: response.headers.get('content-type') };
+}
+
+async function fetchFile(url) {
+  const response = await fetch(url, { headers: { 'User-Agent': UA, 'Cache-Control': 'no-cache' } });
+  if (!response.ok) throw new Error(`HTTP ${response.status}`);
+  return {
+    buffer: Buffer.from(await response.arrayBuffer()),
+    status: response.status,
+    contentType: response.headers.get('content-type'),
+  };
+}
+
+async function shapeFor({ office, config, pageResult, fileResult, fileUrl, pageUrl }) {
+  const parser = config.parser;
+  let rows = [];
+  let text = '';
+  let reportDate = null;
+  let fileExtension = null;
+  if (parser === 'html-paginated') {
+    rows = parseDublin(pageResult.html).decisions;
+    // Markers are written against the rendered table text; raw HTML puts
+    // tags between "Application" and "Decision" in separate cells.
+    text = cheerio.load(pageResult.html)('body').text().replace(/\s+/g, ' ');
+    reportDate = null;
+  } else {
+    fileExtension = path.extname(new URL(fileUrl).pathname).toLowerCase();
+    if (fileExtension === '.pdf') {
+      // Do not let a probe turn into an OCR job unless the office is known to
+      // publish a scanned file; in that case the OCR result is the contract.
+      const parsed = await parsePdfReport(fileResult.buffer, {
+        ocr: Boolean(config.ocr),
+        slug: office,
+        warn: (message) => console.error(message),
+      });
+      rows = parsed.decisions;
+      text = parsed.text || '';
+      reportDate = lastLongDate(text);
+    } else {
+      rows = parseOds(fileResult.buffer);
+      const workbook = XLSX.read(fileResult.buffer, { type: 'buffer' });
+      const sheet = workbook.Sheets[workbook.SheetNames[0]];
+      const sheetRows = XLSX.utils.sheet_to_json(sheet, { header: 1, raw: false, defval: '' });
+      text = sheetRows.map((row) => row.join(' ')).join('\n');
+      reportDate = lastLongDate(text);
+    }
+  }
+  return {
+    page_url: pageUrl,
+    file_url: fileUrl,
+    page_status: pageResult.status,
+    content_type: fileResult.contentType || null,
+    file_extension: fileExtension,
+    bytes: fileResult.buffer.length,
+    sha256: crypto.createHash('sha256').update(fileResult.buffer).digest('hex'),
+    rows: rows.length,
+    report_date: reportDate,
+    text,
+  };
+}
+
+function violationsFor(office, config, current, previous) {
+  const violations = [];
+  const changes = [];
+  if (!current) return { violations, changes };
+  if (current.page_status !== 200) violations.push(`${office}: page HTTP ${current.page_status}`);
+  if (current.rows < Number(config.minRows || 0)) {
+    violations.push(`${office}: ${current.rows} rows < minimum ${config.minRows}`);
+  }
+  for (const marker of config.requiredMarkers || []) {
+    let expression;
+    try {
+      expression = new RegExp(marker, 'i');
+    } catch {
+      violations.push(`${office}: invalid marker ${marker}`);
+      continue;
+    }
+    if (!expression.test(current.text)) violations.push(`${office}: missing marker ${marker}`);
+  }
+  if (previous) {
+    if (previous.file_extension && current.file_extension && previous.file_extension !== current.file_extension) {
+      violations.push(`${office}: file type changed from ${previous.file_extension} to ${current.file_extension}`);
+    }
+    if (previous.content_type && current.content_type && previous.content_type !== current.content_type) {
+      violations.push(`${office}: content type changed from ${previous.content_type} to ${current.content_type}`);
+    }
+    if (previous.report_date && current.report_date && current.report_date < previous.report_date) {
+      violations.push(`${office}: report date moved backwards from ${previous.report_date} to ${current.report_date}`);
+    }
+    if (previous.sha256 && previous.sha256 !== current.sha256) changes.push(`${office}: sha256`);
+    if (previous.bytes !== current.bytes) changes.push(`${office}: bytes ${previous.bytes} -> ${current.bytes}`);
+    if (previous.rows !== current.rows) changes.push(`${office}: rows ${previous.rows} -> ${current.rows}`);
+  }
+  return { violations, changes };
+}
+
+async function ensureIssue(title, body) {
+  const token = process.env.GITHUB_TOKEN;
+  const repository = process.env.GITHUB_REPOSITORY;
+  if (!token || !repository) return;
+  const headers = {
+    Authorization: `Bearer ${token}`,
+    Accept: 'application/vnd.github+json',
+    'User-Agent': 'Irish-Visa-Tracker-Contract-Probe',
+  };
+  const base = `https://api.github.com/repos/${repository}`;
+  const issues = await fetch(`${base}/issues?state=open&per_page=100`, { headers });
+  if (!issues.ok) return;
+  const existing = (await issues.json()).find((issue) => issue && issue.title === title);
+  if (existing) {
+    await fetch(`${base}/issues/${existing.number}/comments`, {
+      method: 'POST',
+      headers: { ...headers, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ body }),
+    });
+    return;
+  }
+  await fetch(`${base}/issues`, {
+    method: 'POST',
+    headers: { ...headers, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ title, body }),
+  });
+}
+
+async function main() {
+  const config = readJSON(path.join(ROOT, 'embassy-config.json'), { embassies: [] });
+  const baseline = readJSON(CONTRACT_FILE, { offices: {} });
+  const accept = process.argv.includes('--accept');
+  const current = {};
+  const violations = [];
+  const changes = [];
+
+  for (const office of config.embassies || []) {
+    if (!office.enabled) continue;
+    const slug = office.slug;
+    let pageResult;
+    try {
+      pageResult = await fetchPage(office.url);
+    } catch (error) {
+      try {
+        const archived = await fetchArchivedPage(office.url);
+        if (!archived) throw error;
+        pageResult = {
+          html: archived.html,
+          status: 200,
+          contentType: 'text/html',
+          note: `archive ${archived.capturedAt}`,
+        };
+      } catch (fallbackError) {
+        violations.push(`${slug}: page unavailable (${error.message}; ${fallbackError.message})`);
+        continue;
+      }
+    }
+    let fileResult;
+    let fileUrl = office.url;
+    try {
+      if (office.parser === 'html-paginated') {
+        fileResult = {
+          buffer: Buffer.from(pageResult.html, 'utf8'),
+          status: pageResult.status,
+          contentType: pageResult.contentType || 'text/html',
+        };
+      } else {
+        const link = findFileLink(pageResult.html, office.url, office.parser);
+        if (!link) throw new Error('newest file link not found');
+        fileUrl = link.url;
+        fileResult = await fetchFile(fileUrl);
+      }
+      const shape = await shapeFor({ office: slug, config: office, pageResult, fileResult, fileUrl, pageUrl: office.url });
+      current[slug] = shape;
+      const result = violationsFor(slug, office, shape, baseline.offices && baseline.offices[slug]);
+      violations.push(...result.violations);
+      changes.push(...result.changes);
+      console.log(
+        `${slug.padEnd(11)} ${shape.rows} rows, ${shape.bytes} bytes, ` +
+          `${shape.content_type || 'unknown type'}, report ${shape.report_date || '(none)'}`
+      );
+    } catch (error) {
+      violations.push(`${slug}: source fetch/parse failed (${error.message})`);
+    }
+  }
+
+  if (changes.length) {
+    console.log(`Content changes (not failures): ${changes.join(', ')}`);
+  }
+  if (violations.length) {
+    const title = 'Source contract probe found a changed source';
+    const body = [
+      'The daily source-contract probe found a shape change that needs review:',
+      '',
+      ...violations.map((violation) => `- ${violation}`),
+      '',
+      'Re-run `node tools/source-contract-probe.mjs --accept` after confirming the official file is valid.',
+    ].join('\n');
+    console.error(body);
+    if (process.env.ALERT_WEBHOOK_URL) {
+      await sendAlert(process.env.ALERT_WEBHOOK_URL, `Irish Visa Tracker source contract:\n${body}`).catch((error) => {
+        console.error(`Could not send source-contract alert: ${error.message}`);
+      });
+    }
+    await ensureIssue(title, body).catch((error) => {
+      console.error(`Could not create/append GitHub issue: ${error.message}`);
+    });
+    process.exitCode = 1;
+    return;
+  }
+
+  if (accept) {
+    const next = {
+      generated_at: new Date().toISOString(),
+      offices: Object.fromEntries(
+        config.embassies
+          .filter((office) => office.enabled && current[office.slug])
+          .map((office) => {
+            const shape = current[office.slug];
+            return [office.slug, {
+              page_url: shape.page_url,
+              file_url: shape.file_url,
+              page_status: shape.page_status,
+              content_type: shape.content_type,
+              file_extension: shape.file_extension,
+              bytes: shape.bytes,
+              sha256: shape.sha256,
+              rows: shape.rows,
+              report_date: shape.report_date,
+              min_rows: office.minRows,
+              required_markers: office.requiredMarkers || [],
+            }];
+          })
+      ),
+    };
+    writeJSONIfChanged(CONTRACT_FILE, next);
+    console.log(`Accepted source contract for ${Object.keys(next.offices).length} offices.`);
+  }
+}
+
+main().catch((error) => {
+  console.error(`Source contract probe failed: ${error.stack || error.message}`);
+  process.exitCode = 1;
+});

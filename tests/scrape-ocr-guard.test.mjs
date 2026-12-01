@@ -171,4 +171,35 @@ test("unreadable scanned Ankara PDF keeps the previous snapshot and report index
     fs.rmSync(state.dir, { recursive: true, force: true });
   }
 })();
+  await (async () => {
+  const state = setup();
+  const beforeOffice = fs.readFileSync(state.officePath);
+  const ocrText = [
+    'Decisions for period from 07/11/2026 to 12/11/2026',
+    ...Array.from({ length: 10 }, (_, index) => `${40000001 + index} Approved`)
+  ].join('\n');
+
+  try {
+    const summary = await ingestOffice(
+      'ankara',
+      CONFIG,
+      context(state, async () => ({
+        text: ocrText,
+        pages: 1,
+        dpi: 300,
+        engine: 'fixture-ocr',
+        confidence: 42,
+        decisionConfidence: 38
+      }))
+    );
+
+    assert.equal(summary.status, 'ocr_required');
+    assert.equal(summary.preserved_from, '2026-11-05');
+    assert.match(summary.note, /confidence|below 85/i);
+    assert.deepEqual(fs.readFileSync(state.officePath), beforeOffice, 'low-confidence OCR overwrote the snapshot');
+    assert.equal(state.reportIndex.offices.ankara.length, 1, 'low-confidence OCR added a report entry');
+  } finally {
+    fs.rmSync(state.dir, { recursive: true, force: true });
+  }
+})();
 });
