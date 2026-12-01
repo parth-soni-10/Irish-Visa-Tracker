@@ -6,11 +6,14 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
   issues: write
 
 jobs:
   probe:
+    concurrency:
+      group: source-contract-writer
+      cancel-in-progress: false
     runs-on: ubuntu-latest
     steps:
       - name: Check out repo
@@ -30,8 +33,27 @@ jobs:
         run: npm ci --ignore-scripts
 
       - name: Probe source contracts
+        id: probe
         env:
           ALERT_WEBHOOK_URL: ${{ secrets.ALERT_WEBHOOK_URL }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GITHUB_REPOSITORY: ${{ github.repository }}
         run: node tools/source-contract-probe.mjs
+
+      - name: Commit contract status
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add data/source-contract-status.json data/source-contracts.json
+          git diff --staged --quiet || git commit -m "contracts: record $(date -u +%F) probe result"
+          for attempt in 1 2 3 4 5; do
+            if git push; then
+              echo "pushed on attempt $attempt"
+              exit 0
+            fi
+            git pull --rebase --autostash origin "${GITHUB_REF_NAME:-main}"
+            sleep 5
+          done
+          echo "::error::could not push source contract status after 5 attempts"
+          exit 1

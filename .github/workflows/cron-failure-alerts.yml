@@ -20,6 +20,10 @@ on:
       - Sync Community Timelines
       - Track Stamp 1G Processing Date
       - Track Employment Permit Dates
+      - Replay retained source archive
+      - Archive integrity scrub
+      - Source fallback canary
+      - Source contract probe
     types: [completed]
 
 permissions:

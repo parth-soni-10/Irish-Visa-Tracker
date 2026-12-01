@@ -1545,6 +1545,7 @@ textarea:focus-visible {
   font-size: 11px;
   line-height: 1.4;
 }
+.status-jumpnav { display: none; }
 .status-grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -4040,12 +4041,33 @@ body.home-page #visa-dash .bp-home-cover .landing-freshness.is-warn::before {
      onto three lines. */
   .status-metric strong,
   .page .status-metric strong {
-    font-size: 20px;
-    line-height: 1.15;
+    font-size: 18px;
+    line-height: 1.2;
   }
   .status-metric > span:last-child {
     font-size: 12px;
   }
+  .status-jumpnav {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+    margin: 14px 0 4px;
+  }
+  .status-jumpnav a {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 0;
+    min-height: 44px;
+    padding: 8px 4px;
+    border: 1px solid var(--bp-rule);
+    color: var(--bp-ink);
+    font-size: 12px;
+    font-weight: 600;
+    text-align: center;
+    text-decoration: none;
+  }
+  .status-jumpnav a:active { background: var(--bp-wash); }
 
   /* Row actions inside a stacked table were 19px inline text, and the office
      name, the alert button and the status pill collided on one line. */
@@ -4208,6 +4230,14 @@ body.home-page #visa-dash .bp-home-cover .landing-freshness.is-warn::before {
     padding-right: max(18px, env(safe-area-inset-right));
     padding-left: max(18px, env(safe-area-inset-left));
   }
+}
+
+@media (hover: none) {
+  /* Hover feedback never fires on touch; give every primary press an immediate
+     visible state without moving the target under the finger. */
+  main .btn:active,
+  main button:active { filter: brightness(0.94); }
+  main a:active { text-decoration-thickness: 2px; }
 }
 
 @media print {

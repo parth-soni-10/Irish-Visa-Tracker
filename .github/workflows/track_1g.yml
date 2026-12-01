@@ -21,7 +21,7 @@ on:
     # projections. track_1g.py skips when the run date is already recorded, so
     # re-runs and overlap are safe.
     #
-    # Six attempts spread across the day, and deliberately off the hour.
+    # Seven attempts spread across the day, and deliberately off the hour.
     # GitHub's scheduled runs are low priority: on this repo the 03:00 UTC slot
     # has been landing 6-9 hours late (2026-10-05..10-12), and on 2026-10-13
     # nothing had run by mid-morning - the observation for that day had to be
@@ -30,11 +30,13 @@ on:
     # quick no-ops, which is a cheap price for never losing a day.
     #
     # The 10:30 slot lands after the Internet Archive's ~09:00 UTC capture and
-    # the 18:10 slot after its ~17:00 capture, so a challenged day can still be
+    # the 17:40 slot after its ~17:00 capture, so a challenged day can still be
     # recorded from a same-day capture instead of waiting for the next morning.
-    # The Cloudflare monitoring Worker also dispatches this workflow at 17:30
-    # UTC, after the ~17:00 capture, so a late or missing GitHub evening slot
-    # does not lose the attempt. The evening slot also covers a morning whose
+    # The 18:10 slot is the final attempt after the 18:00 alert hour; if CDX
+    # still has no capture for today, it asks an authenticated Save Page Now
+    # job for one and polls until the capture is readable. These GitHub
+    # schedules are the only 1G scheduler; the monitoring Worker does not
+    # dispatch this workflow. The evening slots also cover a morning whose
     # crawl never ran (2026-12-01 had no 09:00 capture at all). track_1g.py
     # only alerts from 18:00 UTC, so a recoverable morning never pages.
     - cron: '17 2 * * *'
@@ -42,10 +44,14 @@ on:
     - cron: '23 5 * * *'
     - cron: '41 7 * * *'
     - cron: '30 10 * * *'
-    - cron: '10 18 * * *' # after the archive's ~17:00 capture: the last attempt of the day
+    - cron: '40 17 * * *' # recovery attempt after the archive's ~17:00 capture
+    - cron: '10 18 * * *' # after the 18:00 alert hour: the last attempt of the day
 
 jobs:
   track-1g:
+    concurrency:
+      group: track-1g-writer
+      cancel-in-progress: false
     runs-on: ubuntu-latest
     permissions:
       contents: write   # needed to commit data/stamp_1g.json back to the repo
@@ -77,25 +83,47 @@ jobs:
           --manual-operator "$GITHUB_ACTOR"
           --manual-note "$MANUAL_NOTE"
 
-      # track_1g.py asks Internet Archive's Save Page Now for a same-day
-      # capture when the ISD page answers with Cloudflare's bot challenge,
-      # falling back to the newest crawler capture. It exits non-zero with the
-      # archive's refusal when neither route yields a usable page. A copy that
-      # is merely older than today and already recorded is a quiet skip before
-      # 18:00 UTC; after it, a still-missing day fails so the alert fires.
+      # track_1g.py uses the newest crawler capture when the ISD page answers
+      # with Cloudflare's bot challenge. At/after 18:00 UTC, if that capture is
+      # not from today, it submits an authenticated Save Page Now job, polls
+      # the job, then reads the new capture through latest_archive_capture().
+      # The capture uses SPN's default 200-only mode; capture_all is never set,
+      # so a challenge page cannot become the day's data. A copy that is merely
+      # older than today and already recorded is a quiet skip before 18:00 UTC.
+      # After 18:00, one missing day is a warning; the job fails only after two
+      # consecutive days without a verified observation.
       - name: Run Stamp 1G tracker
+        id: track
         if: github.event_name != 'workflow_dispatch' || inputs.processing_date == ''
+        env:
+          IA_ACCESS_KEY: ${{ secrets.IA_ACCESS_KEY }}
+          IA_SECRET_KEY: ${{ secrets.IA_SECRET_KEY }}
         run: python track_1g.py
 
-      # Commit even when the tracker step failed: a blocked day now writes a
-      # flagged carried-forward row, and that row must reach the repo before the
-      # failure alert is worth anything. The job still fails, so the alert fires.
+      - name: Record ingestion attempt
+        if: always()
+        env:
+          TRACK_OUTCOME: ${{ steps.track.outcome }}
+        run: >-
+          node tools/record-attempt.mjs
+          --stream stamp-1g
+          --outcome "$TRACK_OUTCOME"
+          --reason "$([ "$TRACK_OUTCOME" = success ] && echo '' || echo 'track_1g step failed; see run log')"
+          --source-url "https://www.irishimmigration.ie/processing-times-and-decisions/"
+
+      # Commit even when the tracker step failed: a blocked day writes a flagged
+      # carried-forward row, and a fetched-but-unparseable page is archived
+      # before parsing. Both must reach the repo before the failure alert is
+      # worth anything. The job still fails, so the alert fires.
       - name: Commit updated history
         if: always()
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add data/stamp_1g.json
+          git add data/stamp_1g.json data/stream-freshness.json data/ingest-ledger.json data/ingest-attempts.json data/community_timelines_meta.json
+          if [ -d data/source-artifacts ]; then
+            git add data/source-artifacts
+          fi
           git diff --staged --quiet || git commit -m "1G: record $(date -u +%F) processing date"
           # The scrape workflow commits every ~30 minutes, so this push can lose
           # the race. Retry it on top of a rebase: without that, a rejected push

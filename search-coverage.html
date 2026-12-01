@@ -628,7 +628,8 @@
         <div class="study-stat"><span class="status-kicker">Pageviews</span><strong>1,300</strong><span>540 visits</span></div>
         <div class="study-stat"><span class="status-kicker">Human pageviews</span><strong>1,040</strong><span>260 from bots</span></div>
         <div class="study-stat"><span class="status-kicker">Subpage share</span><strong>6.73%</strong><span>970 homepage pageviews</span></div>
-        <div class="study-stat"><span class="status-kicker">Mobile LCP (p75)</span><strong>972 ms</strong><span>800 samples</span></div>
+        <div class="study-stat"><span class="status-kicker">Mobile LCP (p75 / p95)</span><strong>972 ms / —</strong><span>800 samples</span></div>
+        <div class="study-stat"><span class="status-kicker">Field gate (p75 + p95)</span><strong>—</strong><span>Not measured</span></div>
       </div>
       <h3>Top pages</h3>
       <div class="table-wrap" role="region" aria-label="Cloudflare pageviews by path" tabindex="0">
@@ -668,25 +669,32 @@
   </tr></tbody>
         </table>
       </div>
-      <h3>Core Web Vitals (p75, human traffic)</h3>
+      <h3>Core Web Vitals (p75 / p95 / p99, human traffic)</h3>
       <div class="table-wrap" role="region" aria-label="Cloudflare Core Web Vitals" tabindex="0">
         <table class="office-table stack-table">
-          <caption>Field p75 by device; — means too few samples</caption>
-          <thead><tr><th scope="col">Device</th><th scope="col">Samples</th><th scope="col">LCP</th><th scope="col">INP</th><th scope="col">CLS</th><th scope="col">FCP</th><th scope="col">TTFB</th></tr></thead>
+          <caption>Field p75, p95 and p99 by device; — means too few samples</caption>
+          <thead><tr><th scope="col">Device</th><th scope="col">Samples</th><th scope="col">LCP p75</th><th scope="col">LCP p95</th><th scope="col">LCP p99</th><th scope="col">INP p75</th><th scope="col">INP p95</th><th scope="col">INP p99</th><th scope="col">CLS p75</th><th scope="col">CLS p95</th><th scope="col">CLS p99</th><th scope="col">FCP p75</th><th scope="col">TTFB p75</th></tr></thead>
           <tbody><tr>
     <th scope="row">mobile</th>
     <td>800</td>
-    <td>972 ms</td><td>168 ms</td><td>0</td>
+    <td>972 ms</td><td>—</td><td>—</td>
+    <td>168 ms</td><td>—</td><td>—</td>
+    <td>0</td><td>—</td><td>—</td>
     <td>852 ms</td><td>508 ms</td>
   </tr><tr>
     <th scope="row">desktop</th>
     <td>250</td>
-    <td>1,110 ms</td><td>304 ms</td><td>0.034</td>
+    <td>1,110 ms</td><td>—</td><td>—</td>
+    <td>304 ms</td><td>—</td><td>—</td>
+    <td>0.034</td><td>—</td><td>—</td>
     <td>1,228 ms</td><td>439 ms</td>
   </tr></tbody>
         </table>
       </div>
-      <p class="small-note">Google "good" thresholds: LCP &le; 2500 ms, INP &le; 200 ms, CLS &le; 0.1.</p>
+      <p class="small-note">Google "good" thresholds: LCP &le; 2500 ms, INP &le; 200 ms, CLS &le; 0.1. The field gate requires p75 and p95 to be Good, per device and per path.</p>
+
+
+
       <h3>Top countries</h3>
       <div class="table-wrap" role="region" aria-label="Cloudflare pageviews by country" tabindex="0">
         <table class="office-table stack-table">

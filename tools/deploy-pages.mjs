@@ -20,6 +20,8 @@ import { officeAnalysis, officeAnalysisHtml } from './office-analysis.mjs';
 import { injectDailyRecent } from './daily-recent.mjs';
 import { loadFreshness, writeFreshness, longDate, checkedStamp, timeHTML, SNAPSHOT_OFFICES } from './freshness.mjs';
 import { freshnessFooterHTML, freshnessHistoryHTML } from './freshness-ui.mjs';
+import { loadStreamFreshness } from './reliability.mjs';
+import { injectStreamsSection } from './reliability-ui.mjs';
 import { versionAssets } from './version-assets.mjs';
 import { auditDiscovery } from './audit-discovery.mjs';
 import { OFFICE_SEO, officeTitle } from './office-seo.mjs';
@@ -90,6 +92,7 @@ const assetsToCopy = [
   'visa-processing-times.html',
   '_headers',
   '_redirects',
+  '_routes.json',
   'manifest.json',
   'sw.js',
   'icon-72.png',
@@ -1493,6 +1496,7 @@ export function injectOfficeFreshness(options = {}) {
       `$1${footer}$2`,
     );
     fs.writeFileSync(statusPath, html);
+    injectStreamsSection(dist, loadStreamFreshness(assetsRoot));
   }
   console.log('Office pages: injected canonical freshness lines.');
 }

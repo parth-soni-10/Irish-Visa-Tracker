@@ -39,7 +39,8 @@
       var row = null;
       for (var i = 0; i < rows.length; i++) {
         var candidate = rows[i];
-        if (!candidate || String(candidate.category).toUpperCase() !== '1G') continue;
+        if (!candidate || candidate.carried_forward) continue;
+        if (String(candidate.category).toUpperCase() !== '1G') continue;
         if (!candidate.run_date || !candidate.processing_date) continue;
         if (!row || candidate.run_date > row.run_date) row = candidate;
       }

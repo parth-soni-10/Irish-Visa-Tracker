@@ -760,6 +760,7 @@
             // the plain legacy key, which restoreSnapshot still reads.
             const SNAPSHOT_GZ_KEY = 'visa-cache-gz';
             const SNAPSHOT_PLAIN_KEY = 'visa-cache';
+            let snapshotSeq = 0;
             function bytesToBase64(bytes) {
                 let bin = '';
                 for (let i = 0; i < bytes.length; i += 0x8000) {
@@ -796,12 +797,40 @@
             // fallback, so it can wait for idle instead of competing with the
             // interaction that follows the load.
             function scheduleSnapshot(raw) {
-                const save = function() { persistSnapshot(raw); };
-                if (typeof requestIdleCallback === 'function') {
-                    requestIdleCallback(save, { timeout: 3000 });
-                } else {
-                    setTimeout(save, 0);
-                }
+                // Stringifying and compressing the history is still a main-
+                // thread task even though it waits for idle. Do not start it
+                // during the initial load or immediately after a tap: wait for
+                // the first interaction (plus a short quiet period) and fall
+                // back to a late timer for readers who never interact.
+                const seq = ++snapshotSeq;
+                let finished = false;
+                const events = ['pointerdown', 'keydown', 'touchstart'];
+                const cleanup = function() {
+                    events.forEach(function(name) { window.removeEventListener(name, afterInteraction); });
+                };
+                const save = function() {
+                    if (seq !== snapshotSeq) return;
+                    persistSnapshot(raw);
+                };
+                const run = function() {
+                    if (finished || seq !== snapshotSeq) return;
+                    finished = true;
+                    cleanup();
+                    if (typeof requestIdleCallback === 'function') {
+                        requestIdleCallback(save, { timeout: 4000 });
+                    } else {
+                        setTimeout(save, 0);
+                    }
+                };
+                const afterInteraction = function() {
+                    cleanup();
+                    // Leave the interaction's own paint and network work alone.
+                    setTimeout(run, 2500);
+                };
+                events.forEach(function(name) {
+                    window.addEventListener(name, afterInteraction, { once: true, passive: true });
+                });
+                setTimeout(run, 15000);
             }
             async function restoreSnapshot() {
                 try {
@@ -1136,7 +1165,6 @@
                         if (!Array.isArray(raw)) throw new Error('bad payload');
                         staleAt = null;
                         dataLoadError = false;
-                        scheduleSnapshot(raw);
                         // Pre-compute classify + row HTML once per row, then sort by
                         // date desc so render paths are pure filter + string concat.
                         const built = await preloadRowsProgressively(raw);
@@ -1148,6 +1176,10 @@
                         invalidateDataModels();
                         built.model.version = dataVersion;
                         datasetModel = built.model;
+                        // The full history is parsed and painted first; the
+                        // fallback snapshot now waits for an interaction or a
+                        // late idle window instead of competing with preload.
+                        scheduleSnapshot(raw);
                     } catch (e) {
                         console.warn('loadData failed:', e);
                         dataLoadError = true;
@@ -1793,14 +1825,29 @@
                 });
                 var scrollBtn = document.getElementById('scroll-top-btn');
                 if (scrollBtn) {
+                    // One state change per animation frame, and none at all when
+                    // the visible state did not change. The old handler wrote the
+                    // class on every scroll event, including during a gesture.
+                    var scrollPending = false;
+                    var scrollVisible = scrollBtn.classList.contains('visible');
+                    var syncScrollButton = function() {
+                        scrollPending = false;
+                        if (!scrollBtn.isConnected) return;
+                        var visible = window.scrollY > 300;
+                        if (visible === scrollVisible) return;
+                        scrollVisible = visible;
+                        scrollBtn.classList.toggle('visible', visible);
+                    };
                     var onScroll = function() {
-                        if (window.scrollY > 300) scrollBtn.classList.add('visible');
-                        else scrollBtn.classList.remove('visible');
+                        if (scrollPending) return;
+                        scrollPending = true;
+                        if (typeof window.requestAnimationFrame === 'function') window.requestAnimationFrame(syncScrollButton);
+                        else setTimeout(syncScrollButton, 16);
                     };
                     if (window._scrollTopHandler) window.removeEventListener('scroll', window._scrollTopHandler);
                     window._scrollTopHandler = onScroll;
                     window.addEventListener('scroll', onScroll, { passive: true });
-                    onScroll();
+                    syncScrollButton();
                     scrollBtn.addEventListener('click', function() { window.scrollTo({ top: 0, behavior: 'smooth' }); });
                 }
             }
@@ -2093,8 +2140,42 @@
                     '<span class="search-source-note">Last office file check ' + checkedHTML + '</span></span>';
             }
 
+            var searchRenderSeq = 0;
+            var SEARCH_RENDER_BATCH = 20;
+            var SEARCH_OFFICE_NAMES = {
+                'new-delhi': 'New Delhi',
+                'beijing': 'Beijing',
+                'dublin': 'Dublin',
+                'abu-dhabi': 'Abu Dhabi',
+                'abuja': 'Abuja',
+                'ankara': 'Ankara'
+            };
+
+            function searchResultRowHTML(r, offices) {
+                var pillClass = r.decision === 'Approved' ? 'green' : r.decision === 'Refused' ? 'red' : 'amber';
+                var office = SEARCH_OFFICE_NAMES[r.embassy] || r.embassy || '';
+                var officeMeta = offices[r.embassy] || {};
+                var isTracker = r.source === 'tracker';
+                var reportDate = isTracker ? '' : (r.report_date || '');
+                return '<tr data-source="' + escapeHtml(r.source || '') + '">' +
+                    '<td class="mono"><time datetime="' + escapeHtml(r.date || '') + '">' + escapeHtml(humanDate(r.date)) + '</time></td>' +
+                    '<td class="mono">' + escapeHtml(r.number || r.irl || '') + '</td>' +
+                    '<td><span class="pill ' + pillClass + '">' + escapeHtml(r.decision || '') + '</span></td>' +
+                    '<td>' + escapeHtml(office) + '</td>' +
+                    '<td class="mono">' + (reportDate
+                        ? '<time datetime="' + escapeHtml(reportDate) + '">' + escapeHtml(humanDate(reportDate)) + '</time>'
+                        : '—') + '</td>' +
+                    '<td>' + searchResultSourceHTML(r, officeMeta) + '</td>' +
+                    '<td>' + searchResultCheckHTML(r, officeMeta) + '</td>' +
+                    '</tr>';
+            }
+
             function renderSearchResults(data, container) {
+                // Any batch from the previous render must stop appending into
+                // this container. A new search or Load more wins immediately.
+                var renderSeq = ++searchRenderSeq;
                 container.innerHTML = '';
+                container.removeAttribute('aria-busy');
                 if (!data.results || !data.results.length) {
                     trackConversion('search_no_result', 'search_tab');
                     container.innerHTML = '<p class="note2">No results found.</p>' +
@@ -2126,39 +2207,38 @@
                 html += '<div class="search-results-table"><table class="results-table">' +
                     '<caption>Decisions matching the search across six offices.</caption><thead>' +
                     '<tr><th scope="col">Decision date</th><th scope="col">Application number</th><th scope="col">Decision</th>' +
-                    '<th scope="col">Office</th><th scope="col">Report date</th><th scope="col">Source</th><th scope="col">Office check</th></tr></thead><tbody>';
-                var officeNames = {
-                    'new-delhi': 'New Delhi',
-                    'beijing': 'Beijing',
-                    'dublin': 'Dublin',
-                    'abu-dhabi': 'Abu Dhabi',
-                    'abuja': 'Abuja',
-                    'ankara': 'Ankara'
-                };
-                data.results.forEach(function(r) {
-                    var pillClass = r.decision === 'Approved' ? 'green' : r.decision === 'Refused' ? 'red' : 'amber';
-                    var office = officeNames[r.embassy] || r.embassy || '';
-                    var officeMeta = offices[r.embassy] || {};
-                    var isTracker = r.source === 'tracker';
-                    var reportDate = isTracker ? '' : (r.report_date || '');
-                    html += '<tr data-source="' + escapeHtml(r.source || '') + '">' +
-                        '<td class="mono"><time datetime="' + escapeHtml(r.date || '') + '">' + escapeHtml(humanDate(r.date)) + '</time></td>' +
-                        '<td class="mono">' + escapeHtml(r.number || r.irl || '') + '</td>' +
-                        '<td><span class="pill ' + pillClass + '">' + escapeHtml(r.decision || '') + '</span></td>' +
-                        '<td>' + escapeHtml(office) + '</td>' +
-                        '<td class="mono">' + (reportDate
-                            ? '<time datetime="' + escapeHtml(reportDate) + '">' + escapeHtml(humanDate(reportDate)) + '</time>'
-                            : '—') + '</td>' +
-                        '<td>' + searchResultSourceHTML(r, officeMeta) + '</td>' +
-                        '<td>' + searchResultCheckHTML(r, officeMeta) + '</td>' +
-                        '</tr>';
-                });
-                html += '</tbody></table></div>' +
+                    '<th scope="col">Office</th><th scope="col">Report date</th><th scope="col">Source</th><th scope="col">Office check</th></tr></thead>' +
+                    '<tbody></tbody>';
+                html += '</table></div>' +
                     '<p class="note2 search-report-note">Report date is the date of the official file that published an official row. Tracker observations show no report date and are labelled separately. The source link opens the office page or the official report file; Office check shows the last successful office check, or a stale/error state.</p>';
                 if (data.pagination.has_more) {
                     html += '<div class="search-pagination"><button type="button" class="btn" id="search-load-more">Load more</button></div>';
                 }
                 container.innerHTML = html;
+
+                // One innerHTML with 100 rows is a long task on a throttled
+                // phone. Paint a short first batch, then append the rest across
+                // frames so a tap or keystroke can be handled in between.
+                var tbody = container.querySelector('.search-results-table tbody');
+                if (tbody) {
+                    var index = 0;
+                    container.setAttribute('aria-busy', 'true');
+                    var appendBatch = function() {
+                        if (renderSeq !== searchRenderSeq || !tbody.isConnected) return;
+                        var end = Math.min(index + SEARCH_RENDER_BATCH, data.results.length);
+                        var rows = '';
+                        for (; index < end; index++) rows += searchResultRowHTML(data.results[index], offices);
+                        tbody.insertAdjacentHTML('beforeend', rows);
+                        if (index < data.results.length) {
+                            if (typeof window.requestAnimationFrame === 'function') window.requestAnimationFrame(appendBatch);
+                            else setTimeout(appendBatch, 0);
+                        } else {
+                            container.removeAttribute('aria-busy');
+                        }
+                    };
+                    appendBatch();
+                }
+
                 var loadMore = document.getElementById('search-load-more');
                 if (loadMore) {
                     loadMore.addEventListener('click', function() {
@@ -3168,14 +3248,34 @@
                 return true;
             }
 
+            function iosSafariInstallAvailable() {
+                var ua = navigator.userAgent || '';
+                var ios = /iP(?:hone|ad|od)/.test(ua) ||
+                    (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+                var safari = /Safari\//.test(ua) && !/(?:CriOS|FxiOS|EdgiOS|OPiOS|mercury)/i.test(ua);
+                var standalone = navigator.standalone === true ||
+                    (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches);
+                return ios && safari && !standalone;
+            }
+
             function pwaInstallPromptHTML(source) {
-                if (!window._visaInstallPrompt) return '';
+                if (window._visaInstallPrompt) {
+                    return '<div class="pwa-install-nudge" data-pwa-install-nudge>' +
+                        '<div><strong>Keep the tracker on this device.</strong>' +
+                        '<span>Installation is optional, free and does not create an account.</span></div>' +
+                        '<div class="pwa-install-actions">' +
+                        '<button type="button" class="btn" data-pwa-install data-pwa-source="' +
+                        escapeHtml(source || 'post_search') + '">Install tracker</button>' +
+                        '<button type="button" class="export-btn tu-btn" data-pwa-dismiss>Not now</button>' +
+                        '</div></div>';
+                }
+                // iOS Safari has no beforeinstallprompt event. Without this
+                // branch the install nudge simply never existed for iPhones.
+                if (!iosSafariInstallAvailable()) return '';
                 return '<div class="pwa-install-nudge" data-pwa-install-nudge>' +
                     '<div><strong>Keep the tracker on this device.</strong>' +
-                    '<span>Installation is optional, free and does not create an account.</span></div>' +
+                    '<span>In Safari, tap Share, then Add to Home Screen. It is free and needs no account.</span></div>' +
                     '<div class="pwa-install-actions">' +
-                    '<button type="button" class="btn" data-pwa-install data-pwa-source="' +
-                    escapeHtml(source || 'post_search') + '">Install tracker</button>' +
                     '<button type="button" class="export-btn tu-btn" data-pwa-dismiss>Not now</button>' +
                     '</div></div>';
             }
@@ -4808,14 +4908,22 @@ async function renderLandingPage() {
                             : '')
                         : 'Awaiting data';
                     var g1 = document.getElementById('g1-meta');
+                    // A carried-forward row copies the last date because the
+                    // page could not be read. It is a placeholder, not an
+                    // observation, so it cannot drive this card or its count.
+                    var g1Verified = grows.filter(function(row) {
+                        return row && !row.carried_forward &&
+                            String(row.category || '1G').toUpperCase() === '1G';
+                    });
                     var g1row = null;
-                    for (var gi = 0; gi < grows.length; gi++) {
-                        if (String(grows[gi].category).toUpperCase() === '1G' && (!g1row || grows[gi].run_date >= g1row.run_date)) g1row = grows[gi];
+                    for (var gi = 0; gi < g1Verified.length; gi++) {
+                        if (!g1row || g1Verified[gi].run_date >= g1row.run_date) g1row = g1Verified[gi];
                     }
                     if (g1) g1.textContent = g1row
                         ? 'Processing ' + fmtG1Date(g1row.processing_date) +
-                          ' \u00b7 ' + g1row.lag_days + 'd lag (~' + fmtLagMonths(g1row.lag_days) + ' mo) \u00b7 ' + grows.length + ' observations'
-                        : 'Awaiting first observation';
+                          ' \u00b7 ' + g1row.lag_days + 'd lag (~' + fmtLagMonths(g1row.lag_days) + ' mo) \u00b7 verified ' + fmtG1Date(g1row.run_date) +
+                          ' \u00b7 ' + g1Verified.length + ' verified observations'
+                        : 'Awaiting first verified observation';
                     var pm = document.getElementById('permits-meta');
                     if (pm) {
                         // Slowest queue among the latest observation day.

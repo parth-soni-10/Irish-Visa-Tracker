@@ -26,7 +26,7 @@
     function series(rows, cat) {
       var out = [];
       (rows || []).forEach(function (r) {
-        if (!r || String(r.category) !== cat) return;
+        if (!r || r.carried_forward || String(r.category) !== cat) return;
         if (typeof r.lag_days !== 'number' || !r.run_date) return;
         out.push([r.run_date, r.lag_days]);
       });
@@ -59,6 +59,7 @@
         // Stamp 1G is the 1G queue; the "Other" row is a different queue.
         var row = null;
         for (var i = 0; i < g1.length; i++) {
+          if (g1[i].carried_forward) continue;
           if (String(g1[i].category).toUpperCase() !== '1G') continue;
           if (!g1[i].run_date || !g1[i].processing_date) continue;
           if (!row || g1[i].run_date > row.run_date) row = g1[i];

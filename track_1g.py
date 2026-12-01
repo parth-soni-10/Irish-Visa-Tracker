@@ -28,22 +28,26 @@ Row schema:
 Fetching:
     The ISD page now sits behind a Cloudflare managed challenge that answers
     ordinary HTTP clients with 403 and "Just a moment...". When that happens
-    (or the page answers any other non-200), the tracker asks Internet
-    Archive's Save Page Now for a same-day capture instead of waiting for the
-    next scheduled crawl. A Save Page Now refusal is reported with its HTTP
-    status and error detail. If Save Page Now is unavailable, the tracker
-    falls back to the newest crawler capture of the same URL within
-    MAX_ARCHIVE_AGE. Archived rows are dated by the capture time, never by the
-    run date, so a cached copy cannot pass as a fresh observation; copies
-    older than MAX_ARCHIVE_AGE are refused. When no route yields a usable
-    page the run exits non-zero. When the archive copy adds no row while today
-    still has none, the early scheduled attempts exit 0 with a SKIP: they run
-    before a capture that can still cover the day (the crawler visits at
-    ~09:00 and ~17:00 UTC); only the evening attempt (any run from 18:00 UTC)
-    reports the missing day and exits non-zero. A transient archive failure
-    (connection reset, 429 or 5xx) is retried with a short backoff that
-    honours Retry-After; a failure that survives the retries is reported as
-    an Internet Archive failure, not as an ISD page failure.
+    (or the page answers any other non-200), the tracker reads the newest
+    crawler capture of the same URL within MAX_ARCHIVE_AGE. At the final
+    evening attempt (any run from 18:00 UTC) with no capture for today, it
+    submits an authenticated Save Page Now job, polls that job until the
+    capture completes, then re-reads the archive index and parses the new
+    capture through the normal archive path. Save Page Now runs in its
+    default HTTP-200-only mode, so a challenge response is never stored as
+    data. A Save Page Now refusal is reported with its HTTP status and error
+    detail and is a hard failure even when an older crawler capture exists;
+    the run never parses that stale copy and exits non-zero. Archived rows are
+    dated by the capture time, never by the run date, so a cached copy cannot
+    pass as a fresh observation; copies older than MAX_ARCHIVE_AGE are refused.
+    When no route yields a usable page the run writes a flagged
+    carried-forward row. Without an SPN failure, a single carried day is a
+    warning, not a failure; from the final attempt (any run from 18:00 UTC)
+    the run exits non-zero only when two consecutive days have no verified
+    observation. A transient archive failure (connection reset, 429 or 5xx)
+    is retried with a short backoff that honours Retry-After; a failure that
+    survives the retries is reported as an Internet Archive failure, not as an
+    ISD page failure.
 
 Requirements:
     pip install requests beautifulsoup4
@@ -55,13 +59,14 @@ Run:
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
+import os
 import re
 import sys
 import time
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
-from urllib.parse import urljoin
 
 
 try:
@@ -82,6 +87,11 @@ ISD_URL = (
 # JSON history lives in the repo so the static dashboard can fetch it.
 DATA_FILE = Path(__file__).resolve().parent / "data" / "stamp_1g.json"
 
+# Raw fetched pages are committed for audit, not served. Keep a bounded window
+# per source so a daily HTML file cannot grow the repository forever.
+SOURCE_ARTIFACTS_RETENTION = 30
+STAMP_1G_ARCHIVE_OFFICE = "stamp-1g"
+
 HEADERS = {
     "User-Agent": (
         "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
@@ -94,16 +104,31 @@ HEADERS = {
 # Internet Archive crawls this page about twice a day (09:00 and 17:00 UTC on
 # 2026-11-27..30), so an early-morning run can use the previous afternoon's
 # capture. 36 h accepts that; anything older is refused, because its dates
-# cannot be presented as today's observation.
+# cannot be presented as today's observation. At the final attempt, Save Page
+# Now can create a same-day capture instead of waiting for the next crawl.
 MAX_ARCHIVE_AGE = timedelta(hours=36)
 WAYBACK_CDX_URL = "https://web.archive.org/cdx/search/cdx"
 WAYBACK_SNAPSHOT_URL = "https://web.archive.org/web/{timestamp}id_/{url}"
-# Anonymous Save Page Now fallback. The normal Wayback crawler only visits the
-# ISD page twice a day, so a blocked run can ask Save Page Now for a capture
-# now instead of waiting for the next crawl. Anonymous captures are
-# rate-limited but do not need an archive.org account.
-SAVE_PAGE_NOW_URL = "https://web.archive.org/save/"
+# Authenticated Save Page Now fallback. The normal Wayback crawler only visits
+# the ISD page twice a day, so a blocked final attempt can ask Save Page Now
+# for a capture now instead of depending on the next crawl. SPN2 returns a job
+# id; its status endpoint is polled until the capture is available in CDX.
+SAVE_PAGE_NOW_URL = "https://web.archive.org/save"
+SAVE_PAGE_NOW_STATUS_URL = "https://web.archive.org/save/status/{job_id}"
+SAVE_PAGE_NOW_ACCESS_KEY_ENV = "IA_ACCESS_KEY"
+SAVE_PAGE_NOW_SECRET_KEY_ENV = "IA_SECRET_KEY"
 SAVE_PAGE_NOW_TIMEOUT_SECONDS = 120
+SAVE_PAGE_NOW_STATUS_TIMEOUT_SECONDS = 30
+SAVE_PAGE_NOW_POLL_INTERVAL_SECONDS = 5.0
+# 36 polls at five seconds is a three-minute submission window. A normal SPN
+# capture completes in well under a minute; the bounded wait keeps a stuck job
+# from hanging the workflow.
+SAVE_PAGE_NOW_POLL_ATTEMPTS = 36
+# CDX can lag a completed capture by a few seconds. Poll the index briefly so
+# the new capture is read through latest_archive_capture(), not by trusting a
+# status response to be the page HTML.
+SAVE_PAGE_NOW_INDEX_POLL_INTERVAL_SECONDS = 5.0
+SAVE_PAGE_NOW_INDEX_POLL_ATTEMPTS = 12
 # The archive's public endpoints are shared and rate-limited: a GitHub runner
 # can see 429 where the same request works from a laptop, so transient
 # connection resets, 429s and 5xx responses are retried a few times with
@@ -115,14 +140,52 @@ ARCHIVE_RETRY_DELAY_SECONDS = 2.0
 ARCHIVE_MAX_RETRY_DELAY_SECONDS = 15.0
 ARCHIVE_RETRY_STATUSES = frozenset({429, 500, 502, 503, 504})
 
-# From this hour on, a day that is still missing is a real outage: the
-# archive's evening capture has happened and nothing later can fill the gap.
+# From this hour on, a day that is still missing is a real outage: the final
+# attempt has happened and it can ask Save Page Now for the same-day capture.
 # Earlier runs (and late deliveries before this hour) just skip.
 FINAL_ATTEMPT_UTC_HOUR = 18
 
 
 class IsdFetchError(RuntimeError):
     """The ISD page could not be read live or from the Internet Archive."""
+
+
+class SavePageNowError(IsdFetchError):
+    """Save Page Now could not produce a fresh capture for the final attempt."""
+
+
+def _archive_source_html(html, observed_at=None, data_dir=None):
+    """Store the fetched HTML before parsing and return its relative path.
+
+    The archive is deliberately written before find_all_stamp_dates(): a parser
+    regression must not be the only record of what the page actually said.
+    Identical bytes are stored once by SHA-256; the newest 30 pages are kept.
+    """
+    content = html.encode("utf-8") if isinstance(html, str) else bytes(html)
+    if not content:
+        raise ValueError("archive: refusing to store an empty response")
+    sha = hashlib.sha256(content).hexdigest()
+    base = Path(data_dir or DATA_FILE.parent)
+    folder = base / "source-artifacts" / STAMP_1G_ARCHIVE_OFFICE
+
+    existing = next(folder.glob(f"*-{sha}.html"), None)
+    if existing is not None:
+        return existing.relative_to(base).as_posix()
+
+    moment = observed_at or datetime.now(timezone.utc)
+    if moment.tzinfo is None:
+        moment = moment.replace(tzinfo=timezone.utc)
+    stamp = moment.astimezone(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+    folder.mkdir(parents=True, exist_ok=True)
+    path = folder / f"{stamp}-{sha}.html"
+    path.write_bytes(content)
+
+    for old in sorted(folder.glob("*.html"))[:-SOURCE_ARTIFACTS_RETENTION]:
+        try:
+            old.unlink()
+        except OSError:
+            pass
+    return path.relative_to(base).as_posix()
 
 
 def is_final_attempt(now: datetime | None = None) -> bool:
@@ -245,14 +308,27 @@ def _save_page_now_error(response: requests.Response) -> str:
         details.append(runtime)
     if retry_after:
         details.append(f"Retry-After: {retry_after}")
-    # Archive error pages are full HTML; keep the visible detail, not a wall of
-    # minified tags and script source. Plain-text responses pass through.
-    body = str(getattr(response, "text", "") or "")
-    body = re.sub(r"(?is)<(?:script|style)\b.*?</(?:script|style)>", " ", body)
-    body = re.sub(r"(?s)<[^>]+>", " ", body)
-    body = " ".join(body.split())[:240]
-    if body:
-        details.append(body)
+    # SPN API errors are JSON; error pages are HTML. Keep only useful detail.
+    payload = None
+    try:
+        candidate = response.json()
+        if isinstance(candidate, dict):
+            payload = candidate
+    except (TypeError, ValueError):
+        payload = None
+    if payload is not None:
+        for key in ("status_ext", "message", "error", "exception"):
+            value = str(payload.get(key) or "").strip()
+            if value and value not in details:
+                details.append(value)
+    else:
+        body = str(getattr(response, "text", "") or "")
+        body = re.sub(r"(?is)<(?:script|style)\b.*?</(?:script|style)>", " ",
+                      body)
+        body = re.sub(r"(?s)<[^>]+>", " ", body)
+        body = " ".join(body.split())[:240]
+        if body:
+            details.append(body)
     suffix = f" ({'; '.join(details)})" if details else ""
     return (
         f"the Internet Archive refused Save Page Now with HTTP {status}"
@@ -260,91 +336,214 @@ def _save_page_now_error(response: requests.Response) -> str:
     )
 
 
-def _save_page_now_capture_url(response: requests.Response) -> str | None:
-    """The capture URL advertised by a Save Page Now response."""
-    candidates = []
-    for header in ("Content-Location", "Location"):
-        value = str(response.headers.get(header, "")).strip()
-        if value:
-            candidates.append(value)
-    link = str(response.headers.get("Link", ""))
-    for match in re.finditer(r"<([^>]+)>\s*;\s*rel=\"?(?:memento|timegate)\"?",
-                             link, re.IGNORECASE):
-        candidates.append(match.group(1))
-    final_url = getattr(response, "url", "")
-    if isinstance(final_url, str) and final_url:
-        candidates.append(final_url)
-    for candidate in candidates:
-        archive_url = urljoin("https://web.archive.org", candidate)
-        if re.search(r"/web/\d{14}(?:id_)?(?:/|$)", archive_url):
-            return archive_url
-    return None
+def _save_page_now_headers(access_key: str, secret_key: str) -> dict[str, str]:
+    """Headers for the authenticated SPN2 capture and status requests."""
+    return {
+        **HEADERS,
+        "Accept": "application/json",
+        "Authorization": f"LOW {access_key}:{secret_key}",
+    }
 
 
-def save_page_now() -> tuple[str, datetime]:
-    """Ask Internet Archive's Save Page Now for a fresh capture.
+def _save_page_now_credentials() -> tuple[str, str]:
+    """Archive.org S3 API keys used by SPN2, or a clear setup error."""
+    access_key = str(os.environ.get(SAVE_PAGE_NOW_ACCESS_KEY_ENV, "")).strip()
+    secret_key = str(os.environ.get(SAVE_PAGE_NOW_SECRET_KEY_ENV, "")).strip()
+    if not access_key or not secret_key:
+        raise IsdFetchError(
+            "Save Page Now is not configured: set the "
+            f"{SAVE_PAGE_NOW_ACCESS_KEY_ENV} and "
+            f"{SAVE_PAGE_NOW_SECRET_KEY_ENV} GitHub Actions secrets from "
+            "https://archive.org/account/s3.php. Nothing was written; check "
+            f"the page manually: {ISD_URL}"
+        )
+    return access_key, secret_key
 
-    The live ISD page can stay behind Cloudflare for a whole day. The normal
-    Wayback crawler may not visit until its next scheduled pass, so this asks
-    Save Page Now to capture the page immediately. Only a capture from today is
-    accepted; a cached capture from an earlier day is reported as a refusal
-    rather than being presented as a fresh observation.
 
-    Returns (html, captured_at) and raises IsdFetchError with the archive's
-    HTTP status and error detail when the request is refused.
-    """
+def _save_page_now_json(response: requests.Response, context: str) -> dict:
+    """Parse an SPN JSON response or report a useful protocol error."""
     try:
-        response = requests.get(
-            SAVE_PAGE_NOW_URL + ISD_URL,
-            headers=HEADERS,
+        payload = response.json()
+    except ValueError as exc:
+        raise IsdFetchError(
+            f"the Internet Archive's Save Page Now {context} did not return "
+            f"JSON ({exc}). Nothing was written; check the page manually: "
+            f"{ISD_URL}"
+        ) from exc
+    if not isinstance(payload, dict):
+        raise IsdFetchError(
+            f"the Internet Archive's Save Page Now {context} returned an "
+            f"unexpected payload ({type(payload).__name__}). Nothing was "
+            f"written; check the page manually: {ISD_URL}"
+        )
+    return payload
+
+
+def _submit_save_page_now(access_key: str, secret_key: str) -> str:
+    """Submit an authenticated SPN2 capture and return its job id."""
+    try:
+        response = requests.post(
+            SAVE_PAGE_NOW_URL,
+            # The default capture mode stores only an HTTP 200 page. Never send
+            # capture_all: it would let a Cloudflare challenge response be
+            # stored as if it were the processing table.
+            data={"url": ISD_URL},
+            headers=_save_page_now_headers(access_key, secret_key),
             timeout=SAVE_PAGE_NOW_TIMEOUT_SECONDS,
-            allow_redirects=True,
         )
     except requests.RequestException as exc:
         raise IsdFetchError(
-            f"the Internet Archive refused Save Page Now because the request "
+            "the Internet Archive refused Save Page Now because the request "
             f"failed ({exc}). Nothing was written; check the page manually: "
-            f"{ISD_URL}") from exc
-
-    if response.status_code >= 400:
-        raise IsdFetchError(_save_page_now_error(response))
+            f"{ISD_URL}"
+        ) from exc
     runtime_error = str(
         response.headers.get("X-Archive-Wayback-Runtime-Error", "")
     ).strip()
-    if runtime_error:
+    if response.status_code >= 400 or runtime_error:
         raise IsdFetchError(_save_page_now_error(response))
+    payload = _save_page_now_json(response, "capture request")
+    job_id = str(payload.get("job_id") or "").strip()
+    if not job_id:
+        raise IsdFetchError(
+            "the Internet Archive refused Save Page Now: it did not return a "
+            f"job id. Nothing was written; check the page manually: {ISD_URL}"
+        )
+    return job_id
 
-    capture_url = _save_page_now_capture_url(response)
-    if capture_url is None:
-        raise IsdFetchError(
-            "the Internet Archive refused Save Page Now: it did not return "
-            f"a capture location (HTTP {response.status_code}). Nothing was "
-            f"written; check the page manually: {ISD_URL}"
-        )
-    match = re.search(r"/web/(\d{14})(?:id_)?(?:/|$)", capture_url)
-    if match is None:  # pragma: no cover - _save_page_now_capture_url filters
-        raise IsdFetchError(
-            "the Internet Archive refused Save Page Now: it returned a "
-            f"capture location without a timestamp ({capture_url}). Nothing "
-            f"was written; check the page manually: {ISD_URL}"
-        )
+
+def _save_page_now_status(
+    job_id: str, access_key: str, secret_key: str
+) -> datetime | None:
+    """Return the completed capture time, or None while SPN is still working."""
+    # A cache-buster keeps a CDN from serving an earlier "pending" response
+    # for the whole polling window.
+    url = (SAVE_PAGE_NOW_STATUS_URL.format(job_id=job_id)
+           + f"?timestamp={int(time.time())}")
     try:
-        captured_at = datetime.strptime(
-            match.group(1), "%Y%m%d%H%M%S"
-        ).replace(tzinfo=timezone.utc)
-    except ValueError as exc:
+        response = _archive_get(
+            url,
+            headers=_save_page_now_headers(access_key, secret_key),
+            timeout=SAVE_PAGE_NOW_STATUS_TIMEOUT_SECONDS,
+        )
+    except requests.RequestException as exc:
         raise IsdFetchError(
-            f"the Internet Archive refused Save Page Now: it returned an "
-            f"invalid capture timestamp ({match.group(1)}). Nothing was "
-            f"written; check the page manually: {ISD_URL}"
+            f"the Internet Archive's Save Page Now job {job_id} could not be "
+            f"checked ({exc}). Nothing was written; check the page manually: "
+            f"{ISD_URL}"
         ) from exc
+    runtime_error = str(
+        response.headers.get("X-Archive-Wayback-Runtime-Error", "")
+    ).strip()
+    if response.status_code >= 400 or runtime_error:
+        raise IsdFetchError(_save_page_now_error(response))
+    payload = _save_page_now_json(response, f"job {job_id} status")
+    status = str(payload.get("status") or "").strip().lower()
+    if status == "success":
+        http_status = payload.get("http_status")
+        if http_status is not None and str(http_status).strip() != "200":
+            raise IsdFetchError(
+                f"the Internet Archive's Save Page Now job {job_id} completed "
+                f"with HTTP {http_status}; that captured page is not usable. "
+                f"Nothing was written; check the page manually: {ISD_URL}"
+            )
+        timestamp = str(payload.get("timestamp") or "").strip()
+        try:
+            return datetime.strptime(timestamp, "%Y%m%d%H%M%S").replace(
+                tzinfo=timezone.utc)
+        except ValueError as exc:
+            raise IsdFetchError(
+                "the Internet Archive's Save Page Now job "
+                f"{job_id} succeeded without a usable capture timestamp "
+                f"({timestamp or 'missing'}). Nothing was written; check the "
+                f"page manually: {ISD_URL}"
+            ) from exc
+    if status in {"error", "failed", "failure"}:
+        details = []
+        for key in ("status_ext", "message", "error", "exception"):
+            value = str(payload.get(key) or "").strip()
+            if value:
+                details.append(value)
+        detail = "; ".join(details) or "no error detail"
+        raise IsdFetchError(
+            f"the Internet Archive's Save Page Now job {job_id} failed "
+            f"({detail}). Nothing was written; check the page manually: "
+            f"{ISD_URL}"
+        )
+    # pending, queued and running all mean the capture is not ready yet.
+    return None
 
+
+def _wait_for_save_page_now(
+    job_id: str, access_key: str, secret_key: str
+) -> datetime:
+    """Poll an SPN job until it succeeds, fails, or the bounded wait ends."""
+    for attempt in range(SAVE_PAGE_NOW_POLL_ATTEMPTS):
+        captured_at = _save_page_now_status(job_id, access_key, secret_key)
+        if captured_at is not None:
+            return captured_at
+        if attempt + 1 < SAVE_PAGE_NOW_POLL_ATTEMPTS:
+            time.sleep(SAVE_PAGE_NOW_POLL_INTERVAL_SECONDS)
+    raise IsdFetchError(
+        f"the Internet Archive's Save Page Now job {job_id} did not finish "
+        f"within {int(SAVE_PAGE_NOW_POLL_ATTEMPTS * SAVE_PAGE_NOW_POLL_INTERVAL_SECONDS)} "
+        f"seconds. Nothing was written; check the page manually: {ISD_URL}"
+    )
+
+
+def _wait_for_archive_capture(not_before: datetime) -> datetime:
+    """Read the new SPN capture back through the CDX path.
+
+    SPN2 can report success for a capture that never reached CDX, and CDX can
+    take a few seconds to expose a real one. Verify the capture before letting
+    fetch_isd_page() fetch it as today's observation.
+    """
+    last = None
+    last_error = None
+    for attempt in range(SAVE_PAGE_NOW_INDEX_POLL_ATTEMPTS):
+        try:
+            last = latest_archive_capture()
+            last_error = None
+        except IsdFetchError as exc:
+            last = None
+            last_error = exc
+        if last is not None and last >= not_before \
+                and last.date() == not_before.date():
+            return last
+        if attempt + 1 < SAVE_PAGE_NOW_INDEX_POLL_ATTEMPTS:
+            time.sleep(SAVE_PAGE_NOW_INDEX_POLL_INTERVAL_SECONDS)
+    if last_error is not None and last is None:
+        raise IsdFetchError(
+            f"Save Page Now completed at {not_before:%Y-%m-%d %H:%M} UTC "
+            f"but the capture index could not be read ({last_error}). "
+            f"Nothing was written; check the page manually: {ISD_URL}"
+        )
+    newest = (f"the newest indexed capture is {last:%Y-%m-%d %H:%M} UTC"
+              if last is not None else "the index has no capture")
+    raise IsdFetchError(
+        f"Save Page Now completed at {not_before:%Y-%m-%d %H:%M} UTC but "
+        f"{newest}; the new capture was not available. Nothing was written; "
+        f"check the page manually: {ISD_URL}"
+    )
+
+
+def save_page_now() -> datetime:
+    """Submit and wait for an authenticated Save Page Now capture.
+
+    Returns the capture timestamp. The caller re-reads the CDX index and
+    fetches the capture through the normal archive path; the SPN status
+    response is not parsed as page HTML.
+    """
+    access_key, secret_key = _save_page_now_credentials()
+    job_id = _submit_save_page_now(access_key, secret_key)
+    print(f"ARCHIVE: submitted Save Page Now job {job_id}.", file=sys.stderr)
+    captured_at = _wait_for_save_page_now(job_id, access_key, secret_key)
     now = datetime.now(timezone.utc)
     if captured_at.date() != now.date():
         raise IsdFetchError(
-            f"the Internet Archive refused Save Page Now's older capture from "
-            f"{captured_at:%Y-%m-%d %H:%M} UTC; today's capture is required. "
-            f"Nothing was written; check the page manually: {ISD_URL}"
+            f"the Internet Archive's Save Page Now returned an older capture "
+            f"from {captured_at:%Y-%m-%d %H:%M} UTC; today's capture is "
+            f"required. Nothing was written; check the page manually: {ISD_URL}"
         )
     if captured_at > now + timedelta(minutes=5):
         raise IsdFetchError(
@@ -352,35 +551,21 @@ def save_page_now() -> tuple[str, datetime]:
             f"{captured_at:%Y-%m-%d %H:%M} UTC. Nothing was written; check "
             f"the page manually: {ISD_URL}"
         )
-
-    try:
-        archived = _archive_get(_archive_url(captured_at),
-                                headers=HEADERS, timeout=60)
-    except requests.RequestException as exc:
-        raise IsdFetchError(
-            f"Save Page Now created a capture at "
-            f"{captured_at:%Y-%m-%d %H:%M} UTC but the capture could not be "
-            f"fetched ({exc}). Nothing was written; check the page manually: "
-            f"{ISD_URL}") from exc
-    archived_reason = _challenge_reason(archived)
-    if archived_reason is not None:
-        raise IsdFetchError(
-            f"Save Page Now created a capture at "
-            f"{captured_at:%Y-%m-%d %H:%M} UTC but its copy answered "
-            f"{archived_reason}. Nothing was written; check the page manually: "
-            f"{ISD_URL}")
-    print(f"ARCHIVE: Save Page Now created a capture at "
+    print(f"ARCHIVE: Save Page Now job {job_id} completed at "
           f"{captured_at:%Y-%m-%d %H:%M} UTC.", file=sys.stderr)
-    return archived.text, captured_at
+    return captured_at
 
 
 def fetch_isd_page() -> tuple[str, datetime, str]:
     """Return (html, observed_at, source) for the ISD processing-date page.
 
     Tries the live page first. When Cloudflare (or any other non-200) blocks
-    it, asks Save Page Now for a same-day capture; if that is unavailable or
-    refused, uses the newest crawler capture within MAX_ARCHIVE_AGE. Raises
-    IsdFetchError with the reason when no fresh capture is usable.
+    it, uses the newest crawler capture within MAX_ARCHIVE_AGE. At the final
+    attempt, if that capture is not from today, submits an authenticated Save
+    Page Now job, polls it, re-reads CDX and fetches the new capture through
+    the same archive path. Raises IsdFetchError with the reason when no fresh
+    capture is usable; a refused Save Page Now job never falls back to an
+    older crawler capture.
     """
     response = requests.get(ISD_URL, headers=HEADERS, timeout=30)
     reason = _challenge_reason(response)
@@ -391,8 +576,8 @@ def fetch_isd_page() -> tuple[str, datetime, str]:
     try:
         captured_at = latest_archive_capture()
     except IsdFetchError as exc:
-        # The index can be rate-limited even when a direct Save Page Now
-        # request still works, so don't give up before trying it.
+        # The index can be rate-limited even when an SPN request still works,
+        # so don't give up before the final-attempt capture path.
         captured_at = None
         capture_error = exc
 
@@ -400,58 +585,33 @@ def fetch_isd_page() -> tuple[str, datetime, str]:
     age = now - captured_at if captured_at is not None else None
     needs_fresh_capture = (
         captured_at is None
-        or age is None
         or age > MAX_ARCHIVE_AGE
         or captured_at.date() < now.date()
     )
-    if needs_fresh_capture:
+    if needs_fresh_capture and is_final_attempt(now):
         try:
-            html, saved_at = save_page_now()
-        except IsdFetchError as exc:
-            if captured_at is not None and age is not None \
-                    and age <= MAX_ARCHIVE_AGE:
-                print(
-                    f"WARNING: Save Page Now failed ({exc}); falling back to "
-                    f"the crawler capture from "
-                    f"{captured_at:%Y-%m-%d %H:%M} UTC. That is not a "
-                    f"same-day observation; the evening attempt will fail if "
-                    f"no fresh capture arrives.",
-                    file=sys.stderr,
-                )
-            else:
-                if captured_at is not None and age is not None:
-                    prior = (
-                        f"the newest Internet Archive capture is "
-                        f"{age.total_seconds() / 3600:.1f} h old "
-                        f"({captured_at:%Y-%m-%d %H:%M} UTC) and copies older "
-                        f"than {MAX_ARCHIVE_AGE.total_seconds() / 3600:.0f} h "
-                        f"are refused"
-                    )
-                elif capture_error is not None:
-                    prior = str(capture_error)
-                else:
-                    prior = "the Internet Archive has no capture of it"
-                suffix = (
-                    "" if "Nothing was written" in str(exc)
-                    else f" Nothing was written; check the page manually: {ISD_URL}"
-                )
-                raise IsdFetchError(
-                    f"the live page answered {reason}. {prior}. "
-                    f"Save Page Now also failed: {exc}{suffix}"
-                ) from exc
-        else:
-            age = now - saved_at
+            saved_at = save_page_now()
+            # Deliberately re-read the index instead of parsing the SPN status
+            # response: latest_archive_capture() remains the one archive
+            # source of truth, and the capture is fetched by its timestamp.
+            captured_at = _wait_for_archive_capture(saved_at)
+            now = datetime.now(timezone.utc)
+            age = now - captured_at
             print(f"ARCHIVE: live page blocked ({reason}); using the "
                   f"Save Page Now capture from "
-                  f"{saved_at:%Y-%m-%d %H:%M} UTC.", file=sys.stderr)
-            return html, saved_at, "archive"
+                  f"{captured_at:%Y-%m-%d %H:%M} UTC.", file=sys.stderr)
+        except IsdFetchError as exc:
+            raise SavePageNowError(
+                f"the live page answered {reason}; {exc}"
+            ) from exc
 
-    if captured_at is None:  # pragma: no cover - handled by the failure above
+    if captured_at is None:
+        detail = (str(capture_error) if capture_error is not None
+                  else "the Internet Archive has no capture of it")
         raise IsdFetchError(
-            f"the live page answered {reason} and the Internet Archive has no "
-            f"capture of it. Nothing was written; check the page manually: "
-            f"{ISD_URL}")
-    if age is None or age > MAX_ARCHIVE_AGE:  # pragma: no cover - guarded above
+            f"the live page answered {reason} and {detail}. Nothing was "
+            f"written; check the page manually: {ISD_URL}")
+    if age > MAX_ARCHIVE_AGE:
         raise IsdFetchError(
             f"the live page answered {reason}; the newest Internet Archive "
             f"capture is too old. Nothing was written; check the page "
@@ -668,6 +828,16 @@ def _row_moment(row: dict) -> datetime | None:
         return None
 
 
+def _row_category(row: dict) -> str:
+    """Category key for a stored row; pre-multi-category rows are 1G."""
+    return str(row.get("category") or "1G")
+
+
+def _row_key(row: dict) -> tuple[str, str]:
+    """The (run date, category) pair that identifies one daily row."""
+    return str(row.get("run_date") or ""), _row_category(row)
+
+
 def append_tracking_rows(dates: dict, today: date | None = None,
                          observed_at: datetime | None = None) -> int:
     """
@@ -692,7 +862,7 @@ def append_tracking_rows(dates: dict, today: date | None = None,
     run_date_str = today.isoformat()
 
     rows = load_history()
-    seen = {(r.get("run_date"), r.get("category", "1G")): r for r in rows}
+    seen = {_row_key(r): r for r in rows}
     stamp = now.strftime("%H:%M:%S")
     added = 0
     for category, processing_date in dates.items():
@@ -709,11 +879,17 @@ def append_tracking_rows(dates: dict, today: date | None = None,
             # machine used to write its local wall clock into that field.
             previous_at = _row_moment(previous)
             later = previous_at is None or now > previous_at
-            if not carried and (not changed or not later):
+            # A carried row is a placeholder, not an observation: a later read
+            # may replace it even when the date is unchanged. But an older
+            # archive capture must never turn the placeholder into a real row
+            # or rewind the date it carries.
+            if not later or (not carried and not changed):
                 continue
             # A real read also replaces the placeholder written while the
-            # source was unreadable.
-            previous.pop("carried_forward", None)
+            # source was unreadable, and clears metadata that only described
+            # the observation it is replacing.
+            for key in ("carried_forward", "manual", "operator", "note"):
+                previous.pop(key, None)
             previous.update({
                 "run_time": stamp,
                 "processing_date": processing_date.isoformat(),
@@ -738,21 +914,71 @@ def append_tracking_rows(dates: dict, today: date | None = None,
     return added
 
 
+def _processing_date(row: dict) -> date | None:
+    """The row's ISO processing date, or None when it is missing or invalid."""
+    try:
+        return date.fromisoformat(str(row.get("processing_date", ""))[:10])
+    except ValueError:
+        return None
+
+
 def _latest_real_rows(rows: list[dict]) -> dict:
-    """The newest row per category that carries an actual observation."""
+    """The newest row per category that carries a usable observation.
+
+    A malformed newest row must not hide an older valid one for the same
+    category: fall back to the newest row whose processing date can be parsed.
+    """
     latest = {}
     for row in sorted(rows, key=lambda r: str(r.get("run_date", ""))):
-        if row.get("carried_forward") or not row.get("processing_date"):
+        if row.get("carried_forward") or _processing_date(row) is None:
             continue
-        latest[row.get("category", "1G")] = row
+        latest[_row_category(row)] = row
     return latest
 
 
-def append_carried_forward_row(dates: dict | None = None,
-                               today: date | None = None,
+def _is_verified_1g(row: dict) -> bool:
+    """A real Stamp 1G read with a usable processing date.
+
+    Other stamp categories are tracked in the same file but cannot prove the
+    1G source was read. A carried placeholder is not a read, and a malformed
+    date cannot support the stale-source streak either.
+    """
+    return (
+        not row.get("carried_forward")
+        and _row_category(row) == "1G"
+        and _processing_date(row) is not None
+    )
+
+
+def missing_days_since_verified(rows: list[dict],
+                                today: date | None = None) -> int | None:
+    """Calendar days after the newest real observation in the history.
+
+    Carried-forward rows are placeholders, not reads, so they never reset the
+    streak. A return of 1 means one whole day (today) has no verified row; 2
+    is the threshold the monitor uses to call the source stale. None means the
+    history contains no verified row at all, so no streak can be computed.
+    """
+    today = today or datetime.now(timezone.utc).date()
+    verified_days = []
+    for row in rows:
+        if not _is_verified_1g(row):
+            continue
+        try:
+            observed = date.fromisoformat(str(row.get("run_date", ""))[:10])
+        except ValueError:
+            continue
+        if observed <= today:
+            verified_days.append(observed)
+    if not verified_days:
+        return None
+    return max(0, (today - max(verified_days)).days)
+
+
+def append_carried_forward_row(today: date | None = None,
                                observed_at: datetime | None = None) -> int:
-    """Write today's row from the last known processing date when the page
-    could not be read, so no run date is a hole in the series.
+    """Write today's row from the last verified date per category when the
+    page could not be read, so no run date is a hole in the series.
 
     This is not an observation: it records that the last date we actually saw
     was still the newest one, which is the lag the day is known to be at least.
@@ -760,9 +986,11 @@ def append_carried_forward_row(dates: dict | None = None,
     date replaces it, so a day blocked by the bot challenge corrects itself as
     soon as the page or the archive answers again.
 
-    `dates` are the values from this run's read (an archive capture whose row
-    date is already recorded); they are fresher than history and win. Without
-    them, the newest real row per category is carried.
+    A stale archive capture has already been recorded under its own capture
+    date by append_tracking_rows(). It must not set today's placeholder: the
+    placeholder always follows the newest verified row for each category.
+    Categories with no verified row are left alone rather than seeded from a
+    stale capture; a later real read can add them.
     """
     now = _utc_moment(observed_at)
     today = today or now.date()
@@ -770,33 +998,13 @@ def append_carried_forward_row(dates: dict | None = None,
     stamp = now.strftime("%H:%M:%S")
 
     rows = load_history()
-    by_key = {(r.get("run_date"), r.get("category", "1G")): r for r in rows}
-    verified = {}
+    by_key = {_row_key(r): r for r in rows}
+    known = {}
     for category, row in _latest_real_rows(rows).items():
-        try:
-            verified[category] = date.fromisoformat(
-                str(row["processing_date"])[:10]
-            )
-        except (KeyError, TypeError, ValueError):
-            continue
-    if dates:
-        # An archive capture can be older than a row already verified from the
-        # live page. Carrying its date would make today's lag jump backwards,
-        # so the verified date is a floor for that category.
-        known = {}
-        for category, processing_date in dates.items():
-            floor = verified.get(category)
-            if floor is not None and processing_date < floor:
-                print(
-                    f"WARNING: {category} archive date "
-                    f"{processing_date.isoformat()} is older than verified "
-                    f"{floor.isoformat()}; carrying {floor.isoformat()} instead.",
-                    file=sys.stderr,
-                )
-                processing_date = floor
+        processing_date = _processing_date(row)
+        if processing_date is not None:
             known[category] = processing_date
-    else:
-        known = verified
+
     added = 0
     for category, processing_date in known.items():
         lag_days = (today - processing_date).days
@@ -804,8 +1012,7 @@ def append_carried_forward_row(dates: dict | None = None,
         if existing is not None and not existing.get("carried_forward"):
             continue
         if existing is not None \
-                and existing.get("processing_date") == processing_date.isoformat() \
-                and existing.get("lag_days") == lag_days:
+                and existing.get("processing_date") == processing_date.isoformat():
             continue
         if existing is not None:
             previous_at = _row_moment(existing)
@@ -877,12 +1084,7 @@ def record_manual_observation(processing_date: date | str,
     # newest date already verified for this category.
     verified_row = _latest_real_rows(rows).get(category)
     if verified_row is not None:
-        try:
-            verified = date.fromisoformat(
-                str(verified_row["processing_date"])[:10]
-            )
-        except (KeyError, TypeError, ValueError):
-            verified = None
+        verified = _processing_date(verified_row)
         if verified is not None and processing_date < verified:
             raise ValueError(
                 f"manual processing date {processing_date.isoformat()} is "
@@ -906,9 +1108,7 @@ def record_manual_observation(processing_date: date | str,
         row["note"] = note
 
     existing = next(
-        (r for r in rows
-         if r.get("run_date") == run_date_str
-         and r.get("category", "1G") == category),
+        (r for r in rows if _row_key(r) == (run_date_str, category)),
         None,
     )
     if existing is not None and not existing.get("carried_forward"):
@@ -962,14 +1162,34 @@ def main(argv: list[str] | None = None) -> None:
     try:
         html, observed_at, source = fetch_isd_page()
         try:
+            archive_path = _archive_source_html(html, observed_at=observed_at)
+        except Exception as exc:
+            raise RuntimeError(
+                f"the fetched page could not be archived ({exc}); refusing "
+                f"to parse it without an audit copy") from exc
+        print(f"ARCHIVE: raw source saved -> {archive_path}")
+        try:
             dates = find_all_stamp_dates(html)
         except RuntimeError as exc:
-            if source == "archive":
-                raise IsdFetchError(
-                    f"the Internet Archive copy from "
-                    f"{observed_at:%Y-%m-%d %H:%M} UTC does not contain the "
-                    f"stamp table ({exc})") from exc
-            raise
+            # A parser failure is red, but it is still a day with no verified
+            # read. Keep the series' no-hole invariant while the raw page above
+            # makes the failure auditable.
+            try:
+                carried = append_carried_forward_row()
+            except Exception as write_exc:  # never mask the parse error
+                carried = 0
+                print(f"WARNING: could not write a carried-forward row: "
+                      f"{write_exc}", file=sys.stderr)
+            if carried:
+                print(f"JSON:    {carried} carried-forward row(s) written "
+                      f"after the parse failure -> {DATA_FILE}")
+            label = ("Internet Archive copy" if source == "archive"
+                     else "live page")
+            raise RuntimeError(
+                f"the {label} fetched at "
+                f"{observed_at:%Y-%m-%d %H:%M} UTC does not contain the "
+                f"stamp table ({exc}); the raw source is archived at "
+                f"{archive_path}") from exc
 
         row_date = observed_at.date()
         added = append_tracking_rows(dates, row_date, observed_at=observed_at)
@@ -1003,8 +1223,41 @@ def main(argv: list[str] | None = None) -> None:
         if carried:
             print(f"JSON:    {carried} carried-forward row(s) written from "
                   f"the last known dates -> {DATA_FILE}")
-        print(f"ERROR: {exc}", file=sys.stderr)
-        sys.exit(1)
+        if isinstance(exc, SavePageNowError):
+            # SPN is the last fresh-capture route. Its failure is not a
+            # first-missing-day warning: fail the run so the broken archive
+            # path is visible in GitHub Actions.
+            print(f"ERROR: {exc}", file=sys.stderr)
+            sys.exit(1)
+        today = datetime.now(timezone.utc).date()
+        missing_days = missing_days_since_verified(load_history(), today)
+        if is_final_attempt() and (missing_days is None or missing_days >= 2):
+            print(f"ERROR: {exc}", file=sys.stderr)
+            if missing_days is not None:
+                print(
+                    f"ERROR: {missing_days} consecutive day(s) have no "
+                    f"verified observation; the two-day stale-source alert "
+                    f"is due.",
+                    file=sys.stderr,
+                )
+            sys.exit(1)
+        streak = ("no verified observation on record"
+                  if missing_days is None
+                  else f"{missing_days} consecutive day(s) without a "
+                       f"verified read")
+        if is_final_attempt():
+            print(
+                f"WARNING: {exc} ({streak}). This is still the first missing "
+                f"day; the alert threshold is two consecutive days.",
+                file=sys.stderr,
+            )
+        else:
+            print(
+                f"WARNING: {exc} ({streak}). The final 18:00 UTC attempt has "
+                f"not run yet.",
+                file=sys.stderr,
+            )
+        return
     except requests.RequestException as exc:
         print(f"ERROR: Could not fetch the ISD website: {exc}", file=sys.stderr)
         sys.exit(1)
@@ -1015,13 +1268,13 @@ def main(argv: list[str] | None = None) -> None:
     # Falling back to an older capture keeps recording what the archive saw,
     # but it cannot cover today. The morning attempts run before a capture
     # that can still cover the day, so "already recorded" is expected there
-    # and exits 0; only the evening attempt (or a run after that capture
-    # window) reports the missing day, so Cron Failure Alerts pages at most
-    # once a day and only when the day is really lost.
+    # and exits 0. At the final attempt a single carried day is still a
+    # warning: the independent stale-source monitor and this job only fail
+    # after two consecutive days without a verified observation.
     # A stale or unreadable archive already failed in fetch_isd_page().
     today_str = datetime.now(timezone.utc).date().isoformat()
     real_today = any(
-        row.get("run_date") == today_str and not row.get("carried_forward")
+        row.get("run_date") == today_str and _is_verified_1g(row)
         for row in load_history()
     )
     if source == "archive" and not real_today:
@@ -1036,7 +1289,7 @@ def main(argv: list[str] | None = None) -> None:
         # it with the real observation; this is what keeps the series from
         # having a hole on a blocked day.
         try:
-            carried = append_carried_forward_row(dates)
+            carried = append_carried_forward_row()
         except Exception as write_exc:  # never mask the missing-day alert
             carried = 0
             print(f"WARNING: could not write a carried-forward row: {write_exc}",
@@ -1046,14 +1299,26 @@ def main(argv: list[str] | None = None) -> None:
                   f"{today_str} is not a hole -> {DATA_FILE}")
         if not is_final_attempt():
             print(
-                f"SKIP: {reason} A later attempt after the ~09:00 or ~17:00 "
-                f"UTC archive capture will record the day."
+                f"SKIP: {reason} The final attempt at/after 18:00 UTC will "
+                f"ask Save Page Now for a fresh capture."
             )
             return
+        today = datetime.now(timezone.utc).date()
+        missing_days = missing_days_since_verified(load_history(), today)
+        if missing_days is not None and missing_days < 2:
+            print(
+                f"WARNING: {reason} This is the first missing day; the "
+                f"two-day stale-source alert is not due yet.",
+                file=sys.stderr,
+            )
+            return
+        if missing_days is not None:
+            reason = (f"{reason} {missing_days} consecutive day(s) have no "
+                      f"verified observation.")
         print(
             f"ERROR: {reason} The series has a carried-forward row for the "
-            f"day until ISD answers a plain request again or the archive "
-            f"captures a newer copy. Check the page manually: {ISD_URL}",
+            f"day until ISD answers a plain request again or Save Page Now "
+            f"creates a newer capture. Check the page manually: {ISD_URL}",
             file=sys.stderr,
         )
         sys.exit(1)

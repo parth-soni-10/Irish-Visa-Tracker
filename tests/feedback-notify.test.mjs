@@ -225,6 +225,28 @@ test('week-old suggestions and corrections are deleted; timelines are not', asyn
   assert.deepEqual(deletes[0].args, ['-7 days']);
 });
 
+test('a form retention delete with no count, or a short delete, is not ok', async () => {
+  const dbWith = (run) => ({
+    prepare(sql) {
+      return {
+        sql,
+        bind() { return this; },
+        async first() { return { expired_rows: 3 }; },
+        async run() { return run(sql); }
+      };
+    }
+  });
+
+  assert.deepEqual(
+    await pruneOldFeedbackRows({ DB: dbWith(() => ({ success: true })) }),
+    { found: 3, deleted: null, ok: false }
+  );
+  assert.deepEqual(
+    await pruneOldFeedbackRows({ DB: dbWith(() => ({ meta: { changes: 0 } })) }),
+    { found: 3, deleted: 0, ok: false }
+  );
+});
+
 /* ---------------------------------------------------------------- ceiling */
 
 test('the daily ceiling stops DMs but not the stored row (+2 more)', async () => {

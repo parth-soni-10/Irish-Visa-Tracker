@@ -501,14 +501,18 @@ function retentionWindow(env) {
 }
 
 function changes(result) {
-  const count = result && result.meta && result.meta.changes;
-  return Number.isFinite(count) ? count : null;
+  const raw = result && result.meta ? result.meta.changes : undefined;
+  return finiteOrNull(raw);
+}
+
+function finiteOrNull(value) {
+  if (value === null || value === undefined) return null;
+  const count = Number(value);
+  return Number.isFinite(count) && count >= 0 ? count : null;
 }
 
 function expiredCount(result) {
-  if (!result) return null;
-  const count = Number(result.expired_rows);
-  return Number.isFinite(count) ? count : null;
+  return result ? finiteOrNull(result.expired_rows) : null;
 }
 
 /** The forms a person writes by hand. The /feedback page stores `feedback`;
@@ -565,9 +569,10 @@ export async function handleFeedbackEntries(request, env) {
   });
 }
 
-/** Delete aggregate measurement rows, expired rate-limit counters and
- *  suggestion/correction rows past their seven-day window. No timeline
- *  submission, alert subscription or application data is touched.
+/** Delete conversion events, expired rate-limit counters and feedback rows
+ *  (the /feedback form, older suggestions and corrections) past their
+ *  configured retention windows. No timeline submission, alert subscription
+ *  or application data is touched.
  *
  *  This is the only place those form rows are pruned. That makes it the
  *  retention guarantee: a prune that only ran when a new form arrived could not
@@ -595,9 +600,13 @@ export async function handleRetention(request, env) {
       .bind(`-${days} days`).first().catch(() => { failed = true; return null; }),
     env.DB.prepare(`SELECT COUNT(*) AS expired_rows FROM rate_limits WHERE ${rateLimitFilter}`)
       .bind(cutoffMs).first().catch(() => { failed = true; return null; }),
-    pruneOldFeedbackRows(env),
+    pruneOldFeedbackRows(env).catch((error) => {
+      console.error('feedback retention failed:', error.message);
+      return { found: null, deleted: null, ok: false };
+    }),
   ]);
-  if (!formPrune.ok) failed = true;
+  const formResult = formPrune || { found: null, deleted: null, ok: false };
+  if (!formResult.ok) failed = true;
   const [conversion, rateLimits] = await Promise.all([
     env.DB.prepare(`DELETE FROM conversion_events WHERE ${conversionFilter}`)
       .bind(`-${days} days`).run().catch(() => { failed = true; return null; }),
@@ -607,17 +616,24 @@ export async function handleRetention(request, env) {
   const found = {
     conversionEvents: expiredCount(conversionFound),
     rateLimits: expiredCount(rateLimitFound),
-    formSubmissions: formPrune.found,
+    formSubmissions: finiteOrNull(formResult.found),
   };
   const deleted = {
     conversionEvents: changes(conversion),
     rateLimits: changes(rateLimits),
-    formSubmissions: formPrune.deleted,
+    formSubmissions: finiteOrNull(formResult.deleted),
   };
-  // A successful DELETE that removes nothing is still a failed purge. The
-  // pre-delete count proves expired rows existed, so a zero result must not
-  // turn the daily run green.
-  if (Object.keys(found).some((table) => found[table] > 0 && deleted[table] === 0)) failed = true;
+  // A count or delete that did not return a number is a failure, not a zero.
+  // D1 can report a successful DELETE without meta.changes; treating that as
+  // null used to let "found 4, deleted unknown" pass as a clean purge.
+  if (Object.values(found).some((value) => value === null)
+      || Object.values(deleted).some((value) => value === null)) failed = true;
+  // A DELETE that removes fewer rows than the pre-delete count is a failed
+  // purge, including the silent zero-row case. The count proves those rows
+  // existed, so a shortfall must not turn the daily run green.
+  if (Object.keys(found).some((table) =>
+    found[table] !== null && deleted[table] !== null && deleted[table] < found[table]
+  )) failed = true;
   return json({
     ok: !failed,
     found,

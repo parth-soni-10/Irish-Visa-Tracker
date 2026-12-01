@@ -1,0 +1,28 @@
+name: Archive integrity scrub
+
+on:
+  schedule:
+    - cron: '40 5 1 * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: archive-scrub
+  cancel-in-progress: true
+
+jobs:
+  scrub:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repo
+        uses: actions/checkout@v5
+
+      - name: Set up Node
+        uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+
+      - name: Verify checksums, retention and restore
+        run: node tools/archive-maintenance.mjs --restore

@@ -1,10 +1,50 @@
 import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
 
 import monitor from '../monitoring/worker.js';
 import { buildWebhookPayload, sendAlert } from '../tools/alert-webhook.mjs';
 import { getRequestId, logEvent, logRequest, withRequestId } from '../functions/monitoring.js';
-import { officeLimitDays, staleOffices } from '../tools/dead-man.mjs';
+import {
+  officeLimitDays,
+  staleOffices,
+  stamp1gFinalAttemptReached,
+  stamp1gIsStale,
+  stamp1gLastVerified,
+  stamp1gMissingDays
+} from '../tools/dead-man.mjs';
+
+function stamp1GRowsAgo(days) {
+  const runDate = new Date(Date.now() - days * 86400000).toISOString().slice(0, 10);
+  return [{ run_date: runDate, category: '1G', processing_date: '2026-10-01', lag_days: 1 }];
+}
+
+test('the scrape workflow is the only scheduled retention trigger', async () => {
+  const [config, worker, docs, heartbeat] = await Promise.all([
+    readFile(new URL('../monitoring/wrangler.toml', import.meta.url), 'utf8'),
+    readFile(new URL('../monitoring/worker.js', import.meta.url), 'utf8'),
+    readFile(new URL('../docs/monitoring.md', import.meta.url), 'utf8'),
+    readFile(new URL('../tools/dispatch-heartbeat.mjs', import.meta.url), 'utf8')
+  ]);
+  assert.doesNotMatch(config, /^\s*"0 7 \* \* \*"\s*,?/m);
+  assert.doesNotMatch(config, /retention purge/i);
+  assert.doesNotMatch(worker, /RETENTION_CRON|\/api\/admin\/retention|retention purge/);
+  assert.doesNotMatch(heartbeat, /\/api\/admin\/retention/);
+  assert.match(worker, /const ALERTS_CRON = '15 \* \* \* \*';/);
+  assert.match(config, /"15 \* \* \* \*"\s*,?\s+#/);
+  assert.match(docs, /configured but not deployed/);
+});
+
+test('the Worker does not dispatch the 1G workflow', async () => {
+  const [config, worker, heartbeat] = await Promise.all([
+    readFile(new URL('../monitoring/wrangler.toml', import.meta.url), 'utf8'),
+    readFile(new URL('../monitoring/worker.js', import.meta.url), 'utf8'),
+    readFile(new URL('../tools/dispatch-heartbeat.mjs', import.meta.url), 'utf8')
+  ]);
+  assert.doesNotMatch(config, /^\s*"30 17 \* \* \*"\s*,?/m);
+  assert.doesNotMatch(worker, /TRACK_1G_CRON|track_1g\.yml/);
+  assert.doesNotMatch(heartbeat, /track_1g\.yml/);
+});
 
 test("structured logs are JSON and omit query strings (+2 more)", async () => {
   await (async () => {
@@ -54,23 +94,97 @@ test("structured logs are JSON and omit query strings (+2 more)", async () => {
 })();
 });
 
-test('evening 1G cron dispatches the workflow', async () => {
+test('Stamp 1G stays quiet for one carried day and alerts at two', () => {
+  const rows = [
+    { run_date: '2026-11-30', category: '1G', processing_date: '2026-10-03', lag_days: 58 },
+    { run_date: '2026-12-01', category: '1G', processing_date: '2026-10-03', lag_days: 59, carried_forward: true }
+  ];
+  const firstMissingDay = Date.parse('2026-12-01T18:10:00Z');
+  const secondMissingDay = Date.parse('2026-12-02T18:10:00Z');
+  const secondDayMidnight = Date.parse('2026-12-02T00:00:00Z');
+
+  assert.equal(stamp1gLastVerified(rows), '2026-11-30');
+  assert.equal(stamp1gMissingDays(rows, firstMissingDay), 1);
+  assert.equal(stamp1gIsStale(rows, firstMissingDay), false);
+  assert.equal(stamp1gMissingDays(rows, secondMissingDay), 2);
+  assert.equal(stamp1gFinalAttemptReached(secondDayMidnight), false);
+  assert.equal(stamp1gFinalAttemptReached(
+    Date.parse('2026-12-02T18:09:00Z')), false);
+  assert.equal(stamp1gIsStale(rows, secondDayMidnight), false);
+  assert.equal(stamp1gFinalAttemptReached(secondMissingDay), true);
+  assert.equal(stamp1gIsStale(rows, secondMissingDay), true);
+});
+
+test('Stamp 1G only trusts a real 1G row with a valid processing date', () => {
+  const now = Date.parse('2026-12-02T18:10:00Z');
+  const otherCategoryOnly = [
+    { run_date: '2026-11-30', category: '1G', processing_date: '2026-10-03' },
+    { run_date: '2026-12-02', category: '4', processing_date: '2026-10-01' }
+  ];
+  assert.equal(stamp1gLastVerified(otherCategoryOnly, now), '2026-11-30');
+  assert.equal(stamp1gIsStale(otherCategoryOnly, now), true);
+
+  const malformed = [
+    { run_date: '2026-11-30', category: '1G', processing_date: '2026-10-03' },
+    { run_date: '2026-12-02', category: '1G', processing_date: 'not-a-date' }
+  ];
+  assert.equal(stamp1gLastVerified(malformed, now), '2026-11-30');
+  assert.equal(stamp1gIsStale(malformed, now), true);
+
+  const future = [
+    { run_date: '2026-11-30', category: '1G', processing_date: '2026-10-03' },
+    { run_date: '2026-12-03', category: '1G', processing_date: '2026-10-04' }
+  ];
+  assert.equal(stamp1gLastVerified(future, now), '2026-11-30');
+  assert.equal(stamp1gIsStale(future, now), true);
+});
+
+test('monitor alerts when two consecutive Stamp 1G days have no verified read', async (t) => {
+  t.mock.timers.enable({ apis: ['Date'], now: Date.parse('2026-12-02T18:10:00Z') });
   const originalFetch = globalThis.fetch;
-  const calls = [];
-  globalThis.fetch = async (url, options) => {
-    calls.push({ url: String(url), options });
-    return new Response(null, { status: 204 });
+  const urls = [];
+  globalThis.fetch = async (url) => {
+    urls.push(String(url));
+    if (String(url) === 'https://tracker.test/api/health') {
+      return new Response(JSON.stringify({
+        status: 'healthy',
+        services: { database: 'healthy', storage: 'healthy' }
+      }), { status: 200, headers: { 'Content-Type': 'application/json' } });
+    }
+    if (String(url) === 'https://tracker.test/data/freshness.json') {
+      return new Response(JSON.stringify({
+        generated_at: new Date().toISOString(),
+        offices: [{
+          slug: 'new-delhi',
+          name: 'New Delhi',
+          cadence_days: 3,
+          last_success_at: new Date().toISOString()
+        }]
+      }), { status: 200, headers: { 'Content-Type': 'application/json' } });
+    }
+    if (String(url) === 'https://tracker.test/data/stamp_1g.json') {
+      return new Response(JSON.stringify(stamp1GRowsAgo(2)), {
+        status: 200,
+        headers: { 'Content-Type': 'application/json' }
+      });
+    }
+    if (String(url) === 'https://tracker.test/data/stream-freshness.json') {
+      return new Response(JSON.stringify({ generated_at: new Date().toISOString(), streams: [] }), {
+        status: 200,
+        headers: { 'Content-Type': 'application/json' }
+      });
+    }
+    return new Response('{}', { status: 200 });
   };
   try {
-    const result = await monitor.scheduled({ cron: '30 17 * * *' }, {
-      GITHUB_DISPATCH_TOKEN: 'fixture-token',
-      GITHUB_REPO: 'owner/repo'
+    const result = await monitor.scheduled({ cron: '*/10 * * * *' }, {
+      APP_BASE_URL: 'https://tracker.test',
+      ALERT_WEBHOOK_URL: 'https://alerts.example.test/hook'
     });
-    assert.equal(result.ok, true);
-    assert.equal(calls.length, 1);
-    assert.match(calls[0].url, /actions\/workflows\/track_1g\.yml\/dispatches$/);
-    assert.equal(calls[0].options.method, 'POST');
-    assert.deepEqual(JSON.parse(calls[0].options.body), { ref: 'main', inputs: {} });
+    assert.equal(result.ok, false);
+    assert.equal(result.stamp_1g.ok, false);
+    assert.match(result.stamp_1g.message, /Stamp 1G: last verified/);
+    assert.ok(urls.includes('https://alerts.example.test/hook'));
   } finally {
     globalThis.fetch = originalFetch;
   }
@@ -115,6 +229,18 @@ test("webhook payloads match the configured provider (+2 more)", async () => {
           last_success_at: new Date(Date.now() - 86400000).toISOString()
         }]
       }), { status: 200, headers: { 'Content-Type': 'application/json' } });
+    }
+    if (String(url) === 'https://tracker.test/data/stamp_1g.json') {
+      return new Response(JSON.stringify(stamp1GRowsAgo(0)), {
+        status: 200,
+        headers: { 'Content-Type': 'application/json' }
+      });
+    }
+    if (String(url) === 'https://tracker.test/data/stream-freshness.json') {
+      return new Response(JSON.stringify({ generated_at: new Date().toISOString(), streams: [] }), {
+        status: 200,
+        headers: { 'Content-Type': 'application/json' }
+      });
     }
     throw new Error(`unexpected fetch ${url}`);
   };
@@ -163,6 +289,18 @@ test("webhook payloads match the configured provider (+2 more)", async () => {
         status: 'healthy',
         services: { database: 'healthy', storage: 'healthy' }
       }), { status: 200, headers: { 'Content-Type': 'application/json' } });
+    }
+    if (String(url) === 'https://tracker.test/data/stamp_1g.json') {
+      return new Response(JSON.stringify(stamp1GRowsAgo(0)), {
+        status: 200,
+        headers: { 'Content-Type': 'application/json' }
+      });
+    }
+    if (String(url) === 'https://tracker.test/data/stream-freshness.json') {
+      return new Response(JSON.stringify({ generated_at: new Date().toISOString(), streams: [] }), {
+        status: 200,
+        headers: { 'Content-Type': 'application/json' }
+      });
     }
     return new Response('{}', { status: 200 });
   };

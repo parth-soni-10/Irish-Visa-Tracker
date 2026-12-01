@@ -73,6 +73,7 @@
       "countries": ["Türkiye", "Azerbaijan", "Saudi Arabia residents"],
       "source": "pdf-weekly",
       "url": "https://www.ireland.ie/en/turkiye/ankara/services/visas/weekly-decision-report/",
+      "ocr": true,
       "schedule": "weekly-sunday",
       "parser": "pdf-weekly",
       "minRows": 10,

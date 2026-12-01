@@ -13,6 +13,8 @@ import { writeJSONIfChanged } from './write-json.mjs';
  * office and bounded by retention.
  */
 export const DEFAULT_RETENTION = 30;
+export const SOURCE_PARSER_VERSION = 'scrape-embassies-2026-12-01';
+export const SOURCE_SCHEMA_VERSION = 1;
 
 export function artifactIndexPath(dataDir) {
   return path.join(dataDir, 'source-artifacts', 'index.json');
@@ -94,6 +96,8 @@ export function archiveSourceArtifact({
   contentType = null,
   sourceChecksum = null,
   retention = DEFAULT_RETENTION,
+  parserVersion = SOURCE_PARSER_VERSION,
+  schemaVersion = SOURCE_SCHEMA_VERSION,
 }) {
   if (!dataDir) throw new Error('archive: dataDir is required');
   if (!office) throw new Error('archive: office is required');
@@ -133,6 +137,8 @@ export function archiveSourceArtifact({
     fetched_at: fetchedAt,
     report_date: reportDate || null,
     source_checksum: sourceChecksum || null,
+    parser_version: parserVersion,
+    schema_version: schemaVersion,
     file: relative,
     first_seen_at: fetchedAt,
   };

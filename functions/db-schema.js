@@ -149,6 +149,18 @@ CREATE TABLE IF NOT EXISTS api_metrics (
   created_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
 CREATE INDEX IF NOT EXISTS idx_api_metrics_endpoint ON api_metrics(endpoint, created_at);
+
+-- The monitoring Worker owns this table. The Pages schema keeps it so a
+-- backup/restore of the shared database retains the dispatch heartbeat.
+CREATE TABLE IF NOT EXISTS dispatch_heartbeats (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  at TEXT NOT NULL,
+  cron TEXT NOT NULL,
+  kind TEXT NOT NULL,
+  ref TEXT NOT NULL,
+  outcome TEXT NOT NULL,
+  detail TEXT
+);
 `;
 
 let schemaReady = false;

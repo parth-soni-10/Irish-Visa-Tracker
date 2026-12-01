@@ -99,46 +99,69 @@ shared alert path instead of only a log line. Permanent Telegram failures
 `POST /api/admin/retention` removes aggregate funnel rows, expired rate-limit
 counters and suggestion, feedback and correction rows older than seven days.
 The daily **Scrape Visa Decisions** workflow runs `tools/retention-purge.sh`
-with the cron secret after the data commit; the monitoring Worker also calls
-the endpoint directly when deployed. The response reports both the expired rows
+with the cron secret after the data commit. That is the only scheduled purge
+trigger. The monitoring Worker is configured but not deployed, and it does not
+call this endpoint. The response reports both the expired rows
 `found` and the rows `deleted`, and a count or delete failure, or a table with
-`found > 0` and `deleted === 0`, returns HTTP 500 with `ok: false`, so a failed
-prune cannot look like a clean zero-row run. A missing secret or a failed prune
+more expired rows `found` than `deleted`, returns HTTP 500 with `ok: false`, so
+a failed prune cannot look like a clean run. A missing secret or a failed prune
 fails the workflow. Set `RETENTION_DAYS` or
 `RATE_LIMIT_RETENTION_HOURS` only when changing the documented defaults.
 
 ## Monitoring Worker (Workers Logs and Logpush)
 
-`monitoring/worker.js` is a separate Worker that owns the clock for jobs
-GitHub's scheduler can delay. Every ten minutes it probes the Pages readiness
-endpoint and `/data/freshness.json`, applies the per-office dead-man
-(`cadence_days + 1`), writes a `monitor_check` record and sends the alert
-webhook when either check fails. It also dispatches the scrape and
-source-contract workflows, runs the evening Stamp 1G check at 17:30 UTC, and
-calls the retention and alert endpoints directly. It has no user data or
-request-proxying responsibility.
+`monitoring/worker.js` is configured but not deployed. It is a separate Worker
+designed to own the clock for jobs GitHub's scheduler can delay. Every ten
+minutes it probes the Pages readiness
+endpoint, `/data/freshness.json`, `/data/stream-freshness.json` and
+`/data/stamp_1g.json`, applies the per-office dead-man (`cadence_days + 1`),
+the stream freshness contracts and the Stamp 1G two-consecutive-day rule,
+writes a `monitor_check` record and sends the alert webhook when a check
+fails. The 1G check ignores `carried_forward` rows and non-1G categories,
+because neither proves the 1G source was read; one carried day stays quiet,
+and the second consecutive missing day alerts only after the 18:10 UTC final
+attempt. It also dispatches the scrape and source-contract workflows and calls
+the alert endpoint directly. It does not dispatch the 1G workflow; that stays
+on GitHub's own schedule. It has no user data or request-proxying
+responsibility, and it does not own the retention purge.
 
-Deploy it once:
+Because the Worker is not deployed, none of its schedules are active. GitHub
+Actions remains the only active scheduler, and `scrape.yml` is the only
+scheduled retention purge.
+
+The Worker persists an invocation/dispatch heartbeat in the shared D1
+`dispatch_heartbeats` table and rejects a stale or failed expected dispatch
+from its ten-minute monitor. Recent rows are available at `GET /heartbeats`
+only when `MONITOR_READ_SECRET` is configured and the `X-Monitor-Secret`
+header matches; `tools/dispatch-heartbeat.mjs --fetch` writes a local copy for
+the SLO check. This is the control-plane check: a healthy page with a dead
+dispatcher is still an incident.
+
+Deploying it (not currently deployed):
 
 ```bash
 npx wrangler deploy --config monitoring/wrangler.toml
 npx wrangler secret put ALERT_WEBHOOK_URL --config monitoring/wrangler.toml
 npx wrangler secret put GITHUB_DISPATCH_TOKEN --config monitoring/wrangler.toml
 npx wrangler secret put ALERTS_CRON_SECRET --config monitoring/wrangler.toml
+npx wrangler secret put MONITOR_READ_SECRET --config monitoring/wrangler.toml
 ```
 
 `GITHUB_DISPATCH_TOKEN` is a fine-grained token with **Actions: write** on this
 repository. It cannot start a scrape by itself: the workflow ignores a dispatch
 unless its `confirm` input is `run`, and the Worker supplies it. The cron secret
 is the same value as the Pages `ALERTS_CRON_SECRET` (or
-`SCRAPER_CRON_SECRET`). The seven schedules in `monitoring/wrangler.toml` cover
-the scrape windows, daily retention, the daily source-contract probe, the
-17:30 UTC Stamp 1G evening check, the hourly alert safety net and the
-ten-minute dead-man.
+`SCRAPER_CRON_SECRET`). The five schedules in `monitoring/wrangler.toml` cover
+the scrape windows, the daily source-contract probe, the hourly alert safety
+net and the ten-minute dead-man. `track_1g.yml` remains on GitHub's schedule;
+the Worker only checks its published freshness.
 
 `monitoring/wrangler.toml` enables Workers Logs and `logpush = true`. View the
 stored checks under **Workers & Pages → irish-visa-tracker-monitor →
-Observability**.
+Observability**. `logpush = true` requires Workers Paid. The config currently
+has five cron triggers, within Workers Free's five-trigger limit, so no
+dispatch has to be dropped. Run `node tools/activation-preflight.mjs` before
+deploying.
 
 ## Manual Stamp 1G observation
 
@@ -159,14 +182,22 @@ the Worker as eligible. No destination credentials belong in this repository.
 
 ## External uptime check
 
-`.github/workflows/uptime.yml` runs `tools/monitor.mjs` on GitHub's
-infrastructure every 15 minutes. It is independent of Cloudflare, so a Pages
-outage cannot suppress it. It checks:
+The monitor Worker is the primary ten-minute probe once it is deployed (see
+above); it is configured but not deployed today. `.github/workflows/uptime.yml`
+runs `tools/monitor.mjs` on GitHub's
+infrastructure every six hours as an independent fallback: it is outside
+Cloudflare, so a Pages outage cannot suppress it, while GitHub's best-effort
+scheduler is no longer asked for 96 runs a day. Until the Worker is deployed,
+this six-hour job is the only live probe. It checks:
 
 1. `/api/health` returns HTTP 200 with healthy D1 and asset checks.
 2. `/data/freshness.json` has every office within its own `cadence_days + 1`
    limit. There is no flat maximum age: Beijing is expected to be quiet for
    weeks while New Delhi is checked daily.
+3. `/data/stamp_1g.json` has a verified 1G row newer than two consecutive UTC
+   calendar days, checked after the 18:10 UTC final attempt. Carried-forward
+   placeholders and other stamp categories do not count; one missing day
+   passes and the second fails.
 
 A failure fails the workflow and posts to `ALERT_WEBHOOK_URL` when the
 repository secret is configured. Without the secret, the failed workflow is the
@@ -200,8 +231,10 @@ the external health and data-freshness probe covers that case.
 |---|---|---|
 | `ALERT_WEBHOOK_URL` | GitHub Actions secrets and the monitor Worker secret | Shared Slack/Teams/Discord/Telegram/generic alert destination |
 | `APP_BASE_URL` | Optional GitHub Actions repository variable | Overrides the production origin for the external probe |
-| `GITHUB_DISPATCH_TOKEN` | Monitor Worker secret | Fine-grained token with Actions: write; dispatches scrape, source-contract and track_1g workflows |
-| `ALERTS_CRON_SECRET` (or `SCRAPER_CRON_SECRET`) | Pages and monitor Worker secret | Authenticates direct retention and alert calls from Cloudflare |
+| `GITHUB_DISPATCH_TOKEN` | Monitor Worker secret | Fine-grained token with Actions: write; dispatches scrape and source-contract workflows |
+| `MONITOR_READ_SECRET` | Monitor Worker secret and local shell only for the read-only heartbeat fetch | Authenticates `GET /heartbeats`; never a Pages or client secret |
+| `IA_ACCESS_KEY` / `IA_SECRET_KEY` | GitHub Actions secrets | Authenticated Save Page Now capture for the final Stamp 1G attempt; optional for the monitor, required for the on-demand archive fallback |
+| `ALERTS_CRON_SECRET` (or `SCRAPER_CRON_SECRET`) | Pages and monitor Worker secret | Authenticates direct alert calls from Cloudflare; the scrape workflow uses it for retention |
 
 No secret values are stored in this repository.
 
@@ -210,6 +243,7 @@ No secret values are stored in this repository.
 ```bash
 node --test tests/health.test.mjs tests/monitoring.test.mjs
 node tools/check-js-syntax.mjs
+node tools/activation-preflight.mjs
 MONITOR_BASE_URL=http://127.0.0.1:8801 node tools/monitor.mjs
 npx wrangler deploy --dry-run --config monitoring/wrangler.toml
 ```

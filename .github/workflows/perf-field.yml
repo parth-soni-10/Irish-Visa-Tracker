@@ -2,7 +2,7 @@ name: Field Core Web Vitals
 
 # Lab budgets (lighthouserc.cjs) cannot see INP and cannot see real devices.
 # This job reads Cloudflare Web Analytics RUM for the deployed origin and fails
-# when a device is outside Google's Good band over a full sample.
+# when a device or path is outside Google's Good band at p75 or p95.
 #
 # It needs two repository secrets:
 #   CLOUDFLARE_API_TOKEN   Account -> Account Analytics -> Read
@@ -31,7 +31,7 @@ permissions:
 
 jobs:
   field:
-    name: Field p75 gate
+    name: Field p75 + p95 gate
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -70,7 +70,7 @@ jobs:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: |
           set -o pipefail
-          args="--days=28 --by=all --gate --write-field --markdown"
+          args="--days=7 --by=all --gate --write-field --markdown"
           if [ -n "${{ inputs.since }}" ]; then
             args="--since=${{ inputs.since }} $args"
           fi
@@ -80,7 +80,7 @@ jobs:
         if: always() && steps.creds.outputs.available == 'true'
         run: |
           {
-            echo "### Field Core Web Vitals (28-day p75)"
+            echo "### Field Core Web Vitals (7-day p75 + p95)"
             echo ""
             echo '```'
             cat field-report.txt 2>/dev/null || echo 'No report was produced.'
@@ -100,5 +100,5 @@ jobs:
       - name: Fail on a regression
         if: steps.field.outcome == 'failure'
         run: |
-          echo "Field p75 is outside the Good band; see the run summary for the device and metric."
+          echo "Field p75 or p95 is outside the Good band; see the run summary for the device/path, metric and percentile."
           exit 1

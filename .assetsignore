@@ -47,6 +47,7 @@ functions/
 schema.sql
 .gitignore
 _headers
+_routes.json
 
 # Deploy files: the script that stages the upload and the staging output it
 # writes (`.pages-dist/`) are development files. The assets directory is the

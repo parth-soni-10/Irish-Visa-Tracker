@@ -580,23 +580,35 @@ export async function parsePdfReport(buffer, options = {}) {
   const text = parsed.text;
 
   if (decisions.length >= 10 || !options.ocr) {
-    return { decisions, text, note: null, ocrUsed: false, ocrError: null };
+    return { decisions, text, note: null, ocrUsed: false, ocrError: null, ocrMetrics: null };
   }
 
+  let ocr = null;
   try {
-    const ocr = await (options.ocrImpl || ocrPdfBuffer)(buffer);
+    ocr = await (options.ocrImpl || ocrPdfBuffer)(buffer);
     const ocrDecisions = parseOcrDecisionText(ocr.text);
     if (ocrDecisions.length < 10) {
       throw new Error(`OCR found only ${ocrDecisions.length} decision rows`);
     }
     const meanConfidence = ocr.confidence == null ? null : Number(ocr.confidence);
-    if (meanConfidence != null && (!Number.isFinite(meanConfidence) || meanConfidence < 85)) {
+    const lowConfidence = meanConfidence != null && (!Number.isFinite(meanConfidence) || meanConfidence < 85);
+    if (lowConfidence && !options.allowLowConfidence) {
       throw new Error(`OCR mean confidence ${meanConfidence} is below 85`);
     }
     const decisionConfidence = ocr.decisionConfidence == null ? null : Number(ocr.decisionConfidence);
-    if (decisionConfidence != null && (!Number.isFinite(decisionConfidence) || decisionConfidence < 60)) {
+    const lowDecisionConfidence = decisionConfidence != null && (!Number.isFinite(decisionConfidence) || decisionConfidence < 60);
+    if (lowDecisionConfidence && !options.allowLowConfidence) {
       throw new Error(`OCR decision-line confidence ${decisionConfidence} is below 60`);
     }
+    const metrics = {
+      engine: ocr.engine || 'unknown',
+      dpi: ocr.dpi || null,
+      pages: ocr.pages || null,
+      mean_confidence: meanConfidence,
+      decision_confidence: decisionConfidence,
+      low_confidence_words: Array.isArray(ocr.lowConfidenceWords) ? ocr.lowConfidenceWords.slice(0, 40) : [],
+      low_confidence: Boolean(lowConfidence || lowDecisionConfidence),
+    };
     if (options.log) {
       options.log(`[${options.slug || 'pdf'}] OCR extracted ${ocrDecisions.length} decisions with ${ocr.engine}`);
     }
@@ -604,9 +616,11 @@ export async function parsePdfReport(buffer, options = {}) {
       decisions: ocrDecisions,
       text: ocr.text || '',
       note: `Scanned PDF extracted with ${ocr.engine} at ${ocr.dpi} DPI (${ocr.pages} pages` +
-        `${Number.isFinite(meanConfidence) ? `, mean confidence ${meanConfidence.toFixed(1)}` : ''}).`,
+        `${Number.isFinite(meanConfidence) ? `, mean confidence ${meanConfidence.toFixed(1)}` : ''})` +
+        `${metrics.low_confidence ? '; below the automatic-accept threshold and requires review' : ''}.`,
       ocrUsed: true,
-      ocrError: null
+      ocrError: null,
+      ocrMetrics: metrics
     };
   } catch (error) {
     if (options.warn) options.warn(`[${options.slug || 'pdf'}] OCR failed: ${error.message}`);
@@ -615,7 +629,16 @@ export async function parsePdfReport(buffer, options = {}) {
       text,
       note: `The published PDF is scanned; OCR failed: ${error.message}`,
       ocrUsed: false,
-      ocrError: error
+      ocrError: error,
+      ocrMetrics: ocr ? {
+        engine: ocr.engine || 'unknown',
+        dpi: ocr.dpi || null,
+        pages: ocr.pages || null,
+        mean_confidence: ocr.confidence == null ? null : Number(ocr.confidence),
+        decision_confidence: ocr.decisionConfidence == null ? null : Number(ocr.decisionConfidence),
+        low_confidence_words: Array.isArray(ocr.lowConfidenceWords) ? ocr.lowConfidenceWords.slice(0, 40) : [],
+        low_confidence: true,
+      } : null
     };
   }
 }
@@ -687,6 +710,72 @@ function noCacheUrl(url) {
   return parsed.href;
 }
 
+/**
+ * Recover a page whose live request failed from the Internet Archive.
+ *
+ * Try the newest crawler capture first because it is cheap; ask Save Page Now
+ * only when that capture is missing or cannot replace the stored snapshot.
+ * Both paths pass through captureIsNewer, so a blocked run can never rewind
+ * the stored data to an older copy.
+ */
+async function recoverBlockedPage({
+  url,
+  liveError,
+  previous,
+  fetchArchived,
+  savePageNow: requestSavePageNow,
+}) {
+  const storedDay = String(previous.report_date || previous.fetched_at || '').slice(0, 10);
+  let archived = null;
+  let archiveError = null;
+  try {
+    archived = await fetchArchived(url);
+  } catch (archiveFailure) {
+    archiveError = archiveFailure;
+  }
+  const usableArchive = archived && captureIsNewer(archived.capturedAt, previous);
+  let saved = null;
+  let saveError = null;
+  // A crawler capture can be older than the stored snapshot. In that case
+  // (or when the index has no capture) ask Save Page Now for a fresh one;
+  // never accept an older copy just to make the run succeed.
+  if (!usableArchive) {
+    try {
+      saved = await requestSavePageNow(url);
+      if (!captureIsNewer(saved.capturedAt, previous)) {
+        saveError = new Error(
+          `Save Page Now returned ${saved.capturedAt}, which is not newer than ` +
+            `the stored snapshot (${storedDay})`
+        );
+        saved = null;
+      }
+    } catch (saveFailure) {
+      saveError = saveFailure;
+    }
+  }
+  const chosen = usableArchive ? archived : saved;
+  if (!chosen) {
+    const archiveReason = archived
+      ? `the newest Internet Archive capture ` +
+        `(${archived.capturedAt.slice(0, 10)}) is not newer than the stored ` +
+        `snapshot (${storedDay})`
+      : archiveError
+        ? `the Internet Archive lookup failed (${archiveError.message})`
+        : 'the Internet Archive has no capture of the page';
+    const saveReason = saveError
+      ? `; Save Page Now also failed: ${saveError.message}`
+      : '';
+    throw new Error(`${liveError.message}; ${archiveReason}${saveReason}`);
+  }
+  const source = usableArchive ? 'Internet Archive' : 'Save Page Now';
+  return {
+    html: chosen.html,
+    capturedAt: chosen.capturedAt,
+    note: `The live page returned ${liveError.message}, so this snapshot is the ${source} ` +
+      `capture from ${chosen.capturedAt.slice(0, 10)}.`,
+  };
+}
+
 export async function ingestOffice(slug, config, context = {}) {
   const dataDir = context.dataDir || DATA;
   const manifestState = context.manifest || manifest;
@@ -703,59 +792,22 @@ export async function ingestOffice(slug, config, context = {}) {
   try {
     pageResponse = await fetchPage(noCacheUrl(config.page));
   } catch (error) {
-    // Cloudflare now challenges every plain request to irishimmigration.ie. The
-    // Dublin table is also in the Internet Archive, so use the newest capture
-    // instead - but never one older than the snapshot already stored, or the
-    // site would move backwards while the live page stays blocked.
+    // Cloudflare now challenges every plain request to irishimmigration.ie.
+    // Both the Dublin table and the IRP queue also exist in the Internet
+    // Archive, so use the newest usable capture instead - but never one older
+    // than the snapshot already stored, or the site would move backwards while
+    // the live page stays blocked.
     if (config.kind !== 'html') throw error;
-    let archived = null;
-    let archiveError = null;
-    try {
-      archived = await fetchArchived(config.page);
-    } catch (archiveFailure) {
-      archiveError = archiveFailure;
-    }
-    const usableArchive = archived && captureIsNewer(archived.capturedAt, previous);
-    let saved = null;
-    let saveError = null;
-    // A crawler capture can be older than the stored snapshot. In that case
-    // (or when the index has no capture) ask Save Page Now for a fresh one;
-    // never accept an older copy just to make the run succeed.
-    if (!usableArchive) {
-      try {
-        saved = await requestSavePageNow(config.page);
-        if (!captureIsNewer(saved.capturedAt, previous)) {
-          saveError = new Error(
-            `Save Page Now returned ${saved.capturedAt}, which is not newer than ` +
-              `the stored snapshot (${String(previous.fetched_at || previous.report_date).slice(0, 10)})`
-          );
-          saved = null;
-        }
-      } catch (saveFailure) {
-        saveError = saveFailure;
-      }
-    }
-    const chosen = usableArchive ? archived : saved;
-    if (!chosen) {
-      const archiveReason = archived
-        ? `the newest Internet Archive capture ` +
-          `(${archived.capturedAt.slice(0, 10)}) is not newer than the stored ` +
-          `snapshot (${String(previous.report_date || previous.fetched_at).slice(0, 10)})`
-        : archiveError
-          ? `the Internet Archive lookup failed (${archiveError.message})`
-          : 'the Internet Archive has no capture of the page';
-      const saveReason = saveError
-        ? `; Save Page Now also failed: ${saveError.message}`
-        : '';
-      throw new Error(`${error.message}; ${archiveReason}${saveReason}`);
-    }
-    fetchedAt = chosen.capturedAt;
-    archiveNote = usableArchive
-      ? `The live page returned ${error.message}, so this snapshot is the ` +
-        `Internet Archive capture from ${chosen.capturedAt.slice(0, 10)}.`
-      : `The live page returned ${error.message}, so this snapshot is the ` +
-        `Save Page Now capture from ${chosen.capturedAt.slice(0, 10)}.`;
-    pageResponse = { text: async () => chosen.html };
+    const recovered = await recoverBlockedPage({
+      url: config.page,
+      liveError: error,
+      previous,
+      fetchArchived,
+      savePageNow: requestSavePageNow,
+    });
+    fetchedAt = recovered.capturedAt;
+    archiveNote = recovered.note;
+    pageResponse = { text: async () => recovered.html };
     console.warn(`${slug}: ${archiveNote}`);
   }
   const html = await pageResponse.text();
@@ -766,6 +818,7 @@ export async function ingestOffice(slug, config, context = {}) {
   let reportDate = null;
   let status = 'official';
   let note = null;
+  let ocrMetrics = null;
   // Match markers against rendered text: raw HTML puts tags between
   // "Application" and "Decision" in adjacent table cells.
   let sourceText = $('body').text().replace(/\s+/g, ' ');
@@ -855,6 +908,7 @@ export async function ingestOffice(slug, config, context = {}) {
         warn: console.error
       });
       decisions = parsed.decisions;
+      ocrMetrics = parsed.ocrMetrics || null;
       const text = parsed.text;
       sourceText = text || html;
       if (parsed.ocrError) {
@@ -880,6 +934,27 @@ export async function ingestOffice(slug, config, context = {}) {
         note = note || 'The published PDF is scanned; text extraction found no decision rows. OCR is required.';
       }
     }
+  }
+
+
+  // A human-reviewed OCR capture is an explicit override for the exact bytes.
+  // It cannot be inferred from a filename or report date: the SHA-256 ties the
+  // reviewed rows to the artifact that produced them.
+  const ocrOverrides = readJSON(path.join(dataDir, 'ocr-overrides.json'), { overrides: [] });
+  const override = (ocrOverrides.overrides || []).find(
+    (candidate) => candidate.office === slug
+      && candidate.sha256
+      && artifactEntry
+      && candidate.sha256 === artifactEntry.sha256
+      && candidate.status === 'accepted'
+  );
+  if (status === 'ocr_required' && override) {
+    decisions = Array.isArray(override.decisions) ? override.decisions : decisions;
+    status = 'official';
+    note = `OCR was reviewed and accepted by ${override.reviewer || 'an operator'} for artifact ${override.sha256.slice(0, 12)}` +
+      (override.note ? `: ${override.note}` : '.') +
+      ' The automatic confidence gate was overridden for these exact bytes.';
+    ocrMetrics = { ...(override.ocr_metrics || {}), reviewed_override: true };
   }
 
   // Normalize + dedupe (a number may appear twice; last wins).
@@ -935,6 +1010,8 @@ export async function ingestOffice(slug, config, context = {}) {
       fetched_at: fetchedAt,
       status,
       note: `${note || 'The published PDF is scanned; OCR is required.'} Kept the previous snapshot.`,
+      source_sha256: artifactEntry ? artifactEntry.sha256 : null,
+      ocr_metrics: ocrMetrics,
       decisions: keptRows.length,
       archive_decisions: archived.length,
       historical_decisions: Math.max(0, archived.length - keptRows.length),
@@ -1013,6 +1090,8 @@ export async function ingestOffice(slug, config, context = {}) {
     data_status: status,
     date_basis: config.kind === 'html' ? 'fetched' : 'report_period_end',
     note: stableNote,
+    source_sha256: artifactEntry ? artifactEntry.sha256 : null,
+    ocr_metrics: ocrMetrics,
     checksum: officeChecksum,
     decisions: fileRows,
   };
@@ -1074,35 +1153,58 @@ export async function ingestOffice(slug, config, context = {}) {
   return summary;
 }
 
-async function ingestIrpQueue(fetchArchived = fetchArchivedPage) {
+export async function ingestIrpQueue(context = {}) {
+  const dataDir = context.dataDir || DATA;
+  const manifestState = context.manifest || manifest;
+  const fetchPage = context.fetchPage || fetchText;
+  const fetchArchived = context.fetchArchivedPage || fetchArchivedPage;
+  const requestSavePageNow = context.savePageNow || savePageNow;
+  const queuePath = path.join(dataDir, 'irp_queues.json');
+  const storedQueue = readJSON(queuePath, {});
+  const previous = {
+    report_date: storedQueue.as_of || null,
+    // Older queue files only recorded the day. Treat midnight as the stored
+    // check so a same-day capture can still refresh the snapshot while an
+    // earlier day cannot rewind it.
+    fetched_at: storedQueue.fetched_at ||
+      (storedQueue.as_of ? `${storedQueue.as_of}T00:00:00.000Z` : ''),
+  };
   let html;
-  let asOf = todayISO();
+  let capturedAt = null;
   try {
-    html = await (await fetchText(IRP_QUEUE_URL)).text();
+    html = await (await fetchPage(IRP_QUEUE_URL)).text();
   } catch (error) {
-    const archived = await fetchArchived(IRP_QUEUE_URL);
-    if (!archived) throw error;
-    const stored = readJSON(path.join(DATA, 'irp_queues.json'), {});
-    // A same-day capture can be newer than the stored queue snapshot; only a
-    // capture from an earlier day would rewind the site.
-    if (stored.as_of && archived.capturedAt.slice(0, 10) < stored.as_of) throw error;
-    html = archived.html;
-    asOf = archived.capturedAt.slice(0, 10);
-    console.warn(`irp-queue: ${error.message}; used the capture from ${asOf}.`);
+    const recovered = await recoverBlockedPage({
+      url: IRP_QUEUE_URL,
+      liveError: error,
+      previous,
+      fetchArchived,
+      savePageNow: requestSavePageNow,
+    });
+    html = recovered.html;
+    capturedAt = recovered.capturedAt;
+    console.warn(`irp-queue: ${recovered.note}`);
   }
   const categories = parseIrpQueue(html);
   if (!categories.length) throw new Error('IRP queue table empty');
-  const storedQueue = readJSON(path.join(DATA, 'irp_queues.json'), {});
-  if (JSON.stringify(storedQueue.categories) === JSON.stringify(categories) && storedQueue.as_of) {
-    asOf = storedQueue.as_of;
-  }
+  const sameQueue = JSON.stringify(storedQueue.categories) === JSON.stringify(categories)
+    && storedQueue.as_of;
+  // Keep the report date stable when the rows did not move, but persist a
+  // newer capture time so a later read cannot accept an older same-day copy.
+  const asOf = sameQueue
+    ? storedQueue.as_of
+    : capturedAt ? capturedAt.slice(0, 10) : todayISO();
+  const fetchedAt = sameQueue
+    ? capturedAt || storedQueue.fetched_at || null
+    : capturedAt || new Date().toISOString();
   const file = {
     as_of: asOf,
     source_url: IRP_QUEUE_URL,
     categories,
   };
-  writeJSON(path.join(DATA, 'irp_queues.json'), file);
-  manifest.irp_queue = {
+  if (fetchedAt) file.fetched_at = fetchedAt;
+  writeJSON(queuePath, file);
+  manifestState.irp_queue = {
     as_of: file.as_of,
     source_url: file.source_url,
     categories: categories.length,

@@ -142,6 +142,13 @@ test.describe('Mobile product flows', () => {
   });
 
   test('recovers from a no-result search into an alert', async ({ page }) => {
+    // This journey is the unavailable-provider fallback. Do not let a local
+    // Telegram token turn it into the separate successful hand-off journey.
+    await page.route('**/api/telegram/start', (route) => route.fulfill({
+      status: 503,
+      contentType: 'application/json',
+      body: JSON.stringify({ ok: false, error: 'Telegram alerts are not available in this test.' }),
+    }));
     await page.route('**/api/search', (route) => route.fulfill({
       status: 200,
       contentType: 'application/json',

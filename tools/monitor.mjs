@@ -3,7 +3,9 @@
  *
  * Runs from GitHub Actions (outside Cloudflare), so it still detects a broken
  * Pages deployment when the Worker monitor itself cannot run. It is deliberately
- * dependency-free and read-only: GET /api/health plus the public freshness file.
+ * dependency-free and read-only: GET /api/health plus the public freshness and
+ * Stamp 1G files. A Stamp 1G alert needs two consecutive days without a
+ * verified row; carried-forward placeholders never reset the streak.
  *
  *   node tools/monitor.mjs
  *   MONITOR_BASE_URL=http://127.0.0.1:8788 node tools/monitor.mjs
@@ -15,7 +17,16 @@
 import process from 'node:process';
 
 import { sendAlert } from './alert-webhook.mjs';
-import { formatStaleOffice, staleOffices } from './dead-man.mjs';
+import {
+  formatStaleOffice,
+  formatStaleStream,
+  formatStaleStamp1G,
+  staleOffices,
+  staleStreams,
+  stamp1gIsStale,
+  stamp1gLastVerified,
+  stamp1gMissingDays
+} from './dead-man.mjs';
 
 const BASE_URL = String(process.env.MONITOR_BASE_URL || 'https://irishvisaupdatetracker.pages.dev').replace(/\/+$/, '');
 const failures = [];
@@ -66,6 +77,26 @@ async function checkHealth() {
   }
 }
 
+async function checkStamp1G() {
+  try {
+    const { response, text } = await get('/data/stamp_1g.json');
+    const rows = parseJson(text);
+    if (response.status !== 200 || !Array.isArray(rows)) {
+      failures.push(`stamp 1G: HTTP ${response.status}, stamp_1g.json is missing or not an array`);
+      return;
+    }
+    const last = stamp1gLastVerified(rows);
+    const missing = stamp1gMissingDays(rows);
+    if (stamp1gIsStale(rows)) {
+      failures.push(formatStaleStamp1G(rows));
+      return;
+    }
+    console.log(`PASS stamp 1G (last verified ${last || 'none'}, ${Number.isFinite(missing) ? missing : 'unknown'} missing day(s); alert at 2)`);
+  } catch (error) {
+    failures.push(`stamp 1G: ${String(error.message || error).slice(0, 300)}`);
+  }
+}
+
 async function checkFreshness() {
   try {
     const { response, text } = await get('/data/freshness.json');
@@ -84,8 +115,28 @@ async function checkFreshness() {
   }
 }
 
+async function checkStreams() {
+  try {
+    const { response, text } = await get('/data/stream-freshness.json');
+    const freshness = parseJson(text);
+    const generatedAt = freshness && Date.parse(freshness.generated_at);
+    if (response.status !== 200 || !freshness || !Array.isArray(freshness.streams) || !Number.isFinite(generatedAt)) {
+      failures.push(`streams: HTTP ${response.status}, missing generated_at/streams`);
+      return;
+    }
+    const stale = staleStreams(freshness);
+    for (const stream of stale) failures.push(`streams: ${formatStaleStream(stream)}`);
+    if (stale.length) return;
+    console.log(`PASS streams (${freshness.streams.length} streams current)`);
+  } catch (error) {
+    failures.push(`streams: ${String(error.message || error).slice(0, 300)}`);
+  }
+}
+
 await checkHealth();
 await checkFreshness();
+await checkStreams();
+await checkStamp1G();
 
 if (failures.length) {
   const message = [

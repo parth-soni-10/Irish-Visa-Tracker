@@ -176,6 +176,8 @@ test("the deploy smoke check asserts the same homepage policy as _headers (+2 mo
 
   // Every entry point covered by that policy is probed on the deploy.
   assert.match(smoke, /checkSharedCache\('homepage', home\)/);
+  assert.match(smoke, /cf-cache-status/);
+  assert.match(smoke, /homepage is not a dynamic Function response/);
   assert.match(smoke, /checkNoStore\('service worker', sw\)/);
   assert.match(smoke, /get\('\/index\.html', \{ redirect: 'manual' \}\)/);
   assert.match(smoke, /indexTarget\.pathname === '\/'/);

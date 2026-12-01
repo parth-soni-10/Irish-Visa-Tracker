@@ -17,3 +17,16 @@ CREATE TABLE IF NOT EXISTS submissions (
   fields TEXT NOT NULL,
   created_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
+
+-- Written by the monitoring Worker, not the Pages app. This is the persisted
+-- proof that a cron fired or a GitHub dispatch was accepted, so a stale page
+-- can be distinguished from a stopped control plane.
+CREATE TABLE IF NOT EXISTS dispatch_heartbeats (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  at TEXT NOT NULL,
+  cron TEXT NOT NULL,
+  kind TEXT NOT NULL,
+  ref TEXT NOT NULL,
+  outcome TEXT NOT NULL,
+  detail TEXT
+);

@@ -313,6 +313,8 @@ function cloudflareSnapshot(report) {
     top_pages: report.topPages.slice(0, 10),
     countries: report.countries,
     web_vitals: report.webVitals,
+    breakdowns: report.breakdowns,
+    gate: report.gate,
   };
 }
 
@@ -375,7 +377,7 @@ export async function refreshCoverage({
     const token = credential('CLOUDFLARE_API_TOKEN');
     if (token) {
       try {
-        const report = await cloudflareReport(token, credential('CLOUDFLARE_ACCOUNT_ID'), host, days);
+        const report = await cloudflareReport(token, credential('CLOUDFLARE_ACCOUNT_ID'), host, days, { by: 'all' });
         next.cloudflare = cloudflareSnapshot(report);
         measured.push('cloudflare');
       } catch (error) {
@@ -541,6 +543,12 @@ export function renderCoverageDashboard(data) {
   const cfCountries = cloudflare && Array.isArray(cloudflare.countries) ? cloudflare.countries : [];
   const cfVitals = cloudflare && Array.isArray(cloudflare.web_vitals) ? cloudflare.web_vitals : [];
   const mobileVitals = cfVitals.find((item) => /mobile/i.test(String(item.device || ''))) || null;
+  const cfBreakdowns = (cloudflare && cloudflare.breakdowns) || {};
+  const cfPathVitals = Array.isArray(cfBreakdowns.path)
+    ? cfBreakdowns.path.slice().sort((a, b) => (b.samples || 0) - (a.samples || 0)).slice(0, 50) : [];
+  const cfElementVitals = Array.isArray(cfBreakdowns.element) ? cfBreakdowns.element.slice(0, 20) : [];
+  const cfInteractionVitals = Array.isArray(cfBreakdowns.interaction) ? cfBreakdowns.interaction.slice(0, 20) : [];
+  const cfGate = (cloudflare && cloudflare.gate) || null;
   const bingCrawlRows = bing.crawlStats && Array.isArray(bing.crawlStats.last_7_days)
     ? bing.crawlStats.last_7_days
     : [];
@@ -576,8 +584,24 @@ export function renderCoverageDashboard(data) {
   const cfVitalRows = cfVitals.map((item) => `<tr>
     <th scope="row">${esc(item.device)}</th>
     <td>${num(item.samples)}</td>
-    <td>${ms(item.lcp_ms)}</td><td>${ms(item.inp_ms)}</td><td>${item.cls == null ? '—' : esc(item.cls)}</td>
+    <td>${ms(item.lcp_ms)}</td><td>${ms(item.lcp_p95_ms)}</td><td>${ms(item.lcp_p99_ms)}</td>
+    <td>${ms(item.inp_ms)}</td><td>${ms(item.inp_p95_ms)}</td><td>${ms(item.inp_p99_ms)}</td>
+    <td>${item.cls == null ? '—' : esc(item.cls)}</td><td>${item.cls_p95 == null ? '—' : esc(item.cls_p95)}</td><td>${item.cls_p99 == null ? '—' : esc(item.cls_p99)}</td>
     <td>${ms(item.fcp_ms)}</td><td>${ms(item.ttfb_ms)}</td>
+  </tr>`).join('');
+  const cfPathVitalRows = cfPathVitals.map((item) => `<tr>
+    <th scope="row">${esc(item.path)}</th><td>${esc(item.device)}</td><td>${num(item.samples)}</td>
+    <td>${ms(item.lcp_ms)}</td><td>${ms(item.lcp_p95_ms)}</td>
+    <td>${ms(item.inp_ms)}</td><td>${ms(item.inp_p95_ms)}</td>
+    <td>${item.cls == null ? '—' : esc(item.cls)}</td><td>${item.cls_p95 == null ? '—' : esc(item.cls_p95)}</td>
+  </tr>`).join('');
+  const cfElementRows = cfElementVitals.map((item) => `<tr>
+    <th scope="row">${esc(item.element)}</th><td>${esc(item.device)}</td><td>${num(item.samples)}</td>
+    <td>${ms(item.lcp_ms)}</td><td>${ms(item.lcp_p95_ms)}</td><td>${ms(item.lcp_p99_ms)}</td>
+  </tr>`).join('');
+  const cfInteractionRows = cfInteractionVitals.map((item) => `<tr>
+    <th scope="row">${esc(item.interaction)}</th><td>${esc(item.device)}</td><td>${num(item.samples)}</td>
+    <td>${ms(item.inp_ms)}</td><td>${ms(item.inp_p95_ms)}</td><td>${ms(item.inp_p99_ms)}</td>
   </tr>`).join('');
   const cloudflareSection = cloudflare ? `<section id="cloudflare-analytics">
       <h2>Cloudflare Web Analytics</h2>
@@ -586,7 +610,8 @@ export function renderCoverageDashboard(data) {
         <div class="study-stat"><span class="status-kicker">Pageviews</span><strong>${num(cfTotals.pageviews)}</strong><span>${num(cfTotals.visits)} visits</span></div>
         <div class="study-stat"><span class="status-kicker">Human pageviews</span><strong>${count(cfTraffic && cfTraffic.humanPageviews)}</strong><span>${count(cfTraffic && cfTraffic.botPageviews)} from bots</span></div>
         <div class="study-stat"><span class="status-kicker">Subpage share</span><strong>${humanShare(cfTraffic && cfTraffic.subpagePageviews)}</strong><span>${count(cfTraffic && cfTraffic.homepagePageviews)} homepage pageviews</span></div>
-        <div class="study-stat"><span class="status-kicker">Mobile LCP (p75)</span><strong>${ms(mobileVitals && mobileVitals.lcp_ms)}</strong><span>${count(mobileVitals && mobileVitals.samples)} samples</span></div>
+        <div class="study-stat"><span class="status-kicker">Mobile LCP (p75 / p95)</span><strong>${ms(mobileVitals && mobileVitals.lcp_ms)} / ${ms(mobileVitals && mobileVitals.lcp_p95_ms)}</strong><span>${count(mobileVitals && mobileVitals.samples)} samples</span></div>
+        <div class="study-stat"><span class="status-kicker">Field gate (p75 + p95)</span><strong>${cfGate ? (cfGate.ok ? 'PASS' : 'FAIL') : '—'}</strong><span>${cfGate ? `${count((cfGate.failures || []).length)} failures · ${count(cfGate.paths_checked)} paths` : 'Not measured'}</span></div>
       </div>
       ${cfPageRows ? `<h3>Top pages</h3>
       <div class="table-wrap" role="region" aria-label="Cloudflare pageviews by path" tabindex="0">
@@ -596,15 +621,39 @@ export function renderCoverageDashboard(data) {
           <tbody>${cfPageRows}</tbody>
         </table>
       </div>` : '<p class="small-note">No top-page rows in this snapshot.</p>'}
-      ${cfVitalRows ? `<h3>Core Web Vitals (p75, human traffic)</h3>
+      ${cfVitalRows ? `<h3>Core Web Vitals (p75 / p95 / p99, human traffic)</h3>
       <div class="table-wrap" role="region" aria-label="Cloudflare Core Web Vitals" tabindex="0">
         <table class="office-table stack-table">
-          <caption>Field p75 by device; — means too few samples</caption>
-          <thead><tr><th scope="col">Device</th><th scope="col">Samples</th><th scope="col">LCP</th><th scope="col">INP</th><th scope="col">CLS</th><th scope="col">FCP</th><th scope="col">TTFB</th></tr></thead>
+          <caption>Field p75, p95 and p99 by device; — means too few samples</caption>
+          <thead><tr><th scope="col">Device</th><th scope="col">Samples</th><th scope="col">LCP p75</th><th scope="col">LCP p95</th><th scope="col">LCP p99</th><th scope="col">INP p75</th><th scope="col">INP p95</th><th scope="col">INP p99</th><th scope="col">CLS p75</th><th scope="col">CLS p95</th><th scope="col">CLS p99</th><th scope="col">FCP p75</th><th scope="col">TTFB p75</th></tr></thead>
           <tbody>${cfVitalRows}</tbody>
         </table>
       </div>
-      <p class="small-note">Google "good" thresholds: LCP &le; 2500 ms, INP &le; 200 ms, CLS &le; 0.1.</p>` : '<p class="small-note">No Web Vitals samples in this snapshot.</p>'}
+      <p class="small-note">Google "good" thresholds: LCP &le; 2500 ms, INP &le; 200 ms, CLS &le; 0.1. The field gate requires p75 and p95 to be Good, per device and per path.</p>` : '<p class="small-note">No Web Vitals samples in this snapshot.</p>'}
+      ${cfPathVitalRows ? `<h3>By path (p75 / p95)</h3>
+      <div class="table-wrap" role="region" aria-label="Field Web Vitals by path" tabindex="0">
+        <table class="office-table stack-table">
+          <caption>Path and device field percentiles; rows under 50 sessions are shown but not gated</caption>
+          <thead><tr><th scope="col">Path</th><th scope="col">Device</th><th scope="col">Samples</th><th scope="col">LCP p75</th><th scope="col">LCP p95</th><th scope="col">INP p75</th><th scope="col">INP p95</th><th scope="col">CLS p75</th><th scope="col">CLS p95</th></tr></thead>
+          <tbody>${cfPathVitalRows}</tbody>
+        </table>
+      </div>` : ''}
+      ${cfElementRows ? `<h3>LCP element (p75 / p95 / p99)</h3>
+      <div class="table-wrap" role="region" aria-label="LCP element percentiles" tabindex="0">
+        <table class="office-table stack-table">
+          <caption>LCP element field percentiles; — means too few samples</caption>
+          <thead><tr><th scope="col">Element</th><th scope="col">Device</th><th scope="col">Samples</th><th scope="col">LCP p75</th><th scope="col">LCP p95</th><th scope="col">LCP p99</th></tr></thead>
+          <tbody>${cfElementRows}</tbody>
+        </table>
+      </div>` : ''}
+      ${cfInteractionRows ? `<h3>INP target (p75 / p95 / p99)</h3>
+      <div class="table-wrap" role="region" aria-label="INP interaction percentiles" tabindex="0">
+        <table class="office-table stack-table">
+          <caption>INP target field percentiles; — means too few samples</caption>
+          <thead><tr><th scope="col">Target</th><th scope="col">Device</th><th scope="col">Samples</th><th scope="col">INP p75</th><th scope="col">INP p95</th><th scope="col">INP p99</th></tr></thead>
+          <tbody>${cfInteractionRows}</tbody>
+        </table>
+      </div>` : ''}
       ${cfCountryRows ? `<h3>Top countries</h3>
       <div class="table-wrap" role="region" aria-label="Cloudflare pageviews by country" tabindex="0">
         <table class="office-table stack-table">
@@ -815,7 +864,7 @@ ${bing.issues && bing.issues.error ? `<p class="small-note">Bing crawl issues re
   <!-- site-chrome:start -->
   <!-- site-chrome:end -->
   <main id="main-content" tabindex="-1" class="page">
-${body}
+${body.replace(/[ \t]+$/gm, '')}
   </main>
   <!-- site-footer:start -->
   <!-- site-footer:end -->

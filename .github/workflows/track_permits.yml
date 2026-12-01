@@ -20,6 +20,9 @@ on:
 
 jobs:
   track-permits:
+    concurrency:
+      group: track-permits-writer
+      cancel-in-progress: false
     runs-on: ubuntu-latest
     permissions:
       contents: write   # needed to commit data/work_permits.json back to the repo
@@ -36,13 +39,26 @@ jobs:
         run: pip install requests beautifulsoup4
 
       - name: Run permits tracker
+        id: track
         run: python track_permits.py
 
+      - name: Record ingestion attempt
+        if: always()
+        env:
+          TRACK_OUTCOME: ${{ steps.track.outcome }}
+        run: >-
+          node tools/record-attempt.mjs
+          --stream work-permits
+          --outcome "$TRACK_OUTCOME"
+          --reason "$([ "$TRACK_OUTCOME" = success ] && echo '' || echo 'track_permits step failed; see run log')"
+          --source-url "https://enterprise.gov.ie/en/what-we-do/workplace-and-skills/employment-permits/processing-times/"
+
       - name: Commit updated history
+        if: always()
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add data/work_permits.json
+          git add data/work_permits.json data/stream-freshness.json data/ingest-ledger.json data/ingest-attempts.json
           git diff --staged --quiet || git commit -m "permits: record $(date -u +%F) processing dates"
           # Retry on top of a rebase: a push rejected by a concurrent scrape
           # commit would otherwise fail the job and drop the day's snapshot.

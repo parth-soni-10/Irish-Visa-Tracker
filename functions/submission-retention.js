@@ -1,31 +1,36 @@
 /**
- * Retention for the two forms a person writes by hand.
+ * Retention for every feedback row a person writes by hand.
  *
  * Kept apart from feedback-notify.js on purpose: the admin retention endpoint
  * prunes these rows on a schedule and has no reason to load the Telegram client
  * to do it.
  *
- * The window covers every form a person writes by hand: the /feedback page
- * (suggestions and complaints), the older suggestions form and data-error
- * reports.
+ * The window covers every feedback row: the /feedback page (suggestions and
+ * complaints), the older suggestions form and correction reports.
+ *
+ * This helper owns only the feedback-row part of retention; the admin endpoint
+ * also prunes conversion events and rate-limit counters.
  *
  * The schedule is the guarantee, not a backstop. Pruning on submission could
  * never bound a row's age, since the row that needs deleting is precisely one
  * nothing new follows.
  */
 
-/** Suggestions and data-error reports are deleted this many days after arrival. */
+/** Feedback rows are deleted this many days after arrival. */
 export const FEEDBACK_RETENTION_DAYS = 7;
 
 function changesOf(result) {
-  const count = result && result.meta && result.meta.changes;
-  return Number.isFinite(count) ? Number(count) : null;
+  const raw = result && result.meta ? result.meta.changes : undefined;
+  if (raw === null || raw === undefined) return null;
+  const count = Number(raw);
+  return Number.isFinite(count) && count >= 0 ? count : null;
 }
 
 const FEEDBACK_WHERE = "form IN ('suggestions', 'corrections', 'feedback') AND created_at < datetime('now', ?)";
 
 /**
- * Count then delete suggestion and correction rows past the retention window.
+ * Count then delete expired feedback rows: /feedback submissions, the older
+ * suggestions form and correction reports.
  *
  * Timeline rows are left alone: they feed the public community aggregate, and a
  * week of failed syncs must not silently erase them.
@@ -47,7 +52,8 @@ export async function pruneOldFeedbackRows(env) {
     ok = false;
     return null;
   });
-  const found = expired && Number.isFinite(Number(expired.expired_rows))
+  const found = expired && expired.expired_rows !== null && expired.expired_rows !== undefined
+    && Number.isFinite(Number(expired.expired_rows))
     ? Number(expired.expired_rows)
     : null;
   if (found === null) ok = false;
@@ -58,5 +64,8 @@ export async function pruneOldFeedbackRows(env) {
     ok = false;
     return null;
   });
-  return { found, deleted: changesOf(result), ok };
+  const deleted = changesOf(result);
+  if (deleted === null) ok = false;
+  if (found !== null && deleted !== null && deleted < found) ok = false;
+  return { found, deleted, ok };
 }

@@ -19,7 +19,7 @@ itself still requires an API token (see step 0.4).
 
 ## 1. What "100% good" has to mean
 
-Google's thresholds, applied to the **p75 of a 28-day rolling window**:
+Google's thresholds, applied to **both p75 and p95 of a 28-day rolling window**:
 
 | Metric | Good | Needs improvement | Poor |
 |---|---|---|---|
@@ -38,7 +38,9 @@ honest:
    `insufficient data`, not `good`.
 
 Definition of done: for every path × device with ≥ 50 sessions since the
-deploy, all three metrics are Good, and both device aggregates are Good.
+deploy, all three metrics are Good **at p75 and p95**, and both device
+aggregates are Good at both percentiles. A missing p95 is `unknown`, which
+fails the gate rather than passing it.
 
 ## 2. Where the site actually stands
 
@@ -161,8 +163,9 @@ judged and filter `datetime_geq` to it. Never quote a 28-day aggregate that
 spans a refactor.
 
 **0.2 Enforce the sample floor.** Add `MIN_SESSIONS = 50`; below it the report
-prints `insufficient data`. Today only `/` and the device aggregates clear it,
-so no per-URL claim is currently supportable for the other 140 pages.
+prints `insufficient data` at every percentile. Today only `/` and the device
+aggregates clear it, so no per-URL claim is currently supportable for the other
+140 pages.
 
 **0.3 Extend the reader.** Add `--since=`, `--by=path|element|interaction` and
 `--json` output to `tools/cloudflare-analytics.mjs`, reusing `buildReport`.
@@ -295,7 +298,7 @@ low-end devices.
 | 0.1 Window per deploy | done | `--since=YYYY-MM-DD` and `--until=YYYY-MM-DD` on `tools/cloudflare-analytics.mjs`; the report states the window it used. |
 | 0.2 Sample floor | done | `MIN_SESSIONS = 50`; rows below it print `insufficient data (n<50)` and are excluded from the gate. |
 | 0.3 Extend the reader | done | `--by=path,element,interaction,device`, `--gate`, `--markdown`, and `--write-field` which writes `perf/field-<until>.json`. `buildReport` keeps its old four-argument signature. |
-| 0.4 Schedule it | done | `.github/workflows/perf-field.yml`: Monday 06:17 UTC plus `workflow_dispatch`, per-device p75 table in the run summary, snapshot artifact, non-zero exit on a regression. Skips with an explicit note when the two secrets are absent. |
+| 0.4 Schedule it | done | `.github/workflows/perf-field.yml`: Monday 06:17 UTC plus `workflow_dispatch`, p75/p95/p99 tables in the run summary, snapshot artifact, non-zero exit on a regression at p75 or p95. Skips with an explicit note when the two secrets are absent. |
 | 0.5 Instrument interaction targets | no code needed | The RUM dataset already names the interaction by element; `--by=interaction` now prints it. `#home-search` and `#landing-q` are the ids that appear there. |
 | 1.1 Scrollbar gutter | done | `html { scrollbar-gutter: stable }` in `styles/blueprint.css`. |
 | 1.2 Reserve `#tab-body` | done | `min-height: 320px` (360px below 760px) so the first tab render no longer pushes the page. |
@@ -411,3 +414,71 @@ in source and lab-checked, but only a deploy followed by a clean 7-day window ca
 show the field change. p99 outliers (old devices, very slow networks) can remain
 Poor even when p75 and p95 are Good; "Good only" is an official p75 statement,
 not a promise that every individual pageview is in the Good band.
+
+## 9. p95 gate and the remaining tail work (1 December)
+
+The weekly gate now reads **p75 and p95** for LCP, INP and CLS. It gates every
+device aggregate and every path × device row, and a missing tail quantile is
+`unknown`, which fails. `--gate` fetches the path breakdown even when `--by`
+does not ask for it, so the gate cannot silently skip per-route data. The report
+prints p75/p95/p99 tables by device, path, LCP element and INP target.
+
+### TTFB / homepage cache path
+
+`_routes.json` now excludes `/`, `/index.html` and the static directories
+(`/styles/*`, `/scripts/*`, `/fonts/*`, `/assets/*`, `/data/*` and the root
+assets) from the catch-all Pages Function. The homepage is served by the static
+assets layer, which applies the existing `_headers` policy: browser
+revalidation plus `CDN-Cache-Control: public, s-maxage=60,
+stale-while-revalidate=300`. Dynamic pages (`/reports/*`, office pages,
+`/search-coverage`, APIs) still reach the Function for Markdown negotiation and
+redirects. `tools/deploy-pages.mjs` copies `_routes.json` into `.pages-dist`;
+`tests/routes-policy.test.mjs` pins the exclusions. The scheduled field gate now
+uses a **7-day** window, so it judges the deployed build rather than a 28-day
+mix of old and new samples.
+
+Tradeoff: the static homepage no longer runs the router's host-based redirect
+from `irishvisaupdatetracker.pages.dev` to a custom domain, and it no longer
+does `Accept: text/markdown` negotiation. Those behaviours stay on every
+dynamic page. If the old-host homepage redirect is still required, configure it
+as a zone-level Cloudflare Redirect Rule rather than putting `/` back on the
+Function; otherwise the TTFB win is given back on the busiest URL.
+
+### INP tail
+
+- `persistSnapshot()` no longer starts during initial load. Its gzip/base64
+  compression of the ~2.1 MB history waits for the first interaction plus a
+  2.5 s quiet period, or a 15 s fallback for readers who never interact. It
+  still runs in an idle callback with a bounded timeout.
+- The scroll-to-top handler coalesces events into one `requestAnimationFrame`
+  and only toggles the class when the visible state changes.
+- Search results paint the first 20 rows synchronously and append the rest in
+  animation frames. A new search or Load more invalidates the previous batch
+  sequence, so a late frame cannot append into a stale table.
+
+### CSS audit
+
+The homepage still inlines its critical CSS. Lighthouse reported 27,153 unused
+bytes (71.2% of the CSS it attributed), mostly `@font-face` declarations and
+hidden tab/panel states. Those rules are not safe to move wholesale: they are
+interleaved with above-the-fold selectors and mobile media blocks, and a second
+stylesheet would add a round trip. No CSS split was shipped. CLS was left
+unchanged (metric fallbacks and `scrollbar-gutter` stay).
+
+The inline-vs-external A/B was run on the built homepage: five mobile Lighthouse
+runs per arm, the exact same CSS bytes, one render-blocking external file in the
+variant. Median LCP fell from 2,086.7 ms to 1,951.8 ms (-6.5%), but median TBT
+rose from 74.0 ms to 215.6 ms and the performance score fell from 0.97 to 0.94.
+CLS was unchanged at 0.0047. Because the active problem is the INP/TBT tail, the
+external arm was not shipped; the result is recorded in `perf/BASELINE.md`.
+
+### Verification for the next deploy
+
+Judge the deploy on a clean **7-day** p75/p95 window, not the 28-day mixed view:
+
+```sh
+node tools/cloudflare-analytics.mjs --since=<deploy-date> --by=all --gate --write-field --markdown
+```
+
+The 29 Nov–1 Dec baseline above is the comparison. No deploy, field re-pull or
+CSS A/B has been run from this change set.

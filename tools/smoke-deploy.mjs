@@ -36,6 +36,7 @@ async function get(path, options = {}) {
     type: response.headers.get('content-type') || '',
     cacheControl: response.headers.get('cache-control') || '',
     cdnCacheControl: response.headers.get('cdn-cache-control') || '',
+    cfCacheStatus: response.headers.get('cf-cache-status') || '',
     pragma: response.headers.get('pragma') || '',
     expires: response.headers.get('expires') || '',
     location: response.headers.get('location'),
@@ -86,6 +87,13 @@ const home = await get('/');
 check('homepage serves', home.status === 200 && /Irish Visa/i.test(home.text), 'HTTP ' + home.status);
 check('homepage is HTML', home.type.includes('text/html'), home.type);
 checkSharedCache('homepage', home);
+// A static Pages asset reports HIT/MISS/EXPIRED; a Function response reports
+// DYNAMIC/BYPASS. This is the post-deploy check that / is not paying the
+// catch-all Function again after the _routes.json exclusion.
+const homeCfStatus = home.cfCacheStatus.toUpperCase();
+check('homepage is not a dynamic Function response',
+  !homeCfStatus || (homeCfStatus !== 'DYNAMIC' && homeCfStatus !== 'BYPASS'),
+  home.cfCacheStatus || 'cf-cache-status absent');
 
 const comparisonRoute = await get('/comparison', { redirect: 'manual' });
 check('comparison route redirects to method section', comparisonRoute.status === 301 && /\/about#method/.test(comparisonRoute.location), 'HTTP ' + comparisonRoute.status);

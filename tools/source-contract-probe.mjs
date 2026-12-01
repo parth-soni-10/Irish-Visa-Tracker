@@ -28,6 +28,7 @@ import { writeJSONIfChanged } from './write-json.mjs';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const DATA = path.join(ROOT, 'data');
 const CONTRACT_FILE = path.join(DATA, 'source-contracts.json');
+const STATUS_FILE = path.join(DATA, 'source-contract-status.json');
 const UA =
   'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 ' +
   '(KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36';
@@ -108,6 +109,7 @@ async function shapeFor({ office, config, pageResult, fileResult, fileUrl, pageU
   let text = '';
   let reportDate = null;
   let fileExtension = null;
+  let ocrRequired = false;
   if (parser === 'html-paginated') {
     rows = parseDublin(pageResult.html).decisions;
     // Markers are written against the rendered table text; raw HTML puts
@@ -126,6 +128,7 @@ async function shapeFor({ office, config, pageResult, fileResult, fileUrl, pageU
       });
       rows = parsed.decisions;
       text = parsed.text || '';
+      ocrRequired = Boolean(parsed.ocrError);
       reportDate = lastLongDate(text);
     } else {
       rows = parseOds(fileResult.buffer);
@@ -144,7 +147,8 @@ async function shapeFor({ office, config, pageResult, fileResult, fileUrl, pageU
     file_extension: fileExtension,
     bytes: fileResult.buffer.length,
     sha256: crypto.createHash('sha256').update(fileResult.buffer).digest('hex'),
-    rows: rows.length,
+    rows: ocrRequired ? null : rows.length,
+    ocr_required: ocrRequired,
     report_date: reportDate,
     text,
   };
@@ -155,9 +159,10 @@ function violationsFor(office, config, current, previous) {
   const changes = [];
   if (!current) return { violations, changes };
   if (current.page_status !== 200) violations.push(`${office}: page HTTP ${current.page_status}`);
-  if (current.rows < Number(config.minRows || 0)) {
+  if (current.rows != null && current.rows < Number(config.minRows || 0)) {
     violations.push(`${office}: ${current.rows} rows < minimum ${config.minRows}`);
   }
+  if (current.ocr_required) return { violations, changes };
   for (const marker of config.requiredMarkers || []) {
     let expression;
     try {
@@ -195,6 +200,7 @@ async function ensureIssue(title, body) {
     'User-Agent': 'Irish-Visa-Tracker-Contract-Probe',
   };
   const base = `https://api.github.com/repos/${repository}`;
+  const owner = String(process.env.CONTRACT_OWNER || '').trim();
   const issues = await fetch(`${base}/issues?state=open&per_page=100`, { headers });
   if (!issues.ok) return;
   const existing = (await issues.json()).find((issue) => issue && issue.title === title);
@@ -209,7 +215,12 @@ async function ensureIssue(title, body) {
   await fetch(`${base}/issues`, {
     method: 'POST',
     headers: { ...headers, 'Content-Type': 'application/json' },
-    body: JSON.stringify({ title, body }),
+    body: JSON.stringify({
+      title,
+      body,
+      labels: ['source-contract'],
+      ...(owner ? { assignees: [owner] } : {}),
+    }),
   });
 }
 
@@ -217,9 +228,12 @@ async function main() {
   const config = readJSON(path.join(ROOT, 'embassy-config.json'), { embassies: [] });
   const baseline = readJSON(CONTRACT_FILE, { offices: {} });
   const accept = process.argv.includes('--accept');
+  const reviewBy = String(process.env.CONTRACT_REVIEWER || '').trim();
+  const reviewReason = String(process.env.CONTRACT_REVIEW_REASON || '').trim();
   const current = {};
   const violations = [];
   const changes = [];
+  const baselineMissing = [];
 
   for (const office of config.embassies || []) {
     if (!office.enabled) continue;
@@ -262,6 +276,10 @@ async function main() {
       const result = violationsFor(slug, office, shape, baseline.offices && baseline.offices[slug]);
       violations.push(...result.violations);
       changes.push(...result.changes);
+      const previous = baseline.offices && baseline.offices[slug];
+      if (!previous || !previous.sha256) {
+        baselineMissing.push(slug);
+      }
       console.log(
         `${slug.padEnd(11)} ${shape.rows} rows, ${shape.bytes} bytes, ` +
           `${shape.content_type || 'unknown type'}, report ${shape.report_date || '(none)'}`
@@ -274,14 +292,20 @@ async function main() {
   if (changes.length) {
     console.log(`Content changes (not failures): ${changes.join(', ')}`);
   }
+  if (!accept && baselineMissing.length) {
+    violations.push(`${baselineMissing.join(', ')}: no accepted contract baseline (review and run --accept)`);
+  }
   if (violations.length) {
-    const title = 'Source contract probe found a changed source';
+    const title = 'Source contract probe found a structural change';
     const body = [
       'The daily source-contract probe found a shape change that needs review:',
       '',
       ...violations.map((violation) => `- ${violation}`),
       '',
-      'Re-run `node tools/source-contract-probe.mjs --accept` after confirming the official file is valid.',
+      'A content-only change is logged below, not treated as a failure:',
+      ...(changes.length ? changes.map((change) => `- ${change}`) : ['- none']),
+      '',
+      'After confirming the official file is valid, set CONTRACT_REVIEWER and CONTRACT_REVIEW_REASON and run `node tools/source-contract-probe.mjs --accept`.',
     ].join('\n');
     console.error(body);
     if (process.env.ALERT_WEBHOOK_URL) {
@@ -292,13 +316,31 @@ async function main() {
     await ensureIssue(title, body).catch((error) => {
       console.error(`Could not create/append GitHub issue: ${error.message}`);
     });
+    writeJSONIfChanged(STATUS_FILE, {
+      generated_at: new Date().toISOString(),
+      attempted_at: new Date().toISOString(),
+      outcome: 'contract_violation',
+      baseline_missing: baselineMissing,
+      violations,
+      content_changes: changes,
+      offices: Object.keys(current).length,
+    });
     process.exitCode = 1;
     return;
   }
 
   if (accept) {
+    if (!reviewBy || !reviewReason) {
+      console.error('Refusing to accept a contract without CONTRACT_REVIEWER and CONTRACT_REVIEW_REASON.');
+      process.exitCode = 2;
+      return;
+    }
     const next = {
       generated_at: new Date().toISOString(),
+      contract_version: 1,
+      reviewed_by: reviewBy,
+      reviewed_at: new Date().toISOString(),
+      review_reason: reviewReason,
       offices: Object.fromEntries(
         config.embassies
           .filter((office) => office.enabled && current[office.slug])
@@ -316,6 +358,9 @@ async function main() {
               report_date: shape.report_date,
               min_rows: office.minRows,
               required_markers: office.requiredMarkers || [],
+              reviewed_by: reviewBy,
+              reviewed_at: new Date().toISOString(),
+              review_reason: reviewReason,
             }];
           })
       ),
@@ -323,6 +368,17 @@ async function main() {
     writeJSONIfChanged(CONTRACT_FILE, next);
     console.log(`Accepted source contract for ${Object.keys(next.offices).length} offices.`);
   }
+  writeJSONIfChanged(STATUS_FILE, {
+    generated_at: new Date().toISOString(),
+    attempted_at: new Date().toISOString(),
+    outcome: 'success',
+    baseline_missing: baselineMissing,
+    violations: [],
+    content_changes: changes,
+    offices: Object.keys(current).length,
+    accepted_at: accept ? new Date().toISOString() : (baseline.generated_at || null),
+    baseline_accepted: Boolean(accept || (baseline.offices && Object.values(baseline.offices).every((office) => office.sha256))),
+  });
 }
 
 main().catch((error) => {

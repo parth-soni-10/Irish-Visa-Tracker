@@ -2,9 +2,11 @@ name: Tests
 
 on:
   push:
+    branches: [main]
     # The scraper rebuilds the derived pages and runs the full Node suite in
-    # the same job. Skip a push that only carries data and the pages generated
-    # from it; anything else runs every check.
+    # the same job. Skip a push that only carries data, the pages generated
+    # from it, documentation or perf material; a remaining main-branch push
+    # runs the push-time checks.
     # (paths-ignore skips only when every changed file matches.)
     paths-ignore:
       - 'data/**'
@@ -20,8 +22,20 @@ on:
       - 'all-pages.html'
       - 'sitemap.xml'
       - 'sitemap-*.xml'
+      - 'docs/**'
+      - '**/*.md'
+      - 'perf/**'
   pull_request:
+  schedule:
+    # The full-route and second-engine checks run nightly; pushes keep the
+    # fast functional gate.
+    - cron: '0 4 * * *'
   workflow_dispatch: {}
+
+concurrency:
+  # A new push to the same ref supersedes the older full run.
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   test:
@@ -159,7 +173,9 @@ jobs:
   qa-sweep:
     # The full-route pass covers every sitemap URL at both target widths. It is
     # separate from the focused accessibility job because a route-level layout
-    # or link regression should fail with its own named check.
+    # or link regression should fail with its own named check. It runs on pull
+    # requests, the nightly schedule and manual dispatch, not every push.
+    if: github.event_name != 'push'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -221,7 +237,9 @@ jobs:
   webkit:
     # WebKit on an Ubuntu runner spends minutes in apt installing system
     # libraries (and hung there once). macOS ships them, so the browser is the
-    # only download.
+    # only download. It runs on pull requests, the nightly schedule and manual
+    # dispatch, not every push.
+    if: github.event_name != 'push'
     runs-on: macos-latest
     timeout-minutes: 15
     steps:

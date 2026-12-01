@@ -17,9 +17,10 @@
  *   node tools/cloudflare-analytics.mjs --since=2026-11-29 --by=all --gate
  *   node tools/cloudflare-analytics.mjs --days=28 --by=path,element,interaction
  *
- * `--since` measures one deploy instead of a window that spans several, a p75
- * over fewer than MIN_SESSIONS sessions is reported as insufficient data, and
- * `--gate` exits non-zero when a device breaks the Good band. `--write-field`
+ * `--since` measures one deploy instead of a window that spans several, a
+ * percentile over fewer than MIN_SESSIONS sessions is reported as insufficient
+ * data, and `--gate` exits non-zero when a device or path breaks the Good band
+ * at p75 or p95. `--write-field`
  * saves the whole report to perf/field-<until>.json and `--markdown` prints the
  * row shape perf/BASELINE.md uses.
  *
@@ -46,7 +47,7 @@ const USAGE = [
   '  --host=host             override the site host',
   '  --site-tag=tag          label the site tag in output',
   '  --by=path,element,interaction,device   breakdown tables',
-  '  --gate                  exit 1 when a gated metric is not Good',
+  '  --gate                  exit 1 when p75 or p95 is not Good per device/path',
   '  --write-field           write perf/field-<until>.json',
   '  --markdown              print a perf/BASELINE.md table row per device',
   '  --json                  print the whole report as JSON',
@@ -65,6 +66,7 @@ const THRESHOLDS = {
   ttfb_ms: [800, 1800],
 };
 const GATED_METRICS = ['lcp_ms', 'inp_ms', 'cls'];
+const GATED_PERCENTILES = ['p75', 'p95'];
 
 /** good | needs-improvement | poor | insufficient | unknown. */
 export function metricStatus(metric, value, samples) {
@@ -75,6 +77,61 @@ export function metricStatus(metric, value, samples) {
   if (value <= band[0]) return 'good';
   if (value > band[1]) return 'poor';
   return 'needs-improvement';
+}
+
+/** Field name for one gated percentile. p75 keeps the original flat key. */
+function metricKey(metric, percentile) {
+  if (percentile === 'p75') return metric;
+  if (metric === 'cls') return `cls_${percentile}`;
+  return `${metric.replace(/_ms$/, '')}_${percentile}_ms`;
+}
+
+/** Status of one metric at one percentile, with the same sample floor. */
+export function metricStatusFor(row, metric, percentile = 'p75') {
+  return metricStatus(metric, row[metricKey(metric, percentile)], row.samples);
+}
+
+function needsWork(status) {
+  return status === 'needs-improvement' || status === 'poor' || status === 'unknown';
+}
+
+/**
+ * Gate every device aggregate and every path x device row at p75 and p95.
+ * Unknown is a failure: a missing tail quantile cannot be called Good.
+ */
+export function gateFailures(deviceRows = [], pathRows = [], { requirePaths = false } = {}) {
+  const failures = [];
+  const inspect = (row, scope, percentile) => {
+    if (!row || row.samples < MIN_SESSIONS) return;
+    for (const metric of GATED_METRICS) {
+      const status = metricStatusFor(row, metric, percentile);
+      if (!needsWork(status)) continue;
+      failures.push({
+        scope,
+        ...(scope === 'path' ? { path: row.path, device: row.device } : { device: row.device }),
+        metric,
+        percentile,
+        status,
+        value: row[metricKey(metric, percentile)],
+        samples: row.samples,
+      });
+    }
+  };
+  for (const row of deviceRows) for (const percentile of GATED_PERCENTILES) inspect(row, 'device', percentile);
+  for (const row of pathRows) for (const percentile of GATED_PERCENTILES) inspect(row, 'path', percentile);
+  if (requirePaths && !pathRows.some((row) => row && row.samples >= MIN_SESSIONS)) {
+    failures.push({
+      scope: 'path',
+      path: '(no path with enough sessions)',
+      device: 'all',
+      metric: '*',
+      percentile: 'p95',
+      status: 'unknown',
+      value: null,
+      samples: 0,
+    });
+  }
+  return failures;
 }
 
 /** Local secret files, in precedence order; `.dev.vars` wins over `.env`. */
@@ -315,10 +372,20 @@ const WEB_VITALS_QUERY = `query WebVitals($account: String!, $host: String!, $si
         dimensions { deviceType }
         quantiles {
           largestContentfulPaintP75
+          largestContentfulPaintP95
+          largestContentfulPaintP99
           interactionToNextPaintP75
+          interactionToNextPaintP95
+          interactionToNextPaintP99
           cumulativeLayoutShiftP75
+          cumulativeLayoutShiftP95
+          cumulativeLayoutShiftP99
           firstContentfulPaintP75
+          firstContentfulPaintP95
+          firstContentfulPaintP99
           timeToFirstByteP75
+          timeToFirstByteP95
+          timeToFirstByteP99
         }
       }
     }
@@ -339,8 +406,14 @@ const PATH_VITALS_QUERY = `query PathVitals($account: String!, $host: String!, $
         dimensions { requestPath deviceType }
         quantiles {
           largestContentfulPaintP75
+          largestContentfulPaintP95
+          largestContentfulPaintP99
           interactionToNextPaintP75
+          interactionToNextPaintP95
+          interactionToNextPaintP99
           cumulativeLayoutShiftP75
+          cumulativeLayoutShiftP95
+          cumulativeLayoutShiftP99
         }
       }
     }
@@ -357,7 +430,11 @@ const LCP_ELEMENT_QUERY = `query LcpElements($account: String!, $host: String!, 
       ) {
         count
         dimensions { largestContentfulPaintElement deviceType }
-        quantiles { largestContentfulPaintP75 }
+        quantiles {
+          largestContentfulPaintP75
+          largestContentfulPaintP95
+          largestContentfulPaintP99
+        }
       }
     }
   }
@@ -373,7 +450,11 @@ const INP_INTERACTION_QUERY = `query InpInteractions($account: String!, $host: S
       ) {
         count
         dimensions { interactionToNextPaintName deviceType }
-        quantiles { interactionToNextPaintP75 }
+        quantiles {
+          interactionToNextPaintP75
+          interactionToNextPaintP95
+          interactionToNextPaintP99
+        }
       }
     }
   }
@@ -382,6 +463,37 @@ const INP_INTERACTION_QUERY = `query InpInteractions($account: String!, $host: S
 /** Web vitals P75 values arrive in microseconds; -1 means "no sample". */
 function microToMs(value) {
   return typeof value === 'number' && value > 0 ? Math.round(value / 100) / 10 : null;
+}
+
+function clsOf(value) {
+  return typeof value === 'number' && value >= 0 ? Math.round(value * 1000) / 1000 : null;
+}
+
+/** All percentile fields for one quantiles object; missing ones become null. */
+function vitalsFields(quantiles = {}) {
+  const q = quantiles || {};
+  return {
+    lcp_ms: microToMs(q.largestContentfulPaintP75),
+    lcp_p95_ms: microToMs(q.largestContentfulPaintP95),
+    lcp_p99_ms: microToMs(q.largestContentfulPaintP99),
+    inp_ms: microToMs(q.interactionToNextPaintP75),
+    inp_p95_ms: microToMs(q.interactionToNextPaintP95),
+    inp_p99_ms: microToMs(q.interactionToNextPaintP99),
+    cls: clsOf(q.cumulativeLayoutShiftP75),
+    cls_p95: clsOf(q.cumulativeLayoutShiftP95),
+    cls_p99: clsOf(q.cumulativeLayoutShiftP99),
+    fcp_ms: microToMs(q.firstContentfulPaintP75),
+    fcp_p95_ms: microToMs(q.firstContentfulPaintP95),
+    fcp_p99_ms: microToMs(q.firstContentfulPaintP99),
+    ttfb_ms: microToMs(q.timeToFirstByteP75),
+    ttfb_p95_ms: microToMs(q.timeToFirstByteP95),
+    ttfb_p99_ms: microToMs(q.timeToFirstByteP99),
+  };
+}
+
+function statusMap(row, percentile) {
+  return Object.fromEntries(GATED_METRICS.map((metric) =>
+    [metric, metricStatusFor(row, metric, percentile)]));
 }
 
 function webVitalsOf(body) {
@@ -413,6 +525,7 @@ export async function buildReport(token, accountId, host, days, options = {}) {
   const variables = { account, host, since: `${since}T00:00:00Z`, until: `${until}T00:00:00Z` };
   const by = String(options.by || 'device').split(',').map((value) => value.trim()).filter(Boolean);
   const wants = (kind) => by.includes(kind) || by.includes('all');
+  const wantsPath = wants('path') || Boolean(options.gate);
 
   const [dailyBody, pagesBody, countryBody, vitalsBody, mixBody] = await Promise.all([
     graphql(token, PAGE_QUERY, variables),
@@ -424,27 +537,23 @@ export async function buildReport(token, accountId, host, days, options = {}) {
     graphql(token, PATH_MIX_QUERY, variables).catch(() => null),
   ]);
 
-  const clsOf = (quantiles) => {
-    const value = quantiles.cumulativeLayoutShiftP75;
-    return typeof value === 'number' && value >= 0 ? Math.round(value * 1000) / 1000 : null;
-  };
-
   // Element-level detail is what makes the numbers actionable: it names the
   // LCP element and the interaction behind a slow INP. Each query is optional,
   // so an account whose dataset lacks a dimension still gets the device report.
   const breakdowns = { path: null, element: null, interaction: null };
-  if (wants('path')) {
+  if (wantsPath) {
     const body = await graphql(token, PATH_VITALS_QUERY, variables).catch(() => null);
     breakdowns.path = body ? webVitalsOf(body).map((group) => {
       const quantiles = group.quantiles || {};
-      return {
+      const row = {
         path: group.dimensions ? group.dimensions.requestPath || '/' : '/',
         device: group.dimensions ? group.dimensions.deviceType || 'unknown' : 'unknown',
         samples: group.count || 0,
-        lcp_ms: microToMs(quantiles.largestContentfulPaintP75),
-        inp_ms: microToMs(quantiles.interactionToNextPaintP75),
-        cls: clsOf(quantiles),
+        ...vitalsFields(quantiles),
       };
+      row.status = statusMap(row, 'p75');
+      row.status_p95 = statusMap(row, 'p95');
+      return row;
     }) : null;
   }
   if (wants('element')) {
@@ -454,6 +563,8 @@ export async function buildReport(token, accountId, host, days, options = {}) {
       device: group.dimensions ? group.dimensions.deviceType || 'unknown' : 'unknown',
       samples: group.count || 0,
       lcp_ms: microToMs((group.quantiles || {}).largestContentfulPaintP75),
+      lcp_p95_ms: microToMs((group.quantiles || {}).largestContentfulPaintP95),
+      lcp_p99_ms: microToMs((group.quantiles || {}).largestContentfulPaintP99),
     })) : null;
   }
   if (wants('interaction')) {
@@ -463,6 +574,8 @@ export async function buildReport(token, accountId, host, days, options = {}) {
       device: group.dimensions ? group.dimensions.deviceType || 'unknown' : 'unknown',
       samples: group.count || 0,
       inp_ms: microToMs((group.quantiles || {}).interactionToNextPaintP75),
+      inp_p95_ms: microToMs((group.quantiles || {}).interactionToNextPaintP95),
+      inp_p99_ms: microToMs((group.quantiles || {}).interactionToNextPaintP99),
     })) : null;
   }
 
@@ -502,27 +615,17 @@ export async function buildReport(token, accountId, host, days, options = {}) {
     const row = {
       device: group.dimensions ? group.dimensions.deviceType || 'unknown' : 'unknown',
       samples,
-      lcp_ms: microToMs(quantiles.largestContentfulPaintP75),
-      inp_ms: microToMs(quantiles.interactionToNextPaintP75),
-      cls: clsOf(quantiles),
-      fcp_ms: microToMs(quantiles.firstContentfulPaintP75),
-      ttfb_ms: microToMs(quantiles.timeToFirstByteP75),
+      ...vitalsFields(quantiles),
     };
-    row.status = Object.fromEntries(GATED_METRICS.map((metric) =>
-      [metric, metricStatus(metric, row[metric], samples)]));
+    row.status = statusMap(row, 'p75');
+    row.status_p95 = statusMap(row, 'p95');
     return row;
   });
 
-  const failures = [];
-  for (const row of webVitals) {
-    if (row.samples < MIN_SESSIONS) continue;
-    for (const metric of GATED_METRICS) {
-      const status = row.status[metric];
-      if (status === 'needs-improvement' || status === 'poor') {
-        failures.push({ device: row.device, metric, status, value: row[metric], samples: row.samples });
-      }
-    }
-  }
+  const failures = gateFailures(webVitals, breakdowns.path || [], { requirePaths: Boolean(options.gate) });
+  const pathsChecked = new Set((breakdowns.path || [])
+    .filter((row) => row.samples >= MIN_SESSIONS)
+    .map((row) => row.path)).size;
 
   return {
     host,
@@ -542,6 +645,8 @@ export async function buildReport(token, accountId, host, days, options = {}) {
       ok: failures.length === 0,
       min_sessions: MIN_SESSIONS,
       metrics: GATED_METRICS,
+      percentiles: GATED_PERCENTILES,
+      paths_checked: pathsChecked,
       thresholds: Object.fromEntries(GATED_METRICS.map((metric) => [metric, THRESHOLDS[metric]])),
       failures,
     },
@@ -563,12 +668,15 @@ function markdownRows(report) {
   const value = (row, metric, unit = '') => (row[metric] == null ? '-' : `${row[metric]}${unit}`);
   return report.webVitals.map((row) =>
     `| ${stamp} | field-${String(row.device).toLowerCase()} | ${commit} | - | - | - | - | - | ` +
-    `${value(row, 'lcp_ms', ' ms')} | ${value(row, 'cls')} | ${value(row, 'inp_ms', ' ms')} |`);
+    `${value(row, 'lcp_ms', ' ms')} | ${value(row, 'lcp_p95_ms', ' ms')} | ` +
+    `${value(row, 'cls')} | ${value(row, 'cls_p95')} | ` +
+    `${value(row, 'inp_ms', ' ms')} | ${value(row, 'inp_p95_ms', ' ms')} |`);
 }
 
 function verdictOf(row) {
   if (row.samples < MIN_SESSIONS) return `insufficient data (n<${MIN_SESSIONS})`;
-  const statuses = GATED_METRICS.map((metric) => row.status[metric]);
+  const statuses = [...GATED_METRICS.map((metric) => row.status[metric]),
+    ...GATED_METRICS.map((metric) => (row.status_p95 ? row.status_p95[metric] : 'unknown'))];
   if (statuses.includes('poor')) return 'poor';
   if (statuses.includes('needs-improvement')) return 'needs improvement';
   if (statuses.includes('unknown')) return 'unknown';
@@ -602,45 +710,58 @@ async function runReport(token, accountId, host, days, asJson, options = {}) {
   printTable('Daily pageviews', ['date', 'pageviews', 'visits'], daily.map((row) => [row.date, row.pageviews, row.visits]));
   printTable('Top pages', ['path', 'pageviews', 'visits'], topPages.map((row) => [row.path, row.pageviews, row.visits]));
   printTable('Top countries', ['country', 'pageviews'], countries.map((row) => [row.country, row.pageviews]));
-  const vitals = (value, unit = '') => (value === null ? 'n/a' : `${value}${unit}`);
+  const vitals = (value, unit = '') => (value == null ? 'n/a' : `${value}${unit}`);
   printTable(
-    'Core Web Vitals (p75, human traffic)',
-    ['device', 'samples', 'LCP', 'INP', 'CLS', 'FCP', 'TTFB', 'verdict'],
-    webVitals.map((row) => [row.device, row.samples, vitals(row.lcp_ms, ' ms'), vitals(row.inp_ms, ' ms'),
-      vitals(row.cls), vitals(row.fcp_ms, ' ms'), vitals(row.ttfb_ms, ' ms'), verdictOf(row)]),
+    'Core Web Vitals (p75 / p95 / p99, human traffic)',
+    ['device', 'samples', 'LCP p75', 'LCP p95', 'LCP p99', 'INP p75', 'INP p95', 'INP p99',
+      'CLS p75', 'CLS p95', 'CLS p99', 'FCP p75', 'TTFB p75', 'verdict'],
+    webVitals.map((row) => [row.device, row.samples,
+      vitals(row.lcp_ms, ' ms'), vitals(row.lcp_p95_ms, ' ms'), vitals(row.lcp_p99_ms, ' ms'),
+      vitals(row.inp_ms, ' ms'), vitals(row.inp_p95_ms, ' ms'), vitals(row.inp_p99_ms, ' ms'),
+      vitals(row.cls), vitals(row.cls_p95), vitals(row.cls_p99),
+      vitals(row.fcp_ms, ' ms'), vitals(row.ttfb_ms, ' ms'), verdictOf(row)]),
   );
   if (webVitals.length) {
     console.log('Google "good" thresholds: LCP <= 2500 ms, INP <= 200 ms, CLS <= 0.1 (FCP <= 1800 ms, TTFB <= 800 ms).');
-    console.log(`A p75 over fewer than ${MIN_SESSIONS} sessions is marked insufficient data and is not gated.`);
+    console.log(`A percentile over fewer than ${MIN_SESSIONS} sessions is marked insufficient data and is not gated.`);
+    console.log('The gate requires both p75 and p95 to be Good, per device and per path.');
   }
 
   if (breakdowns.path) {
-    printTable('By path (p75)', ['path', 'device', 'samples', 'LCP', 'INP', 'CLS'],
+    printTable('By path (p75 / p95)',
+      ['path', 'device', 'samples', 'LCP p75', 'LCP p95', 'INP p75', 'INP p95', 'CLS p75', 'CLS p95'],
       breakdowns.path.slice(0, 30).map((row) => [row.path, row.device, row.samples,
-        vitals(row.lcp_ms, ' ms'), vitals(row.inp_ms, ' ms'), vitals(row.cls)]));
+        vitals(row.lcp_ms, ' ms'), vitals(row.lcp_p95_ms, ' ms'),
+        vitals(row.inp_ms, ' ms'), vitals(row.inp_p95_ms, ' ms'),
+        vitals(row.cls), vitals(row.cls_p95)]));
   } else if ((options.by || '').includes('path')) {
     console.log('\nBy path: unavailable for this dataset.');
   }
   if (breakdowns.element) {
-    printTable('LCP element (p75)', ['element', 'device', 'samples', 'LCP'],
-      breakdowns.element.slice(0, 20).map((row) => [row.element, row.device, row.samples, vitals(row.lcp_ms, ' ms')]));
+    printTable('LCP element (p75 / p95 / p99)',
+      ['element', 'device', 'samples', 'LCP p75', 'LCP p95', 'LCP p99'],
+      breakdowns.element.slice(0, 20).map((row) => [row.element, row.device, row.samples,
+        vitals(row.lcp_ms, ' ms'), vitals(row.lcp_p95_ms, ' ms'), vitals(row.lcp_p99_ms, ' ms')]));
   } else if ((options.by || '').includes('element')) {
     console.log('\nLCP element: unavailable for this dataset.');
   }
   if (breakdowns.interaction) {
-    printTable('INP interaction (p75)', ['interaction', 'device', 'samples', 'INP'],
-      breakdowns.interaction.slice(0, 20).map((row) => [row.interaction, row.device, row.samples, vitals(row.inp_ms, ' ms')]));
+    printTable('INP interaction (p75 / p95 / p99)',
+      ['interaction', 'device', 'samples', 'INP p75', 'INP p95', 'INP p99'],
+      breakdowns.interaction.slice(0, 20).map((row) => [row.interaction, row.device, row.samples,
+        vitals(row.inp_ms, ' ms'), vitals(row.inp_p95_ms, ' ms'), vitals(row.inp_p99_ms, ' ms')]));
   } else if ((options.by || '').includes('interaction')) {
     console.log('\nINP interaction: unavailable for this dataset.');
   }
 
   if (gate.failures.length) {
-    console.log(`\nField gate: FAIL — ${gate.failures.length} device/metric pair(s) above the Good band.`);
+    console.log(`\nField gate: FAIL — ${gate.failures.length} device/path metric-percentile pair(s) outside the Good band.`);
     for (const failure of gate.failures) {
-      console.log(`  ${failure.device} ${failure.metric} = ${failure.value} (${failure.status}, n=${failure.samples})`);
+      const where = failure.scope === 'path' ? `${failure.path} (${failure.device})` : failure.device;
+      console.log(`  ${where} ${failure.metric} ${failure.percentile} = ${failure.value} (${failure.status}, n=${failure.samples})`);
     }
   } else {
-    console.log(`\nField gate: PASS — every device with at least ${MIN_SESSIONS} sessions is Good.`);
+    console.log(`\nField gate: PASS — every device and path with at least ${MIN_SESSIONS} sessions is Good at p75 and p95.`);
   }
   if (options.markdown) {
     console.log('\nperf/BASELINE.md rows');
@@ -704,6 +825,7 @@ async function main() {
     since: since || undefined,
     until: until || undefined,
     by: readArgument(args, 'by', 'device'),
+    gate: args.includes('--gate'),
     writeField: args.includes('--write-field'),
     markdown: args.includes('--markdown'),
   };
@@ -711,7 +833,7 @@ async function main() {
   try {
     const report = await runReport(token, resolvedAccount, host, days, args.includes('--json'), options);
     if (args.includes('--gate') && !report.gate.ok) {
-      console.error(`\nGate failed: ${report.gate.failures.length} device/metric pair(s) outside the Good band.`);
+      console.error(`\nGate failed: ${report.gate.failures.length} device/path metric-percentile pair(s) outside the Good band.`);
       process.exitCode = 1;
     }
   } catch (error) {

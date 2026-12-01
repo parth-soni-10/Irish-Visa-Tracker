@@ -86,3 +86,37 @@ test('content pages keep search, daily and alerts within thumb reach', async ({ 
   await page.goto(BASE_URL + '/', { waitUntil: 'domcontentloaded' });
   await expect(page.locator('.mobile-quicknav')).toBeHidden();
 });
+
+test.describe('iOS install guidance', () => {
+  test.use({
+    userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1',
+  });
+
+  test('offers Share then Add to Home Screen without an Android prompt', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 740 });
+    await page.route('**/api/search', (route) => route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({
+        success: true,
+        results: [{
+          date: '2026-11-01', number: '44078322', decision: 'Refused', embassy: 'beijing',
+          date_basis: 'report_period_end', report_date: '2026-11-01', source: 'official',
+        }],
+        pagination: { total: 1, limit: 100, offset: 0, has_more: false },
+        query: '44078322', mode: 'fuzzy', filters: {}, sort: 'date_desc',
+      }),
+    }));
+    await page.goto(`${BASE_URL}/?tracker=visa&tab=search`, { waitUntil: 'domcontentloaded' });
+    const search = page.locator('#home-search');
+    await expect(search).toBeVisible({ timeout: 15000 });
+    await search.fill('44078322');
+    await search.press('Enter');
+    const nudge = page.locator('[data-pwa-install-nudge]');
+    await expect(nudge).toBeVisible({ timeout: 15000 });
+    await expect(nudge).toContainText('Share, then Add to Home Screen');
+    await expect(nudge.locator('[data-pwa-install]')).toHaveCount(0);
+    await nudge.locator('[data-pwa-dismiss]').click();
+    await expect(nudge).toHaveCount(0);
+  });
+});

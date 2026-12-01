@@ -1,0 +1,113 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import test from 'node:test';
+
+import {
+  appendIngestAttempt,
+  dispatchSlo,
+  ledgerSummary,
+  loadStreamFreshness,
+  streamStatus,
+  writeStreamFreshness,
+} from '../tools/reliability.mjs';
+import { staleStreams } from '../tools/dead-man.mjs';
+
+function tempData() {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ivt-reliability-'));
+  fs.mkdirSync(path.join(dir, 'data'), { recursive: true });
+  return path.join(dir, 'data');
+}
+
+test('a recent verified stamp row is current', () => {
+  const now = Date.parse('2026-12-01T20:00:00Z');
+  const status = streamStatus({
+    id: 'stamp-1g',
+    name: 'Stamp 1G',
+    cadence_days: 1,
+    expected_runs_per_day: 7,
+    kind: 'stamp',
+  }, {
+    rows: [{ run_date: '2026-12-01', run_time: '17:00:00', category: '1G' }],
+    now,
+  });
+  assert.equal(status.status, 'ok');
+  assert.equal(status.last_success_at, '2026-12-01T17:00:00.000Z');
+  assert.equal(status.age_days, 0);
+});
+
+test('carried-forward rows never prove the source was read', () => {
+  const status = streamStatus({
+    id: 'stamp-1g',
+    name: 'Stamp 1G',
+    cadence_days: 1,
+    kind: 'stamp',
+  }, {
+    rows: [{ run_date: '2026-12-01', run_time: '17:00:00', category: '1G', carried_forward: true }],
+    now: Date.parse('2026-12-01T20:00:00Z'),
+  });
+  assert.equal(status.status, 'unknown');
+  assert.equal(status.last_success_at, '');
+});
+
+test('a failed attempt newer than success is visible with its reason', () => {
+  const now = Date.parse('2026-12-01T20:00:00Z');
+  const status = streamStatus({
+    id: 'work-permits',
+    name: 'Employment permits',
+    cadence_days: 1,
+    kind: 'stamp',
+  }, {
+    rows: [{ run_date: '2026-11-30', run_time: '10:00:00', category: 'General' }],
+    attempt: {
+      attempted_at: '2026-12-01T19:00:00.000Z',
+      outcome: 'source_unavailable',
+      reason: 'enterprise.gov.ie returned HTTP 503',
+    },
+    now,
+  });
+  assert.equal(status.status, 'failed');
+  assert.match(status.failure_reason, /503/);
+  assert.equal(staleStreams({ streams: [status] }, now).length, 1);
+});
+
+test('the ledger is bounded, keeps latest attempts, and reports dispatch SLO', () => {
+  const dataDir = tempData();
+  for (let index = 0; index < 3; index += 1) {
+    appendIngestAttempt({
+      stream: 'stamp-1g',
+      outcome: index === 2 ? 'source_unavailable' : 'success',
+      attempted_at: `2026-12-01T1${index}:00:00.000Z`,
+      reason: index === 2 ? 'blocked' : '',
+    }, { dataDir, now: '2026-12-01T20:00:00Z' });
+  }
+  appendIngestAttempt({
+    stream: 'dispatch',
+    outcome: 'success',
+    attempted_at: '2026-12-01T19:30:00.000Z',
+  }, { dataDir, now: '2026-12-01T20:00:00Z' });
+
+  const summary = ledgerSummary(dataDir);
+  assert.equal(summary.total_attempts, 4);
+  assert.equal(summary.latest_streams['stamp-1g'].outcome, 'source_unavailable');
+  assert.equal(dispatchSlo(dataDir, Date.parse('2026-12-01T20:00:00Z')).heartbeat_status, 'ok');
+
+  const ledger = JSON.parse(fs.readFileSync(path.join(dataDir, 'ingest-ledger.json'), 'utf8'));
+  assert.equal(ledger.attempts.length, 4);
+});
+
+test('stream freshness is derived from records, not the clock', () => {
+  const dataDir = tempData();
+  fs.writeFileSync(path.join(dataDir, 'stamp_1g.json'), JSON.stringify([
+    { run_date: '2026-11-30', run_time: '17:00:00', category: '1G' },
+  ]));
+  fs.writeFileSync(path.join(dataDir, 'work_permits.json'), JSON.stringify([
+    { run_date: '2026-12-01', run_time: '09:00:00', category: 'General' },
+  ]));
+  fs.writeFileSync(path.join(dataDir, 'community_timelines.json'), JSON.stringify([]));
+  const first = writeStreamFreshness(dataDir, Date.parse('2026-12-01T12:00:00Z'));
+  const second = loadStreamFreshness(dataDir, Date.parse('2026-12-04T12:00:00Z'));
+  assert.equal(first.generated_at, second.generated_at);
+  assert.equal(second.streams.find((stream) => stream.id === 'work-permits').status, 'stale');
+});

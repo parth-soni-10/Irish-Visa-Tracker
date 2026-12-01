@@ -9,8 +9,10 @@
 - Server: `functions/[[path]].js` catches every request and delegates to
   `functions/_router.js`. The Pages app has no separate Worker.
 - Monitoring: `monitoring/worker.js` is a separate cron-only Worker for
-  persisted Workers Logs/Logpush uptime checks; the app itself uses structured
-  Pages Function logs and `/api/health`.
+  persisted Workers Logs/Logpush uptime checks; it is configured but not
+  deployed. GitHub Actions are the active schedulers, and `scrape.yml` is the
+  only scheduled retention purge. The app itself uses structured Pages Function
+  logs and `/api/health`.
 - D1 binding: `DB`, database `irish-visa-tracker-submissions`.
 - Static data: `data/*.json`. The Pages assets and the router serve it with a
   short cache; generated decisions are committed by the scraper workflow.
@@ -63,7 +65,10 @@ node tools/cloudflare-analytics.mjs --since=2026-11-29 --by=all --gate
 node tools/cloudflare-analytics.mjs --days=28 --write-field --markdown
 ```
 
-A p75 over fewer than 50 sessions is `insufficient data`, never `good`.
+A percentile over fewer than 50 sessions is `insufficient data`, never `good`.
+The field gate requires **both p75 and p95** to be Good, for every device
+aggregate and every path × device row. `unknown` (a missing tail quantile) fails
+the gate; it is not a pass.
 
 **Rule:** a client-rendered shell must ship an above-the-fold static
 `equivalent` in the served HTML. Cloudflare RUM showed every LCP sample on this
@@ -90,7 +95,15 @@ alert destination.
 - `timelines.yml`, `track_1g.yml`, `track_permits.yml`: community and queue data.
 - `uptime.yml`: external health and data-freshness probe.
 - `perf-field.yml`: weekly Cloudflare field Core Web Vitals gate and snapshot.
+- `replay-archive.yml`: weekly replay of every retained source artifact.
+- `archive-scrub.yml`: monthly checksum, retention and restore test.
+- `source-canary.yml`: weekly live/archive/browser fallback canary.
 - `cron-failure-alerts.yml`: forwards every failed run to the alert webhook, or opens an issue when it is unset.
+
+Reliability commands: `node tools/activation-preflight.mjs`,
+`node tools/reliability.mjs --write`, `node tools/archive-maintenance.mjs`,
+`node tools/ocr-review.mjs --refresh`, `node tools/reconcile-source.mjs`.
+See `docs/runbooks/README.md`; do not hand-edit an office file to clear a gate.
 
 ## Deploy
 

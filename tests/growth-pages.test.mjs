@@ -155,8 +155,9 @@ test("IndexNow covers report permalinks, date pages and growth pages without dup
   assert.match(html, /Pending/);
   assert.match(html, /Bing and IndexNow/);
   assert.match(html, /Cloudflare Web Analytics/);
-  assert.match(html, /Mobile LCP \(p75\)/);
-  assert.match(html, /Core Web Vitals \(p75, human traffic\)/);
+  assert.match(html, /Mobile LCP \(p75 \/ p95\)/);
+  assert.match(html, /Core Web Vitals \(p75 \/ p95 \/ p99, human traffic\)/);
+  assert.match(html, /Field gate \(p75 \+ p95\)/);
   assert.match(html, /Indexing scorecard by engine/);
   assert.match(html, /By page family/);
   assert.match(html, /Leading indicators/);

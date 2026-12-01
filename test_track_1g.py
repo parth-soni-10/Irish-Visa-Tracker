@@ -1,8 +1,11 @@
 """Unit tests for track_1g.py - ISD Stamp 1G parsing + JSON history logic."""
 
 import json
+import os
+import tempfile
 import unittest
 from datetime import date, datetime, timedelta, timezone
+from pathlib import Path
 from unittest.mock import Mock, patch
 
 import track_1g
@@ -14,6 +17,13 @@ def _response(status, body="", headers=None):
     response.status_code = status
     response.text = body
     response.headers = headers or {}
+    return response
+
+
+def _json_response(payload, status=200, headers=None):
+    """Stand-in for a JSON API response."""
+    response = _response(status, json.dumps(payload), headers)
+    response.json.return_value = payload
     return response
 
 
@@ -96,6 +106,69 @@ class FindAllStampDatesTests(unittest.TestCase):
     def test_normalize_category(self):
         self.assertEqual(track_1g.normalize_category("  Stamp 1G "), "1G")
         self.assertEqual(track_1g.normalize_category("All other categories"), "Other")
+
+
+class SourceArchiveTests(unittest.TestCase):
+    HTML = "<html><body><p>ISD changed the page; no table here.</p></body></html>"
+
+    def test_parse_failure_still_commits_the_raw_page_and_exits_red(self):
+        # The archive write happens before find_all_stamp_dates(), so a broken
+        # parser must leave the fetched page behind while the run fails and a
+        # flagged placeholder keeps the day from becoming a hole.
+        for source in ("live", "archive"):
+            with self.subTest(source=source), tempfile.TemporaryDirectory() as tmp:
+                data_file = Path(tmp) / "stamp_1g.json"
+                observed = datetime(2026, 12, 1, 18, 10,
+                                    tzinfo=timezone.utc)
+                with patch.object(track_1g, "DATA_FILE", data_file), \
+                     patch.object(track_1g, "fetch_isd_page",
+                                  return_value=(self.HTML, observed, source)), \
+                     patch.object(track_1g, "append_carried_forward_row",
+                                  return_value=1) as carried, \
+                     patch("sys.stdout"), patch("sys.stderr"):
+                    with self.assertRaises(SystemExit) as raised:
+                        track_1g.main([])
+
+                self.assertEqual(raised.exception.code, 1)
+                carried.assert_called_once_with()
+                archived = list(
+                    (Path(tmp) / "source-artifacts" / "stamp-1g")
+                    .glob("*.html"))
+                self.assertEqual(len(archived), 1)
+                self.assertEqual(archived[0].read_text(encoding="utf-8"),
+                                 self.HTML)
+
+    def test_identical_bytes_are_stored_once(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            observed = datetime(2026, 12, 1, 18, 10,
+                                tzinfo=timezone.utc)
+            first = track_1g._archive_source_html(
+                self.HTML, observed, data_dir=tmp)
+            second = track_1g._archive_source_html(
+                self.HTML, observed, data_dir=tmp)
+            self.assertEqual(first, second)
+            self.assertEqual(
+                len(list((Path(tmp) / "source-artifacts" / "stamp-1g")
+                         .glob("*.html"))), 1)
+
+    def test_successful_parse_still_archives_the_page(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            data_file = Path(tmp) / "stamp_1g.json"
+            observed = datetime(2026, 12, 1, 18, 10,
+                                tzinfo=timezone.utc)
+            with patch.object(track_1g, "DATA_FILE", data_file), \
+                 patch.object(track_1g, "fetch_isd_page",
+                              return_value=(FindAllStampDatesTests.TABLEPRESS_HTML,
+                                            observed, "live")), \
+                 patch.object(track_1g, "append_tracking_rows", return_value=1), \
+                 patch("sys.stdout"), patch("sys.stderr"):
+                track_1g.main([])
+
+            archived = list(
+                (Path(tmp) / "source-artifacts" / "stamp-1g").glob("*.html"))
+            self.assertEqual(len(archived), 1)
+            self.assertEqual(archived[0].read_text(encoding="utf-8"),
+                             FindAllStampDatesTests.TABLEPRESS_HTML)
 
 
 class HistoryTests(unittest.TestCase):
@@ -191,8 +264,19 @@ class HistoryTests(unittest.TestCase):
              patch.object(track_1g, "save_history") as save:
             added = track_1g.append_tracking_rows(
                 {"1G": date(2026, 7, 4)}, today=date(2026, 9, 9))
-            self.assertEqual(added, 0)
-            save.assert_not_called()
+        self.assertEqual(added, 0)
+        save.assert_not_called()
+
+    def test_legacy_empty_category_counts_as_1g(self):
+        existing = [{"run_date": "2026-09-09", "category": "",
+                     "processing_date": "2026-07-04",
+                     "lag_days": 67, "lag_weeks": 9.57}]
+        with patch.object(track_1g, "load_history", return_value=existing), \
+             patch.object(track_1g, "save_history") as save:
+            added = track_1g.append_tracking_rows(
+                {"1G": date(2026, 7, 4)}, today=date(2026, 9, 9))
+        self.assertEqual(added, 0)
+        save.assert_not_called()
 
     def test_stalled_processing_date_still_recorded_next_day(self):
         # Flat stretches matter for projections - a new run date always appends.
@@ -227,34 +311,62 @@ class HistoryTests(unittest.TestCase):
         self.assertEqual(row["lag_days"], 61)
         self.assertTrue(row["carried_forward"])
 
-    def test_carried_forward_row_prefers_the_current_read(self):
-        # History's 30 Nov row was written by the morning run; the archive
-        # capture from that evening is newer, so the carried row must use it.
-        existing = [{"run_date": "2026-11-30", "category": "1G",
-                     "processing_date": "2026-09-29", "lag_days": 62,
-                     "lag_weeks": 8.86}]
+    def test_carried_forward_row_writes_every_verified_category(self):
+        # The stale archive path used to pass its own category map here, so a
+        # category absent from that capture silently lost its placeholder.
+        existing = [
+            {"run_date": "2026-11-29", "category": "1G",
+             "processing_date": "2026-10-01", "lag_days": 59,
+             "lag_weeks": 8.43},
+            {"run_date": "2026-11-30", "category": "1G",
+             "processing_date": "2026-10-03", "lag_days": 58,
+             "lag_weeks": 8.29},
+            {"run_date": "2026-11-30", "category": "4",
+             "processing_date": "2026-09-15", "lag_days": 76,
+             "lag_weeks": 10.86},
+        ]
+        with patch.object(track_1g, "load_history", return_value=list(existing)), \
+             patch.object(track_1g, "save_history") as save:
+            added = track_1g.append_carried_forward_row(today=date(2026, 12, 1))
+        self.assertEqual(added, 2)
+        carried = {
+            row["category"]: row
+            for row in save.call_args.args[0]
+            if row["run_date"] == "2026-12-01"
+        }
+        self.assertEqual(set(carried), {"1G", "4"})
+        self.assertEqual(carried["1G"]["processing_date"], "2026-10-03")
+        self.assertEqual(carried["4"]["processing_date"], "2026-09-15")
+
+    def test_carried_forward_row_falls_back_past_a_corrupt_newest_row(self):
+        existing = [
+            {"run_date": "2026-11-29", "category": "1G",
+             "processing_date": "2026-10-01", "lag_days": 59,
+             "lag_weeks": 8.43},
+            {"run_date": "2026-11-30", "category": "1G",
+             "processing_date": "not-a-date", "lag_days": 0,
+             "lag_weeks": 0},
+        ]
+        with patch.object(track_1g, "load_history", return_value=list(existing)), \
+             patch.object(track_1g, "save_history") as save:
+            added = track_1g.append_carried_forward_row(today=date(2026, 12, 1))
+        self.assertEqual(added, 1)
+        row = save.call_args.args[0][-1]
+        self.assertEqual(row["processing_date"], "2026-10-01")
+
+    def test_carried_forward_row_refreshes_a_stale_placeholder(self):
+        existing = [
+            {"run_date": "2026-11-30", "category": "1G",
+             "processing_date": "2026-10-03", "lag_days": 58,
+             "lag_weeks": 8.29},
+            {"run_date": "2026-12-01", "category": "1G",
+             "processing_date": "2026-09-29", "lag_days": 63,
+             "lag_weeks": 9.0, "carried_forward": True},
+        ]
         with patch.object(track_1g, "load_history", return_value=list(existing)), \
              patch.object(track_1g, "save_history") as save:
             added = track_1g.append_carried_forward_row(
-                {"1G": date(2026, 10, 2)}, today=date(2026, 12, 1),
-                observed_at=datetime(2026, 12, 1, 11, 0))
-        self.assertEqual(added, 1)
-        row = save.call_args.args[0][-1]
-        self.assertEqual(row["processing_date"], "2026-10-02")
-        self.assertEqual(row["lag_days"], 60)
-
-    def test_carried_forward_row_does_not_use_a_stale_archive_date(self):
-        # A verified 3 Oct row is newer than the 1 Oct archive capture. The
-        # carried row must keep 3 Oct so lag cannot jump backwards from 59 to
-        # 61 days just because the archive was captured earlier.
-        existing = [{"run_date": "2026-11-30", "category": "1G",
-                     "processing_date": "2026-10-03", "lag_days": 58,
-                     "lag_weeks": 8.29}]
-        with patch.object(track_1g, "load_history", return_value=list(existing)), \
-             patch.object(track_1g, "save_history") as save, \
-             patch("sys.stderr"):
-            added = track_1g.append_carried_forward_row(
-                {"1G": date(2026, 10, 1)}, today=date(2026, 12, 1),
+                today=date(2026, 12, 1),
                 observed_at=datetime(2026, 12, 1, 12, 0))
         self.assertEqual(added, 1)
         row = save.call_args.args[0][-1]
@@ -262,20 +374,42 @@ class HistoryTests(unittest.TestCase):
         self.assertEqual(row["lag_days"], 59)
         self.assertTrue(row["carried_forward"])
 
-    def test_carried_forward_row_refreshes_a_stale_placeholder(self):
-        existing = [{"run_date": "2026-12-01", "category": "1G",
-                     "processing_date": "2026-09-29", "lag_days": 63,
-                     "lag_weeks": 9.0, "carried_forward": True}]
+    def test_stale_archive_capture_cannot_rewind_the_carried_date(self):
+        # An older archive read is refused by append_tracking_rows(). The
+        # carried row then follows the verified 3 Oct date, not the 1 Oct
+        # capture, so lag cannot jump backwards.
+        existing = [{"run_date": "2026-11-30", "run_time": "18:00:00",
+                     "category": "1G", "processing_date": "2026-10-03",
+                     "lag_days": 58, "lag_weeks": 8.29}]
         with patch.object(track_1g, "load_history", return_value=list(existing)), \
              patch.object(track_1g, "save_history") as save:
-            added = track_1g.append_carried_forward_row(
-                {"1G": date(2026, 10, 2)}, today=date(2026, 12, 1),
+            earlier = track_1g.append_tracking_rows(
+                {"1G": date(2026, 10, 1)}, today=date(2026, 11, 30),
+                observed_at=datetime(2026, 11, 30, 17, 0))
+            self.assertEqual(earlier, 0)
+            carried = track_1g.append_carried_forward_row(
+                today=date(2026, 12, 1),
                 observed_at=datetime(2026, 12, 1, 12, 0))
-        self.assertEqual(added, 1)
+        self.assertEqual(carried, 1)
         row = save.call_args.args[0][-1]
-        self.assertEqual(row["processing_date"], "2026-10-02")
-        self.assertEqual(row["lag_days"], 60)
-        self.assertTrue(row["carried_forward"])
+        self.assertEqual(row["processing_date"], "2026-10-03")
+        self.assertEqual(row["lag_days"], 59)
+
+    def test_older_capture_cannot_replace_a_carried_row(self):
+        # The placeholder's run_time is later than the archive capture. A
+        # capture from before it must not clear carried_forward or rewind the
+        # copied date; this was the gap in the original test above.
+        existing = [{"run_date": "2026-12-01", "run_time": "12:00:00",
+                     "category": "1G", "processing_date": "2026-10-03",
+                     "lag_days": 59, "lag_weeks": 8.43,
+                     "carried_forward": True}]
+        with patch.object(track_1g, "load_history", return_value=existing), \
+             patch.object(track_1g, "save_history") as save:
+            added = track_1g.append_tracking_rows(
+                {"1G": date(2026, 10, 1)}, today=date(2026, 12, 1),
+                observed_at=datetime(2026, 12, 1, 11, 0))
+        self.assertEqual(added, 0)
+        save.assert_not_called()
 
     def test_carried_forward_row_is_not_written_twice(self):
         existing = [{"run_date": "2026-12-01", "category": "1G",
@@ -300,6 +434,25 @@ class HistoryTests(unittest.TestCase):
         self.assertEqual(row["processing_date"], "2026-10-05")
         self.assertEqual(row["lag_days"], 57)
         self.assertNotIn("carried_forward", row)
+
+    def test_automated_row_clears_manual_metadata_when_it_replaces_it(self):
+        existing = [{"run_date": "2026-12-01", "run_time": "12:30:00",
+                     "category": "1G", "processing_date": "2026-10-01",
+                     "lag_days": 61, "lag_weeks": 8.71, "manual": True,
+                     "operator": "Parth", "note": "Read on the ISD page"}]
+        with patch.object(track_1g, "load_history", return_value=list(existing)), \
+             patch.object(track_1g, "save_history") as save:
+            added = track_1g.append_tracking_rows(
+                {"1G": date(2026, 10, 5)}, today=date(2026, 12, 1),
+                observed_at=datetime(2026, 12, 1, 18, 0))
+
+        self.assertEqual(added, 1)
+        row = save.call_args.args[0][0]
+        self.assertEqual(row["processing_date"], "2026-10-05")
+        self.assertEqual(row["run_time"], "18:00:00")
+        self.assertNotIn("manual", row)
+        self.assertNotIn("operator", row)
+        self.assertNotIn("note", row)
 
     def test_archive_rows_use_the_capture_time(self):
         # A cached copy must not look like a fresh observation: run_date and
@@ -478,48 +631,140 @@ class FetchFallbackTests(unittest.TestCase):
         self.assertIn("id_", get.call_args.args[0])
 
     def test_stale_capture_falls_back_to_save_page_now(self):
-        # A blocked day with only an old crawler copy asks Save Page Now for a
-        # current capture instead of waiting for the next scheduled crawl.
+        # A blocked final attempt with only an old crawler copy asks Save Page
+        # Now for a current capture instead of waiting for the next crawl.
         captured = datetime.now(timezone.utc) - timedelta(hours=40)
-        saved_at = datetime.now(timezone.utc)
-        with patch.object(track_1g, "latest_archive_capture",
-                          return_value=captured), \
+        saved_at = datetime.now(timezone.utc).replace(microsecond=0)
+        responses = [
+            _response(403, "<title>Just a moment...</title>",
+                      {"cf-mitigated": "challenge"}),
+            _response(200, self.TABLE),
+        ]
+        with patch.object(track_1g, "is_final_attempt", return_value=True), \
+             patch.object(track_1g, "latest_archive_capture",
+                          side_effect=[captured, saved_at]), \
              patch.object(track_1g, "save_page_now",
-                          return_value=(self.TABLE, saved_at)) as save, \
+                          return_value=saved_at) as save, \
              patch.object(track_1g.requests, "get",
-                          return_value=_response(
-                              403, "<title>Just a moment...</title>",
-                              {"cf-mitigated": "challenge"})):
+                          side_effect=responses) as get:
+            html, observed_at, source = track_1g.fetch_isd_page()
+        self.assertEqual(source, "archive")
+        self.assertEqual(html, self.TABLE)
+        self.assertEqual(observed_at, saved_at)
+        save.assert_called_once_with()
+        self.assertEqual(get.call_count, 2)
+        self.assertIn(saved_at.strftime("%Y%m%d%H%M%S"),
+                      get.call_args_list[1].args[0])
+
+    def test_final_attempt_with_no_archive_capture_uses_spn(self):
+        # This is the 2026-12-01 case: CDX has no capture at all for the day.
+        saved_at = datetime.now(timezone.utc).replace(microsecond=0)
+        responses = [
+            _response(403, "<title>Just a moment...</title>",
+                      {"cf-mitigated": "challenge"}),
+            _response(200, self.TABLE),
+        ]
+        with patch.object(track_1g, "is_final_attempt", return_value=True), \
+             patch.object(track_1g, "latest_archive_capture",
+                          side_effect=[None, saved_at]), \
+             patch.object(track_1g, "save_page_now",
+                          return_value=saved_at) as save, \
+             patch.object(track_1g.requests, "get",
+                          side_effect=responses):
             html, observed_at, source = track_1g.fetch_isd_page()
         self.assertEqual(source, "archive")
         self.assertEqual(html, self.TABLE)
         self.assertEqual(observed_at, saved_at)
         save.assert_called_once_with()
 
-    def test_stale_capture_with_refused_save_page_now_is_reported(self):
+    def test_spn_capture_is_reread_from_cdx_when_the_index_lags(self):
+        # SPN success is not the page HTML. The new capture must appear through
+        # latest_archive_capture() before it is fetched and parsed.
         captured = datetime.now(timezone.utc) - timedelta(hours=40)
-        refusal = track_1g.IsdFetchError(
-            "the Internet Archive refused Save Page Now with HTTP 429")
+        saved_at = datetime.now(timezone.utc).replace(microsecond=0)
+        responses = [
+            _response(403, "<title>Just a moment...</title>",
+                      {"cf-mitigated": "challenge"}),
+            _response(200, self.TABLE),
+        ]
+        with patch.object(track_1g, "is_final_attempt", return_value=True), \
+             patch.object(track_1g, "latest_archive_capture",
+                          side_effect=[captured, captured, saved_at]) as index, \
+             patch.object(track_1g, "save_page_now", return_value=saved_at), \
+             patch.object(track_1g.requests, "get",
+                          side_effect=responses) as get, \
+             patch.object(track_1g.time, "sleep") as sleep:
+            html, observed_at, source = track_1g.fetch_isd_page()
+        self.assertEqual(source, "archive")
+        self.assertEqual(html, self.TABLE)
+        self.assertEqual(observed_at, saved_at)
+        self.assertEqual(index.call_count, 3)
+        sleep.assert_called_once_with(
+            track_1g.SAVE_PAGE_NOW_INDEX_POLL_INTERVAL_SECONDS)
+        self.assertIn(saved_at.strftime("%Y%m%d%H%M%S"),
+                      get.call_args_list[1].args[0])
+
+    def test_cdx_capture_older_than_the_spn_job_is_not_accepted(self):
+        # A same-day capture from before the SPN job is an earlier crawler
+        # copy, not the capture the job just produced. Waiting on it would
+        # parse the old table and report the day as already recorded.
+        saved_at = datetime(2026, 12, 1, 18, 10, tzinfo=timezone.utc)
+        older = saved_at - timedelta(minutes=5)
         with patch.object(track_1g, "latest_archive_capture",
+                          return_value=older), \
+             patch.object(track_1g.time, "sleep"):
+            with self.assertRaises(track_1g.IsdFetchError):
+                track_1g._wait_for_archive_capture(saved_at)
+
+    def test_early_attempt_does_not_use_save_page_now(self):
+        captured = datetime.now(timezone.utc) - timedelta(hours=40)
+        with patch.object(track_1g, "is_final_attempt", return_value=False), \
+             patch.object(track_1g, "latest_archive_capture",
+                          return_value=captured), \
+             patch.object(track_1g, "save_page_now") as save, \
+             patch.object(track_1g.requests, "get",
+                          return_value=_response(
+                              403, "<title>Just a moment...</title>",
+                              {"cf-mitigated": "challenge"})):
+            with self.assertRaises(track_1g.IsdFetchError):
+                track_1g.fetch_isd_page()
+        save.assert_not_called()
+
+    def test_refused_save_page_now_does_not_fall_back_to_older_capture(self):
+        # Even a capture inside MAX_ARCHIVE_AGE is not today's observation.
+        # A refused SPN job must stop the run, not parse that older table and
+        # let the workflow look successful.
+        now = datetime(2026, 12, 1, 18, 10, tzinfo=timezone.utc)
+        captured = now - timedelta(hours=20)
+        refusal = track_1g.IsdFetchError(
+            "the Internet Archive refused Save Page Now with HTTP 429. "
+            "Nothing was written; check the page manually")
+        with patch.object(track_1g, "datetime") as clock, \
+             patch.object(track_1g, "is_final_attempt", return_value=True), \
+             patch.object(track_1g, "latest_archive_capture",
                           return_value=captured), \
              patch.object(track_1g, "save_page_now", side_effect=refusal), \
              patch.object(track_1g.requests, "get",
                           return_value=_response(
                               403, "<title>Just a moment...</title>",
                               {"cf-mitigated": "challenge"})) as get:
+            clock.now.return_value = now
             with self.assertRaises(track_1g.IsdFetchError) as raised:
                 track_1g.fetch_isd_page()
         message = str(raised.exception)
-        self.assertIn("40.0 h old", message)
+        self.assertIn("live page answered", message)
         self.assertIn("Save Page Now", message)
         self.assertIn("refused", message)
+        self.assertIn("HTTP 429", message)
         self.assertIn("Nothing was written", message)
-        self.assertEqual(get.call_count, 1)  # the stale copy is never fetched
+        self.assertEqual(get.call_count, 1)  # the older copy is never fetched
 
-    def test_missing_capture_is_reported_after_save_page_now_refuses(self):
+    def test_save_page_now_refusal_is_reported_when_no_capture_exists(self):
         refusal = track_1g.IsdFetchError(
-            "the Internet Archive refused Save Page Now with HTTP 403")
-        with patch.object(track_1g, "latest_archive_capture",
+            "the Internet Archive refused Save Page Now with HTTP 403. "
+            "Nothing was written; check the page manually")
+        with patch.object(track_1g, "is_final_attempt", return_value=True), \
+             patch.object(track_1g, "latest_archive_capture",
                           return_value=None), \
              patch.object(track_1g, "save_page_now", side_effect=refusal), \
              patch.object(track_1g.requests, "get",
@@ -529,8 +774,9 @@ class FetchFallbackTests(unittest.TestCase):
             with self.assertRaises(track_1g.IsdFetchError) as raised:
                 track_1g.fetch_isd_page()
         message = str(raised.exception)
-        self.assertIn("has no capture", message)
+        self.assertIn("live page answered", message)
         self.assertIn("Save Page Now", message)
+        self.assertIn("HTTP 403", message)
         self.assertIn("page manually", message)
 
     def test_challenged_archive_copy_is_reported(self):
@@ -550,41 +796,56 @@ class FetchFallbackTests(unittest.TestCase):
 
 
 class SavePageNowTests(unittest.TestCase):
-    def test_uses_content_location_capture(self):
-        saved_at = datetime.now(timezone.utc)
-        stamp = saved_at.strftime("%Y%m%d%H%M%S")
-        spn = _response(200, "saved", {
-            "Content-Location": f"/web/{stamp}/{track_1g.ISD_URL}",
-        })
-        archived = _response(200, FetchFallbackTests.TABLE)
-        with patch.object(track_1g.requests, "get",
-                          side_effect=[spn, archived]) as get:
-            html, observed_at = track_1g.save_page_now()
-        self.assertEqual(html, FetchFallbackTests.TABLE)
-        self.assertEqual(observed_at, saved_at.replace(microsecond=0))
-        self.assertEqual(get.call_count, 2)
-        self.assertEqual(get.call_args_list[0].args[0],
-                         track_1g.SAVE_PAGE_NOW_URL + track_1g.ISD_URL)
-        self.assertIn(stamp, get.call_args_list[1].args[0])
-        self.assertIn("id_", get.call_args_list[1].args[0])
+    CREDS = {
+        "IA_ACCESS_KEY": "access-key",
+        "IA_SECRET_KEY": "secret-key",
+    }
 
-    def test_uses_memento_link_when_content_location_is_missing(self):
-        saved_at = datetime.now(timezone.utc)
+    @staticmethod
+    def _submit_response(job_id="spn2-test-job"):
+        return _json_response({"url": track_1g.ISD_URL, "job_id": job_id})
+
+    def test_submits_authenticated_job_and_polls_to_success(self):
+        saved_at = datetime.now(timezone.utc).replace(microsecond=0)
         stamp = saved_at.strftime("%Y%m%d%H%M%S")
-        spn = _response(200, "saved", {
-            "Link": f'<https://web.archive.org/web/{stamp}/{track_1g.ISD_URL}>; '
-                    f'rel="memento"',
+        pending = _json_response({"status": "pending",
+                                  "job_id": "spn2-test-job"})
+        success = _json_response({"status": "success",
+                                  "job_id": "spn2-test-job",
+                                  "timestamp": stamp})
+        with patch.dict(os.environ, self.CREDS), \
+             patch.object(track_1g.requests, "post",
+                          return_value=self._submit_response()) as post, \
+             patch.object(track_1g.requests, "get",
+                          side_effect=[pending, success]) as get, \
+             patch.object(track_1g.time, "sleep") as sleep, \
+             patch("sys.stderr"):
+            captured_at = track_1g.save_page_now()
+
+        self.assertEqual(captured_at, saved_at)
+        self.assertEqual(post.call_args.args[0], track_1g.SAVE_PAGE_NOW_URL)
+        # Default SPN mode is 200-only. capture_all would store a Cloudflare
+        # challenge as if it were the processing table.
+        self.assertEqual(post.call_args.kwargs["data"], {
+            "url": track_1g.ISD_URL,
         })
-        archived = _response(200, FetchFallbackTests.TABLE)
-        with patch.object(track_1g.requests, "get",
-                          side_effect=[spn, archived]):
-            html, observed_at = track_1g.save_page_now()
-        self.assertEqual(html, FetchFallbackTests.TABLE)
-        self.assertEqual(observed_at, saved_at.replace(microsecond=0))
+        headers = post.call_args.kwargs["headers"]
+        self.assertEqual(headers["Authorization"],
+                         "LOW access-key:secret-key")
+        self.assertEqual(headers["Accept"], "application/json")
+        status_url = get.call_args_list[0].args[0]
+        self.assertTrue(status_url.startswith(
+            track_1g.SAVE_PAGE_NOW_STATUS_URL.format(
+                job_id="spn2-test-job")))
+        self.assertRegex(status_url, r"\?timestamp=\d+$")
+        self.assertEqual(headers, get.call_args_list[0].kwargs["headers"])
+        sleep.assert_called_once_with(
+            track_1g.SAVE_PAGE_NOW_POLL_INTERVAL_SECONDS)
 
     def test_refusal_reports_status_and_retry_after(self):
         response = _response(429, "slow down", {"Retry-After": "7"})
-        with patch.object(track_1g.requests, "get", return_value=response):
+        with patch.dict(os.environ, self.CREDS), \
+             patch.object(track_1g.requests, "post", return_value=response):
             with self.assertRaises(track_1g.IsdFetchError) as raised:
                 track_1g.save_page_now()
         message = str(raised.exception)
@@ -593,12 +854,78 @@ class SavePageNowTests(unittest.TestCase):
         self.assertIn("Retry-After: 7", message)
         self.assertIn("Nothing was written", message)
 
+    def test_spn_job_error_is_reported(self):
+        status = _json_response({
+            "status": "error",
+            "job_id": "spn2-test-job",
+            "status_ext": "error:too-many-daily-captures",
+            "message": "Daily capture limit reached",
+        })
+        with patch.dict(os.environ, self.CREDS), \
+             patch.object(track_1g.requests, "post",
+                          return_value=self._submit_response()), \
+             patch.object(track_1g.requests, "get", return_value=status):
+            with self.assertRaises(track_1g.IsdFetchError) as raised:
+                track_1g.save_page_now()
+        message = str(raised.exception)
+        self.assertIn("spn2-test-job", message)
+        self.assertIn("too-many-daily-captures", message)
+        self.assertIn("Daily capture limit reached", message)
+        self.assertIn("Nothing was written", message)
+
+    def test_spn_capture_that_landed_on_a_blocked_page_is_reported(self):
+        saved_at = datetime.now(timezone.utc).replace(microsecond=0)
+        status = _json_response({
+            "status": "success",
+            "job_id": "spn2-test-job",
+            "timestamp": saved_at.strftime("%Y%m%d%H%M%S"),
+            "http_status": 403,
+        })
+        with patch.dict(os.environ, self.CREDS), \
+             patch.object(track_1g.requests, "post",
+                          return_value=self._submit_response()), \
+             patch.object(track_1g.requests, "get", return_value=status):
+            with self.assertRaises(track_1g.IsdFetchError) as raised:
+                track_1g.save_page_now()
+        message = str(raised.exception)
+        self.assertIn("HTTP 403", message)
+        self.assertIn("not usable", message)
+        self.assertIn("Nothing was written", message)
+
+    def test_pending_job_times_out_with_a_bounded_wait(self):
+        pending = _json_response({"status": "pending",
+                                  "job_id": "spn2-test-job"})
+        with patch.dict(os.environ, self.CREDS), \
+             patch.object(track_1g.requests, "post",
+                          return_value=self._submit_response()), \
+             patch.object(track_1g.requests, "get",
+                          return_value=pending) as get, \
+             patch.object(track_1g.time, "sleep"):
+            with self.assertRaises(track_1g.IsdFetchError) as raised:
+                track_1g.save_page_now()
+        message = str(raised.exception)
+        self.assertIn("did not finish", message)
+        self.assertIn("180 seconds", message)
+        self.assertEqual(get.call_count, track_1g.SAVE_PAGE_NOW_POLL_ATTEMPTS)
+
+    def test_missing_credentials_is_a_setup_error(self):
+        with patch.dict(os.environ, {}, clear=True), \
+             patch.object(track_1g.requests, "post") as post:
+            with self.assertRaises(track_1g.IsdFetchError) as raised:
+                track_1g.save_page_now()
+        message = str(raised.exception)
+        self.assertIn("IA_ACCESS_KEY", message)
+        self.assertIn("IA_SECRET_KEY", message)
+        self.assertIn("archive.org/account/s3.php", message)
+        post.assert_not_called()
+
     def test_runtime_error_header_is_reported(self):
         response = _response(200, "saved", {
             "X-Archive-Wayback-Runtime-Error": "RobotAccessControlException: "
                                                   "Blocked By Robots",
         })
-        with patch.object(track_1g.requests, "get", return_value=response):
+        with patch.dict(os.environ, self.CREDS), \
+             patch.object(track_1g.requests, "post", return_value=response):
             with self.assertRaises(track_1g.IsdFetchError) as raised:
                 track_1g.save_page_now()
         self.assertIn("Blocked By Robots", str(raised.exception))
@@ -610,7 +937,8 @@ class SavePageNowTests(unittest.TestCase):
             "<script>var noisy = true;</script></head>"
             "<body><h1>Service unavailable</h1></body></html>",
         )
-        with patch.object(track_1g.requests, "get", return_value=response):
+        with patch.dict(os.environ, self.CREDS), \
+             patch.object(track_1g.requests, "post", return_value=response):
             with self.assertRaises(track_1g.IsdFetchError) as raised:
                 track_1g.save_page_now()
         message = str(raised.exception)
@@ -623,10 +951,13 @@ class SavePageNowTests(unittest.TestCase):
     def test_older_capture_is_refused(self):
         old = datetime.now(timezone.utc) - timedelta(days=1)
         stamp = old.strftime("%Y%m%d%H%M%S")
-        response = _response(200, "saved", {
-            "Content-Location": f"/web/{stamp}/{track_1g.ISD_URL}",
-        })
-        with patch.object(track_1g.requests, "get", return_value=response):
+        success = _json_response({"status": "success",
+                                  "job_id": "spn2-test-job",
+                                  "timestamp": stamp})
+        with patch.dict(os.environ, self.CREDS), \
+             patch.object(track_1g.requests, "post",
+                          return_value=self._submit_response()), \
+             patch.object(track_1g.requests, "get", return_value=success):
             with self.assertRaises(track_1g.IsdFetchError) as raised:
                 track_1g.save_page_now()
         self.assertIn("older capture", str(raised.exception))
@@ -743,6 +1074,131 @@ class ArchiveRetryTests(unittest.TestCase):
                          [7.0, 7.0])
 
 
+class MissingDayTests(unittest.TestCase):
+    @staticmethod
+    def _rows(last_run="2026-11-30"):
+        return [
+            {"run_date": "2026-11-29", "category": "1G",
+             "processing_date": "2026-10-01", "lag_days": 59},
+            {"run_date": last_run, "category": "1G",
+             "processing_date": "2026-10-03", "lag_days": 58},
+            {"run_date": "2026-12-01", "category": "1G",
+             "processing_date": "2026-10-03", "lag_days": 59,
+             "carried_forward": True},
+        ]
+
+    def test_one_carried_day_is_not_the_alert_threshold(self):
+        self.assertEqual(
+            track_1g.missing_days_since_verified(
+                self._rows(), today=date(2026, 12, 1)),
+            1,
+        )
+
+    def test_two_days_without_a_verified_row_cross_the_threshold(self):
+        self.assertEqual(
+            track_1g.missing_days_since_verified(
+                self._rows(), today=date(2026, 12, 2)),
+            2,
+        )
+
+    def test_carried_rows_never_reset_the_streak(self):
+        rows = self._rows()
+        rows.append({"run_date": "2026-12-02", "category": "1G",
+                     "processing_date": "2026-10-03", "lag_days": 60,
+                     "carried_forward": True})
+        self.assertEqual(
+            track_1g.missing_days_since_verified(rows, today=date(2026, 12, 2)),
+            2,
+        )
+
+    def test_no_verified_row_is_unknown_not_zero(self):
+        rows = [{"run_date": "2026-12-01", "category": "1G",
+                 "processing_date": "2026-10-03", "lag_days": 59,
+                 "carried_forward": True}]
+        self.assertIsNone(
+            track_1g.missing_days_since_verified(rows, today=date(2026, 12, 1))
+        )
+
+    def test_other_categories_and_bad_dates_do_not_reset_the_1g_streak(self):
+        rows = [
+            {"run_date": "2026-11-30", "category": "1G",
+             "processing_date": "2026-10-03"},
+            {"run_date": "2026-12-02", "category": "4",
+             "processing_date": "2026-10-01"},
+            {"run_date": "2026-12-02", "category": "1G",
+             "processing_date": "not-a-date"},
+        ]
+        self.assertEqual(
+            track_1g.missing_days_since_verified(rows, today=date(2026, 12, 2)),
+            2,
+        )
+
+
+class MainStaleSourceTests(unittest.TestCase):
+    @staticmethod
+    def _frozen_now(moment):
+        class FrozenDateTime(datetime):
+            @classmethod
+            def now(cls, tz=None):
+                return moment.astimezone(tz) if tz else moment
+        return FrozenDateTime
+
+    def _run_final_archive_attempt(self, last_verified, now):
+        rows = [{
+            "run_date": last_verified, "category": "1G",
+            "processing_date": "2026-10-03", "lag_days": 58,
+        }]
+        captured = datetime(2026, 11, 30, 17, 0, tzinfo=timezone.utc)
+        with patch.object(track_1g, "fetch_isd_page",
+                          return_value=("<html></html>", captured, "archive")), \
+             patch.object(track_1g, "_archive_source_html",
+                          return_value="source-artifacts/stamp-1g/test.html"), \
+             patch.object(track_1g, "find_all_stamp_dates",
+                          return_value={"1G": date(2026, 10, 3)}), \
+             patch.object(track_1g, "append_tracking_rows", return_value=0), \
+             patch.object(track_1g, "append_carried_forward_row", return_value=1), \
+             patch.object(track_1g, "load_history", return_value=rows), \
+             patch.object(track_1g, "is_final_attempt", return_value=True), \
+             patch.object(track_1g, "datetime", self._frozen_now(now)), \
+             patch("sys.stdout"), patch("sys.stderr"):
+            return track_1g.main([])
+
+    def test_one_carried_day_does_not_fail_the_final_run(self):
+        self._run_final_archive_attempt(
+            "2026-11-30",
+            datetime(2026, 12, 1, 18, 10, tzinfo=timezone.utc),
+        )
+
+    def test_two_missing_days_fail_the_final_run(self):
+        with self.assertRaises(SystemExit) as raised:
+            self._run_final_archive_attempt(
+                "2026-11-30",
+                datetime(2026, 12, 2, 18, 10, tzinfo=timezone.utc),
+            )
+        self.assertEqual(raised.exception.code, 1)
+
+    def test_save_page_now_refusal_fails_even_on_the_first_missing_day(self):
+        # SPN is the last fresh-capture route. A refusal must not become a
+        # green send-off just because the two-day threshold has not been met.
+        with patch.object(
+                track_1g, "fetch_isd_page",
+                side_effect=track_1g.SavePageNowError(
+                    "the Internet Archive refused Save Page Now with HTTP 429")), \
+             patch.object(track_1g, "append_carried_forward_row",
+                          return_value=1) as carried, \
+             patch.object(track_1g, "find_all_stamp_dates") as parse, \
+             patch.object(track_1g, "is_final_attempt", return_value=True), \
+             patch.object(track_1g, "datetime",
+                          self._frozen_now(datetime(
+                              2026, 12, 1, 18, 10, tzinfo=timezone.utc))), \
+             patch("sys.stdout"), patch("sys.stderr"):
+            with self.assertRaises(SystemExit) as raised:
+                track_1g.main([])
+        self.assertEqual(raised.exception.code, 1)
+        carried.assert_called_once_with()
+        parse.assert_not_called()
+
+
 class FinalAttemptTests(unittest.TestCase):
     def test_a_morning_run_only_skips(self):
         self.assertFalse(track_1g.is_final_attempt(
@@ -750,7 +1206,7 @@ class FinalAttemptTests(unittest.TestCase):
 
     def test_a_late_delivered_slot_still_reports_a_lost_day(self):
         # GitHub can hand a 02:17 slot over at 23:00; by then the evening
-        # capture has passed, so "already recorded" means the day is lost.
+        # capture has passed, so the final-attempt checks still apply.
         self.assertTrue(track_1g.is_final_attempt(
             datetime(2026, 12, 1, 23, 0, tzinfo=timezone.utc)))
 

@@ -30,6 +30,9 @@ jobs:
     # cannot start a scrape (and a skipped job sends no failure notification).
     if: github.event_name != 'workflow_dispatch' || github.event.inputs.confirm == 'run'
     runs-on: ubuntu-latest
+    concurrency:
+      group: scrape-writer
+      cancel-in-progress: false
     permissions:
       contents: write   # needed to commit data/*.json back to the repo
     steps:
@@ -75,6 +78,10 @@ jobs:
         continue-on-error: true
         run: node tools/scrape-embassies.mjs
 
+      - name: Record per-office ingestion attempts
+        if: always()
+        run: node tools/record-attempt.mjs --stream embassies --from-manifest
+
       - name: Verify embassy checksums
         run: node tools/verify-embassy-checksums.mjs
 
@@ -93,6 +100,14 @@ jobs:
         # and freshness agree. A total that fell or a report date that moved
         # backwards aborts here; a bad ingest can never bless itself.
         run: node tools/verify-data-invariants.mjs --write-baseline
+
+      - name: Record anomaly review candidates
+        if: always()
+        run: node tools/anomaly-check.mjs --write
+
+      - name: Refresh OCR quarantine queue
+        if: always()
+        run: node tools/ocr-review.mjs --refresh
 
       - name: Verify the full site build
         id: build
@@ -117,15 +132,25 @@ jobs:
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add -A
           git diff --staged --quiet || git commit -m "data: record $(date -u +%F) official decisions"
-          # A failed push (e.g. a concurrent run committed first) is safe to
-          # ignore: the embassy file is cumulative, so the next run re-derives
-          # any missing rows by IRL dedupe and reconciles automatically.
-          git push || echo "push failed - next scheduled run reconciles"
+          # A concurrent data writer can take the branch between staging and
+          # pushing. Rebase and retry instead of treating a lost push as a
+          # future run's problem: a scrape observation must not disappear from
+          # the only run that saw it.
+          for attempt in 1 2 3 4 5; do
+            if git push; then
+              echo "pushed on attempt $attempt"
+              exit 0
+            fi
+            git pull --rebase --autostash origin "${GITHUB_REF_NAME:-main}"
+            sleep 5
+          done
+          echo "::error::could not push data after 5 attempts"
+          exit 1
 
       # The retention workflow is manual-only, so the daily purge rides this
       # schedule. always() keeps it running when an earlier scrape step fails:
       # the endpoint prunes by age, not by whether this run produced new data.
-      - name: Purge expired retention rows
+      - name: Purge expired feedback rows, conversion events and rate-limit counters
         if: always()
         env:
           APP_BASE_URL: ${{ vars.APP_BASE_URL || 'https://irishvisaupdatetracker.pages.dev' }}

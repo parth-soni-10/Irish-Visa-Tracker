@@ -17,6 +17,15 @@ never stored in this repository and must not be pasted into chat or committed.
   `https://` origin; absent means no old-host redirect).
 - Optional monitoring secret: `ALERT_WEBHOOK_URL` (GitHub Actions and the
   separate monitoring Worker).
+- Monitor Worker secret `MONITOR_READ_SECRET` (read-only `GET /heartbeats`)
+  and its D1 binding `DB` for `dispatch_heartbeats`. The Worker uses the same
+  database as Pages; no new database is required. The Worker is configured but
+  not deployed.
+
+The raw evidence archive is in Git under `data/source-artifacts/`; see
+`docs/archive-policy.md` for the retention and restore decision. The daily
+source contract, stream freshness, OCR review and reconciliation files are
+derived/audit JSON, not user data.
 
 ## Cloudflare analytics (read-only)
 
@@ -103,9 +112,9 @@ deleting is the one nothing new follows. The daily **Scrape Visa Decisions**
 workflow runs `tools/retention-purge.sh` with `X-Cron-Secret`
 (`ALERTS_CRON_SECRET` or `SCRAPER_CRON_SECRET`); an admin bearer token works
 too. The response reports both the expired rows `found` and the rows `deleted`,
-and a count or delete failure, or a table with `found > 0` and `deleted === 0`,
-returns HTTP 500 with `ok: false`, so a failed prune cannot pass as a clean
-zero-row run. The workflow fails instead of
+and a count or delete failure, or a table with more expired rows `found` than
+`deleted`, returns HTTP 500 with `ok: false`, so a failed prune cannot pass as a
+clean run. The workflow fails instead of
 skipping when no secret is configured, and its failures are forwarded by
 **Cron Failure Alerts**.
 
@@ -126,33 +135,48 @@ TLS-impersonating client and public readers (r.jina.ai, Google's translate
 proxy, allorigins) are challenged too, so no plain HTTP route reaches the page
 directly.
 
-The tracker first asks Internet Archive's anonymous Save Page Now endpoint for
-a fresh capture. This is best-effort: Save Page Now is rate-limited and its
-crawler can meet the same challenge. A refusal is reported with the archive's
-HTTP status and `Retry-After`, and nothing is written. If Save Page Now is
-unavailable, the tracker falls back to the newest crawler capture of the same
-URL: the CDX index picks the last HTTP 200 capture and the
-`…/web/<timestamp>id_/<url>` endpoint returns the original HTML. Rows from that
-copy are dated by the capture time, not by the run date, so a cached table is
-never recorded as a fresh observation. Captures older than 36 hours are
-refused; the crawler captures this page about twice a day (09:00 and 17:00
-UTC). If the archive has no usable copy the run exits non-zero. When its rows
-add nothing while today has no observation, the run still writes today's row
-from the last date it actually saw, flagged `carried_forward: true`; a later
-real read replaces that row, so a blocked day is not a hole and cannot be
-mistaken for an observation. Any run from 18:00 UTC then fails (the commit
-step runs with `if: always()`, so the carried row still lands); earlier runs
-are before the evening capture that can still cover the day, so they exit 0
-with a `SKIP:` and **Cron Failure Alerts** pages once, only when the whole day
-is lost. A human can also record the date shown on the page through the
+The tracker reads the newest crawler capture of the same URL from the CDX
+index: it picks the last HTTP 200 capture and the
+`…/web/<timestamp>id_/<url>` endpoint returns the original HTML. At the final
+attempt (any run from 18:00 UTC), if there is no capture for today, it submits
+an authenticated Save Page Now 2 job, polls `/save/status/<job_id>` every five
+seconds for up to three minutes, then waits up to one minute for CDX to expose
+the capture and reads it through `latest_archive_capture()`. The SPN response
+is never parsed as page HTML. The request uses SPN's default HTTP-200-only
+mode; `capture_all` is never set, so a Cloudflare challenge cannot be stored
+as data. A refusal is reported with the archive's HTTP status and
+`Retry-After`, and fails the run; an older crawler capture is not parsed as a
+substitute. The on-demand path requires the GitHub Actions secrets
+`IA_ACCESS_KEY` and `IA_SECRET_KEY` from
+<https://archive.org/account/s3.php>; without them the final attempt cannot
+submit a job. Earlier runs can still use a usable crawler capture. Rows
+from an archive copy are dated by the capture time, not by the
+run date, so a cached table is never recorded as a fresh observation. Captures
+older than 36 hours are refused; the crawler captures this page about twice a
+day (09:00 and 17:00 UTC). If the archive has no usable copy, the run writes
+today's row from the last date it actually saw, flagged
+`carried_forward: true`; a later real read replaces that row, so a blocked day
+is not a hole and cannot be mistaken for an observation. The 17:40 UTC
+recovery attempt runs after the archive's ~17:00 capture but before the final
+alert hour. The final attempt (the 18:10 slot, or any run that lands after
+18:00 UTC) is the one that asks Save Page Now for a fresh capture. A Save Page
+Now failure exits non-zero immediately, even when a usable older crawler
+capture exists. Otherwise that final run fails only after two consecutive days
+have no verified observation; one carried day is a warning, not a failure. The
+commit step runs with `if:
+always()`, so the carried row still lands. Earlier runs exit 0 with a `SKIP:`
+because a later capture can still cover the day. The monitor also checks
+`data/stamp_1g.json` independently and applies the same two-day threshold. A
+human can also record the date shown on the page through the
 **Track Stamp 1G Processing Date** workflow's `processing_date` input. That
 writes a row with `manual: true`, `operator`, `note` and the entry time; it
 does not scrape, does not overwrite an automated row, and rejects a date older
 than the newest verified one.
 
 The same challenge blocks the Dublin decisions table and the IRP renewal queue
-in `tools/scrape-embassies.mjs`. Both use Save Page Now as a best-effort fresh
-capture, then fall back to the newest archive capture when the live read fails.
+in `tools/scrape-embassies.mjs`. Both read the newest archive capture when the
+live read fails, then ask Save Page Now for a best-effort fresh capture when
+that copy is missing or older than the stored snapshot.
 Rows are dated by the capture, and a capture older than the stored report is
 refused, so a long block cannot rewind the site. A capture on the same report
 date is accepted only when its capture time is later than the stored check, so
@@ -172,7 +196,8 @@ while the other offices still commit.
 | `ALERT_WEBHOOK_URL` | Optional shared alert destination | External uptime and cron-failure alerts have no out-of-band delivery |
 | `SCRAPER_CRON_SECRET` | Configured | `/api/alerts/run` and `/api/digest/send` return 503; the daily retention purge cannot authenticate |
 | `ALERTS_CRON_SECRET` | Optional alias for `SCRAPER_CRON_SECRET` | The monitor Worker falls back to `SCRAPER_CRON_SECRET` for direct cron calls |
-| `GITHUB_DISPATCH_TOKEN` | Monitor Worker secret | The Worker cannot dispatch `scrape.yml`, `source-contract.yml` or `track_1g.yml`; GitHub's own schedules remain a second channel |
+| `GITHUB_DISPATCH_TOKEN` | Monitor Worker secret | The Worker cannot dispatch `scrape.yml` or `source-contract.yml`; GitHub's own schedules remain a second channel |
+| `IA_ACCESS_KEY` / `IA_SECRET_KEY` | Required GitHub Actions secrets for the final 1G fallback | The final 1G attempt cannot submit an authenticated Save Page Now job, so it fails instead of parsing an older crawler capture; earlier runs can still use a usable capture |
 | `TELEGRAM_BOT_TOKEN` | Configured (deployment secret) | Telegram alerts report disabled |
 | `TELEGRAM_WEBHOOK_SECRET` | Configured (deployment secret) | The Telegram webhook rejects every update with 503 |
 | `FEEDBACK_NOTIFY_SECRET` | Optional | `/notify` replies that form notifications are not configured; suggestions, complaints and data-error reports are stored but not forwarded |
@@ -299,35 +324,41 @@ Sentry was removed by product decision on 2026-11-12. The supported stack is:
   Functions (live tail and dashboard Functions view).
 - `monitoring/wrangler.toml` — a separate Worker with Workers Logs and
   `logpush = true`; it checks `/api/health` and per-office freshness every ten
-  minutes, dispatches the scrape and source-contract workflows, and runs the
-  Stamp 1G evening workflow at 17:30 UTC. Deploy it with
+  minutes, and dispatches the scrape and source-contract workflows. It does not
+  schedule the 1G workflow. Deploy it with
   `npx wrangler deploy --config monitoring/wrangler.toml` and set its
   `ALERT_WEBHOOK_URL`, `GITHUB_DISPATCH_TOKEN` and cron-secret secrets.
 - `data/source-artifacts/` — raw fetched PDF/ODS/HTML bytes, deduplicated by
-  SHA-256 and bounded to 30 files per office. They are committed for audit and
-  `tools/replay-source.mjs`, but excluded from the published Pages assets.
+  SHA-256 and bounded to 30 files per office. Embassy artifacts are indexed for
+  `tools/replay-source.mjs`; Stamp 1G raw pages are not indexed. They are
+  committed for audit but excluded from the published Pages assets.
 - `.github/workflows/uptime.yml` — an external, independent readiness and data
-  freshness check every 15 minutes.
+  freshness fallback every six hours; the monitor Worker is the ten-minute
+  primary probe.
 - `.github/workflows/cron-failure-alerts.yml` — posts failed scheduled scraper,
   alert, digest, ML and data workflows to `ALERT_WEBHOOK_URL`.
 
 Cloudflare Pages Functions do not persist logs and cannot use Workers Logs or
 Workers Logpush. App errors therefore use the live structured stream; the
-separate monitoring Worker is the persisted Workers Logs/Logpush path. Logpush
-requires a Workers Paid plan and an account-level Logpush job with an R2/S3 or
-log-provider destination.
+separate monitoring Worker is the configured-but-not-deployed Workers
+Logs/Logpush path. Logpush requires a Workers Paid plan and an account-level
+Logpush job with an R2/S3 or log-provider destination.
 
 See [`docs/monitoring.md`](monitoring.md) for deployment and verification
 commands.
 
 ## Raw source archive and replay
 
-Both scrapers archive the exact fetched bytes before parsing under
-`data/source-artifacts/` (not R2 or D1). `data/source-artifacts/index.json`
-records the office, URL, byte length, content type, SHA-256, report date and
-row checksum. Identical bytes are stored once; each office keeps the newest 30
-artifacts. The directory is committed to the repository for audit but is
-excluded from the published Pages assets.
+The decision scraper and the Stamp 1G tracker archive the fetched source before
+parsing under `data/source-artifacts/` (not R2 or D1).
+`data/source-artifacts/index.json` records the embassy artifacts' office, URL,
+byte length, content type, SHA-256, report date and row checksum. Identical
+bytes are stored once; each office keeps the newest 30 artifacts. Stamp 1G pages
+are written to `data/source-artifacts/stamp-1g/<capture>-<sha>.html` before
+`find_all_stamp_dates()` runs, deduplicated by SHA-256 and pruned to the newest
+30 pages; they do not write the shared embassy index. A parse failure therefore
+still commits the raw HTML and the run stays red. The directory is committed to
+the repository for audit but is excluded from the published Pages assets.
 
 ```bash
 node tools/replay-source.mjs --office abuja --sha <sha256>
@@ -341,13 +372,14 @@ path for an OCR misread or a parser regression.
 ## Schedulers
 
 Pages Functions do not support Cloudflare cron triggers, so the separate
-`monitoring` Worker is configured to own them (seven schedules in
-`monitoring/wrangler.toml`): once deployed, it dispatches `scrape.yml`,
-`source-contract.yml` and `track_1g.yml`, calls retention and alert endpoints
-directly, and runs the ten-minute freshness dead-man. The 17:30 UTC `track_1g`
-dispatch is the reliable evening attempt after the archive's ~17:00 capture;
-the GitHub Actions schedules remain a second channel and still run if
-Cloudflare is unavailable.
+`monitoring` Worker is configured but not deployed (five schedules in
+`monitoring/wrangler.toml`). Once deployed, it would dispatch `scrape.yml` and
+`source-contract.yml`, call the alert endpoint directly, and run the ten-minute
+freshness dead-man; it does not run retention or dispatch `track_1g.yml`.
+Until it is deployed, the GitHub Actions schedules are the only active
+schedulers, and `scrape.yml` is the only scheduled retention purge.
+`track_1g.yml` keeps all seven of its daily GitHub attempts; the Worker only
+monitors the published 1G freshness.
 
 The GitHub alert and digest workflows call their `/api/*` endpoints with
 `X-Cron-Secret` and skip with a workflow warning when the repository’s

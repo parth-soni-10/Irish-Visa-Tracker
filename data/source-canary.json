@@ -1,0 +1,42 @@
+{
+  "generated_at": "2026-12-01T17:31:37.068Z",
+  "mode": "live+archive+browser",
+  "results": [
+    {
+      "office": "dublin",
+      "url": "https://www.irishimmigration.ie/visa-decisions/",
+      "live": {
+        "ok": false,
+        "status": 403,
+        "bytes": 5768,
+        "ms": 73,
+        "challenge": true,
+        "markers": false,
+        "sample": "<!DOCTYPE html><html lang=\"en-US\"><head><title>Just a moment...</title><meta http-equiv=\"Content-Type\" content=\"text/html; charset=UTF-8\"><meta http-equiv=\"X-UA"
+      },
+      "archive": {
+        "ok": true,
+        "captured_at": "2026-11-22T15:26:23.000Z",
+        "markers": false
+      },
+      "browser": {
+        "ok": false,
+        "status": 403,
+        "bytes": 6149,
+        "challenge": true,
+        "markers": false
+      },
+      "alternate": null,
+      "save_page_now": null,
+      "healthy": false,
+      "recoverable": false,
+      "status": "unavailable"
+    }
+  ],
+  "summary": {
+    "offices": 1,
+    "live": 0,
+    "archive_only": 0,
+    "unavailable": 1
+  }
+}

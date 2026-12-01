@@ -40,3 +40,94 @@ export function formatStaleOffice(office, now = Date.now()) {
   const ageLabel = Number.isFinite(age) ? `${age.toFixed(1)}d` : 'unknown';
   return `${office && (office.name || office.slug) ? office.name || office.slug : 'unknown office'}: last success ${last}, age ${ageLabel} > limit ${limit}d`;
 }
+
+function isoDate(value) {
+  const text = String(value || '').slice(0, 10);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(text)) return null;
+  const parsed = Date.parse(`${text}T00:00:00Z`);
+  if (!Number.isFinite(parsed)) return null;
+  return new Date(parsed).toISOString().slice(0, 10) === text ? text : null;
+}
+
+/**
+ * The newest run date backed by a real Stamp 1G read. Carried-forward rows
+ * copy an old date because the source was unreadable, and other stamp
+ * categories cannot prove the 1G source was read; neither resets the streak.
+ */
+export function stamp1gLastVerified(rows, now = Date.now()) {
+  const current = new Date(now);
+  if (!Number.isFinite(current.getTime())) return null;
+  const today = current.toISOString().slice(0, 10);
+  let latest = null;
+  for (const row of Array.isArray(rows) ? rows : []) {
+    if (!row || row.carried_forward) continue;
+    if (String(row.category || '1G') !== '1G') continue;
+    if (!isoDate(row.processing_date)) continue;
+    const runDate = isoDate(row.run_date);
+    if (!runDate || runDate > today) continue;
+    if (!latest || runDate > latest) latest = runDate;
+  }
+  return latest;
+}
+
+/**
+ * Whole UTC calendar days after the newest verified Stamp 1G row. One means
+ * today is the first missing day; two is the stale-source alert threshold.
+ */
+export function stamp1gMissingDays(rows, now = Date.now()) {
+  const last = stamp1gLastVerified(rows, now);
+  if (!last) return Infinity;
+  const lastMs = Date.parse(`${last}T00:00:00Z`);
+  if (!Number.isFinite(lastMs)) return Infinity;
+  const current = new Date(now);
+  const todayMs = Date.UTC(
+    current.getUTCFullYear(),
+    current.getUTCMonth(),
+    current.getUTCDate()
+  );
+  return Math.max(0, Math.round((todayMs - lastMs) / DAY_MS));
+}
+
+const FINAL_ATTEMPT_UTC_MINUTE = 18 * 60 + 10;
+
+/** The scheduled 18:10 UTC attempt is the first point a missing day alerts. */
+export function stamp1gFinalAttemptReached(now = Date.now()) {
+  const current = new Date(now);
+  return Number.isFinite(current.getTime())
+    && current.getUTCHours() * 60 + current.getUTCMinutes() >= FINAL_ATTEMPT_UTC_MINUTE;
+}
+
+export function stamp1gIsStale(rows, now = Date.now()) {
+  return stamp1gFinalAttemptReached(now) && stamp1gMissingDays(rows, now) >= 2;
+}
+
+export function formatStaleStamp1G(rows, now = Date.now()) {
+  const last = stamp1gLastVerified(rows, now);
+  if (!last) return 'Stamp 1G: no verified observation on record';
+  const missing = stamp1gMissingDays(rows, now);
+  return `Stamp 1G: last verified ${last}, ${missing} consecutive day(s) without a verified observation (alert at 2)`;
+}
+
+/**
+ * Non-embassy streams (Stamp 1G, permits, community timelines) carry the same
+ * contract: a successful observation, the last attempt and a reason when the
+ * latest attempt failed. A missing record is not healthy.
+ */
+export function staleStreams(freshness, now = Date.now()) {
+  return ((freshness && freshness.streams) || []).filter((stream) => {
+    if (!stream) return false;
+    if (stream.status === 'failed' || stream.status === 'unknown') return true;
+    const last = Date.parse(stream.last_success_at || '');
+    if (!Number.isFinite(last)) return true;
+    const age = (now - last) / DAY_MS;
+    const limit = (Number(stream.cadence_days) || 1) + 1;
+    return age > limit;
+  });
+}
+
+export function formatStaleStream(stream) {
+  const name = stream && (stream.name || stream.id) ? stream.name || stream.id : 'unknown stream';
+  const reason = stream && stream.failure_reason ? `: ${stream.failure_reason}` : '';
+  const last = stream && stream.last_success_at ? stream.last_success_at : 'never';
+  return `${name}: ${stream && stream.status ? stream.status : 'unknown'} (last success ${last})${reason}`;
+}

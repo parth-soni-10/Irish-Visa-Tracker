@@ -4,7 +4,13 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 
-import { fetchArchivedPage, ingestOffice, savePageNow, validateOfficeSource } from '../tools/scrape-embassies.mjs';
+import {
+  fetchArchivedPage,
+  ingestIrpQueue,
+  ingestOffice,
+  savePageNow,
+  validateOfficeSource,
+} from '../tools/scrape-embassies.mjs';
 
 /**
  * Minimal text-layer PDF fixture, the same shape the real weekly and
@@ -422,6 +428,194 @@ test('Dublin refuses an earlier capture on the same report date', async () => {
       () => ingestOffice('dublin', DUBLIN, ctx),
       /not newer than the stored snapshot \(2026-11-30\).*Save Page Now also failed/
     );
+  } finally {
+    fs.rmSync(state.dir, { recursive: true, force: true });
+  }
+});
+
+const IRP_HTML =
+  '<html><body><table>' +
+  '<tr><td>Stamp Category</td><td>Submission Date</td></tr>' +
+  '<tr><td>1G</td><td>29/09/2026</td></tr>' +
+  '<tr><td>2, 2A, 1A</td><td>25/09/2026</td></tr>' +
+  '</table></body></html>';
+
+const IRP_CATEGORIES = [
+  { stamp: '1G', received_date: '2026-09-29' },
+  { stamp: '2, 2A, 1A', received_date: '2026-09-25' },
+];
+
+const IRP_STORED_CATEGORIES = [
+  { stamp: '1G', received_date: '2026-09-15' },
+  { stamp: '2, 2A, 1A', received_date: '2026-09-10' },
+];
+
+function writeStoredIrpQueue(state, overrides = {}) {
+  fs.writeFileSync(
+    path.join(state.dataDir, 'irp_queues.json'),
+    JSON.stringify({
+      as_of: '2026-11-30',
+      source_url: 'https://example.test/irp-renewal/',
+      categories: IRP_STORED_CATEGORIES,
+      ...overrides,
+    })
+  );
+}
+
+function irpContext(state, { html = '', fetchPage, fetchArchivedPage, savePageNow } = {}) {
+  return {
+    dataDir: state.dataDir,
+    manifest: state.manifest,
+    fetchPage: fetchPage || (async () => ({ text: async () => html })),
+    fetchArchivedPage: fetchArchivedPage || (async () => null),
+    savePageNow: savePageNow || (async () => {
+      throw new Error('unexpected Save Page Now request');
+    }),
+  };
+}
+
+function readStoredIrpQueue(state) {
+  return JSON.parse(
+    fs.readFileSync(path.join(state.dataDir, 'irp_queues.json'), 'utf8')
+  );
+}
+
+function blockedIrpContext(state, { archived = null, saved = null } = {}) {
+  const calls = { save: 0 };
+  const ctx = irpContext(state, {
+    fetchPage: async () => {
+      throw new Error('HTTP 403 for the IRP renewal queue');
+    },
+    fetchArchivedPage: async () => {
+      return archived;
+    },
+    savePageNow: async () => {
+      calls.save += 1;
+      return saved;
+    },
+  });
+  return { ctx, calls };
+}
+
+test('IRP queue falls back to a newer archive capture when the live page is blocked', async () => {
+  const state = setup();
+  writeStoredIrpQueue(state);
+
+  try {
+    const { ctx, calls } = blockedIrpContext(state, {
+      archived: { html: IRP_HTML, capturedAt: '2026-12-01T08:00:00.000Z' },
+    });
+    await ingestIrpQueue(ctx);
+
+    assert.equal(calls.save, 0, 'a newer archive capture is enough');
+    const stored = readStoredIrpQueue(state);
+    assert.equal(stored.as_of, '2026-12-01');
+    assert.equal(stored.fetched_at, '2026-12-01T08:00:00.000Z');
+    assert.deepEqual(stored.categories, IRP_CATEGORIES);
+    assert.equal(state.manifest.irp_queue.as_of, '2026-12-01');
+    assert.equal(state.manifest.irp_queue.categories, 2);
+  } finally {
+    fs.rmSync(state.dir, { recursive: true, force: true });
+  }
+});
+
+test('IRP queue asks Save Page Now when the newest archive capture is older', async () => {
+  const state = setup();
+  writeStoredIrpQueue(state);
+
+  try {
+    const { ctx, calls } = blockedIrpContext(state, {
+      archived: { html: IRP_HTML, capturedAt: '2026-11-22T15:26:20.000Z' },
+      saved: { html: IRP_HTML, capturedAt: '2026-12-01T12:00:00.000Z' },
+    });
+    await ingestIrpQueue(ctx);
+
+    assert.equal(calls.save, 1);
+    const stored = readStoredIrpQueue(state);
+    assert.equal(stored.as_of, '2026-12-01');
+    assert.equal(stored.fetched_at, '2026-12-01T12:00:00.000Z');
+    assert.deepEqual(stored.categories, IRP_CATEGORIES);
+  } finally {
+    fs.rmSync(state.dir, { recursive: true, force: true });
+  }
+});
+
+test('IRP queue refuses an earlier Save Page Now capture on the same date', async () => {
+  const state = setup();
+  writeStoredIrpQueue(state, { fetched_at: '2026-11-30T16:00:00.000Z' });
+  const before = fs.readFileSync(path.join(state.dataDir, 'irp_queues.json'), 'utf8');
+
+  try {
+    const { ctx } = blockedIrpContext(state, {
+      archived: { html: IRP_HTML, capturedAt: '2026-11-22T15:26:20.000Z' },
+      saved: { html: IRP_HTML, capturedAt: '2026-11-30T12:00:00.000Z' },
+    });
+    await assert.rejects(
+      () => ingestIrpQueue(ctx),
+      /not newer than the stored snapshot \(2026-11-30\).*Save Page Now also failed/
+    );
+
+    assert.equal(
+      fs.readFileSync(path.join(state.dataDir, 'irp_queues.json'), 'utf8'),
+      before,
+      'a refused capture leaves the stored queue untouched'
+    );
+  } finally {
+    fs.rmSync(state.dir, { recursive: true, force: true });
+  }
+});
+
+test('IRP queue accepts a later capture on the same report date', async () => {
+  const state = setup();
+  writeStoredIrpQueue(state, {
+    categories: IRP_CATEGORIES,
+    fetched_at: '2026-11-30T10:00:00.000Z',
+  });
+
+  try {
+    const { ctx, calls } = blockedIrpContext(state, {
+      archived: { html: IRP_HTML, capturedAt: '2026-11-30T16:18:33.000Z' },
+    });
+    await ingestIrpQueue(ctx);
+
+    assert.equal(calls.save, 0, 'a later same-date capture is enough');
+    const stored = readStoredIrpQueue(state);
+    assert.equal(stored.as_of, '2026-11-30');
+    assert.equal(
+      stored.fetched_at,
+      '2026-11-30T16:18:33.000Z',
+      'the accepted capture time becomes the next comparison point'
+    );
+    assert.deepEqual(stored.categories, IRP_CATEGORIES);
+  } finally {
+    fs.rmSync(state.dir, { recursive: true, force: true });
+  }
+});
+
+test('IRP queue does not touch the archive when the live page succeeds', async () => {
+  const state = setup();
+  writeStoredIrpQueue(state, { categories: IRP_CATEGORIES });
+  let archiveCalls = 0;
+  let saveCalls = 0;
+
+  try {
+    await ingestIrpQueue(irpContext(state, {
+      html: IRP_HTML,
+      fetchArchivedPage: async () => {
+        archiveCalls += 1;
+        return { html: IRP_HTML, capturedAt: '2026-12-01T08:00:00.000Z' };
+      },
+      savePageNow: async () => {
+        saveCalls += 1;
+        return { html: IRP_HTML, capturedAt: '2026-12-01T12:00:00.000Z' };
+      },
+    }));
+
+    assert.equal(archiveCalls, 0);
+    assert.equal(saveCalls, 0);
+    const stored = readStoredIrpQueue(state);
+    assert.equal(stored.as_of, '2026-11-30', 'an unchanged queue keeps its original as_of');
+    assert.deepEqual(stored.categories, IRP_CATEGORIES);
   } finally {
     fs.rmSync(state.dir, { recursive: true, force: true });
   }

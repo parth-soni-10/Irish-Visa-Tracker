@@ -1261,11 +1261,18 @@ function renderG1LagChart(rows) {
 function renderG1Layout(rows, cats, activeCat) {
                 cats = cats && cats.length ? cats : ['1G'];
                 activeCat = activeCat || '1G';
+                var verified = g1VerifiedRows(rows);
+                var carried = rows.length - verified.length;
+                var meta = !rows.length ? 'Awaiting data' :
+                    (verified.length
+                        ? verified.length + ' verified observation' + (verified.length === 1 ? '' : 's') + ' on record'
+                        : 'No verified observations yet') +
+                    (carried ? ' \u00b7 ' + carried + ' carried-forward day' + (carried === 1 ? '' : 's') : '');
                 var head = ctx.breadcrumbHTML('Stamp 1G') +
                     '<div class="page-title-block">' +
                     '<h1>Stamp ' + ctx.escapeHtml(activeCat) + ' processing</h1>' +
                     '<p class="page-task">The application date ISD is processing, the current lag, and a date estimate.</p>' +
-                    '<p class="page-meta">' + (rows.length ? rows.length + ' observation' + (rows.length === 1 ? '' : 's') + ' on record' : 'Awaiting data') + '</p>' +
+                    '<p class="page-meta">' + meta + '</p>' +
                     '</div>';
                 if (!rows.length) {
                     return head +
@@ -1282,7 +1289,6 @@ function renderG1Layout(rows, cats, activeCat) {
                 // The cards speak for the newest verified read, and say which
                 // read that was, so a carried-forward day cannot appear as a
                 // confirmed lag.
-                var verified = g1VerifiedRows(rows);
                 var latest = verified[verified.length - 1];
                 var checked = latest ? ctx.fmtG1Date(latest.run_date) : '';
                 var cards = '<div class="cards">' +
@@ -1321,7 +1327,7 @@ function renderG1Layout(rows, cats, activeCat) {
                 }
                 var chart = '<div class="g1-chart"><h3>Lag over time</h3>' +
                     '<div class="g1-lag" id="g1-lag" data-ac-label="average lag"></div>' +
-                    '<div class="note2">Weekly mean of the observations in <code>data/stamp_1g.json</code>.</div></div>';
+                    '<div class="note2">Weekly mean of the verified observations in <code>data/stamp_1g.json</code>.</div></div>';
                 var histRows = rows.slice().reverse().map(function(r) {
                     // A carried-forward row has no fresh read behind it: say so,
                     // so the plateau is not read as a checked day.

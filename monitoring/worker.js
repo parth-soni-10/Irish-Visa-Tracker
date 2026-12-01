@@ -4,25 +4,113 @@
  * This is intentionally separate from the Pages project: Pages Functions only
  * offer live tail logs, while a Worker can persist logs in Workers Logs and
  * export them through Workers Logpush. The Worker also owns the clock for jobs
- * GitHub's scheduler can delay: it dispatches the scrape, retention, alert,
- * source-contract and evening Stamp 1G jobs and evaluates a per-office
- * freshness dead-man.
+ * GitHub's scheduler can delay: it dispatches the scrape and source-contract
+ * jobs, calls the alert endpoint, evaluates a per-office freshness dead-man
+ * and a two-consecutive-day Stamp 1G stale-source check.
  */
 import { logEvent } from '../functions/monitoring.js';
 import { sendAlert } from '../tools/alert-webhook.mjs';
-import { formatStaleOffice, staleOffices } from '../tools/dead-man.mjs';
+import {
+  formatStaleOffice,
+  formatStaleStream,
+  formatStaleStamp1G,
+  staleOffices,
+  staleStreams,
+  stamp1gIsStale,
+  stamp1gLastVerified,
+  stamp1gMissingDays
+} from '../tools/dead-man.mjs';
 
 const DEFAULT_BASE_URL = 'https://irishvisaupdatetracker.pages.dev';
 const DEFAULT_GITHUB_REPO = 'parth-soni-10/Irish-Visa-Tracker';
 
 const MONITOR_CRON = '*/10 * * * *';
 const SCRAPE_CRONS = new Set(['30 6 * * 1-5', '0 8 * * 0,2,5,6']);
-const RETENTION_CRON = '0 7 * * *';
 const ALERTS_CRON = '15 * * * *';
 const CONTRACT_CRON = '30 7 * * *';
-// GitHub's 18:10 evening slot often lands late or not at all. This fires after
-// the archive's ~17:00 capture but before the final 18:00 UTC alert cutoff.
-const TRACK_1G_CRON = '30 17 * * *';
+
+const HEARTBEAT_TABLE = `CREATE TABLE IF NOT EXISTS dispatch_heartbeats (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  at TEXT NOT NULL,
+  cron TEXT NOT NULL,
+  kind TEXT NOT NULL,
+  ref TEXT NOT NULL,
+  outcome TEXT NOT NULL,
+  detail TEXT
+)`;
+let heartbeatReady = null;
+
+const EXPECTED_HEARTBEATS = [
+  { kind: 'dispatch', ref: 'scrape.yml', max_age_minutes: 50 * 60 },
+  { kind: 'dispatch', ref: 'source-contract.yml', max_age_minutes: 26 * 60 },
+  { kind: 'endpoint', ref: '/api/alerts/run', max_age_minutes: 75 },
+];
+
+async function ensureHeartbeatTable(env) {
+  if (!env || !env.DB) throw new Error('DB binding is not configured');
+  if (!heartbeatReady) {
+    heartbeatReady = env.DB.prepare(HEARTBEAT_TABLE).run().catch((error) => {
+      heartbeatReady = null;
+      throw error;
+    });
+  }
+  await heartbeatReady;
+}
+
+async function recordHeartbeat(env, { cron, kind, ref, outcome, detail = null }) {
+  if (!env || !env.DB) {
+    logEvent('warn', 'heartbeat_skipped', { reason: 'DB binding is not configured', kind, ref });
+    return false;
+  }
+  try {
+    await ensureHeartbeatTable(env);
+    await env.DB.prepare(
+      'INSERT INTO dispatch_heartbeats (at, cron, kind, ref, outcome, detail) VALUES (?, ?, ?, ?, ?, ?)'
+    ).bind(new Date().toISOString(), String(cron || ''), kind, ref, outcome, detail).run();
+    return true;
+  } catch (error) {
+    logEvent('error', 'heartbeat_write_failed', {
+      kind,
+      ref,
+      error: String(error && error.message ? error.message : error).slice(0, 300)
+    });
+    return false;
+  }
+}
+
+async function checkHeartbeats(env, now = Date.now()) {
+  if (!env || !env.DB) {
+    return { ok: true, skipped: 'DB binding is not configured', stale: [] };
+  }
+  try {
+    await ensureHeartbeatTable(env);
+    const rows = await env.DB.prepare(
+      'SELECT at, kind, ref, outcome FROM dispatch_heartbeats ORDER BY at DESC LIMIT 500'
+    ).all();
+    const latest = new Map();
+    for (const row of rows.results || []) {
+      const key = `${row.kind}:${row.ref}`;
+      if (!latest.has(key)) latest.set(key, row);
+    }
+    const stale = [];
+    for (const expected of EXPECTED_HEARTBEATS) {
+      const row = latest.get(`${expected.kind}:${expected.ref}`);
+      if (!row) {
+        stale.push({ ...expected, status: 'missing' });
+        continue;
+      }
+      const ageMinutes = (now - Date.parse(row.at)) / 60000;
+      if (!Number.isFinite(ageMinutes) || ageMinutes > expected.max_age_minutes) {
+        stale.push({ ...expected, status: 'stale', last_at: row.at, age_minutes: Math.round(ageMinutes) });
+      } else if (row.outcome === 'failed') {
+        stale.push({ ...expected, status: 'failed', last_at: row.at, age_minutes: Math.round(ageMinutes) });
+      }
+    }
+    return { ok: stale.length === 0, stale };
+  } catch (error) {
+    return { ok: false, error: String(error && error.message ? error.message : error).slice(0, 300), stale: [] };
+  }
+}
 
 function baseUrl(env) {
   return String((env && env.APP_BASE_URL) || DEFAULT_BASE_URL).replace(/\/+$/, '');
@@ -108,6 +196,64 @@ async function probeFreshness(env, now = Date.now()) {
   }
 }
 
+async function probeStamp1G(env, now = Date.now()) {
+  try {
+    const { response, payload } = await fetchJson(baseUrl(env) + '/data/stamp_1g.json', env);
+    if (!response.ok || !Array.isArray(payload)) {
+      return {
+        ok: false,
+        error: `HTTP ${response.status}, stamp_1g.json is missing or not an array`,
+        last_verified: null,
+        missing_days: null
+      };
+    }
+    const lastVerified = stamp1gLastVerified(payload, now);
+    const missingDays = stamp1gMissingDays(payload, now);
+    const stale = stamp1gIsStale(payload, now);
+    return {
+      ok: !stale,
+      last_verified: lastVerified,
+      missing_days: Number.isFinite(missingDays) ? missingDays : null,
+      message: stale ? formatStaleStamp1G(payload, now) : ''
+    };
+  } catch (error) {
+    return {
+      ok: false,
+      error: String(error && error.message ? error.message : error).slice(0, 300),
+      last_verified: null,
+      missing_days: null
+    };
+  }
+}
+
+async function probeStreams(env, now = Date.now()) {
+  try {
+    const { response, payload } = await fetchJson(baseUrl(env) + '/data/stream-freshness.json', env);
+    const generated = payload && Date.parse(payload.generated_at);
+    if (!response.ok || !payload || !Array.isArray(payload.streams) || !Number.isFinite(generated)) {
+      return {
+        ok: false,
+        error: `HTTP ${response.status}, stream freshness file missing generated_at/streams`,
+        stale: []
+      };
+    }
+    const stale = staleStreams(payload, now);
+    return {
+      ok: stale.length === 0,
+      generated_at: payload.generated_at,
+      streams: payload.streams.length,
+      stale,
+      message: stale.map((stream) => formatStaleStream(stream)).join('\n')
+    };
+  } catch (error) {
+    return {
+      ok: false,
+      error: String(error && error.message ? error.message : error).slice(0, 300),
+      stale: []
+    };
+  }
+}
+
 async function notify(env, message) {
   if (!env || !env.ALERT_WEBHOOK_URL) {
     logEvent('warn', 'monitor_alert_skipped', { reason: 'ALERT_WEBHOOK_URL is not configured' });
@@ -126,13 +272,29 @@ async function notify(env, message) {
 
 async function runMonitor(env) {
   const startedAt = Date.now();
-  const [health, freshness] = await Promise.all([probe(env), probeFreshness(env)]);
-  logEvent(health.ok && freshness.ok ? 'info' : 'error', 'monitor_check', {
+  const [health, freshness, streams, stamp1g] = await Promise.all([
+    probe(env),
+    probeFreshness(env),
+    probeStreams(env),
+    probeStamp1G(env)
+  ]);
+  const heartbeats = await checkHeartbeats(env);
+  logEvent(health.ok && freshness.ok && streams.ok && stamp1g.ok ? 'info' : 'error', 'monitor_check', {
     health,
     freshness: {
       ok: freshness.ok,
       offices: freshness.offices,
       stale: freshness.stale.map((office) => office.slug)
+    },
+    streams: {
+      ok: streams.ok,
+      streams: streams.streams,
+      stale: streams.stale.map((stream) => stream.id)
+    },
+    stamp_1g: {
+      ok: stamp1g.ok,
+      last_verified: stamp1g.last_verified,
+      missing_days: stamp1g.missing_days
     },
     duration_ms: Date.now() - startedAt
   });
@@ -148,6 +310,19 @@ async function runMonitor(env) {
     if (freshness.error) failures.push(`freshness: ${freshness.error}`);
     for (const office of freshness.stale || []) failures.push(formatStaleOffice(office));
   }
+  if (!streams.ok) {
+    if (streams.error) failures.push(`streams: ${streams.error}`);
+    for (const stream of streams.stale || []) failures.push(formatStaleStream(stream));
+  }
+  if (!stamp1g.ok) {
+    failures.push(stamp1g.message || `stamp_1g: ${stamp1g.error || 'source is stale'}`);
+  }
+  if (!heartbeats.ok) {
+    if (heartbeats.error) failures.push(`heartbeat: ${heartbeats.error}`);
+    for (const item of heartbeats.stale || []) {
+      failures.push(`heartbeat ${item.kind}:${item.ref} is ${item.status}`);
+    }
+  }
   if (failures.length) {
     await notify(
       env,
@@ -159,12 +334,20 @@ async function runMonitor(env) {
     );
   }
 
-  return { ...health, freshness, ok: health.ok && freshness.ok };
+  return {
+    ...health,
+    freshness,
+    streams,
+    stamp_1g: stamp1g,
+    heartbeats,
+    ok: health.ok && freshness.ok && streams.ok && stamp1g.ok && heartbeats.ok
+  };
 }
 
-async function dispatchWorkflow(env, workflow, inputs = {}) {
+async function dispatchWorkflow(env, workflow, inputs = {}, cron = '') {
   const token = env && env.GITHUB_DISPATCH_TOKEN;
   if (!token) {
+    await recordHeartbeat(env, { cron, kind: 'dispatch', ref: workflow, outcome: 'failed', detail: 'GITHUB_DISPATCH_TOKEN is not configured' });
     throw new Error('GITHUB_DISPATCH_TOKEN is not configured');
   }
   const response = await fetch(
@@ -186,15 +369,18 @@ async function dispatchWorkflow(env, workflow, inputs = {}) {
   );
   if (!response.ok) {
     const detail = (await response.text().catch(() => '')).slice(0, 500);
+    await recordHeartbeat(env, { cron, kind: 'dispatch', ref: workflow, outcome: 'failed', detail });
     throw new Error(`GitHub dispatch ${workflow} returned HTTP ${response.status}${detail ? `: ${detail}` : ''}`);
   }
   logEvent('info', 'workflow_dispatched', { workflow });
+  await recordHeartbeat(env, { cron, kind: 'dispatch', ref: workflow, outcome: 'success' });
   return { ok: true, workflow };
 }
 
-async function callCronEndpoint(env, path) {
+async function callCronEndpoint(env, path, cron = '') {
   const secret = env && (env.ALERTS_CRON_SECRET || env.SCRAPER_CRON_SECRET);
   if (!secret) {
+    await recordHeartbeat(env, { cron, kind: 'endpoint', ref: path, outcome: 'failed', detail: 'ALERTS_CRON_SECRET / SCRAPER_CRON_SECRET is not configured' });
     throw new Error('ALERTS_CRON_SECRET / SCRAPER_CRON_SECRET is not configured');
   }
   const response = await fetch(baseUrl(env) + path, {
@@ -210,9 +396,11 @@ async function callCronEndpoint(env, path) {
   let payload = null;
   try { payload = JSON.parse(text); } catch { /* non-JSON response */ }
   if (!response.ok || !payload || payload.ok !== true) {
+    await recordHeartbeat(env, { cron, kind: 'endpoint', ref: path, outcome: 'failed', detail: text.slice(0, 300) });
     throw new Error(`${path} returned HTTP ${response.status}${text ? `: ${text.slice(0, 300)}` : ''}`);
   }
   logEvent('info', 'cron_endpoint_called', { path });
+  await recordHeartbeat(env, { cron, kind: 'endpoint', ref: path, outcome: 'success' });
   return { ok: true, path };
 }
 
@@ -230,25 +418,18 @@ async function runAction(env, label, action) {
 export default {
   async scheduled(controller, env) {
     const cron = String((controller && controller.cron) || '');
+    await recordHeartbeat(env, { cron, kind: 'invocation', ref: cron, outcome: 'started' });
     if (SCRAPE_CRONS.has(cron)) {
       return runAction(env, `dispatch scrape.yml (${cron})`, () =>
-        dispatchWorkflow(env, 'scrape.yml', { confirm: 'run' })
+        dispatchWorkflow(env, 'scrape.yml', { confirm: 'run' }, cron)
       );
     }
-    if (cron === RETENTION_CRON) {
-      return runAction(env, 'retention purge', () => callCronEndpoint(env, '/api/admin/retention'));
-    }
     if (cron === ALERTS_CRON) {
-      return runAction(env, 'decision alerts', () => callCronEndpoint(env, '/api/alerts/run'));
+      return runAction(env, 'decision alerts', () => callCronEndpoint(env, '/api/alerts/run', cron));
     }
     if (cron === CONTRACT_CRON) {
       return runAction(env, 'dispatch source-contract.yml', () =>
-        dispatchWorkflow(env, 'source-contract.yml')
-      );
-    }
-    if (cron === TRACK_1G_CRON) {
-      return runAction(env, 'dispatch track_1g.yml', () =>
-        dispatchWorkflow(env, 'track_1g.yml')
+        dispatchWorkflow(env, 'source-contract.yml', {}, cron)
       );
     }
     if (cron === MONITOR_CRON) {
@@ -256,5 +437,21 @@ export default {
     }
     logEvent('warn', 'scheduled_cron_unknown', { cron });
     return runMonitor(env);
+  },
+
+  async fetch(request, env) {
+    const secret = env && env.MONITOR_READ_SECRET;
+    if (!secret || request.headers.get('X-Monitor-Secret') !== secret) {
+      return new Response('Not found', { status: 404 });
+    }
+    if (new URL(request.url).pathname !== '/heartbeats') {
+      return new Response('Not found', { status: 404 });
+    }
+    if (!env.DB) return Response.json({ error: 'DB binding is not configured' }, { status: 503 });
+    await ensureHeartbeatTable(env);
+    const rows = await env.DB.prepare(
+      'SELECT at, cron, kind, ref, outcome, detail FROM dispatch_heartbeats ORDER BY at DESC LIMIT 100'
+    ).all();
+    return Response.json({ heartbeats: rows.results || [], checked_at: new Date().toISOString() });
   }
 };

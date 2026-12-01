@@ -1,0 +1,60 @@
+name: Replay retained source archive
+
+# A retained artifact is only useful if the current parser can still read it.
+# This weekly job replays every indexed embassy source through the same parser
+# used by ingestion, records the parser version/replay checksum in the archive
+# index, and fails on a mismatch. It never writes office data.
+
+on:
+  schedule:
+    - cron: '20 5 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: archive-replay
+  cancel-in-progress: false
+
+jobs:
+  replay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Check out repo
+        uses: actions/checkout@v5
+
+      - name: Set up Node
+        uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+
+      - name: Install OCR dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y poppler-utils tesseract-ocr tesseract-ocr-eng
+
+      - name: Install dependencies
+        run: npm ci --ignore-scripts
+
+      - name: Replay every retained artifact
+        run: node tools/replay-archive.mjs --write
+
+      - name: Commit replay evidence
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add data/source-artifacts/index.json
+          git diff --staged --quiet || git commit -m "archive: replay retained sources $(date -u +%F)"
+          for attempt in 1 2 3 4 5; do
+            if git push; then
+              echo "pushed on attempt $attempt"
+              exit 0
+            fi
+            git pull --rebase --autostash origin "${GITHUB_REF_NAME:-main}"
+            sleep 5
+          done
+          echo "::error::could not push archive replay index after 5 attempts"
+          exit 1

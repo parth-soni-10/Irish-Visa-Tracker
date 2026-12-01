@@ -1,13 +1,14 @@
 name: External Uptime Check
 
-# This runs on GitHub's infrastructure, not on Cloudflare, so a Pages outage
-# cannot suppress the check. It probes the readiness endpoint and the public
-# per-office freshness file; a failed probe fails this workflow and sends
-# ALERT_WEBHOOK_URL when that repository secret is configured.
+# The monitor Worker is the primary ten-minute probe. This job is the
+# independent fallback: it runs on GitHub's infrastructure, so a Pages outage
+# cannot suppress it. GitHub delivered only a few of the previous 96 daily
+# */15 events, so four attempts a day leaves scheduler capacity for the data
+# workflows while still checking from outside Cloudflare.
 on:
   workflow_dispatch: {}
   schedule:
-    - cron: '*/15 * * * *'
+    - cron: '17 */6 * * *'
 
 permissions:
   contents: read
