@@ -14,6 +14,21 @@
       "run_url": null,
       "report_date": null,
       "details": null
+    },
+    "work-permits": {
+      "id": "86015b63-65e4-4e4d-960a-ac5b934a8a46",
+      "stream": "work-permits",
+      "office": null,
+      "attempted_at": "2026-12-01T19:25:31.342Z",
+      "source_url": "https://enterprise.gov.ie/en/what-we-do/workplace-and-skills/employment-permits/processing-times/",
+      "artifact_sha256": null,
+      "parser_version": null,
+      "outcome": "success",
+      "reason": null,
+      "actor": "parth-soni-10",
+      "run_url": null,
+      "report_date": null,
+      "details": null
     }
   },
   "offices": {},

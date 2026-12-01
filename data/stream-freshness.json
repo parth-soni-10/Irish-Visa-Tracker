@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-01T19:15:09.463Z",
+  "generated_at": "2026-12-01T19:25:31.342Z",
   "as_of": "2026-12-01",
   "streams": [
     {
@@ -30,15 +30,15 @@
       "status_tone": "",
       "cadence_days": 1,
       "expected_runs_per_day": 4,
-      "last_success_at": "2026-12-01T09:54:38.000Z",
-      "last_attempt_at": "",
-      "next_due_at": "2026-12-02T09:54:38.000Z",
+      "last_success_at": "2026-12-01T19:25:31.342Z",
+      "last_attempt_at": "2026-12-01T19:25:31.342Z",
+      "next_due_at": "2026-12-02T19:25:31.342Z",
       "age_days": 0,
       "stale": false,
       "failure_reason": "",
-      "last_outcome": "",
+      "last_outcome": "success",
       "last_reason": "",
-      "last_actor": "",
+      "last_actor": "parth-soni-10",
       "source": "enterprise.gov.ie",
       "workflow": "track_permits.yml",
       "runbook": "docs/runbooks/work-permits.md",
