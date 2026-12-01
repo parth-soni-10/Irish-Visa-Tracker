@@ -99,6 +99,23 @@ export function normaliseAsset(name, bytes) {
   return bytes;
 }
 
+/** Pages publishes the committed data snapshot; CI rebuilds the generated data
+ *  from the ledger before comparing. An SLO snapshot therefore legitimately
+ *  carries a later run, so compare the part a reader depends on - which
+ *  offices and streams the snapshot covers - instead of its clock readings. */
+export function projectSnapshot(name, bytes) {
+  if (name !== 'data/run-slo.json') return null;
+  try {
+    const payload = JSON.parse(bytes.toString('utf8'));
+    return JSON.stringify({
+      offices: (payload.offices || []).map((office) => office.office),
+      streams: (payload.streams || []).map((stream) => stream.stream)
+    });
+  } catch (error) {
+    return null;
+  }
+}
+
 export function isIgnored(name) {
   // These are platform files, not served as ordinary static assets. Pages
   // consumes _redirects/_headers/_routes.json during deployment, so probing
@@ -189,6 +206,14 @@ async function compareAll(files) {
     const remote = await fetchAsset(name);
     if (remote.response.status !== 200) {
       failures.push(name + ': HTTP ' + remote.response.status);
+      continue;
+    }
+    const expectedSnapshot = projectSnapshot(name, local);
+    if (expectedSnapshot !== null) {
+      const actualSnapshot = projectSnapshot(name, remote.bytes);
+      if (expectedSnapshot !== actualSnapshot) {
+        failures.push(name + ': snapshot covers different offices or streams');
+      }
       continue;
     }
     const expected = normaliseAsset(name, local);

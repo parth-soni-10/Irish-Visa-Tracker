@@ -7,7 +7,7 @@ import path from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 
-import { isIgnored, limitFiles, normaliseAsset, stripCloudflareAnalytics, stripGeneratedBuildTime } from '../tools/verify-deploy.mjs';
+import { isIgnored, limitFiles, normaliseAsset, stripCloudflareAnalytics, stripGeneratedBuildTime, projectSnapshot } from '../tools/verify-deploy.mjs';
 
 const VERIFY_SCRIPT = fileURLToPath(new URL('../tools/verify-deploy.mjs', import.meta.url));
 
@@ -110,6 +110,21 @@ test("deploy verifier removes only the Pages analytics injection (+2 more)", asy
   assert.deepEqual(normaliseAsset('data/run-slo.json', timed), normaliseAsset('data/run-slo.json', later));
   const movedDue = Buffer.from(JSON.stringify({ generated_at: 'b', streams: [{ detection_hours: 2.3, due_at: '2026-12-02T00:00:00.000Z' }] }));
   assert.notDeepEqual(normaliseAsset('data/run-slo.json', timed), normaliseAsset('data/run-slo.json', movedDue));
+
+  // The SLO snapshot follows the ledger, so a later run may move the due date,
+  // the status and the summary while still describing the same deployment.
+  const snapshot = (extra) => Buffer.from(JSON.stringify({
+    generated_at: extra.at,
+    offices: [{ office: 'new-delhi', due_at: extra.due, overdue: extra.overdue }],
+    streams: [{ stream: 'work-permits', status: extra.status }],
+    summary: { overdue_offices: extra.overdue ? 1 : 0 }
+  }));
+  const early = snapshot({ at: 'a', due: '2026-12-02T19:00:00.000Z', status: 'ok', overdue: false });
+  const late = snapshot({ at: 'b', due: '2026-12-02T20:49:52.589Z', status: 'failed', overdue: true });
+  assert.equal(projectSnapshot('data/run-slo.json', early), projectSnapshot('data/run-slo.json', late));
+  const missingStream = Buffer.from(JSON.stringify({ offices: [{ office: 'new-delhi' }], streams: [] }));
+  assert.notEqual(projectSnapshot('data/run-slo.json', early), projectSnapshot('data/run-slo.json', missingStream));
+  assert.equal(projectSnapshot('data/freshness.json', early), null);
 })();
 });
 
