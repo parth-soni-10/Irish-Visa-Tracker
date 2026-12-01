@@ -630,19 +630,21 @@
             // asked for the history. Yielding between batches keeps each task
             // short so the next tap stays responsive while the table fills.
             async function preloadRowsProgressively(raw) {
-                const CHUNK = 2000;
+                const CHUNK = 1000;
                 const rows = new Array(raw.length);
+                const builder = createDatasetModelBuilder(dataVersion + 1);
                 for (let start = 0; start < raw.length; start += CHUNK) {
                     const end = Math.min(start + CHUNK, raw.length);
                     for (let i = start; i < end; i++) {
                         const r = raw[i];
                         rows[i] = preloadRow(Array.isArray(r) ? { date: r[0], irl: r[1], decision: r[2] } : r);
+                        builder.add(rows[i]);
                     }
                     if (end < raw.length) {
                         await new Promise(function(resolve) { setTimeout(resolve, 0); });
                     }
                 }
-                return rows;
+                return { rows: rows, model: builder.finish(rows) };
             }
 
             function rowHTML(r) {
@@ -765,7 +767,12 @@
                 // The first-paint preview cannot tell what is new since a visit;
                 // only the full history may make that claim.
                 if (!dataComplete || !lastVisitAt) return '';
-                const fresh = rows.filter(r => !r._placeholder && r.date > newDelhiDateStr(lastVisitAt));
+                // Format the cutoff once. Calling newDelhiDateStr() inside the
+                // predicate rebuilt an Intl formatter for all 40k+ rows, which
+                // was a 2 s task on a throttled phone for every returning
+                // visitor who opened the Search tab.
+                const lastVisitDate = newDelhiDateStr(lastVisitAt);
+                const fresh = rows.filter(r => !r._placeholder && r.date > lastVisitDate);
                 if (!fresh.length) return '';
                 const refused = fresh.filter(r => classify(r.decision) === 'rejected').length;
                 const when = timeNode(lastVisitAt, 'weekday');
@@ -822,6 +829,18 @@
                     // Quota / private mode: keep the previous snapshot and make
                     // the failure visible instead of swallowing it.
                     console.warn('persistSnapshot failed - keeping previous snapshot:', e);
+                }
+            }
+            // Stringifying and compressing 2.1 MB of rows is a second long task
+            // right after the fetch. The snapshot is only a last-known-good
+            // fallback, so it can wait for idle instead of competing with the
+            // interaction that follows the load.
+            function scheduleSnapshot(raw) {
+                const save = function() { persistSnapshot(raw); };
+                if (typeof requestIdleCallback === 'function') {
+                    requestIdleCallback(save, { timeout: 3000 });
+                } else {
+                    setTimeout(save, 0);
                 }
             }
             async function restoreSnapshot() {
@@ -975,27 +994,26 @@
 
             // One read-only summary per dataset. Every tab uses this instead of
             // re-filtering and re-grouping the full history on each paint.
-            function buildDatasetModel(rows, version) {
+            //
+            // The builder lets loadData() fill the same model while it already
+            // walks the rows in slices. Building it in one pass after the fetch
+            // was a 600 ms task on a throttled phone, and it landed on the first
+            // click that needed the model (the Search tab) - exactly the
+            // interaction INP charges for.
+            function createDatasetModelBuilder(version) {
                 const byDateMap = new Map();
                 const real = [];
                 const realByDate = new Map();
                 const acceptedByDate = new Map();
                 const rejectedByDate = new Map();
-                for (const r of rows) {
-                    if (!byDateMap.has(r.date)) byDateMap.set(r.date, []);
-                    byDateMap.get(r.date).push(r);
-                    if (r._placeholder) continue;
-                    real.push(r);
-                    if (!realByDate.has(r.date)) {
-                        realByDate.set(r.date, []);
-                        acceptedByDate.set(r.date, 0);
-                        rejectedByDate.set(r.date, 0);
-                    }
-                    realByDate.get(r.date).push(r);
-                    if (r._status === 'accepted') acceptedByDate.set(r.date, acceptedByDate.get(r.date) + 1);
-                    else if (r._status === 'rejected') rejectedByDate.set(r.date, rejectedByDate.get(r.date) + 1);
-                }
-                const byDate = [...byDateMap.entries()].sort((a, b) => b[0].localeCompare(a[0]));
+                let accepted = 0;
+                let rejected = 0;
+                let last7 = 0;
+                let last7Accepted = 0;
+                let last30 = 0;
+                let last30Accepted = 0;
+                let thisWeek = 0;
+                let previousWeek = 0;
 
                 // Decision rows are dated in New Delhi, so rolling windows
                 // must use that wall-clock date rather than the visitor's local
@@ -1014,20 +1032,24 @@
                 const cutoff14 = cutoff(14);
                 const cutoff30 = cutoff(30);
 
-                let accepted = 0;
-                let rejected = 0;
-                let last7 = 0;
-                let last7Accepted = 0;
-                let last30 = 0;
-                let last30Accepted = 0;
-                let thisWeek = 0;
-                let previousWeek = 0;
-                for (const r of real) {
+                function add(r) {
+                    if (!byDateMap.has(r.date)) byDateMap.set(r.date, []);
+                    byDateMap.get(r.date).push(r);
+                    if (r._placeholder) return;
+                    real.push(r);
+                    if (!realByDate.has(r.date)) {
+                        realByDate.set(r.date, []);
+                        acceptedByDate.set(r.date, 0);
+                        rejectedByDate.set(r.date, 0);
+                    }
+                    realByDate.get(r.date).push(r);
                     if (r._status === 'accepted') {
+                        acceptedByDate.set(r.date, acceptedByDate.get(r.date) + 1);
                         accepted += 1;
                         if (r.date > cutoff7) last7Accepted += 1;
                         if (r.date > cutoff30) last30Accepted += 1;
                     } else if (r._status === 'rejected') {
+                        rejectedByDate.set(r.date, rejectedByDate.get(r.date) + 1);
                         rejected += 1;
                     }
                     if (r.date > cutoff7) {
@@ -1039,56 +1061,66 @@
                     if (r.date > cutoff30) last30 += 1;
                 }
 
-                let latestRealDay = null;
-                let latestCount = 0;
-                let previousRealCount = 0;
-                let averageSum = 0;
-                let averageDays = 0;
-                for (const entry of byDate) {
-                    const count = realByDate.get(entry[0]) ? realByDate.get(entry[0]).length : 0;
-                    if (count) {
-                        if (!latestRealDay) {
-                            latestRealDay = entry;
-                            latestCount = count;
-                        } else if (!previousRealCount) {
-                            previousRealCount = count;
-                        }
-                        if (entry[0] !== EXCLUDE_FROM_AVERAGES) {
-                            averageSum += count;
-                            averageDays += 1;
+                function finish(rows) {
+                    const byDate = [...byDateMap.entries()].sort((a, b) => b[0].localeCompare(a[0]));
+                    let latestRealDay = null;
+                    let latestCount = 0;
+                    let previousRealCount = 0;
+                    let averageSum = 0;
+                    let averageDays = 0;
+                    for (const entry of byDate) {
+                        const count = realByDate.get(entry[0]) ? realByDate.get(entry[0]).length : 0;
+                        if (count) {
+                            if (!latestRealDay) {
+                                latestRealDay = entry;
+                                latestCount = count;
+                            } else if (!previousRealCount) {
+                                previousRealCount = count;
+                            }
+                            if (entry[0] !== EXCLUDE_FROM_AVERAGES) {
+                                averageSum += count;
+                                averageDays += 1;
+                            }
                         }
                     }
+                    const latestDay = byDate.length ? byDate[0] : null;
+                    const latestPlaceholder = latestDay && !(realByDate.get(latestDay[0]) || []).length
+                        ? latestDay[1][0] : null;
+                    return {
+                        version,
+                        rows,
+                        byDate,
+                        byDateMap,
+                        real,
+                        realByDate,
+                        acceptedByDate,
+                        rejectedByDate,
+                        total: real.length,
+                        accepted,
+                        rejected,
+                        last7,
+                        last7Accepted,
+                        last30,
+                        last30Accepted,
+                        thisWeek,
+                        previousWeek,
+                        wow: previousWeek ? (thisWeek - previousWeek) / previousWeek : null,
+                        averageDaily: averageDays ? averageSum / averageDays : 0,
+                        latestDay,
+                        latestRealDay,
+                        latestCount,
+                        previousRealCount,
+                        latestPlaceholder
+                    };
                 }
-                const latestDay = byDate.length ? byDate[0] : null;
-                const latestPlaceholder = latestDay && !(realByDate.get(latestDay[0]) || []).length
-                    ? latestDay[1][0] : null;
 
-                return {
-                    version,
-                    rows,
-                    byDate,
-                    byDateMap,
-                    real,
-                    realByDate,
-                    acceptedByDate,
-                    rejectedByDate,
-                    total: real.length,
-                    accepted,
-                    rejected,
-                    last7,
-                    last7Accepted,
-                    last30,
-                    last30Accepted,
-                    thisWeek,
-                    previousWeek,
-                    wow: previousWeek ? (thisWeek - previousWeek) / previousWeek : null,
-                    averageDaily: averageDays ? averageSum / averageDays : 0,
-                    latestDay,
-                    latestRealDay,
-                    latestCount,
-                    previousRealCount,
-                    latestPlaceholder
-                };
+                return { add: add, finish: finish };
+            }
+
+            function buildDatasetModel(rows, version) {
+                const builder = createDatasetModelBuilder(version);
+                for (const r of rows) builder.add(r);
+                return builder.finish(rows);
             }
 
             function getDatasetModel(rows) {
@@ -1144,15 +1176,18 @@
                         if (!Array.isArray(raw)) throw new Error('bad payload');
                         staleAt = null;
                         dataLoadError = false;
-                        persistSnapshot(raw);
+                        scheduleSnapshot(raw);
                         // Pre-compute classify + row HTML once per row, then sort by
                         // date desc so render paths are pure filter + string concat.
-                        cache = await preloadRowsProgressively(raw);
+                        const built = await preloadRowsProgressively(raw);
+                        cache = built.rows;
                         cache.sort((a, b) => b.date.localeCompare(a.date));
                         dataComplete = true;
                         cacheFetchedAt = Date.now();
                         dataVersion += 1;
                         invalidateDataModels();
+                        built.model.version = dataVersion;
+                        datasetModel = built.model;
                     } catch (e) {
                         console.warn('loadData failed:', e);
                         dataLoadError = true;

@@ -102,9 +102,38 @@ button.active.navpill` (pointer): input delay 9 ms, processing 274 ms,
 **presentation delay 8,280 ms**. `.gn-on` / `.gooey-nav` exist nowhere in
 `HEAD` — they were removed in `ad52a17`. The sample is from an older deploy.
 
-The honest reading: desktop INP is unproven, not proven bad. Any optimisation
-aimed at that interaction would be wasted work. The current build's most recent
-day (27 November) reads INP 48 ms, LCP 301 ms, CLS 0.
+The honest reading: the 304 ms pointer group is old-build samples, not the
+current code. On the 7 days to 1 December the device p75 is 128 ms mobile and
+104 ms desktop; since the 29 November deploy it is 80 ms mobile and 56 ms
+desktop. `/` desktop sits exactly on the 200 ms boundary in the 28-day window
+only because the pre-29-November samples are still inside it. The 28-day
+figure will keep carrying them until they age out, which is why the window
+matters more than the headline number.
+
+### 3.4 The 2 s returning-visitor task (fixed 1 December)
+
+The interaction tail was not a paint problem. `sinceBannerHTML()` in
+`scripts/index.js` built its cutoff inside the filter predicate:
+
+```js
+rows.filter(r => !r._placeholder && r.date > newDelhiDateStr(lastVisitAt))
+```
+
+`newDelhiDateStr()` rebuilds an `Intl` formatter through `partsInZone`, so a
+returning visitor's Search-tab paint formatted the same timestamp once for
+each of 44,000 rows. At 6x CPU that was a **2,068 ms** long task; the same
+paint is **101 ms** after formatting the cutoff once. The fix also moves
+`buildDatasetModel()` into the sliced preload that already walks the rows
+(removing a 600 ms task from the first click that needs the model), halves the
+preload slice to 1,000 rows, and defers the 2.1 MB fallback snapshot to idle.
+
+Measured in Chromium with `Emulation.setCPUThrottlingRate` 6 and the full
+`data/visa_decisions.json`, on the Search tab after History had loaded:
+
+| Build | Search-tab long task | History chunk tasks |
+|---|---|---|
+| before | 2,068 ms | 184 ms / 150 ms |
+| after | 101 ms | 134 ms / 128 ms |
 
 ### 3.3 CLS is a body-level reflow plus three unreserved regions
 
@@ -282,6 +311,7 @@ low-end devices.
 | 3.2 `#landing-q` / `#tab-body` repaint | partial | There are no persistent inactive tab panels to give `content-visibility` to — each tab replaces the single `#tab-body`. Implemented instead: `paintSearchFormat` no longer rewrites text, `data-format-state` and `aria-invalid` when they have not changed, and the results panel is layout/style contained. |
 | 3.3 Menu presentation delay | done | `contain: layout paint style` on `.sitebar-more-panel`, so opening the sheet cannot invalidate the rest of the header. |
 | 3.4 Do not chase `navpill` | done | No code; the interaction is recorded here as stale (`ad52a17` removed it) so it is not re-opened. |
+| 3.5 Returning-visitor filter | done | `sinceBannerHTML()` formatted `lastVisitAt` inside the `rows.filter()` predicate, rebuilding an Intl formatter for all 44k rows on the Search tab (2,068 ms at 6x CPU; 101 ms after hoisting it). `buildDatasetModel()` is now filled during the sliced preload instead of on the first click, slices are 1,000 rows, and the 2.1 MB snapshot waits for idle. |
 | 4.1 Weekly field row | done | `--markdown` prints `perf/BASELINE.md`-shaped rows per device; the workflow writes them to the run summary and uploads the JSON snapshot. It does not commit to the repository. |
 | 4.2 Regression budget | done | Lab budgets plus the document budget plus the weekly field gate. INP stays a field-only metric with TBT as its lab proxy. |
 | 4.3 Static-first rule | done | Recorded in `CLAUDE.md` under Performance, with `injectStaticFreshness` as the pattern. |
