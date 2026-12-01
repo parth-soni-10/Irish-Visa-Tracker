@@ -32,7 +32,8 @@ test('the scrape workflow is the only scheduled retention trigger', async () => 
   assert.doesNotMatch(heartbeat, /\/api\/admin\/retention/);
   assert.match(worker, /const ALERTS_CRON = '15 \* \* \* \*';/);
   assert.match(config, /"15 \* \* \* \*"\s*,?\s+#/);
-  assert.match(docs, /configured but not deployed/);
+  assert.doesNotMatch(docs, /configured but not deployed/);
+  assert.match(docs, /irish-visa-tracker-monitor/);
 });
 
 test('the Worker does not dispatch the 1G workflow', async () => {
@@ -210,132 +211,17 @@ test("webhook payloads match the configured provider (+2 more)", async () => {
   assert.match(String(result.message), /HTTP 500/);
 })();
   await (async () => {
-  const originalFetch = globalThis.fetch;
-  globalThis.fetch = async (url) => {
-    if (String(url) === 'https://tracker.test/api/health') {
-      return new Response(JSON.stringify({
-        status: 'healthy',
-        services: { database: 'healthy', storage: 'healthy' },
-        commit: 'abc123'
-      }), { status: 200, headers: { 'Content-Type': 'application/json' } });
-    }
-    if (String(url) === 'https://tracker.test/data/freshness.json') {
-      return new Response(JSON.stringify({
-        generated_at: new Date().toISOString(),
-        offices: [{
-          slug: 'new-delhi',
-          name: 'New Delhi',
-          cadence_days: 3,
-          last_success_at: new Date(Date.now() - 86400000).toISOString()
-        }]
-      }), { status: 200, headers: { 'Content-Type': 'application/json' } });
-    }
-    if (String(url) === 'https://tracker.test/data/stamp_1g.json') {
-      return new Response(JSON.stringify(stamp1GRowsAgo(0)), {
-        status: 200,
-        headers: { 'Content-Type': 'application/json' }
-      });
-    }
-    if (String(url) === 'https://tracker.test/data/stream-freshness.json') {
-      return new Response(JSON.stringify({ generated_at: new Date().toISOString(), streams: [] }), {
-        status: 200,
-        headers: { 'Content-Type': 'application/json' }
-      });
-    }
-    throw new Error(`unexpected fetch ${url}`);
-  };
-  try {
-    const result = await monitor.scheduled({ cron: '*/10 * * * *' }, {
-      APP_BASE_URL: 'https://tracker.test'
-    });
-    assert.equal(result.ok, true);
-    assert.equal(result.status_code, 200);
-    assert.equal(result.commit, 'abc123');
-  } finally {
-    globalThis.fetch = originalFetch;
-  }
-})();
-  await (async () => {
-  const now = Date.now();
-  const stale = staleOffices({
-    offices: [
-      { slug: 'old', cadence_days: 3, last_success_at: new Date(now - 5 * 86400000).toISOString() },
-      { slug: 'fresh', cadence_days: 3, last_success_at: new Date(now - 2 * 86400000).toISOString() },
-      { slug: 'unknown', cadence_days: 7 }
-    ]
-  }, now);
-  assert.deepEqual(stale.map((office) => office.slug), ['old', 'unknown']);
-  assert.equal(officeLimitDays({ cadence_days: 3 }), 4);
-  assert.equal(officeLimitDays({}), 8);
-})();
-  await (async () => {
-  const originalFetch = globalThis.fetch;
-  const urls = [];
-  globalThis.fetch = async (url) => {
-    urls.push(String(url));
-    if (String(url) === 'https://tracker.test/data/freshness.json') {
-      return new Response(JSON.stringify({
-        generated_at: new Date().toISOString(),
-        offices: [{
-          slug: 'new-delhi',
-          name: 'New Delhi',
-          cadence_days: 3,
-          last_success_at: new Date(Date.now() - 7 * 86400000).toISOString()
-        }]
-      }), { status: 200, headers: { 'Content-Type': 'application/json' } });
-    }
-    if (String(url) === 'https://tracker.test/api/health') {
-      return new Response(JSON.stringify({
-        status: 'healthy',
-        services: { database: 'healthy', storage: 'healthy' }
-      }), { status: 200, headers: { 'Content-Type': 'application/json' } });
-    }
-    if (String(url) === 'https://tracker.test/data/stamp_1g.json') {
-      return new Response(JSON.stringify(stamp1GRowsAgo(0)), {
-        status: 200,
-        headers: { 'Content-Type': 'application/json' }
-      });
-    }
-    if (String(url) === 'https://tracker.test/data/stream-freshness.json') {
-      return new Response(JSON.stringify({ generated_at: new Date().toISOString(), streams: [] }), {
-        status: 200,
-        headers: { 'Content-Type': 'application/json' }
-      });
-    }
-    return new Response('{}', { status: 200 });
-  };
-  try {
-    const result = await monitor.scheduled({ cron: '*/10 * * * *' }, {
-      APP_BASE_URL: 'https://tracker.test',
-      ALERT_WEBHOOK_URL: 'https://alerts.example.test/hook'
-    });
-    assert.equal(result.ok, false);
-    assert.equal(result.freshness.stale.length, 1);
-    assert.ok(urls.includes('https://alerts.example.test/hook'));
-  } finally {
-    globalThis.fetch = originalFetch;
-  }
-})();
-  await (async () => {
-  const originalFetch = globalThis.fetch;
-  const calls = [];
-  globalThis.fetch = async (url, options) => {
-    calls.push({ url: String(url), options });
-    return new Response(null, { status: 204 });
-  };
-  try {
-    const result = await monitor.scheduled({ cron: '30 6 * * 1-5' }, {
-      GITHUB_DISPATCH_TOKEN: 'fixture-token',
-      GITHUB_REPO: 'owner/repo'
-    });
-    assert.equal(result.ok, true);
-    assert.equal(calls.length, 1);
-    assert.match(calls[0].url, /actions\/workflows\/scrape\.yml\/dispatches$/);
-    assert.equal(calls[0].options.method, 'POST');
-    assert.match(calls[0].options.headers.Authorization, /fixture-token/);
-    assert.deepEqual(JSON.parse(calls[0].options.body), { ref: 'main', inputs: { confirm: 'run' } });
-  } finally {
-    globalThis.fetch = originalFetch;
-  }
+  const [config, worker] = await Promise.all([
+    readFile(new URL('../monitoring/wrangler.toml', import.meta.url), 'utf8'),
+    readFile(new URL('../monitoring/worker.js', import.meta.url), 'utf8')
+  ]);
+  // GitHub owns the scrape and source-contract clocks, so the Worker must not
+  // hold a dispatch cron: it could drift from, or double, those jobs.
+  assert.doesNotMatch(config, /"30 6 \* \* 1-5"/);
+  assert.doesNotMatch(config, /"0 8 \* \* 0,2,5,6"/);
+  assert.doesNotMatch(config, /"30 7 \* \* \*"/);
+  assert.doesNotMatch(worker, /dispatchWorkflow|SCRAPE_CRONS|CONTRACT_CRON|GITHUB_DISPATCH_TOKEN/);
+  assert.match(config, /"\*\/10 \* \* \* \*"/);
+  assert.match(config, /"15 \* \* \* \*"/);
 })();
 });

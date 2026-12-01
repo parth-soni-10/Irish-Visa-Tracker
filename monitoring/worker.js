@@ -3,10 +3,12 @@
  *
  * This is intentionally separate from the Pages project: Pages Functions only
  * offer live tail logs, while a Worker can persist logs in Workers Logs and
- * export them through Workers Logpush. The Worker also owns the clock for jobs
- * GitHub's scheduler can delay: it dispatches the scrape and source-contract
- * jobs, calls the alert endpoint, evaluates a per-office freshness dead-man
- * and a two-consecutive-day Stamp 1G stale-source check.
+ * export them through Workers Logpush. GitHub Actions stays the only scheduler
+ * for the data jobs, so this Worker dispatches nothing: it probes the readiness
+ * endpoint, evaluates a per-office freshness dead-man, the stream freshness
+ * contracts and a two-consecutive-day Stamp 1G stale-source check, writes a
+ * heartbeat, and calls the alert endpoint on its own clock in case GitHub's
+ * scheduler is delayed.
  */
 import { logEvent } from '../functions/monitoring.js';
 import { sendAlert } from '../tools/alert-webhook.mjs';
@@ -22,12 +24,8 @@ import {
 } from '../tools/dead-man.mjs';
 
 const DEFAULT_BASE_URL = 'https://irishvisaupdatetracker.pages.dev';
-const DEFAULT_GITHUB_REPO = 'parth-soni-10/Irish-Visa-Tracker';
-
 const MONITOR_CRON = '*/10 * * * *';
-const SCRAPE_CRONS = new Set(['30 6 * * 1-5', '0 8 * * 0,2,5,6']);
 const ALERTS_CRON = '15 * * * *';
-const CONTRACT_CRON = '30 7 * * *';
 
 const HEARTBEAT_TABLE = `CREATE TABLE IF NOT EXISTS dispatch_heartbeats (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -41,8 +39,6 @@ const HEARTBEAT_TABLE = `CREATE TABLE IF NOT EXISTS dispatch_heartbeats (
 let heartbeatReady = null;
 
 const EXPECTED_HEARTBEATS = [
-  { kind: 'dispatch', ref: 'scrape.yml', max_age_minutes: 50 * 60 },
-  { kind: 'dispatch', ref: 'source-contract.yml', max_age_minutes: 26 * 60 },
   { kind: 'endpoint', ref: '/api/alerts/run', max_age_minutes: 75 },
 ];
 
@@ -114,10 +110,6 @@ async function checkHeartbeats(env, now = Date.now()) {
 
 function baseUrl(env) {
   return String((env && env.APP_BASE_URL) || DEFAULT_BASE_URL).replace(/\/+$/, '');
-}
-
-function githubRepo(env) {
-  return String((env && env.GITHUB_REPO) || DEFAULT_GITHUB_REPO).replace(/^\/+|\/+$/g, '');
 }
 
 async function fetchJson(url, env, timeoutMs = 10000) {
@@ -344,39 +336,6 @@ async function runMonitor(env) {
   };
 }
 
-async function dispatchWorkflow(env, workflow, inputs = {}, cron = '') {
-  const token = env && env.GITHUB_DISPATCH_TOKEN;
-  if (!token) {
-    await recordHeartbeat(env, { cron, kind: 'dispatch', ref: workflow, outcome: 'failed', detail: 'GITHUB_DISPATCH_TOKEN is not configured' });
-    throw new Error('GITHUB_DISPATCH_TOKEN is not configured');
-  }
-  const response = await fetch(
-    `https://api.github.com/repos/${githubRepo(env)}/actions/workflows/${workflow}/dispatches`,
-    {
-      method: 'POST',
-      headers: {
-        Authorization: `Bearer ${token}`,
-        Accept: 'application/vnd.github+json',
-        'X-GitHub-Api-Version': '2022-11-28',
-        'Content-Type': 'application/json',
-        'User-Agent': 'Irish-Visa-Tracker-Monitor/1.0'
-      },
-      body: JSON.stringify({
-        ref: String((env && env.GITHUB_REF) || 'main'),
-        inputs
-      })
-    }
-  );
-  if (!response.ok) {
-    const detail = (await response.text().catch(() => '')).slice(0, 500);
-    await recordHeartbeat(env, { cron, kind: 'dispatch', ref: workflow, outcome: 'failed', detail });
-    throw new Error(`GitHub dispatch ${workflow} returned HTTP ${response.status}${detail ? `: ${detail}` : ''}`);
-  }
-  logEvent('info', 'workflow_dispatched', { workflow });
-  await recordHeartbeat(env, { cron, kind: 'dispatch', ref: workflow, outcome: 'success' });
-  return { ok: true, workflow };
-}
-
 async function callCronEndpoint(env, path, cron = '') {
   const secret = env && (env.ALERTS_CRON_SECRET || env.SCRAPER_CRON_SECRET);
   if (!secret) {
@@ -419,18 +378,8 @@ export default {
   async scheduled(controller, env) {
     const cron = String((controller && controller.cron) || '');
     await recordHeartbeat(env, { cron, kind: 'invocation', ref: cron, outcome: 'started' });
-    if (SCRAPE_CRONS.has(cron)) {
-      return runAction(env, `dispatch scrape.yml (${cron})`, () =>
-        dispatchWorkflow(env, 'scrape.yml', { confirm: 'run' }, cron)
-      );
-    }
     if (cron === ALERTS_CRON) {
       return runAction(env, 'decision alerts', () => callCronEndpoint(env, '/api/alerts/run', cron));
-    }
-    if (cron === CONTRACT_CRON) {
-      return runAction(env, 'dispatch source-contract.yml', () =>
-        dispatchWorkflow(env, 'source-contract.yml', {}, cron)
-      );
     }
     if (cron === MONITOR_CRON) {
       return runMonitor(env);

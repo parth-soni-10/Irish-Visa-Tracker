@@ -18,8 +18,6 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const DATA = path.join(ROOT, 'data');
 const FILE = path.join(DATA, 'dispatch-heartbeat.json');
 const EXPECTED = [
-  { kind: 'dispatch', ref: 'scrape.yml', max_age_minutes: 50 * 60 },
-  { kind: 'dispatch', ref: 'source-contract.yml', max_age_minutes: 26 * 60 },
   { kind: 'endpoint', ref: '/api/alerts/run', max_age_minutes: 75 },
 ];
 

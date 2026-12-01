@@ -19,8 +19,8 @@ never stored in this repository and must not be pasted into chat or committed.
   separate monitoring Worker).
 - Monitor Worker secret `MONITOR_READ_SECRET` (read-only `GET /heartbeats`)
   and its D1 binding `DB` for `dispatch_heartbeats`. The Worker uses the same
-  database as Pages; no new database is required. The Worker is configured but
-  not deployed.
+  database as Pages; no new database is required. It is deployed as
+  `irish-visa-tracker-monitor`.
 
 The raw evidence archive is in Git under `data/source-artifacts/`; see
 `docs/archive-policy.md` for the retention and restore decision. The daily
@@ -196,7 +196,6 @@ while the other offices still commit.
 | `ALERT_WEBHOOK_URL` | Optional shared alert destination | External uptime and cron-failure alerts have no out-of-band delivery |
 | `SCRAPER_CRON_SECRET` | Configured | `/api/alerts/run` and `/api/digest/send` return 503; the daily retention purge cannot authenticate |
 | `ALERTS_CRON_SECRET` | Optional alias for `SCRAPER_CRON_SECRET` | The monitor Worker falls back to `SCRAPER_CRON_SECRET` for direct cron calls |
-| `GITHUB_DISPATCH_TOKEN` | Monitor Worker secret | The Worker cannot dispatch `scrape.yml` or `source-contract.yml`; GitHub's own schedules remain a second channel |
 | `IA_ACCESS_KEY` / `IA_SECRET_KEY` | Required GitHub Actions secrets for the final 1G fallback | The final 1G attempt cannot submit an authenticated Save Page Now job, so it fails instead of parsing an older crawler capture; earlier runs can still use a usable capture |
 | `TELEGRAM_BOT_TOKEN` | Configured (deployment secret) | Telegram alerts report disabled |
 | `TELEGRAM_WEBHOOK_SECRET` | Configured (deployment secret) | The Telegram webhook rejects every update with 503 |
@@ -322,12 +321,15 @@ Sentry was removed by product decision on 2026-11-12. The supported stack is:
 - `GET /api/health` — D1 and static-asset readiness, `200` or `503`.
 - `functions/monitoring.js` — structured JSON request/error logs for Pages
   Functions (live tail and dashboard Functions view).
-- `monitoring/wrangler.toml` — a separate Worker with Workers Logs and
-  `logpush = true`; it checks `/api/health` and per-office freshness every ten
-  minutes, and dispatches the scrape and source-contract workflows. It does not
-  schedule the 1G workflow. Deploy it with
-  `npx wrangler deploy --config monitoring/wrangler.toml` and set its
-  `ALERT_WEBHOOK_URL`, `GITHUB_DISPATCH_TOKEN` and cron-secret secrets.
+- `monitoring/wrangler.toml` — a separate Worker that enables Workers Logs and
+  keeps `logpush = false` (this account has no Logpush entitlement; the API
+  rejects the deploy with code 10023). It checks `/api/health`, per-office
+  freshness, stream
+  freshness and the 1G source every ten minutes, and calls the alert endpoint
+  hourly. It dispatches nothing; every data job stays on GitHub's schedule.
+  Deploy it with `npx wrangler deploy --config monitoring/wrangler.toml` and
+  set its `ALERTS_CRON_SECRET`, `ALERT_WEBHOOK_URL` and `MONITOR_READ_SECRET`
+  secrets.
 - `data/source-artifacts/` — raw fetched PDF/ODS/HTML bytes, deduplicated by
   SHA-256 and bounded to 30 files per office. Embassy artifacts are indexed for
   `tools/replay-source.mjs`; Stamp 1G raw pages are not indexed. They are
@@ -340,8 +342,8 @@ Sentry was removed by product decision on 2026-11-12. The supported stack is:
 
 Cloudflare Pages Functions do not persist logs and cannot use Workers Logs or
 Workers Logpush. App errors therefore use the live structured stream; the
-separate monitoring Worker is the configured-but-not-deployed Workers
-Logs/Logpush path. Logpush requires a Workers Paid plan and an account-level
+separate monitoring Worker is the Workers Logs path. Logpush is not enabled on
+this account (`logpush = false`); it requires a plan and an account-level
 Logpush job with an R2/S3 or log-provider destination.
 
 See [`docs/monitoring.md`](monitoring.md) for deployment and verification
@@ -372,12 +374,12 @@ path for an OCR misread or a parser regression.
 ## Schedulers
 
 Pages Functions do not support Cloudflare cron triggers, so the separate
-`monitoring` Worker is configured but not deployed (five schedules in
-`monitoring/wrangler.toml`). Once deployed, it would dispatch `scrape.yml` and
-`source-contract.yml`, call the alert endpoint directly, and run the ten-minute
-freshness dead-man; it does not run retention or dispatch `track_1g.yml`.
-Until it is deployed, the GitHub Actions schedules are the only active
-schedulers, and `scrape.yml` is the only scheduled retention purge.
+`monitoring` Worker runs two schedules from `monitoring/wrangler.toml`: the
+ten-minute freshness dead-man and the hourly alert endpoint call. It dispatches
+nothing, because GitHub already schedules `scrape.yml`, `source-contract.yml`
+and `alerts.yml` at those slots; it does not run retention or dispatch
+`track_1g.yml`. GitHub Actions remains the only scheduler for data jobs, and
+`scrape.yml` is the only scheduled retention purge.
 `track_1g.yml` keeps all seven of its daily GitHub attempts; the Worker only
 monitors the published 1G freshness.
 

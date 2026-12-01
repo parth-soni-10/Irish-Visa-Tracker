@@ -1,16 +1,22 @@
-# Standalone monitoring Worker. Configured but not deployed. Deploy separately
-# from the Pages project only with explicit authorization:
+# Standalone monitoring Worker, deployed as irish-visa-tracker-monitor. Deploy
+# separately from the Pages project only with explicit authorization:
 #   npx wrangler deploy --config monitoring/wrangler.toml
+#   npx wrangler secret put ALERTS_CRON_SECRET --config monitoring/wrangler.toml
 #   npx wrangler secret put ALERT_WEBHOOK_URL --config monitoring/wrangler.toml
+#   npx wrangler secret put MONITOR_READ_SECRET --config monitoring/wrangler.toml
+#
+# GitHub Actions is the only scheduler for the data jobs, so this Worker holds
+# no dispatch cron and needs no GitHub token: it only watches.
 #
 # Workers Logs persists the JSON check records in the Cloudflare dashboard.
-# `logpush = true` makes this Worker eligible for a Workers Trace Events
-# Logpush job (Workers Paid plan; create the job in the Cloudflare dashboard or
-# API with an R2/S3 destination).
+# `logpush = false`: this account has no Logpush entitlement, and deploying with
+# it enabled is rejected with API code 10023. Flip it back to true only after a
+# Workers Trace Events Logpush job can be created (Workers Paid plan, R2/S3 or
+# log-provider destination).
 name = "irish-visa-tracker-monitor"
 main = "worker.js"
 compatibility_date = "2026-10-01"
-logpush = true
+logpush = false
 
 [observability]
 enabled = true
@@ -21,16 +27,12 @@ invocation_logs = true
 
 [triggers]
 crons = [
-  "*/10 * * * *",       # health + per-office freshness dead-man
-  "30 6 * * 1-5",      # dispatch scrape.yml after the New Delhi window
-  "30 7 * * *",        # dispatch source-contract.yml
-  "0 8 * * 0,2,5,6",   # dispatch scrape.yml after the weekly windows
-  "15 * * * *"          # decision alerts safety net
+  "*/10 * * * *",       # health, freshness, stream and 1G dead-man
+  "15 * * * *"          # decision alerts safety net (GitHub alerts.yml also runs)
 ]
 
 [vars]
 APP_BASE_URL = "https://irishvisaupdatetracker.pages.dev"
-GITHUB_REPO = "parth-soni-10/Irish-Visa-Tracker"
 
 # The same D1 database the Pages project uses. The monitor persists a
 # dispatch/invocation heartbeat here so a stopped cron is distinguishable from
