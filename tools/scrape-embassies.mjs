@@ -14,6 +14,11 @@
  *   ankara     ireland.ie PDF        (weekly, scanned - OCR needed)
  *   dublin     irishimmigration.ie   (HTML table, updated weekly)
  *
+ * irishimmigration.ie answers plain HTTP clients with Cloudflare's bot
+ * challenge. When that happens the Dublin table and the IRP queue fall back to
+ * the newest Internet Archive capture, and only when that capture is newer
+ * than the snapshot already stored.
+ *
  * It also records provenance (report date, source file, checksum, change log)
  * in data/data_manifest.json + data/reports/index.json, and scrapes the Dublin
  * visa queue and the IRP renewal queue.
@@ -103,6 +108,9 @@ const DUBLIN_QUEUE_URL =
 const IRP_QUEUE_URL =
   'https://www.irishimmigration.ie/registering-your-immigration-permission/how-to-renew-your-current-permission/renewing-your-registration-permission-if-you-live-in-the-republic-of-ireland/';
 
+const WAYBACK_CDX_URL = 'https://web.archive.org/cdx/search/cdx';
+const WAYBACK_SNAPSHOT_URL = 'https://web.archive.org/web/';
+
 const args = process.argv.slice(2);
 const only = args.includes('--office') ? args[args.indexOf('--office') + 1] : null;
 
@@ -146,6 +154,45 @@ async function fetchText(url, referer = 'https://www.ireland.ie/') {
 async function fetchBuffer(url, referer) {
   const res = await fetchText(url, referer);
   return Buffer.from(await res.arrayBuffer());
+}
+
+function archiveTimestampISO(timestamp) {
+  return (
+    `${timestamp.slice(0, 4)}-${timestamp.slice(4, 6)}-${timestamp.slice(6, 8)}` +
+    `T${timestamp.slice(8, 10)}:${timestamp.slice(10, 12)}:${timestamp.slice(12, 14)}.000Z`
+  );
+}
+
+/**
+ * Newest HTTP 200 Internet Archive capture of a page, as the original HTML.
+ *
+ * The `id_` modifier returns the archived document itself rather than the
+ * Wayback banner wrapper. Returns null when the index has no successful
+ * capture; throws when the index or the capture cannot be read.
+ */
+export async function fetchArchivedPage(pageUrl, fetchImpl = fetch) {
+  const cdx = new URL(WAYBACK_CDX_URL);
+  cdx.searchParams.set('url', pageUrl);
+  cdx.searchParams.set('output', 'json');
+  cdx.searchParams.set('fl', 'timestamp,statuscode');
+  // Ask for a few and filter here rather than trusting the index's filter
+  // syntax; ten captures covers several weeks of this page's crawl history.
+  cdx.searchParams.set('limit', '-10');
+
+  const index = await fetchImpl(cdx.href, { headers: { 'User-Agent': UA } });
+  if (!index.ok) throw new Error(`archive index HTTP ${index.status} for ${pageUrl}`);
+  const rows = await index.json();
+  const captures = (Array.isArray(rows) ? rows : []).filter(
+    (row) => Array.isArray(row) && String(row[1]) === '200' && /^\d{14}$/.test(String(row[0]))
+  );
+  if (!captures.length) return null;
+
+  const timestamp = String(captures[captures.length - 1][0]);
+  const snapshot = await fetchImpl(`${WAYBACK_SNAPSHOT_URL}${timestamp}id_/${pageUrl}`, {
+    headers: { 'User-Agent': UA },
+  });
+  if (!snapshot.ok) throw new Error(`archive copy HTTP ${snapshot.status} for ${pageUrl}`);
+  return { html: await snapshot.text(), capturedAt: archiveTimestampISO(timestamp) };
 }
 
 function absolute(url, base) {
@@ -458,8 +505,34 @@ export async function ingestOffice(slug, config, context = {}) {
   const fetchPage = context.fetchPage || fetchText;
   const fetchFile = context.fetchFile || fetchBuffer;
   const previous = readJSON(path.join(dataDir, `embassy-${slug}.json`), { decisions: [] });
-  const fetchedAt = new Date().toISOString();
-  const pageResponse = await fetchPage(noCacheUrl(config.page));
+  const fetchArchived = context.fetchArchivedPage || fetchArchivedPage;
+  let fetchedAt = new Date().toISOString();
+  let pageResponse;
+  let archiveNote = null;
+  try {
+    pageResponse = await fetchPage(noCacheUrl(config.page));
+  } catch (error) {
+    // Cloudflare now challenges every plain request to irishimmigration.ie. The
+    // Dublin table is also in the Internet Archive, so use the newest capture
+    // instead - but never one older than the snapshot already stored, or the
+    // site would move backwards while the live page stays blocked.
+    if (config.kind !== 'html') throw error;
+    const archived = await fetchArchived(config.page);
+    if (!archived) throw error;
+    if (previous.fetched_at && archived.capturedAt <= previous.fetched_at) {
+      throw new Error(
+        `${error.message}; the newest Internet Archive capture ` +
+          `(${archived.capturedAt.slice(0, 10)}) is not newer than the stored ` +
+          `snapshot (${String(previous.fetched_at).slice(0, 10)})`
+      );
+    }
+    fetchedAt = archived.capturedAt;
+    archiveNote =
+      `The live page returned ${error.message}, so this snapshot is the ` +
+      `Internet Archive capture from ${archived.capturedAt.slice(0, 10)}.`;
+    pageResponse = { text: async () => archived.html };
+    console.warn(`${slug}: ${archiveNote}`);
+  }
   const html = await pageResponse.text();
   const $ = cheerio.load(html);
 
@@ -473,9 +546,11 @@ export async function ingestOffice(slug, config, context = {}) {
     const parsed = parseDublin(html);
     decisions = parsed.decisions;
     // The Dublin table is a live snapshot; ISD updates it weekly but the page
-    // does not expose a report date, so record when we fetched it.
+    // does not expose a report date, so record when we fetched it (or, for an
+    // archive capture, when the archive saw it).
     reportDate = fetchedAt.slice(0, 10);
     sourceFile = config.page;
+    if (archiveNote) note = archiveNote;
     if (!decisions.length) throw new Error('Dublin decision table empty');
     const queue = {
       as_of: fetchedAt.slice(0, 10),
@@ -695,11 +770,24 @@ export async function ingestOffice(slug, config, context = {}) {
   return summary;
 }
 
-async function ingestIrpQueue() {
-  const html = await (await fetchText(IRP_QUEUE_URL)).text();
+async function ingestIrpQueue(fetchArchived = fetchArchivedPage) {
+  let html;
+  let asOf = todayISO();
+  try {
+    html = await (await fetchText(IRP_QUEUE_URL)).text();
+  } catch (error) {
+    const archived = await fetchArchived(IRP_QUEUE_URL);
+    if (!archived) throw error;
+    const stored = readJSON(path.join(DATA, 'irp_queues.json'), {});
+    if (stored.as_of && archived.capturedAt.slice(0, 10) <= stored.as_of) throw error;
+    html = archived.html;
+    asOf = archived.capturedAt.slice(0, 10);
+    console.warn(`irp-queue: ${error.message}; used the capture from ${asOf}.`);
+  }
   const categories = parseIrpQueue(html);
+  if (!categories.length) throw new Error('IRP queue table empty');
   const file = {
-    as_of: todayISO(),
+    as_of: asOf,
     source_url: IRP_QUEUE_URL,
     categories,
   };
@@ -730,6 +818,9 @@ async function main() {
         as_of: todayISO(),
       });
       console.error(`${slug}: ${error.message}`);
+      // Keep the run green so the other offices still commit, but make the
+      // stale office an annotation instead of a line in a long log.
+      console.log(`::warning::${slug} could not be refreshed: ${error.message}`);
       if (!only) continue;
       process.exitCode = 1;
     }

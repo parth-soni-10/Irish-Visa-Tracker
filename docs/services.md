@@ -132,6 +132,16 @@ UTC). If the archive has no usable copy, or its rows add nothing while today
 has no observation, the run exits non-zero with the reason, so **Cron Failure
 Alerts** reports the outage instead of the day disappearing silently.
 
+The same challenge blocks the Dublin decisions table and the IRP renewal queue
+in `tools/scrape-embassies.mjs`. Both fall back to the newest archive capture
+when the live read fails, date the rows by that capture, and refuse a capture
+that is older than the snapshot already stored, so a long block cannot rewind
+the site. Dublin's crawler visits roughly weekly, so the archive often lags the
+last live read; until a capture overtakes it, the office keeps its last good
+snapshot and the site shows “Couldn't refresh”. A failed office is also
+annotated with `::warning::` in the scrape run while the other offices still
+commit.
+
 ## Current status
 
 | Variable | State | Effect when absent |

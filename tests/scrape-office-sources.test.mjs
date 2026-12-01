@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 
-import { ingestOffice } from '../tools/scrape-embassies.mjs';
+import { fetchArchivedPage, ingestOffice } from '../tools/scrape-embassies.mjs';
 
 /**
  * Minimal text-layer PDF fixture, the same shape the real weekly and
@@ -202,4 +202,115 @@ test('Abuja picks a later week even when it is not the first link', async () => 
   } finally {
     fs.rmSync(state.dir, { recursive: true, force: true });
   }
+});
+
+const DUBLIN = {
+  name: 'Dublin',
+  page: 'https://example.test/dublin/visa-decisions/',
+  kind: 'html',
+  preserveHistory: true,
+  official: 'Immigration Service Delivery, Dublin Visa Office'
+};
+
+const DUBLIN_HTML =
+  '<html><body><table>' +
+  '<tr><td>Application Number</td><td>Application Decision</td></tr>' +
+  '<tr><td>12345678</td><td>Approved</td></tr>' +
+  '<tr><td>87654321</td><td>Refused</td></tr>' +
+  '</table></body></html>';
+
+test('Dublin falls back to a newer archive capture when the live page is blocked', async () => {
+  const state = setup();
+  fs.writeFileSync(
+    path.join(state.dataDir, 'embassy-dublin.json'),
+    JSON.stringify({
+      decisions: [
+        { date: '2026-11-22', number: '11111111', decision: 'Approved', embassy: 'dublin', date_basis: 'fetched' }
+      ],
+      report_date: '2026-11-22',
+      fetched_at: '2026-11-22T15:00:00.000Z'
+    })
+  );
+  const ctx = {
+    ...context(state, '', {}),
+    fetchPage: async () => {
+      throw new Error('HTTP 403 for https://example.test/dublin/visa-decisions/');
+    },
+    fetchArchivedPage: async () => ({ html: DUBLIN_HTML, capturedAt: '2026-11-29T16:18:33.000Z' })
+  };
+
+  try {
+    const summary = await ingestOffice('dublin', DUBLIN, ctx);
+
+    assert.equal(summary.status, 'official');
+    assert.equal(summary.report_date, '2026-11-29', 'rows are dated by the capture, not the run');
+    assert.match(summary.note, /Internet Archive capture from 2026-11-29/);
+    assert.equal(summary.decisions, 2);
+
+    const stored = JSON.parse(fs.readFileSync(path.join(state.dataDir, 'embassy-dublin.json'), 'utf8'));
+    assert.equal(stored.fetched_at, '2026-11-29T16:18:33.000Z');
+    assert.equal(stored.report_date, '2026-11-29');
+    assert.equal(stored.data_status, 'official');
+    assert.match(stored.note, /HTTP 403/);
+    // The 22 November row survives the merge; the new rows carry the capture date.
+    assert.equal(stored.decisions.length, 3);
+    assert.equal(stored.decisions.filter((row) => row.date === '2026-11-29').length, 2);
+  } finally {
+    fs.rmSync(state.dir, { recursive: true, force: true });
+  }
+});
+
+test('Dublin refuses an archive capture older than the stored snapshot', async () => {
+  const state = setup();
+  fs.writeFileSync(
+    path.join(state.dataDir, 'embassy-dublin.json'),
+    JSON.stringify({ decisions: [], report_date: '2026-11-30', fetched_at: '2026-11-30T10:19:00.000Z' })
+  );
+  const ctx = {
+    ...context(state, '', {}),
+    fetchPage: async () => {
+      throw new Error('HTTP 403 for https://example.test/dublin/visa-decisions/');
+    },
+    fetchArchivedPage: async () => ({ html: DUBLIN_HTML, capturedAt: '2026-11-22T15:26:20.000Z' })
+  };
+
+  try {
+    await assert.rejects(
+      () => ingestOffice('dublin', DUBLIN, ctx),
+      /not newer than the stored snapshot \(2026-11-30\)/
+    );
+  } finally {
+    fs.rmSync(state.dir, { recursive: true, force: true });
+  }
+});
+
+test('archive lookup picks the newest HTTP 200 capture', async () => {
+  const calls = [];
+  const fetchImpl = async (url) => {
+    calls.push(url);
+    if (url.includes('cdx/search/cdx')) {
+      return {
+        ok: true,
+        json: async () => [
+          ['timestamp', 'statuscode'],
+          ['20261122152620', '200'],
+          ['20261125120000', '503'],
+          ['20261129161833', '200']
+        ]
+      };
+    }
+    return { ok: true, text: async () => '<html>archived</html>' };
+  };
+
+  const archived = await fetchArchivedPage('https://example.test/page', fetchImpl);
+
+  assert.equal(archived.capturedAt, '2026-11-29T16:18:33.000Z');
+  assert.equal(archived.html, '<html>archived</html>');
+  assert.equal(calls.length, 2);
+  assert.match(calls[1], /20261129161833id_\/https:\/\/example\.test\/page$/);
+});
+
+test('archive lookup reports a missing capture as null', async () => {
+  const fetchImpl = async () => ({ ok: true, json: async () => [] });
+  assert.equal(await fetchArchivedPage('https://example.test/page', fetchImpl), null);
 });
