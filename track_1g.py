@@ -36,9 +36,10 @@ Fetching:
     as a fresh observation; copies older than MAX_ARCHIVE_AGE are refused.
     When neither route yields a usable page the run exits non-zero. When the
     archive copy adds no row while today still has none, the early scheduled
-    attempts exit 0 with a SKIP: they run before the ~09:00 UTC capture; only
-    the final 10:30 attempt (or a run after the capture window) reports the
-    missing day and exits non-zero. A transient archive failure (connection reset, 429 or 5xx) is retried once
+    attempts exit 0 with a SKIP: they run before a capture that can still
+    cover the day (the crawler visits at ~09:00 and ~17:00 UTC); only the
+    final 17:40 attempt (or a run after the evening capture window) reports
+    the missing day and exits non-zero. A transient archive failure (connection reset, 429 or 5xx) is retried once
     after a short backoff; a failure that survives the retry is reported as an
     Internet Archive failure, not as an ISD page failure.
 
@@ -100,10 +101,11 @@ WAYBACK_SNAPSHOT_URL = "https://web.archive.org/web/{timestamp}id_/{url}"
 ARCHIVE_RETRY_DELAY_SECONDS = 2.0
 ARCHIVE_RETRY_STATUSES = frozenset({429, 500, 502, 503, 504})
 
-# The 10:30 UTC slot is the last scheduled attempt. Earlier slots run before
-# the archive's ~09:00 capture, so a copy that only has yesterday's rows is
-# expected there; the workflow marks only the last slot as final.
-ARCHIVE_CAPTURE_UTC_HOUR = 9
+# The archive captures this page about twice a day (~09:00 and ~17:00 UTC).
+# The 17:40 UTC slot is the last scheduled attempt, so it is the only final
+# one: an earlier slot that finds just yesterday's rows is expected, and the
+# evening capture can still record the day.
+FINAL_ATTEMPT_UTC_HOUR = 17
 FINAL_ATTEMPT_ENV = "TRACK_1G_FINAL_ATTEMPT"
 
 
@@ -114,17 +116,18 @@ class IsdFetchError(RuntimeError):
 def is_final_attempt(now: datetime | None = None) -> bool:
     """Whether this run must fail when today has no new observation.
 
-    The workflow marks the 10:30 UTC slot as final. The earlier slots run
-    before the archive's ~09:00 capture, so the previous day's rows are still
-    the newest thing there and a missing day is not yet an outage. Without the
-    marker (a manual or local run), the clock decides: before the capture
-    window a skip is expected, after it a missing day is a real outage.
+    The workflow marks the 17:40 UTC slot as final. The earlier slots run
+    before a capture that can still cover the day, so the previous day's rows
+    are still the newest thing there and a missing day is not yet an outage.
+    Without the marker (a manual or local run), the clock decides: before the
+    evening capture window a skip is expected, after it a missing day is a
+    real outage.
     """
     flag = os.environ.get(FINAL_ATTEMPT_ENV, "").strip().lower()
     if flag:
         return flag in {"1", "true", "yes"}
     now = now or datetime.now(timezone.utc)
-    return now.hour >= ARCHIVE_CAPTURE_UTC_HOUR
+    return now.hour >= FINAL_ATTEMPT_UTC_HOUR
 
 
 def _challenge_reason(response: requests.Response) -> str | None:
@@ -515,10 +518,11 @@ def main() -> None:
         sys.exit(1)
 
     # Falling back to an older capture keeps recording what the archive saw,
-    # but it cannot cover today. The early attempts run before the archive's
-    # ~09:00 capture, so "already recorded" is expected there and exits 0;
-    # only the final attempt (or a run after the capture window) reports the
-    # missing day, so Cron Failure Alerts does not page four times a morning.
+    # but it cannot cover today. The morning attempts run before a capture
+    # that can still cover the day, so "already recorded" is expected there
+    # and exits 0; only the evening attempt (or a run after that capture
+    # window) reports the missing day, so Cron Failure Alerts pages at most
+    # once a day and only when the day is really lost.
     # A stale or unreadable archive already failed in fetch_isd_page().
     if source == "archive" and not added \
             and date.today().isoformat() not in already:
@@ -530,8 +534,8 @@ def main() -> None:
         )
         if not is_final_attempt():
             print(
-                f"SKIP: {reason} A later attempt after the ~09:00 UTC "
-                f"archive capture will record the day."
+                f"SKIP: {reason} A later attempt after the ~09:00 or ~17:00 "
+                f"UTC archive capture will record the day."
             )
             return
         print(

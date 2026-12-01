@@ -7,7 +7,7 @@ on:
     # projections. track_1g.py skips when the run date is already recorded, so
     # re-runs and overlap are safe.
     #
-    # Five attempts spread across the morning, and deliberately off the hour.
+    # Six attempts spread across the day, and deliberately off the hour.
     # GitHub's scheduled runs are low priority: on this repo the 03:00 UTC slot
     # has been landing 6-9 hours late (2026-10-05..10-12), and on 2026-10-13
     # nothing had run by mid-morning - the observation for that day had to be
@@ -15,14 +15,19 @@ on:
     # observation. Only the first attempt of the day writes a row; the rest are
     # quick no-ops, which is a cheap price for never losing a day.
     #
-    # The 10:30 slot lands after the Internet Archive's ~09:00 UTC capture, so
-    # a day whose live page is challenged can still be recorded from that
-    # same-day capture instead of waiting for the next morning.
+    # The 10:30 slot lands after the Internet Archive's ~09:00 UTC capture and
+    # the 17:40 slot after its ~17:00 capture, so a day whose live page is
+    # challenged can still be recorded from a same-day capture instead of
+    # waiting for the next morning. The evening slot also covers a morning
+    # whose crawl never ran: on 2026-12-01 there was no 09:00 capture at all,
+    # so the 10:30 attempt had nothing to record yet. Only the last slot is
+    # final, so a recoverable morning never alerts.
     - cron: '17 2 * * *'
     - cron: '0 3 * * *'   # the original 08:30 IST slot, kept as the nominal one
     - cron: '23 5 * * *'
     - cron: '41 7 * * *'
     - cron: '30 10 * * *'
+    - cron: '40 17 * * *' # after the archive's ~17:00 capture: the last attempt of the day
 
 jobs:
   track-1g:
@@ -45,11 +50,11 @@ jobs:
       # ISD page answers with Cloudflare's bot challenge, and exits non-zero
       # when that copy is missing or too old. A copy that is merely older than
       # today and already recorded is a quiet skip on the early attempts; the
-      # 10:30 attempt is marked final and fails so a genuinely missing day
+      # 17:40 attempt is marked final and fails so a genuinely missing day
       # still alerts.
       - name: Run Stamp 1G tracker
         env:
-          TRACK_1G_FINAL_ATTEMPT: ${{ github.event_name == 'schedule' && (github.event.schedule == '30 10 * * *' && '1' || '0') || '' }}
+          TRACK_1G_FINAL_ATTEMPT: ${{ github.event_name == 'schedule' && (github.event.schedule == '40 17 * * *' && '1' || '0') || '' }}
         run: python track_1g.py
 
       - name: Commit updated history

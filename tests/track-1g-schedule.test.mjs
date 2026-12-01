@@ -4,9 +4,10 @@
  *   node --test tests/track-1g-schedule.test.mjs
  *
  * track_1g.py records at most one observation per day, so a missing attempt
- * only shows up as a lost day. The 10:30 UTC slot is the one that lands after
- * the Internet Archive's ~09:00 capture; without it a challenged day waits
- * for the next morning even when the archive already has that day's page.
+ * only shows up as a lost day. The 10:30 UTC slot lands after the Internet
+ * Archive's ~09:00 capture and the 17:40 slot after its ~17:00 capture; the
+ * evening slot is what saves a day when the morning crawl never ran (as on
+ * 2026-12-01), and it is the only attempt marked final.
  */
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -34,11 +35,11 @@ function parse(cron) {
   };
 }
 
-test('track_1g.yml keeps all five daily attempts', () => {
+test('track_1g.yml keeps all six daily attempts', () => {
   assert.equal(
     crons.length,
-    5,
-    `expected five cron attempts, found: ${crons.join(', ') || 'none'}`,
+    6,
+    `expected six cron attempts, found: ${crons.join(', ') || 'none'}`,
   );
   const parsed = crons.map(parse);
   for (const cron of parsed) {
@@ -53,7 +54,7 @@ test('track_1g.yml keeps all five daily attempts', () => {
   const times = parsed
     .map((cron) => `${String(cron.hour).padStart(2, '0')}:${String(cron.minute).padStart(2, '0')}`)
     .sort();
-  assert.deepEqual(times, ['02:17', '03:00', '05:23', '07:41', '10:30']);
+  assert.deepEqual(times, ['02:17', '03:00', '05:23', '07:41', '10:30', '17:40']);
 });
 
 test('the 10:30 attempt stays after the archive 09:00 capture', () => {
@@ -62,5 +63,14 @@ test('the 10:30 attempt stays after the archive 09:00 capture', () => {
   assert.ok(
     slot.minuteOfDay > 9 * 60,
     'the 10:30 attempt must land after the archive capture window at 09:00 UTC',
+  );
+});
+
+test('the 17:40 attempt stays after the archive 17:00 capture', () => {
+  const slot = crons.map(parse).find((cron) => cron.hour === 17 && cron.minute === 40);
+  assert.ok(slot, 'the 17:40 UTC attempt is missing');
+  assert.ok(
+    slot.minuteOfDay > 17 * 60,
+    'the last attempt must land after the archive capture window at 17:00 UTC',
   );
 });
