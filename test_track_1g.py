@@ -112,18 +112,49 @@ class HistoryTests(unittest.TestCase):
             self.assertAlmostEqual(by_cat["1G"]["lag_weeks"], 9.57)
             self.assertEqual(by_cat["4"]["processing_date"], "2026-07-13")
 
-    def test_same_run_date_and_category_skipped(self):
+    def test_same_run_date_and_same_values_skipped(self):
         existing = [{"run_date": "2026-09-09", "category": "1G",
+                     "run_time": "08:00:00",
                      "processing_date": "2026-07-04",
                      "lag_days": 67, "lag_weeks": 9.57}]
         with patch.object(track_1g, "load_history", return_value=existing), \
              patch.object(track_1g, "save_history") as save:
             added = track_1g.append_tracking_rows(
-                {"1G": date(2026, 7, 5), "4": date(2026, 7, 13)},
-                today=date(2026, 9, 9))
-            self.assertEqual(added, 1)  # only the new category appends
-            self.assertEqual(len(save.call_args.args[0]), 2)
-            self.assertEqual(save.call_args.args[0][-1]["category"], "4")
+                {"1G": date(2026, 7, 4)}, today=date(2026, 9, 9),
+                observed_at=datetime(2026, 9, 9, 12, 0))
+            self.assertEqual(added, 0)
+            save.assert_not_called()
+
+    def test_later_read_corrects_the_same_day_row(self):
+        # The page can move after the first run: the 08:31 row must not keep a
+        # date ISD replaced by the afternoon capture.
+        existing = [{"run_date": "2026-09-09", "category": "1G",
+                     "run_time": "08:00:00",
+                     "processing_date": "2026-07-04",
+                     "lag_days": 67, "lag_weeks": 9.57}]
+        with patch.object(track_1g, "load_history", return_value=existing), \
+             patch.object(track_1g, "save_history") as save:
+            added = track_1g.append_tracking_rows(
+                {"1G": date(2026, 7, 5)}, today=date(2026, 9, 9),
+                observed_at=datetime(2026, 9, 9, 12, 0))
+            self.assertEqual(added, 1)
+            row = save.call_args.args[0][0]
+            self.assertEqual(row["processing_date"], "2026-07-05")
+            self.assertEqual(row["lag_days"], 66)
+            self.assertEqual(len(save.call_args.args[0]), 1)
+
+    def test_older_read_does_not_rewind_the_row(self):
+        existing = [{"run_date": "2026-09-09", "category": "1G",
+                     "run_time": "17:00:00",
+                     "processing_date": "2026-07-05",
+                     "lag_days": 66, "lag_weeks": 9.43}]
+        with patch.object(track_1g, "load_history", return_value=existing), \
+             patch.object(track_1g, "save_history") as save:
+            added = track_1g.append_tracking_rows(
+                {"1G": date(2026, 7, 4)}, today=date(2026, 9, 9),
+                observed_at=datetime(2026, 9, 9, 9, 0))
+            self.assertEqual(added, 0)
+            save.assert_not_called()
 
     def test_legacy_rows_without_category_count_as_1g(self):
         existing = [{"run_date": "2026-09-09",
@@ -167,6 +198,37 @@ class HistoryTests(unittest.TestCase):
         self.assertEqual(row["run_date"], "2026-12-01")
         self.assertEqual(row["processing_date"], "2026-10-01")
         self.assertEqual(row["lag_days"], 61)
+        self.assertTrue(row["carried_forward"])
+
+    def test_carried_forward_row_prefers_the_current_read(self):
+        # History's 30 Nov row was written by the morning run; the archive
+        # capture from that evening is newer, so the carried row must use it.
+        existing = [{"run_date": "2026-11-30", "category": "1G",
+                     "processing_date": "2026-09-29", "lag_days": 62,
+                     "lag_weeks": 8.86}]
+        with patch.object(track_1g, "load_history", return_value=list(existing)), \
+             patch.object(track_1g, "save_history") as save:
+            added = track_1g.append_carried_forward_row(
+                {"1G": date(2026, 10, 2)}, today=date(2026, 12, 1),
+                observed_at=datetime(2026, 12, 1, 11, 0))
+        self.assertEqual(added, 1)
+        row = save.call_args.args[0][-1]
+        self.assertEqual(row["processing_date"], "2026-10-02")
+        self.assertEqual(row["lag_days"], 60)
+
+    def test_carried_forward_row_refreshes_a_stale_placeholder(self):
+        existing = [{"run_date": "2026-12-01", "category": "1G",
+                     "processing_date": "2026-09-29", "lag_days": 63,
+                     "lag_weeks": 9.0, "carried_forward": True}]
+        with patch.object(track_1g, "load_history", return_value=list(existing)), \
+             patch.object(track_1g, "save_history") as save:
+            added = track_1g.append_carried_forward_row(
+                {"1G": date(2026, 10, 2)}, today=date(2026, 12, 1),
+                observed_at=datetime(2026, 12, 1, 12, 0))
+        self.assertEqual(added, 1)
+        row = save.call_args.args[0][-1]
+        self.assertEqual(row["processing_date"], "2026-10-02")
+        self.assertEqual(row["lag_days"], 60)
         self.assertTrue(row["carried_forward"])
 
     def test_carried_forward_row_is_not_written_twice(self):

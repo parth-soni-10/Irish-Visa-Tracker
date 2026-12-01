@@ -458,19 +458,26 @@ def append_tracking_rows(dates: dict, today: date | None = None,
 
     rows = load_history()
     seen = {(r.get("run_date"), r.get("category", "1G")): r for r in rows}
+    stamp = now.strftime("%H:%M:%S")
     added = 0
     for category, processing_date in dates.items():
         lag_days = (today - processing_date).days
         previous = seen.get((run_date_str, category))
-        if previous is not None and not previous.get("carried_forward"):
-            continue
         if previous is not None:
-            # A real read replaces the placeholder written while the source was
-            # unreadable, so the day ends with the observed date, not the
-            # carried one.
+            carried = bool(previous.get("carried_forward"))
+            changed = str(previous.get("processing_date")) != processing_date.isoformat()
+            # The page can move during the day: a later read of the same run
+            # date corrects the row instead of being dropped, so a morning
+            # 08:31 row cannot keep a date ISD replaced by the afternoon. An
+            # older capture never rewinds a newer row.
+            later = stamp > str(previous.get("run_time") or "")
+            if not carried and (not changed or not later):
+                continue
+            # A real read also replaces the placeholder written while the
+            # source was unreadable.
             previous.pop("carried_forward", None)
             previous.update({
-                "run_time": now.strftime("%H:%M:%S"),
+                "run_time": stamp,
                 "processing_date": processing_date.isoformat(),
                 "lag_days": lag_days,
                 "lag_weeks": round(lag_days / 7, 2),
@@ -479,7 +486,7 @@ def append_tracking_rows(dates: dict, today: date | None = None,
             continue
         row = {
             "run_date": run_date_str,
-            "run_time": now.strftime("%H:%M:%S"),
+            "run_time": stamp,
             "category": category,
             "processing_date": processing_date.isoformat(),
             "lag_days": lag_days,
@@ -503,7 +510,8 @@ def _latest_real_rows(rows: list[dict]) -> dict:
     return latest
 
 
-def append_carried_forward_row(today: date | None = None,
+def append_carried_forward_row(dates: dict | None = None,
+                               today: date | None = None,
                                observed_at: datetime | None = None) -> int:
     """Write today's row from the last known processing date when the page
     could not be read, so no run date is a hole in the series.
@@ -513,22 +521,48 @@ def append_carried_forward_row(today: date | None = None,
     The row carries `carried_forward: true`, and a later real read for the same
     date replaces it, so a day blocked by the bot challenge corrects itself as
     soon as the page or the archive answers again.
+
+    `dates` are the values from this run's read (an archive capture whose row
+    date is already recorded); they are fresher than history and win. Without
+    them, the newest real row per category is carried.
     """
     today = today or date.today()
     now = observed_at or datetime.now()
     run_date_str = today.isoformat()
+    stamp = now.strftime("%H:%M:%S")
 
     rows = load_history()
-    current = {(r.get("run_date"), r.get("category", "1G")) for r in rows}
+    by_key = {(r.get("run_date"), r.get("category", "1G")): r for r in rows}
+    if dates:
+        known = dict(dates)
+    else:
+        known = {
+            category: date.fromisoformat(str(row["processing_date"])[:10])
+            for category, row in _latest_real_rows(rows).items()
+        }
     added = 0
-    for category, last in _latest_real_rows(rows).items():
-        if (run_date_str, category) in current:
-            continue
-        processing_date = date.fromisoformat(str(last["processing_date"])[:10])
+    for category, processing_date in known.items():
         lag_days = (today - processing_date).days
+        existing = by_key.get((run_date_str, category))
+        if existing is not None and not existing.get("carried_forward"):
+            continue
+        if existing is not None \
+                and existing.get("processing_date") == processing_date.isoformat() \
+                and existing.get("lag_days") == lag_days:
+            continue
+        if existing is not None:
+            existing.update({
+                "run_time": stamp,
+                "processing_date": processing_date.isoformat(),
+                "lag_days": lag_days,
+                "lag_weeks": round(lag_days / 7, 2),
+                "carried_forward": True,
+            })
+            added += 1
+            continue
         rows.append({
             "run_date": run_date_str,
-            "run_time": now.strftime("%H:%M:%S"),
+            "run_time": stamp,
             "category": category,
             "processing_date": processing_date.isoformat(),
             "lag_days": lag_days,
@@ -572,7 +606,7 @@ def main() -> None:
                   f"(lag {lag_days} days / {lag_days / 7:.2f} weeks)")
 
         if added:
-            print(f"JSON:    {added} NEW ROW(S) APPENDED -> {DATA_FILE}")
+            print(f"JSON:    {added} ROW(S) WRITTEN (new or corrected) -> {DATA_FILE}")
         else:
             print(
                 f"JSON:    NOT APPENDED "
@@ -622,7 +656,7 @@ def main() -> None:
         # it with the real observation; this is what keeps the series from
         # having a hole on a blocked day.
         try:
-            carried = append_carried_forward_row()
+            carried = append_carried_forward_row(dates)
         except Exception as write_exc:  # never mask the missing-day alert
             carried = 0
             print(f"WARNING: could not write a carried-forward row: {write_exc}",
