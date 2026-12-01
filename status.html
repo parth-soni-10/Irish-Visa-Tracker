@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>Data Status | Irish Visa Decision Tracker</title>
   <meta name="description" content="Coverage, freshness and known limits for the published Irish visa decision data in the Irish Visa Decision Tracker.">
   <link rel="canonical" href="https://irishvisaupdatetracker.pages.dev/status">
@@ -11,6 +11,7 @@
   <meta property="og:description" content="Coverage, freshness and known limits for the published Irish visa decision data in the Irish Visa Decision Tracker.">
   <meta property="og:url" content="https://irishvisaupdatetracker.pages.dev/status">
   <meta property="og:image" content="https://irishvisaupdatetracker.pages.dev/og-image.png">
+<meta property="og:image:alt" content="Data Status | Irish Visa Decision Tracker">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
@@ -21,11 +22,11 @@
   <link rel="alternate" type="application/feed+json" title="Irish visa official file feed (JSON)" href="/official-file-feed.json">
   <link rel="alternate" type="text/calendar" title="Irish visa office updates" href="/api/calendar/offices.ics">
   <link rel="describedby" href="/llms.txt" type="text/plain">
-  <link rel="icon" href="/icon.svg" type="image/svg+xml">
-  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-  <link rel="stylesheet" href="/pages.css">
-  <link rel="stylesheet" href="/site-chrome.css">
-  <link rel="stylesheet" href="/styles/blueprint.css">
+  <link rel="icon" href="/icon.svg?v=4252abd8fb" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=4252abd8fb">
+  <link rel="stylesheet" href="/pages.css?v=4252abd8fb">
+  <link rel="stylesheet" href="/site-chrome.css?v=4252abd8fb">
+  <link rel="stylesheet" href="/styles/blueprint.css?v=4252abd8fb">
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -71,7 +72,7 @@
   <header class="sitebar">
     <div class="sitebar-inner">
       <a class="brand" href="/" aria-label="Irish Visa Decision Tracker home">
-        <img src="/icon.svg" alt="" width="24" height="24">
+        <img src="/icon.svg?v=4252abd8fb" alt="" width="24" height="24">
         <span>Irish Visa Decision Tracker</span>
       </a>
       <nav class="sitebar-nav" aria-label="Site">
@@ -183,13 +184,13 @@
   </nav>
   <!-- site-chrome:end -->
 
-  <main id="main-content" tabindex="-1" class="page status-page">
+  <main id="main-content" tabindex="-1" class="page status-page"><div class="bp-page-cover" data-bp-cover>
     <h1>Data status</h1>
     <p class="page-meta">Independent and unofficial &bull; Not immigration advice</p>
     <p class="page-lede">
       What is published, which offices it covers, when it was last refreshed, and where the
       coverage is still thin. Every figure comes from the same public files the tracker uses.
-    </p>
+    </p></div>
 
     <p class="small-note"><strong>Current cross-office view:</strong> see <a href="/irish-visa-decisions-today">the newest file from each office</a> or <a href="/decisions">decisions by date</a>.</p>
     <nav class="status-jumpnav" aria-label="Jump to a data status section">
@@ -207,7 +208,7 @@
 
     <section id="office-coverage">
       <h2>Is each office current?</h2>
-      <p class="small-note">For each office: what its latest official file means for a search, when that report was published, and when the tracker last read it successfully. Open <strong>Provenance and counts</strong> for the last attempt, official data-through date, decision count, approved share and observation lag. Times follow your time-zone preference; local time is the default and UTC is available in Preferences. Beijing and Dublin publish live snapshots, not dated reports. <strong>Table generated</strong> <time id="latest-reports-generated" datetime="2026-11-25T18:24:18.259Z" data-iv-time="2026-11-25T18:24:18.259Z" data-iv-time-format="full">25 Nov 2026, 18:24 UTC</time>; the manifest remains the machine-readable source.</p>
+      <p class="small-note">For each office: what its latest official file means for a search, when that report was published, and when the tracker last read it successfully. Open <strong>Provenance and counts</strong> for the last attempt, official data-through date, decision count, approved share and observation lag. Times follow your time-zone preference; local time is the default and UTC is available in Preferences. Beijing and Dublin publish live snapshots, not dated reports. <strong>Table generated</strong> <time id="latest-reports-generated" datetime="2026-12-01T20:42:40.286Z" data-iv-time="2026-12-01T20:42:40.286Z" data-iv-time-format="full">1 Dec 2026, 20:42 UTC</time>; the manifest remains the machine-readable source.</p>
       <div class="compare-table-wrap" role="region" aria-label="Office coverage and search impact" tabindex="0">
         <table class="compare-table status-table">
           <caption>Current office coverage, latest official report, last successful check and provenance</caption>
@@ -220,19 +221,46 @@
               <th scope="col">Details</th>
             </tr>
           </thead>
-          <tbody data-latest-reports><tr data-freshness-slug="new-delhi" data-freshness-view="status"><td><a href="/new-delhi-visa-decisions"><strong>New Delhi</strong></a><br><span class="status-pill" data-freshness-status>Official</span></td><td data-label="What this means for your search"><span data-freshness-impact>Current. A search covers the latest official report.</span><br><span class="small-note" data-freshness-age>1 day old at last build</span></td><td data-label="Latest official report"><time datetime="2026-11-24">24 November 2026</time><br><span class="small-note" data-observation="tracker">Tracker observed through 25 November 2026 — not in this official file</span></td><td data-label="Last office file check"><time datetime="2026-11-25T15:54:35.458Z" data-iv-time="2026-11-25T15:54:35.458Z" data-iv-time-format="full">25 Nov 2026, 15:54 UTC</time></td><td data-label="Details"><details><summary>Provenance and counts</summary><dl class="status-details"><dt>Official data through</dt><dd>24 November 2026</dd><dt>Last office file check</dt><dd><time datetime="2026-11-25T15:54:35.458Z" data-iv-time="2026-11-25T15:54:35.458Z" data-iv-time-format="full">25 Nov 2026, 15:54 UTC</time></dd><dt>Last attempt</dt><dd><time datetime="2026-11-25T15:54:52.985Z" data-iv-time="2026-11-25T15:54:52.985Z" data-iv-time-format="full">25 Nov 2026, 15:54 UTC</time></dd><dt>Decisions in report</dt><dd>43,937</dd><dt>Approved share</dt><dd>84.3%</dd><dt>Observation lag</dt><dd>Median 2 days (range 1–5; 11 reports)</dd></dl></details></td></tr>
-            <tr data-freshness-slug="beijing" data-freshness-view="status"><td><a href="/beijing-visa-decisions"><strong>Beijing</strong></a><br><span class="status-pill" data-freshness-status title="This office publishes a live snapshot, not a dated report.">Snapshot</span></td><td data-label="What this means for your search"><span data-freshness-impact>Live snapshot. A search covers the latest published list.</span><br><span class="small-note" data-freshness-age>3 days old at last build</span></td><td data-label="Latest official report"><time datetime="2026-11-22">22 November 2026</time></td><td data-label="Last office file check"><time datetime="2026-11-25T15:54:37.124Z" data-iv-time="2026-11-25T15:54:37.124Z" data-iv-time-format="full">25 Nov 2026, 15:54 UTC</time></td><td data-label="Details"><details><summary>Provenance and counts</summary><dl class="status-details"><dt>Official data through</dt><dd>22 November 2026</dd><dt>Last office file check</dt><dd><time datetime="2026-11-25T15:54:37.124Z" data-iv-time="2026-11-25T15:54:37.124Z" data-iv-time-format="full">25 Nov 2026, 15:54 UTC</time></dd><dt>Last attempt</dt><dd><time datetime="2026-11-25T15:54:52.985Z" data-iv-time="2026-11-25T15:54:52.985Z" data-iv-time-format="full">25 Nov 2026, 15:54 UTC</time></dd><dt>Decisions in report</dt><dd>14,425</dd><dt>Approved share</dt><dd>83.1%</dd><dt>Observation lag</dt><dd>Median 10 days (range 3–17; 2 reports)</dd></dl></details></td></tr>
-            <tr data-freshness-slug="abu-dhabi" data-freshness-view="status"><td><a href="/abu-dhabi-visa-decisions"><strong>Abu Dhabi</strong></a><br><span class="status-pill" data-freshness-status>Official</span></td><td data-label="What this means for your search"><span data-freshness-impact>Current. A search covers the latest official report.</span><br><span class="small-note" data-freshness-age>5 days old at last build</span></td><td data-label="Latest official report"><time datetime="2026-11-20">20 November 2026</time></td><td data-label="Last office file check"><time datetime="2026-11-25T15:54:38.243Z" data-iv-time="2026-11-25T15:54:38.243Z" data-iv-time-format="full">25 Nov 2026, 15:54 UTC</time></td><td data-label="Details"><details><summary>Provenance and counts</summary><dl class="status-details"><dt>Official data through</dt><dd>20 November 2026</dd><dt>Last office file check</dt><dd><time datetime="2026-11-25T15:54:38.243Z" data-iv-time="2026-11-25T15:54:38.243Z" data-iv-time-format="full">25 Nov 2026, 15:54 UTC</time></dd><dt>Last attempt</dt><dd><time datetime="2026-11-25T15:54:52.985Z" data-iv-time="2026-11-25T15:54:52.985Z" data-iv-time-format="full">25 Nov 2026, 15:54 UTC</time></dd><dt>Decisions in report</dt><dd>232</dd><dt>Approved share</dt><dd>69.4%</dd><dt>Observation lag</dt><dd>Median 7 days (range 5–10; 3 reports)</dd></dl></details></td></tr>
-            <tr data-freshness-slug="abuja" data-freshness-view="status"><td><a href="/abuja-visa-decisions"><strong>Abuja</strong></a><br><span class="status-pill is-warn" data-freshness-status title="This office report is overdue: expected since 14 November 2026. Next expected 28 November 2026.">Report overdue</span></td><td data-label="What this means for your search"><span data-freshness-impact>The Abuja report is overdue (expected since 14 November 2026). The latest official report is 7 November 2026. A decision published after that may not appear in a search yet.</span><br><span class="small-note" data-freshness-age>18 days old at last build · Due since 14 Nov 2026</span></td><td data-label="Latest official report"><time datetime="2026-11-07">7 November 2026</time></td><td data-label="Last office file check"><time datetime="2026-11-25T15:54:39.095Z" data-iv-time="2026-11-25T15:54:39.095Z" data-iv-time-format="full">25 Nov 2026, 15:54 UTC</time></td><td data-label="Details"><details><summary>Provenance and counts</summary><dl class="status-details"><dt>Official data through</dt><dd>7 November 2026</dd><dt>Last office file check</dt><dd><time datetime="2026-11-25T15:54:39.095Z" data-iv-time="2026-11-25T15:54:39.095Z" data-iv-time-format="full">25 Nov 2026, 15:54 UTC</time></dd><dt>Last attempt</dt><dd><time datetime="2026-11-25T15:54:52.985Z" data-iv-time="2026-11-25T15:54:52.985Z" data-iv-time-format="full">25 Nov 2026, 15:54 UTC</time></dd><dt>Decisions in report</dt><dd>99</dd><dt>Approved share</dt><dd>34.3%</dd><dt>Observation lag</dt><dd>Median 32 days (range 18–67; 3 reports)</dd></dl></details></td></tr>
-            <tr data-freshness-slug="ankara" data-freshness-view="status"><td><a href="/ankara-visa-decisions"><strong>Ankara</strong></a><br><span class="status-pill" data-freshness-status>Official</span></td><td data-label="What this means for your search"><span data-freshness-impact>Current. A search covers the latest official report.</span><br><span class="small-note" data-freshness-age>3 days old at last build</span></td><td data-label="Latest official report"><time datetime="2026-11-22">22 November 2026</time></td><td data-label="Last office file check"><time datetime="2026-11-25T15:54:40.438Z" data-iv-time="2026-11-25T15:54:40.438Z" data-iv-time-format="full">25 Nov 2026, 15:54 UTC</time></td><td data-label="Details"><details><summary>Provenance and counts</summary><dl class="status-details"><dt>Official data through</dt><dd>22 November 2026</dd><dt>Last office file check</dt><dd><time datetime="2026-11-25T15:54:40.438Z" data-iv-time="2026-11-25T15:54:40.438Z" data-iv-time-format="full">25 Nov 2026, 15:54 UTC</time></dd><dt>Last attempt</dt><dd><time datetime="2026-11-25T15:54:52.985Z" data-iv-time="2026-11-25T15:54:52.985Z" data-iv-time-format="full">25 Nov 2026, 15:54 UTC</time></dd><dt>Decisions in report</dt><dd>217</dd><dt>Approved share</dt><dd>88.5%</dd><dt>Observation lag</dt><dd>Median 9 days (range 3–15; 3 reports)</dd></dl></details></td></tr>
-            <tr data-freshness-slug="dublin" data-freshness-view="status"><td><a href="/dublin-visa-decisions"><strong>Dublin</strong></a><br><span class="status-pill" data-freshness-status title="This office publishes a live snapshot, not a dated report.">Snapshot</span></td><td data-label="What this means for your search"><span data-freshness-impact>Live snapshot. A search covers the latest published list.</span><br><span class="small-note" data-freshness-age>0 days old at last build</span></td><td data-label="Latest official report"><time datetime="2026-11-25">25 November 2026</time></td><td data-label="Last office file check"><time datetime="2026-11-25T15:54:50.053Z" data-iv-time="2026-11-25T15:54:50.053Z" data-iv-time-format="full">25 Nov 2026, 15:54 UTC</time></td><td data-label="Details"><details><summary>Provenance and counts</summary><dl class="status-details"><dt>Official data through</dt><dd>25 November 2026</dd><dt>Last office file check</dt><dd><time datetime="2026-11-25T15:54:50.053Z" data-iv-time="2026-11-25T15:54:50.053Z" data-iv-time-format="full">25 Nov 2026, 15:54 UTC</time></dd><dt>Last attempt</dt><dd><time datetime="2026-11-25T15:54:52.985Z" data-iv-time="2026-11-25T15:54:52.985Z" data-iv-time-format="full">25 Nov 2026, 15:54 UTC</time></dd><dt>Decisions in report</dt><dd>4,848</dd><dt>Approved share</dt><dd>61.6%</dd><dt>Observation lag</dt><dd>Median 0 days (range 0–0; 15 reports)</dd></dl></details></td></tr></tbody>
+          <tbody data-latest-reports><tr data-freshness-slug="new-delhi" data-freshness-view="status"><td><a href="/new-delhi-visa-decisions"><strong>New Delhi</strong></a> <button type="button" class="small-note" data-office-alerts="new-delhi" aria-label="Get updates: New Delhi publication updates on Telegram" hidden>Get updates</button><br><span class="status-pill" data-freshness-status>Official</span></td><td data-label="What this means for your search"><span data-freshness-impact>Current. A search covers the latest official report.</span><br><span class="small-note" data-freshness-age>1 day old at last build</span></td><td data-label="Latest official report"><time datetime="2026-11-30">30 November 2026</time><br><span class="small-note" data-observation="tracker">Tracker observed through 1 December 2026 — not in this official file</span></td><td data-label="Last office file check"><time datetime="2026-12-01T11:07:27.038Z" data-iv-time="2026-12-01T11:07:27.038Z" data-iv-time-format="full">1 Dec 2026, 11:07 UTC</time></td><td data-label="Details"><details><summary>Provenance and counts</summary><dl class="status-details"><dt>Official data through</dt><dd>30 November 2026</dd><dt>Last office file check</dt><dd><time datetime="2026-12-01T11:07:27.038Z" data-iv-time="2026-12-01T11:07:27.038Z" data-iv-time-format="full">1 Dec 2026, 11:07 UTC</time></dd><dt>Last attempt</dt><dd><time datetime="2026-12-01T11:07:49.782Z" data-iv-time="2026-12-01T11:07:49.782Z" data-iv-time-format="full">1 Dec 2026, 11:07 UTC</time></dd><dt>Decisions in report</dt><dd>44,632</dd><dt>Approved share</dt><dd>84.1%</dd><dt>Searchable in tracker</dt><dd>12 July 2026 to 1 December 2026 (daily tracker)</dd><dt>Observation lag</dt><dd>Median 2 days (range 1–5; 14 reports)</dd></dl></details></td></tr>
+            <tr data-freshness-slug="beijing" data-freshness-view="status"><td><a href="/beijing-visa-decisions"><strong>Beijing</strong></a> <button type="button" class="small-note" data-office-alerts="beijing" aria-label="Get updates: Beijing publication updates on Telegram" hidden>Get updates</button><br><span class="status-pill" data-freshness-status title="This office publishes a live snapshot, not a dated report.">Snapshot</span></td><td data-label="What this means for your search"><span data-freshness-impact>Live snapshot. A search covers the latest published list.</span><br><span class="small-note" data-freshness-age>9 days old at last build</span></td><td data-label="Latest official report"><time datetime="2026-11-22">22 November 2026</time></td><td data-label="Last office file check"><time datetime="2026-12-01T11:07:29.151Z" data-iv-time="2026-12-01T11:07:29.151Z" data-iv-time-format="full">1 Dec 2026, 11:07 UTC</time></td><td data-label="Details"><details><summary>Provenance and counts</summary><dl class="status-details"><dt>Official data through</dt><dd>22 November 2026</dd><dt>Last office file check</dt><dd><time datetime="2026-12-01T11:07:29.151Z" data-iv-time="2026-12-01T11:07:29.151Z" data-iv-time-format="full">1 Dec 2026, 11:07 UTC</time></dd><dt>Last attempt</dt><dd><time datetime="2026-12-01T11:07:49.782Z" data-iv-time="2026-12-01T11:07:49.782Z" data-iv-time-format="full">1 Dec 2026, 11:07 UTC</time></dd><dt>Decisions in report</dt><dd>14,425</dd><dt>Approved share</dt><dd>83.1%</dd><dt>Searchable in tracker</dt><dd>22 November 2026 (latest snapshot only)</dd><dt>Observation lag</dt><dd>Median 13 days (range 9–17; 2 reports)</dd></dl></details></td></tr>
+            <tr data-freshness-slug="abu-dhabi" data-freshness-view="status"><td><a href="/abu-dhabi-visa-decisions"><strong>Abu Dhabi</strong></a> <button type="button" class="small-note" data-office-alerts="abu-dhabi" aria-label="Get updates: Abu Dhabi publication updates on Telegram" hidden>Get updates</button><br><span class="status-pill" data-freshness-status>Official</span></td><td data-label="What this means for your search"><span data-freshness-impact>Current. A search covers the latest official report.</span><br><span class="small-note" data-freshness-age>4 days old at last build</span></td><td data-label="Latest official report"><time datetime="2026-11-27">27 November 2026</time></td><td data-label="Last office file check"><time datetime="2026-12-01T11:07:30.440Z" data-iv-time="2026-12-01T11:07:30.440Z" data-iv-time-format="full">1 Dec 2026, 11:07 UTC</time></td><td data-label="Details"><details><summary>Provenance and counts</summary><dl class="status-details"><dt>Official data through</dt><dd>27 November 2026</dd><dt>Last office file check</dt><dd><time datetime="2026-12-01T11:07:30.440Z" data-iv-time="2026-12-01T11:07:30.440Z" data-iv-time-format="full">1 Dec 2026, 11:07 UTC</time></dd><dt>Last attempt</dt><dd><time datetime="2026-12-01T11:07:49.782Z" data-iv-time="2026-12-01T11:07:49.782Z" data-iv-time-format="full">1 Dec 2026, 11:07 UTC</time></dd><dt>Decisions in report</dt><dd>182</dd><dt>Approved share</dt><dd>79.1%</dd><dt>Searchable in tracker</dt><dd>11 September 2026 to 27 November 2026 (dated reports)</dd><dt>Observation lag</dt><dd>Median 7 days (range 4–10; 4 reports)</dd></dl></details></td></tr>
+            <tr data-freshness-slug="abuja" data-freshness-view="status"><td><a href="/abuja-visa-decisions"><strong>Abuja</strong></a> <button type="button" class="small-note" data-office-alerts="abuja" aria-label="Get updates: Abuja publication updates on Telegram" hidden>Get updates</button><br><span class="status-pill is-warn" data-freshness-status title="This office report is overdue: expected since 28 November 2026. Next expected 5 December 2026.">Report overdue</span></td><td data-label="What this means for your search"><span data-freshness-impact>The Abuja report is overdue (expected since 28 November 2026). The latest official report is 21 November 2026. A decision published after that may not appear in a search yet.</span><br><span class="small-note" data-freshness-age>10 days old at last build · Due since 28 Nov 2026</span></td><td data-label="Latest official report"><time datetime="2026-11-21">21 November 2026</time></td><td data-label="Last office file check"><time datetime="2026-12-01T11:07:31.898Z" data-iv-time="2026-12-01T11:07:31.898Z" data-iv-time-format="full">1 Dec 2026, 11:07 UTC</time></td><td data-label="Details"><details><summary>Provenance and counts</summary><dl class="status-details"><dt>Official data through</dt><dd>21 November 2026</dd><dt>Last office file check</dt><dd><time datetime="2026-12-01T11:07:31.898Z" data-iv-time="2026-12-01T11:07:31.898Z" data-iv-time-format="full">1 Dec 2026, 11:07 UTC</time></dd><dt>Last attempt</dt><dd><time datetime="2026-12-01T11:07:49.782Z" data-iv-time="2026-12-01T11:07:49.782Z" data-iv-time-format="full">1 Dec 2026, 11:07 UTC</time></dd><dt>Decisions in report</dt><dd>216</dd><dt>Approved share</dt><dd>41.7%</dd><dt>Searchable in tracker</dt><dd>4 January 2026 to 21 November 2026 (dated reports)</dd><dt>Observation lag</dt><dd>Median 26 days (range 10–67; 4 reports)</dd></dl></details></td></tr>
+            <tr data-freshness-slug="ankara" data-freshness-view="status"><td><a href="/ankara-visa-decisions"><strong>Ankara</strong></a> <button type="button" class="small-note" data-office-alerts="ankara" aria-label="Get updates: Ankara publication updates on Telegram" hidden>Get updates</button><br><span class="status-pill" data-freshness-status>Official</span></td><td data-label="What this means for your search"><span data-freshness-impact>Current. A search covers the latest official report.</span><br><span class="small-note" data-freshness-age>2 days old at last build</span></td><td data-label="Latest official report"><time datetime="2026-11-29">29 November 2026</time></td><td data-label="Last office file check"><time datetime="2026-12-01T11:07:34.089Z" data-iv-time="2026-12-01T11:07:34.089Z" data-iv-time-format="full">1 Dec 2026, 11:07 UTC</time></td><td data-label="Details"><details><summary>Provenance and counts</summary><dl class="status-details"><dt>Official data through</dt><dd>29 November 2026</dd><dt>Last office file check</dt><dd><time datetime="2026-12-01T11:07:34.089Z" data-iv-time="2026-12-01T11:07:34.089Z" data-iv-time-format="full">1 Dec 2026, 11:07 UTC</time></dd><dt>Last attempt</dt><dd><time datetime="2026-12-01T11:07:49.782Z" data-iv-time="2026-12-01T11:07:49.782Z" data-iv-time-format="full">1 Dec 2026, 11:07 UTC</time></dd><dt>Decisions in report</dt><dd>174</dd><dt>Approved share</dt><dd>81.6%</dd><dt>Searchable in tracker</dt><dd>11 October 2026 to 29 November 2026 (dated reports)</dd><dt>Observation lag</dt><dd>Median 9 days (range 2–15; 4 reports)</dd></dl></details></td></tr>
+            <tr data-freshness-slug="dublin" data-freshness-view="status"><td><a href="/dublin-visa-decisions"><strong>Dublin</strong></a> <button type="button" class="small-note" data-office-alerts="dublin" aria-label="Get updates: Dublin publication updates on Telegram" hidden>Get updates</button><br><span class="status-pill is-error" data-freshness-status title="The Dublin source was unavailable at the last check (last successful check 30 Nov 2026, 10:19 UTC); the latest official report shown is 30 November 2026.">Source unavailable</span></td><td data-label="What this means for your search"><span data-freshness-impact>The Dublin source was unavailable at the last check. The latest official report is 30 November 2026. A decision published after that may not appear in a search yet.</span><br><span class="small-note" data-freshness-age>1 day old at last build</span></td><td data-label="Latest official report"><time datetime="2026-11-30">30 November 2026</time></td><td data-label="Last office file check"><time datetime="2026-11-30T10:19:32.968Z" data-iv-time="2026-11-30T10:19:32.968Z" data-iv-time-format="full">30 Nov 2026, 10:19 UTC</time></td><td data-label="Details"><details><summary>Provenance and counts</summary><dl class="status-details"><dt>Official data through</dt><dd>30 November 2026</dd><dt>Last office file check</dt><dd><time datetime="2026-11-30T10:19:32.968Z" data-iv-time="2026-11-30T10:19:32.968Z" data-iv-time-format="full">30 Nov 2026, 10:19 UTC</time></dd><dt>Last attempt</dt><dd><time datetime="2026-12-01T11:07:49.782Z" data-iv-time="2026-12-01T11:07:49.782Z" data-iv-time-format="full">1 Dec 2026, 11:07 UTC</time></dd><dt>Decisions in report</dt><dd>4,848</dd><dt>Approved share</dt><dd>61.6%</dd><dt>Searchable in tracker</dt><dd>30 November 2026 (latest snapshot only)</dd><dt>Observation lag</dt><dd>Median 0 days (range 0–0; 18 reports)</dd></dl></details></td></tr></tbody>
         </table>
       </div>
     </section>
 
     <section id="data-streams">
       <h2>Are the other data streams current?</h2>
-      <!-- reliability-streams:start --><p class="small-note">Stream status is generated from the same attempt ledger as the monitors.</p><!-- reliability-streams:end -->
+      <!-- reliability-streams:start --><p class="small-note">Stamp 1G, employment permits and community timelines have their own freshness contract. A stream is stale when its last successful observation is older than its cadence plus one day; a failed or quarantined last attempt stays visible with its reason. These checks are separate from the office coverage above.</p>
+  <div class="compare-table-wrap" role="region" aria-label="Other data stream freshness" tabindex="0">
+    <table class="compare-table status-table">
+      <caption>Freshness of streams that do not publish an embassy decision file</caption>
+      <thead><tr><th scope="col">Stream</th><th scope="col">Last successful check</th><th scope="col">Last attempt</th><th scope="col">Next due</th></tr></thead>
+      <tbody><tr data-stream="stamp-1g">
+      <td><strong>Stamp 1G processing dates</strong><br><span class="status-pill is-error">No successful check</span><br><span class="small-note">no successful observation on record</span></td>
+      <td data-label="Last successful check"><span class="not-recorded">Not recorded</span><br><span class="small-note">age unknown</span></td>
+      <td data-label="Last attempt"><span class="not-recorded">Not recorded</span><br><span class="small-note">no attempts recorded</span></td>
+      <td data-label="Next due"><span class="not-recorded">Not recorded</span><br><span class="small-note">every 1 day</span></td>
+    </tr><tr data-stream="work-permits">
+      <td><strong>Employment permit processing dates</strong><br><span class="status-pill is-error">No successful check</span><br><span class="small-note">no successful observation on record</span></td>
+      <td data-label="Last successful check"><span class="not-recorded">Not recorded</span><br><span class="small-note">age unknown</span></td>
+      <td data-label="Last attempt"><span class="not-recorded">Not recorded</span><br><span class="small-note">no attempts recorded</span></td>
+      <td data-label="Next due"><span class="not-recorded">Not recorded</span><br><span class="small-note">every 1 day</span></td>
+    </tr><tr data-stream="community-timelines">
+      <td><strong>Community timelines</strong><br><span class="status-pill is-error">No successful check</span><br><span class="small-note">no successful observation on record</span></td>
+      <td data-label="Last successful check"><span class="not-recorded">Not recorded</span><br><span class="small-note">age unknown</span></td>
+      <td data-label="Last attempt"><span class="not-recorded">Not recorded</span><br><span class="small-note">no attempts recorded</span></td>
+      <td data-label="Next due"><span class="not-recorded">Not recorded</span><br><span class="small-note">every 1 day</span></td>
+    </tr><tr data-stream="source-contract">
+      <td><strong>Source contract probe</strong><br><span class="status-pill is-error">No successful check</span><br><span class="small-note">no successful observation on record</span></td>
+      <td data-label="Last successful check"><span class="not-recorded">Not recorded</span><br><span class="small-note">age unknown</span></td>
+      <td data-label="Last attempt"><span class="not-recorded">Not recorded</span><br><span class="small-note">no attempts recorded</span></td>
+      <td data-label="Next due"><span class="not-recorded">Not recorded</span><br><span class="small-note">every 1 day</span></td>
+    </tr></tbody>
+    </table>
+  </div><!-- reliability-streams:end -->
     </section>
 
     <section id="official-file-feed" class="feed-section">
@@ -283,33 +311,33 @@
           <tbody>
             <tr>
           <th scope="row"><a href="/new-delhi-visa-decisions">New Delhi</a></th>
-          <td data-label="Observation lag">Median 2 days (range 1–5; 11 reports)</td>
-          <td data-label="Recent report → first observation">24 November 2026 → <time datetime="2026-11-25T13:21:55.672Z" data-iv-time="2026-11-25T13:21:55.672Z" data-iv-time-format="full">25 Nov 2026, 13:21 UTC</time> (1 day)<br>23 November 2026 → <time datetime="2026-11-25T04:31:31.585Z" data-iv-time="2026-11-25T04:31:31.585Z" data-iv-time-format="full">25 Nov 2026, 04:31 UTC</time> (2 days)<br>19 November 2026 → <time datetime="2026-11-24T05:01:51.780Z" data-iv-time="2026-11-24T05:01:51.780Z" data-iv-time-format="full">24 Nov 2026, 05:01 UTC</time> (5 days)</td>
+          <td data-label="Observation lag">Median 2 days (range 1–5; 14 reports)</td>
+          <td data-label="Recent report → first observation">30 November 2026 → <time datetime="2026-12-01T11:07:27.038Z" data-iv-time="2026-12-01T11:07:27.038Z" data-iv-time-format="full">1 Dec 2026, 11:07 UTC</time> (1 day)<br>26 November 2026 → <time datetime="2026-11-30T19:40:01.586Z" data-iv-time="2026-11-30T19:40:01.586Z" data-iv-time-format="full">30 Nov 2026, 19:40 UTC</time> (4 days)<br>25 November 2026 → <time datetime="2026-11-26T11:13:05.571Z" data-iv-time="2026-11-26T11:13:05.571Z" data-iv-time-format="full">26 Nov 2026, 11:13 UTC</time> (1 day)</td>
         </tr>
         <tr>
           <th scope="row"><a href="/beijing-visa-decisions">Beijing</a></th>
-          <td data-label="Observation lag">Median 10 days (range 3–17; 2 reports)</td>
-          <td data-label="Recent report → first observation">22 November 2026 → <time datetime="2026-11-25T13:21:57.994Z" data-iv-time="2026-11-25T13:21:57.994Z" data-iv-time-format="full">25 Nov 2026, 13:21 UTC</time> (3 days)<br>1 November 2026 → <time datetime="2026-11-18T06:01:42.341Z" data-iv-time="2026-11-18T06:01:42.341Z" data-iv-time-format="full">18 Nov 2026, 06:01 UTC</time> (17 days)</td>
+          <td data-label="Observation lag">Median 13 days (range 9–17; 2 reports)</td>
+          <td data-label="Recent report → first observation">22 November 2026 → <time datetime="2026-12-01T11:07:29.151Z" data-iv-time="2026-12-01T11:07:29.151Z" data-iv-time-format="full">1 Dec 2026, 11:07 UTC</time> (9 days)<br>1 November 2026 → <time datetime="2026-11-18T06:01:42.341Z" data-iv-time="2026-11-18T06:01:42.341Z" data-iv-time-format="full">18 Nov 2026, 06:01 UTC</time> (17 days)</td>
         </tr>
         <tr>
           <th scope="row"><a href="/abu-dhabi-visa-decisions">Abu Dhabi</a></th>
-          <td data-label="Observation lag">Median 7 days (range 5–10; 3 reports)</td>
-          <td data-label="Recent report → first observation">20 November 2026 → <time datetime="2026-11-25T13:22:00.170Z" data-iv-time="2026-11-25T13:22:00.170Z" data-iv-time-format="full">25 Nov 2026, 13:22 UTC</time> (5 days)<br>13 November 2026 → <time datetime="2026-11-20T10:14:18.794Z" data-iv-time="2026-11-20T10:14:18.794Z" data-iv-time-format="full">20 Nov 2026, 10:14 UTC</time> (7 days)<br>6 November 2026 → <time datetime="2026-11-16T05:31:59.182Z" data-iv-time="2026-11-16T05:31:59.182Z" data-iv-time-format="full">16 Nov 2026, 05:31 UTC</time> (10 days)</td>
+          <td data-label="Observation lag">Median 7 days (range 4–10; 4 reports)</td>
+          <td data-label="Recent report → first observation">27 November 2026 → <time datetime="2026-12-01T11:07:30.440Z" data-iv-time="2026-12-01T11:07:30.440Z" data-iv-time-format="full">1 Dec 2026, 11:07 UTC</time> (4 days)<br>20 November 2026 → <time datetime="2026-11-26T11:13:07.568Z" data-iv-time="2026-11-26T11:13:07.568Z" data-iv-time-format="full">26 Nov 2026, 11:13 UTC</time> (6 days)<br>13 November 2026 → <time datetime="2026-11-20T10:14:18.794Z" data-iv-time="2026-11-20T10:14:18.794Z" data-iv-time-format="full">20 Nov 2026, 10:14 UTC</time> (7 days)</td>
         </tr>
         <tr>
           <th scope="row"><a href="/abuja-visa-decisions">Abuja</a></th>
-          <td data-label="Observation lag">Median 32 days (range 18–67; 3 reports)</td>
-          <td data-label="Recent report → first observation">7 November 2026 → <time datetime="2026-11-25T13:22:00.291Z" data-iv-time="2026-11-25T13:22:00.291Z" data-iv-time-format="full">25 Nov 2026, 13:22 UTC</time> (18 days)<br>18 October 2026 → <time datetime="2026-11-19T10:57:07.665Z" data-iv-time="2026-11-19T10:57:07.665Z" data-iv-time-format="full">19 Nov 2026, 10:57 UTC</time> (32 days)<br>11 October 2026 → <time datetime="2026-11-11T21:57:49.121Z" data-iv-time="2026-11-11T21:57:49.121Z" data-iv-time-format="full">11 Nov 2026, 21:57 UTC</time> (31 days) <span class="small-note">backfilled</span></td>
+          <td data-label="Observation lag">Median 26 days (range 10–67; 4 reports)</td>
+          <td data-label="Recent report → first observation">21 November 2026 → <time datetime="2026-12-01T11:07:31.898Z" data-iv-time="2026-12-01T11:07:31.898Z" data-iv-time-format="full">1 Dec 2026, 11:07 UTC</time> (10 days)<br>7 November 2026 → <time datetime="2026-11-26T11:13:08.073Z" data-iv-time="2026-11-26T11:13:08.073Z" data-iv-time-format="full">26 Nov 2026, 11:13 UTC</time> (19 days)<br>18 October 2026 → <time datetime="2026-11-19T10:57:07.665Z" data-iv-time="2026-11-19T10:57:07.665Z" data-iv-time-format="full">19 Nov 2026, 10:57 UTC</time> (32 days)</td>
         </tr>
         <tr>
           <th scope="row"><a href="/ankara-visa-decisions">Ankara</a></th>
-          <td data-label="Observation lag">Median 9 days (range 3–15; 3 reports)</td>
-          <td data-label="Recent report → first observation">22 November 2026 → <time datetime="2026-11-25T13:22:01.441Z" data-iv-time="2026-11-25T13:22:01.441Z" data-iv-time-format="full">25 Nov 2026, 13:22 UTC</time> (3 days)<br>15 November 2026 → <time datetime="2026-11-24T09:01:52.207Z" data-iv-time="2026-11-24T09:01:52.207Z" data-iv-time-format="full">24 Nov 2026, 09:01 UTC</time> (9 days)<br>1 November 2026 → <time datetime="2026-11-16T07:32:05.103Z" data-iv-time="2026-11-16T07:32:05.103Z" data-iv-time-format="full">16 Nov 2026, 07:32 UTC</time> (15 days)</td>
+          <td data-label="Observation lag">Median 9 days (range 2–15; 4 reports)</td>
+          <td data-label="Recent report → first observation">29 November 2026 → <time datetime="2026-12-01T11:07:34.089Z" data-iv-time="2026-12-01T11:07:34.089Z" data-iv-time-format="full">1 Dec 2026, 11:07 UTC</time> (2 days)<br>22 November 2026 → <time datetime="2026-11-30T10:19:24.117Z" data-iv-time="2026-11-30T10:19:24.117Z" data-iv-time-format="full">30 Nov 2026, 10:19 UTC</time> (8 days)<br>15 November 2026 → <time datetime="2026-11-24T09:01:52.207Z" data-iv-time="2026-11-24T09:01:52.207Z" data-iv-time-format="full">24 Nov 2026, 09:01 UTC</time> (9 days)</td>
         </tr>
         <tr>
           <th scope="row"><a href="/dublin-visa-decisions">Dublin</a></th>
-          <td data-label="Observation lag">Median 0 days (range 0–0; 15 reports)</td>
-          <td data-label="Recent report → first observation">25 November 2026 → <time datetime="2026-11-25T13:22:13.910Z" data-iv-time="2026-11-25T13:22:13.910Z" data-iv-time-format="full">25 Nov 2026, 13:22 UTC</time> (0 days)<br>24 November 2026 → <time datetime="2026-11-24T16:07:24.041Z" data-iv-time="2026-11-24T16:07:24.041Z" data-iv-time-format="full">24 Nov 2026, 16:07 UTC</time> (0 days)<br>23 November 2026 → <time datetime="2026-11-23T16:19:42.543Z" data-iv-time="2026-11-23T16:19:42.543Z" data-iv-time-format="full">23 Nov 2026, 16:19 UTC</time> (0 days)</td>
+          <td data-label="Observation lag">Median 0 days (range 0–0; 18 reports)</td>
+          <td data-label="Recent report → first observation">30 November 2026 → <time datetime="2026-11-30T10:19:32.968Z" data-iv-time="2026-11-30T10:19:32.968Z" data-iv-time-format="full">30 Nov 2026, 10:19 UTC</time> (0 days)<br>27 November 2026 → <time datetime="2026-11-27T12:10:57.749Z" data-iv-time="2026-11-27T12:10:57.749Z" data-iv-time-format="full">27 Nov 2026, 12:10 UTC</time> (0 days)<br>26 November 2026 → <time datetime="2026-11-26T11:13:17.026Z" data-iv-time="2026-11-26T11:13:17.026Z" data-iv-time-format="full">26 Nov 2026, 11:13 UTC</time> (0 days)</td>
         </tr>
           </tbody>
         </table>
@@ -433,9 +461,9 @@
     </section>
     <div data-freshness-footer><!-- freshness-footer:start --><section class="freshness-footer" data-freshness-footer aria-labelledby="freshness-footer-title">
       <h2 id="freshness-footer-title">Dates and provenance</h2>
-      <p class="small-note"><strong>Latest office publications:</strong> 7 November 2026 to 25 November 2026 &middot;
-        <strong>Last office file check:</strong> <time datetime="2026-11-25T13:22:13.910Z" data-iv-time="2026-11-25T13:22:13.910Z" data-iv-time-format="full">25 Nov 2026, 13:22 UTC</time> &middot;
-        <strong>Last attempt:</strong> <time datetime="2026-11-25T13:22:16.280Z" data-iv-time="2026-11-25T13:22:16.280Z" data-iv-time-format="full">25 Nov 2026, 13:22 UTC</time>.</p>
+      <p class="small-note"><strong>Latest office publications:</strong> 21 November 2026 to 30 November 2026 &middot;
+        <strong>Last office file check:</strong> <time datetime="2026-12-01T11:07:34.089Z" data-iv-time="2026-12-01T11:07:34.089Z" data-iv-time-format="full">1 Dec 2026, 11:07 UTC</time> &middot;
+        <strong>Last attempt:</strong> <time datetime="2026-12-01T11:07:49.782Z" data-iv-time="2026-12-01T11:07:49.782Z" data-iv-time-format="full">1 Dec 2026, 11:07 UTC</time>.</p>
       <div class="table-wrap" role="region" aria-label="Official publication and check provenance" tabindex="0">
         <table class="office-table stack-table">
           <caption>Each office keeps its report date, official data-through date and tracker observations separate</caption>
@@ -443,51 +471,51 @@
           <tbody>
             <tr>
           <th scope="row"><a href="/new-delhi-visa-decisions">New Delhi</a></th>
-          <td data-label="Latest official report"><time datetime="2026-11-24">24 November 2026</time></td>
-          <td data-label="Official data through"><time datetime="2026-11-24">24 November 2026</time><br><span class="small-note" data-observation="tracker">Tracker observed through 25 November 2026</span></td>
-          <td data-label="Last office file check"><time datetime="2026-11-25T13:21:55.672Z" data-iv-time="2026-11-25T13:21:55.672Z" data-iv-time-format="full">25 Nov 2026, 13:21 UTC</time></td>
-          <td data-label="Last attempt"><time datetime="2026-11-25T13:22:16.280Z" data-iv-time="2026-11-25T13:22:16.280Z" data-iv-time-format="full">25 Nov 2026, 13:22 UTC</time></td>
-          <td data-label="Next expected">Expected 26 November 2026</td>
+          <td data-label="Latest official report"><time datetime="2026-11-30">30 November 2026</time></td>
+          <td data-label="Official data through"><time datetime="2026-11-30">30 November 2026</time><br><span class="small-note" data-observation="tracker">Tracker observed through 1 December 2026</span></td>
+          <td data-label="Last office file check"><time datetime="2026-12-01T11:07:27.038Z" data-iv-time="2026-12-01T11:07:27.038Z" data-iv-time-format="full">1 Dec 2026, 11:07 UTC</time></td>
+          <td data-label="Last attempt"><time datetime="2026-12-01T11:07:49.782Z" data-iv-time="2026-12-01T11:07:49.782Z" data-iv-time-format="full">1 Dec 2026, 11:07 UTC</time></td>
+          <td data-label="Next expected">Expected 2 December 2026</td>
         </tr>
         <tr>
           <th scope="row"><a href="/beijing-visa-decisions">Beijing</a></th>
           <td data-label="Latest official report"><time datetime="2026-11-22">22 November 2026</time></td>
           <td data-label="Official data through"><time datetime="2026-11-22">22 November 2026</time></td>
-          <td data-label="Last office file check"><time datetime="2026-11-25T13:21:57.994Z" data-iv-time="2026-11-25T13:21:57.994Z" data-iv-time-format="full">25 Nov 2026, 13:21 UTC</time></td>
-          <td data-label="Last attempt"><time datetime="2026-11-25T13:22:16.280Z" data-iv-time="2026-11-25T13:22:16.280Z" data-iv-time-format="full">25 Nov 2026, 13:22 UTC</time></td>
+          <td data-label="Last office file check"><time datetime="2026-12-01T11:07:29.151Z" data-iv-time="2026-12-01T11:07:29.151Z" data-iv-time-format="full">1 Dec 2026, 11:07 UTC</time></td>
+          <td data-label="Last attempt"><time datetime="2026-12-01T11:07:49.782Z" data-iv-time="2026-12-01T11:07:49.782Z" data-iv-time-format="full">1 Dec 2026, 11:07 UTC</time></td>
           <td data-label="Next expected">No fixed date</td>
         </tr>
         <tr>
           <th scope="row"><a href="/abu-dhabi-visa-decisions">Abu Dhabi</a></th>
-          <td data-label="Latest official report"><time datetime="2026-11-20">20 November 2026</time></td>
-          <td data-label="Official data through"><time datetime="2026-11-20">20 November 2026</time></td>
-          <td data-label="Last office file check"><time datetime="2026-11-25T13:22:00.170Z" data-iv-time="2026-11-25T13:22:00.170Z" data-iv-time-format="full">25 Nov 2026, 13:22 UTC</time></td>
-          <td data-label="Last attempt"><time datetime="2026-11-25T13:22:16.280Z" data-iv-time="2026-11-25T13:22:16.280Z" data-iv-time-format="full">25 Nov 2026, 13:22 UTC</time></td>
-          <td data-label="Next expected">Expected 27 November 2026</td>
+          <td data-label="Latest official report"><time datetime="2026-11-27">27 November 2026</time></td>
+          <td data-label="Official data through"><time datetime="2026-11-27">27 November 2026</time></td>
+          <td data-label="Last office file check"><time datetime="2026-12-01T11:07:30.440Z" data-iv-time="2026-12-01T11:07:30.440Z" data-iv-time-format="full">1 Dec 2026, 11:07 UTC</time></td>
+          <td data-label="Last attempt"><time datetime="2026-12-01T11:07:49.782Z" data-iv-time="2026-12-01T11:07:49.782Z" data-iv-time-format="full">1 Dec 2026, 11:07 UTC</time></td>
+          <td data-label="Next expected">Expected 4 December 2026</td>
         </tr>
         <tr>
           <th scope="row"><a href="/abuja-visa-decisions">Abuja</a></th>
-          <td data-label="Latest official report"><time datetime="2026-11-07">7 November 2026</time></td>
-          <td data-label="Official data through"><time datetime="2026-11-07">7 November 2026</time></td>
-          <td data-label="Last office file check"><time datetime="2026-11-25T13:22:00.291Z" data-iv-time="2026-11-25T13:22:00.291Z" data-iv-time-format="full">25 Nov 2026, 13:22 UTC</time></td>
-          <td data-label="Last attempt"><time datetime="2026-11-25T13:22:16.280Z" data-iv-time="2026-11-25T13:22:16.280Z" data-iv-time-format="full">25 Nov 2026, 13:22 UTC</time></td>
-          <td data-label="Next expected">Due since 14 November 2026; next 28 November 2026</td>
+          <td data-label="Latest official report"><time datetime="2026-11-21">21 November 2026</time></td>
+          <td data-label="Official data through"><time datetime="2026-11-21">21 November 2026</time></td>
+          <td data-label="Last office file check"><time datetime="2026-12-01T11:07:31.898Z" data-iv-time="2026-12-01T11:07:31.898Z" data-iv-time-format="full">1 Dec 2026, 11:07 UTC</time></td>
+          <td data-label="Last attempt"><time datetime="2026-12-01T11:07:49.782Z" data-iv-time="2026-12-01T11:07:49.782Z" data-iv-time-format="full">1 Dec 2026, 11:07 UTC</time></td>
+          <td data-label="Next expected">Due since 28 November 2026; next 5 December 2026</td>
         </tr>
         <tr>
           <th scope="row"><a href="/ankara-visa-decisions">Ankara</a></th>
-          <td data-label="Latest official report"><time datetime="2026-11-22">22 November 2026</time></td>
-          <td data-label="Official data through"><time datetime="2026-11-22">22 November 2026</time></td>
-          <td data-label="Last office file check"><time datetime="2026-11-25T13:22:01.441Z" data-iv-time="2026-11-25T13:22:01.441Z" data-iv-time-format="full">25 Nov 2026, 13:22 UTC</time></td>
-          <td data-label="Last attempt"><time datetime="2026-11-25T13:22:16.280Z" data-iv-time="2026-11-25T13:22:16.280Z" data-iv-time-format="full">25 Nov 2026, 13:22 UTC</time></td>
-          <td data-label="Next expected">Expected 29 November 2026</td>
+          <td data-label="Latest official report"><time datetime="2026-11-29">29 November 2026</time></td>
+          <td data-label="Official data through"><time datetime="2026-11-29">29 November 2026</time></td>
+          <td data-label="Last office file check"><time datetime="2026-12-01T11:07:34.089Z" data-iv-time="2026-12-01T11:07:34.089Z" data-iv-time-format="full">1 Dec 2026, 11:07 UTC</time></td>
+          <td data-label="Last attempt"><time datetime="2026-12-01T11:07:49.782Z" data-iv-time="2026-12-01T11:07:49.782Z" data-iv-time-format="full">1 Dec 2026, 11:07 UTC</time></td>
+          <td data-label="Next expected">Expected 6 December 2026</td>
         </tr>
         <tr>
           <th scope="row"><a href="/dublin-visa-decisions">Dublin</a></th>
-          <td data-label="Latest official report"><time datetime="2026-11-25">25 November 2026</time></td>
-          <td data-label="Official data through"><time datetime="2026-11-25">25 November 2026</time></td>
-          <td data-label="Last office file check"><time datetime="2026-11-25T13:22:13.910Z" data-iv-time="2026-11-25T13:22:13.910Z" data-iv-time-format="full">25 Nov 2026, 13:22 UTC</time></td>
-          <td data-label="Last attempt"><time datetime="2026-11-25T13:22:16.280Z" data-iv-time="2026-11-25T13:22:16.280Z" data-iv-time-format="full">25 Nov 2026, 13:22 UTC</time></td>
-          <td data-label="Next expected">Expected 1 December 2026</td>
+          <td data-label="Latest official report"><time datetime="2026-11-30">30 November 2026</time></td>
+          <td data-label="Official data through"><time datetime="2026-11-30">30 November 2026</time></td>
+          <td data-label="Last office file check"><time datetime="2026-11-30T10:19:32.968Z" data-iv-time="2026-11-30T10:19:32.968Z" data-iv-time-format="full">30 Nov 2026, 10:19 UTC</time></td>
+          <td data-label="Last attempt"><time datetime="2026-12-01T11:07:49.782Z" data-iv-time="2026-12-01T11:07:49.782Z" data-iv-time-format="full">1 Dec 2026, 11:07 UTC</time></td>
+          <td data-label="Next expected">Expected 8 December 2026</td>
         </tr>
           </tbody>
         </table>
@@ -512,7 +540,7 @@
     <div class="sitebar-footer-inner">
       <div class="sitebar-footer-brand">
         <a class="brand" href="/" aria-label="Irish Visa Decision Tracker home">
-          <img src="/icon.svg" alt="" width="24" height="24">
+          <img src="/icon.svg?v=4252abd8fb" alt="" width="24" height="24">
           <span>Irish Visa Decision Tracker</span>
         </a>
         <p>Independent and unofficial. Not immigration advice.</p>
@@ -560,13 +588,13 @@
       <p>&copy; 2026 Parth Soni &middot; Dublin, Ireland</p>
     </div>
   </footer>
-  <script src="/scripts/freshness.js" defer></script>
-  <script src="/scripts/error-reporting.js" defer></script>
+  <script src="/scripts/freshness.js?v=4252abd8fb" defer></script>
+  <script src="/scripts/error-reporting.js?v=4252abd8fb" defer></script>
   <!-- site-footer:end -->
 
-  <script src="/site-chrome.js" defer></script>
-  <script src="/scripts/time-mode.js" defer></script>
-  <script src="/scripts/public-channel.js" defer></script>
-  <script src="/scripts/status-1.js" defer></script>
+  <script src="/site-chrome.js?v=4252abd8fb" defer></script>
+  <script src="/scripts/time-mode.js?v=4252abd8fb" defer></script>
+  <script src="/scripts/public-channel.js?v=4252abd8fb" defer></script>
+  <script src="/scripts/status-1.js?v=4252abd8fb" defer></script>
 </body>
 </html>
