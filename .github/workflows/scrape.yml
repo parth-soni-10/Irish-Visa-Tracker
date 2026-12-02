@@ -28,7 +28,10 @@ jobs:
     # Scheduled runs never see the input; a dispatch without confirm=run is
     # skipped rather than executed, so an accidental or unknown dispatcher
     # cannot start a scrape (and a skipped job sends no failure notification).
-    if: github.event_name != 'workflow_dispatch' || github.event.inputs.confirm == 'run'
+    # Scraped data belongs on main: a dispatch from a feature branch must not
+    # commit observations to that branch where the production gate never sees
+    # them.
+    if: github.ref == 'refs/heads/main' && (github.event_name != 'workflow_dispatch' || github.event.inputs.confirm == 'run')
     runs-on: ubuntu-latest
     concurrency:
       group: scrape-writer
@@ -127,7 +130,7 @@ jobs:
         # Commit good offices even when another office is stale or quarantined.
         # Never commit after an invariant violation: the final check below still
         # fails the run so the gap is visible.
-        if: always() && steps.invariants.outcome == 'success' && steps.build.outcome == 'success' && steps.tests.outcome == 'success'
+        if: always() && github.ref == 'refs/heads/main' && steps.invariants.outcome == 'success' && steps.build.outcome == 'success' && steps.tests.outcome == 'success'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
@@ -138,11 +141,11 @@ jobs:
           # future run's problem: a scrape observation must not disappear from
           # the only run that saw it.
           for attempt in 1 2 3 4 5; do
-            if git push; then
+            if git push origin HEAD:main; then
               echo "pushed on attempt $attempt"
               exit 0
             fi
-            git pull --rebase --autostash origin "${GITHUB_REF_NAME:-main}"
+            git pull --rebase --autostash origin main
             sleep 5
           done
           echo "::error::could not push data after 5 attempts"
