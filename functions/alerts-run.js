@@ -70,7 +70,7 @@ function isPermanentTelegramFailure(message) {
 }
 
 async function runPushAlerts(env, report, dryRun) {
-  const { isPushConfigured, ensurePushSchema, sendDecisionPush } = await import('../tools/push.js');
+  const { isPushConfigured, ensurePushSchema, sendDecisionPush } = await import('./push.js');
   if (!isPushConfigured(env)) {
     return emptyCounters();
   }
@@ -443,7 +443,7 @@ export async function handleAlertsRun(request, env) {
     return json({ error: 'Database not configured' }, 503);
   }
 
-  const { isPushConfigured } = await import('../tools/push.js');
+  const { isPushConfigured } = await import('./push.js');
   const pushConfigured = isPushConfigured(env);
   const telegramConfigured = isTelegramConfigured(env);
   if (!pushConfigured && !telegramConfigured) {

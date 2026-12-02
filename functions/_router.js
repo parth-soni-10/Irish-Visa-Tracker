@@ -607,11 +607,11 @@ async function handleRequest(request, env, ctx) {
   // Web Push subscription routes
   if (PUSH_PATHS.has(pathname)) {
     if (pathname === "/api/push/subscribe" && request.method === "POST") {
-      const { handlePushSubscribe } = await import("../tools/push.js");
+      const { handlePushSubscribe } = await import("./push.js");
       return handlePushSubscribe(request, env);
     }
     if (pathname === "/api/push/unsubscribe" && (request.method === "GET" || request.method === "HEAD")) {
-      const { handlePushUnsubscribe } = await import("../tools/push.js");
+      const { handlePushUnsubscribe } = await import("./push.js");
       return handlePushUnsubscribe(request, env);
     }
     return new Response("Method not allowed", { status: 405 });
