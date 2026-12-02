@@ -33,10 +33,10 @@
   },
   "offices": {
     "embassy-ingest:new-delhi": {
-      "id": "67ceeecf-3231-465a-b1e2-fe55b3ba131c",
+      "id": "bf6ac960-81c6-4413-946e-e2146283e858",
       "stream": "embassy-ingest",
       "office": "new-delhi",
-      "attempted_at": "2026-12-02T01:00:37.135Z",
+      "attempted_at": "2026-12-02T01:29:10.424Z",
       "source_url": "https://www.ireland.ie/5407/20261130_NDVO_Visa_Decisions.ods",
       "artifact_sha256": null,
       "parser_version": null,
@@ -52,10 +52,10 @@
       }
     },
     "embassy-ingest:beijing": {
-      "id": "2cb47d20-4f96-4884-8573-d8bc966bb596",
+      "id": "b20ae321-ce83-4b0e-b023-00293e9f8fbe",
       "stream": "embassy-ingest",
       "office": "beijing",
-      "attempted_at": "2026-12-02T01:00:37.137Z",
+      "attempted_at": "2026-12-02T01:29:10.425Z",
       "source_url": "https://www.ireland.ie/5352/Beijing_Visa_Decisions_01_January_to_22_November_2026.pdf",
       "artifact_sha256": null,
       "parser_version": null,
@@ -71,10 +71,10 @@
       }
     },
     "embassy-ingest:abu-dhabi": {
-      "id": "28633cda-0a5d-440b-8aa9-300afaf733a1",
+      "id": "7bf825eb-b806-4a55-82b3-2db7165a088e",
       "stream": "embassy-ingest",
       "office": "abu-dhabi",
-      "attempted_at": "2026-12-02T01:00:37.137Z",
+      "attempted_at": "2026-12-02T01:29:10.426Z",
       "source_url": "https://www.ireland.ie/5385/Decisions_for_period_from_22-11-2026_to_27-11-2026.pdf",
       "artifact_sha256": null,
       "parser_version": null,
@@ -90,10 +90,10 @@
       }
     },
     "embassy-ingest:abuja": {
-      "id": "73a3c48b-9459-4453-a480-bb36f9e44cc0",
+      "id": "d1b709c6-ba1d-484a-ae3f-f32d4ac456d9",
       "stream": "embassy-ingest",
       "office": "abuja",
-      "attempted_at": "2026-12-02T01:00:37.138Z",
+      "attempted_at": "2026-12-02T01:29:10.427Z",
       "source_url": "https://www.ireland.ie/5382/ApplicationDecisionReport_15to21.pdf",
       "artifact_sha256": null,
       "parser_version": null,
@@ -109,10 +109,10 @@
       }
     },
     "embassy-ingest:ankara": {
-      "id": "5794ddd1-868a-46b0-9395-6d3563123729",
+      "id": "ad17720b-a80e-4378-9433-73374f50f6c1",
       "stream": "embassy-ingest",
       "office": "ankara",
-      "attempted_at": "2026-12-02T01:00:37.139Z",
+      "attempted_at": "2026-12-02T01:29:10.427Z",
       "source_url": "https://www.ireland.ie/5405/Ankara_Visa_Decisions_21_November_2026_to_29_November_2026.pdf",
       "artifact_sha256": null,
       "parser_version": null,
@@ -128,15 +128,15 @@
       }
     },
     "embassy-ingest:dublin": {
-      "id": "d0ea21ea-b59e-4146-8ad5-3a5bc970707b",
+      "id": "da931ef4-0f4b-4910-9173-b06778327cac",
       "stream": "embassy-ingest",
       "office": "dublin",
-      "attempted_at": "2026-12-02T01:00:37.140Z",
+      "attempted_at": "2026-12-02T01:29:10.428Z",
       "source_url": "https://www.irishimmigration.ie/visa-decisions/",
       "artifact_sha256": null,
       "parser_version": null,
       "outcome": "source_unavailable",
-      "reason": "HTTP 403 for https://www.irishimmigration.ie/visa-decisions/?_cb=1796173220809; the newest Internet Archive capture (2026-11-22) is not newer than the stored snapshot (2026-11-30); Save Page Now also failed: Save Page Now refused the capture with HTTP 520 (Wayback Machine Keep the news in the Wayback Machine. Sign Fight for the Future's letter . Close banner Please Don't Scroll Past This Can you chip in? The Wayback Machine is fighting for universal access to quality information; we keep the ).",
+      "reason": "HTTP 403 for https://www.irishimmigration.ie/visa-decisions/?_cb=1796174932666; the newest Internet Archive capture (2026-11-22) is not newer than the stored snapshot (2026-11-30); Save Page Now also failed: Save Page Now refused the capture with HTTP 520 (Wayback Machine Keep the news in the Wayback Machine. Sign Fight for the Future's letter . Close banner Please Don't Scroll Past This Can you chip in? The Wayback Machine is fighting for universal access to quality information; we keep the ).",
       "actor": "parth-soni-10",
       "run_url": null,
       "report_date": "2026-11-30",

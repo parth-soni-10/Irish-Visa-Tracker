@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-02T01:00:37.140Z",
+  "generated_at": "2026-12-02T01:29:10.428Z",
   "attempts": [
     {
       "id": "473d30a4-9ae2-418e-97ca-6c388a640de9",
@@ -196,6 +196,120 @@
       "parser_version": null,
       "outcome": "source_unavailable",
       "reason": "HTTP 403 for https://www.irishimmigration.ie/visa-decisions/?_cb=1796173220809; the newest Internet Archive capture (2026-11-22) is not newer than the stored snapshot (2026-11-30); Save Page Now also failed: Save Page Now refused the capture with HTTP 520 (Wayback Machine Keep the news in the Wayback Machine. Sign Fight for the Future's letter . Close banner Please Don't Scroll Past This Can you chip in? The Wayback Machine is fighting for universal access to quality information; we keep the ).",
+      "actor": "parth-soni-10",
+      "run_url": null,
+      "report_date": "2026-11-30",
+      "details": {
+        "manifest_status": "error",
+        "decisions": 4848,
+        "archive_decisions": 4848
+      }
+    },
+    {
+      "id": "bf6ac960-81c6-4413-946e-e2146283e858",
+      "stream": "embassy-ingest",
+      "office": "new-delhi",
+      "attempted_at": "2026-12-02T01:29:10.424Z",
+      "source_url": "https://www.ireland.ie/5407/20261130_NDVO_Visa_Decisions.ods",
+      "artifact_sha256": null,
+      "parser_version": null,
+      "outcome": "success",
+      "reason": null,
+      "actor": "parth-soni-10",
+      "run_url": null,
+      "report_date": "2026-11-30",
+      "details": {
+        "manifest_status": "official",
+        "decisions": 44632,
+        "archive_decisions": 44632
+      }
+    },
+    {
+      "id": "b20ae321-ce83-4b0e-b023-00293e9f8fbe",
+      "stream": "embassy-ingest",
+      "office": "beijing",
+      "attempted_at": "2026-12-02T01:29:10.425Z",
+      "source_url": "https://www.ireland.ie/5352/Beijing_Visa_Decisions_01_January_to_22_November_2026.pdf",
+      "artifact_sha256": null,
+      "parser_version": null,
+      "outcome": "success",
+      "reason": null,
+      "actor": "parth-soni-10",
+      "run_url": null,
+      "report_date": "2026-11-22",
+      "details": {
+        "manifest_status": "official",
+        "decisions": 14425,
+        "archive_decisions": 14425
+      }
+    },
+    {
+      "id": "7bf825eb-b806-4a55-82b3-2db7165a088e",
+      "stream": "embassy-ingest",
+      "office": "abu-dhabi",
+      "attempted_at": "2026-12-02T01:29:10.426Z",
+      "source_url": "https://www.ireland.ie/5385/Decisions_for_period_from_22-11-2026_to_27-11-2026.pdf",
+      "artifact_sha256": null,
+      "parser_version": null,
+      "outcome": "success",
+      "reason": null,
+      "actor": "parth-soni-10",
+      "run_url": null,
+      "report_date": "2026-11-27",
+      "details": {
+        "manifest_status": "official",
+        "decisions": 182,
+        "archive_decisions": 3081
+      }
+    },
+    {
+      "id": "d1b709c6-ba1d-484a-ae3f-f32d4ac456d9",
+      "stream": "embassy-ingest",
+      "office": "abuja",
+      "attempted_at": "2026-12-02T01:29:10.427Z",
+      "source_url": "https://www.ireland.ie/5382/ApplicationDecisionReport_15to21.pdf",
+      "artifact_sha256": null,
+      "parser_version": null,
+      "outcome": "success",
+      "reason": null,
+      "actor": "parth-soni-10",
+      "run_url": null,
+      "report_date": "2026-11-21",
+      "details": {
+        "manifest_status": "official",
+        "decisions": 216,
+        "archive_decisions": 2590
+      }
+    },
+    {
+      "id": "ad17720b-a80e-4378-9433-73374f50f6c1",
+      "stream": "embassy-ingest",
+      "office": "ankara",
+      "attempted_at": "2026-12-02T01:29:10.427Z",
+      "source_url": "https://www.ireland.ie/5405/Ankara_Visa_Decisions_21_November_2026_to_29_November_2026.pdf",
+      "artifact_sha256": null,
+      "parser_version": null,
+      "outcome": "success",
+      "reason": "Scanned PDF extracted with poppler+tesseract.js at 300 DPI (5 pages, mean confidence 95.0).",
+      "actor": "parth-soni-10",
+      "run_url": null,
+      "report_date": "2026-11-29",
+      "details": {
+        "manifest_status": "official",
+        "decisions": 174,
+        "archive_decisions": 1180
+      }
+    },
+    {
+      "id": "da931ef4-0f4b-4910-9173-b06778327cac",
+      "stream": "embassy-ingest",
+      "office": "dublin",
+      "attempted_at": "2026-12-02T01:29:10.428Z",
+      "source_url": "https://www.irishimmigration.ie/visa-decisions/",
+      "artifact_sha256": null,
+      "parser_version": null,
+      "outcome": "source_unavailable",
+      "reason": "HTTP 403 for https://www.irishimmigration.ie/visa-decisions/?_cb=1796174932666; the newest Internet Archive capture (2026-11-22) is not newer than the stored snapshot (2026-11-30); Save Page Now also failed: Save Page Now refused the capture with HTTP 520 (Wayback Machine Keep the news in the Wayback Machine. Sign Fight for the Future's letter . Close banner Please Don't Scroll Past This Can you chip in? The Wayback Machine is fighting for universal access to quality information; we keep the ).",
       "actor": "parth-soni-10",
       "run_url": null,
       "report_date": "2026-11-30",
