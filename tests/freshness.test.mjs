@@ -185,7 +185,10 @@ test("missed publication windows stay visible instead of rolling forward", () =>
       assert.equal(office.due_label, `Due since ${longDate(office.due_at)} — not yet published`, office.slug);
       assert.ok(office.next_due_at > office.due_at, office.slug);
       assert.equal(office.next_due_label, `Next expected ${longDate(office.next_due_at)}`, office.slug);
-      assert.equal(office.status_tone, "warn", office.slug);
+      // An office can be both overdue and unavailable; the unavailable source
+      // is the stronger state and keeps its error tone rather than being
+      // downgraded to the overdue warning.
+      assert.equal(office.status_tone, office.status === "error" ? "error" : "warn", office.slug);
     } else {
       assert.doesNotMatch(office.due_label, /Due since/, office.slug);
       assert.equal(office.next_due_label, "", office.slug);
