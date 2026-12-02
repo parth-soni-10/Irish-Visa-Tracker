@@ -13,9 +13,11 @@ const conclusion = process.env.WORKFLOW_CONCLUSION || 'failure';
 const event = process.env.WORKFLOW_EVENT || '';
 const runUrl = process.env.WORKFLOW_RUN_URL || '';
 const branch = process.env.WORKFLOW_BRANCH || '';
+const failedChecks = process.env.FAILED_CHECKS || '';
 const message = [
   `Irish Visa Tracker workflow failed: ${workflow}`,
   `Conclusion: ${conclusion}`,
+  failedChecks ? `Failed checks: ${failedChecks}` : '',
   event ? `Triggered by: ${event}` : '',
   branch ? `Branch: ${branch}` : '',
   runUrl ? `Run: ${runUrl}` : ''

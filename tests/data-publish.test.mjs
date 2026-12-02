@@ -22,7 +22,7 @@ const DATA_WORKFLOWS = [
   'source-contract.yml',
   'source-canary.yml',
   'replay-archive.yml',
-  'coverage.yml',
+  'monitor.yml',
   'ml-retrain.yml',
 ];
 
