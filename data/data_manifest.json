@@ -1,55 +1,55 @@
 {
-  "generated_at": "2026-12-02T02:01:35.825Z",
+  "generated_at": "2026-12-02T08:49:09.561Z",
   "offices": [
     {
       "slug": "new-delhi",
       "name": "New Delhi",
       "source_url": "https://www.ireland.ie/en/india/newdelhi/services/visas/processing-times-and-decisions/",
-      "source_file": "https://www.ireland.ie/5407/20261130_NDVO_Visa_Decisions.ods",
+      "source_file": "https://www.ireland.ie/5411/20261201_NDVO_Visa_Decisions.ods",
       "source_name": "Embassy of Ireland, New Delhi",
-      "report_date": "2026-11-30",
-      "as_of": "2026-12-01",
-      "fetched_at": "2026-12-01T11:07:27.038Z",
+      "report_date": "2026-12-01",
+      "as_of": "2026-12-02",
+      "fetched_at": "2026-12-02T08:48:35.431Z",
       "status": "official",
       "note": null,
-      "decisions": 44632,
-      "archive_decisions": 44632,
+      "decisions": 44785,
+      "archive_decisions": 44785,
       "historical_decisions": 0,
       "archive_reports": [
         {
-          "report_date": "2026-11-30",
-          "decisions": 44632
+          "report_date": "2026-12-01",
+          "decisions": 44785
         }
       ],
-      "approved": 37555,
-      "refused": 7077,
+      "approved": 37672,
+      "refused": 7113,
       "corrections": 0,
-      "added": 0
+      "added": 153
     },
     {
       "slug": "beijing",
       "name": "Beijing",
       "source_url": "https://www.ireland.ie/en/china/beijing/services/visas/visa-decisions/",
-      "source_file": "https://www.ireland.ie/5352/Beijing_Visa_Decisions_01_January_to_22_November_2026.pdf",
+      "source_file": "https://www.ireland.ie/5410/Visa_decision_list_01_Jan_2026_to_01_Dec_2026.ods",
       "source_name": "Embassy of Ireland, Beijing",
-      "report_date": "2026-11-22",
-      "as_of": "2026-12-01",
-      "fetched_at": "2026-12-01T23:41:25.430Z",
+      "report_date": "2026-12-01",
+      "as_of": "2026-12-02",
+      "fetched_at": "2026-12-02T08:48:37.150Z",
       "status": "official",
       "note": null,
-      "decisions": 14425,
-      "archive_decisions": 14425,
+      "decisions": 14826,
+      "archive_decisions": 14826,
       "historical_decisions": 0,
       "archive_reports": [
         {
-          "report_date": "2026-11-22",
-          "decisions": 14425
+          "report_date": "2026-12-01",
+          "decisions": 14826
         }
       ],
-      "approved": 11993,
-      "refused": 2432,
-      "corrections": 0,
-      "added": 0
+      "approved": 12312,
+      "refused": 2514,
+      "corrections": 2,
+      "added": 401
     },
     {
       "slug": "abu-dhabi",
@@ -316,7 +316,7 @@
       "as_of": "2026-12-02",
       "fetched_at": "2026-11-30T10:19:32.968Z",
       "status": "error",
-      "note": "HTTP 403 for https://www.irishimmigration.ie/visa-decisions/?_cb=1796176877082; the newest Internet Archive capture (2026-11-22) is not newer than the stored snapshot (2026-11-30); Save Page Now also failed: Save Page Now refused the capture with HTTP 520 (Wayback Machine Keep the news in the Wayback Machine. Sign Fight for the Future's letter . Close banner Please Don't Scroll Past This Can you chip in? The Wayback Machine is fighting for universal access to quality information; we keep the ).",
+      "note": "HTTP 403 for https://www.irishimmigration.ie/visa-decisions/?_cb=1796201330582; the newest Internet Archive capture (2026-11-22) is not newer than the stored snapshot (2026-11-30); Save Page Now also failed: Save Page Now refused the capture with HTTP 520 (Wayback Machine Keep the news in the Wayback Machine. Sign Fight for the Future's letter . Close banner Please Don't Scroll Past This Can you chip in? The Wayback Machine is fighting for universal access to quality information; we keep the ).",
       "decisions": 4848,
       "archive_decisions": 4848,
       "historical_decisions": 0,
