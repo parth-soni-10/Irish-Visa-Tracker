@@ -717,6 +717,7 @@ time {
 }
 .bp-page-cover,
 .bp-home-cover {
+  box-sizing: border-box;
   position: relative;
   isolation: isolate;
   overflow: hidden;

@@ -10,6 +10,8 @@
   "data_status": "official",
   "date_basis": "report_period_end",
   "note": null,
+  "source_sha256": "27b2e79f132c6ede41983ef3d994c76015c5911b7c025206482641401618bc94",
+  "ocr_metrics": null,
   "checksum": "cf96197d7c348895",
   "decisions": [
     {

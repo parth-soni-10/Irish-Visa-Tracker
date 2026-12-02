@@ -14,6 +14,7 @@ import { readJsonBody } from "./_json-body.js";
 import { checkRateLimit, getClientIp } from "./rate-limit.js";
 
 const WAIT_TIMES_PATH = "/api/wait-times";
+const WAIT_TIMES_JSON_PATH = "/wait-times.json";
 const MAX_ROWS = 10000;
 const VALID_OFFICES = ["new-delhi", "beijing", "abu-dhabi", "abuja", "ankara", "dublin"];
 const VALID_VISA_TYPES = ["study", "visit", "business", "employment", "join-family", "other"];
@@ -205,4 +206,4 @@ export async function handleWaitTimes(request, env) {
   return json({ ok: false, error: "Method not allowed" }, 405, { Allow: "GET, HEAD, POST, OPTIONS" });
 }
 
-export { WAIT_TIMES_PATH };
+export { WAIT_TIMES_PATH, WAIT_TIMES_JSON_PATH };

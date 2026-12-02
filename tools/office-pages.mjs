@@ -640,7 +640,7 @@ function officeSearch(office) {
       <input type="hidden" name="office" value="${office.slug}">
       <label for="${id}">Search by application number</label>
       <div class="office-search-row">
-        <input id="${id}" name="q" type="text" inputmode="numeric" autocomplete="off" maxlength="200" placeholder="e.g. 48850812" aria-describedby="${id}-note" required>
+        <input id="${id}" name="q" type="text" inputmode="numeric" autocomplete="off" maxlength="200" placeholder="e.g. 12345678" aria-describedby="${id}-note" required>
         <button class="btn primary" type="submit">Check ${office.name}</button>
       </div>
       <p class="small-note" id="${id}-note">The 8-digit number on your receipt or decision email. An IRL prefix, spaces and dashes are optional. <a href="/?tracker=visa&amp;tab=search">Search all six offices</a>.</p>

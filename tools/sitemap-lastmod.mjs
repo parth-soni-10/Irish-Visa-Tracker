@@ -202,7 +202,7 @@ function routeExists(pathname, root) {
     || fs.existsSync(path.join(root, rel, 'index.html'));
 }
 
-export function updateSitemap(file, map) {
+export function updateSitemap(file, map, pageRoot = ROOT) {
   if (!fs.existsSync(file)) return { updated: 0, removed: 0, added: 0 };
   const root = path.dirname(file);
   let xml = fs.readFileSync(file, 'utf8');
@@ -217,7 +217,7 @@ export function updateSitemap(file, map) {
       try { return new URL(loc).pathname; } catch { return loc; }
     })();
     seenPaths.add(pathname);
-    if (!routeExists(pathname, root)) {
+    if (!routeExists(pathname, pageRoot)) {
       removed += 1;
       return '';
     }
@@ -259,6 +259,6 @@ if (isMain) {
     ? path.join(ROOT, '.pages-dist', 'sitemap.xml')
     : path.join(ROOT, 'sitemap.xml');
   const map = buildLastmodMap(assetsRoot);
-  const result = updateSitemap(file, map);
+  const result = updateSitemap(file, map, dist ? path.join(ROOT, '.pages-dist') : ROOT);
   console.log(`Sitemap lastmod: ${result.updated} URL(s), ${result.removed} static URL(s) without lastmod.`);
 }

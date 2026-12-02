@@ -7,6 +7,7 @@
 }
 
 #stats-table th { text-align: left; }
+.wait-times-loading { text-align: center; }
 #stats-table td { font-family: var(--bp-font-mono); }
 #stats-table td:first-child { font-family: var(--bp-font-body); font-weight: 600; }
 
@@ -25,11 +26,14 @@
   gap: 16px;
   margin-bottom: 16px;
 }
-.wait-time-form .form-field { display: flex; flex-direction: column; gap: 6px; }
+.wait-time-form .form-field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
 .wait-time-form label { font-weight: 600; font-size: 13.5px; }
 .wait-time-form select,
 .wait-time-form input[type="date"],
 .wait-time-form input[type="number"] {
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
   min-height: 44px;
   padding: 10px 12px;
   border: 1px solid var(--bp-rule);
