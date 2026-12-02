@@ -314,6 +314,13 @@ jobs:
         with:
           node-version: '22'
 
+      - name: Install Node dependencies
+        # Wrangler bundles the Pages Functions at upload time and resolves
+        # their runtime imports from node_modules (web-push, cheerio, xlsx,
+        # pdfjs-dist, tesseract.js and canvas). The artifact is only the
+        # static tree, so the deploy job needs the lockfile install too.
+        run: npm ci --ignore-scripts
+
       - name: Download built site
         uses: actions/download-artifact@v4
         with:
