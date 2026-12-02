@@ -175,6 +175,15 @@ jobs:
           run_state="$(gh run view "$run_id" --json status,conclusion --jq '.status + "/" + (.conclusion // "")')"
           if [ "$run_state" = "completed/action_required" ]; then
             gh api -X POST "repos/$GITHUB_REPOSITORY/actions/runs/$run_id/approve"
+            # Approval is asynchronous; wait until the run leaves the terminal
+            # action_required state before asking gh to watch it.
+            for _ in $(seq 1 20); do
+              run_state="$(gh run view "$run_id" --json status,conclusion --jq '.status + "/" + (.conclusion // "")')"
+              if [ "$run_state" != "completed/action_required" ]; then
+                break
+              fi
+              sleep 5
+            done
           fi
           gh run watch "$run_id" --exit-status
           gh pr merge "$pr_number" --squash --delete-branch
