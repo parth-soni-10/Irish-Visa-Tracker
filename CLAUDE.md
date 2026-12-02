@@ -8,9 +8,11 @@
 - Hosting: Cloudflare Pages project `irishvisaupdatetracker`.
 - Server: `functions/[[path]].js` catches every request and delegates to
   `functions/_router.js`. The Pages app has no separate Worker.
-- Monitoring: GitHub Actions only. `uptime.yml` runs `tools/monitor.mjs` every
-  six hours (readiness, per-office freshness, stream contracts, Stamp 1G);
-  `alerts.yml` runs hourly; `cron-failure-alerts.yml` reports failed runs. There
+- Monitoring: GitHub Actions only. `monitor.yml` runs `tools/monitor.mjs` every
+  six hours (readiness, per-office freshness, stream contracts, Stamp 1G), and
+  hosts the daily funnel/latency checks and weekly coverage; its single notify
+  job reports failures. `alerts.yml` remains the separate hourly decision-alert
+  workflow; `cron-failure-alerts.yml` reports other failed scheduled workflows. There
   is no Cloudflare monitoring Worker and no cron trigger on the account, so
   keep new scheduled work in a workflow rather than a Worker. The app itself
   uses structured Pages Function logs and `/api/health`.
@@ -94,12 +96,14 @@ alert destination.
 - `ml-retrain.yml`: monthly XGBoost retraining, then regenerates
   `functions/api/model-trees.js` and commits the artifacts.
 - `timelines.yml`, `track_1g.yml`, `track_permits.yml`: community and queue data.
-- `uptime.yml`: external health and data-freshness probe.
+- `monitor.yml`: consolidated uptime/freshness, funnel, latency and coverage
+  monitor with one failure notifier.
 - `perf-field.yml`: weekly Cloudflare field Core Web Vitals gate and snapshot.
 - `replay-archive.yml`: weekly replay of every retained source artifact.
 - `archive-scrub.yml`: monthly checksum, retention and restore test.
 - `source-canary.yml`: weekly live/archive/browser fallback canary.
-- `cron-failure-alerts.yml`: forwards every failed run to the alert webhook, or opens an issue when it is unset.
+- `cron-failure-alerts.yml`: forwards failed non-monitor workflows to the alert
+  webhook, or opens an issue when it is unset.
 
 Reliability commands: `node tools/activation-preflight.mjs`,
 `node tools/reliability.mjs --write`, `node tools/archive-maintenance.mjs`,

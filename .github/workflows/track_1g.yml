@@ -51,11 +51,13 @@ on:
 jobs:
   track-1g:
     concurrency:
-      group: track-1g-writer
+      group: main-data-writer
       cancel-in-progress: false
     runs-on: ubuntu-latest
     permissions:
-      contents: write   # needed to commit data/stamp_1g.json back to the repo
+      contents: write      # needed to commit data/stamp_1g.json back to the repo
+      pull-requests: write # needed to open and merge the checked data PR
+      actions: write       # needed to queue the deploy gate after a data commit
     steps:
       - name: Check out repo
         uses: actions/checkout@v5
@@ -105,11 +107,25 @@ jobs:
           TRACK_OUTCOME_FILE: ${{ runner.temp }}/track-1g-skip-reason.txt
         run: python track_1g.py --outcome-file "$TRACK_OUTCOME_FILE"
 
+      # The seven daily attempts are deliberately redundant. Once today's row
+      # exists, later runs are no-ops; do not turn each one into a data PR just
+      # because the retry ledger's timestamp moved. A failed run with no new row
+      # still records the failure so the alert trail is preserved.
+      - name: Check whether the source produced a new observation
+        id: changed
+        if: always()
+        run: |
+          if git diff --quiet -- data/stamp_1g.json data/source-artifacts; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+
       # A blocked final attempt exits 0 and writes its reason to the outcome
       # file; that marks the ledger entry `skipped` and shows a warning.
       # Genuine failures keep the step's own outcome and stay red.
       - name: Record ingestion attempt
-        if: always() && steps.track.outcome != 'skipped'
+        if: always() && steps.track.outcome != 'skipped' && (steps.changed.outputs.changed == 'true' || steps.track.outcome != 'success')
         env:
           TRACK_OUTCOME: ${{ steps.track.outcome }}
           TRACK_OUTCOME_FILE: ${{ runner.temp }}/track-1g-skip-reason.txt
@@ -137,28 +153,13 @@ jobs:
       # before parsing. Both must reach the repo before the failure alert is
       # worth anything. A genuine failure still fails the job, so the alert
       # fires.
-      - name: Commit updated history
-        if: always()
+      - name: Publish updated history through the protected gate
+        if: always() && (steps.changed.outputs.changed == 'true' || steps.track.outcome != 'success')
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add data/stamp_1g.json data/stream-freshness.json data/ingest-ledger.json data/ingest-attempts.json data/community_timelines_meta.json
+          paths=(data/stamp_1g.json data/stream-freshness.json data/ingest-ledger.json data/ingest-attempts.json data/community_timelines_meta.json)
           if [ -d data/source-artifacts ]; then
-            git add data/source-artifacts
+            paths+=(data/source-artifacts)
           fi
-          git diff --staged --quiet || git commit -m "1G: record $(date -u +%F) processing date"
-          # The scrape workflow commits every ~30 minutes, so this push can lose
-          # the race. Retry it on top of a rebase: without that, a rejected push
-          # fails the job and that day's observation is gone for good, because
-          # this script only ever writes its own run date - tomorrow's run
-          # cannot re-derive it.
-          for attempt in 1 2 3 4 5; do
-            if git push; then
-              echo "pushed on attempt $attempt"
-              exit 0
-            fi
-            git pull --rebase --autostash origin "${GITHUB_REF_NAME:-main}"
-            sleep 5
-          done
-          echo "::error::could not push data/stamp_1g.json after 5 attempts"
-          exit 1
+          bash tools/publish-data-pr.sh "1G: record $(date -u +%F) processing date" "${paths[@]}"

@@ -191,9 +191,9 @@ page, an unusable archive copy and a refused Save Page Now job are recorded as
 a skipped attempt with a warning, even when an older crawler capture exists, so
 a red run means real breakage. An upstream block never fails this job, however
 many days it lasts; the monitor alerts after the first completed UTC day
-without a verified observation. The
-commit step runs with `if:
-always()`, so the carried row still lands. Earlier runs exit 0 with a `SKIP:`
+without a verified observation. The publish step still runs when the tracker
+writes a carried row or fails, so the audit row lands. Earlier runs exit 0
+with a `SKIP:`
 because a later capture can still cover the day. The monitor also checks
 `data/stamp_1g.json` independently, so the alert does not depend on this
 workflow running. A
@@ -222,8 +222,9 @@ while the other offices still commit.
 | Variable | State | Effect when absent |
 |---|---|---|
 | `APP_BASE_URL` | Configured | Links fall back to the production origin |
+| `ADMIN_DASHBOARD_TOKEN` | Optional GitHub Actions secret | The daily funnel and search-latency jobs skip with a warning; uptime, freshness and coverage still run |
 | `PAGES_DEV_REDIRECT_ORIGIN` | Optional until a custom domain is live | The old `pages.dev` host returns no redirect |
-| `ALERT_WEBHOOK_URL` | Optional shared alert destination | External uptime and cron-failure alerts have no out-of-band delivery |
+| `ALERT_WEBHOOK_URL` | Optional shared alert destination | The consolidated monitor opens one GitHub issue and cron failures record issues; there is no out-of-band delivery |
 | `SCRAPER_CRON_SECRET` | Configured | `/api/alerts/run` and `/api/digest/send` return 503; the daily retention purge cannot authenticate |
 | `ALERTS_CRON_SECRET` | Optional alias for `SCRAPER_CRON_SECRET` | `/api/alerts/run` returns 503 when neither is set, so the hourly alerts workflow cannot authenticate |
 | `IA_ACCESS_KEY` / `IA_SECRET_KEY` | Required GitHub Actions secrets for the final 1G fallback | The final 1G attempt cannot submit an authenticated Save Page Now job, so it fails instead of parsing an older crawler capture; earlier runs can still use a usable capture |
@@ -355,11 +356,12 @@ Sentry was removed by product decision on 2026-11-12. The supported stack is:
   SHA-256 and bounded to 30 files per office. Embassy artifacts are indexed for
   `tools/replay-source.mjs`; Stamp 1G raw pages are not indexed. They are
   committed for audit but excluded from the published Pages assets.
-- `.github/workflows/uptime.yml` — the only readiness and data-freshness probe,
-  every six hours, from GitHub rather than Cloudflare; there is no monitoring
-  Worker.
-- `.github/workflows/cron-failure-alerts.yml` — posts failed scheduled scraper,
-  alert, digest, ML and data workflows to `ALERT_WEBHOOK_URL`.
+- `.github/workflows/monitor.yml` — the consolidated uptime, freshness, funnel,
+  latency and weekly coverage monitor, with one `notify` job; there is no
+  monitoring Worker.
+- `.github/workflows/alerts.yml` — decision alerts, deliberately separate.
+- `.github/workflows/cron-failure-alerts.yml` — posts failed scheduled data and
+  decision-alert workflows (not the consolidated monitor) to `ALERT_WEBHOOK_URL`.
 
 Cloudflare Pages Functions do not persist logs, so app errors use the live
 structured stream and the GitHub run log. Every scheduled check runs on GitHub
@@ -393,14 +395,20 @@ path for an OCR misread or a parser regression.
 ## Schedulers
 
 Pages Functions do not support Cloudflare cron triggers, so every scheduled
-job is a GitHub Actions workflow: `scrape.yml` (ingestion, the data commit and
-the only retention purge), `uptime.yml` (the only readiness, freshness, stream
-and 1G probe, every six hours), `alerts.yml` (hourly), `track_1g.yml`,
+job is a GitHub Actions workflow: `scrape.yml` (ingestion and the only retention
+purge), `monitor.yml` (readiness, freshness, streams and 1G every six hours;
+funnel and latency daily; coverage weekly), `alerts.yml` (hourly), `track_1g.yml`,
 `track_permits.yml`, `timelines.yml`, `source-contract.yml`, `digest.yml`,
 `perf-field.yml`, `replay-archive.yml`, `archive-scrub.yml`, `source-canary.yml`
 and `cron-failure-alerts.yml`. There is no monitor Worker and no cron trigger
 on the Cloudflare account, so adding scheduled work means adding a workflow.
 `track_1g.yml` keeps all seven of its daily attempts.
+
+Every workflow that writes repository data publishes through
+`tools/publish-data-pr.sh`. The helper pushes a per-run branch, opens a PR,
+approves the `action_required` Tests run, waits for the seven required checks,
+squash-merges, and dispatches the production gate; no data workflow pushes
+directly to `main`.
 
 The GitHub alert and digest workflows call their `/api/*` endpoints with
 `X-Cron-Secret` and skip with a workflow warning when the repository’s
@@ -408,6 +416,8 @@ The GitHub alert and digest workflows call their `/api/*` endpoints with
 Secrets and variables → Actions) with the same value as the Pages secret, then
 run each workflow once with `workflow_dispatch` to verify it.
 
-Failed runs of those workflows are forwarded to the shared alert webhook by
-`cron-failure-alerts.yml`, whatever triggered them. The external uptime and freshness check does not use
-`SCRAPER_CRON_SECRET`; it only reads public endpoints.
+Failed runs of those data workflows are forwarded to the shared alert webhook by
+`cron-failure-alerts.yml`, whatever triggered them. The consolidated monitor does
+not use `SCRAPER_CRON_SECRET`; its uptime job only reads public endpoints and its
+admin checks use `ADMIN_DASHBOARD_TOKEN`. Decision alerts remain separate and
+continue to authenticate their endpoint with `SCRAPER_CRON_SECRET`.

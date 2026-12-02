@@ -13,9 +13,14 @@ on:
 
 jobs:
   retrain:
+    concurrency:
+      group: main-data-writer
+      cancel-in-progress: false
     runs-on: ubuntu-latest
     permissions:
       contents: write
+      pull-requests: write
+      actions: write
     
     steps:
       - name: Checkout repository
@@ -78,14 +83,14 @@ jobs:
             exit(1)
           "
       
-      - name: Commit model artifacts
+      - name: Publish model artifacts through the protected gate
         if: ${{ steps.check_data.outputs.force == 'true' }}
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add models/ functions/api/model-trees.js
-          git diff --staged --quiet || git commit -m "ML Model: retrain $(date -u +%F) - MAE: $(cat models/metrics.json | jq -r .mae) days"
-          git push || echo "push failed - next scheduled run reconciles"
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: >-
+          bash tools/publish-data-pr.sh
+          "ML Model: retrain $(date -u +%F) - MAE: $(cat models/metrics.json | jq -r .mae) days"
+          models/ functions/api/model-trees.js
       
       - name: Notify on failure
         if: failure()
