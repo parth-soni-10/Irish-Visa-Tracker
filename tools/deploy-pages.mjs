@@ -341,12 +341,7 @@ function bundleIndexAssets() {
       minifyAsset(scriptFiles.map((file) => fs.readFileSync(file, 'utf8')).join('\n;\n'), 'js')
     );
   }
-  // The tab chunk is requested on demand by index-loader, so it is not part of
-  // either bundle and does not appear in index.html. Minify it in place.
-  const tabsPath = path.resolve(distDir, 'scripts', 'index-tabs.js');
-  if (fs.existsSync(tabsPath)) {
-    fs.writeFileSync(tabsPath, minifyAsset(fs.readFileSync(tabsPath, 'utf8'), 'js'));
-  }
+
 
   const deferredPath = path.resolve(distDir, 'scripts', 'index-deferred.js');
   if (deferredFiles.length) {

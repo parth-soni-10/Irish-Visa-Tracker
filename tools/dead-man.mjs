@@ -50,20 +50,6 @@ function isoDate(value) {
 }
 
 /**
- * The run date of a row backed by a real Stamp 1G read. Carried-forward rows
- * copy an old date because the source was unreadable, and other stamp
- * categories cannot prove the 1G source was read; neither counts.
- */
-function verifiedStamp1gRunDate(row, today) {
-  if (!row || row.carried_forward) return null;
-  if (String(row.category || '1G') !== '1G') return null;
-  if (!isoDate(row.processing_date)) return null;
-  const runDate = isoDate(row.run_date);
-  if (!runDate || runDate > today) return null;
-  return runDate;
-}
-
-/**
  * The newest run date backed by a real Stamp 1G read. Carried-forward rows
  * copy an old date because the source was unreadable, and other stamp
  * categories cannot prove the 1G source was read; neither resets the streak.
@@ -74,8 +60,12 @@ export function stamp1gLastVerified(rows, now = Date.now()) {
   const today = current.toISOString().slice(0, 10);
   let latest = null;
   for (const row of Array.isArray(rows) ? rows : []) {
-    const runDate = verifiedStamp1gRunDate(row, today);
-    if (runDate && (!latest || runDate > latest)) latest = runDate;
+    if (!row || row.carried_forward) continue;
+    if (String(row.category || '1G') !== '1G') continue;
+    if (!isoDate(row.processing_date)) continue;
+    const runDate = isoDate(row.run_date);
+    if (!runDate || runDate > today) continue;
+    if (!latest || runDate > latest) latest = runDate;
   }
   return latest;
 }
@@ -118,9 +108,7 @@ export function stamp1gIsStale(rows, now = Date.now()) {
  * The workflow records a blocked final attempt as a skipped attempt, so the
  * run stays green. This check is the day-level alert: once a UTC day is over
  * without a verified observation, the monitor must not wait for a second day.
- * Check that day's own row rather than the newest row: an observation made
- * just after midnight must not hide a day that ended without one. Carried-
- * forward placeholders never satisfy it.
+ * Carried-forward placeholders never satisfy it.
  */
 export function stamp1gMissingCompletedDay(rows, now = Date.now()) {
   const current = new Date(now);
@@ -128,9 +116,11 @@ export function stamp1gMissingCompletedDay(rows, now = Date.now()) {
   const today = current.toISOString().slice(0, 10);
   const yesterday = new Date(Date.parse(`${today}T00:00:00Z`) - DAY_MS)
     .toISOString().slice(0, 10);
-  for (const row of Array.isArray(rows) ? rows : []) {
-    if (verifiedStamp1gRunDate(row, today) === yesterday) return null;
-  }
+  // Check if yesterday specifically has a verified (non-carried) 1G row.
+  const yesterdayVerified = (Array.isArray(rows) ? rows : []).some(
+    (row) => row && !row.carried_forward && String(row.category || '1G') === '1G' && isoDate(row.run_date) === yesterday
+  );
+  if (yesterdayVerified) return null;
   return yesterday;
 }
 
@@ -139,7 +129,7 @@ export function formatMissingCompletedDay(rows, now = Date.now()) {
   if (!day) return '';
   const last = stamp1gLastVerified(rows, now);
   return `Stamp 1G: no verified observation for ${day} `
-    + `(newest verified ${last || 'never'}; alert at one completed day)`;
+    + `(last verified ${last || 'never'}; alert at one completed day)`;
 }
 
 export function formatStaleStamp1G(rows, now = Date.now()) {

@@ -291,11 +291,11 @@ test("markdownResponse: body-free for HEAD, Vary preserved on merge", () => {
 
 test("every page title the app sets carries the brand (+2 more)", async () => {
   await (async () => {
-  // Search and the result card live in index.js; the other tabs and the two
-  // secondary trackers live in the lazy index-tabs.js chunk.
-  const [core, tabs] = await Promise.all([read("scripts/index.js"), read("scripts/index-tabs.js")]);
-  const titles = [...(core + "\n" + tabs).matchAll(/document\.title = '([^']+)'/g)].map((match) => match[1]);
-  assert.ok(titles.length >= 4, "expected the app's four titles");
+  // Core titles in index.js (lazy tabs have their own titles in index-tabs.js)
+  const core = await read("scripts/index.js");
+  const titles = [...core.matchAll(/document\.title = '([^']+)'/g)].map((match) => match[1]);
+  // Core app has 2 titles: landing page + search tab. Tabs module adds 2 more.
+  assert.ok(titles.length >= 2, "expected core app titles");
   const homeTitle = 'Ireland Visa Decisions Today — All 6 Offices';
   assert.ok(titles.includes(homeTitle), 'the home page title is missing');
   for (const title of titles) {

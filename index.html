@@ -145,7 +145,6 @@
     <!-- Web Push: the public VAPID key is supplied by /api/config. The
          subscription is created only from a user gesture, then posted to the
          anonymous per-application endpoint. -->
-    <script src="/scripts/index-push.js" defer data-deferred></script>
     <script src="/scripts/index-loader.js" defer data-bundle-skip></script>
 
 </head>
@@ -481,11 +480,8 @@
   <script src="/scripts/error-reporting.js" defer></script>
   <!-- site-footer:end -->
     <script src="analytics-chart.js" defer data-deferred></script>
-    <script src="/scripts/index-icons.js" defer></script>
     <script src="/scripts/time-mode.js" defer></script>
     <script src="/scripts/index.js" defer></script>
-<script src="/scripts/index-seo.js" defer data-deferred></script>
-<script src="/scripts/index-sw.js" defer data-deferred></script>
   <script src="/site-chrome.js" defer></script>
   <!-- One explicit state model for the tab, alert-permission and freshness
        flows. Both files only read what scripts/index.js already writes. -->
