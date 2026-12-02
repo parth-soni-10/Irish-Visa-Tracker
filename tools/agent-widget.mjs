@@ -339,7 +339,7 @@ function writePage() {
       </div>
 
       <h3>Manual initialisation</h3>
-      <pre tabindex="0"><code>IVTWidget.create({
+      <pre tabindex="0"><code tabindex="0">IVTWidget.create({
   containerId: 'my-widget',
   theme: 'dark',
   office: 'beijing',
