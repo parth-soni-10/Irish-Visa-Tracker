@@ -283,10 +283,13 @@ function checkPages(errors, pagesDir, manifest) {
   }
 }
 
+const BLOCKED_SOURCE_NOTE = /HTTP 403|Cloudflare challenge|Just a moment|Internet Archive|Save Page Now/i;
+
 export function verifyDataInvariants({
   dataDir = DATA,
   pagesDir = null,
   requireOfficial = false,
+  allowBlockedSources = false,
   writeBaseline = false,
   today = new Date().toISOString().slice(0, 10),
 } = {}) {
@@ -308,7 +311,8 @@ export function verifyDataInvariants({
       continue;
     }
     if (requireOfficial && manifestOffice.status !== 'official') {
-      push(errors, `${slug}: status is ${manifestOffice.status}`);
+      const blocked = allowBlockedSources && BLOCKED_SOURCE_NOTE.test(String(manifestOffice.note || ''));
+      if (!blocked) push(errors, `${slug}: status is ${manifestOffice.status}`);
     }
     if (manifestOffice.report_date > today) {
       push(errors, `${slug}: report_date ${manifestOffice.report_date} is in the future`);
@@ -351,11 +355,12 @@ function main() {
   const pagesIndex = args.indexOf('--pages');
   const pagesDir = pagesIndex >= 0 ? args[pagesIndex + 1] : null;
   const requireOfficial = args.includes('--require-official');
+  const allowBlockedSources = args.includes('--allow-blocked-sources');
   const writeBaseline = args.includes('--write-baseline');
 
   let result;
   try {
-    result = verifyDataInvariants({ pagesDir, requireOfficial, writeBaseline });
+    result = verifyDataInvariants({ pagesDir, requireOfficial, allowBlockedSources, writeBaseline });
   } catch (error) {
     console.error(`Data invariant verification failed: ${error.message}`);
     process.exitCode = 1;

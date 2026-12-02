@@ -178,12 +178,19 @@ jobs:
         run: bash tools/retention-purge.sh
 
       - name: Fail when an office could not refresh
-        # The commit above deliberately preserves good offices. This final gate
-        # makes a source-shape, monotonicity, OCR or stale-office gap red.
+        # The commit above deliberately preserves good offices. A source that
+        # is blocked upstream (Cloudflare challenge or an unavailable archive)
+        # is recorded as a gap in the manifest and does not page on every run;
+        # its previous snapshot stays published. A source-shape, monotonicity,
+        # OCR or other real ingest failure still turns the run red.
         if: always()
         run: |
           if [ "${{ steps.ingest.outcome }}" != "success" ]; then
-            echo "::error::At least one office ingest failed; see the ingest step."
+            if node tools/verify-data-invariants.mjs --require-official --allow-blocked-sources --pages .pages-dist; then
+              echo "::warning::At least one source was blocked upstream; kept its previous snapshot and recorded the gap."
+              exit 0
+            fi
+            echo "::error::At least one office ingest failed and could not be attributed to an upstream block; see the ingest step."
             exit 1
           fi
           node tools/verify-data-invariants.mjs --require-official --pages .pages-dist
