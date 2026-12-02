@@ -140,9 +140,10 @@ jobs:
           exit 1
 
   lighthouse:
-    # Performance budgets gate pull requests. Deploys are handled by the Tests
-    # deploy job, so a noisy runner never blocks publishing.
-    if: github.event_name == 'pull_request'
+    # Performance budgets gate pull requests and the temporary data branch's
+    # required Tests run before its checked commit is pushed to main. A
+    # production dispatch uses the checks already attached to the data commit.
+    if: github.event_name == 'pull_request' || (github.event_name == 'workflow_dispatch' && github.ref != 'refs/heads/main')
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
