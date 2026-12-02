@@ -234,3 +234,61 @@ test('every artifact is compared unless sampling is asked for', () => {
   const withEntryPoint = ['index.html', ...files];
   assert.ok(limitFiles(withEntryPoint, 5).includes('index.html'), 'a sample keeps the entry point');
 });
+
+test('deploy verifier retries a transient network failure', async (t) => {
+  const commit = 'e'.repeat(40);
+  const dist = makeDist(commit);
+  let assetRequests = 0;
+  const { base, close } = await startServer((req, res) => {
+    const pathname = new URL(req.url, 'http://localhost').pathname;
+    if (pathname === '/build-info.json') return send(res, 200, 'application/json', JSON.stringify({ commit }));
+    if (pathname === '/asset.txt') {
+      assetRequests += 1;
+      if (assetRequests === 1) {
+        req.socket.destroy();
+        return;
+      }
+      return send(res, 200, 'text/plain', 'same\n');
+    }
+    if (pathname === '/index.html') return send(res, 200, 'text/html', '<h1>same</h1>\n');
+    return send(res, 404, 'text/plain', '');
+  });
+  t.after(() => {
+    close();
+    fs.rmSync(dist, { recursive: true, force: true });
+  });
+
+  const result = await runVerifier(base, dist, commit);
+  assert.equal(result.code, 0, result.stderr + result.stdout);
+  assert.match(result.stdout, /after 2 attempts/);
+  assert.ok(assetRequests >= 2, `expected a network retry, saw ${assetRequests} asset request(s)`);
+});
+
+test('deploy verifier rechecks every artifact before declaring success', async (t) => {
+  const commit = 'f'.repeat(40);
+  const dist = makeDist(commit);
+  let assetRequests = 0;
+  let indexRequests = 0;
+  const { base, close } = await startServer((req, res) => {
+    const pathname = new URL(req.url, 'http://localhost').pathname;
+    if (pathname === '/build-info.json') return send(res, 200, 'application/json', JSON.stringify({ commit }));
+    if (pathname === '/asset.txt') {
+      assetRequests += 1;
+      return send(res, 200, 'text/plain', assetRequests === 1 ? 'stale\n' : 'same\n');
+    }
+    if (pathname === '/index.html') {
+      indexRequests += 1;
+      return send(res, 200, 'text/html', indexRequests === 1 ? '<h1>same</h1>\n' : '<h1>changed</h1>\n');
+    }
+    return send(res, 404, 'text/plain', '');
+  });
+  t.after(() => {
+    close();
+    fs.rmSync(dist, { recursive: true, force: true });
+  });
+
+  const result = await runVerifier(base, dist, commit);
+  assert.equal(result.code, 1, result.stderr + result.stdout);
+  assert.match(result.stderr, /index\.html: content differs/);
+  assert.ok(indexRequests >= 2, `expected every artifact to be rechecked, saw ${indexRequests} index request(s)`);
+});

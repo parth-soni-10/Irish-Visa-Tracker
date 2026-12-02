@@ -98,14 +98,19 @@ shared alert path instead of only a log line. Permanent Telegram failures
 `POST /api/admin/retention` removes aggregate funnel rows, expired rate-limit
 counters and suggestion, feedback and correction rows older than seven days.
 The daily **Scrape Visa Decisions** workflow runs `tools/retention-purge.sh`
-with the cron secret after the data commit; that shared script is the only
-caller, and the manual **Funnel and form retention** workflow re-runs it. The
+after the data commit; that shared script is the only caller, and the manual
+**Funnel and form retention** workflow re-runs it. With
+`CLOUDFLARE_API_TOKEN` (D1: Edit) and `CLOUDFLARE_ACCOUNT_ID` the shared script
+queries D1 directly, so the routine purge does not need the cron secret; without
+them it falls back to the authenticated endpoint and its cron secret. The
 response reports both the expired rows `found` and the rows `deleted`, and a
 count or delete failure, or a table with more expired rows `found` than
-`deleted`, returns HTTP 500 with `ok: false`, so a failed prune cannot look like
-a clean run. A missing secret or a failed prune fails the workflow. Set
-`RETENTION_DAYS` or `RATE_LIMIT_RETENTION_HOURS` only when changing the
-documented defaults.
+`deleted`, fails the run, so a failed prune cannot look like a clean run. If
+neither the direct token nor the endpoint secret is configured, the workflow
+fails instead of silently skipping. Set `RETENTION_DAYS` or
+`RATE_LIMIT_RETENTION_HOURS` only when changing the documented defaults; put the
+same values in the Pages environment and in the repository variables so the
+direct and endpoint paths prune to the same age.
 
 ## Scheduled checks run on GitHub, not Cloudflare
 
@@ -193,7 +198,8 @@ the external health and data-freshness probe covers that case.
 | `ALERT_WEBHOOK_URL` | GitHub Actions secret | Shared Slack/Teams/Discord/Telegram/generic alert destination |
 | `APP_BASE_URL` | Optional GitHub Actions repository variable | Overrides the production origin for the external probe |
 | `IA_ACCESS_KEY` / `IA_SECRET_KEY` | GitHub Actions secrets | Authenticated Save Page Now capture for the final Stamp 1G attempt; optional for the monitor, required for the on-demand archive fallback |
-| `ALERTS_CRON_SECRET` (or `SCRAPER_CRON_SECRET`) | Pages and GitHub Actions secret | Authenticates the alert and digest endpoints; the scrape workflow uses it for retention |
+| `ALERTS_CRON_SECRET` (or `SCRAPER_CRON_SECRET`) | Pages and GitHub Actions secret | Authenticates the alert and digest endpoints; the retention fallback uses it when direct D1 is unavailable |
+| `RETENTION_DAYS` / `RATE_LIMIT_RETENTION_HOURS` | Optional Pages environment variables and GitHub Actions repository variables | Override the documented purge ages; keep both copies in sync |
 
 No secret values are stored in this repository.
 

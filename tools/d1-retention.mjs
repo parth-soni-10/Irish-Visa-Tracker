@@ -114,12 +114,12 @@ async function purgeTable({ name, where, params }) {
     params,
   );
   const found = countOf(foundResult);
-  if (found === null) throw new Error(`${name}: the count query returned no count`);
+  if (found === null) throw new Error('the count query returned no count');
 
   const deleteResult = await query(`DELETE FROM ${table} WHERE ${where}`, params);
   const deleted = changesOf(deleteResult);
-  if (deleted === null) throw new Error(`${name}: the delete query returned no row count`);
-  if (deleted < found) throw new Error(`${name}: found ${found} expired rows but deleted ${deleted}`);
+  if (deleted === null) throw new Error('the delete query returned no row count');
+  if (deleted < found) throw new Error(`found ${found} expired rows but deleted ${deleted}`);
   return { found, deleted };
 }
 

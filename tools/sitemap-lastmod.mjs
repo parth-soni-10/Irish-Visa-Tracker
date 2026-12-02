@@ -204,7 +204,6 @@ function routeExists(pathname, root) {
 
 export function updateSitemap(file, map, pageRoot = ROOT) {
   if (!fs.existsSync(file)) return { updated: 0, removed: 0, added: 0 };
-  const root = path.dirname(file);
   let xml = fs.readFileSync(file, 'utf8');
   let updated = 0;
   let removed = 0;
@@ -235,7 +234,7 @@ export function updateSitemap(file, map, pageRoot = ROOT) {
   // Add missing URLs from the map that aren't in the sitemap
   const newUrls = [];
   for (const [pathname, lastmod] of map.entries()) {
-    if (!seenPaths.has(pathname) && routeExists(pathname, root)) {
+    if (!seenPaths.has(pathname) && routeExists(pathname, pageRoot)) {
       const loc = new URL(pathname, SITE_ORIGIN).toString();
       const lastmodTag = lastmod ? `\n    <lastmod>${lastmod}</lastmod>` : '';
       newUrls.push(`  <url>\n    <loc>${loc}</loc>${lastmodTag}\n  </url>`);
@@ -254,11 +253,10 @@ export function updateSitemap(file, map, pageRoot = ROOT) {
 const isMain = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
 if (isMain) {
   const dist = process.argv.includes('--dist');
-  const assetsRoot = dist ? ROOT : ROOT;
   const file = dist
     ? path.join(ROOT, '.pages-dist', 'sitemap.xml')
     : path.join(ROOT, 'sitemap.xml');
-  const map = buildLastmodMap(assetsRoot);
+  const map = buildLastmodMap(ROOT);
   const result = updateSitemap(file, map, dist ? path.join(ROOT, '.pages-dist') : ROOT);
   console.log(`Sitemap lastmod: ${result.updated} URL(s), ${result.removed} static URL(s) without lastmod.`);
 }

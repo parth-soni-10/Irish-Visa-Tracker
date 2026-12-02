@@ -265,6 +265,10 @@ function outcomeIsSuccess(attempt) {
   return Boolean(attempt && SUCCESS.has(String(attempt.outcome || '').toLowerCase()));
 }
 
+function outcomeIsSkipped(attempt) {
+  return Boolean(attempt && String(attempt.outcome || '').toLowerCase() === 'skipped');
+}
+
 export function streamStatus(stream, { rows = [], meta = null, attempt = null, now = Date.now() } = {}) {
   const dataAt = dataSuccess(stream, { rows, meta });
   const attemptAt = stampDate(attempt && attempt.attempted_at);
@@ -287,22 +291,29 @@ export function streamStatus(stream, { rows = [], meta = null, attempt = null, n
   const latestFailure = attempt && outcomeIsFailure(attempt)
     ? attempt
     : metaFailure;
+  const latestSkip = outcomeIsSkipped(attempt) ? attempt : null;
   const failureIsNewerThanSuccess = latestFailure
     && (!successAt || String(latestFailure.attempted_at) >= successAt);
+  const skipIsNewerThanSuccess = latestSkip
+    && (!successAt || String(latestSkip.attempted_at) >= successAt);
   const status = failureIsNewerThanSuccess
     ? 'failed'
-    : !successAt
-      ? 'unknown'
-      : stale
-        ? 'stale'
-        : 'ok';
+    : skipIsNewerThanSuccess
+      ? 'skipped'
+      : !successAt
+        ? 'unknown'
+        : stale
+          ? 'stale'
+          : 'ok';
   const reason = latestFailure
     ? latestFailure.reason || `last attempt ended ${latestFailure.outcome}`
-    : !successAt
-      ? 'no successful observation on record'
-      : stale
-        ? `no successful observation for ${age} day${age === 1 ? '' : 's'}`
-        : '';
+    : skipIsNewerThanSuccess
+      ? latestSkip.reason || 'last attempt was skipped'
+      : !successAt
+        ? 'no successful observation on record'
+        : stale
+          ? `no successful observation for ${age} day${age === 1 ? '' : 's'}`
+          : '';
   return {
     id: stream.id,
     name: stream.name,

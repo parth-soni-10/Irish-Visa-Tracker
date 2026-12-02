@@ -49,9 +49,9 @@ export function preflight() {
   else add('dublin', 'block', `Dublin is ${dublin ? dublin.status : 'missing'}${dublin && dublin.note ? `: ${dublin.note}` : ''}`);
 
   const streams = readJson('data/stream-freshness.json', { streams: [] });
-  const stale = (streams.streams || []).filter((stream) => stream.status === 'stale' || stream.status === 'failed');
+  const stale = (streams.streams || []).filter((stream) => ['stale', 'failed', 'skipped'].includes(stream.status));
   if (!stale.length) add('streams', 'pass', 'all stream freshness contracts are current');
-  else add('streams', 'warn', `${stale.length} stream(s) stale/failed`, { streams: stale.map((stream) => stream.id) });
+  else add('streams', 'warn', `${stale.length} stream(s) stale, failed or skipped`, { streams: stale.map((stream) => stream.id) });
 
   for (const [name, id] of [
     ['ALERT_WEBHOOK_URL', 'alert-webhook'],

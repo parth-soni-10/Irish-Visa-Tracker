@@ -11,15 +11,19 @@ name: Funnel and form retention
 # for a manual re-run. With CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID it
 # queries D1 directly; without them it falls back to the authenticated endpoint.
 # Deleting only when a new form arrives could never bound a row's age, because
-# the row that needs deleting is the one nothing new follows. A missing secret
-# or a failed prune therefore fails the job instead of skipping it.
+# the row that needs deleting is the one nothing new follows. If neither path is
+# configured, the job fails. A direct failure falls back to the endpoint; a
+# failure of the path actually used fails the job instead of skipping it.
 
 on:
   workflow_dispatch: {}
 
 concurrency:
-  group: funnel-retention
-  cancel-in-progress: true
+  # Share the scrape writer's group so a manual purge cannot overlap the daily
+  # purge inside the scrape job. A queued purge must not cancel an active
+  # scrape, so this workflow never cancels the run it is waiting behind.
+  group: scrape-writer
+  cancel-in-progress: false
 
 jobs:
   purge:
@@ -32,6 +36,8 @@ jobs:
         env:
           APP_BASE_URL: ${{ vars.APP_BASE_URL || 'https://irishvisaupdatetracker.pages.dev' }}
           RETENTION_SECRET: ${{ secrets.ALERTS_CRON_SECRET || secrets.SCRAPER_CRON_SECRET }}
+          RETENTION_DAYS: ${{ vars.RETENTION_DAYS }}
+          RATE_LIMIT_RETENTION_HOURS: ${{ vars.RATE_LIMIT_RETENTION_HOURS }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID || vars.CLOUDFLARE_ACCOUNT_ID }}
         run: bash tools/retention-purge.sh

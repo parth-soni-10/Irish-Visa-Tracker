@@ -4,8 +4,7 @@
  * The deploy workflow uploads .pages-dist and leaves production on the same
  * commit. The build writes build-info.json containing the commit SHA; this
  * script waits for that marker, then downloads every file in .pages-dist and
- * compares it with the built artifact. A retry re-checks only the artifacts
- * that differed, not the whole site.
+ * compares it with the built artifact. A retry re-checks the complete set.
  *
  *   node tools/verify-deploy.mjs
  *   VERIFY_BASE_URL=https://... VERIFY_DIST_DIR=.pages-dist node tools/verify-deploy.mjs
@@ -196,7 +195,6 @@ export function limitFiles(files, limit = MAX_ARTIFACTS) {
 
 async function compareAll(files) {
   const failures = [];
-  const failed = [];
   const checked = [];
   for (const name of files) {
     if (isIgnored(name)) continue;
@@ -205,10 +203,17 @@ async function compareAll(files) {
     if (name === 'build-info.json') continue;
     const local = fs.readFileSync(path.join(DIST, name));
     checked.push(name);
-    const remote = await fetchAsset(name);
+    let remote;
+    try {
+      remote = await fetchAsset(name);
+    } catch (error) {
+      // A reset connection is as transient as a stale edge asset. Keep it in
+      // the failure set so the retry loop can make another attempt.
+      failures.push(name + ': ' + error.message);
+      continue;
+    }
     if (remote.response.status !== 200) {
       failures.push(name + ': HTTP ' + remote.response.status);
-      failed.push(name);
       continue;
     }
     const expectedSnapshot = projectSnapshot(name, local);
@@ -216,7 +221,6 @@ async function compareAll(files) {
       const actualSnapshot = projectSnapshot(name, remote.bytes);
       if (expectedSnapshot !== actualSnapshot) {
         failures.push(name + ': snapshot covers different offices or streams');
-        failed.push(name);
       }
       continue;
     }
@@ -224,10 +228,9 @@ async function compareAll(files) {
     const actual = normaliseAsset(name, remote.bytes);
     if (!expected.equals(actual)) {
       failures.push(name + ': content differs (' + expected.length + ' local vs ' + actual.length + ' live bytes)');
-      failed.push(name);
     }
   }
-  return { checked: checked.length, failures, failed };
+  return { checked: checked.length, failures };
 }
 
 function readDistCommit() {
@@ -279,15 +282,15 @@ async function main() {
 
   // build-info can appear before a new asset reaches every edge, and a newer
   // commit can take over while this run is checking. Retry a bounded number
-  // of times, but only re-download the artifacts that differed on the previous
-  // pass: re-crawling the whole site made each unsettled deploy cost another
-  // full set of Function requests. If production moves to another commit, this
-  // build is superseded and failing the old workflow would be misleading.
+  // of times. Each retry checks every artifact again: rechecking only the
+  // previous mismatches cannot prove that an artifact which passed earlier is
+  // still current, so a partial pass could report success for a mixed deploy.
+  // If production moves to another commit, this build is superseded and
+  // failing the old workflow would be misleading.
   let attempts = 0;
-  let pending = firstPass;
   while (attempts < ATTEMPTS) {
     attempts += 1;
-    const result = await compareAll(pending);
+    const result = await compareAll(firstPass);
     if (!result.failures.length) {
       console.log(
         `Deployment verified: ${firstPass.length} artifacts match build ${String(info.commit).slice(0, 12)} at ${BASE}` +
@@ -304,10 +307,9 @@ async function main() {
       );
     }
 
-    pending = result.failed;
     console.warn(
       `Deployment not settled (attempt ${attempts}): ${result.failures.length}/${result.checked} artifacts differ; ` +
-      `retrying only those in ${INTERVAL_MS}ms.\n- ${detail}`
+      `retrying the full set in ${INTERVAL_MS}ms.\n- ${detail}`
     );
     await sleep(INTERVAL_MS);
 

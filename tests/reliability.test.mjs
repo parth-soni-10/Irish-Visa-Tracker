@@ -12,6 +12,7 @@ import {
   streamStatus,
   writeStreamFreshness,
 } from '../tools/reliability.mjs';
+import { streamsHTML } from '../tools/reliability-ui.mjs';
 import { staleStreams } from '../tools/dead-man.mjs';
 
 function tempData() {
@@ -70,6 +71,42 @@ test('a failed attempt newer than success is visible with its reason', () => {
   assert.equal(status.status, 'failed');
   assert.match(status.failure_reason, /503/);
   assert.equal(staleStreams({ streams: [status] }, now).length, 1);
+});
+
+test('a skipped attempt newer than success is a warning with its reason', () => {
+  const now = Date.parse('2026-12-02T20:00:00Z');
+  const stream = {
+    id: 'stamp-1g',
+    name: 'Stamp 1G',
+    cadence_days: 1,
+    kind: 'stamp',
+  };
+  const rows = [{ run_date: '2026-12-01', run_time: '17:00:00', category: '1G' }];
+  const reason = 'the live page answered HTTP 403 Cloudflare challenge';
+  const skipped = streamStatus(stream, {
+    rows,
+    attempt: {
+      attempted_at: '2026-12-01T18:10:00.000Z',
+      outcome: 'skipped',
+      reason,
+    },
+    now,
+  });
+  assert.equal(skipped.status, 'skipped');
+  assert.equal(skipped.status_tone, 'warn');
+  assert.equal(skipped.age_days, 1);
+  assert.equal(skipped.failure_reason, reason);
+  assert.equal(skipped.last_outcome, 'skipped');
+  assert.match(streamsHTML({ streams: [skipped] }), /Last attempt skipped/);
+  assert.match(streamsHTML({ streams: [skipped] }), /HTTP 403/);
+
+  const recovered = streamStatus(stream, {
+    rows: [...rows, { run_date: '2026-12-02', run_time: '20:30:00', category: '1G' }],
+    attempt: { attempted_at: '2026-12-02T20:30:00.000Z', outcome: 'success' },
+    now: Date.parse('2026-12-02T21:00:00Z'),
+  });
+  assert.equal(recovered.status, 'ok');
+  assert.equal(recovered.failure_reason, '');
 });
 
 test('the ledger is bounded, keeps latest attempts, and reports dispatch SLO', () => {

@@ -118,7 +118,6 @@ jobs:
         run: npm run build
 
       - name: Run the full Node suite against the rebuilt data
-        id: tests
         # The page-level tests compare generated HTML with data/. The root pages
         # are only the last committed snapshot, so after a scrape they are one
         # data refresh behind; the build output is what this run produced.
@@ -127,23 +126,29 @@ jobs:
         run: node --test tests/*.test.mjs
 
       - name: Commit updated data and derived pages
+        id: commit
         # Commit good offices even when another office is stale or quarantined.
         # Persisting the scrape is independent of the site test gate: a test
         # failure must not throw away observations this run is the only witness
         # to. Invariants and the build still have to pass, so invalid data or
         # stale derived pages are never committed.
-        if: always() && github.ref == 'refs/heads/main' && steps.invariants.outcome == 'success' && steps.build.outcome == 'success'
+        if: always() && steps.invariants.outcome == 'success' && steps.build.outcome == 'success'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add -A
-          git diff --staged --quiet || git commit -m "data: record $(date -u +%F) official decisions"
+          if git diff --staged --quiet; then
+            echo "committed=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          git commit -m "data: record $(date -u +%F) official decisions"
           # A concurrent data writer can take the branch between staging and
           # pushing. Rebase and retry instead of treating a lost push as a
           # future run's problem: a scrape observation must not disappear from
           # the only run that saw it.
           for attempt in 1 2 3 4 5; do
             if git push origin HEAD:main; then
+              echo "committed=true" >> "$GITHUB_OUTPUT"
               echo "pushed on attempt $attempt"
               exit 0
             fi
@@ -155,12 +160,12 @@ jobs:
 
       - name: Queue the deploy gate for the new commit
         # A push made with GITHUB_TOKEN does not create a workflow run. The
-        # workflow_dispatch event is the supported exception, so the Tests
-        # workflow still runs its full gate and deploys only after it passes.
-        # Only queue after the suite passed and the commit/push succeeded;
-        # otherwise the data stays on main without a deploy of an unverified
-        # commit.
-        if: success() && github.ref == 'refs/heads/main' && steps.tests.outcome == 'success'
+        # workflow_dispatch event is the supported exception, and it runs the
+        # same full gate as a code push. Queue it after every successful push,
+        # even when the local suite failed: the Tests workflow repeats the gate
+        # and only deploys when it passes. Skipping the dispatch here would
+        # strand the data commit on main with no run to publish it.
+        if: always() && steps.commit.outputs.committed == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
         run: gh workflow run Tests --ref main
@@ -173,6 +178,8 @@ jobs:
         env:
           APP_BASE_URL: ${{ vars.APP_BASE_URL || 'https://irishvisaupdatetracker.pages.dev' }}
           RETENTION_SECRET: ${{ secrets.ALERTS_CRON_SECRET || secrets.SCRAPER_CRON_SECRET }}
+          RETENTION_DAYS: ${{ vars.RETENTION_DAYS }}
+          RATE_LIMIT_RETENTION_HOURS: ${{ vars.RATE_LIMIT_RETENTION_HOURS }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID || vars.CLOUDFLARE_ACCOUNT_ID }}
         run: bash tools/retention-purge.sh

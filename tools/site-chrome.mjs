@@ -325,8 +325,6 @@ function footerLines() {
     '</footer>',
     '<script src="/scripts/freshness.js" defer></script>',
     '<script src="/scripts/error-reporting.js" defer></script>',
-    '<script src="/scripts/analytics.js" defer></script>',
-    '<script src="/scripts/cookie-consent.js" defer></script>',
     FOOTER_END,
   ];
 }

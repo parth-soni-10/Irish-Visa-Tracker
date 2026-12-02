@@ -29,9 +29,11 @@ function pill(stream) {
     ? 'Current'
     : stream.status === 'failed'
       ? 'Last attempt failed'
-      : stream.status === 'unknown'
-        ? 'No successful check'
-        : 'Stale';
+      : stream.status === 'skipped'
+        ? 'Last attempt skipped'
+        : stream.status === 'unknown'
+          ? 'No successful check'
+          : 'Stale';
   const tone = stream.status === 'ok' ? '' : stream.status === 'failed' || stream.status === 'unknown' ? ' is-error' : ' is-warn';
   return `<span class="status-pill${tone}">${label}</span>`;
 }
@@ -52,7 +54,7 @@ export function streamsHTML(freshness) {
       <td data-label="Next due">${when(stream.next_due_at)}<br><span class="small-note">every ${esc(stream.cadence_days)} day${stream.cadence_days === 1 ? '' : 's'}</span></td>
     </tr>`;
   }).join('');
-  return `<p class="small-note">Stamp 1G, employment permits and community timelines have their own freshness contract. A stream is stale when its last successful observation is older than its cadence plus one day; a failed or quarantined last attempt stays visible with its reason. These checks are separate from the office coverage above.</p>
+  return `<p class="small-note">Stamp 1G, employment permits and community timelines have their own freshness contract. A stream is stale when its last successful observation is older than its cadence plus one day; a failed, quarantined or skipped last attempt stays visible with its reason. These checks are separate from the office coverage above.</p>
   <div class="compare-table-wrap" role="region" aria-label="Other data stream freshness" tabindex="0">
     <table class="compare-table status-table">
       <caption>Freshness of streams that do not publish an embassy decision file</caption>

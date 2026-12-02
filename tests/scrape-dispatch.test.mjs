@@ -34,3 +34,20 @@ test("every dispatch input is optional, so a caller that sends no body still get
   assert.match(workflow, /github\.event\.inputs\.confirm == 'run'/);
 })();
 });
+
+test('a committed data push queues the deploy gate even when the suite fails', () => {
+  assert.match(
+    workflow,
+    /if: always\(\) && steps\.commit\.outputs\.committed == 'true'/,
+    'a failed local test must not strand the pushed data commit without a gate run',
+  );
+});
+
+test('the nightly schedule cannot cancel a deploy run', () => {
+  const gate = fs.readFileSync(new URL('../.github/workflows/test.yml', import.meta.url), 'utf8');
+  assert.match(
+    gate,
+    /cancel-in-progress:\s*\$\{\{\s*github\.event_name != 'schedule'\s*\}\}/,
+    'schedule runs do not deploy, so they must not cancel a push that does',
+  );
+});

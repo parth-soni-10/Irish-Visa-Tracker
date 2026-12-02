@@ -121,10 +121,18 @@ test('a completed UTC day with no observation is the day-level alert', () => {
   assert.match(formatMissingCompletedDay(rows, afterMissingDay), /2026-12-01/);
   assert.equal(stamp1gMissingCompletedDay([], afterMissingDay), '2026-12-01');
 
-  // A real row for the new day clears the alert; a carried row never does.
-  const recovered = [
+  // A row for the new day must not hide the completed day that has none.
+  const observedToday = [
     ...rows,
     { run_date: '2026-12-02', category: '1G', processing_date: '2026-10-04' }
+  ];
+  assert.equal(stamp1gMissingCompletedDay(observedToday, afterMissingDay), '2026-12-01');
+  assert.match(formatMissingCompletedDay(observedToday, afterMissingDay), /2026-12-01/);
+
+  // The completed day itself needs a verified row; a carried row never does.
+  const recovered = [
+    ...observedToday,
+    { run_date: '2026-12-01', category: '1G', processing_date: '2026-10-03' }
   ];
   assert.equal(stamp1gMissingCompletedDay(recovered, afterMissingDay), null);
   assert.equal(formatMissingCompletedDay(recovered, afterMissingDay), '');
