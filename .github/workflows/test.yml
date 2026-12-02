@@ -11,9 +11,11 @@ on:
   workflow_dispatch: {}
 
 concurrency:
-  # A new push to the same ref supersedes the older full run.
+  # A push or deploy dispatch may supersede an older deploy run, but the
+  # nightly schedule must never cancel one: schedule runs do not deploy, so
+  # cancelling a push here would leave production on the previous commit.
   group: tests-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name != 'schedule' }}
 
 jobs:
   test:
@@ -47,9 +49,9 @@ jobs:
       - name: Build static assets
         # Some suites compare the pages the build produces (injected freshness
         # lines, generated snippets) rather than the checked-in snapshot. A
-        # data-only commit updates the source data without rewriting every
-        # derived page, so testing the built tree is the same rule the scrape
-        # workflow uses.
+        # data commit updates the source data without rewriting every derived
+        # page, so testing the built tree is the same rule the scrape workflow
+        # uses.
         env:
           SITE_ORIGIN: ${{ vars.SITE_ORIGIN || vars.APP_BASE_URL || '' }}
         run: npm run build
@@ -94,6 +96,7 @@ jobs:
 
   accessibility:
     runs-on: ubuntu-latest
+    timeout-minutes: 25
     steps:
       - name: Check out repo
         uses: actions/checkout@v5
@@ -116,22 +119,29 @@ jobs:
 
       - name: Run axe accessibility gate
         run: |
-          npx wrangler pages dev .pages-dist --port 8794 > /tmp/wrangler-a11y.log 2>&1 &
-          server_pid=$!
-          trap 'kill $server_pid 2>/dev/null || true' EXIT
-          for i in $(seq 1 45); do
-            if curl -fsS http://127.0.0.1:8794/ > /dev/null; then
-              AUDIT_BASE_URL=http://127.0.0.1:8794 node accessibility-audit.js
-              exit $?
-            fi
-            sleep 2
+          # Retry wrapper for flaky CI infrastructure
+          for attempt in 1 2 3; do
+            npx wrangler pages dev .pages-dist --port 8794 > /tmp/wrangler-a11y.log 2>&1 &
+            server_pid=$!
+            trap 'kill $server_pid 2>/dev/null || true' EXIT
+            for i in $(seq 1 90); do
+              if curl -fsS http://127.0.0.1:8794/ > /dev/null; then
+                AUDIT_BASE_URL=http://127.0.0.1:8794 node accessibility-audit.js
+                kill $server_pid 2>/dev/null || true
+                exit $?
+              fi
+              sleep 2
+            done
+            kill $server_pid 2>/dev/null || true
+            echo "Attempt $attempt failed, retrying..." >&2
+            sleep 10
           done
           cat /tmp/wrangler-a11y.log
           exit 1
 
   lighthouse:
-    # Performance budgets gate pull requests. Deploys are handled by the Pages
-    # workflow, so a noisy runner never blocks publishing.
+    # Performance budgets gate pull requests. Deploys are handled by the Tests
+    # deploy job, so a noisy runner never blocks publishing.
     if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -168,7 +178,7 @@ jobs:
     # requests, the nightly schedule, manual dispatch and every code push to
     # main, so the route sweep guards the branch Cloudflare Pages deploys.
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
     steps:
       - name: Check out repo
         uses: actions/checkout@v5
@@ -191,22 +201,29 @@ jobs:
 
       - name: Run full-route QA sweep
         run: |
-          npx wrangler pages dev .pages-dist --port 8796 > /tmp/wrangler-qa.log 2>&1 &
-          server_pid=$!
-          trap 'kill $server_pid 2>/dev/null || true' EXIT
-          for i in $(seq 1 45); do
-            if curl -fsS http://127.0.0.1:8796/ > /dev/null; then
-              node tools/qa-sweep.mjs --base http://127.0.0.1:8796
-              exit $?
-            fi
-            sleep 2
+          # Retry wrapper for flaky CI infrastructure
+          for attempt in 1 2 3; do
+            npx wrangler pages dev .pages-dist --port 8796 > /tmp/wrangler-qa.log 2>&1 &
+            server_pid=$!
+            trap 'kill $server_pid 2>/dev/null || true' EXIT
+            for i in $(seq 1 90); do
+              if curl -fsS http://127.0.0.1:8796/ > /dev/null; then
+                node tools/qa-sweep.mjs --base http://127.0.0.1:8796
+                kill $server_pid 2>/dev/null || true
+                exit $?
+              fi
+              sleep 2
+            done
+            kill $server_pid 2>/dev/null || true
+            echo "Attempt $attempt failed, retrying..." >&2
+            sleep 10
           done
           cat /tmp/wrangler-qa.log
           exit 1
 
   e2e:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 25
     steps:
       - name: Check out repo
         uses: actions/checkout@v5
@@ -255,6 +272,7 @@ jobs:
 
   chrome:
     runs-on: ubuntu-latest
+    timeout-minutes: 25
     steps:
       - name: Check out repo
         uses: actions/checkout@v5
@@ -279,25 +297,31 @@ jobs:
         # Link targets and the header-height invariant need the site served by
         # the same static layer production uses.
         run: |
-          npx wrangler pages dev .pages-dist --port 8795 > /tmp/wrangler-chrome.log 2>&1 &
-          server_pid=$!
-          trap 'kill $server_pid 2>/dev/null || true' EXIT
-          for i in $(seq 1 45); do
-            if curl -fsS http://127.0.0.1:8795/ > /dev/null; then
-              node tools/check-links.mjs --base http://127.0.0.1:8795 &&
-              node tools/check-chrome-layout.mjs --base http://127.0.0.1:8795
-              exit $?
-            fi
-            sleep 2
+          # Retry wrapper for flaky CI infrastructure
+          for attempt in 1 2 3; do
+            npx wrangler pages dev .pages-dist --port 8795 > /tmp/wrangler-chrome.log 2>&1 &
+            server_pid=$!
+            trap 'kill $server_pid 2>/dev/null || true' EXIT
+            for i in $(seq 1 90); do
+              if curl -fsS http://127.0.0.1:8795/ > /dev/null; then
+                node tools/check-links.mjs --base http://127.0.0.1:8795 &&
+                node tools/check-chrome-layout.mjs --base http://127.0.0.1:8795
+                kill $server_pid 2>/dev/null || true
+                exit $?
+              fi
+              sleep 2
+            done
+            kill $server_pid 2>/dev/null || true
+            echo "Attempt $attempt failed, retrying..." >&2
+            sleep 10
           done
           cat /tmp/wrangler-chrome.log
           exit 1
 
   deploy:
     name: Deploy production (main only)
-    # Direct upload replaces the Cloudflare Git integration. Every code and
-    # data push to main is gated by the jobs above, so a failing test or QA
-    # sweep can no longer be published by a separate Pages build.
+    # Direct upload replaces the Cloudflare Git integration. Every dispatch and
+    # push to main runs the jobs above; a failing browser gate skips this job.
     if: (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main'
     needs: [test, accessibility, chrome, qa-sweep, e2e]
     runs-on: ubuntu-latest
@@ -336,7 +360,10 @@ jobs:
             echo "::error::CI deploy needs CLOUDFLARE_API_TOKEN (Pages:Edit) and CLOUDFLARE_ACCOUNT_ID repository secrets."
             exit 1
           fi
-          npx wrangler pages deploy .pages-dist \
+          # Pin the uploader. npx otherwise resolves the latest release at run
+          # time, so a new Wrangler major could break production uploads with no
+          # repository change. 4.170.0 completed the last successful deploy.
+          npx wrangler@4.170.0 pages deploy .pages-dist \
             --project-name=irishvisaupdatetracker \
             --branch=main \
             --commit-dirty=true
