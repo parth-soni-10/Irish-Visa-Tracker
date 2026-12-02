@@ -167,7 +167,6 @@ jobs:
     # or link regression should fail with its own named check. It runs on pull
     # requests, the nightly schedule, manual dispatch and every code push to
     # main, so the route sweep guards the branch Cloudflare Pages deploys.
-    if: github.event_name != 'push' || github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:

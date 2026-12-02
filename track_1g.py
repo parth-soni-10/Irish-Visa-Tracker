@@ -151,10 +151,6 @@ class IsdFetchError(RuntimeError):
     """The ISD page could not be read live or from the Internet Archive."""
 
 
-class SavePageNowError(IsdFetchError):
-    """Save Page Now could not produce a fresh capture for the final attempt."""
-
-
 def _archive_source_html(html, observed_at=None, data_dir=None):
     """Store the fetched HTML before parsing and return its relative path.
 
@@ -202,19 +198,16 @@ def is_final_attempt(now: datetime | None = None) -> bool:
 
 
 def _write_attempt_outcome(path: str | None, reason: str) -> None:
-    """Leave the workflow a machine-readable skipped outcome.
+    """Leave the workflow the reason a blocked final attempt was skipped.
 
-    An upstream block exits 0 so a red run keeps meaning real breakage; this
-    file is how the workflow records the attempt as `skipped`, with the
-    reason, instead of counting it as a successful observation.
+    An upstream block exits 0 so a red run keeps meaning real breakage. The
+    workflow treats the file as a skipped attempt, with this reason, instead
+    of counting it as a successful observation.
     """
     if not path:
         return
     try:
-        Path(path).write_text(
-            json.dumps({"outcome": "skipped", "reason": reason}),
-            encoding="utf-8",
-        )
+        Path(path).write_text(reason, encoding="utf-8")
     except OSError as exc:
         print(f"WARNING: could not write the attempt outcome to {path}: "
               f"{exc}", file=sys.stderr)
@@ -621,9 +614,7 @@ def fetch_isd_page() -> tuple[str, datetime, str]:
                   f"Save Page Now capture from "
                   f"{captured_at:%Y-%m-%d %H:%M} UTC.", file=sys.stderr)
         except IsdFetchError as exc:
-            raise SavePageNowError(
-                f"the live page answered {reason}; {exc}"
-            ) from exc
+            raise IsdFetchError(f"the live page answered {reason}; {exc}") from exc
 
     if captured_at is None:
         detail = (str(capture_error) if capture_error is not None
@@ -1161,9 +1152,8 @@ def main(argv: list[str] | None = None) -> None:
                         help="optional note for the manual observation")
     parser.add_argument(
         "--outcome-file",
-        help="write a skipped-attempt outcome here when the final run is "
-             "blocked upstream, so the workflow records `skipped` instead "
-             "of a successful read",
+        help="write the skipped-attempt reason here when the final run is "
+             "blocked upstream",
     )
     args = parser.parse_args(argv)
 
@@ -1257,15 +1247,14 @@ def main(argv: list[str] | None = None) -> None:
         # day has no verified observation.
         today = datetime.now(timezone.utc).date()
         missing_days = missing_days_since_verified(load_history(), today)
-        final = is_final_attempt()
         streak = ("no verified observation on record"
                   if missing_days is None
                   else f"{missing_days} consecutive day(s) without a "
                        f"verified read")
-        if final:
+        if is_final_attempt():
             print(
-                f"WARNING: {exc} ({streak}). This is still the first missing "
-                f"day. Recording the attempt as skipped, not a failed run; "
+                f"WARNING: {exc} ({streak}). Recording the attempt as "
+                f"skipped, not a failed run; "
                 f"the monitor will alert once the day has ended without a "
                 f"verified observation.",
                 file=sys.stderr,

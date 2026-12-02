@@ -102,30 +102,29 @@ jobs:
         env:
           IA_ACCESS_KEY: ${{ secrets.IA_ACCESS_KEY }}
           IA_SECRET_KEY: ${{ secrets.IA_SECRET_KEY }}
-          TRACK_OUTCOME_FILE: ${{ runner.temp }}/track-1g-outcome.json
+          TRACK_OUTCOME_FILE: ${{ runner.temp }}/track-1g-skip-reason.txt
         run: python track_1g.py --outcome-file "$TRACK_OUTCOME_FILE"
 
-      # A blocked final attempt exits 0; the tracker writes the skipped
-      # outcome so the ledger records `skipped` (not a successful read) and
-      # the run shows a warning annotation. Genuine failures keep the step's
-      # own outcome and stay red.
+      # A blocked final attempt exits 0 and writes its reason to the outcome
+      # file; that marks the ledger entry `skipped` and shows a warning.
+      # Genuine failures keep the step's own outcome and stay red.
       - name: Record ingestion attempt
-        if: always()
+        if: always() && steps.track.outcome != 'skipped'
         env:
           TRACK_OUTCOME: ${{ steps.track.outcome }}
-          TRACK_OUTCOME_FILE: ${{ runner.temp }}/track-1g-outcome.json
+          TRACK_OUTCOME_FILE: ${{ runner.temp }}/track-1g-skip-reason.txt
         run: |
           OUTCOME="$TRACK_OUTCOME"
           REASON=""
-          if [ "$TRACK_OUTCOME" = "success" ] && [ -f "$TRACK_OUTCOME_FILE" ]; then
-            OUTCOME=$(node -e "process.stdout.write(String(JSON.parse(require('node:fs').readFileSync(process.argv[1], 'utf8')).outcome || ''))" "$TRACK_OUTCOME_FILE")
-            REASON=$(node -e "process.stdout.write(String(JSON.parse(require('node:fs').readFileSync(process.argv[1], 'utf8')).reason || ''))" "$TRACK_OUTCOME_FILE")
+          if [ -f "$TRACK_OUTCOME_FILE" ]; then
+            OUTCOME="skipped"
+            REASON=$(cat "$TRACK_OUTCOME_FILE")
           fi
-          if [ "$OUTCOME" = "skipped" ] && [ -n "$REASON" ]; then
-            echo "::warning::Stamp 1G attempt skipped: $REASON"
+          if [ "$OUTCOME" = "failure" ]; then
+            REASON="${REASON:-track_1g step failed; see run log}"
           fi
-          if [ "$OUTCOME" = "failure" ] && [ -z "$REASON" ]; then
-            REASON="track_1g step failed; see run log"
+          if [ "$OUTCOME" = "skipped" ]; then
+            echo "::warning::Stamp 1G attempt skipped${REASON:+: $REASON}"
           fi
           node tools/record-attempt.mjs \
             --stream stamp-1g \

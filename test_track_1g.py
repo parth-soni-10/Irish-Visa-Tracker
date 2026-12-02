@@ -1165,32 +1165,28 @@ class MainStaleSourceTests(unittest.TestCase):
 
     def test_one_carried_day_does_not_fail_the_final_run(self):
         with tempfile.TemporaryDirectory() as tmp:
-            outcome_file = os.path.join(tmp, "track-1g-outcome.json")
+            outcome_file = os.path.join(tmp, "track-1g-skip-reason.txt")
             self._run_final_archive_attempt(
                 "2026-11-30",
                 datetime(2026, 12, 1, 18, 10, tzinfo=timezone.utc),
                 args=["--outcome-file", outcome_file],
             )
-            recorded = json.loads(
-                Path(outcome_file).read_text(encoding="utf-8"))
-        self.assertEqual(recorded["outcome"], "skipped")
-        self.assertIn("no observation for 2026-12-01", recorded["reason"])
+            reason = Path(outcome_file).read_text(encoding="utf-8")
+        self.assertIn("no observation for 2026-12-01", reason)
 
     def test_two_missing_days_still_skip_the_final_run(self):
         # The monitor owns the day-level alert; an upstream block never turns
         # the run red, however long it lasts. The ledger must still see it as
         # skipped, not as a successful read.
         with tempfile.TemporaryDirectory() as tmp:
-            outcome_file = os.path.join(tmp, "track-1g-outcome.json")
+            outcome_file = os.path.join(tmp, "track-1g-skip-reason.txt")
             self._run_final_archive_attempt(
                 "2026-11-30",
                 datetime(2026, 12, 2, 18, 10, tzinfo=timezone.utc),
                 args=["--outcome-file", outcome_file],
             )
-            recorded = json.loads(
-                Path(outcome_file).read_text(encoding="utf-8"))
-        self.assertEqual(recorded["outcome"], "skipped")
-        self.assertIn("2 consecutive day(s)", recorded["reason"])
+            reason = Path(outcome_file).read_text(encoding="utf-8")
+        self.assertIn("2 consecutive day(s)", reason)
 
     @staticmethod
     def _spn_blocked_rows():
@@ -1204,10 +1200,10 @@ class MainStaleSourceTests(unittest.TestCase):
         # red run. The workflow must still see it as skipped (so it never
         # counts as a successful read), not as a successful observation.
         with tempfile.TemporaryDirectory() as tmp:
-            outcome_file = os.path.join(tmp, "track-1g-outcome.json")
+            outcome_file = os.path.join(tmp, "track-1g-skip-reason.txt")
             with patch.object(
                     track_1g, "fetch_isd_page",
-                    side_effect=track_1g.SavePageNowError(
+                    side_effect=track_1g.IsdFetchError(
                         "the live page answered HTTP 403 Cloudflare "
                         "challenge; Save Page Now is not configured")), \
                  patch.object(track_1g, "append_carried_forward_row",
@@ -1222,10 +1218,8 @@ class MainStaleSourceTests(unittest.TestCase):
                                   tzinfo=timezone.utc))), \
                  patch("sys.stdout"), patch("sys.stderr"):
                 track_1g.main(["--outcome-file", outcome_file])
-            recorded = json.loads(
-                Path(outcome_file).read_text(encoding="utf-8"))
-        self.assertEqual(recorded["outcome"], "skipped")
-        self.assertIn("Cloudflare challenge", recorded["reason"])
+            reason = Path(outcome_file).read_text(encoding="utf-8")
+        self.assertIn("Cloudflare challenge", reason)
         carried.assert_called_once_with()
         parse.assert_not_called()
 
@@ -1234,10 +1228,10 @@ class MainStaleSourceTests(unittest.TestCase):
         # persistent upstream block stays a skipped attempt so red keeps
         # meaning a defect in the tracker itself.
         with tempfile.TemporaryDirectory() as tmp:
-            outcome_file = os.path.join(tmp, "track-1g-outcome.json")
+            outcome_file = os.path.join(tmp, "track-1g-skip-reason.txt")
             with patch.object(
                     track_1g, "fetch_isd_page",
-                    side_effect=track_1g.SavePageNowError(
+                    side_effect=track_1g.IsdFetchError(
                         "the Internet Archive refused Save Page Now with HTTP "
                         "429")), \
                  patch.object(track_1g, "append_carried_forward_row",
@@ -1251,10 +1245,8 @@ class MainStaleSourceTests(unittest.TestCase):
                                   tzinfo=timezone.utc))), \
                  patch("sys.stdout"), patch("sys.stderr"):
                 track_1g.main(["--outcome-file", outcome_file])
-            recorded = json.loads(
-                Path(outcome_file).read_text(encoding="utf-8"))
-        self.assertEqual(recorded["outcome"], "skipped")
-        self.assertIn("Save Page Now", recorded["reason"])
+            reason = Path(outcome_file).read_text(encoding="utf-8")
+        self.assertIn("Save Page Now", reason)
 
 
 class FinalAttemptTests(unittest.TestCase):
