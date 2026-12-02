@@ -1,31 +1,11 @@
 {
-  "generated_at": "2026-12-01T17:31:12.982Z",
-  "attempted_at": "2026-12-01T17:31:12.982Z",
-  "outcome": "contract_violation",
-  "baseline_missing": [
-    "new-delhi",
-    "beijing",
-    "dublin",
-    "abu-dhabi",
-    "abuja",
-    "ankara"
-  ],
-  "violations": [
-    "new-delhi, beijing, dublin, abu-dhabi, abuja, ankara: no accepted contract baseline (review and run --accept)"
-  ],
-  "content_changes": [
-    "new-delhi: bytes null -> 468749",
-    "new-delhi: rows null -> 44632",
-    "beijing: bytes null -> 3488918",
-    "beijing: rows null -> 14425",
-    "dublin: bytes null -> 2144591",
-    "dublin: rows null -> 4475",
-    "abu-dhabi: bytes null -> 102431",
-    "abu-dhabi: rows null -> 182",
-    "abuja: bytes null -> 24544",
-    "abuja: rows null -> 216",
-    "ankara: bytes null -> 539131",
-    "ankara: rows null -> 174"
-  ],
-  "offices": 6
+  "generated_at": "2026-12-02T01:52:38.057Z",
+  "attempted_at": "2026-12-02T01:52:38.057Z",
+  "outcome": "success",
+  "baseline_missing": [],
+  "violations": [],
+  "content_changes": [],
+  "offices": 6,
+  "accepted_at": "2026-12-02T01:52:01.605Z",
+  "baseline_accepted": true
 }

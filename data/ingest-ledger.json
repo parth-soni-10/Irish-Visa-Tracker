@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-02T01:40:45.425Z",
+  "generated_at": "2026-12-02T01:52:05.509Z",
   "attempts": [
     {
       "id": "473d30a4-9ae2-418e-97ca-6c388a640de9",
@@ -330,6 +330,21 @@
       "outcome": "success",
       "reason": null,
       "actor": "parth-soni-10",
+      "run_url": null,
+      "report_date": null,
+      "details": null
+    },
+    {
+      "id": "debb4b2a-bb69-49c9-ba35-e23bdc5794f0",
+      "stream": "community-timelines",
+      "office": null,
+      "attempted_at": "2026-12-01T11:09:33.000Z",
+      "source_url": null,
+      "artifact_sha256": null,
+      "parser_version": null,
+      "outcome": "success",
+      "reason": "Nightly sync succeeded with no new submissions; backfilled after attempt recording was added.",
+      "actor": "github-actions[bot]",
       "run_url": null,
       "report_date": null,
       "details": null

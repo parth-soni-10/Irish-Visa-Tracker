@@ -1,83 +1,124 @@
 {
-  "generated_at": "2026-12-01T00:00:00.000Z",
+  "generated_at": "2026-12-02T01:52:01.605Z",
+  "contract_version": 1,
+  "reviewed_by": "parth-soni-10",
+  "reviewed_at": "2026-12-02T01:52:01.605Z",
+  "review_reason": "Accepted after verifying the six official source shapes and current stored report dates match the scraper output.",
   "offices": {
     "new-delhi": {
       "page_url": "https://www.ireland.ie/en/india/newdelhi/services/visas/processing-times-and-decisions/",
-      "file_url": null,
+      "file_url": "https://www.ireland.ie/5407/20261130_NDVO_Visa_Decisions.ods",
       "page_status": 200,
-      "content_type": null,
-      "file_extension": null,
-      "bytes": null,
-      "sha256": null,
-      "rows": null,
+      "content_type": "application/vnd.oasis.opendocument.spreadsheet",
+      "file_extension": ".ods",
+      "bytes": 468749,
+      "sha256": "27b2e79f132c6ede41983ef3d994c76015c5911b7c025206482641401618bc94",
+      "rows": 44632,
       "report_date": "2026-11-30",
       "min_rows": 1000,
-      "required_markers": []
+      "required_markers": [],
+      "reviewed_by": "parth-soni-10",
+      "reviewed_at": "2026-12-02T01:52:01.605Z",
+      "review_reason": "Accepted after verifying the six official source shapes and current stored report dates match the scraper output."
     },
     "beijing": {
       "page_url": "https://www.ireland.ie/en/china/beijing/services/visas/visa-decisions/",
-      "file_url": null,
+      "file_url": "https://www.ireland.ie/5352/Beijing_Visa_Decisions_01_January_to_22_November_2026.pdf",
       "page_status": 200,
-      "content_type": null,
-      "file_extension": null,
-      "bytes": null,
-      "sha256": null,
-      "rows": null,
+      "content_type": "application/pdf",
+      "file_extension": ".pdf",
+      "bytes": 3488918,
+      "sha256": "f1b7240ebc593ffe5b1306cbc3aca2aed733d7922e3a8033aeb251a72fe19bf6",
+      "rows": 14425,
       "report_date": "2026-11-22",
       "min_rows": 1000,
-      "required_markers": ["decisions?\\s+for\\s+period", "approved", "refused"]
+      "required_markers": [
+        "decisions?\\s+for\\s+period",
+        "approved",
+        "refused"
+      ],
+      "reviewed_by": "parth-soni-10",
+      "reviewed_at": "2026-12-02T01:52:01.605Z",
+      "review_reason": "Accepted after verifying the six official source shapes and current stored report dates match the scraper output."
     },
     "dublin": {
       "page_url": "https://www.irishimmigration.ie/visa-decisions/",
-      "file_url": null,
+      "file_url": "https://www.irishimmigration.ie/visa-decisions/",
       "page_status": 200,
-      "content_type": null,
+      "content_type": "text/html",
       "file_extension": null,
-      "bytes": null,
-      "sha256": null,
-      "rows": null,
-      "report_date": "2026-11-30",
+      "bytes": 2144591,
+      "sha256": "c9f63f66ffc6eecb60bf47252d831d6306ae1d81ba551be2ab420d90b2dcfb2b",
+      "rows": 4475,
+      "report_date": null,
       "min_rows": 1,
-      "required_markers": ["Application\\s*(?:Number\\s*)?Decision", "Approved|Refused"]
+      "required_markers": [
+        "Application\\s*(?:Number\\s*)?Decision",
+        "Approved|Refused"
+      ],
+      "reviewed_by": "parth-soni-10",
+      "reviewed_at": "2026-12-02T01:52:01.605Z",
+      "review_reason": "Accepted after verifying the six official source shapes and current stored report dates match the scraper output."
     },
     "abu-dhabi": {
       "page_url": "https://www.ireland.ie/en/uae/abudhabi/services/visas/weekly-decision-reports/",
-      "file_url": null,
+      "file_url": "https://www.ireland.ie/5385/Decisions_for_period_from_22-11-2026_to_27-11-2026.pdf",
       "page_status": 200,
-      "content_type": null,
-      "file_extension": null,
-      "bytes": null,
-      "sha256": null,
-      "rows": null,
+      "content_type": "application/pdf",
+      "file_extension": ".pdf",
+      "bytes": 102431,
+      "sha256": "ef845692ec5807a43d7f2571aec99ae3b539e1e56091433cfa04d8c48c223cf8",
+      "rows": 182,
       "report_date": "2026-11-27",
       "min_rows": 10,
-      "required_markers": ["decisions?\\s+for\\s+period", "approved", "refused"]
+      "required_markers": [
+        "decisions?\\s+for\\s+period",
+        "approved",
+        "refused"
+      ],
+      "reviewed_by": "parth-soni-10",
+      "reviewed_at": "2026-12-02T01:52:01.605Z",
+      "review_reason": "Accepted after verifying the six official source shapes and current stored report dates match the scraper output."
     },
     "abuja": {
       "page_url": "https://www.ireland.ie/en/nigeria/abuja/services/visas/weekly-decision-reports/",
-      "file_url": null,
+      "file_url": "https://www.ireland.ie/5382/ApplicationDecisionReport_15to21.pdf",
       "page_status": 200,
-      "content_type": null,
-      "file_extension": null,
-      "bytes": null,
-      "sha256": null,
-      "rows": null,
+      "content_type": "application/pdf",
+      "file_extension": ".pdf",
+      "bytes": 24544,
+      "sha256": "9a5b938374486ee4b80ff00cfb21a5d674fbdd90f67ae237c9a7463545b09b38",
+      "rows": 216,
       "report_date": "2026-11-21",
       "min_rows": 10,
-      "required_markers": ["decisions?\\s+for\\s+period", "approved", "refused"]
+      "required_markers": [
+        "decisions?\\s+for\\s+period",
+        "approved",
+        "refused"
+      ],
+      "reviewed_by": "parth-soni-10",
+      "reviewed_at": "2026-12-02T01:52:01.605Z",
+      "review_reason": "Accepted after verifying the six official source shapes and current stored report dates match the scraper output."
     },
     "ankara": {
       "page_url": "https://www.ireland.ie/en/turkiye/ankara/services/visas/weekly-decision-report/",
-      "file_url": null,
+      "file_url": "https://www.ireland.ie/5405/Ankara_Visa_Decisions_21_November_2026_to_29_November_2026.pdf",
       "page_status": 200,
-      "content_type": null,
-      "file_extension": null,
-      "bytes": null,
-      "sha256": null,
-      "rows": null,
+      "content_type": "application/pdf",
+      "file_extension": ".pdf",
+      "bytes": 539131,
+      "sha256": "e8be270b792efa3be146de8c0ed3775baa4019293a3bbacfd057eb753b8bcf7b",
+      "rows": 174,
       "report_date": "2026-11-29",
       "min_rows": 10,
-      "required_markers": ["decisions?\\s+for\\s+period", "approved", "refused"]
+      "required_markers": [
+        "decisions?\\s+for\\s+period",
+        "approved",
+        "refused"
+      ],
+      "reviewed_by": "parth-soni-10",
+      "reviewed_at": "2026-12-02T01:52:01.605Z",
+      "review_reason": "Accepted after verifying the six official source shapes and current stored report dates match the scraper output."
     }
   }
 }
