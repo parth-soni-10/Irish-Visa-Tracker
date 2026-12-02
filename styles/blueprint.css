@@ -706,6 +706,22 @@ time {
 .page.status-page .small-note {
   max-width: 78ch;
 }
+@media (min-width: 961px) {
+  .page:has(#indexing-queue),
+  .page:has([aria-label="All archived official reports"]) {
+    max-width: 1080px;
+  }
+  .page:has(#indexing-queue) > p,
+  .page:has(#indexing-queue) section > p,
+  .page:has(#indexing-queue) .page-lede,
+  .page:has(#indexing-queue) .small-note,
+  .page:has([aria-label="All archived official reports"]) > p,
+  .page:has([aria-label="All archived official reports"]) section > p,
+  .page:has([aria-label="All archived official reports"]) .page-lede,
+  .page:has([aria-label="All archived official reports"]) .small-note {
+    max-width: 78ch;
+  }
+}
 .page p {
   overflow-wrap: anywhere;
 }
@@ -1628,6 +1644,27 @@ textarea:focus-visible {
   display: block;
   color: var(--bp-muted);
   font-size: 11px;
+}
+@media (min-width: 961px) {
+  .page > .study-grid:has(> .study-stat:nth-child(4):last-child) {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+@media (min-width: 1024px) {
+  .page:has(#indexing-queue) .study-grid:has(> .study-stat:nth-child(5):last-child) {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+}
+@media (min-width: 961px) {
+  #office-analysis .study-grid:has(> .study-stat:nth-child(4):last-child) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  #office-analysis .study-grid:has(> .study-stat:nth-child(4):last-child) > .study-stat:nth-child(2n) {
+    border-right: 0;
+  }
+  #office-analysis .study-grid:has(> .study-stat:nth-child(4):last-child) > .study-stat:nth-child(n + 3) {
+    border-top: 1px solid var(--bp-rule);
+  }
 }
 
 /* --------------------------------------------------------------------------
