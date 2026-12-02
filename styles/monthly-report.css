@@ -277,6 +277,10 @@ footer.site a { color: var(--muted); }
   button, .button { min-height: 44px; }
   .table-wrap { overflow: visible; }
   .table-wrap table { display: block; min-width: 0; font-size: 14px; }
+  /* Blueprint's shared table minimum loads after this sheet. The monthly
+     tables already become one block per row here, so they need no 560px
+     minimum and must not push their headers past the phone's right edge. */
+  main.wrap .table-wrap table { min-width: 0; }
   .table-wrap thead {
     position: absolute;
     width: 1px;

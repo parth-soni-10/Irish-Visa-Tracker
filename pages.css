@@ -1158,50 +1158,50 @@ button.small-note {
    and every value sits beside its column label, so nothing needs panning. */
 @media (max-width: 640px) {
   .table-wrap table.stack-table { min-width: 0; }
-  .page .office-table.stack-table,
-  .page .office-table.stack-table thead,
-  .page .office-table.stack-table tbody,
-  .page .office-table.stack-table tr,
-  .page .office-table.stack-table th,
-  .page .office-table.stack-table td { display: block; }
-  .page .office-table.stack-table thead { display: none; }
-  .page .office-table.stack-table caption {
+  main .office-table.stack-table,
+  main .office-table.stack-table thead,
+  main .office-table.stack-table tbody,
+  main .office-table.stack-table tr,
+  main .office-table.stack-table th,
+  main .office-table.stack-table td { display: block; }
+  main .office-table.stack-table thead { display: none; }
+  main .office-table.stack-table caption {
     display: block;
     width: 100%;
   }
-  .page .office-table.stack-table tbody tr {
+  main .office-table.stack-table tbody tr {
     padding: 12px 0;
     border-bottom: 1px solid var(--border);
   }
-  .page .office-table.stack-table tbody tr:last-child { border-bottom: 0; }
-  .page .office-table.stack-table tbody th {
+  main .office-table.stack-table tbody tr:last-child { border-bottom: 0; }
+  main .office-table.stack-table tbody th {
     width: auto;
     padding: 0 0 6px;
     border: 0;
     white-space: normal;
     font-size: 15px;
   }
-  .page .office-table.stack-table tbody td {
+  main .office-table.stack-table tbody td {
     display: grid;
     grid-template-columns: 7.5em minmax(0, 1fr);
     gap: 10px;
     padding: 4px 0;
     border: 0;
   }
-  .page .office-table.stack-table tbody td::before {
+  main .office-table.stack-table tbody td::before {
     content: attr(data-label);
     color: var(--ink-muted);
     font-size: 12px;
     font-weight: 600;
   }
-  .page .office-table.stack-table tbody td:not([data-label]) {
+  main .office-table.stack-table tbody td:not([data-label]) {
     display: block;
     padding: 8px 0;
   }
   /* The desktop line break becomes an empty grid item when the row stacks;
      drop it and keep the following note in the value column. */
-  .page .office-table.stack-table tbody td br { display: none; }
-  .page .office-table.stack-table tbody td > .small-note { grid-column: 2; }
+  main .office-table.stack-table tbody td br { display: none; }
+  main .office-table.stack-table tbody td > .small-note { grid-column: 2; }
   .page .office-table.meta-table tbody,
   .page .office-table.meta-table tr,
   .page .office-table.meta-table th,

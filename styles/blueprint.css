@@ -526,8 +526,8 @@ time {
 }
 @media (max-width: 480px) {
   .sitebar .brand span {
-    max-width: 19ch;
-    white-space: normal;
+    max-width: none;
+    white-space: nowrap;
   }
   .sitebar .brand img {
     width: 20px;
@@ -739,7 +739,10 @@ time {
   mask-image: linear-gradient(to bottom, #000 0%, #000 60%, transparent 100%);
 }
 .bp-page-cover {
-  padding: var(--bp-cover-pad) max(18px, calc((100vw - var(--bp-container)) / 2 + 32px)) clamp(38px, 5vw, 58px);
+  /* Align the cover's text with the reading column below it, not the wider
+     site header. The 100% here is the page's content box, so this also removes
+     the scrollbar-gutter shift that pushed mobile cover text 7.5px left. */
+  padding: var(--bp-cover-pad) max(18px, calc((100vw - 100%) / 2)) clamp(38px, 5vw, 58px);
 }
 .bp-page-cover > h1,
 .bp-page-cover > .page-kicker,
@@ -2010,7 +2013,7 @@ textarea:focus-visible {
   grid-template-columns: minmax(0, 1.35fr) repeat(2, minmax(0, 1fr));
   gap: 0;
   width: 100%;
-  max-width: 1080px;
+  max-width: 1176px;
   margin: 30px auto 0;
   border-top: 1px solid var(--bp-ink);
   border-bottom: 1px solid var(--bp-ink);
@@ -2130,7 +2133,7 @@ textarea:focus-visible {
 #visa-dash .landing-guides {
   counter-reset: guide;
   width: 100%;
-  max-width: 1080px;
+  max-width: 1176px;
   margin: 26px auto 0;
   padding: 24px 0 0;
   border-top: 1px solid var(--bp-ink);
@@ -2211,7 +2214,7 @@ textarea:focus-visible {
 
 #visa-dash .landing-alert-line {
   width: 100%;
-  max-width: 1080px;
+  max-width: 1176px;
   margin: 24px auto 0;
   padding: 18px 20px;
   border: 0;
@@ -2239,7 +2242,7 @@ textarea:focus-visible {
 
 #visa-dash .landing-overview {
   width: 100%;
-  max-width: 1080px;
+  max-width: 1176px;
   margin: 30px auto 0;
   padding: 26px 0 0;
   border-top: 1px solid var(--bp-ink);
@@ -2293,7 +2296,7 @@ textarea:focus-visible {
 }
 #visa-dash .landing-foot {
   width: 100%;
-  max-width: 1080px;
+  max-width: 1176px;
   margin: 22px auto 0;
   padding-top: 12px;
   border-top: 1px solid var(--bp-rule);
@@ -2308,7 +2311,7 @@ textarea:focus-visible {
 .latest-official,
 .office-directory {
   width: calc(100% - 48px);
-  max-width: 1080px;
+  max-width: 1176px;
   margin: 30px auto 0;
   padding: 26px 24px 30px;
   border-top: 1px solid var(--bp-ink);
@@ -3209,7 +3212,9 @@ main.wrap .story-summary {
   /* A phone should reach the first number, not a full screen of blue. The h1
      stays the LCP element; it just stops being 47px tall on a 390px screen. */
   .bp-page-cover {
-    padding: 16px 18px 24px;
+    /* 18px content gutter plus the 7.5px each side eaten by the full-bleed
+       100vw cover. Keeps the cover title on the body's left edge. */
+    padding: 16px 25px 24px;
   }
   .bp-page-cover h1,
   .page .bp-page-cover h1 {
@@ -3778,9 +3783,12 @@ body.home-page #visa-dash .bp-home-cover .landing-freshness.is-warn::before {
 @media (max-width: 760px) {
   body.home-page #visa-dash .bp-home-cover {
     padding-top: 20px;
-    padding-right: 18px;
+    /* 18px page gutter + the 7.5px each side eaten by the 100vw breakout and
+       the reserved scrollbar gutter. Keeps the hero on the same left edge as
+       the tracker grid below it. */
+    padding-right: 25px;
     padding-bottom: 24px;
-    padding-left: 18px;
+    padding-left: 25px;
   }
   body.home-page #visa-dash .bp-home-cover h1 {
     max-width: 15ch;
@@ -4271,4 +4279,83 @@ body.home-page #visa-dash .bp-home-cover .landing-freshness.is-warn::before {
   .sitebar-footer { display: none !important; }
   .mobile-quicknav { display: none !important; }
   .status-jumpnav { display: none !important; }
+}
+
+/* --------------------------------------------------------------------------
+   Alignment and narrow-screen clean-up
+   -------------------------------------------------------------------------- */
+
+/* Between the phone and desktop breakpoints the cover still uses the wide
+   header gutter. Give it the 24px reading gutter plus the same 7.5px full-bleed
+   correction as the phone rule, so its title starts where the content does. */
+@media (min-width: 761px) and (max-width: 1239px) {
+  body.home-page #visa-dash .bp-home-cover {
+    padding-inline: 32px;
+  }
+}
+
+@media (max-width: 760px) {
+  /* The four-column latest-decisions table now fits its available width. Its
+     headers must wrap; the old nowrap rule let them overlap the next column. */
+  #visa-dash .table-wrap .landing-recent-table th {
+    padding: 9px 8px;
+    font-size: 10px;
+    letter-spacing: 0.045em;
+    line-height: 1.3;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  #visa-dash .table-wrap .landing-recent-table td {
+    padding: 10px 8px;
+    font-size: 12.5px;
+  }
+
+  /* Quick links are a sentence, not a row of 44px controls. Letting them flow
+     inline keeps the separators attached to the preceding link instead of
+     leaving a stray middle dot on its own line. */
+  body.home-page .latest-official-more,
+  body.home-page .office-directory-more {
+    line-height: 1.7;
+  }
+  body.home-page .latest-official-more a,
+  body.home-page .office-directory-more a {
+    display: inline;
+    min-height: 0;
+    padding-block: 0;
+  }
+}
+
+/* A two-column table is small enough to fit a phone without panning. Dense
+   report tables keep their horizontal scroll; this only relaxes the forced
+   560px minimum where there is no third column to crowd. Stacked report tables
+   already have their own one-row-per-block layout and never need panning. */
+@media (max-width: 640px) {
+  .table-wrap table:not(:has(th:nth-child(3))),
+  .table-wrap table.stack-table {
+    min-width: 0;
+  }
+  .table-wrap table:not(:has(th:nth-child(3))) th,
+  .table-wrap table:not(:has(th:nth-child(3))) td {
+    overflow-wrap: anywhere;
+  }
+}
+
+/* The footer was one very long column on phones. The two link groups sit side
+  by side; Help & Legal keeps a full-width row with two columns of links. */
+@media (min-width: 381px) and (max-width: 760px) {
+  .sitebar-footer-inner { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .sitebar-footer-brand { grid-column: 1 / -1; }
+  .sitebar-footer-col:last-child { grid-column: 1 / -1; }
+  .sitebar-footer-col:last-child ul {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0 16px;
+  }
+}
+
+/* At 320px the one-line wordmark and menu no longer fit together. */
+@media (max-width: 340px) {
+  .sitebar .brand span {
+    max-width: 16ch;
+    white-space: normal;
+  }
 }
