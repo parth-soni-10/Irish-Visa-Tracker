@@ -125,14 +125,22 @@ jobs:
           SITE_HTML_BASE: .pages-dist
         run: node --test tests/*.test.mjs
 
-      - name: Commit updated data and derived pages
+      - name: Commit data through the protected gate
         id: commit
         # Commit good offices even when another office is stale or quarantined.
         # Persisting the scrape is independent of the site test gate: a test
         # failure must not throw away observations this run is the only witness
         # to. Invariants and the build still have to pass, so invalid data or
         # stale derived pages are never committed.
+        #
+        # Branch protection requires all seven Tests checks. A direct push has
+        # no checks yet and is rejected. Push the data to a temporary branch,
+        # run the exact gate on that commit, then fast-forward the checked SHA
+        # to main. The required checks are attached to the commit, so this keeps
+        # data on the same verified path as code without weakening protection.
         if: always() && steps.invariants.outcome == 'success' && steps.build.outcome == 'success'
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
@@ -142,21 +150,25 @@ jobs:
             exit 0
           fi
           git commit -m "data: record $(date -u +%F) official decisions"
-          # A concurrent data writer can take the branch between staging and
-          # pushing. Rebase and retry instead of treating a lost push as a
-          # future run's problem: a scrape observation must not disappear from
-          # the only run that saw it.
-          for attempt in 1 2 3 4 5; do
-            if git push origin HEAD:main; then
-              echo "committed=true" >> "$GITHUB_OUTPUT"
-              echo "pushed on attempt $attempt"
-              exit 0
+          branch="data/scrape-${GITHUB_RUN_ID}"
+          git push origin "HEAD:refs/heads/$branch"
+          gh workflow run Tests --ref "$branch"
+          run_id=""
+          for _ in $(seq 1 60); do
+            run_id="$(gh run list --workflow Tests --branch "$branch" --limit 1 --json databaseId --jq '.[0].databaseId // empty')"
+            if [ -n "$run_id" ]; then
+              break
             fi
-            git pull --rebase --autostash origin main
             sleep 5
           done
-          echo "::error::could not push data after 5 attempts"
-          exit 1
+          if [ -z "$run_id" ]; then
+            echo "::error::could not find the Tests run for $branch"
+            exit 1
+          fi
+          gh run watch "$run_id" --exit-status
+          git push origin HEAD:main
+          git push origin --delete "$branch" || true
+          echo "committed=true" >> "$GITHUB_OUTPUT"
 
       - name: Queue the deploy gate for the new commit
         # A push made with GITHUB_TOKEN does not create a workflow run. The
