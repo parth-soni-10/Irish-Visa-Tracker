@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-02T00:15:23.906Z",
+  "generated_at": "2026-12-02T00:22:10.204Z",
   "offices": [
     {
       "office": "new-delhi",
@@ -71,16 +71,16 @@
   "streams": [
     {
       "stream": "stamp-1g",
-      "due_at": "2026-12-01T17:00:37.000Z",
-      "status": "failed",
-      "detection_at": "2026-12-01T19:15:09.463Z",
-      "detection_hours": 2.2,
+      "due_at": "2026-12-03T00:02:21.507Z",
+      "status": "ok",
+      "detection_at": null,
+      "detection_hours": null,
       "first_success_at": null,
       "ingest_hours": null
     },
     {
       "stream": "work-permits",
-      "due_at": "2026-12-02T20:49:52.589Z",
+      "due_at": "2026-12-03T00:05:30.998Z",
       "status": "ok",
       "detection_at": null,
       "detection_hours": null,
@@ -115,6 +115,6 @@
   },
   "summary": {
     "overdue_offices": 1,
-    "stalled_streams": 3
+    "stalled_streams": 2
   }
 }
