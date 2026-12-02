@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-02T01:29:10.358Z",
+  "generated_at": "2026-12-02T02:01:35.825Z",
   "offices": [
     {
       "slug": "new-delhi",
@@ -316,7 +316,7 @@
       "as_of": "2026-12-02",
       "fetched_at": "2026-11-30T10:19:32.968Z",
       "status": "error",
-      "note": "HTTP 403 for https://www.irishimmigration.ie/visa-decisions/?_cb=1796174932666; the newest Internet Archive capture (2026-11-22) is not newer than the stored snapshot (2026-11-30); Save Page Now also failed: Save Page Now refused the capture with HTTP 520 (Wayback Machine Keep the news in the Wayback Machine. Sign Fight for the Future's letter . Close banner Please Don't Scroll Past This Can you chip in? The Wayback Machine is fighting for universal access to quality information; we keep the ).",
+      "note": "HTTP 403 for https://www.irishimmigration.ie/visa-decisions/?_cb=1796176877082; the newest Internet Archive capture (2026-11-22) is not newer than the stored snapshot (2026-11-30); Save Page Now also failed: Save Page Now refused the capture with HTTP 520 (Wayback Machine Keep the news in the Wayback Machine. Sign Fight for the Future's letter . Close banner Please Don't Scroll Past This Can you chip in? The Wayback Machine is fighting for universal access to quality information; we keep the ).",
       "decisions": 4848,
       "archive_decisions": 4848,
       "historical_decisions": 0,
