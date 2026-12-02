@@ -128,9 +128,11 @@ jobs:
 
       - name: Commit updated data and derived pages
         # Commit good offices even when another office is stale or quarantined.
-        # Never commit after an invariant violation: the final check below still
-        # fails the run so the gap is visible.
-        if: always() && github.ref == 'refs/heads/main' && steps.invariants.outcome == 'success' && steps.build.outcome == 'success' && steps.tests.outcome == 'success'
+        # Persisting the scrape is independent of the site test gate: a test
+        # failure must not throw away observations this run is the only witness
+        # to. Invariants and the build still have to pass, so invalid data or
+        # stale derived pages are never committed.
+        if: always() && github.ref == 'refs/heads/main' && steps.invariants.outcome == 'success' && steps.build.outcome == 'success'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
@@ -155,7 +157,10 @@ jobs:
         # A push made with GITHUB_TOKEN does not create a workflow run. The
         # workflow_dispatch event is the supported exception, so the Tests
         # workflow still runs its full gate and deploys only after it passes.
-        if: github.ref == 'refs/heads/main'
+        # Only queue after the suite passed and the commit/push succeeded;
+        # otherwise the data stays on main without a deploy of an unverified
+        # commit.
+        if: success() && github.ref == 'refs/heads/main' && steps.tests.outcome == 'success'
         env:
           GH_TOKEN: ${{ github.token }}
         run: gh workflow run Tests --ref main
