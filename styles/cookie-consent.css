@@ -14,14 +14,11 @@
 }
 
 @keyframes slideUp {
-  from {
-    opacity: 0;
-    transform: translateY(100%);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
+  /* Keep full opacity during the entrance. Fading the banner in makes the
+     text blend with the page and can fail a colour-contrast scan that lands
+     mid-animation. */
+  from { transform: translateY(100%); }
+  to { transform: translateY(0); }
 }
 
 .cookie-consent-content {
