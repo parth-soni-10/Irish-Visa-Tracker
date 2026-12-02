@@ -21,11 +21,13 @@ on:
 jobs:
   track-permits:
     concurrency:
-      group: track-permits-writer
+      group: main-data-writer
       cancel-in-progress: false
     runs-on: ubuntu-latest
     permissions:
-      contents: write   # needed to commit data/work_permits.json back to the repo
+      contents: write      # needed to commit data/work_permits.json back to the repo
+      pull-requests: write # needed to open and merge the checked data PR
+      actions: write       # needed to queue the deploy gate after a data commit
     steps:
       - name: Check out repo
         uses: actions/checkout@v5
@@ -42,8 +44,18 @@ jobs:
         id: track
         run: python track_permits.py
 
-      - name: Record ingestion attempt
+      - name: Check whether the source produced a new observation
+        id: changed
         if: always()
+        run: |
+          if git diff --quiet -- data/work_permits.json; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Record ingestion attempt
+        if: always() && (steps.changed.outputs.changed == 'true' || steps.track.outcome != 'success')
         env:
           TRACK_OUTCOME: ${{ steps.track.outcome }}
         run: >-
@@ -53,22 +65,11 @@ jobs:
           --reason "$([ "$TRACK_OUTCOME" = success ] && echo '' || echo 'track_permits step failed; see run log')"
           --source-url "https://enterprise.gov.ie/en/what-we-do/workplace-and-skills/employment-permits/processing-times/"
 
-      - name: Commit updated history
-        if: always()
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add data/work_permits.json data/stream-freshness.json data/ingest-ledger.json data/ingest-attempts.json
-          git diff --staged --quiet || git commit -m "permits: record $(date -u +%F) processing dates"
-          # Retry on top of a rebase: a push rejected by a concurrent scrape
-          # commit would otherwise fail the job and drop the day's snapshot.
-          for attempt in 1 2 3 4 5; do
-            if git push; then
-              echo "pushed on attempt $attempt"
-              exit 0
-            fi
-            git pull --rebase --autostash origin "${GITHUB_REF_NAME:-main}"
-            sleep 5
-          done
-          echo "::error::could not push data/work_permits.json after 5 attempts"
-          exit 1
+      - name: Publish updated history through the protected gate
+        if: always() && (steps.changed.outputs.changed == 'true' || steps.track.outcome != 'success')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: >-
+          bash tools/publish-data-pr.sh
+          "permits: record $(date -u +%F) processing dates"
+          data/work_permits.json data/stream-freshness.json data/ingest-ledger.json data/ingest-attempts.json

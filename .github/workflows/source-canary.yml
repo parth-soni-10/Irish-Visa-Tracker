@@ -7,6 +7,8 @@ on:
 
 permissions:
   contents: write
+  pull-requests: write
+  actions: write
 
 concurrency:
   group: source-canary
@@ -14,6 +16,9 @@ concurrency:
 
 jobs:
   canary:
+    concurrency:
+      group: main-data-writer
+      cancel-in-progress: false
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -34,20 +39,11 @@ jobs:
       - name: Probe live, archive and browser paths
         run: node tools/source-canary.mjs --browser
 
-      - name: Commit canary evidence
+      - name: Publish canary evidence through the protected gate
         if: always()
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add data/source-canary.json
-          git diff --staged --quiet || git commit -m "canary: record source fallback $(date -u +%F)"
-          for attempt in 1 2 3 4 5; do
-            if git push; then
-              echo "pushed on attempt $attempt"
-              exit 0
-            fi
-            git pull --rebase --autostash origin "${GITHUB_REF_NAME:-main}"
-            sleep 5
-          done
-          echo "::error::could not push source canary evidence after 5 attempts"
-          exit 1
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: >-
+          bash tools/publish-data-pr.sh
+          "canary: record source fallback $(date -u +%F)"
+          data/source-canary.json

@@ -15,10 +15,15 @@ concurrency:
 
 jobs:
   coverage:
+    concurrency:
+      group: main-data-writer
+      cancel-in-progress: false
     runs-on: ubuntu-latest
     permissions:
       contents: write
       issues: write   # fallback alert channel when ALERT_WEBHOOK_URL is absent
+      pull-requests: write
+      actions: write
     steps:
       - name: Checkout repository
         uses: actions/checkout@v5
@@ -90,17 +95,13 @@ jobs:
             gh issue create --title "${title}" --body "${body}"
           fi
 
-      - name: Commit the snapshot and dashboard
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add data/search-coverage.json search-coverage.html
-          if git diff --staged --quiet; then
-            echo "No coverage change to commit."
-          else
-            git commit -m "ops: refresh search coverage snapshot"
-            git push
-          fi
+      - name: Publish the snapshot and dashboard through the protected gate
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: >-
+          bash tools/publish-data-pr.sh
+          "ops: refresh search coverage snapshot"
+          data/search-coverage.json search-coverage.html
 
       # A failed API call must be visible. The script keeps the seed data,
       # records the error in the dashboard and leaves the run non-zero only

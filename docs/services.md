@@ -191,9 +191,9 @@ page, an unusable archive copy and a refused Save Page Now job are recorded as
 a skipped attempt with a warning, even when an older crawler capture exists, so
 a red run means real breakage. An upstream block never fails this job, however
 many days it lasts; the monitor alerts after the first completed UTC day
-without a verified observation. The
-commit step runs with `if:
-always()`, so the carried row still lands. Earlier runs exit 0 with a `SKIP:`
+without a verified observation. The publish step still runs when the tracker
+writes a carried row or fails, so the audit row lands. Earlier runs exit 0
+with a `SKIP:`
 because a later capture can still cover the day. The monitor also checks
 `data/stamp_1g.json` independently, so the alert does not depend on this
 workflow running. A
@@ -393,14 +393,20 @@ path for an OCR misread or a parser regression.
 ## Schedulers
 
 Pages Functions do not support Cloudflare cron triggers, so every scheduled
-job is a GitHub Actions workflow: `scrape.yml` (ingestion, the data commit and
-the only retention purge), `uptime.yml` (the only readiness, freshness, stream
-and 1G probe, every six hours), `alerts.yml` (hourly), `track_1g.yml`,
+job is a GitHub Actions workflow: `scrape.yml` (ingestion and the only retention
+purge), `uptime.yml` (the only readiness, freshness, stream and 1G probe, every
+six hours), `alerts.yml` (hourly), `track_1g.yml`,
 `track_permits.yml`, `timelines.yml`, `source-contract.yml`, `digest.yml`,
 `perf-field.yml`, `replay-archive.yml`, `archive-scrub.yml`, `source-canary.yml`
 and `cron-failure-alerts.yml`. There is no monitor Worker and no cron trigger
 on the Cloudflare account, so adding scheduled work means adding a workflow.
 `track_1g.yml` keeps all seven of its daily attempts.
+
+Every workflow that writes repository data publishes through
+`tools/publish-data-pr.sh`. The helper pushes a per-run branch, opens a PR,
+approves the `action_required` Tests run, waits for the seven required checks,
+squash-merges, and dispatches the production gate; no data workflow pushes
+directly to `main`.
 
 The GitHub alert and digest workflows call their `/api/*` endpoints with
 `X-Cron-Secret` and skip with a workflow warning when the repository’s
