@@ -6,9 +6,9 @@
 import { readFileSync, writeFileSync, existsSync, mkdirSync } from 'fs';
 import { fileURLToPath } from 'url';
 import { dirname, resolve } from 'path';
-import { parseODSCumulative, discoverODSUrl } from './functions/parsers/ods-cumulative.js';
-import { parseHTMLPaginated } from './functions/parsers/html-paginated.js';
-import { parsePDFWeekly, discoverLatestPDF } from './functions/parsers/pdf-weekly.js';
+import { parseODSCumulative, discoverODSUrl } from './tools/parsers/ods-cumulative.js';
+import { parseHTMLPaginated } from './tools/parsers/html-paginated.js';
+import { parsePDFWeekly, discoverLatestPDF } from './tools/parsers/pdf-weekly.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);

@@ -12,8 +12,8 @@
 import { readFileSync, writeFileSync, existsSync, mkdirSync } from 'fs';
 import { fileURLToPath } from 'url';
 import { dirname, resolve } from 'path';
-import { parseODSCumulative } from './functions/parsers/ods-cumulative.js';
-import { parseHTMLPaginated } from './functions/parsers/html-paginated.js';
+import { parseODSCumulative } from './tools/parsers/ods-cumulative.js';
+import { parseHTMLPaginated } from './tools/parsers/html-paginated.js';
 import { ocrPdfBuffer, parseOcrDecisionText, parseReportPeriodEnd } from './tools/ankara-ocr.mjs';
 import { decisionChecksum } from './tools/embassy-checksum.mjs';
 
@@ -182,7 +182,7 @@ async function scrapeEmbassyHistorical(embassy, year = null) {
           } else {
             // Load lazily: the generic PDF parser needs native canvas for its
             // OCR fallback, which Ankara's dedicated OCR path does not use.
-            const { parsePDFWeekly } = await import('./functions/parsers/pdf-weekly.js');
+            const { parsePDFWeekly } = await import('./tools/parsers/pdf-weekly.js');
             parsed = await parsePDFWeekly(pdfUrl, embassy.slug);
           }
           decisions = mergeDecisions(decisions, parsed);

@@ -182,6 +182,11 @@ async function copyDir(src, dest) {
     // Raw source PDFs/ODS files are committed for audit and replay only. They
     // are not site assets and must not be uploaded to Pages.
     if (path.relative(rootDir, srcPath).replace(/\\/g, '/') === 'data/source-artifacts') continue;
+    // Parser/scraper modules use Node.js-only dependencies (cheerio, xlsx, pdfjs-dist,
+    // tesseract.js, canvas, web-push) that don't work in the Cloudflare edge runtime.
+    // They are only used by the GitHub Actions scraper, not the edge runtime.
+    const relPath = path.relative(rootDir, srcPath).replace(/\\/g, '/');
+    if (relPath.startsWith('functions/parsers/') || relPath === 'functions/push.js') continue;
     if (entry.isDirectory()) {
       await copyDir(srcPath, destPath);
     } else {
