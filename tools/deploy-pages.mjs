@@ -1781,6 +1781,7 @@ async function main() {
   const lastmod = updateSitemap(
     path.resolve(distDir, 'sitemap.xml'),
     buildLastmodMap(assetsRootDir),
+    distDir,
   );
   console.log(`Sitemap lastmod: ${lastmod.updated} URL(s), ${lastmod.removed} static URL(s) without lastmod.`);
 

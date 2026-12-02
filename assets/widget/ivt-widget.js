@@ -1,6 +1,9 @@
 (function() {
   'use strict';
-  var WIDGET_ORIGIN = 'https://irishvisaupdatetracker.pages.dev';
+  var WIDGET_ORIGIN = (function() {
+    try { return new URL(document.currentScript.src).origin; }
+    catch (error) { return 'https://irishvisaupdatetracker.pages.dev'; }
+  })();
   var WIDGET_VERSION = '1.0.0';
 
   function createWidget(config) {

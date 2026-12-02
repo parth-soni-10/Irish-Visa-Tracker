@@ -1,10 +1,11 @@
 /**
  * Verify that the public deployment is serving the build that CI just made.
  *
- * Cloudflare Pages deploys through its Git integration, so a push does not
- * return a deployment id to GitHub Actions. The build writes build-info.json
- * containing the commit SHA; this script waits for that marker, then downloads
- * every file in .pages-dist and compares it with the built artifact.
+ * The deploy workflow uploads .pages-dist and leaves production on the same
+ * commit. The build writes build-info.json containing the commit SHA; this
+ * script waits for that marker, then downloads every file in .pages-dist and
+ * compares it with the built artifact. A retry re-checks only the artifacts
+ * that differed, not the whole site.
  *
  *   node tools/verify-deploy.mjs
  *   VERIFY_BASE_URL=https://... VERIFY_DIST_DIR=.pages-dist node tools/verify-deploy.mjs
@@ -195,6 +196,7 @@ export function limitFiles(files, limit = MAX_ARTIFACTS) {
 
 async function compareAll(files) {
   const failures = [];
+  const failed = [];
   const checked = [];
   for (const name of files) {
     if (isIgnored(name)) continue;
@@ -206,6 +208,7 @@ async function compareAll(files) {
     const remote = await fetchAsset(name);
     if (remote.response.status !== 200) {
       failures.push(name + ': HTTP ' + remote.response.status);
+      failed.push(name);
       continue;
     }
     const expectedSnapshot = projectSnapshot(name, local);
@@ -213,6 +216,7 @@ async function compareAll(files) {
       const actualSnapshot = projectSnapshot(name, remote.bytes);
       if (expectedSnapshot !== actualSnapshot) {
         failures.push(name + ': snapshot covers different offices or streams');
+        failed.push(name);
       }
       continue;
     }
@@ -220,9 +224,10 @@ async function compareAll(files) {
     const actual = normaliseAsset(name, remote.bytes);
     if (!expected.equals(actual)) {
       failures.push(name + ': content differs (' + expected.length + ' local vs ' + actual.length + ' live bytes)');
+      failed.push(name);
     }
   }
-  return { checked: checked.length, failures };
+  return { checked: checked.length, failures, failed };
 }
 
 function readDistCommit() {
@@ -269,19 +274,23 @@ async function main() {
   if (!fs.existsSync(DIST)) throw new Error('build directory does not exist: ' + DIST);
   await assertDistIsCurrent();
   const files = walk(DIST);
+  const firstPass = limitFiles(files);
   const info = await waitForCommit(COMMIT);
 
   // build-info can appear before a new asset reaches every edge, and a newer
   // commit can take over while this run is checking. Retry a bounded number
-  // of times; if production moves to another commit, this build is superseded
-  // and failing the old workflow would be misleading.
+  // of times, but only re-download the artifacts that differed on the previous
+  // pass: re-crawling the whole site made each unsettled deploy cost another
+  // full set of Function requests. If production moves to another commit, this
+  // build is superseded and failing the old workflow would be misleading.
   let attempts = 0;
+  let pending = firstPass;
   while (attempts < ATTEMPTS) {
     attempts += 1;
-    const result = await compareAll(limitFiles(files));
+    const result = await compareAll(pending);
     if (!result.failures.length) {
       console.log(
-        `Deployment verified: ${result.checked} of ${files.length} artifacts match build ${String(info.commit).slice(0, 12)} at ${BASE}` +
+        `Deployment verified: ${firstPass.length} artifacts match build ${String(info.commit).slice(0, 12)} at ${BASE}` +
         (attempts > 1 ? ` after ${attempts} attempts` : '')
       );
       return;
@@ -295,9 +304,10 @@ async function main() {
       );
     }
 
+    pending = result.failed;
     console.warn(
       `Deployment not settled (attempt ${attempts}): ${result.failures.length}/${result.checked} artifacts differ; ` +
-      `retrying in ${INTERVAL_MS}ms.\n- ${detail}`
+      `retrying only those in ${INTERVAL_MS}ms.\n- ${detail}`
     );
     await sleep(INTERVAL_MS);
 

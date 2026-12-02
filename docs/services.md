@@ -17,6 +17,30 @@ never stored in this repository and must not be pasted into chat or committed.
   `https://` origin; absent means no old-host redirect).
 - Optional monitoring secret: `ALERT_WEBHOOK_URL` (GitHub Actions).
 
+## Deployments
+
+Production is uploaded by the `Deploy production` job in
+`.github/workflows/test.yml`, after `test`, `accessibility`, `chrome`,
+`qa-sweep` and `e2e` pass. It only runs for a push to `main`, so work happens
+on a branch and merging is the deploy action; `main` stays the stable product.
+
+Required repository secrets:
+
+- `CLOUDFLARE_API_TOKEN` — Account → Cloudflare Pages → Edit. Add Account →
+  D1 → Edit as well if the daily retention purge should query D1 directly.
+- `CLOUDFLARE_ACCOUNT_ID` — the account id, not a secret but read as one here.
+
+Disconnect the Pages project's Git integration in the Cloudflare dashboard
+(Workers & Pages → `irishvisaupdatetracker` → Settings → Builds & deployments).
+While it is connected, every push still creates a Pages build (the 500/month
+quota) and can publish before the CI gate finishes. Direct uploads from Actions
+do not use that build quota.
+
+The deploy job verifies production with `tools/verify-deploy.mjs`: it waits for
+`build-info.json` to report the pushed commit, compares every artifact once,
+and retries only the files that differed. That keeps an unsettled edge from
+triggering another full crawl of Function-backed routes.
+
 The raw evidence archive is in Git under `data/source-artifacts/`; see
 `docs/archive-policy.md` for the retention and restore decision. The daily
 source contract, stream freshness, OCR review and reconciliation files are
@@ -34,7 +58,9 @@ Traffic figures for the deployed origin come from Cloudflare Web Analytics
   Account-scoped to this account only, no other permissions.
 - It lives only in the local, gitignored `.dev.vars`
   (`CLOUDFLARE_API_TOKEN`, plus the non-secret `CLOUDFLARE_ACCOUNT_ID`). It is
-  never a Pages secret, a GitHub secret or a site asset.
+  never a Pages secret, a GitHub secret or a site asset. The CI deploy token is
+  a separate credential with Pages/D1 edit permissions; do not reuse this
+  analytics-only token for uploads or retention.
 - The GraphQL endpoint accepts API tokens only; the Wrangler OAuth login used
   for `wrangler pages deploy` is rejected there.
 
@@ -104,7 +130,8 @@ old. It never touches timeline submissions, subscriptions, application rows or
 alert history. This is the only place those form rows are pruned: pruning only
 when a new form arrived could not bound a row's age, because the row that needs
 deleting is the one nothing new follows. The daily **Scrape Visa Decisions**
-workflow runs `tools/retention-purge.sh` with `X-Cron-Secret`
+workflow runs `tools/retention-purge.sh`: with `CLOUDFLARE_API_TOKEN` and
+`CLOUDFLARE_ACCOUNT_ID` it uses direct D1, otherwise it sends `X-Cron-Secret`
 (`ALERTS_CRON_SECRET` or `SCRAPER_CRON_SECRET`); an admin bearer token works
 too. The response reports both the expired rows `found` and the rows `deleted`,
 and a count or delete failure, or a table with more expired rows `found` than
@@ -112,6 +139,11 @@ and a count or delete failure, or a table with more expired rows `found` than
 clean run. The workflow fails instead of
 skipping when no secret is configured, and its failures are forwarded by
 **Cron Failure Alerts**.
+
+The scheduled purge prefers direct D1: when `CLOUDFLARE_API_TOKEN` and
+`CLOUDFLARE_ACCOUNT_ID` are available, `tools/retention-purge.sh` runs
+`tools/d1-retention.mjs` and never calls the endpoint. The endpoint remains as
+the fallback for a deployment without that token, and as a manual admin path.
 
 `GET /api/admin/feedback?limit=50` returns the most recent suggestion, complaint and
 data-error rows, newest first (1–200 entries, default 50). It is admin-only and

@@ -17,7 +17,10 @@ const SITE = SITE_ORIGIN;
 
 const WIDGET_JS = `(function() {
   'use strict';
-  var WIDGET_ORIGIN = '${SITE}';
+  var WIDGET_ORIGIN = (function() {
+    try { return new URL(document.currentScript.src).origin; }
+    catch (error) { return '${SITE}'; }
+  })();
   var WIDGET_VERSION = '1.0.0';
 
   function createWidget(config) {
@@ -303,22 +306,20 @@ function writePage() {
     </div>
 
     <section class="widget-demo">
-      <h2>Live demo</h2>
-      <p class="small-note">This is the actual widget. Try a search.</p>
-      <div id="ivt-widget-demo"></div>
-      <script src="/assets/widget/ivt-widget.js" data-ivt-widget data-container="ivt-widget-demo" data-brand="Demo Agency" data-height="480px"></script>
+      <h2>Try the search</h2>
+      <p class="small-note">Open the tracker's <a href="/?tracker=visa&amp;tab=search">application search</a> to try the same lookup the widget embeds.</p>
     </section>
 
     <section class="widget-config">
       <h2>Configuration</h2>
       <p>Add the script to your page and configure with \`data-\` attributes:</p>
-      <pre><code><div id="ivt-widget"></div>
-<script src="https://irishvisaupdatetracker.pages.dev/assets/widget/ivt-widget.js"
+      <pre tabindex="0"><code>&lt;div id="ivt-widget"&gt;&lt;/div&gt;
+&lt;script src="https://irishvisaupdatetracker.pages.dev/assets/widget/ivt-widget.js"
         data-ivt-widget
         data-office="new-delhi"
         data-brand="Your Agency Name"
         data-utm-campaign="your_campaign"
-        data-height="480px"></script></code></pre>
+        data-height="480px"&gt;&lt;/script&gt;</code></pre>
 
       <h3>All options</h3>
       <div class="table-wrap" role="region" tabindex="0">

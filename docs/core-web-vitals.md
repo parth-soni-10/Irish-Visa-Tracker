@@ -175,7 +175,7 @@ Emit `perf/field-<date>.json` so runs are diffable like `perf/BASELINE.md`.
 `workflow_dispatch`) running the reader and failing the job when any gated
 path × device breaks a threshold. Needs `CLOUDFLARE_API_TOKEN` (Account
 Analytics: Read) and `CLOUDFLARE_ACCOUNT_ID` as repository secrets — neither is
-configured today, which is why `deploy-pages.yml` dropped its Cloudflare step.
+configured today, which is why `perf-field.yml` reports the gap and skips.
 
 **0.5 Instrument interaction targets.** `#home-search` and `#landing-q` must be
 identified in the data after the next deploy, so the INP work below can be

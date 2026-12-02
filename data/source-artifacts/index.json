@@ -1,3 +1,72 @@
 {
-  "artifacts": []
+  "artifacts": [
+    {
+      "office": "new-delhi",
+      "sha256": "27b2e79f132c6ede41983ef3d994c76015c5911b7c025206482641401618bc94",
+      "bytes": 468749,
+      "content_type": "application/vnd.oasis.opendocument.spreadsheet",
+      "url": "https://www.ireland.ie/5407/20261130_NDVO_Visa_Decisions.ods",
+      "fetched_at": "2026-12-01T23:40:57Z",
+      "report_date": "2026-11-30",
+      "source_checksum": "cf96197d7c348895",
+      "file": "source-artifacts/new-delhi/20261201T234057Z-27b2e79f132c6ede41983ef3d994c76015c5911b7c025206482641401618bc94.ods",
+      "first_seen_at": "2026-12-01T23:40:57Z"
+    },
+    {
+      "office": "beijing",
+      "sha256": "f1b7240ebc593ffe5b1306cbc3aca2aed733d7922e3a8033aeb251a72fe19bf6",
+      "bytes": 3488918,
+      "content_type": "application/pdf",
+      "url": "https://www.ireland.ie/5352/Beijing_Visa_Decisions_01_January_to_22_November_2026.pdf",
+      "fetched_at": "2026-12-01T23:41:25.430Z",
+      "report_date": "2026-11-22",
+      "source_checksum": "83171c1b4f6a9eb5",
+      "parser_version": "scrape-embassies-2026-12-01",
+      "schema_version": 1,
+      "file": "source-artifacts/beijing/20261201T234125Z-f1b7240ebc593ffe5b1306cbc3aca2aed733d7922e3a8033aeb251a72fe19bf6.pdf",
+      "first_seen_at": "2026-12-01T23:41:25.430Z"
+    },
+    {
+      "office": "abu-dhabi",
+      "sha256": "ef845692ec5807a43d7f2571aec99ae3b539e1e56091433cfa04d8c48c223cf8",
+      "bytes": 102431,
+      "content_type": "application/pdf",
+      "url": "https://www.ireland.ie/5385/Decisions_for_period_from_22-11-2026_to_27-11-2026.pdf",
+      "fetched_at": "2026-12-01T23:41:28.192Z",
+      "report_date": "2026-11-27",
+      "source_checksum": "100e6e1dc1bfb8e4",
+      "parser_version": "scrape-embassies-2026-12-01",
+      "schema_version": 1,
+      "file": "source-artifacts/abu-dhabi/20261201T234128Z-ef845692ec5807a43d7f2571aec99ae3b539e1e56091433cfa04d8c48c223cf8.pdf",
+      "first_seen_at": "2026-12-01T23:41:28.192Z"
+    },
+    {
+      "office": "abuja",
+      "sha256": "9a5b938374486ee4b80ff00cfb21a5d674fbdd90f67ae237c9a7463545b09b38",
+      "bytes": 24544,
+      "content_type": "application/pdf",
+      "url": "https://www.ireland.ie/5382/ApplicationDecisionReport_15to21.pdf",
+      "fetched_at": "2026-12-01T23:41:28.454Z",
+      "report_date": "2026-11-21",
+      "source_checksum": "60dfa42d389e682d",
+      "parser_version": "scrape-embassies-2026-12-01",
+      "schema_version": 1,
+      "file": "source-artifacts/abuja/20261201T234128Z-9a5b938374486ee4b80ff00cfb21a5d674fbdd90f67ae237c9a7463545b09b38.pdf",
+      "first_seen_at": "2026-12-01T23:41:28.454Z"
+    },
+    {
+      "office": "ankara",
+      "sha256": "e8be270b792efa3be146de8c0ed3775baa4019293a3bbacfd057eb753b8bcf7b",
+      "bytes": 539131,
+      "content_type": "application/pdf",
+      "url": "https://www.ireland.ie/5405/Ankara_Visa_Decisions_21_November_2026_to_29_November_2026.pdf",
+      "fetched_at": "2026-12-01T23:41:28.868Z",
+      "report_date": "2026-11-29",
+      "source_checksum": "19965b3872c62d14",
+      "parser_version": "scrape-embassies-2026-12-01",
+      "schema_version": 1,
+      "file": "source-artifacts/ankara/20261201T234128Z-e8be270b792efa3be146de8c0ed3775baa4019293a3bbacfd057eb753b8bcf7b.pdf",
+      "first_seen_at": "2026-12-01T23:41:28.868Z"
+    }
+  ]
 }

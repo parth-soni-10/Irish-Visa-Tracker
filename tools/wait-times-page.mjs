@@ -199,7 +199,7 @@ function pageHTML() {
             </tr>
           </thead>
           <tbody id="stats-body">
-            <tr><td colspan="8" style="text-align:center;">Loading statistics…</td></tr>
+            <tr><td colspan="8" class="wait-times-loading">Loading statistics…</td></tr>
           </tbody>
         </table>
       </div>

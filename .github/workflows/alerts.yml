@@ -3,8 +3,9 @@ name: Decision Alerts
 on:
   workflow_dispatch: {}
   workflow_run:
-    workflows: ["Build verification"]
+    workflows: ["Tests"]
     types: [completed]
+    branches: [main]
   schedule:
     - cron: '15 * * * *'  # hourly safety net; the runner is idempotent
 
