@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-03T01:44:16.261Z",
+  "generated_at": "2026-12-03T20:13:47.371Z",
   "as_of": "2026-12-03",
   "streams": [
     {
@@ -51,15 +51,15 @@
       "status_tone": "",
       "cadence_days": 1,
       "expected_runs_per_day": 1,
-      "last_success_at": "2026-12-01T11:09:33.000Z",
-      "last_attempt_at": "2026-12-01T11:09:33.000Z",
-      "next_due_at": "2026-12-02T11:09:33.000Z",
-      "age_days": 2,
+      "last_success_at": "2026-12-03T20:13:47.371Z",
+      "last_attempt_at": "2026-12-03T20:13:47.371Z",
+      "next_due_at": "2026-12-04T20:13:47.371Z",
+      "age_days": 0,
       "stale": false,
       "failure_reason": "",
       "last_outcome": "success",
-      "last_reason": "Nightly sync succeeded with no new submissions; backfilled after attempt recording was added.",
-      "last_actor": "github-actions[bot]",
+      "last_reason": "",
+      "last_actor": "parth-soni-10",
       "source": "community submissions",
       "workflow": "timelines.yml",
       "runbook": "docs/runbooks/community-timelines.md",
