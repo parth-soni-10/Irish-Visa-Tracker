@@ -161,7 +161,7 @@ async function shapeFor({ office, config, pageResult, fileResult, fileUrl, pageU
   };
 }
 
-function violationsFor(office, config, current, previous) {
+export function violationsFor(office, config, current, previous, accept = false) {
   const violations = [];
   const changes = [];
   if (!current) return { violations, changes };
@@ -181,10 +181,12 @@ function violationsFor(office, config, current, previous) {
     if (!expression.test(current.text)) violations.push(`${office}: missing marker ${marker}`);
   }
   if (previous) {
-    if (previous.file_extension && current.file_extension && previous.file_extension !== current.file_extension) {
+    // A reviewed accept may clear a file-type or MIME-type transition; the
+    // row, marker and report-date guards below still have to pass.
+    if (!accept && previous.file_extension && current.file_extension && previous.file_extension !== current.file_extension) {
       violations.push(`${office}: file type changed from ${previous.file_extension} to ${current.file_extension}`);
     }
-    if (previous.content_type && current.content_type && previous.content_type !== current.content_type) {
+    if (!accept && previous.content_type && current.content_type && previous.content_type !== current.content_type) {
       violations.push(`${office}: content type changed from ${previous.content_type} to ${current.content_type}`);
     }
     if (previous.report_date && current.report_date && current.report_date < previous.report_date) {
@@ -235,6 +237,25 @@ async function main() {
   const config = readJSON(path.join(ROOT, 'embassy-config.json'), { embassies: [] });
   const baseline = readJSON(CONTRACT_FILE, { offices: {} });
   const accept = process.argv.includes('--accept');
+  const officeArg = process.argv.find((arg) => arg === '--office' || arg.startsWith('--office='));
+  const onlyOffice = officeArg
+    ? (officeArg.includes('=') ? officeArg.slice(officeArg.indexOf('=') + 1) : String(process.argv[process.argv.indexOf(officeArg) + 1] || '')).trim()
+    : '';
+  if (officeArg && !onlyOffice) {
+    console.error('--office requires a slug.');
+    process.exitCode = 2;
+    return;
+  }
+  if (onlyOffice && !accept) {
+    console.error('--office requires --accept.');
+    process.exitCode = 2;
+    return;
+  }
+  if (onlyOffice && !(config.embassies || []).some((office) => office.enabled && office.slug === onlyOffice)) {
+    console.error(`Unknown or disabled office: ${onlyOffice}`);
+    process.exitCode = 2;
+    return;
+  }
   const reviewBy = String(process.env.CONTRACT_REVIEWER || '').trim();
   const reviewReason = String(process.env.CONTRACT_REVIEW_REASON || '').trim();
   const current = {};
@@ -244,10 +265,11 @@ async function main() {
   // An office whose live page and archive copy are both unreachable (a
   // Cloudflare block, a 429 from the archive) is an upstream condition, not a
   // contract change. Record one source record per office, then derive the
-  // warning text and slug set from it so the two cannot drift. Accepting a
-  // contract while an office is blocked must carry its previous entry forward,
-  // never silently erase it from the baseline.
+  // warning text and slug set from it so the two cannot drift. Keep the OCR
+  // set too: accepting a contract while an office is blocked or needs OCR
+  // must carry its previous entry forward, never silently erase it.
   const blockedSources = [];
+  const ocrRequiredSlugs = new Set();
 
   for (const office of config.embassies || []) {
     if (!office.enabled) continue;
@@ -290,7 +312,14 @@ async function main() {
       }
       const shape = await shapeFor({ office: slug, config: office, pageResult, fileResult, fileUrl, pageUrl: office.url });
       current[slug] = shape;
-      const result = violationsFor(slug, office, shape, baseline.offices && baseline.offices[slug]);
+      if (shape.ocr_required) ocrRequiredSlugs.add(slug);
+      const result = violationsFor(
+        slug,
+        office,
+        shape,
+        baseline.offices && baseline.offices[slug],
+        acceptsForOffice(accept, onlyOffice, slug),
+      );
       violations.push(...result.violations);
       changes.push(...result.changes);
       const previous = baseline.offices && baseline.offices[slug];
@@ -365,7 +394,7 @@ async function main() {
     }
     const acceptedOffices = Object.fromEntries(
       config.embassies
-        .filter((office) => office.enabled && current[office.slug])
+        .filter((office) => office.enabled && current[office.slug] && (!onlyOffice || office.slug === onlyOffice))
         .map((office) => {
           const shape = current[office.slug];
           return [office.slug, {
@@ -386,17 +415,32 @@ async function main() {
           }];
         })
     );
-    preserveBlockedOffices(acceptedOffices, baseline.offices || {}, blockedSlugs);
+    const preserveSlugs = new Set([...blockedSlugs, ...ocrRequiredSlugs]);
+    if (onlyOffice) {
+      for (const slug of new Set([...Object.keys(acceptedOffices), ...Object.keys(baseline.offices || {})])) {
+        if (slug !== onlyOffice) preserveSlugs.add(slug);
+      }
+    }
+    preserveUnavailableOffices(acceptedOffices, baseline.offices || {}, preserveSlugs);
+    const orderedOffices = {};
+    for (const office of config.embassies || []) {
+      if (acceptedOffices[office.slug]) orderedOffices[office.slug] = acceptedOffices[office.slug];
+    }
+    for (const slug of Object.keys(acceptedOffices)) {
+      if (!orderedOffices[slug]) orderedOffices[slug] = acceptedOffices[slug];
+    }
     const next = {
       generated_at: new Date().toISOString(),
       contract_version: 1,
       reviewed_by: reviewBy,
       reviewed_at: new Date().toISOString(),
       review_reason: reviewReason,
-      offices: acceptedOffices,
+      offices: orderedOffices,
     };
     writeJSONIfChanged(CONTRACT_FILE, next);
-    console.log(`Accepted source contract for ${Object.keys(next.offices).length} offices.`);
+    console.log(onlyOffice
+      ? `Accepted source contract for ${onlyOffice}.`
+      : `Accepted source contract for ${Object.keys(next.offices).length} offices.`);
   }
   writeJSONIfChanged(STATUS_FILE, {
     generated_at: new Date().toISOString(),
@@ -412,8 +456,12 @@ async function main() {
   });
 }
 
-export function preserveBlockedOffices(acceptedOffices, previousOffices, blockedSlugs) {
-  for (const slug of blockedSlugs) {
+export function acceptsForOffice(accept, onlyOffice, slug) {
+  return Boolean(accept && (!onlyOffice || onlyOffice === slug));
+}
+
+export function preserveUnavailableOffices(acceptedOffices, previousOffices, unavailableSlugs) {
+  for (const slug of unavailableSlugs) {
     const previous = previousOffices[slug];
     if (previous) acceptedOffices[slug] = previous;
   }

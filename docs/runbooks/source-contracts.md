@@ -6,12 +6,18 @@ is an early warning, not a data source.
 ```bash
 node tools/source-contract-probe.mjs
 node tools/source-contract-probe.mjs --accept   # after review
+node tools/source-contract-probe.mjs --accept --office beijing  # one office only
 ```
 
 `CONTRACT_REVIEWER` and `CONTRACT_REVIEW_REASON` are required for `--accept`; the
 baseline records both, plus `contract_version`, hashes, bytes and row counts.
-The run writes `data/source-contract-status.json` even when it fails, because a
-failed probe must leave evidence.
+A reviewed `--accept` may clear a file-type or MIME-type transition, but the
+row, marker and report-date checks still apply. A blocked office and an office
+that needs OCR are carried forward from the previous baseline rather than
+recorded with missing data. `--office <slug>` limits the rewritten entries to
+that office; all others carry their previous reviewed entries forward. The run
+writes `data/source-contract-status.json` even when it fails, because a failed
+probe must leave evidence.
 
 ## Reading the result
 
