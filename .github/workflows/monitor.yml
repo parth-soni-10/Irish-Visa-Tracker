@@ -1,0 +1,213 @@
+name: Consolidated Monitor
+
+# One scheduled monitor. The individual jobs keep their existing cadence:
+# uptime/freshness/streams/1G every six hours, funnel and latency daily, and
+# search coverage weekly. Decision alerts stay in alerts.yml; this workflow
+# never runs the decision-alert endpoint.
+#
+# Each check job must fail on a real problem but must not send its own webhook.
+# The single notify job turns any combination of failed checks into one alert.
+on:
+  workflow_dispatch: {}
+  schedule:
+    - cron: '17 */6 * * *' # uptime, freshness, streams and Stamp 1G
+    - cron: '15 6 * * *'   # funnel instrumentation and search latency
+    - cron: '0 6 * * 1'    # weekly search coverage
+
+permissions:
+  contents: read
+
+concurrency:
+  # A weekly coverage run and the 06:15/06:17 checks can overlap. Wait rather
+  # than cancel a check that is already reading production.
+  group: consolidated-monitor
+  cancel-in-progress: false
+
+jobs:
+  uptime:
+    name: Uptime, freshness, streams and Stamp 1G
+    if: github.event_name == 'workflow_dispatch' || github.event.schedule == '17 */6 * * *'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v5
+
+      - name: Set up Node
+        uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+
+      - name: Probe production health and public data
+        env:
+          MONITOR_BASE_URL: ${{ vars.APP_BASE_URL || 'https://irishvisaupdatetracker.pages.dev' }}
+        run: node tools/monitor.mjs
+
+  funnel:
+    name: Funnel instrumentation health
+    if: github.event_name == 'workflow_dispatch' || github.event.schedule == '15 6 * * *'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v5
+
+      - name: Set up Node
+        uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+
+      - name: Check the seven-day funnel
+        env:
+          APP_BASE_URL: ${{ vars.APP_BASE_URL || 'https://irishvisaupdatetracker.pages.dev' }}
+          ADMIN_DASHBOARD_TOKEN: ${{ secrets.ADMIN_DASHBOARD_TOKEN }}
+          FUNNEL_MIN_EVENTS: ${{ vars.FUNNEL_MIN_EVENTS || '20' }}
+          FUNNEL_MIN_SESSION_COVERAGE: ${{ vars.FUNNEL_MIN_SESSION_COVERAGE || '50' }}
+        # The script fails when the token is absent. A missing required
+        # credential must make the monitor red, not silently skip the check.
+        run: node tools/funnel-alert.mjs --fail
+
+  latency:
+    name: Search latency check
+    if: github.event_name == 'workflow_dispatch' || github.event.schedule == '15 6 * * *'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v5
+
+      - name: Set up Node
+        uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+
+      - name: Check p95 against the target
+        env:
+          APP_BASE_URL: ${{ vars.APP_BASE_URL || 'https://irishvisaupdatetracker.pages.dev' }}
+          ADMIN_DASHBOARD_TOKEN: ${{ secrets.ADMIN_DASHBOARD_TOKEN }}
+          SEARCH_P95_TARGET_MS: ${{ vars.SEARCH_P95_TARGET_MS || '1000' }}
+        # The script fails when the token is absent. A missing required
+        # credential must make the monitor red, not silently skip the check.
+        run: node tools/latency-alert.mjs --fail
+
+  coverage:
+    name: Weekly search coverage
+    if: github.event_name == 'workflow_dispatch' || github.event.schedule == '0 6 * * 1'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    concurrency:
+      group: main-data-writer
+      cancel-in-progress: false
+    permissions:
+      contents: write
+      pull-requests: write
+      actions: write
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: '20.x'
+
+      - name: Install dependencies
+        run: npm ci
+
+      # Keep the previous snapshot for the regression comparison. It is
+      # overwritten by the refresh below, so this copy must happen first.
+      - name: Save the previous snapshot
+        run: cp data/search-coverage.json "$RUNNER_TEMP/coverage-before.json"
+
+      # Every source is optional: one that has no credential keeps its seeded
+      # section and adds a warning instead of blocking the others.
+      - name: Refresh Search Console, Bing and Cloudflare snapshot
+        id: refresh
+        env:
+          GSC_SERVICE_ACCOUNT_JSON: ${{ secrets.GSC_SERVICE_ACCOUNT_JSON }}
+          GSC_SITE_URL: ${{ vars.GSC_SITE_URL || 'https://irishvisaupdatetracker.pages.dev/' }}
+          BING_WEBMASTER_API_KEY: ${{ secrets.BING_WEBMASTER_API_KEY }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+        run: node tools/coverage-dashboard.mjs
+
+      # Report the regression to the one notify job, but keep the refreshed
+      # dashboard publishable. The job stays failed so the monitor alert fires.
+      - name: Detect coverage regressions
+        run: |
+          set -o pipefail
+          node tools/coverage-alert.mjs \
+            --before "$RUNNER_TEMP/coverage-before.json" \
+            --after data/search-coverage.json \
+            --fail | tee "$RUNNER_TEMP/coverage-alerts.txt"
+
+      - name: Publish the snapshot and dashboard through the protected gate
+        if: always() && steps.refresh.outcome == 'success'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: >-
+          bash tools/publish-data-pr.sh
+          "ops: refresh search coverage snapshot"
+          data/search-coverage.json search-coverage.html
+
+      # A failed API call must be visible. The script keeps the seed data,
+      # records the error in the dashboard and leaves the run non-zero only
+      # when the dashboard could not be written at all.
+      - name: Show refresh warnings
+        run: |
+          node -e "const d=require('./data/search-coverage.json'); if (d.errors && d.errors.length) for (const e of d.errors) console.warn('warning: '+e);"
+
+  notify:
+    name: Notify on monitor failure
+    needs: [uptime, funnel, latency, coverage]
+    if: always() && (
+      needs.uptime.result == 'failure' ||
+      needs.funnel.result == 'failure' ||
+      needs.latency.result == 'failure' ||
+      needs.coverage.result == 'failure'
+      )
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v5
+
+      - name: Set up Node
+        uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+
+      # Combine every failed check into one message and one issue. A skipped
+      # check (for example coverage on a non-Monday) is not a failure.
+      - name: Build the failed-check summary
+        id: failed
+        env:
+          NEEDS_JSON: ${{ toJSON(needs) }}
+        run: node tools/summarize-failed-checks.mjs
+
+      - name: Send one failure alert
+        env:
+          ALERT_WEBHOOK_URL: ${{ secrets.ALERT_WEBHOOK_URL }}
+          WORKFLOW_NAME: Consolidated monitor
+          WORKFLOW_CONCLUSION: failure
+          WORKFLOW_EVENT: ${{ github.event_name }}
+          WORKFLOW_BRANCH: ${{ github.ref_name }}
+          WORKFLOW_RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          FAILED_CHECKS: ${{ steps.failed.outputs.checks }}
+        run: node tools/alert-run-failure.mjs
+
+      # Without a webhook, one open issue is the shared fallback. It is
+      # commented on for later failures instead of creating an issue per run.
+      - name: Record the monitor failure in an issue when no webhook is configured
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ALERT_WEBHOOK_URL: ${{ secrets.ALERT_WEBHOOK_URL }}
+          WORKFLOW_NAME: Consolidated monitor
+          FAILED_CHECKS: ${{ steps.failed.outputs.checks }}
+          WORKFLOW_EVENT: ${{ github.event_name }}
+          WORKFLOW_RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          ISSUE_TITLE: Monitor failure
+        run: node tools/record-failure-issue.mjs

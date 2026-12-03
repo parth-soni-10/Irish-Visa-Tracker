@@ -34,24 +34,20 @@ jobs:
     if: github.ref == 'refs/heads/main' && (github.event_name != 'workflow_dispatch' || github.event.inputs.confirm == 'run')
     runs-on: ubuntu-latest
     concurrency:
-      group: scrape-writer
+      # Every writer that merges through the protected data PR takes this same
+      # lock. A second writer waits instead of racing the PR branch or the
+      # auto-approval/merge sequence.
+      group: main-data-writer
       cancel-in-progress: false
     permissions:
-      contents: write   # needed to commit data/*.json back to the repo
-      actions: write    # needed to queue the deploy gate after a data commit
+      contents: write      # needed to commit data/*.json back to the repo
+      actions: write       # needed to queue the deploy gate after a data commit
+      pull-requests: write # needed to open and merge the checked data PR
     steps:
       - name: Check out repo
         uses: actions/checkout@v5
         with:
           token: ${{ secrets.DATA_WRITER_TOKEN || github.token }}
-
-      - name: Get GitHub App token for protected branch push
-        if: env.DATA_WRITER_APP_ID != ''
-        id: app-token
-        uses: ./.github/actions/get-app-token
-        with:
-          app-id: ${{ secrets.DATA_WRITER_APP_ID }}
-          private-key: ${{ secrets.DATA_WRITER_PRIVATE_KEY }}
 
       - name: Set up Python
         uses: actions/setup-python@v6
@@ -135,52 +131,23 @@ jobs:
           SITE_HTML_BASE: .pages-dist
         run: node --test tests/*.test.mjs
 
-      - name: Commit updated data and derived pages
+      - name: Publish data through the protected gate
         id: commit
         # Commit good offices even when another office is stale or quarantined.
         # Persisting the scrape is independent of the site test gate: a test
         # failure must not throw away observations this run is the only witness
         # to. Invariants and the build still have to pass, so invalid data or
         # stale derived pages are never committed.
+        #
+        # tools/publish-data-pr.sh opens a PR, gets the seven-check Tests gate
+        # green, merges, and queues the deploy. It is the only writer allowed
+        # to update main; direct pushes are rejected by branch protection.
         if: always() && steps.invariants.outcome == 'success' && steps.build.outcome == 'success'
         env:
-          GIT_PUSH_TOKEN: ${{ steps.app-token.outputs.token || secrets.DATA_WRITER_TOKEN || github.token }}
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add -A
-          if git diff --staged --quiet; then
-            echo "committed=false" >> "$GITHUB_OUTPUT"
-            exit 0
-          fi
-          git commit -m "data: record $(date -u +%F) official decisions"
-          # A concurrent data writer can take the branch between staging and
-          # pushing. Rebase and retry instead of treating a lost push as a
-          # future run's problem: a scrape observation must not disappear from
-          # the only run that saw it.
-          for attempt in 1 2 3 4 5; do
-            if git push https://x-access-token:${GIT_PUSH_TOKEN}@github.com/${{ github.repository }}.git HEAD:main; then
-              echo "committed=true" >> "$GITHUB_OUTPUT"
-              echo "pushed on attempt $attempt"
-              exit 0
-            fi
-            git pull --rebase --autostash origin main
-            sleep 5
-          done
-          echo "::error::could not push data after 5 attempts"
-          exit 1
-
-      - name: Queue the deploy gate for the new commit
-        # A push made with GITHUB_TOKEN does not create a workflow run. The
-        # workflow_dispatch event is the supported exception, and it runs the
-        # same full gate as a code push. Queue it after every successful push,
-        # even when the local suite failed: the Tests workflow repeats the gate
-        # and only deploys when it passes. Skipping the dispatch here would
-        # strand the data commit on main with no run to publish it.
-        if: always() && steps.commit.outputs.committed == 'true'
-        env:
           GH_TOKEN: ${{ secrets.DATA_WRITER_TOKEN || github.token }}
-        run: gh workflow run Tests --ref main
+        run: >-
+          bash tools/publish-data-pr.sh
+          "data: record $(date -u +%F) official decisions"
 
       # The retention workflow is manual-only, so the daily purge rides this
       # schedule. always() keeps it running when an earlier scrape step fails:

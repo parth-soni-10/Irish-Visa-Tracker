@@ -1,8 +1,9 @@
 # Monitoring and alerting
 
 Sentry was removed from the application; there is no Sentry DSN, SDK or browser
-loader left. Monitoring now has five small pieces, chosen so a monitoring outage
-cannot take down the tracker.
+loader left. One scheduled **Consolidated Monitor** workflow covers uptime,
+freshness, the funnel, search latency and weekly coverage; decision alerts stay
+separate so a monitoring failure cannot suppress them.
 
 ## Readiness endpoint
 
@@ -77,10 +78,10 @@ and returns without changing the response.
 `/api/admin/funnel?days=7` reports event counts and distinct page sessions for
 the first clean post-deploy week. Its `health` block flags a window with events
 but no homepage view, low page-session coverage, or unusually high event volume
-per session. The daily **Funnel instrumentation health** workflow runs
-`tools/funnel-alert.mjs`; it skips a genuinely quiet window and sends
-`ALERT_WEBHOOK_URL` when events are malformed. The deploy smoke check remains a
-separate guard for a bundle that lacks the event names entirely.
+per session. The daily funnel job in `monitor.yml` runs
+`tools/funnel-alert.mjs --fail`; it skips a genuinely quiet window and fails the
+monitor when events are malformed. The deploy smoke check remains a separate
+guard for a bundle that lacks the event names entirely.
 
 Coverage is intentionally measured only over client events from the first
 session-keyed event onward. Before that point, legacy rows would make a healthy
@@ -120,16 +121,22 @@ Actions:
 
 | Check | Where | Cadence |
 | --- | --- | --- |
-| Readiness, per-office freshness, stream contracts, Stamp 1G | `uptime.yml` → `tools/monitor.mjs` | every six hours |
-| Decision alerts | `alerts.yml` → `POST /api/alerts/run` | hourly |
+| Readiness, per-office freshness, stream contracts, Stamp 1G | `monitor.yml` → `tools/monitor.mjs` | every six hours |
+| Funnel instrumentation | `monitor.yml` → `tools/funnel-alert.mjs` | daily |
+| Search latency | `monitor.yml` → `tools/latency-alert.mjs` | daily |
+| Search coverage | `monitor.yml` → `tools/coverage-dashboard.mjs` + `coverage-alert.mjs` | weekly |
+| Decision alerts | `alerts.yml` → `POST /api/alerts/run` | hourly, separate |
 | Data jobs and the retention purge | `scrape.yml`, `track_1g.yml`, `track_permits.yml`, `timelines.yml` | their own schedules |
-| Failed runs | `cron-failure-alerts.yml` | on failure |
+| Failed monitor run | `monitor.yml` notify job | on failure |
+| Failed data workflow | `cron-failure-alerts.yml` | on failure |
 
 The run log is the persisted record Workers Logs used to hold. The cost of
 that move is cadence: a six-hourly probe cannot see a ten-minute outage, but
 it spends no Cloudflare request, cron or Logpush quota, and `/api/health`
-plus the alert, scrape and failure workflows cover the rest. `ALERT_WEBHOOK_URL`
-is the shared destination for every one of them.
+plus the alert, scrape and failure workflows cover the rest. The four check
+jobs in `monitor.yml` never send their own webhook: one `notify` job turns any
+combination of failures into one message, or one GitHub issue when
+`ALERT_WEBHOOK_URL` is absent. Decision alerts remain in `alerts.yml`.
 
 ## Manual Stamp 1G observation
 
@@ -143,33 +150,38 @@ observation, not a backfill: it does not invent rows, does not run a scrape,
 does not overwrite a real automated observation, and refuses a date older than
 the newest verified one. Leave `processing_date` empty for a normal scrape.
 
-## External uptime check
+## Consolidated monitor
 
-This is the only scheduled probe, so it is what notices a Pages outage.
-`.github/workflows/uptime.yml` runs `tools/monitor.mjs` on GitHub infrastructure
-every six hours: it is outside Cloudflare, so a Pages outage cannot suppress
-it, while GitHub's best-effort scheduler is not asked for 96 runs a day. It
-checks:
+This is the only scheduled monitor, so it is what notices a Pages outage.
+`.github/workflows/monitor.yml` runs its uptime job every six hours from GitHub
+infrastructure: it is outside Cloudflare, so a Pages outage cannot suppress it,
+while GitHub's best-effort scheduler is not asked for 96 runs a day. The
+uptime job checks:
 
 1. `/api/health` returns HTTP 200 with healthy D1 and asset checks.
 2. `/data/freshness.json` has every office within its own `cadence_days + 1`
    limit. There is no flat maximum age: Beijing is expected to be quiet for
    weeks while New Delhi is checked daily.
-3. `/data/stamp_1g.json` has a verified 1G row for every completed UTC day.
-   Carried-forward placeholders and other stamp categories do not count. The
-   first completed day without a verified observation fails the probe; a
-   second consecutive day is the stale-source threshold.
+3. `/data/stamp_1g.json` has a verified 1G row for every completed UTC day
+   represented in history. Carried-forward placeholders and other stamp
+   categories do not count. A carried day remains an unresolved gap until a
+   real 1G observation for that same date exists; a later day's real row does
+   not clear it. The first completed day without a verified observation fails
+   the probe, and stays named on later probes until the gap is resolved.
 
 The 1G workflow records a blocked final attempt as `skipped` with a warning
 rather than a failed run. The day-level alert lives here: once a UTC day ends
 without a verified observation, the next probe names the missing day instead
-of waiting for a second one.
+of waiting for a second one, and keeps naming it after later successful days
+until a real observation for that date is recorded. Do not backfill a carried
+day from an unverified source just to silence the monitor.
 
-A failure fails the workflow and posts to `ALERT_WEBHOOK_URL` when the
-repository secret is configured. Without the secret, the failed workflow is the
-fallback notification. The same endpoint can be used by an external uptime
-service (for example, an HTTP monitor every five minutes with the expected body
-`"status": "healthy"`); no additional application code is needed.
+A failed check marks its job failed; the single notify job posts the combined
+failure to `ALERT_WEBHOOK_URL` when the repository secret is configured. Without
+the secret it opens or comments on one `Monitor failure` issue. The same
+endpoint can be used by an external uptime service (for example, an HTTP monitor
+every five minutes with the expected body `"status": "healthy"`); no additional
+application code is needed.
 
 ## Failed cron runs
 
@@ -185,6 +197,12 @@ original run is already red: a missing channel must not turn one failure into
 two. A configured endpoint that rejects the POST still fails the alert job, so
 a broken alerting path stays visible.
 
+The consolidated monitor is not listed in `cron-failure-alerts.yml`: its own
+`notify` job is the single notifier for all four monitor checks. Both
+notifiers use `tools/record-failure-issue.mjs` for the no-webhook issue
+fallback, and the monitor uses `tools/summarize-failed-checks.mjs` for its
+combined label list.
+
 GitHub's native scheduled-workflow notification goes only to the person who
 last changed the cron syntax, and a manual dispatch notifies only the account
 that started it, so the webhook is the shared team alert path.
@@ -196,6 +214,9 @@ the external health and data-freshness probe covers that case.
 | Name | Where | Purpose |
 |---|---|---|
 | `ALERT_WEBHOOK_URL` | GitHub Actions secret | Shared Slack/Teams/Discord/Telegram/generic alert destination |
+| `ADMIN_DASHBOARD_TOKEN` | GitHub Actions secret | Reads the admin funnel and search-latency endpoints; required. When absent the two jobs fail and the monitor notifies instead of silently skipping |
+| `FUNNEL_MIN_EVENTS` / `FUNNEL_MIN_SESSION_COVERAGE` | Optional GitHub Actions repository variables | Override the default funnel thresholds (20 events, 50% session coverage) |
+| `SEARCH_P95_TARGET_MS` | Optional GitHub Actions repository variable | Override the default 1000 ms search p95 target |
 | `APP_BASE_URL` | Optional GitHub Actions repository variable | Overrides the production origin for the external probe |
 | `IA_ACCESS_KEY` / `IA_SECRET_KEY` | GitHub Actions secrets | Authenticated Save Page Now capture for the final Stamp 1G attempt; optional for the monitor, required for the on-demand archive fallback |
 | `ALERTS_CRON_SECRET` (or `SCRAPER_CRON_SECRET`) | Pages and GitHub Actions secret | Authenticates the alert and digest endpoints; the retention fallback uses it when direct D1 is unavailable |

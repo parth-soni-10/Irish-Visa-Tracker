@@ -11,6 +11,7 @@
  * the scheduled workflow itself becomes the notification.
  *
  *   node tools/latency-alert.mjs
+ *   node tools/latency-alert.mjs --fail
  *   ADMIN_DASHBOARD_TOKEN=... node tools/latency-alert.mjs --send
  */
 
@@ -91,6 +92,9 @@ async function main() {
 
   const message = formatLatencyAlert(result, baseUrl);
   console.log(message);
+  // The consolidated monitor lets its one notify job send the alert. --fail
+  // makes this check contribute a failed job without sending a second webhook.
+  if (process.argv.includes('--fail')) process.exitCode = 1;
   if (!process.argv.includes('--send')) return;
 
   const webhook = process.env.ALERT_WEBHOOK_URL;

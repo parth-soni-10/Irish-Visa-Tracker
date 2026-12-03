@@ -69,7 +69,7 @@ node tools/verify-ankara.mjs
 
 The site is a Cloudflare Pages project (`irishvisaupdatetracker`). Pages compiles `functions/` and serves the assets staged in `.pages-dist` by `tools/deploy-pages.mjs`. Dashboard and page JavaScript live under `scripts/`; extracted styles live under `styles/`. The strict CSP in `_headers` forbids inline executable scripts and `<style>` elements, so new code must be served from those directories.
 
-Production is deployed by the `Tests` workflow's `Deploy production` job after the test, accessibility, chrome, qa-sweep and e2e jobs pass. It runs for a push to `main` and for the full dispatch the scrape workflow queues after a data commit; work on a branch and merge to deploy. The job needs the repository secrets `CLOUDFLARE_API_TOKEN` (Pages: Edit; D1: Edit for retention) and `CLOUDFLARE_ACCOUNT_ID`. Cloudflare Pages' Git integration must be disconnected, or it will build every push independently of that gate and consume the build quota.
+Production is deployed by the `Tests` workflow's `Deploy production` job after the test, accessibility, chrome, qa-sweep and e2e jobs pass. It runs for a push to `main` and for the full dispatch `tools/publish-data-pr.sh` queues after a data PR merges; work on a branch and merge to deploy. The job needs the repository secrets `CLOUDFLARE_API_TOKEN` (Pages: Edit; D1: Edit for retention) and `CLOUDFLARE_ACCOUNT_ID`. Cloudflare Pages' Git integration must be disconnected, or it will build every push independently of that gate and consume the build quota.
 
 For manual recovery only:
 
@@ -83,7 +83,7 @@ Scheduled GitHub Actions cover scraping, community timelines, Stamp 1G and permi
 
 ## Monitoring
 
-Sentry was removed. `GET /api/health` is a readiness probe for D1 and static assets, and Pages Functions emit privacy-light JSON request/error logs. Every scheduled check runs on GitHub Actions — nothing on the Cloudflare account uses cron, and there is no monitoring Worker: `uptime.yml` probes production readiness, freshness, stream contracts and Stamp 1G every six hours, and `cron-failure-alerts.yml` forwards every failed run of those workflows to `ALERT_WEBHOOK_URL`, or records it in a GitHub issue when that secret is not set. See [monitoring](docs/monitoring.md).
+Sentry was removed. `GET /api/health` is a readiness probe for D1 and static assets, and Pages Functions emit privacy-light JSON request/error logs. Every scheduled check runs on GitHub Actions — nothing on the Cloudflare account uses cron, and there is no monitoring Worker: `monitor.yml` probes production readiness, freshness, stream contracts and Stamp 1G every six hours and runs the funnel, latency and weekly coverage checks. Its single notify job sends one alert for a failed monitor run, or records one GitHub issue when `ALERT_WEBHOOK_URL` is not set; `cron-failure-alerts.yml` remains the notifier for the other scheduled workflows. Decision alerts stay separate in `alerts.yml`. See [monitoring](docs/monitoring.md).
 
 ## Scope decision: mobile
 

@@ -85,12 +85,13 @@ test('the evening attempt lands after its alert hour', () => {
   );
 });
 
-test('the always() commit step keeps the raw source archive', () => {
+test('the always() publish step keeps the raw source archive', () => {
   const commitStep = workflow.slice(
-    workflow.indexOf('- name: Commit updated history'),
+    workflow.indexOf('- name: Publish updated history through the protected gate'),
   );
   assert.match(commitStep, /if: always\(\)/);
-  assert.match(commitStep, /git add data\/source-artifacts/);
+  assert.match(commitStep, /data\/source-artifacts/);
+  assert.match(commitStep, /publish-data-pr\.sh/);
 });
 
 test('a blocked final attempt is recorded as skipped with a warning', () => {
@@ -99,7 +100,7 @@ test('a blocked final attempt is recorded as skipped with a warning', () => {
   assert.match(workflow, /python track_1g\.py --outcome-file/);
   const recordStep = workflow.slice(
     workflow.indexOf('- name: Record ingestion attempt'),
-    workflow.indexOf('- name: Commit updated history'),
+    workflow.indexOf('- name: Publish updated history through the protected gate'),
   );
   assert.match(recordStep, /TRACK_OUTCOME_FILE/);
   assert.match(recordStep, /::warning::/);

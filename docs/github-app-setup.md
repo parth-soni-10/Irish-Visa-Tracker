@@ -1,98 +1,95 @@
-# GitHub App Setup for Protected Branch Pushes
+# Data Workflow Publishing Setup
 
-This document explains how to set up a GitHub App that can push to the protected `main` branch for scheduled data workflows.
+This document explains how the scheduled data workflows publish changes to the protected `main` branch.
 
 ## Problem
 
-The repository has branch protection on `main` requiring 7 status checks to pass. Scheduled workflows (`scrape.yml`, `track_1g.yml`, `track_permits.yml`, `timelines.yml`) need to commit and push data updates directly to `main`, but `GITHUB_TOKEN` pushes are blocked by branch protection.
+The repository has branch protection on `main` requiring 7 status checks to pass. Scheduled workflows (`scrape.yml`, `track_1g.yml`, `track_permits.yml`, `timelines.yml`) need to commit data updates, but direct pushes to `main` are blocked by branch protection.
 
-## Solution
+## Solution: PR-Based Publishing
 
-Create a GitHub App with "Bypass branch protection" permission and use its installation token for git pushes in scheduled workflows.
+Data workflows now use a PR-based approach via `tools/publish-data-pr.sh`:
 
-## Setup Steps
+1. Commit data changes to a temporary branch (`data/ci-<run-id>`)
+2. Open a PR against `main`
+3. The PR triggers the full 7-check Tests workflow
+4. The script approves the token-created Tests run and waits for all checks
+5. Squash-merges the PR when all checks pass
+6. Queues a new Tests run on `main` to deploy the merged data
 
-### 1. Create the GitHub App
+## Setup Required
 
-1. Go to **GitHub Settings** → **Developer settings** → **GitHub Apps** → **New GitHub App**
-2. Fill in:
-   - **GitHub App name**: `Irish Visa Tracker Data Writer` (or similar)
-   - **Homepage URL**: `https://github.com/parth-soni-10/Irish-Visa-Tracker`
-   - **Webhook**: Uncheck "Active" (not needed)
-3. **Permissions** → **Repository permissions**:
-   - **Contents**: `Read & write`
-   - **Actions**: `Read` (optional, for workflow dispatch)
-4. **Permissions** → **Account permissions**: None needed
-5. **Where can this GitHub App be installed?**: `Only on this account`
-6. **Create GitHub App**
-
-### 2. Enable Branch Protection Bypass
-
-1. After creating the app, go to the app's settings page
-2. Scroll to **"Branch protection bypass"** section
-3. Check **Allow this GitHub App to request bypass of branch protection rules**
-4. Save changes
-
-### 3. Install the App on the Repository
-
-1. In the app settings, click **Install App** in the left sidebar
-2. Select the `parth-soni-10/Irish-Visa-Tracker` repository
-3. Click **Install**
-
-### 4. Get the App ID and Installation ID
-
-1. In the app settings, note the **App ID** (top of page)
-3. Go to the installation page (after installing), the URL will be like:
-   `https://github.com/settings/installations/12345678`
-4. The number at the end (`12345678`) is the **Installation ID** (optional - the action auto-discovers it)
-
-### 5. Generate a Private Key
-
-1. In the app settings, scroll to **Private keys**
-2. Click **Generate a private key**
-3. Save the downloaded `.pem` file securely
-
-### 6. Add Secrets to Repository
+### 1. Repository Secrets
 
 Go to **Repository Settings** → **Secrets and variables** → **Actions** → **New repository secret**:
 
-| Secret Name | Value |
-|-------------|-------|
-| `DATA_WRITER_APP_ID` | The App ID from step 4 |
-| `DATA_WRITER_PRIVATE_KEY` | The full contents of the `.pem` file (including `-----BEGIN RSA PRIVATE KEY-----` and `-----END RSA PRIVATE KEY-----`) |
-| `DATA_WRITER_TOKEN` | (Optional) A fallback classic PAT with `repo` scope, if you don't use the App for some workflows |
+| Secret Name | Required | Description |
+|-------------|----------|-------------|
+| `DATA_WRITER_TOKEN` | No | Classic PAT with `repo` scope. Used as the PR authoring token if set; otherwise falls back to `GITHUB_TOKEN`. |
 
-### 7. Verify the Setup
+### 2. Branch Protection Rules (Already Configured)
 
-After adding secrets, trigger a manual run of `scrape.yml` workflow with `confirm: run`. Check the workflow logs for:
-- "Get GitHub App token for protected branch push" step succeeds
-- "Commit updated data and derived pages" step uses the token and pushes successfully
+The `main` branch must have these status checks required:
+- `test` (Node test suite)
+- `accessibility` (axe-core audit)
+- `chrome` (internal links + header layout)
+- `qa-sweep` (full-route QA sweep)
+- `e2e` (Chromium E2E tests)
+- `lighthouse` (performance budgets)
+- `webkit` (Mobile Safari tests)
 
 ## How It Works
 
-1. The workflow uses `actions/checkout` with `token: ${{ secrets.DATA_WRITER_TOKEN || github.token }}` to ensure the checkout has write permissions
-2. A custom composite action (`.github/actions/get-app-token`) uses `tibdex/github-app-token@2.1.0` to generate a short-lived installation token from the GitHub App credentials
-3. The commit step uses `GIT_PUSH_TOKEN` environment variable (priority: App token → DATA_WRITER_TOKEN → GITHUB_TOKEN) for the `git push` command
-4. The push URL includes the token: `https://x-access-token:${GIT_PUSH_TOKEN}@github.com/${{ github.repository }}.git`
+### `tools/publish-data-pr.sh`
 
-## Fallback Behavior
+This script is the single writer allowed to update `main`:
 
-If the GitHub App secrets are not configured (`DATA_WRITER_APP_ID` is empty), the workflow gracefully falls back to:
-1. `DATA_WRITER_TOKEN` (classic PAT secret)
-2. `GITHUB_TOKEN` (default, will be blocked by branch protection)
+1. **Commits changes** with the provided message and paths
+2. **Pushes a data branch** (`data/ci-<GITHUB_RUN_ID>`)
+3. **Opens a PR** against `main` with the commit message as title
+4. **Approves the Tests run** created by the token (bypasses `action_required` pause)
+5. **Waits for all 7 checks** to pass (retries if `main` advances during checks)
+6. **Squash-merges** the PR
+7. **Queues a Tests run** on `main` to deploy the merged data
 
-This allows the workflows to work during transition and in forks without the App configured.
+### Fallback Behavior
+
+If `DATA_WRITER_TOKEN` is not set, the script uses `GITHUB_TOKEN`:
+- Works for PR creation and merge
+- The token-created PR can pause at `action_required` (script handles this)
+- Branch protection still enforced (PR must pass all checks)
+
+## Workflow Integration
+
+Each data workflow:
+1. Runs its scraper/tracker/sync
+2. Verifies invariants and builds the site
+3. Calls `publish-data-pr.sh` with commit message and file paths
+4. The script handles the rest (PR, checks, merge, deploy queue)
+
+Example from `scrape.yml`:
+```yaml
+- name: Publish data through the protected gate
+  id: commit
+  if: always() && steps.invariants.outcome == 'success' && steps.build.outcome == 'success'
+  env:
+    GH_TOKEN: ${{ secrets.DATA_WRITER_TOKEN || github.token }}
+  run: >-
+    bash tools/publish-data-pr.sh
+    "data: record $(date -u +%F) official decisions"
+```
 
 ## Testing
 
-1. Create a test branch and push a small change
-2. Verify branch protection works (push rejected without status checks)
-3. Run a scheduled workflow manually (e.g., `track_1g.yml` with workflow_dispatch)
-4. Verify the push succeeds using the GitHub App token
+1. Trigger a workflow manually (e.g., `scrape.yml` with `confirm: run`)
+2. Watch for the data PR to be created
+3. Verify the 7 Tests checks run on the PR
+4. Verify squash-merge and deploy queue
 
 ## Security Notes
 
-- The GitHub App only has `Contents: Read & write` on the single repository
-- The private key is stored as a GitHub secret (encrypted at rest)
-- Installation tokens expire after 1 hour
-- The App cannot access other repositories or organization data
+- No GitHub App required (simpler setup)
+- `DATA_WRITER_TOKEN` is a classic PAT with `repo` scope only
+- `GITHUB_TOKEN` fallback works for automated workflows
+- Data branches are auto-deleted after merge
+- Failed publishes leave PR open for inspection
