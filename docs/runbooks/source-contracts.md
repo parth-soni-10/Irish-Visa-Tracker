@@ -20,6 +20,11 @@ failed probe must leave evidence.
   and only then accept.
 - `content_changes`: a harmless content drift (a count or date moved while the
   shape stayed valid). The probe logs it but does not fail the job.
+- `blocked`: an upstream office page/file (or its archive copy) returned
+  403/404/429/503. This is an availability warning, not a contract violation;
+  the probe stays green and writes the blocked office into the status file.
+  `--accept` carries that office's previous baseline entry forward, so a
+  temporary block cannot erase it.
 - `unaccepted_baseline`: the probe has no hash/rows to compare. This is blind,
   not healthy.
 
@@ -33,4 +38,6 @@ node tools/reliability.mjs --write
 ```
 
 A contract change does not publish rows. Run the affected office scrape after
-the contract is accepted, then the invariant gate.
+the contract is accepted, then the invariant gate. If an office is blocked,
+wait until its page is readable before reviewing that office; accepting other
+changes meanwhile preserves its last accepted entry.

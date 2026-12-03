@@ -74,6 +74,13 @@ test("scrape.yml parses into at least one scheduled run (+2 more)", async () => 
 })();
 });
 
+test('the final gate attributes a failed scraper instead of blessing old data', () => {
+  assert.match(workflow, /- name: Run scraper\r?\n\s+id: scrape/);
+  const gate = workflow.split('Fail when an office could not refresh')[1];
+  assert.match(gate, /steps\.scrape\.outcome/);
+  assert.match(gate, /Run scraper failed before ingestion/);
+});
+
 test('one shared script is the only retention purge caller', () => {
   const dir = new URL('../.github/workflows/', import.meta.url);
   const callers = [];
@@ -90,6 +97,7 @@ test('one shared script is the only retention purge caller', () => {
   assert.deepEqual(direct, [], 'workflows run the script instead of calling the endpoint');
   const manual = fs.readFileSync(new URL('retention.yml', dir), 'utf8');
   assert.doesNotMatch(manual, /^\s*schedule:/m, 'retention.yml stays manual-only');
-  assert.match(manual, /group:\s*main-data-writer/, 'manual retention shares the protected data-writer lock');
+  assert.match(manual, /group:\s*data-writer-/, 'manual retention serializes its own write');
+  assert.doesNotMatch(manual, /group:\s*main-data-writer/, 'manual retention must not share the cross-workflow lock');
   assert.match(manual, /cancel-in-progress:\s*false/, 'a queued purge must not cancel the scrape it is waiting behind');
 });

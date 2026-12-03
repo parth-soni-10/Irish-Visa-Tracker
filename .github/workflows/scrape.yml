@@ -34,10 +34,10 @@ jobs:
     if: github.ref == 'refs/heads/main' && (github.event_name != 'workflow_dispatch' || github.event.inputs.confirm == 'run')
     runs-on: ubuntu-latest
     concurrency:
-      # Every writer that merges through the protected data PR takes this same
-      # lock. A second writer waits instead of racing the PR branch or the
-      # auto-approval/merge sequence.
-      group: main-data-writer
+      # Serialize this workflow's own runs only. A single cross-workflow group
+      # lets GitHub replace a pending run from a different schedule; the PR
+      # publisher handles merges that arrive behind main.
+      group: data-writer-${{ github.workflow }}
       cancel-in-progress: false
     permissions:
       contents: write      # needed to commit data/*.json back to the repo
@@ -63,6 +63,7 @@ jobs:
           sudo apt-get install -y poppler-utils tesseract-ocr tesseract-ocr-eng
 
       - name: Run scraper
+        id: scrape
         run: python scraper.py
         env:
           # Optional out-of-band alert for the gap alert (Slack/Discord/generic
@@ -171,12 +172,21 @@ jobs:
         # OCR or other real ingest failure still turns the run red.
         if: always()
         run: |
+          # If an earlier step failed before `npm run build`, .pages-dist does not
+          # exist. Verify the source data then, so the gate reports the real
+          # cause instead of a misleading "built pages directory is missing".
+          page_args=""
+          if [ -d .pages-dist ]; then page_args="--pages .pages-dist"; fi
+          if [ "${{ steps.scrape.outcome }}" != "success" ]; then
+            echo "::error::Run scraper failed before ingestion; fix the scraper failure above."
+            exit 1
+          fi
           if [ "${{ steps.ingest.outcome }}" != "success" ]; then
-            if node tools/verify-data-invariants.mjs --require-official --allow-blocked-sources --pages .pages-dist; then
+            if node tools/verify-data-invariants.mjs --require-official --allow-blocked-sources $page_args; then
               echo "::warning::At least one source was blocked upstream; kept its previous snapshot and recorded the gap."
               exit 0
             fi
             echo "::error::At least one office ingest failed and could not be attributed to an upstream block; see the ingest step."
             exit 1
           fi
-          node tools/verify-data-invariants.mjs --require-official --pages .pages-dist
+          node tools/verify-data-invariants.mjs --require-official $page_args

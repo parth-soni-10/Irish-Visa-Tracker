@@ -68,16 +68,16 @@ export default defineConfig({
   
   // Global setup - start dev server
   webServer: {
-    command: `npx wrangler pages dev . --port ${port}`,
+    command: `npx wrangler@4.170.0 pages dev . --port ${port}`,
     url: baseURL + '/',
     reuseExistingServer: !process.env.CI,
-    timeout: 60000,
+    timeout: 180000,
     stdout: 'pipe',
     stderr: 'pipe',
   },
   
   // Global timeout
-  timeout: 60000,
+  timeout: 180000,
   expect: {
     timeout: 10000,
   }

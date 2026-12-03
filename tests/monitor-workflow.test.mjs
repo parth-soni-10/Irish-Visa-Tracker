@@ -35,6 +35,15 @@ test('one monitor workflow replaces the standalone check workflows', () => {
   assert.doesNotMatch(monitor, /ADMIN_DASHBOARD_TOKEN[\s\S]{0,120}exit 0/);
 });
 
+test('a scheduled check is never replaced by a different schedule', () => {
+  const topLevel = monitor.split('\njobs:')[0];
+  assert.doesNotMatch(
+    topLevel,
+    /^concurrency:/m,
+    'a workflow-wide concurrency group can replace a pending check from another schedule',
+  );
+});
+
 test('the check jobs do not send their own alerts', () => {
   const checks = monitor.split('  notify:')[0];
   assert.doesNotMatch(checks, /ALERT_WEBHOOK_URL/);
