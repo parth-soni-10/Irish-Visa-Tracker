@@ -480,9 +480,7 @@ function inlineContentPageStyles() {
     // Add resource hints for faster third-party connections (same as homepage)
     const resourceHints = [
       '<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>',
-      '<link rel="preconnect" href="https://static.cloudflareinsights.com" crossorigin>',
       '<link rel="dns-prefetch" href="https://cdn.jsdelivr.net">',
-      '<link rel="dns-prefetch" href="https://static.cloudflareinsights.com">',
       // Font origin (self-hosted) - preconnect helps with font preloads
       '<link rel="preconnect" href="https://irishvisaupdatetracker.pages.dev" crossorigin>',
     ].join('\n    ');
@@ -546,9 +544,7 @@ function inlineIndexStyles() {
   // Add resource hints for faster third-party connections (no font preloads on homepage)
   const resourceHints = [
     '<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>',
-    '<link rel="preconnect" href="https://static.cloudflareinsights.com" crossorigin>',
     '<link rel="dns-prefetch" href="https://cdn.jsdelivr.net">',
-    '<link rel="dns-prefetch" href="https://static.cloudflareinsights.com">',
     // Font origin (self-hosted) - preconnect helps with font preloads
     '<link rel="preconnect" href="https://irishvisaupdatetracker.pages.dev" crossorigin>',
   ].join('\n    ');
