@@ -162,15 +162,19 @@ uptime job checks:
 2. `/data/freshness.json` has every office within its own `cadence_days + 1`
    limit. There is no flat maximum age: Beijing is expected to be quiet for
    weeks while New Delhi is checked daily.
-3. `/data/stamp_1g.json` has a verified 1G row for every completed UTC day.
-   Carried-forward placeholders and other stamp categories do not count. The
-   first completed day without a verified observation fails the probe; a
-   second consecutive day is the stale-source threshold.
+3. `/data/stamp_1g.json` has a verified 1G row for every completed UTC day
+   represented in history. Carried-forward placeholders and other stamp
+   categories do not count. A carried day remains an unresolved gap until a
+   real 1G observation for that same date exists; a later day's real row does
+   not clear it. The first completed day without a verified observation fails
+   the probe, and stays named on later probes until the gap is resolved.
 
 The 1G workflow records a blocked final attempt as `skipped` with a warning
 rather than a failed run. The day-level alert lives here: once a UTC day ends
 without a verified observation, the next probe names the missing day instead
-of waiting for a second one.
+of waiting for a second one, and keeps naming it after later successful days
+until a real observation for that date is recorded. Do not backfill a carried
+day from an unverified source just to silence the monitor.
 
 A failed check marks its job failed; the single notify job posts the combined
 failure to `ALERT_WEBHOOK_URL` when the repository secret is configured. Without
@@ -210,7 +214,7 @@ the external health and data-freshness probe covers that case.
 | Name | Where | Purpose |
 |---|---|---|
 | `ALERT_WEBHOOK_URL` | GitHub Actions secret | Shared Slack/Teams/Discord/Telegram/generic alert destination |
-| `ADMIN_DASHBOARD_TOKEN` | GitHub Actions secret | Reads the admin funnel and search-latency endpoints; when absent those two checks skip with a warning |
+| `ADMIN_DASHBOARD_TOKEN` | GitHub Actions secret | Reads the admin funnel and search-latency endpoints; required. When absent the two jobs fail and the monitor notifies instead of silently skipping |
 | `FUNNEL_MIN_EVENTS` / `FUNNEL_MIN_SESSION_COVERAGE` | Optional GitHub Actions repository variables | Override the default funnel thresholds (20 events, 50% session coverage) |
 | `SEARCH_P95_TARGET_MS` | Optional GitHub Actions repository variable | Override the default 1000 ms search p95 target |
 | `APP_BASE_URL` | Optional GitHub Actions repository variable | Overrides the production origin for the external probe |
