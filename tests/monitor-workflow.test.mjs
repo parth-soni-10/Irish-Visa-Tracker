@@ -44,6 +44,21 @@ test('a scheduled check is never replaced by a different schedule', () => {
   );
 });
 
+test('every scheduled cron is claimed by exactly one job guard', () => {
+  // The jobs pick their work with `github.event.schedule == '<cron>'`. Editing
+  // a cron without editing those literals leaves every job skipped and the
+  // monitor silently green, so pin the two lists to each other.
+  const crons = [...monitor.matchAll(/^\s+- cron: '([^']+)'/gm)].map((m) => m[1]);
+  assert.ok(crons.length >= 3, 'the monitor must keep its three schedules');
+  const guards = [...monitor.matchAll(/github\.event\.schedule == '([^']+)'/g)].map((m) => m[1]);
+  for (const cron of crons) {
+    assert.ok(guards.includes(cron), `no job guard references the scheduled cron "${cron}"`);
+  }
+  for (const guard of guards) {
+    assert.ok(crons.includes(guard), `a job guard references "${guard}", which is not a scheduled cron`);
+  }
+});
+
 test('the check jobs do not send their own alerts', () => {
   const checks = monitor.split('  notify:')[0];
   assert.doesNotMatch(checks, /ALERT_WEBHOOK_URL/);
@@ -81,4 +96,11 @@ test('decision alerts remain a separate workflow', () => {
   );
   assert.match(cronFailure, /record-failure-issue\.mjs/);
   assert.doesNotMatch(cronFailure, /gh issue list|gh issue create|gh issue comment/);
+  // A workflow without its own notifier must be forwarded, or its failures
+  // reach only the account that last edited the file.
+  assert.match(
+    cronFailure,
+    /- Field Core Web Vitals/,
+    'the field CWV gate has no notifier of its own; forward its failures',
+  );
 });
