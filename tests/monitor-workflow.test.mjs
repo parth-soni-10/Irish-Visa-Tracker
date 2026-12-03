@@ -22,7 +22,7 @@ test('one monitor workflow replaces the standalone check workflows', () => {
     );
   }
   assert.match(monitor, /^name: Consolidated Monitor/m);
-  for (const cron of ['17 \\*/6 \\* \\* \\*', '15 6 \\* \\* \\*', '0 6 \\* \\* 1']) {
+  for (const cron of ['17 0,6,12,18 \\* \\* \\*', '15 6 \\* \\* \\*', '0 6 \\* \\* 1']) {
     assert.match(monitor, new RegExp(`cron: '${cron}'`), `missing schedule ${cron}`);
   }
   assert.match(monitor, /node tools\/monitor\.mjs/);
@@ -44,19 +44,30 @@ test('a scheduled check is never replaced by a different schedule', () => {
   );
 });
 
-test('every scheduled cron is claimed by exactly one job guard', () => {
-  // The jobs pick their work with `github.event.schedule == '<cron>'`. Editing
-  // a cron without editing those literals leaves every job skipped and the
-  // monitor silently green, so pin the two lists to each other.
+test('every non-watchdog scheduled cron is claimed by a job guard', () => {
+  // The daily and weekly jobs pick their work with
+  // `github.event.schedule == '<cron>'`. Editing a cron without editing those
+  // literals leaves the job skipped and the monitor silently green, so pin the
+  // two lists to each other. The uptime job intentionally handles the
+  // six-hour and unexpected schedule strings, so it is checked separately.
   const crons = [...monitor.matchAll(/^\s+- cron: '([^']+)'/gm)].map((m) => m[1]);
-  assert.ok(crons.length >= 3, 'the monitor must keep its three schedules');
   const guards = [...monitor.matchAll(/github\.event\.schedule == '([^']+)'/g)].map((m) => m[1]);
-  for (const cron of crons) {
+  const watchdogCron = '17 0,6,12,18 * * *';
+  assert.ok(crons.includes(watchdogCron), 'the monitor must keep its six-hour watchdog schedule');
+  for (const cron of crons.filter((cron) => cron !== watchdogCron)) {
     assert.ok(guards.includes(cron), `no job guard references the scheduled cron "${cron}"`);
   }
   for (const guard of guards) {
     assert.ok(crons.includes(guard), `a job guard references "${guard}", which is not a scheduled cron`);
   }
+});
+
+test('the six-hour watchdog tolerates an unexpected schedule string', () => {
+  assert.match(
+    monitor,
+    /uptime:[\s\S]*?if: github\.event_name == 'workflow_dispatch' \|\| github\.event\.schedule == '17 0,6,12,18 \* \* \*' \|\| \(github\.event_name == 'schedule' && github\.event\.schedule != '15 6 \* \* \*' && github\.event\.schedule != '0 6 \* \* 1'\)/,
+    'the watchdog must run on the six-hour or an unexpected schedule string',
+  );
 });
 
 test('the check jobs do not send their own alerts', () => {
