@@ -1,11 +1,20 @@
 {
-  "generated_at": "2026-12-02T01:52:38.057Z",
-  "attempted_at": "2026-12-02T01:52:38.057Z",
-  "outcome": "success",
+  "generated_at": "2026-12-03T09:21:39.902Z",
+  "attempted_at": "2026-12-03T09:21:39.902Z",
+  "outcome": "contract_violation",
   "baseline_missing": [],
-  "violations": [],
-  "content_changes": [],
-  "offices": 6,
-  "accepted_at": "2026-12-02T01:52:01.605Z",
-  "baseline_accepted": true
+  "violations": [
+    "beijing: file type changed from .pdf to .ods",
+    "beijing: content type changed from application/pdf to application/vnd.oasis.opendocument.spreadsheet",
+    "dublin: page unavailable (HTTP 403; archive copy HTTP 429 for https://www.irishimmigration.ie/visa-decisions/)"
+  ],
+  "content_changes": [
+    "new-delhi: sha256",
+    "new-delhi: bytes 468749 -> 472588",
+    "new-delhi: rows 44632 -> 44973",
+    "beijing: sha256",
+    "beijing: bytes 3488918 -> 163406",
+    "beijing: rows 14425 -> 14826"
+  ],
+  "offices": 5
 }
