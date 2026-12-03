@@ -17,12 +17,10 @@ on:
 permissions:
   contents: read
 
-concurrency:
-  # Serialize runs of the same schedule only. A workflow-wide group lets a
-  # later schedule replace the one pending run, which can cancel the daily
-  # 06:15/06:17 check while weekly coverage is still running.
-  group: consolidated-monitor-${{ github.event.schedule || 'manual' }}
-  cancel-in-progress: false
+# No workflow-wide concurrency group: GitHub keeps only one pending run per
+# group and replaces the older pending one, so a single group lets a later
+# schedule cancel a different check that has not started yet. The coverage job
+# serialises its data write on its own group instead.
 
 jobs:
   uptime:
@@ -97,7 +95,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     concurrency:
-      group: main-data-writer
+      group: data-writer-${{ github.workflow }}-coverage
       cancel-in-progress: false
     permissions:
       contents: write
@@ -110,10 +108,10 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v5
         with:
-          node-version: '20.x'
+          node-version: '22'
 
       - name: Install dependencies
-        run: npm ci
+        run: npm ci --ignore-scripts
 
       # Keep the previous snapshot for the regression comparison. It is
       # overwritten by the refresh below, so this copy must happen first.

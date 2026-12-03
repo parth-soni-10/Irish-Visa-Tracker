@@ -28,7 +28,9 @@ Required repository secrets:
 
 - `CLOUDFLARE_API_TOKEN` — Account → Cloudflare Pages → Edit. Add Account →
   D1 → Edit as well if the daily retention purge should query D1 directly.
-- `CLOUDFLARE_ACCOUNT_ID` — the account id, not a secret but read as one here.
+- `CLOUDFLARE_ACCOUNT_ID` — the account id. It is not a secret: set it as a
+  repository variable (`vars.CLOUDFLARE_ACCOUNT_ID`). The workflows also accept
+  it as a secret, for repositories that already store it that way.
 
 Disconnect the Pages project's Git integration in the Cloudflare dashboard
 (Workers & Pages → `irishvisaupdatetracker` → Settings → Builds & deployments).

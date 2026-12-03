@@ -22,7 +22,7 @@ concurrency:
 jobs:
   replay:
     concurrency:
-      group: main-data-writer
+      group: data-writer-${{ github.workflow }}
       cancel-in-progress: false
     runs-on: ubuntu-latest
     timeout-minutes: 30

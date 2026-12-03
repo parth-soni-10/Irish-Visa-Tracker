@@ -19,10 +19,10 @@ on:
   workflow_dispatch: {}
 
 concurrency:
-  # Share the scrape writer's group so a manual purge cannot overlap the daily
-  # purge inside the scrape job. A queued purge must not cancel an active
-  # scrape, so this workflow never cancels the run it is waiting behind.
-  group: main-data-writer
+  # Serialize this workflow's own runs; the daily purge in the scrape job has
+  # its own group. A queued purge must not cancel an active run, so this
+  # workflow never cancels the run it is waiting behind.
+  group: data-writer-${{ github.workflow }}
   cancel-in-progress: false
 
 jobs:

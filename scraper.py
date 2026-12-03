@@ -102,6 +102,15 @@ def _env_int(name, default):
 GAP_ALERT_BUSINESS_DAYS = _env_int("GAP_ALERT_BUSINESS_DAYS", 3)
 
 
+class SourceBlockedError(RuntimeError):
+    """The official source refused or lost the decision file.
+
+    A 403/404/429/503 from the CDN is an upstream availability problem, not a
+    parser change. It becomes a recorded gap so the other offices and the build
+    still run; repeated gaps are caught by the existing gap alert.
+    """
+
+
 class HistoryError(RuntimeError):
     """The local history file is unreadable or unusable.
 
@@ -341,6 +350,9 @@ def download_and_parse_decisions(file_url: str):
     resp = requests.get(file_url, headers=BROWSER_HEADERS, timeout=60)
     print(f"Decision-file fetch status: {resp.status_code} | bytes: {len(resp.content)}")
     if resp.status_code != 200:
+        if resp.status_code in (403, 404, 429, 503):
+            raise SourceBlockedError(
+                f"Blocked fetching decision file - status {resp.status_code}")
         raise RuntimeError(
             f"Blocked fetching decision file - status {resp.status_code}")
 
@@ -1054,6 +1066,7 @@ def _run(existing_rows):
 
     # --- Priority 3: normal business day, attempt the real scrape ---
     scrape_failed = False
+    source_blocked = False
     new_rows = []
     fetch_date = None  # date embedded in the downloaded file's name - used for
                        # staleness/placeholder decisions only; rows are dated today
@@ -1121,6 +1134,9 @@ def _run(existing_rows):
         if not new_rows and not corrected and not removed:
             print("File fetched fine, history already matches the official snapshot.")
 
+    except SourceBlockedError as e:
+        source_blocked = True
+        print(f"Source blocked: {e} - keeping the previous snapshot and recording a gap.")
     except Exception as e:
         scrape_failed = True
         print(f"Scrape step failed: {e}")
@@ -1172,9 +1188,11 @@ def _run(existing_rows):
 
     # --- Gap alert: a site change or publication outage can make the scraper
     # quietly write "no file yet" every day while the run still reports
-    # success. Fail loudly instead once no genuinely-new file has appeared for
-    # 3+ consecutive business days, so a broken decision-file link pattern or
-    # an unreachable embassy page shows up as a red run instead of silent gaps.
+    # success. Fail loudly once no genuinely-new file has appeared for 3+
+    # consecutive business days, so a broken decision-file link pattern or an
+    # unreachable embassy page shows up as a red run instead of silent gaps.
+    # A source that explicitly blocked us is different: alert, but keep the
+    # pipeline alive so the existing snapshot can still be built and published.
     if GAP_ALERT_BUSINESS_DAYS > 0:
         latest_file_date = _latest_file_date(existing_rows, fetch_date)
         if latest_file_date:
@@ -1184,7 +1202,13 @@ def _run(existing_rows):
                 # downloaded its newest decision file fine, the diagnosis is a late upload,
                 # not a broken scraper - don't send the maintainer hunting for a
                 # markup change that isn't there (embassy late upload, 2026-10-08).
-                if fetch_date is not None and not scrape_failed:
+                if source_blocked:
+                    diagnosis = (
+                        "The upstream source blocked or withheld the decision file "
+                        "this run. The previous snapshot is still published; if the "
+                        "block persists, check the source and archive fallback."
+                    )
+                elif fetch_date is not None and not scrape_failed:
                     diagnosis = (
                         f"The embassy page was reachable this run and its latest "
                         f"decision file downloaded fine - the office simply hasn't "
@@ -1206,20 +1230,22 @@ def _run(existing_rows):
                 )
                 print(message)
                 if os.environ.get("GITHUB_ACTIONS") == "true":
-                    print(f"::error::{message}")
+                    level = "warning" if source_blocked else "error"
+                    print(f"::{level}::{message}")
                 # Push the alert outside GitHub too, so it isn't missed if
                 # nobody is watching the Actions tab. Best-effort by design.
                 send_webhook_alert(message)
-                return 1
+                if not source_blocked:
+                    return 1
 
     # --- Store run status for the dashboard (?action=meta) ---
     # The health card, "fully synced" line and closure calendar on Home all
     # render from this object, so a run only ends after it is recorded.
     # A rejected file must not become the next run's monotonic baseline: only
     # a successful parse may advance the stored source report date.
-    meta_fetch_date = None if scrape_failed else fetch_date
+    meta_fetch_date = None if scrape_failed or source_blocked else fetch_date
     update_meta(_run_meta(today_dt, existing_irl, new_rows, meta_fetch_date, file_rows,
-                          ok=not scrape_failed, closure_dates=closure_dates))
+                          ok=not scrape_failed and not source_blocked, closure_dates=closure_dates))
 
     if scrape_failed:
         return 1

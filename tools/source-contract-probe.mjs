@@ -12,7 +12,7 @@
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import * as cheerio from 'cheerio';
 import XLSX from 'xlsx';
 
@@ -234,6 +234,14 @@ async function main() {
   const violations = [];
   const changes = [];
   const baselineMissing = [];
+  // An office whose live page and archive copy are both unreachable (a
+  // Cloudflare block, a 429 from the archive) is an upstream condition, not a
+  // contract change. Record it as a warning so the daily probe stays green
+  // until the source is readable again. Keep the slugs too: accepting a
+  // contract while an office is blocked must carry its previous entry forward,
+  // never silently erase it from the baseline.
+  const blocked = [];
+  const blockedSlugs = new Set();
 
   for (const office of config.embassies || []) {
     if (!office.enabled) continue;
@@ -252,7 +260,8 @@ async function main() {
           note: `archive ${archived.capturedAt}`,
         };
       } catch (fallbackError) {
-        violations.push(`${slug}: page unavailable (${error.message}; ${fallbackError.message})`);
+        blocked.push(`${slug}: page unavailable (${error.message}; ${fallbackError.message})`);
+        blockedSlugs.add(slug);
         continue;
       }
     }
@@ -285,10 +294,19 @@ async function main() {
           `${shape.content_type || 'unknown type'}, report ${shape.report_date || '(none)'}`
       );
     } catch (error) {
-      violations.push(`${slug}: source fetch/parse failed (${error.message})`);
+      const message = String(error && error.message ? error.message : error);
+      if (/\bHTTP (?:403|404|429|503)\b/.test(message)) {
+        blocked.push(`${slug}: source unavailable (${message})`);
+        blockedSlugs.add(slug);
+      } else {
+        violations.push(`${slug}: source fetch/parse failed (${message})`);
+      }
     }
   }
 
+  if (blocked.length) {
+    console.warn(`Blocked sources (not contract failures): ${blocked.join(', ')}`);
+  }
   if (changes.length) {
     console.log(`Content changes (not failures): ${changes.join(', ')}`);
   }
@@ -322,6 +340,7 @@ async function main() {
       outcome: 'contract_violation',
       baseline_missing: baselineMissing,
       violations,
+      blocked,
       content_changes: changes,
       offices: Object.keys(current).length,
     });
@@ -335,35 +354,37 @@ async function main() {
       process.exitCode = 2;
       return;
     }
+    const acceptedOffices = Object.fromEntries(
+      config.embassies
+        .filter((office) => office.enabled && current[office.slug])
+        .map((office) => {
+          const shape = current[office.slug];
+          return [office.slug, {
+            page_url: shape.page_url,
+            file_url: shape.file_url,
+            page_status: shape.page_status,
+            content_type: shape.content_type,
+            file_extension: shape.file_extension,
+            bytes: shape.bytes,
+            sha256: shape.sha256,
+            rows: shape.rows,
+            report_date: shape.report_date,
+            min_rows: office.minRows,
+            required_markers: office.requiredMarkers || [],
+            reviewed_by: reviewBy,
+            reviewed_at: new Date().toISOString(),
+            review_reason: reviewReason,
+          }];
+        })
+    );
+    preserveBlockedOffices(acceptedOffices, baseline.offices || {}, blockedSlugs);
     const next = {
       generated_at: new Date().toISOString(),
       contract_version: 1,
       reviewed_by: reviewBy,
       reviewed_at: new Date().toISOString(),
       review_reason: reviewReason,
-      offices: Object.fromEntries(
-        config.embassies
-          .filter((office) => office.enabled && current[office.slug])
-          .map((office) => {
-            const shape = current[office.slug];
-            return [office.slug, {
-              page_url: shape.page_url,
-              file_url: shape.file_url,
-              page_status: shape.page_status,
-              content_type: shape.content_type,
-              file_extension: shape.file_extension,
-              bytes: shape.bytes,
-              sha256: shape.sha256,
-              rows: shape.rows,
-              report_date: shape.report_date,
-              min_rows: office.minRows,
-              required_markers: office.requiredMarkers || [],
-              reviewed_by: reviewBy,
-              reviewed_at: new Date().toISOString(),
-              review_reason: reviewReason,
-            }];
-          })
-      ),
+      offices: acceptedOffices,
     };
     writeJSONIfChanged(CONTRACT_FILE, next);
     console.log(`Accepted source contract for ${Object.keys(next.offices).length} offices.`);
@@ -374,6 +395,7 @@ async function main() {
     outcome: 'success',
     baseline_missing: baselineMissing,
     violations: [],
+    blocked,
     content_changes: changes,
     offices: Object.keys(current).length,
     accepted_at: accept ? new Date().toISOString() : (baseline.generated_at || null),
@@ -381,7 +403,20 @@ async function main() {
   });
 }
 
-main().catch((error) => {
-  console.error(`Source contract probe failed: ${error.stack || error.message}`);
-  process.exitCode = 1;
-});
+export function preserveBlockedOffices(acceptedOffices, previousOffices, blockedSlugs) {
+  for (const slug of blockedSlugs) {
+    const previous = previousOffices[slug];
+    if (previous) acceptedOffices[slug] = previous;
+  }
+  return acceptedOffices;
+}
+
+const isEntrypoint = process.argv[1] &&
+  pathToFileURL(path.resolve(process.argv[1])).href === import.meta.url;
+
+if (isEntrypoint) {
+  main().catch((error) => {
+    console.error(`Source contract probe failed: ${error.stack || error.message}`);
+    process.exitCode = 1;
+  });
+}

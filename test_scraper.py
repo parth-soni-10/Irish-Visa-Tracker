@@ -197,8 +197,8 @@ class MainPlaceholderTests(unittest.TestCase):
 
     @staticmethod
     def run_main(now, existing_rows, filename="20260811_NDVO_Visa_Decisions.ods",
-                 new_irls=(), fail_scrape=False, holiday=None, closure_dates=None,
-                 saved_closures=None):
+                 new_irls=(), fail_scrape=False, blocked_scrape=False, holiday=None,
+                 closure_dates=None, saved_closures=None):
         """Run main() with everything mocked except the decision logic.
         Returns (push, set_ph, clear_ph, exit_code, meta, save)."""
         # The real ODS is cumulative, so include the rows already on record in
@@ -225,12 +225,15 @@ class MainPlaceholderTests(unittest.TestCase):
              patch("scraper.find_decisions_link",
                    side_effect=RuntimeError("site down") if fail_scrape
                    else lambda: "https://example.org/decisions.ods"), \
-             patch("scraper.download_and_parse_decisions", return_value=(filename, df)), \
+             patch("scraper.download_and_parse_decisions",
+                   side_effect=scraper.SourceBlockedError("HTTP 404") if blocked_scrape else None,
+                   return_value=None if blocked_scrape else (filename, df)), \
              patch("scraper.detect_columns", return_value=("IRL Number", "Decision")), \
              patch("scraper.push_new_rows") as push, \
              patch("scraper.set_no_file_placeholder") as set_ph, \
              patch("scraper.clear_no_file_placeholder") as clear_ph, \
              patch("scraper.update_meta") as upd_meta, \
+             patch("scraper.send_webhook_alert"), \
              patch("scraper.save_history") as save:
             try:
                 scraper.main()
@@ -309,6 +312,36 @@ class MainPlaceholderTests(unittest.TestCase):
         self.assertEqual([c.args[1] for c in set_ph.call_args_list], ["2026-08-14"])
         self.assertEqual(set_ph.call_args.args[2], scraper.NO_UPLOAD_MESSAGE)
         push.assert_not_called()
+
+    def test_blocked_decision_file_is_a_recorded_gap_not_a_failure(self):
+        now = ist("2026-08-12")
+        existing = [["2026-08-11", "IRL100", "Granted"]]
+        push, set_ph, clear_ph, exited, upd_meta, save = self.run_main(
+            now, existing, blocked_scrape=True)
+        self.assertIsNone(exited)
+        push.assert_not_called()
+        set_ph.assert_called_once()
+        self.assertEqual(set_ph.call_args.args[1], "2026-08-12")
+        self.assertEqual(set_ph.call_args.args[2], scraper.NO_UPLOAD_MESSAGE)
+        upd_meta.assert_called_once()
+
+    def test_blocked_source_does_not_trip_fatal_gap_alert(self):
+        # Five stale business days would normally make the gap alert exit 1.
+        # An explicit upstream block must still record the run and let the
+        # pipeline build the previous snapshot instead of aborting again.
+        now = ist("2026-08-18")
+        existing = [["2026-08-11", "IRL100", "Granted"]]
+        push, set_ph, clear_ph, exited, upd_meta, save = self.run_main(
+            now, existing, blocked_scrape=True)
+        self.assertIsNone(exited)
+        upd_meta.assert_called_once()
+        push.assert_not_called()
+
+    def test_blocked_http_status_raises_source_blocked(self):
+        response = Mock(status_code=404, content=b"", headers={})
+        with patch("scraper.requests.get", return_value=response):
+            with self.assertRaises(scraper.SourceBlockedError):
+                scraper.download_and_parse_decisions("https://example.org/missing.ods")
 
     def test_weekend_creates_closed_placeholder_and_heals_weekday_gaps(self):
         # Saturday Aug 15: weekend placeholder for today, plus backfill of the

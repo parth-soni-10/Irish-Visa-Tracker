@@ -3,8 +3,9 @@
  *
  * Every workflow that changes data/ must go through the protected-main PR
  * publisher. Direct pushes fail branch protection with "7 of 7 required status
- * checks are expected", which loses observations. Pin the shared path and the
- * approval/merge/deploy steps here.
+ * checks are expected", which loses observations. Pin the publisher and the
+ * approval/merge/deploy steps here; each workflow serializes only its own runs
+ * so GitHub cannot replace a pending run from another schedule.
  */
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -31,7 +32,8 @@ test('every data writer publishes through the checked PR helper', () => {
     const body = fs.readFileSync(new URL(name, workflows), 'utf8');
     assert.match(body, /tools\/publish-data-pr\.sh/, `${name} must use the protected publisher`);
     assert.doesNotMatch(body, /git push|git commit/, `${name} must not bypass branch protection`);
-    assert.match(body, /group:\s*main-data-writer/, `${name} must serialize data writes`);
+    assert.match(body, /group:\s*data-writer-/, `${name} must serialize its own data writes`);
+    assert.doesNotMatch(body, /group:\s*main-data-writer/, `${name} must not share a cross-workflow lock`);
     assert.match(body, /pull-requests:\s*write/, `${name} needs pull-requests: write`);
     assert.match(body, /actions:\s*write/, `${name} needs actions: write`);
   }
