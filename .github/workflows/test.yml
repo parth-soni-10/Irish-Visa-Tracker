@@ -203,8 +203,11 @@ jobs:
       - name: Run full-route QA sweep
         run: |
           # Retry wrapper for flaky CI infrastructure
+          # This is a local production-mode fixture, not a preview branch. The
+          # preview D1 guard would otherwise skip schema bootstrap on an empty
+          # local D1, and every DB-backed route in the sweep would return 500.
           for attempt in 1 2 3; do
-            npx wrangler pages dev .pages-dist --port 8796 > /tmp/wrangler-qa.log 2>&1 &
+            npx wrangler pages dev .pages-dist --port 8796 --binding CF_PAGES_BRANCH=main > /tmp/wrangler-qa.log 2>&1 &
             server_pid=$!
             trap 'kill $server_pid 2>/dev/null || true' EXIT
             for i in $(seq 1 90); do
