@@ -37,7 +37,8 @@
     "seo:sitemaps": "node tools/sitemap-index.mjs",
     "coverage:dashboard": "node tools/coverage-dashboard.mjs",
     "coverage:alert": "node tools/coverage-alert.mjs",
-    "scorecard": "node tools/scorecard.mjs --write"
+    "scorecard": "node tools/scorecard.mjs --write",
+    "fonts:subset": "node tools/subset-fonts.mjs"
   },
   "dependencies": {
     "canvas": "^3.2.3",

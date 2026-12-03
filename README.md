@@ -65,6 +65,15 @@ node tools/verify-embassy-checksums.mjs
 node tools/verify-ankara.mjs
 ```
 
+Fonts in `fonts/` are subset to the characters the site actually prints. After
+adding copy that introduces a new character, rebuild them (this needs Python
+`fonttools` and `brotli`), then commit the fonts and the manifest:
+
+```bash
+npm run fonts:subset
+node --test tests/font-subset.test.mjs
+```
+
 ## Deployment
 
 The site is a Cloudflare Pages project (`irishvisaupdatetracker`). Pages compiles `functions/` and serves the assets staged in `.pages-dist` by `tools/deploy-pages.mjs`. Dashboard and page JavaScript live under `scripts/`; extracted styles live under `styles/`. The strict CSP in `_headers` forbids inline executable scripts and `<style>` elements, so new code must be served from those directories.

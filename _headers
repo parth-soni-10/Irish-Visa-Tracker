@@ -10,7 +10,10 @@
 # and /styles. Inline style attributes remain for generated chart/table
 # geometry, so style-src-attr is the one deliberate exception. Data files ship
 # with the site itself; connect-src stays self-only except for Web Push and
-# Cloudflare's optional insights beacon.
+# Cloudflare's analytics beacon. The beacon is not optional decoration: Pages
+# injects it, the RUM POST below is what tools/cloudflare-analytics.mjs and the
+# weekly perf-field gate read, and tests/csp-cloudflare-insights.test.mjs keeps
+# both directives from being dropped again.
 #
 # Cache-Control deliberately does not appear on /*: Cloudflare combines the
 # headers of every matching block, so a broad no-cache rule here would be
