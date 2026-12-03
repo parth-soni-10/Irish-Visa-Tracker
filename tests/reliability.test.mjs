@@ -41,6 +41,21 @@ test('a recent verified stamp row is current', () => {
   assert.equal(status.age_days, 0);
 });
 
+test('staleStreams can omit a stream already owned by a raw 1G check', () => {
+  const now = Date.parse('2026-12-03T00:17:00Z');
+  const failed1g = { id: 'stamp-1g', status: 'failed', last_success_at: '' };
+  const failedPermits = { id: 'work-permits', status: 'failed', last_success_at: '' };
+  const freshness = { streams: [failed1g, failedPermits] };
+  assert.deepEqual(
+    staleStreams(freshness, now, { skipIds: ['stamp-1g'] }).map((stream) => stream.id),
+    ['work-permits'],
+  );
+  assert.deepEqual(
+    staleStreams(freshness, now).map((stream) => stream.id),
+    ['stamp-1g', 'work-permits'],
+  );
+});
+
 test('a carried day fails the 1G stream even after a later verified day', () => {
   const status = streamStatus({
     id: 'stamp-1g',

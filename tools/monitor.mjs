@@ -127,7 +127,7 @@ async function checkFreshness() {
   }
 }
 
-async function checkStreams() {
+async function checkStreams({ skipStamp1G = false } = {}) {
   try {
     const { response, text } = await get('/data/stream-freshness.json');
     const freshness = parseJson(text);
@@ -136,7 +136,12 @@ async function checkStreams() {
       failures.push(`streams: HTTP ${response.status}, missing generated_at/streams`);
       return;
     }
-    const stale = staleStreams(freshness);
+    // The raw 1G data check below owns a missing-day failure. Filter the same
+    // 1G stream entry after that check fails so one gap is not alerted twice;
+    // if the raw data is current, the stream still reports a stopped workflow.
+    const stale = staleStreams(freshness, Date.now(), {
+      skipIds: skipStamp1G ? ['stamp-1g'] : [],
+    });
     for (const stream of stale) failures.push(`streams: ${formatStaleStream(stream)}`);
     if (stale.length) return;
     console.log(`PASS streams (${freshness.streams.length} streams current)`);
@@ -147,8 +152,10 @@ async function checkStreams() {
 
 await checkHealth();
 await checkFreshness();
-await checkStreams();
+const stamp1gFailuresBefore = failures.length;
 await checkStamp1G();
+const stamp1gFailed = failures.length > stamp1gFailuresBefore;
+await checkStreams({ skipStamp1G: stamp1gFailed });
 
 if (failures.length) {
   const message = [

@@ -3,7 +3,7 @@
   "contract_version": 1,
   "reviewed_by": "parth-soni-10",
   "reviewed_at": "2026-12-03T15:13:53.868Z",
-  "review_reason": "Verified the official Embassy of Ireland Beijing visa-decisions page: its sole decision file is the 01 Jan-01 Dec 2026 ODS (163,406 bytes, SHA-256 dba488..., 14,826 rows, period ending 01/12/2026), matching the stored Beijing snapshot and artifact.",
+  "review_reason": "Latest acceptance updated the Beijing source after verifying its 01 Jan-01 Dec 2026 ODS (163,406 bytes, SHA-256 dba488..., 14,826 rows, period ending 01/12/2026); every office entry keeps its own reviewer and reason below.",
   "offices": {
     "new-delhi": {
       "page_url": "https://www.ireland.ie/en/india/newdelhi/services/visas/processing-times-and-decisions/",
