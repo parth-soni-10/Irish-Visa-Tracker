@@ -123,11 +123,20 @@ jobs:
             echo "changed=true" >> "$GITHUB_OUTPUT"
           fi
 
-      # A blocked final attempt exits 0 and writes its reason to the outcome
-      # file; that marks the ledger entry `skipped` and shows a warning.
-      # Genuine failures keep the step's own outcome and stay red.
+      # Any blocked attempt exits 0 and writes its reason to the outcome file;
+      # that marks the ledger entry `skipped` and shows a warning, even when a
+      # carried row already existed and made no data diff. Genuine failures
+      # keep the step's own outcome and stay red.
+      - name: Check whether the tracker recorded a skipped attempt
+        id: skip
+        if: always()
+        run: |
+          if [ -s "$RUNNER_TEMP/track-1g-skip-reason.txt" ]; then
+            echo "present=true" >> "$GITHUB_OUTPUT"
+          fi
+
       - name: Record ingestion attempt
-        if: always() && steps.track.outcome != 'skipped' && (steps.changed.outputs.changed == 'true' || steps.track.outcome != 'success')
+        if: always() && steps.track.outcome != 'skipped' && (steps.changed.outputs.changed == 'true' || steps.track.outcome != 'success' || steps.skip.outputs.present == 'true')
         env:
           TRACK_OUTCOME: ${{ steps.track.outcome }}
           TRACK_OUTCOME_FILE: ${{ runner.temp }}/track-1g-skip-reason.txt

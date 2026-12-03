@@ -1,9 +1,9 @@
 {
-  "generated_at": "2026-12-02T01:52:01.605Z",
+  "generated_at": "2026-12-03T15:13:53.868Z",
   "contract_version": 1,
   "reviewed_by": "parth-soni-10",
-  "reviewed_at": "2026-12-02T01:52:01.605Z",
-  "review_reason": "Accepted after verifying the six official source shapes and current stored report dates match the scraper output.",
+  "reviewed_at": "2026-12-03T15:13:53.868Z",
+  "review_reason": "Latest acceptance updated the Beijing source after verifying its 01 Jan-01 Dec 2026 ODS (163,406 bytes, SHA-256 dba488..., 14,826 rows, period ending 01/12/2026); every office entry keeps its own reviewer and reason below.",
   "offices": {
     "new-delhi": {
       "page_url": "https://www.ireland.ie/en/india/newdelhi/services/visas/processing-times-and-decisions/",
@@ -23,14 +23,14 @@
     },
     "beijing": {
       "page_url": "https://www.ireland.ie/en/china/beijing/services/visas/visa-decisions/",
-      "file_url": "https://www.ireland.ie/5352/Beijing_Visa_Decisions_01_January_to_22_November_2026.pdf",
+      "file_url": "https://www.ireland.ie/5410/Visa_decision_list_01_Jan_2026_to_01_Dec_2026.ods",
       "page_status": 200,
-      "content_type": "application/pdf",
-      "file_extension": ".pdf",
-      "bytes": 3488918,
-      "sha256": "f1b7240ebc593ffe5b1306cbc3aca2aed733d7922e3a8033aeb251a72fe19bf6",
-      "rows": 14425,
-      "report_date": "2026-11-22",
+      "content_type": "application/vnd.oasis.opendocument.spreadsheet",
+      "file_extension": ".ods",
+      "bytes": 163406,
+      "sha256": "dba4888510cabb3cf8b6bd50815eecc964e12ca3101de90189a6a56f387ad400",
+      "rows": 14826,
+      "report_date": "2026-12-01",
       "min_rows": 1000,
       "required_markers": [
         "decisions?\\s+for\\s+period",
@@ -38,8 +38,8 @@
         "refused"
       ],
       "reviewed_by": "parth-soni-10",
-      "reviewed_at": "2026-12-02T01:52:01.605Z",
-      "review_reason": "Accepted after verifying the six official source shapes and current stored report dates match the scraper output."
+      "reviewed_at": "2026-12-03T15:13:53.868Z",
+      "review_reason": "Verified the official Embassy of Ireland Beijing visa-decisions page: its sole decision file is the 01 Jan-01 Dec 2026 ODS (163,406 bytes, SHA-256 dba488..., 14,826 rows, period ending 01/12/2026), matching the stored Beijing snapshot and artifact."
     },
     "dublin": {
       "page_url": "https://www.irishimmigration.ie/visa-decisions/",
