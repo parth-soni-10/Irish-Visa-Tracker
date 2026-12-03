@@ -31,6 +31,8 @@ jobs:
     steps:
       - name: Check out repo
         uses: actions/checkout@v5
+        with:
+          token: ${{ secrets.DATA_WRITER_TOKEN || github.token }}
 
       - name: Set up Python
         uses: actions/setup-python@v6
@@ -68,7 +70,7 @@ jobs:
       - name: Publish updated history through the protected gate
         if: always() && (steps.changed.outputs.changed == 'true' || steps.track.outcome != 'success')
         env:
-          GH_TOKEN: ${{ github.token }}
+          GH_TOKEN: ${{ secrets.DATA_WRITER_TOKEN || github.token }}
         run: >-
           bash tools/publish-data-pr.sh
           "permits: record $(date -u +%F) processing dates"

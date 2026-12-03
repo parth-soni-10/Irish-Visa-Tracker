@@ -46,6 +46,8 @@ jobs:
     steps:
       - name: Check out repo
         uses: actions/checkout@v5
+        with:
+          token: ${{ secrets.DATA_WRITER_TOKEN || github.token }}
 
       - name: Set up Python
         uses: actions/setup-python@v6
@@ -142,7 +144,7 @@ jobs:
         # to update main; direct pushes are rejected by branch protection.
         if: always() && steps.invariants.outcome == 'success' && steps.build.outcome == 'success'
         env:
-          GH_TOKEN: ${{ github.token }}
+          GH_TOKEN: ${{ secrets.DATA_WRITER_TOKEN || github.token }}
         run: >-
           bash tools/publish-data-pr.sh
           "data: record $(date -u +%F) official decisions"

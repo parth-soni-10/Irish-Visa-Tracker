@@ -28,6 +28,8 @@ jobs:
     steps:
       - name: Check out repo
         uses: actions/checkout@v5
+        with:
+          token: ${{ secrets.DATA_WRITER_TOKEN || github.token }}
 
       - name: Set up Python
         uses: actions/setup-python@v6
@@ -55,7 +57,7 @@ jobs:
       - name: Publish updated data through the protected gate
         if: always()
         env:
-          GH_TOKEN: ${{ github.token }}
+          GH_TOKEN: ${{ secrets.DATA_WRITER_TOKEN || github.token }}
         run: >-
           bash tools/publish-data-pr.sh
           "timelines: sync community submissions $(date -u +%F)"
