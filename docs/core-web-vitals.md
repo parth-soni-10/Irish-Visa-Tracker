@@ -174,8 +174,9 @@ Emit `perf/field-<date>.json` so runs are diffable like `perf/BASELINE.md`.
 **0.4 Schedule it.** Add `.github/workflows/perf-field.yml` (weekly, plus
 `workflow_dispatch`) running the reader and failing the job when any gated
 path × device breaks a threshold. Needs `CLOUDFLARE_API_TOKEN` (Account
-Analytics: Read) and `CLOUDFLARE_ACCOUNT_ID` as repository secrets — neither is
-configured today, which is why `perf-field.yml` reports the gap and skips.
+Analytics: Read) and `CLOUDFLARE_ACCOUNT_ID` (a repository variable; the
+workflow falls back to a secret) — neither is configured today, which is why
+`perf-field.yml` reports the gap and skips.
 
 **0.5 Instrument interaction targets.** `#home-search` and `#landing-q` must be
 identified in the data after the next deploy, so the INP work below can be
