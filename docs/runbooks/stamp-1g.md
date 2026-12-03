@@ -7,17 +7,19 @@ The stream contract is in `data/stream-freshness.json`.
 
 ```bash
 node tools/reliability.mjs --summary
-node tools/dead-man.mjs
+node tools/monitor.mjs   # live production check; needs network access
 ```
 
 A row marked `carried_forward` is not a successful source read. The dead-man
 requires a verified row for every completed UTC day; a carried row must
-never satisfy the check. The Cloudflare monitor also probes `/data/stamp_1g.json` directly.
+never satisfy the check. The GitHub Consolidated Monitor also probes `/data/stamp_1g.json` directly.
 
-When the final attempt is blocked upstream (Cloudflare challenge, unusable
-archive copy or unavailable Save Page Now) the tracker exits 0 and records the
-attempt as `skipped` with its reason, so a red run means real breakage. The
-monitor alerts as soon as one completed UTC day has no verified observation.
+When an attempt is blocked upstream (Cloudflare challenge, unusable archive
+copy or unavailable Save Page Now) and writes only carried rows, the tracker
+exits 0 and records the attempt as `skipped` with its reason, even before the
+final 18:10 attempt. That keeps the ledger from claiming a successful read. A
+red run means real breakage; the monitor alerts as soon as one completed UTC
+day has no verified observation.
 Red is reserved for real breakage such as a parser failure, a write error or a network exception.
 
 ## Recovery

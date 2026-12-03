@@ -1259,13 +1259,16 @@ def main(argv: list[str] | None = None) -> None:
                 f"verified observation.",
                 file=sys.stderr,
             )
-            _write_attempt_outcome(args.outcome_file, f"{exc} ({streak})")
         else:
             print(
                 f"WARNING: {exc} ({streak}). The final 18:00 UTC attempt has "
                 f"not run yet.",
                 file=sys.stderr,
             )
+        # A carried-only run is never a successful observation, even when it
+        # happens before the final attempt. Record the skip so the ledger and
+        # stream freshness do not report success for a blocked morning run.
+        _write_attempt_outcome(args.outcome_file, f"{exc} ({streak})")
         return
     except requests.RequestException as exc:
         print(f"ERROR: Could not fetch the ISD website: {exc}", file=sys.stderr)
@@ -1311,6 +1314,9 @@ def main(argv: list[str] | None = None) -> None:
                 f"SKIP: {reason} The final attempt at/after 18:00 UTC will "
                 f"ask Save Page Now for a fresh capture."
             )
+            # This run changed data, but only by writing a carried placeholder.
+            # Mark it skipped so the workflow cannot record a successful read.
+            _write_attempt_outcome(args.outcome_file, reason)
             return
         today = datetime.now(timezone.utc).date()
         missing_days = missing_days_since_verified(load_history(), today)

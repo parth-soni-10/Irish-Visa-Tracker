@@ -337,6 +337,7 @@ export function streamStatus(stream, { rows = [], meta = null, attempt = null, n
     cadence_days: cadence,
     expected_runs_per_day: Number(stream.expected_runs_per_day) || 1,
     last_success_at: successAt || '',
+    last_verified_at: dataAt || '',
     last_attempt_at: lastAttemptAt || '',
     next_due_at: nextDueAt(successAt, cadence),
     age_days: age,

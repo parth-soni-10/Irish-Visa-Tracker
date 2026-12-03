@@ -68,9 +68,12 @@ test('a carried day fails the 1G stream even after a later verified day', () => 
       { run_date: '2026-12-01', run_time: '17:00:00', category: '1G', processing_date: '2026-10-03', carried_forward: true },
       { run_date: '2026-12-02', run_time: '17:00:00', category: '1G', processing_date: '2026-10-04' },
     ],
+    attempt: { attempted_at: '2026-12-03T01:44:16.000Z', outcome: 'success' },
     now: Date.parse('2026-12-03T00:17:00Z'),
   });
   assert.equal(status.status, 'failed');
+  assert.equal(status.last_success_at, '2026-12-03T01:44:16.000Z');
+  assert.equal(status.last_verified_at, '2026-12-02T17:00:00.000Z');
   assert.match(status.failure_reason, /2026-12-01/);
   assert.match(status.failure_reason, /later day does not clear/);
   assert.equal(staleStreams({ streams: [status] }, Date.parse('2026-12-03T00:17:00Z')).length, 1);

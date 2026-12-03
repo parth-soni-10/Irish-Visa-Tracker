@@ -1143,7 +1143,7 @@ class MainStaleSourceTests(unittest.TestCase):
                 return moment.astimezone(tz) if tz else moment
         return FrozenDateTime
 
-    def _run_final_archive_attempt(self, last_verified, now, args=()):
+    def _run_final_archive_attempt(self, last_verified, now, args=(), final=True):
         rows = [{
             "run_date": last_verified, "category": "1G",
             "processing_date": "2026-10-03", "lag_days": 58,
@@ -1158,7 +1158,7 @@ class MainStaleSourceTests(unittest.TestCase):
              patch.object(track_1g, "append_tracking_rows", return_value=0), \
              patch.object(track_1g, "append_carried_forward_row", return_value=1), \
              patch.object(track_1g, "load_history", return_value=rows), \
-             patch.object(track_1g, "is_final_attempt", return_value=True), \
+             patch.object(track_1g, "is_final_attempt", return_value=final), \
              patch.object(track_1g, "datetime", self._frozen_now(now)), \
              patch("sys.stdout"), patch("sys.stderr"):
             return track_1g.main(list(args))
@@ -1187,6 +1187,21 @@ class MainStaleSourceTests(unittest.TestCase):
             )
             reason = Path(outcome_file).read_text(encoding="utf-8")
         self.assertIn("2 consecutive day(s)", reason)
+
+    def test_a_morning_carried_run_also_records_skip(self):
+        # The 01:44 attempt can write a carried row while the source is
+        # blocked. It must not be recorded as success just because it ran
+        # before the final attempt.
+        with tempfile.TemporaryDirectory() as tmp:
+            outcome_file = os.path.join(tmp, "track-1g-skip-reason.txt")
+            self._run_final_archive_attempt(
+                "2026-11-30",
+                datetime(2026, 12, 1, 12, 0, tzinfo=timezone.utc),
+                args=["--outcome-file", outcome_file],
+                final=False,
+            )
+            reason = Path(outcome_file).read_text(encoding="utf-8")
+        self.assertIn("no observation for 2026-12-01", reason)
 
     @staticmethod
     def _spn_blocked_rows():
