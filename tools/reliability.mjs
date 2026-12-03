@@ -24,6 +24,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { writeJSONIfChanged } from './write-json.mjs';
+import { stamp1gMissingCompletedDays } from './dead-man.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const DATA = path.join(ROOT, 'data');
@@ -178,7 +179,14 @@ function latestTimelineSuccess(rows, meta) {
 
 function dataSuccess(stream, { rows, meta }) {
   if (stream.kind === 'stamp') {
-    return latestStampRows(rows)[0]?.observed || null;
+    const entries = latestStampRows(rows);
+    // A later row from another stamp category does not prove the 1G source
+    // was read. Use only a verified 1G row for this stream's data timestamp.
+    const entry = stream.id === 'stamp-1g'
+      ? entries.find(({ row }) => String(row.category || '1G') === '1G'
+        && /^\d{4}-\d{2}-\d{2}$/.test(String(row.processing_date || '')))
+      : entries[0];
+    return entry?.observed || null;
   }
   if (stream.kind === 'sync') {
     return latestTimelineSuccess(rows, meta);
@@ -296,24 +304,38 @@ export function streamStatus(stream, { rows = [], meta = null, attempt = null, n
     && (!successAt || String(latestFailure.attempted_at) >= successAt);
   const skipIsNewerThanSuccess = latestSkip
     && (!successAt || String(latestSkip.attempted_at) >= successAt);
+  // A later verified day does not prove an earlier carried day was read. The
+  // stream contract must surface that gap even when its last attempt succeeded,
+  // otherwise the dashboard reports `ok` while the monitor is red.
+  const missingStampDays = stream.id === 'stamp-1g'
+    ? stamp1gMissingCompletedDays(rows, now)
+    : [];
+  const dataGap = successAt && missingStampDays.length
+    ? `Stamp 1G: no verified observation for ${missingStampDays.join(', ')} `
+      + '(a later day does not clear a carried day)'
+    : '';
   const status = failureIsNewerThanSuccess
     ? 'failed'
-    : skipIsNewerThanSuccess
-      ? 'skipped'
-      : !successAt
-        ? 'unknown'
-        : stale
-          ? 'stale'
-          : 'ok';
+    : dataGap
+      ? 'failed'
+      : skipIsNewerThanSuccess
+        ? 'skipped'
+        : !successAt
+          ? 'unknown'
+          : stale
+            ? 'stale'
+            : 'ok';
   const reason = latestFailure
     ? latestFailure.reason || `last attempt ended ${latestFailure.outcome}`
-    : skipIsNewerThanSuccess
-      ? latestSkip.reason || 'last attempt was skipped'
-      : !successAt
-        ? 'no successful observation on record'
-        : stale
-          ? `no successful observation for ${age} day${age === 1 ? '' : 's'}`
-          : '';
+    : dataGap
+      ? dataGap
+      : skipIsNewerThanSuccess
+        ? latestSkip.reason || 'last attempt was skipped'
+        : !successAt
+          ? 'no successful observation on record'
+          : stale
+            ? `no successful observation for ${age} day${age === 1 ? '' : 's'}`
+            : '';
   return {
     id: stream.id,
     name: stream.name,
@@ -322,6 +344,7 @@ export function streamStatus(stream, { rows = [], meta = null, attempt = null, n
     cadence_days: cadence,
     expected_runs_per_day: Number(stream.expected_runs_per_day) || 1,
     last_success_at: successAt || '',
+    last_verified_at: dataAt || '',
     last_attempt_at: lastAttemptAt || '',
     next_due_at: nextDueAt(successAt, cadence),
     age_days: age,

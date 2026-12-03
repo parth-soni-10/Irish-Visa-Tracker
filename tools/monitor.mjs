@@ -86,7 +86,7 @@ async function checkStamp1G() {
     const rows = parseJson(text);
     if (response.status !== 200 || !Array.isArray(rows)) {
       failures.push(`stamp 1G: HTTP ${response.status}, stamp_1g.json is missing or not an array`);
-      return;
+      return false;
     }
     const last = stamp1gLastVerified(rows);
     const missing = stamp1gMissingDays(rows);
@@ -97,15 +97,17 @@ async function checkStamp1G() {
     // a later day's success must not hide the earlier gap.
     if (stamp1gMissingCompletedDays(rows).length) {
       failures.push(formatMissingCompletedDay(rows));
-      return;
+      return false;
     }
     if (stamp1gIsStale(rows)) {
       failures.push(formatStaleStamp1G(rows));
-      return;
+      return false;
     }
     console.log(`PASS stamp 1G (last verified ${last || 'none'}, ${Number.isFinite(missing) ? missing : 'unknown'} missing day(s); alert at one completed day)`);
+    return true;
   } catch (error) {
     failures.push(`stamp 1G: ${String(error.message || error).slice(0, 300)}`);
+    return false;
   }
 }
 
@@ -127,7 +129,7 @@ async function checkFreshness() {
   }
 }
 
-async function checkStreams() {
+async function checkStreams({ skipStamp1G = false } = {}) {
   try {
     const { response, text } = await get('/data/stream-freshness.json');
     const freshness = parseJson(text);
@@ -136,10 +138,21 @@ async function checkStreams() {
       failures.push(`streams: HTTP ${response.status}, missing generated_at/streams`);
       return;
     }
-    const stale = staleStreams(freshness);
+    // The raw 1G data check owns a missing-day failure. Filter the same 1G
+    // stream entry after that check fails so one gap is not alerted twice; if
+    // the raw data is current, the stream still reports a stopped workflow.
+    const skipped = skipStamp1G
+      ? freshness.streams.filter((stream) => stream && stream.id === 'stamp-1g').length
+      : 0;
+    const stale = staleStreams(freshness, Date.now(), {
+      skipIds: skipStamp1G ? ['stamp-1g'] : [],
+    });
     for (const stream of stale) failures.push(`streams: ${formatStaleStream(stream)}`);
     if (stale.length) return;
-    console.log(`PASS streams (${freshness.streams.length} streams current)`);
+    console.log(
+      `PASS streams (${freshness.streams.length - skipped} streams current` +
+      `${skipped ? '; Stamp 1G checked from raw data' : ''})`
+    );
   } catch (error) {
     failures.push(`streams: ${String(error.message || error).slice(0, 300)}`);
   }
@@ -147,8 +160,8 @@ async function checkStreams() {
 
 await checkHealth();
 await checkFreshness();
-await checkStreams();
-await checkStamp1G();
+const stamp1gOk = await checkStamp1G();
+await checkStreams({ skipStamp1G: !stamp1gOk });
 
 if (failures.length) {
   const message = [

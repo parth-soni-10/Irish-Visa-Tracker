@@ -158,9 +158,11 @@ export function formatStaleStamp1G(rows, now = Date.now()) {
  * contract: a successful observation, the last attempt and a reason when the
  * latest attempt failed. A missing record is not healthy.
  */
-export function staleStreams(freshness, now = Date.now()) {
+export function staleStreams(freshness, now = Date.now(), { skipIds = [] } = {}) {
+  const skipped = new Set(skipIds);
   return ((freshness && freshness.streams) || []).filter((stream) => {
     if (!stream) return false;
+    if (skipped.has(stream.id)) return false;
     if (stream.status === 'failed' || stream.status === 'unknown') return true;
     const last = Date.parse(stream.last_success_at || '');
     if (!Number.isFinite(last)) return true;
