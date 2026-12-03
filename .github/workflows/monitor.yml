@@ -190,21 +190,9 @@ jobs:
       # check (for example coverage on a non-Monday) is not a failure.
       - name: Build the failed-check summary
         id: failed
-        run: |
-          checks=()
-          if [ "${{ needs.uptime.result }}" = "failure" ]; then
-            checks+=("uptime/freshness/1G")
-          fi
-          if [ "${{ needs.funnel.result }}" = "failure" ]; then
-            checks+=("funnel")
-          fi
-          if [ "${{ needs.latency.result }}" = "failure" ]; then
-            checks+=("latency")
-          fi
-          if [ "${{ needs.coverage.result }}" = "failure" ]; then
-            checks+=("coverage")
-          fi
-          printf 'checks=%s\n' "$(IFS=', '; echo "${checks[*]}")" >> "$GITHUB_OUTPUT"
+        env:
+          NEEDS_JSON: ${{ toJSON(needs) }}
+        run: node tools/summarize-failed-checks.mjs
 
       - name: Send one failure alert
         env:
@@ -223,22 +211,9 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           ALERT_WEBHOOK_URL: ${{ secrets.ALERT_WEBHOOK_URL }}
+          WORKFLOW_NAME: Consolidated monitor
           FAILED_CHECKS: ${{ steps.failed.outputs.checks }}
           WORKFLOW_EVENT: ${{ github.event_name }}
           WORKFLOW_RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
-        run: |
-          if [ -n "${ALERT_WEBHOOK_URL}" ]; then
-            echo "ALERT_WEBHOOK_URL is set; the webhook carried this failure."
-            exit 0
-          fi
-          title="Monitor failure"
-          body=$(printf 'Consolidated monitor failed.\n\n- Failed checks: %s\n- Trigger: %s\n- Run: %s\n- Detected: %s\n\nSet the ALERT_WEBHOOK_URL repository secret to route these to Slack, Teams, Discord or Telegram instead of this issue.' \
-            "${FAILED_CHECKS}" "${WORKFLOW_EVENT}" "${WORKFLOW_RUN_URL}" "$(date -u +'%Y-%m-%d %H:%M UTC')")
-          existing=$(gh issue list --state open --limit 100 --json number,title \
-            --jq '.[] | "\(.number)\t\(.title)"' | awk -F'\t' -v title="${title}" '$2 == title { print $1; exit }')
-          if [ -n "${existing}" ]; then
-            gh issue comment "${existing}" --body "${body}"
-            echo "Commented on issue #${existing}."
-          else
-            gh issue create --title "${title}" --body "${body}"
-          fi
+          ISSUE_TITLE: Monitor failure
+        run: node tools/record-failure-issue.mjs
