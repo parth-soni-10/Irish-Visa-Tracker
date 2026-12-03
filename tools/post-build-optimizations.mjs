@@ -64,9 +64,8 @@ function removeCloudflareInsightsFromCSP() {
   const headersPath = path.join(distDir, '_headers');
   let headers = fs.readFileSync(headersPath, 'utf8');
   
-  // Ensure CSP has cloudflareinsights in script-src but NOT in connect-src
-  // Cloudflare Pages auto-injects the beacon script, so we need it in script-src
-  // but we don't need it in connect-src (it's a script, not a fetch)
+  // Ensure CSP has cloudflareinsights in script-src AND connect-src
+  // Cloudflare Pages auto-injects beacon.min.js which makes fetch to cloudflareinsights.com
   
   // Ensure script-src has cloudflareinsights
   if (!headers.includes('static.cloudflareinsights.com')) {
@@ -76,11 +75,17 @@ function removeCloudflareInsightsFromCSP() {
     );
   }
   
-  // Ensure connect-src does NOT have cloudflareinsights
-  headers = headers.replace(/https:\/\/cloudflareinsights\.com\s*;?\s*/g, '');
+  // Ensure connect-src HAS cloudflareinsights (for RUM beacon fetch).
+  // Check the directive itself: script-src also contains cloudflareinsights.com.
+  if (!/connect-src[^;]*https:\/\/cloudflareinsights\.com/.test(headers)) {
+    headers = headers.replace(
+      /connect-src ([^;]*);/,
+      'connect-src $1 https://cloudflareinsights.com;'
+    );
+  }
   
   fs.writeFileSync(headersPath, headers);
-  console.log('Updated CSP for Cloudflare Insights (script-src only, not connect-src)');
+  console.log('Updated CSP for Cloudflare Insights (script-src + connect-src)');
 }
 
 function removeCloudflareInsightsFromPreconnect() {
