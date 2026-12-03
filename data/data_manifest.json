@@ -1,30 +1,30 @@
 {
-  "generated_at": "2026-12-02T15:55:40.646Z",
+  "generated_at": "2026-12-03T08:05:11.553Z",
   "offices": [
     {
       "slug": "new-delhi",
       "name": "New Delhi",
       "source_url": "https://www.ireland.ie/en/india/newdelhi/services/visas/processing-times-and-decisions/",
-      "source_file": "https://www.ireland.ie/5411/20261201_NDVO_Visa_Decisions.ods",
+      "source_file": "https://www.ireland.ie/5420/20261202_NDVO_Visa_Decisions.ods",
       "source_name": "Embassy of Ireland, New Delhi",
-      "report_date": "2026-12-01",
-      "as_of": "2026-12-02",
-      "fetched_at": "2026-12-02T08:48:35.431Z",
+      "report_date": "2026-12-02",
+      "as_of": "2026-12-03",
+      "fetched_at": "2026-12-03T08:03:34.310Z",
       "status": "official",
       "note": null,
-      "decisions": 44785,
-      "archive_decisions": 44785,
+      "decisions": 44973,
+      "archive_decisions": 44973,
       "historical_decisions": 0,
       "archive_reports": [
         {
-          "report_date": "2026-12-01",
-          "decisions": 44785
+          "report_date": "2026-12-02",
+          "decisions": 44973
         }
       ],
-      "approved": 37672,
-      "refused": 7113,
+      "approved": 37789,
+      "refused": 7184,
       "corrections": 0,
-      "added": 0
+      "added": 189
     },
     {
       "slug": "beijing",
@@ -313,10 +313,10 @@
       "source_file": "https://www.irishimmigration.ie/visa-decisions/",
       "source_name": "Immigration Service Delivery, Dublin Visa Office",
       "report_date": "2026-11-30",
-      "as_of": "2026-12-02",
+      "as_of": "2026-12-03",
       "fetched_at": "2026-11-30T10:19:32.968Z",
       "status": "error",
-      "note": "HTTP 403 for https://www.irishimmigration.ie/visa-decisions/?_cb=1796226921665; the Internet Archive lookup failed (archive copy HTTP 429 for https://www.irishimmigration.ie/visa-decisions/); Save Page Now also failed: Save Page Now refused the capture with HTTP 520 (Wayback Machine Keep the news in the Wayback Machine. Sign Fight for the Future's letter . Close banner Please Don't Scroll Past This Can you chip in? The Wayback Machine is fighting for universal access to quality information; we keep the ).",
+      "note": "HTTP 403 for https://www.irishimmigration.ie/visa-decisions/?_cb=1796285029682; the newest Internet Archive capture (2026-11-22) is not newer than the stored snapshot (2026-11-30); Save Page Now also failed: Save Page Now refused the capture with HTTP 520 (Wayback Machine Keep the news in the Wayback Machine. Sign Fight for the Future's letter . Close banner Please Don't Scroll Past This Can you chip in? The Wayback Machine is fighting for universal access to quality information; we keep the ).",
       "decisions": 4848,
       "archive_decisions": 4848,
       "historical_decisions": 0,
