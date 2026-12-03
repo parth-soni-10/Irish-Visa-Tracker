@@ -7,10 +7,16 @@ name: Consolidated Monitor
 #
 # Each check job must fail on a real problem but must not send its own webhook.
 # The single notify job turns any combination of failed checks into one alert.
+#
+# This workflow was added with a six-hour schedule, but GitHub never created a
+# schedule-triggered run. The explicit hour list is a new cron string so GitHub
+# re-registers the schedule; the uptime job also runs on an unexpected schedule
+# string rather than depending on github.event.schedule alone. Keep the test in
+# sync.
 on:
   workflow_dispatch: {}
   schedule:
-    - cron: '17 */6 * * *' # uptime, freshness, streams and Stamp 1G
+    - cron: '17 0,6,12,18 * * *' # uptime, freshness, streams and Stamp 1G
     - cron: '15 6 * * *'   # funnel instrumentation and search latency
     - cron: '0 6 * * 1'    # weekly search coverage
 
@@ -25,7 +31,10 @@ permissions:
 jobs:
   uptime:
     name: Uptime, freshness, streams and Stamp 1G
-    if: github.event_name == 'workflow_dispatch' || github.event.schedule == '17 */6 * * *'
+    # Run on manual and six-hour triggers. The final clause catches an
+    # unexpected schedule string without adding duplicate probes to the daily
+    # 06:15 and weekly 06:00 check runs.
+    if: github.event_name == 'workflow_dispatch' || github.event.schedule == '17 0,6,12,18 * * *' || (github.event_name == 'schedule' && github.event.schedule != '15 6 * * *' && github.event.schedule != '0 6 * * 1')
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
