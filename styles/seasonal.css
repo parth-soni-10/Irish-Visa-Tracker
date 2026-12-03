@@ -22,6 +22,15 @@
 .seasonal-cta { align-self: flex-start; font-weight: 600; text-decoration: none; color: var(--bp-accent); }
 .seasonal-cta:hover { text-decoration: underline; }
 
+@media (max-width: 760px) {
+  /* A card CTA should be a thumb-sized target, not one 26px line. */
+  .seasonal-cta {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+}
+
 @media (max-width: 640px) {
   .seasonal-index { grid-template-columns: 1fr; }
 }
