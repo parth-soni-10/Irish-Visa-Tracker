@@ -6,6 +6,11 @@
 # per-run data branch, opens a PR, approves the token-created Tests run, waits
 # for the checks, squash-merges, and queues the production deploy.
 #
+# Main can advance while the seven checks are running. When that leaves the PR
+# behind, the helper updates the branch, approves the new Tests run, waits for
+# it, and retries the merge. A failed publish leaves the branch and PR in place
+# with a diagnostic comment so the observation is never silently discarded.
+#
 #   bash tools/publish-data-pr.sh "data: record 2026-12-02" [paths...]
 #
 # With no paths, every staged change is committed (the scrape job's generated
@@ -38,6 +43,18 @@ if git diff --staged --quiet; then
   exit 0
 fi
 
+pr_number=""
+publish_complete=false
+cleanup() {
+  local status=$?
+  if (( status != 0 )) && [[ "$publish_complete" != "true" && -n "$pr_number" ]]; then
+    gh pr comment "$pr_number" --repo "$GITHUB_REPOSITORY" \
+      --body "The protected data publish gate failed for this branch. The branch and PR are retained for inspection. Run: ${GITHUB_SERVER_URL:-https://github.com}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}" \
+      || true
+  fi
+}
+trap cleanup EXIT
+
 git commit -m "$message"
 branch="data/ci-${GITHUB_RUN_ID}"
 git push origin "HEAD:refs/heads/${branch}"
@@ -56,40 +73,85 @@ fi
 # A token-created PR can pause at action_required. Approve only the Tests run
 # for this generated data branch, then wait for the terminal state to clear
 # before asking gh to watch it.
-run_id=""
-for _ in $(seq 1 60); do
-  run_id="$(gh run list --repo "$GITHUB_REPOSITORY" --workflow Tests \
-    --event pull_request --branch "$branch" --limit 1 \
-    --json databaseId --jq '.[0].databaseId // empty')"
-  if [[ -n "$run_id" ]]; then
-    break
-  fi
-  sleep 5
-done
-if [[ -z "$run_id" ]]; then
-  echo "::error::could not find the Tests PR run for $branch" >&2
-  exit 1
-fi
-
-run_state="$(gh run view "$run_id" --repo "$GITHUB_REPOSITORY" \
-  --json status,conclusion --jq '.status + "/" + (.conclusion // "")')"
-if [[ "$run_state" == "completed/action_required" ]]; then
-  gh api -X POST "repos/$GITHUB_REPOSITORY/actions/runs/$run_id/approve"
-  for _ in $(seq 1 20); do
-    run_state="$(gh run view "$run_id" --repo "$GITHUB_REPOSITORY" \
-      --json status,conclusion --jq '.status + "/" + (.conclusion // "")')"
-    if [[ "$run_state" != "completed/action_required" ]]; then
-      break
+find_tests_run() {
+  local branch_name="$1"
+  local previous_run="${2:-}"
+  local candidate=""
+  for _ in $(seq 1 90); do
+    candidate="$(gh run list --repo "$GITHUB_REPOSITORY" --workflow Tests \
+      --event pull_request --branch "$branch_name" --limit 1 \
+      --json databaseId --jq '.[0].databaseId // empty')"
+    if [[ -n "$candidate" && "$candidate" != "$previous_run" ]]; then
+      printf '%s\n' "$candidate"
+      return 0
     fi
     sleep 5
   done
-fi
+  return 1
+}
 
-gh run watch "$run_id" --repo "$GITHUB_REPOSITORY" --exit-status
-gh pr merge "$pr_number" --repo "$GITHUB_REPOSITORY" --squash --delete-branch
+approve_and_watch() {
+  local run_id="$1"
+  local run_state
+  run_state="$(gh run view "$run_id" --repo "$GITHUB_REPOSITORY" \
+    --json status,conclusion --jq '.status + "/" + (.conclusion // "")')"
+  if [[ "$run_state" == "completed/action_required" ]]; then
+    gh api -X POST "repos/$GITHUB_REPOSITORY/actions/runs/$run_id/approve"
+    for _ in $(seq 1 20); do
+      run_state="$(gh run view "$run_id" --repo "$GITHUB_REPOSITORY" \
+        --json status,conclusion --jq '.status + "/" + (.conclusion // "")')"
+      if [[ "$run_state" != "completed/action_required" ]]; then
+        break
+      fi
+      sleep 5
+    done
+  fi
+  gh run watch "$run_id" --repo "$GITHUB_REPOSITORY" --exit-status
+}
+
+run_id="$(find_tests_run "$branch")" || {
+  echo "::error::could not find the Tests PR run for $branch" >&2
+  exit 1
+}
+approve_and_watch "$run_id"
+
+behind_retries=0
+merge_attempts=0
+while true; do
+  merge_state="$(gh pr view "$pr_number" --repo "$GITHUB_REPOSITORY" \
+    --json mergeStateStatus --jq '.mergeStateStatus // ""')"
+  if [[ "$merge_state" == "BEHIND" ]]; then
+    if (( behind_retries >= 2 )); then
+      echo "::error::main kept advancing; giving up after two branch updates" >&2
+      exit 1
+    fi
+    behind_retries=$((behind_retries + 1))
+    echo "::warning::main advanced while checks ran; updating ${branch} and retrying the gate."
+    gh pr update-branch "$pr_number" --repo "$GITHUB_REPOSITORY"
+    new_run_id="$(find_tests_run "$branch" "$run_id")" || {
+      echo "::error::could not find the Tests run after updating $branch" >&2
+      exit 1
+    }
+    run_id="$new_run_id"
+    approve_and_watch "$run_id"
+    continue
+  fi
+
+  if gh pr merge "$pr_number" --repo "$GITHUB_REPOSITORY" --squash --delete-branch; then
+    break
+  fi
+  merge_attempts=$((merge_attempts + 1))
+  if (( merge_attempts >= 3 )); then
+    echo "::error::could not merge PR #$pr_number after three attempts" >&2
+    exit 1
+  fi
+  echo "::warning::merge attempt $merge_attempts failed for PR #$pr_number; retrying."
+  sleep 10
+done
 
 # A push made with GITHUB_TOKEN does not start a workflow. Queue the full gate
 # for the new main commit so the merged data is actually deployed.
 gh workflow run Tests --repo "$GITHUB_REPOSITORY" --ref main
+publish_complete=true
 
 echo "committed=true" >> "${GITHUB_OUTPUT:-/dev/null}"
