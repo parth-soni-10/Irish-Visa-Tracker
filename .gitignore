@@ -19,6 +19,9 @@ perf/raw/
 .env
 .env.*
 
+# Local git worktrees are workspace state, not repository content.
+.worktrees/
+
 # Local dependencies and generated build/test output
 node_modules/
 .functions-build/
