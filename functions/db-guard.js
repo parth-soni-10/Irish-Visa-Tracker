@@ -11,17 +11,33 @@
 export const PREVIEW_READ_ONLY = Symbol.for('irish-visa-tracker.preview-read-only');
 
 const WRITE_METHODS = new Set([
-  'prepare', 'exec', 'batch', 'run', 'insert', 'update', 'delete', 'create',
-  'drop', 'alter', 'truncate'
+  'prepare', 'exec', 'batch', 'withsession', 'run', 'insert', 'update',
+  'delete', 'create', 'drop', 'alter', 'truncate'
 ]);
 
 const READ_ONLY_START = /^\s*(?:select|explain)\b/i;
 const READ_ONLY_PRAGMA = /^\s*pragma\s+(?:table_info|table_xinfo|index_list|index_info|foreign_key_list|database_list|compile_options)\b/i;
 const MUTATING_KEYWORD = /\b(?:insert|update|delete|replace|create|drop|alter|attach|detach|vacuum|reindex|truncate)\b/i;
 
+function isPreviewUrl(value) {
+  try {
+    const hostname = new URL(String(value || '')).hostname.toLowerCase();
+    // Cloudflare previews use <hash>.<project>.pages.dev; the production
+    // pages.dev hostname has one fewer label. Custom domains are not guessed.
+    return hostname.endsWith('.pages.dev') && hostname.split('.').length > 3;
+  } catch {
+    return false;
+  }
+}
+
 export function isPreviewEnvironment(env) {
   const branch = String((env && env.CF_PAGES_BRANCH) || '').trim();
-  return Boolean(branch) && branch !== 'main';
+  if (branch) return branch !== 'main';
+  // Cloudflare normally injects CF_PAGES_BRANCH. If it is missing, a
+  // preview-looking Pages URL still gets the guard; a production hostname
+  // (including the custom domain) stays writable rather than risking an
+  // outage from a missing deployment variable.
+  return Boolean(env && env.CF_PAGES) && isPreviewUrl(env.CF_PAGES_URL);
 }
 
 function isReadOnlySql(sql) {
@@ -49,7 +65,8 @@ function createReadOnlyProxy(db, env) {
       return function blockedWrite(...args) {
         // `prepare()` is how D1 receives most reads; the SQL decides whether
         // the prepared statement is safe. Bulk exec/batch have no read-only
-        // mode and are always blocked.
+        // mode and are always blocked. `withSession()` returns a session with
+        // its own unguarded prepare/exec/batch methods, so block the factory.
         const isRead = prop.toLowerCase() === 'prepare' && isReadOnlySql(args[0]);
         if (isRead) return Reflect.apply(target[prop], target, args);
         throw new Error(
