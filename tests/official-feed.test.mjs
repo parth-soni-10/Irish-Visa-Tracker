@@ -90,6 +90,16 @@ test("feed is one item per official report, newest first, with no applicant rows
 })();
 });
 
+test('Dublin feed links to the current ISD decisions page', () => {
+  const feed = buildOfficialFeed({
+    offices: {
+      dublin: [{ report_date: '2026-11-30', decisions: 4848 }]
+    }
+  }, { manifest });
+
+  assert.equal(feed.entries[0].source_page, 'https://www.irishimmigration.ie/visa-decisions/');
+});
+
 test('RSS escapes XML and uses a stable guid', () => {
   const xml = buildRssFeed(buildOfficialFeed(reports, { manifest, baseUrl: 'https://tracker.test' }));
   assert.match(xml, /^<\?xml version="1.0" encoding="UTF-8"\?>/);
