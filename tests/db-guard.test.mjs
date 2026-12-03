@@ -46,18 +46,14 @@ test('preview blocks writes before they reach D1', () => {
   assert.equal(db.prepared.length, 0);
 });
 
-test('a preview Pages URL is guarded when the branch variable is absent', () => {
+test('a missing branch is not inferred from the deployment URL', () => {
+  // CF_PAGES_URL is hash-based for production too, so it cannot distinguish a
+  // preview. Without the branch signal, keep production writable rather than
+  // turning a missing deployment variable into a read-only outage.
   assert.equal(isPreviewEnvironment({
     CF_PAGES: '1',
     CF_PAGES_URL: 'https://abc123.irishvisaupdatetracker.pages.dev'
-  }), true);
-  assert.equal(isPreviewEnvironment({
-    CF_PAGES: '1',
-    CF_PAGES_URL: 'https://irishvisaupdatetracker.pages.dev'
   }), false);
-  // No Pages URL and no branch: keep production writable rather than turning
-  // a missing deployment variable into a read-only outage.
-  assert.equal(isPreviewEnvironment({ CF_PAGES: '1' }), false);
 });
 
 test('preview allows reads, read-only CTEs and read-only pragmas', () => {
