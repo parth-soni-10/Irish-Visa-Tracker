@@ -46,14 +46,19 @@ test('preview blocks writes before they reach D1', () => {
   assert.equal(db.prepared.length, 0);
 });
 
-test('a missing branch is not inferred from the deployment URL', () => {
+test('a Pages deployment without a branch fails closed', () => {
   // CF_PAGES_URL is hash-based for production too, so it cannot distinguish a
-  // preview. Without the branch signal, keep production writable rather than
-  // turning a missing deployment variable into a read-only outage.
+  // preview. A deployed environment that cannot prove it is `main` must not
+  // hand out the writable production binding.
   assert.equal(isPreviewEnvironment({
     CF_PAGES: '1',
     CF_PAGES_URL: 'https://abc123.irishvisaupdatetracker.pages.dev'
-  }), false);
+  }), true);
+
+  // A bare unit-test environment is not a Pages deployment. Direct imports
+  // can still pass a mock DB without a branch.
+  assert.equal(isPreviewEnvironment({}), false);
+  assert.equal(isPreviewEnvironment({ DB: mockDb() }), false);
 });
 
 test('preview allows reads, read-only CTEs and read-only pragmas', () => {
