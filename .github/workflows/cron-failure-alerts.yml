@@ -23,6 +23,9 @@ on:
       - Archive integrity scrub
       - Source fallback canary
       - Source contract probe
+      # The field CWV gate has no notifier of its own, so a weekly failure
+      # would otherwise reach only the account that last edited the file.
+      - Field Core Web Vitals
     types: [completed]
 
 permissions:

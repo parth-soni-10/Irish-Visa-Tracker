@@ -20,6 +20,9 @@ concurrency:
 jobs:
   test:
     runs-on: ubuntu-latest
+    # Every other job is bounded; without a bound a hung fetch inside
+    # `node --test` held this job (and the deploy that needs it) for hours.
+    timeout-minutes: 20
     steps:
       - name: Check out repo
         uses: actions/checkout@v5
