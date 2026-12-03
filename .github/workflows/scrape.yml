@@ -42,6 +42,16 @@ jobs:
     steps:
       - name: Check out repo
         uses: actions/checkout@v5
+        with:
+          token: ${{ secrets.DATA_WRITER_TOKEN || github.token }}
+
+      - name: Get GitHub App token for protected branch push
+        if: env.DATA_WRITER_APP_ID != ''
+        id: app-token
+        uses: ./.github/actions/get-app-token
+        with:
+          app-id: ${{ secrets.DATA_WRITER_APP_ID }}
+          private-key: ${{ secrets.DATA_WRITER_PRIVATE_KEY }}
 
       - name: Set up Python
         uses: actions/setup-python@v6
@@ -133,6 +143,8 @@ jobs:
         # to. Invariants and the build still have to pass, so invalid data or
         # stale derived pages are never committed.
         if: always() && steps.invariants.outcome == 'success' && steps.build.outcome == 'success'
+        env:
+          GIT_PUSH_TOKEN: ${{ steps.app-token.outputs.token || secrets.DATA_WRITER_TOKEN || github.token }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
@@ -147,7 +159,7 @@ jobs:
           # future run's problem: a scrape observation must not disappear from
           # the only run that saw it.
           for attempt in 1 2 3 4 5; do
-            if git push origin HEAD:main; then
+            if git push https://x-access-token:${GIT_PUSH_TOKEN}@github.com/${{ github.repository }}.git HEAD:main; then
               echo "committed=true" >> "$GITHUB_OUTPUT"
               echo "pushed on attempt $attempt"
               exit 0
@@ -167,7 +179,7 @@ jobs:
         # strand the data commit on main with no run to publish it.
         if: always() && steps.commit.outputs.committed == 'true'
         env:
-          GH_TOKEN: ${{ github.token }}
+          GH_TOKEN: ${{ secrets.DATA_WRITER_TOKEN || github.token }}
         run: gh workflow run Tests --ref main
 
       # The retention workflow is manual-only, so the daily purge rides this

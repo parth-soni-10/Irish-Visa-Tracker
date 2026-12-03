@@ -59,6 +59,16 @@ jobs:
     steps:
       - name: Check out repo
         uses: actions/checkout@v5
+        with:
+          token: ${{ secrets.DATA_WRITER_TOKEN || github.token }}
+
+      - name: Get GitHub App token for protected branch push
+        if: env.DATA_WRITER_APP_ID != ''
+        id: app-token
+        uses: ./.github/actions/get-app-token
+        with:
+          app-id: ${{ secrets.DATA_WRITER_APP_ID }}
+          private-key: ${{ secrets.DATA_WRITER_PRIVATE_KEY }}
 
       - name: Set up Python
         uses: actions/setup-python@v6
@@ -139,6 +149,8 @@ jobs:
       # fires.
       - name: Commit updated history
         if: always()
+        env:
+          GIT_PUSH_TOKEN: ${{ steps.app-token.outputs.token || secrets.DATA_WRITER_TOKEN || github.token }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
@@ -153,7 +165,7 @@ jobs:
           # this script only ever writes its own run date - tomorrow's run
           # cannot re-derive it.
           for attempt in 1 2 3 4 5; do
-            if git push; then
+            if git push https://x-access-token:${GIT_PUSH_TOKEN}@github.com/${{ github.repository }}.git; then
               echo "pushed on attempt $attempt"
               exit 0
             fi

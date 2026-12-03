@@ -22,6 +22,9 @@
   use Telegram or browser push.
 - Scheduled work: GitHub Actions, because Pages Functions do not support cron
   triggers. Alert and digest endpoints require `X-Cron-Secret`.
+- Data workflows (scrape, track_1g, track_permits, timelines) push to `main` via
+  a GitHub App with "bypass branch protection" permission. See `docs/github-app-setup.md`
+  for setup. The App token takes priority over `DATA_WRITER_TOKEN` and `GITHUB_TOKEN`.
 
 ## Data model
 
