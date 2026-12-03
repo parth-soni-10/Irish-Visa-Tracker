@@ -100,7 +100,7 @@ async function main() {
     if (!response.ok) throw new Error(`HTTP ${response.status}`);
   } catch (error) {
     console.error(`Dev server not responding on ${BASE_URL} (${error.message})`);
-    console.log('Run: npx wrangler pages dev . --port ' + (new URL(BASE_URL).port || '8788'));
+    console.log('Run: npx wrangler pages dev . --port ' + (new URL(BASE_URL).port || '8788') + ' --binding CF_PAGES_BRANCH=main');
     process.exit(1);
   }
 

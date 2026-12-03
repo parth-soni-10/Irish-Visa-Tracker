@@ -37,7 +37,7 @@ export default defineConfig({
   webServer: process.env.E2E_BASE_URL
     ? undefined
     : {
-        command: `npx wrangler@4.170.0 pages dev .pages-dist --port ${port}`,
+        command: `npx wrangler@4.170.0 pages dev .pages-dist --port ${port} --binding CF_PAGES_BRANCH=main`,
         url: baseURL + '/',
         reuseExistingServer: !process.env.CI,
         timeout: 120000,

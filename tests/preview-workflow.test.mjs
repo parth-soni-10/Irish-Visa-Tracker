@@ -39,6 +39,21 @@ test('preview builds its own tree and deploys the PR branch alias', () => {
   assert.doesNotMatch(preview, /actions\/download-artifact/);
 });
 
+test('every Wrangler dev server runs in production mode', () => {
+  const files = [
+    ['test.yml', tests],
+    ['playwright.config.js', fs.readFileSync(new URL('../playwright.config.js', import.meta.url), 'utf8')],
+    ['playwright.visual.config.js', fs.readFileSync(new URL('../playwright.visual.config.js', import.meta.url), 'utf8')]
+  ];
+  for (const [name, body] of files) {
+    const commands = body.split(/\r?\n/).filter((line) => /wrangler@4\.170\.0 pages dev/.test(line));
+    assert.ok(commands.length > 0, `${name} should start a Wrangler dev server`);
+    for (const command of commands) {
+      assert.match(command, /--binding CF_PAGES_BRANCH=main/, `${name} must not run its local server in preview mode`);
+    }
+  }
+});
+
 test('the Tests workflow keeps the seven required job names', () => {
   for (const job of ['test', 'accessibility', 'chrome', 'qa-sweep', 'e2e', 'webkit', 'lighthouse']) {
     assert.match(tests, new RegExp(`^  ${job}:`, 'm'), `${job} must remain a stable required check`);
