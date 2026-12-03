@@ -422,7 +422,7 @@
   "errors": [
     "Search Console credentials were not provided; the seeded Search Console section was kept.",
     "Bing Webmaster credentials were not provided; the seeded Bing section was kept.",
-    "CLOUDFLARE_API_TOKEN is not set; the seeded Cloudflare section was kept."
+    "Cloudflare Web Analytics: not authorized for that account"
   ],
   "indexing_scorecard": {
     "checked_at": "2026-11-28",
