@@ -70,8 +70,9 @@ them is an administrative action, not a code change.
 `.github/workflows/preview.yml` runs on `pull_request` for opened, synchronised
 and reopened same-repository PRs.
 
-- It builds with `npm ci --ignore-scripts` and `npm run build` in its own run.
-  It does not depend on an artifact from the Tests workflow.
+- It checks out the PR head commit (not a synthetic merge commit), builds with
+  `npm ci --ignore-scripts` and `npm run build` in its own run. It does not
+  depend on an artifact from the Tests workflow.
 - It deploys with pinned `wrangler@4.170.0` to the branch alias
   `pr-<number>` in the existing Cloudflare Pages project.
 - The stable URL is
@@ -92,7 +93,12 @@ and reopened same-repository PRs.
 The preview uses the same Cloudflare Pages project and therefore the same D1
 binding as production. Writes are blocked centrally, not endpoint by endpoint:
 
-1. `functions/_middleware.js` wraps `env.DB` for every Pages Function request.
+1. `functions/_middleware.js` rejects unsafe preview requests before routing:
+   only `GET`, `HEAD`, `OPTIONS` and the read-only POST APIs `/api/search`,
+   `/api/predict` and `/api/checklist` are allowed. Admin paths and the
+   GET-based `/api/push/unsubscribe` are blocked outright. This prevents a
+   preview from reaching Telegram, push, alert, digest, scraper or retention
+   handlers even when the D1 binding is read-only.
 2. `functions/db-guard.js` treats any `CF_PAGES_BRANCH` other than `main` as a
    preview and exposes only read SQL (`SELECT`, read-only CTEs and safe
    `PRAGMA` forms). A Pages deployment with no branch fails closed; a bare local
@@ -100,8 +106,9 @@ binding as production. Writes are blocked centrally, not endpoint by endpoint:
 3. `prepare`, `exec`, `batch` and `withSession` cannot be used to mutate data
    from a preview branch. `ensureSchema` skips bootstrap instead of turning the
    read-only binding into a 500.
-4. `tests/db-guard.test.mjs` verifies the guard, the middleware replacement, the
-   missing-branch fail-closed behavior and the preview write rejection.
+4. `tests/db-guard.test.mjs` verifies the request boundary, the D1 guard, the
+   middleware replacement, the missing-branch fail-closed behavior and the
+   preview write rejection.
 
 This is the chosen isolation model: a central read-only guard rather than a
 second preview D1 database. It prevents writes, but it does **not** prevent a

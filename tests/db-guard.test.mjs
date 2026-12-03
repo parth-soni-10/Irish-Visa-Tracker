@@ -121,6 +121,71 @@ test('middleware mutates the env every downstream handler reads', async () => {
   assert.equal(production.env, productionEnv);
 });
 
+test('preview rejects mutating HTTP routes before handlers run', async () => {
+  const db = mockDb();
+  const env = { CF_PAGES_BRANCH: 'pr-123', DB: db };
+  for (const [method, path] of [
+    ['POST', '/api/telegram/start'],
+    ['POST', '/api/push/subscribe'],
+    ['POST', '/api/admin/retention'],
+    ['DELETE', '/api/admin/tokens'],
+    ['POST', '/api/events'],
+    ['POST', '/api/predict/feedback'],
+    ['GET', '/api/push/unsubscribe']
+  ]) {
+    let reached = false;
+    const response = await installGuard({
+      env,
+      request: new Request(`https://pr-123.irishvisaupdatetracker.pages.dev${path}`, { method }),
+      async next() {
+        reached = true;
+        return new Response('handler should not run');
+      }
+    });
+    assert.equal(response.status, 405, `${method} ${path}`);
+    assert.equal(reached, false, `${method} ${path} reached the handler`);
+    assert.equal(db.prepared.length, 0, `${method} ${path} touched D1`);
+  }
+});
+
+test('preview allows reads and the three read-only POST APIs', async () => {
+  const env = { CF_PAGES_BRANCH: 'pr-123', DB: mockDb() };
+  for (const [method, path] of [
+    ['GET', '/api/health'],
+    ['HEAD', '/api/health'],
+    ['POST', '/api/search'],
+    ['POST', '/api/predict'],
+    ['POST', '/api/checklist']
+  ]) {
+    let reached = false;
+    const response = await installGuard({
+      env,
+      request: new Request(`https://pr-123.irishvisaupdatetracker.pages.dev${path}`, { method }),
+      async next() {
+        reached = true;
+        return new Response('ok');
+      }
+    });
+    assert.equal(await response.text(), 'ok', `${method} ${path}`);
+    assert.equal(reached, true, `${method} ${path} was blocked`);
+  }
+});
+
+test('production is not given the preview request guard', async () => {
+  const env = { CF_PAGES_BRANCH: 'main', DB: mockDb() };
+  let reached = false;
+  const response = await installGuard({
+    env,
+    request: new Request('https://irishvisaupdatetracker.pages.dev/api/telegram/start', { method: 'POST' }),
+    async next() {
+      reached = true;
+      return new Response('ok');
+    }
+  });
+  assert.equal(await response.text(), 'ok');
+  assert.equal(reached, true);
+});
+
 test('the optional getter returns null when D1 is absent', async () => {
   assert.equal(await getDbSafe({}), null);
   assert.equal(await getDbSafe(null), null);

@@ -20,6 +20,7 @@ test('preview is a separate pull_request workflow with sticky comments', () => {
   assert.match(preview, /^on:\s*\n\s+pull_request:/m);
   assert.doesNotMatch(previewWithoutComments, /pull_request_target/);
   assert.match(preview, /persist-credentials:\s*false/);
+  assert.match(preview, /ref:\s*\$\{\{\s*github\.event\.pull_request\.head\.sha\s*\}\}/);
   assert.match(preview, /if:\s*github\.event\.pull_request\.head\.repo\.full_name\s*==\s*github\.repository/);
   assert.match(preview, /permissions:\s*\n\s+contents:\s*read\s*\n\s+pull-requests:\s*write/);
   assert.match(preview, /concurrency:\s*\n\s+group:\s*preview-pr-\$\{\{\s*github\.event\.pull_request\.number\s*\}\}\s*\n\s+cancel-in-progress:\s*true/);

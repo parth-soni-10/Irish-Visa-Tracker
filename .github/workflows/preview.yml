@@ -30,6 +30,10 @@ jobs:
       - name: Check out repository
         uses: actions/checkout@v5
         with:
+          # Build the exact PR head named in the sticky comment. The default
+          # pull_request checkout is a synthetic merge commit, which would make
+          # the displayed SHA disagree with the tree actually uploaded.
+          ref: ${{ github.event.pull_request.head.sha }}
           # The build executes PR code. Do not leave a GitHub token in the
           # checkout for that code to read.
           persist-credentials: false
@@ -105,7 +109,7 @@ jobs:
               `Branch: \`${branch}\``,
               `Commit: \`${sha}\``,
               '',
-              'This preview is public and read-only. D1 writes are blocked by the preview guard.'
+              'This preview is public and read-only. Writes are blocked by the preview request and D1 guards.'
             ].join('\n');
             const { owner, repo } = context.repo;
             const issue_number = context.issue.number;
