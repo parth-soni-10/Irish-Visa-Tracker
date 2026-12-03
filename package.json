@@ -22,6 +22,7 @@
     "seo:indexnow": "node tools/indexnow.mjs",
     "test:e2e": "playwright test --project=chromium",
     "test:chrome": "playwright test chrome-tests.js",
+    "test:visual": "playwright test --config=playwright.visual.config.js --project=chromium",
     "lighthouse": "lhci autorun",
     "test:e2e:webkit": "playwright test chrome-tests.js --project=\"Mobile Safari\"",
     "audit:a11y": "node accessibility-audit.js",

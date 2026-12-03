@@ -6,6 +6,8 @@
  * the table cannot be used to reconstruct a visitor's search.
  */
 
+import { getDbSafe } from './db-guard.js';
+
 export const SEARCH_ENDPOINT = '/api/search';
 export const DEFAULT_P95_TARGET_MS = 1000;
 
@@ -26,11 +28,13 @@ export function percentile(values, percent = 95) {
 }
 
 export async function recordSearchMetric(env, { status, durationMs } = {}) {
-  if (!env || !env.DB) return { recorded: false, reason: 'no-db' };
+  if (!env) return { recorded: false, reason: 'no-env' };
+  const db = await getDbSafe(env);
+  if (!db) return { recorded: false, reason: 'no-db' };
   try {
     const { ensureSchema } = await import('./db-schema.js');
-    await ensureSchema(env.DB);
-    await env.DB.prepare(
+    await ensureSchema(db);
+    await db.prepare(
       'INSERT INTO api_metrics (endpoint, status, duration_ms) VALUES (?, ?, ?)'
     ).bind(SEARCH_ENDPOINT, Number(status) || 0, clampDuration(durationMs)).run();
     return { recorded: true };
@@ -42,7 +46,22 @@ export async function recordSearchMetric(env, { status, durationMs } = {}) {
 }
 
 export async function searchLatency(env, { windowDays = 7, targetMs = DEFAULT_P95_TARGET_MS } = {}) {
-  if (!env || !env.DB) {
+  if (!env) {
+    return {
+      configured: false,
+      endpoint: SEARCH_ENDPOINT,
+      windowDays,
+      targetMs,
+      samples: 0,
+      failures: 0,
+      p95Ms: null,
+      withinTarget: null,
+      note: 'D1 is not configured.'
+    };
+  }
+
+  const db = await getDbSafe(env);
+  if (!db) {
     return {
       configured: false,
       endpoint: SEARCH_ENDPOINT,
@@ -58,14 +77,14 @@ export async function searchLatency(env, { windowDays = 7, targetMs = DEFAULT_P9
 
   const days = Math.max(1, Math.min(90, Number(windowDays) || 7));
   const target = Math.max(1, Number(targetMs) || DEFAULT_P95_TARGET_MS);
-  const summary = await env.DB.prepare(`
+  const summary = await db.prepare(`
     SELECT COUNT(*) AS samples,
            SUM(CASE WHEN status >= 400 THEN 1 ELSE 0 END) AS failures
     FROM api_metrics
     WHERE endpoint = '${SEARCH_ENDPOINT}'
       AND created_at >= datetime('now', '-${days} days')
   `).first().catch(() => null);
-  const rows = await env.DB.prepare(`
+  const rows = await db.prepare(`
     SELECT duration_ms FROM api_metrics
     WHERE endpoint = '${SEARCH_ENDPOINT}'
       AND created_at >= datetime('now', '-${days} days')

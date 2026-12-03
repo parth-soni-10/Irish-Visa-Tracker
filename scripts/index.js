@@ -511,6 +511,9 @@
             let officeWatchPromises = Object.create(null);
             let officeLookupMeta = null;
             let officeLookupMetaPromise = null;
+            // Distinguished from an empty manifest: a failed manifest must not
+            // render as "all six reports current".
+            let officeLookupMetaFailed = false;
             let offlineSearchIndex = null;
             let offlineSearchIndexPromise = null;
 
@@ -1127,6 +1130,10 @@
             // First paint: ten rows and the manifest count instead of the whole
             // 2.3MB history. History and Saved ask for loadData() explicitly.
             async function loadPreview() {
+                // Full data and the ten-row preview both write `cache`. Once the
+                // full history is complete it is authoritative; a preview that
+                // resolves later must not replace 34 days with ten rows.
+                if (dataComplete && cache !== null) return cache;
                 if (cache !== null && cache.length) return cache;
                 if (previewPromise) return previewPromise;
                 previewPromise = (async () => {
@@ -1135,6 +1142,9 @@
                         if (!res.ok) throw new Error('HTTP ' + res.status);
                         const payload = await res.json();
                         if (!payload || !Array.isArray(payload.rows)) throw new Error('bad payload');
+                        // loadData() may have finished while this request was in
+                        // flight. Keep its full rows rather than overwriting them.
+                        if (dataComplete && cache !== null) return cache;
                         previewMeta = payload;
                         cache = payload.rows.map(r => preloadRow(Array.isArray(r) ? { date: r[0], irl: r[1], decision: r[2] } : r));
                         cache.sort((a, b) => b.date.localeCompare(a.date));
@@ -1293,7 +1303,11 @@
                 var meta = officeLookupMeta || {};
                 return Object.keys(meta).map(function(slug) { return meta[slug]; }).filter(function(office) {
                     var fresh = office && office.freshness;
-                    return Boolean(fresh && (fresh.status === 'error' || fresh.overdue || fresh.stale));
+                    // `attention` is the freshness model's single "do not call
+                    // this current" flag: it covers error, a non-official
+                    // status, overdue and stale. Checking only three of those
+                    // let a partial or unknown office read as all-current.
+                    return Boolean(fresh && (fresh.attention || fresh.status === 'error' || fresh.overdue || fresh.stale));
                 });
             }
 
@@ -1308,7 +1322,7 @@
                 return '<details class="site-freshness-details">' +
                     '<summary><strong>Some search results may be incomplete.</strong>' +
                     '<span class="site-freshness-count">' + issues.length +
-                    (issues.length === 1 ? ' office' : ' offices') + ' late</span></summary>' +
+                    (issues.length === 1 ? ' office' : ' offices') + ' flagged</span></summary>' +
                     '<div class="site-freshness-body">' +
                     '<ul class="site-freshness-list">' + issues.map(function(office) {
                         var impact = officeSearchImpact(office.slug, office);
@@ -1321,13 +1335,35 @@
                     '</div></details>';
             }
 
+            // The banner is part of the shell, not something injected after it.
+            // It used to be hidden until the office manifest resolved, then its
+            // 55px summary row pushed the tab bar and #tab-body down 71px (field
+            // CLS 0.04 on direct tracker loads; the late <li> was also the LCP
+            // element at 11.7s). A one-line "checking" placeholder reserves the
+            // row, so the warning or the all-current line replaces text in place.
             function paintSiteFreshnessBanner() {
                 var el = document.getElementById('site-freshness-banner');
                 if (!el) return;
+                el.classList.remove('is-checking', 'is-current', 'is-unavailable');
+                if (!officeLookupMeta && !officeLookupMetaFailed) {
+                    el.classList.add('is-checking');
+                    el.innerHTML = '<p class="site-freshness-current">Checking office report freshness…</p>';
+                    el.hidden = false;
+                    return;
+                }
+                if (officeLookupMetaFailed) {
+                    el.classList.add('is-unavailable');
+                    el.innerHTML = '<p class="site-freshness-current">Office report freshness is unavailable. <a href="/status">Check data status</a></p>';
+                    el.hidden = false;
+                    return;
+                }
                 var html = siteFreshnessBannerHTML();
+                if (!html) {
+                    el.classList.add('is-current');
+                    html = '<p class="site-freshness-current">All six office reports current.</p>';
+                }
                 el.innerHTML = html;
-                el.hidden = !html;
-                if (!html) return;
+                el.hidden = false;
                 // Keep the detail list closed on every viewport. Opening it on
                 // desktop made its <li> text the LCP element (field p95 2,548 ms)
                 // after the banner was injected; the summary still names the
@@ -1342,6 +1378,10 @@
             function paintLandingFreshness() {
                 var el = document.getElementById('landing-freshness');
                 if (!el) return;
+                if (officeLookupMetaFailed) {
+                    paintLandingFreshnessUnavailable();
+                    return;
+                }
                 var issues = siteFreshnessIssues();
                 // Name the office. "One office report is stale" made the visitor
                 // open /status to learn which one the very next screen states.
@@ -1351,7 +1391,12 @@
                     var allOverdue = issues.every(function(office) {
                         return office.freshness && office.freshness.overdue;
                     });
-                    var words = allOverdue ? 'overdue' : 'stale';
+                    // Keep the copy honest for a partial or unknown office: it is
+                    // flagged, not "stale", when it is neither stale nor overdue.
+                    var allStale = issues.every(function(office) {
+                        return office.freshness && office.freshness.stale && !office.freshness.overdue;
+                    });
+                    var words = allOverdue ? 'overdue' : allStale ? 'stale' : 'flagged';
                     if (names.length === 1) {
                         label = names[0] + ' report ' + words;
                     } else if (names.length === 2) {
@@ -1854,9 +1899,17 @@
 
             // Paint one tab and its deferred content. This is the single path
             // used by initial mount, tab changes and stale-data retries.
-            function paintTabBody(tabId, rows) {
+            function paintTabBody(tabId, rows, opts) {
                 var tabBody = document.getElementById('tab-body');
                 if (!tabBody) return;
+                // A failed full-history fetch is not "no decisions". The preview
+                // may still be usable, but History/Saved must say the full source
+                // is unavailable and offer a reload instead of a false absence.
+                var dataNotice = dataLoadError && !dataComplete && (tabId === 'history' || tabId === 'saved')
+                    ? '<p class="note2 data-warning" role="status">' +
+                        (cache && cache.length ? 'Full history could not be loaded. Showing the latest preview.' : 'Decisions could not be loaded.') +
+                        ' <a href="">Reload to try again</a>.</p>'
+                    : '';
                 tabBody.removeAttribute('aria-busy');
                 if (tabId !== 'search' && !tabsModule()) {
                     // Paint a skeleton, not a text placeholder. The old
@@ -1875,10 +1928,10 @@
                         tabBody.innerHTML = '<div class="empty">This section could not load. Reload the page to try again.</div>';
                     });
                 }
-                if (tabId === 'search') tabBody.innerHTML = renderHomeLayout(rows);
-                else if (tabId === 'history') tabBody.innerHTML = renderHistoryLayout(rows);
+                if (tabId === 'search') tabBody.innerHTML = renderHomeLayout(rows, opts);
+                else if (tabId === 'history') tabBody.innerHTML = dataNotice + renderHistoryLayout(rows);
                 else if (tabId === 'saved') {
-                    tabBody.innerHTML = renderWatchlistLayout(rows);
+                    tabBody.innerHTML = dataNotice + renderWatchlistLayout(rows);
                     wireWatchAdd();
                     wireWatchBackup();
                 } else if (tabId === 'tools') tabBody.innerHTML = renderToolsLayout();
@@ -1945,11 +1998,21 @@
                 // A second click may have replaced this request while the first
                 // frame was painting; only the latest tab may write the body.
                 if (paintSeq !== tabPaintSeq || activeTab !== tabId) return;
-                // Search paints from the ten-row preview; every other tab needs
-                // the complete history, so fetch it only when that tab is chosen.
+                // Search paints from the ten-row preview. Only History and
+                // Saved need the complete history; Guides and Alerts never use
+                // the rows and must not wait on a 2.3MB download. If the full
+                // history fails, wait for the preview so History can show it
+                // instead of an empty "could not load" state.
                 var rows;
-                if (tabId === 'search') rows = cache && cache.length ? cache : await loadPreview();
-                else rows = await loadData();
+                if (tabId === 'search') {
+                    rows = cache && cache.length ? cache : await loadPreview();
+                } else if (tabId === 'history' || tabId === 'saved') {
+                    if (!dataComplete) await loadData();
+                    if (dataLoadError && !dataComplete) await loadPreview();
+                    rows = cache || [];
+                } else {
+                    rows = cache || [];
+                }
                 if (paintSeq !== tabPaintSeq || activeTab !== tabId) return;
                 await paintTabBody(tabId, rows);
                 markVisited();
@@ -2387,10 +2450,16 @@
                         });
                         if (!Object.keys(map).length) throw new Error('no offices in manifest');
                         officeLookupMeta = map;
+                        // A missing, partial or non-matching freshness payload is
+                        // not "all current": every one of the six offices must
+                        // have a computed status before the banner can say so.
+                        officeLookupMetaFailed = !(freshPayload && Array.isArray(freshPayload.offices) && freshPayload.offices.length) ||
+                            WATCH_OFFICES.some(function(slug) { return !map[slug] || !map[slug].freshness; });
                         return map;
                     })
                     .catch(function(error) {
                         console.warn('Office lookup metadata failed:', error);
+                        officeLookupMetaFailed = true;
                         return Object.create(null);
                     })
                     .finally(function() {
@@ -2610,6 +2679,10 @@
                 if (fresh.stale) {
                     return 'The latest ' + name + ' report is ' + (fresh.age_label || 'older than expected') + '.' +
                         (report ? ' It is dated ' + report + '.' : '') + missing;
+                }
+                if (fresh.attention) {
+                    return 'The latest ' + name + ' report needs attention.' +
+                        (report ? ' The latest official report is ' + report + '.' : '') + missing;
                 }
                 return '';
             }
@@ -3473,8 +3546,11 @@
             // per tab switch. paintHomeRows() then updates the lower New Delhi
             // table; the all-office lookup repaints independently in the panel
             // above it.
-            function renderHomeLayout(rows) {
-                const empty = '<div class="empty">No New Delhi decisions recorded yet. The all-office search above still checks the other offices.</div>';
+            function renderHomeLayout(rows, opts) {
+                const loading = !!(opts && opts.loading);
+                const empty = loading
+                    ? '<div class="empty" role="status">Loading the latest New Delhi decisions…</div>'
+                    : '<div class="empty">No New Delhi decisions recorded yet. The all-office search above still checks the other offices.</div>';
                 if (!rows.length) return staleBannerHTML() + homeLookupHTML() + empty;
                 const model = getDatasetModel(rows);
                 const latest = model.latestDay;
@@ -3938,7 +4014,9 @@
             }
 
             function renderDailySummary(rows) {
-                if (!rows.length) return '<div class="empty">No decisions recorded yet.</div>';
+                if (!rows.length) return dataLoadError
+                    ? '<div class="empty">No decisions could be loaded.</div>'
+                    : '<div class="empty">No decisions recorded yet.</div>';
                 const model = getDatasetModel(rows);
                 const byDate = model.byDate;
                 const days = byDate.slice(0, dailyVisibleLimit);
@@ -4055,6 +4133,14 @@
             function setTracker(id, opts) {
                 activeTracker = id;
                 if (!(opts && opts.noUrl)) syncUrl('push');
+                // Entering a tracker replaces the long landing document with a
+                // much shorter shell. If the reader submitted from the office
+                // directory, that removal used to move the directory and footer
+                // out of the viewport by 0.7-0.95 CLS. Move the viewport to the
+                // new page's top while the old document is still intact: a
+                // scroll is not a layout shift, and the shell then replaces
+                // content that is already above the fold.
+                if ((window.scrollY || 0) > 2) window.scrollTo(0, 0);
                 // Let the click or Enter paint before the next tracker builds its
                 // shell. This is the same yield switchTab() uses; without it the
                 // landing search's keyboard interaction carried a 1.2 s tail.
@@ -4481,6 +4567,24 @@
                 var hero = root.querySelector('.landing-wrap[data-landing-hero]');
                 return hero ? hero.outerHTML : '';
             })();
+            // The served homepage's static summary is the only New Delhi count
+            // available before the preview request resolves. Keep it as the
+            // tracker shell's page-meta so the largest text paints with the
+            // first paint instead of after a slow data load (field LCP p95
+            // 4.3 s on direct tracker entries).
+            var VISA_STATIC_META = (function() {
+                var el = root.querySelector('[data-live-summary]');
+                var match = el ? el.textContent.trim().match(/^([\d,]+) New Delhi decisions in the latest official file/) : null;
+                return match ? match[1] + ' New Delhi decisions in the latest file' : '';
+            })();
+            function visaPageMetaHTML() {
+                var lead = previewMeta && previewMeta.total
+                    ? previewMeta.total.toLocaleString() + ' New Delhi decisions in the latest file'
+                    : VISA_STATIC_META || (cache && cache.length
+                        ? cache.length.toLocaleString() + ' New Delhi rows on record'
+                        : 'New Delhi decisions in the latest file');
+                return lead + ' · The six-office search below uses each office’s latest file';
+            }
             var _homepageViewTracked = false;
             var _embassyManifest = null;
             var _pwaPromptBound = false;
@@ -4814,7 +4918,10 @@ async function renderLandingPage() {
                 // real article and try again when the reader returns to the top.
                 function landingCanSwap() {
                     if ((window.scrollY || 0) > 2) return false;
-                    var below = root.querySelector('.office-directory');
+                    // .latest-official is the first section after main; checking
+                    // .office-directory skipped it and removed the article while
+                    // latest-official was still on screen on tall viewports.
+                    var below = root.querySelector('.latest-official');
                     return !below || below.getBoundingClientRect().top >=
                         (window.innerHeight || 0);
                 }
@@ -4952,51 +5059,15 @@ async function renderLandingPage() {
                 if (activeTracker === '1g') { await renderG1Page(); return; }
                 if (activeTracker === 'permits') { await renderPermitsPage(); return; }
                 document.title = 'Visa Decision Search - Six Offices | Irish Visa Decision Tracker';
-                if (!cache) {
-                    root.innerHTML =
-                        '<div class="page-title-block">' +
-                        '<h1>Visa decisions</h1>' +
-                        '<p class="page-task">Search published decisions from six Irish offices by application number.</p>' +
-                        '<p class="page-meta">Loading the current official files…</p>' +
-                        '</div>' +
-                        '<div class="navpills" aria-hidden="true">' +
-                        '<div class="skel skel-pill"></div><div class="skel skel-pill"></div><div class="skel skel-pill"></div>' +
-                        '<div class="skel skel-pill"></div><div class="skel skel-pill"></div><div class="skel skel-pill"></div>' +
-                        '</div>' +
-                        '<div class="skel-wrap">' +
-                        '<div class="skel skel-row" style="width:70%"></div>' +
-                        '<div class="skel skel-row" style="width:55%"></div>' +
-                        '<div class="skel skel-row" style="width:65%"></div>' +
-                        '</div>';
-                }
-                await loadPreview();
-                if (!dataComplete && (activeTab === 'history' || activeTab === 'saved')) await loadData();
-                // A non-search deep link needs the lazy tab chunk. Wait for it
-                // before inserting the shell so #tab-body paints at its final
-                // height instead of growing from the 360px skeleton (field
-                // CLS 0.229 on mobile).
-                if (activeTab !== 'search' && !tabsModule()) {
-                    try { await ensureTabs(); } catch (error) { /* paintTabBody shows the error state */ }
-                }
-                loadMeta(); // health card / reconciliation / closures (non-blocking)
-                loadOfficeLookupMeta().then(function(map) {
-                    paintHomeFreshness();
-                    paintSiteFreshnessBanner();
-                    refreshOfficeSelects();
-                    paintLookupCoverageLine(map);
-                }).catch(function() { /* the coverage line falls back to raw rows */ });
-
+                var initialTab = activeTab;
                 root.innerHTML =
                     BREADCRUMB_HTML +
-                    '<div class="page-title-block">' +
+                    '<div class="page-title-block visa-page-title">' +
                     '<h1>Visa decisions</h1>' +
                     '<p class="page-task">Search published decisions from six Irish offices by application number.</p>' +
-                    '<p class="page-meta">' + (previewMeta && previewMeta.total
-                        ? previewMeta.total.toLocaleString() + ' New Delhi decisions in the latest file'
-                        : (cache && cache.length ? cache.length.toLocaleString() + ' New Delhi rows on record' : 'Awaiting data')) +
-                    ' · The six-office search below uses each office’s latest file</p>' +
+                    '<p class="page-meta">' + visaPageMetaHTML() + '</p>' +
                     '</div>' +
-                    '<div id="site-freshness-banner" class="site-freshness" role="status" hidden></div>' +
+                    '<div id="site-freshness-banner" class="site-freshness is-checking" role="status"><p class="site-freshness-current">Checking office report freshness…</p></div>' +
                     '<nav class="navpills" aria-label="Visa tracker sections">' + TABS.map(function(tab) {
                         return '<button type="button" class="navpill" data-tab="' + tab.id + '">' +
                             tab.label + '</button>';
@@ -5026,10 +5097,82 @@ async function renderLandingPage() {
                         switchTab(this.value);
                     });
                 }
-                paintSiteFreshnessBanner();
                 syncTabControls(activeTab);
-                paintTabBody(activeTab, cache || []);
+
+                // The shell above is the LCP-bearing paint. Start the preview
+                // request now, but paint the search tab's form before waiting:
+                // waiting made the form copy a 3.4 s LCP on a slow preview
+                // (field: p.page-meta 4.3 s, #tab-body p.note 4.5 s).
+                var previewPromise = loadPreview();
+                if (activeTab === 'search') {
+                    paintTabBody('search', cache || [], { loading: true });
+                } else {
+                    var earlyBody = document.getElementById('tab-body');
+                    if (earlyBody) {
+                        earlyBody.setAttribute('aria-busy', 'true');
+                        earlyBody.innerHTML = '<div class="skel-wrap" aria-hidden="true">' +
+                            '<div class="skel skel-row" style="width:70%"></div>' +
+                            '<div class="skel skel-row" style="width:55%"></div>' +
+                            '<div class="skel skel-row" style="width:65%"></div>' +
+                            '</div>';
+                    }
+                }
+                loadMeta(); // health card / reconciliation / closures (non-blocking)
+                loadOfficeLookupMeta().then(function(map) {
+                    paintHomeFreshness();
+                    paintSiteFreshnessBanner();
+                    refreshOfficeSelects();
+                    paintLookupCoverageLine(map);
+                }).catch(function() { /* the coverage line falls back to raw rows */ });
+
+                if (activeTab !== 'search') {
+                    if (!dataComplete && (activeTab === 'history' || activeTab === 'saved')) await loadData();
+                    if (!tabsModule()) {
+                        try { await ensureTabs(); } catch (error) { /* paintTabBody shows the error state */ }
+                    }
+                }
+                // Only the search tab needs the preview's ten rows. History and
+                // Saved have already loaded the full data; waiting for a slow
+                // preview held a complete table behind a request it did not
+                // need. Search still waits because the preview is its first paint.
+                // Restore the preview fallback only when the full history failed:
+                // a successful preview must fill History/Saved then, otherwise
+                // the page would claim no decisions were recorded.
+                if (activeTab === 'search' || (dataLoadError && !dataComplete)) await previewPromise;
+                // A tab click during the await owns the body now. Do not paint
+                // the old tab over it, and do not rebuild the search form after
+                // the reader has started typing into it.
+                if (activeTracker !== 'visa' || activeTab !== initialTab) {
+                    markVisited();
+                    return;
+                }
+                var metaEl = root.querySelector('.page-title-block .page-meta');
+                if (metaEl) metaEl.textContent = visaPageMetaHTML();
+                if (activeTab === 'search') {
+                    // Replace the loading state with the real lower section once
+                    // the preview (or the preview's full-data fallback) lands.
+                    // Preserve a value/focus the reader gave the input while the
+                    // request was in flight; a rebuild must not clear it.
+                    var searchInput = document.getElementById('home-search');
+                    var searchValue = searchInput ? searchInput.value : homeSearchTerm;
+                    var searchHadFocus = !!searchInput && document.activeElement === searchInput;
+                    paintTabBody('search', cache || []);
+                    var nextSearchInput = document.getElementById('home-search');
+                    if (nextSearchInput) {
+                        nextSearchInput.value = searchValue;
+                        if (homeSearchTerm.trim()) {
+                            try { paintSearchFormat(nextSearchInput, '[data-home-search-format]'); } catch (error) { /* non-blocking */ }
+                        }
+                        if (searchHadFocus) {
+                            nextSearchInput.focus();
+                            nextSearchInput.setSelectionRange(nextSearchInput.value.length, nextSearchInput.value.length);
+                        }
+                    }
+                } else {
+                    paintTabBody(activeTab, cache || []);
+                }
                 markVisited();
+
             }
 
             root.setAttribute('data-theme', theme);
@@ -5192,4 +5335,4 @@ async function renderLandingPage() {
                 else window.addEventListener('load', registerWorker, { once: true });
             }
 
-        })();
+        })();

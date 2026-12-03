@@ -27,6 +27,7 @@ import { ensureSchema } from "./db-schema.js";
 export { ensureSchema };
 import { checkRateLimit, getClientIp } from "./rate-limit.js";
 import { NOTIFIABLE_FORMS, notifyFeedback } from "./feedback-notify.js";
+import { getDb } from "./db-guard.js";
 import {
   DOCUMENTS,
   MARKDOWN_ALIASES,
@@ -318,8 +319,9 @@ const json = (body, status = 200) => {
 async function serveTimelineSubmissions(env) {
   const placeholders = TIMELINE_FORMS.map(() => "?").join(", ");
   try {
-    await ensureSchema(env.DB);
-    const { results } = await env.DB
+    const db = getDb(env);
+    await ensureSchema(db);
+    const { results } = await db
       .prepare(`SELECT form, fields, created_at FROM submissions `
                + `WHERE form IN (${placeholders}) ORDER BY id LIMIT ?`)
       .bind(...TIMELINE_FORMS, MAX_TIMELINE_ROWS)
@@ -729,8 +731,9 @@ async function handleRequest(request, env, ctx) {
     let stored = null;
 
     try {
-      await ensureSchema(env.DB);
-      stored = await env.DB.prepare("INSERT INTO submissions (form, fields) VALUES (?, ?)")
+      const db = getDb(env);
+      await ensureSchema(db);
+      stored = await db.prepare("INSERT INTO submissions (form, fields) VALUES (?, ?)")
         .bind(formName, JSON.stringify(fields))
         .run();
     } catch (error) {
@@ -856,7 +859,11 @@ async function handleRequest(request, env, ctx) {
     { path: "/employment-permit-processing-dates", file: "employment-permit-processing-dates.html" },
     { path: "/visa-processing-times", file: "visa-processing-times.html" },
     { path: "/monthly-report", file: "monthly-report.html" },
-    { path: "/status", file: "status.html" },
+    // /status is static HTML that changes only with a deploy, but it is the
+    // largest remaining mobile LCP outlier (p95 5,460 ms over 11 sessions,
+    // TTFB ~4.95 s). Give the edge the same 60 s shared copy as the homepage;
+    // the browser still revalidates and Vary: Accept keeps Markdown separate.
+    { path: "/status", file: "status.html", sharedCache: true },
     { path: "/data", file: "data.html" },
     { path: "/data-study", file: "data-study.html" },
     { path: "/when-are-visa-decisions-published", file: "when-are-visa-decisions-published.html" },

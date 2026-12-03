@@ -76,3 +76,10 @@ test("the latin-ext subset stays behind its own unicode-range (+2 more)", async 
   }
 })();
 });
+
+test('the built homepage opts webfonts out of a post-paint swap', () => {
+  const html = read('.pages-dist/index.html');
+  const inline = [...html.matchAll(/<style>([\s\S]*?)<\/style>/g)].map((match) => match[1]).join('\n');
+  assert.ok(inline.includes('font-display: optional'), 'the inlined homepage CSS uses optional webfonts');
+  assert.ok(!/font-display:\s*swap/.test(inline), 'the inlined homepage CSS has no swapping face');
+});
