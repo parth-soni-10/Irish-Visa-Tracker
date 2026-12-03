@@ -353,6 +353,9 @@ function bundleIndexAssets() {
   } else {
     fs.rmSync(deferredPath, { force: true });
   }
+  // Resource hints are added in inlineIndexStyles() for the homepage
+  // to avoid duplication (inlineIndexStyles runs after bundleIndexAssets)
+
   fs.writeFileSync(indexPath, html);
   console.log(`Bundled ${cssFiles.length} stylesheets and ${scriptFiles.length} scripts for index.html ` +
     `(${deferredCssFiles.length} deferred stylesheets, ${deferredFiles.length} deferred scripts)`);
@@ -474,6 +477,16 @@ function inlineContentPageStyles() {
     // a document-wide reflow looks like when the body font swaps in after first
     // paint. Preload it with the other faces used above the fold.
     const bodyUrl = (css.match(/url\('?([^')]*ibm-plex-sans-var[^')]*)'?\)/) || [])[1];
+    // Add resource hints for faster third-party connections (same as homepage)
+    const resourceHints = [
+      '<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>',
+      '<link rel="preconnect" href="https://static.cloudflareinsights.com" crossorigin>',
+      '<link rel="dns-prefetch" href="https://cdn.jsdelivr.net">',
+      '<link rel="dns-prefetch" href="https://static.cloudflareinsights.com">',
+      // Font origin (self-hosted) - preconnect helps with font preloads
+      '<link rel="preconnect" href="https://irishvisaupdatetracker.pages.dev" crossorigin>',
+    ].join('\n    ');
+
     const replacement = [
       fontUrl ? `<link rel="preload" href="${fontUrl}" as="font" type="font/woff2" crossorigin>` : '',
       displayUrl ? `<link rel="preload" href="${displayUrl}" as="font" type="font/woff2" crossorigin>` : '',
@@ -486,7 +499,7 @@ function inlineContentPageStyles() {
       if (!isStylesheetLink(tag)) return tag;
       if (inserted) return '';
       inserted = true;
-      return replacement;
+      return replacement + '\n    ' + resourceHints;
     });
     fs.writeFileSync(file, next);
     inlined += 1;
@@ -530,7 +543,20 @@ function inlineIndexStyles() {
   if (/<\/style/i.test(css)) {
     throw new Error('index-bundle.css contains a closing </style> sequence and cannot be inlined');
   }
-  fs.writeFileSync(pagePath, html.replace(linkPattern, `<style>${css}</style>`));
+  // Add resource hints for faster third-party connections (no font preloads on homepage)
+  const resourceHints = [
+    '<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>',
+    '<link rel="preconnect" href="https://static.cloudflareinsights.com" crossorigin>',
+    '<link rel="dns-prefetch" href="https://cdn.jsdelivr.net">',
+    '<link rel="dns-prefetch" href="https://static.cloudflareinsights.com">',
+    // Font origin (self-hosted) - preconnect helps with font preloads
+    '<link rel="preconnect" href="https://irishvisaupdatetracker.pages.dev" crossorigin>',
+  ].join('\n    ');
+
+  const newHead = `    ${resourceHints}\n  </head>`;
+  const withStyle = html.replace(linkPattern, `<style>${css}</style>`);
+  const finalHtml = withStyle.replace('</head>', newHead);
+  fs.writeFileSync(pagePath, finalHtml);
   return { hash: inlineStyleHash(css), bytes: Buffer.byteLength(css, 'utf8') };
 }
 
