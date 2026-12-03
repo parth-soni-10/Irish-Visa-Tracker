@@ -22,7 +22,7 @@ concurrency:
   # Share the scrape writer's group so a manual purge cannot overlap the daily
   # purge inside the scrape job. A queued purge must not cancel an active
   # scrape, so this workflow never cancels the run it is waiting behind.
-  group: scrape-writer
+  group: main-data-writer
   cancel-in-progress: false
 
 jobs:

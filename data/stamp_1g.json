@@ -3854,12 +3854,14 @@
   },
   {
     "run_date": "2026-12-02",
-    "run_time": "00:02:21",
+    "run_time": "23:43:49",
     "category": "1G",
     "processing_date": "2026-10-02",
     "lag_days": 61,
     "lag_weeks": 8.71,
-    "carried_forward": true
+    "manual": true,
+    "operator": "parth-soni-10",
+    "note": "Read on the ISD renewal page in a browser on 2026-12-02 UTC; Stamp 1G table showed 02/10/26."
   },
   {
     "run_date": "2026-12-02",
@@ -3895,6 +3897,51 @@
     "processing_date": "2026-10-20",
     "lag_days": 43,
     "lag_weeks": 6.14,
+    "carried_forward": true
+  },
+  {
+    "run_date": "2026-12-03",
+    "run_time": "01:44:16",
+    "category": "1G",
+    "processing_date": "2026-10-02",
+    "lag_days": 62,
+    "lag_weeks": 8.86,
+    "carried_forward": true
+  },
+  {
+    "run_date": "2026-12-03",
+    "run_time": "01:44:16",
+    "category": "1, 1H",
+    "processing_date": "2026-10-04",
+    "lag_days": 60,
+    "lag_weeks": 8.57,
+    "carried_forward": true
+  },
+  {
+    "run_date": "2026-12-03",
+    "run_time": "01:44:16",
+    "category": "2, 2A, 1A",
+    "processing_date": "2026-09-30",
+    "lag_days": 64,
+    "lag_weeks": 9.14,
+    "carried_forward": true
+  },
+  {
+    "run_date": "2026-12-03",
+    "run_time": "01:44:16",
+    "category": "4",
+    "processing_date": "2026-10-13",
+    "lag_days": 51,
+    "lag_weeks": 7.29,
+    "carried_forward": true
+  },
+  {
+    "run_date": "2026-12-03",
+    "run_time": "01:44:16",
+    "category": "Other",
+    "processing_date": "2026-10-20",
+    "lag_days": 44,
+    "lag_weeks": 6.29,
     "carried_forward": true
   }
 ]

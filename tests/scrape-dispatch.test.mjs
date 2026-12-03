@@ -35,11 +35,20 @@ test("every dispatch input is optional, so a caller that sends no body still get
 })();
 });
 
-test('a committed data push queues the deploy gate even when the suite fails', () => {
+test('a committed data push uses the checked publisher and queues the deploy gate', () => {
   assert.match(
     workflow,
-    /if: always\(\) && steps\.commit\.outputs\.committed == 'true'/,
-    'a failed local test must not strand the pushed data commit without a gate run',
+    /tools\/publish-data-pr\.sh/,
+    'scrape must use the shared protected-main publisher',
+  );
+  const publisher = fs.readFileSync(
+    new URL('../tools/publish-data-pr.sh', import.meta.url),
+    'utf8',
+  );
+  assert.match(
+    publisher,
+    /gh workflow run Tests[\s\S]*--ref main/,
+    'the publisher must queue the deploy gate after a successful merge',
   );
 });
 

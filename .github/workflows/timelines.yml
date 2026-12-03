@@ -18,24 +18,18 @@ on:
 jobs:
   sync:
     concurrency:
-      group: community-timelines-writer
+      group: main-data-writer
       cancel-in-progress: false
     runs-on: ubuntu-latest
     permissions:
-      contents: write   # needed to commit data/community_timelines.json back
+      contents: write      # needed to commit data/community_timelines.json back
+      pull-requests: write # needed to open and merge the checked data PR
+      actions: write       # needed to queue the deploy gate after a data commit
     steps:
       - name: Check out repo
         uses: actions/checkout@v5
         with:
           token: ${{ secrets.DATA_WRITER_TOKEN || github.token }}
-
-      - name: Get GitHub App token for protected branch push
-        if: env.DATA_WRITER_APP_ID != ''
-        id: app-token
-        uses: ./.github/actions/get-app-token
-        with:
-          app-id: ${{ secrets.DATA_WRITER_APP_ID }}
-          private-key: ${{ secrets.DATA_WRITER_PRIVATE_KEY }}
 
       - name: Set up Python
         uses: actions/setup-python@v6
@@ -60,25 +54,11 @@ jobs:
           --reason "$([ "$SYNC_OUTCOME" = success ] && echo '' || echo 'sync_timelines step failed; see run log')"
 
 
-      - name: Commit updated data
+      - name: Publish updated data through the protected gate
         if: always()
         env:
-          GIT_PUSH_TOKEN: ${{ steps.app-token.outputs.token || secrets.DATA_WRITER_TOKEN || github.token }}
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add data/community_timelines.json data/stream-freshness.json data/ingest-ledger.json data/ingest-attempts.json data/community_timelines_meta.json
-          git diff --staged --quiet || git commit -m "timelines: sync community submissions $(date -u +%F)"
-          # Retry on top of a rebase: the scrape workflow commits every ~30
-          # minutes, and a rejected push here would drop the whole night's
-          # submissions until tomorrow's run.
-          for attempt in 1 2 3 4 5; do
-            if git push https://x-access-token:${GIT_PUSH_TOKEN}@github.com/${{ github.repository }}.git; then
-              echo "pushed on attempt $attempt"
-              exit 0
-            fi
-            git pull --rebase --autostash origin "${GITHUB_REF_NAME:-main}"
-            sleep 5
-          done
-          echo "::error::could not push data/community_timelines.json after 5 attempts"
-          exit 1
+          GH_TOKEN: ${{ secrets.DATA_WRITER_TOKEN || github.token }}
+        run: >-
+          bash tools/publish-data-pr.sh
+          "timelines: sync community submissions $(date -u +%F)"
+          data/community_timelines.json data/stream-freshness.json data/ingest-ledger.json data/ingest-attempts.json data/community_timelines_meta.json

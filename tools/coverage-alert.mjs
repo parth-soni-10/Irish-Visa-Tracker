@@ -10,6 +10,7 @@
  * dropped credential (which keeps the previous section) cannot page anyone.
  *
  *   node tools/coverage-alert.mjs --before old.json --after new.json
+ *   node tools/coverage-alert.mjs --before old.json --after new.json --fail
  *   node tools/coverage-alert.mjs --before old.json --after new.json --send
  */
 
@@ -103,7 +104,7 @@ async function main() {
   const beforeFile = arg('--before');
   const afterFile = arg('--after', path.join(ROOT, 'data', 'search-coverage.json'));
   if (!beforeFile) {
-    console.error('Usage: node tools/coverage-alert.mjs --before old.json [--after new.json] [--send]');
+    console.error('Usage: node tools/coverage-alert.mjs --before old.json [--after new.json] [--fail] [--send]');
     process.exit(2);
   }
   const alerts = diffCoverage(readJson(beforeFile, {}), readJson(afterFile, {}));
@@ -113,6 +114,9 @@ async function main() {
     return;
   }
   console.log(message);
+  // The consolidated monitor lets its one notify job send the alert. --fail
+  // makes this check contribute a failed job without sending a second webhook.
+  if (process.argv.includes('--fail')) process.exitCode = 1;
   if (process.argv.includes('--send')) {
     const url = process.env.ALERT_WEBHOOK_URL;
     if (url) {

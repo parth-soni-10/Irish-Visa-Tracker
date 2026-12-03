@@ -1,10 +1,10 @@
 # Safety-net activation runbook
 
 The safety net is the GitHub Actions set plus an accepted contract baseline:
-`uptime.yml` probes readiness, freshness, stream contracts and Stamp 1G every
-six hours, `alerts.yml` runs hourly, and `scrape.yml` keeps the retention
-purge. There is no monitoring Worker to deploy, so nothing here touches the
-Cloudflare account. Code alone is not protection until the contract baseline
+`monitor.yml` probes readiness, freshness, stream contracts and Stamp 1G every
+six hours and also runs the funnel, latency and coverage checks, `alerts.yml`
+runs hourly, and `scrape.yml` keeps the retention purge. There is no monitoring
+Worker to deploy, so nothing here touches the Cloudflare account. Code alone is not protection until the contract baseline
 is accepted and one real ingest succeeds.
 
 ## 1. Preflight (safe, local)
@@ -25,6 +25,7 @@ No deploy step exists. The workflows need these repository secrets
 
 ```text
 ALERT_WEBHOOK_URL      shared alert destination (optional)
+ADMIN_DASHBOARD_TOKEN  admin token for the funnel and latency checks (required)
 SCRAPER_CRON_SECRET    same value as the Pages secret; retention and alerts
 IA_ACCESS_KEY          Save Page Now fallback for the final 1G attempt
 IA_SECRET_KEY          Save Page Now fallback for the final 1G attempt

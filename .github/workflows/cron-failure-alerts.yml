@@ -70,19 +70,4 @@ jobs:
           WORKFLOW_NAME: ${{ github.event.workflow_run.name }}
           WORKFLOW_EVENT: ${{ github.event.workflow_run.event }}
           WORKFLOW_RUN_URL: ${{ github.event.workflow_run.html_url }}
-        run: |
-          if [ -n "${ALERT_WEBHOOK_URL}" ]; then
-            echo "ALERT_WEBHOOK_URL is set; the webhook carried this failure."
-            exit 0
-          fi
-          title="Workflow failure: ${WORKFLOW_NAME}"
-          body=$(printf '%s failed.\n\n- Trigger: %s\n- Run: %s\n- Detected: %s\n\nSet the ALERT_WEBHOOK_URL repository secret to route these to Slack, Teams, Discord or Telegram instead of this issue.' \
-            "${WORKFLOW_NAME}" "${WORKFLOW_EVENT}" "${WORKFLOW_RUN_URL}" "$(date -u +'%Y-%m-%d %H:%M UTC')")
-          existing=$(gh issue list --state open --limit 100 --json number,title \
-            --jq '.[] | "\(.number)\t\(.title)"' | awk -F'\t' -v title="${title}" '$2 == title { print $1; exit }')
-          if [ -n "${existing}" ]; then
-            gh issue comment "${existing}" --body "${body}"
-            echo "Commented on issue #${existing}."
-          else
-            gh issue create --title "${title}" --body "${body}"
-          fi
+        run: node tools/record-failure-issue.mjs
