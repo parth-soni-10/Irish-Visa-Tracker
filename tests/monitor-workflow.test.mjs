@@ -46,7 +46,11 @@ test('one notify job handles every failed check', () => {
   );
   assert.match(monitor, /FAILED_CHECKS/);
   assert.match(monitor, /alert-run-failure\.mjs/);
-  assert.match(monitor, /title="Monitor failure"/);
+  assert.match(monitor, /summarize-failed-checks\.mjs/);
+  assert.match(monitor, /record-failure-issue\.mjs/);
+  assert.match(monitor, /toJSON\(needs\)/);
+  assert.match(monitor, /ISSUE_TITLE: Monitor failure/);
+  assert.doesNotMatch(monitor, /gh issue list|gh issue create|gh issue comment/);
 });
 
 test('decision alerts remain a separate workflow', () => {
@@ -62,4 +66,6 @@ test('decision alerts remain a separate workflow', () => {
     /Consolidated Monitor/,
     'the monitor has its own single notifier; do not duplicate it in cron-failure-alerts',
   );
+  assert.match(cronFailure, /record-failure-issue\.mjs/);
+  assert.doesNotMatch(cronFailure, /gh issue list|gh issue create|gh issue comment/);
 });

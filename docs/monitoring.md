@@ -194,7 +194,10 @@ two. A configured endpoint that rejects the POST still fails the alert job, so
 a broken alerting path stays visible.
 
 The consolidated monitor is not listed in `cron-failure-alerts.yml`: its own
-`notify` job is the single notifier for all four monitor checks.
+`notify` job is the single notifier for all four monitor checks. Both
+notifiers use `tools/record-failure-issue.mjs` for the no-webhook issue
+fallback, and the monitor uses `tools/summarize-failed-checks.mjs` for its
+combined label list.
 
 GitHub's native scheduled-workflow notification goes only to the person who
 last changed the cron syntax, and a manual dispatch notifies only the account
