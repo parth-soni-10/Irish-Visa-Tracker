@@ -24,6 +24,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { writeJSONIfChanged } from './write-json.mjs';
+import { stamp1gMissingCompletedDays } from './dead-man.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const DATA = path.join(ROOT, 'data');
@@ -296,24 +297,38 @@ export function streamStatus(stream, { rows = [], meta = null, attempt = null, n
     && (!successAt || String(latestFailure.attempted_at) >= successAt);
   const skipIsNewerThanSuccess = latestSkip
     && (!successAt || String(latestSkip.attempted_at) >= successAt);
+  // A later verified day does not prove an earlier carried day was read. The
+  // stream contract must surface that gap even when its last attempt succeeded,
+  // otherwise the dashboard reports `ok` while the monitor is red.
+  const missingStampDays = stream.id === 'stamp-1g'
+    ? stamp1gMissingCompletedDays(rows, now)
+    : [];
+  const dataGap = successAt && missingStampDays.length
+    ? `Stamp 1G: no verified observation for ${missingStampDays.join(', ')} `
+      + '(a later day does not clear a carried day)'
+    : '';
   const status = failureIsNewerThanSuccess
     ? 'failed'
-    : skipIsNewerThanSuccess
-      ? 'skipped'
-      : !successAt
-        ? 'unknown'
-        : stale
-          ? 'stale'
-          : 'ok';
+    : dataGap
+      ? 'failed'
+      : skipIsNewerThanSuccess
+        ? 'skipped'
+        : !successAt
+          ? 'unknown'
+          : stale
+            ? 'stale'
+            : 'ok';
   const reason = latestFailure
     ? latestFailure.reason || `last attempt ended ${latestFailure.outcome}`
-    : skipIsNewerThanSuccess
-      ? latestSkip.reason || 'last attempt was skipped'
-      : !successAt
-        ? 'no successful observation on record'
-        : stale
-          ? `no successful observation for ${age} day${age === 1 ? '' : 's'}`
-          : '';
+    : dataGap
+      ? dataGap
+      : skipIsNewerThanSuccess
+        ? latestSkip.reason || 'last attempt was skipped'
+        : !successAt
+          ? 'no successful observation on record'
+          : stale
+            ? `no successful observation for ${age} day${age === 1 ? '' : 's'}`
+            : '';
   return {
     id: stream.id,
     name: stream.name,

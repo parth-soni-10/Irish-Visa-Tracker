@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-03T15:03:47.992Z",
+  "generated_at": "2026-12-03T15:45:01.572Z",
   "offices": [
     {
       "office": "new-delhi",
@@ -72,7 +72,7 @@
     {
       "stream": "stamp-1g",
       "due_at": "2026-12-04T01:44:16.261Z",
-      "status": "ok",
+      "status": "failed",
       "detection_at": null,
       "detection_hours": null,
       "first_success_at": null,
@@ -98,8 +98,8 @@
     },
     {
       "stream": "source-contract",
-      "due_at": null,
-      "status": "failed",
+      "due_at": "2026-12-04T15:42:40.003Z",
+      "status": "ok",
       "detection_at": null,
       "detection_hours": null,
       "first_success_at": null,

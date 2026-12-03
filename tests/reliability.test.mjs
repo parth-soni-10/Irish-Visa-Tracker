@@ -30,12 +30,35 @@ test('a recent verified stamp row is current', () => {
     expected_runs_per_day: 7,
     kind: 'stamp',
   }, {
-    rows: [{ run_date: '2026-12-01', run_time: '17:00:00', category: '1G' }],
+    rows: [
+      { run_date: '2026-11-30', run_time: '17:00:00', category: '1G', processing_date: '2026-10-03' },
+      { run_date: '2026-12-01', run_time: '17:00:00', category: '1G', processing_date: '2026-10-03' },
+    ],
     now,
   });
   assert.equal(status.status, 'ok');
   assert.equal(status.last_success_at, '2026-12-01T17:00:00.000Z');
   assert.equal(status.age_days, 0);
+});
+
+test('a carried day fails the 1G stream even after a later verified day', () => {
+  const status = streamStatus({
+    id: 'stamp-1g',
+    name: 'Stamp 1G',
+    cadence_days: 1,
+    kind: 'stamp',
+  }, {
+    rows: [
+      { run_date: '2026-11-30', run_time: '17:00:00', category: '1G', processing_date: '2026-10-03' },
+      { run_date: '2026-12-01', run_time: '17:00:00', category: '1G', processing_date: '2026-10-03', carried_forward: true },
+      { run_date: '2026-12-02', run_time: '17:00:00', category: '1G', processing_date: '2026-10-04' },
+    ],
+    now: Date.parse('2026-12-03T00:17:00Z'),
+  });
+  assert.equal(status.status, 'failed');
+  assert.match(status.failure_reason, /2026-12-01/);
+  assert.match(status.failure_reason, /later day does not clear/);
+  assert.equal(staleStreams({ streams: [status] }, Date.parse('2026-12-03T00:17:00Z')).length, 1);
 });
 
 test('carried-forward rows never prove the source was read', () => {
@@ -81,7 +104,7 @@ test('a skipped attempt newer than success is a warning with its reason', () => 
     cadence_days: 1,
     kind: 'stamp',
   };
-  const rows = [{ run_date: '2026-12-01', run_time: '17:00:00', category: '1G' }];
+  const rows = [{ run_date: '2026-12-01', run_time: '17:00:00', category: '1G', processing_date: '2026-10-03' }];
   const reason = 'the live page answered HTTP 403 Cloudflare challenge';
   const skipped = streamStatus(stream, {
     rows,
