@@ -29,6 +29,10 @@ test('one monitor workflow replaces the standalone check workflows', () => {
   assert.match(monitor, /node tools\/funnel-alert\.mjs --fail/);
   assert.match(monitor, /node tools\/latency-alert\.mjs --fail/);
   assert.match(monitor, /coverage-alert\.mjs[\s\S]*--fail/);
+  // A missing admin token must fail the job through the script, not silently
+  // skip the check and leave the monitor green.
+  assert.doesNotMatch(monitor, /skipping the funnel check|skipping the latency check/);
+  assert.doesNotMatch(monitor, /ADMIN_DASHBOARD_TOKEN[\s\S]{0,120}exit 0/);
 });
 
 test('the check jobs do not send their own alerts', () => {

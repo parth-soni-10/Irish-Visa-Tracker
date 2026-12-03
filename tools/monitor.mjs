@@ -4,8 +4,9 @@
  * Runs from GitHub Actions (outside Cloudflare), so it still detects a broken
  * Pages deployment when the Worker monitor itself cannot run. It is deliberately
  * dependency-free and read-only: GET /api/health plus the public freshness and
- * Stamp 1G files. A Stamp 1G alert needs two consecutive days without a
- * verified row; carried-forward placeholders never reset the streak.
+ * Stamp 1G files. A completed day without a verified 1G row fails immediately;
+ * carried-forward placeholders are never accepted and a later day's success
+ * does not hide an earlier carried day.
  *
  *   node tools/monitor.mjs
  *   MONITOR_BASE_URL=http://127.0.0.1:8788 node tools/monitor.mjs
@@ -22,7 +23,7 @@ import {
   formatStaleStream,
   formatMissingCompletedDay,
   formatStaleStamp1G,
-  stamp1gMissingCompletedDay,
+  stamp1gMissingCompletedDays,
   staleOffices,
   staleStreams,
   stamp1gIsStale,
@@ -92,7 +93,9 @@ async function checkStamp1G() {
     // A completed day with no verified observation is the day-level alert.
     // The workflow records a blocked final attempt as skipped, so waiting for
     // the second missing day would hide the first whole day without data.
-    if (stamp1gMissingCompletedDay(rows)) {
+    // Carried days stay listed until a real observation for that date exists;
+    // a later day's success must not hide the earlier gap.
+    if (stamp1gMissingCompletedDays(rows).length) {
       failures.push(formatMissingCompletedDay(rows));
       return;
     }

@@ -11,6 +11,7 @@ import {
   stamp1gIsStale,
   stamp1gLastVerified,
   stamp1gMissingCompletedDay,
+  stamp1gMissingCompletedDays,
   stamp1gMissingDays
 } from '../tools/dead-man.mjs';
 test("structured logs are JSON and omit query strings (+2 more)", async () => {
@@ -113,6 +114,7 @@ test('a completed UTC day with no observation is the day-level alert', () => {
   ];
   const duringMissingDay = Date.parse('2026-12-01T23:59:00Z');
   const afterMissingDay = Date.parse('2026-12-02T00:17:00Z');
+  const afterObservedYesterday = Date.parse('2026-12-03T00:17:00Z');
 
   // While the day is still running the workflow may yet observe it.
   assert.equal(stamp1gMissingCompletedDay(rows, duringMissingDay), null);
@@ -129,13 +131,25 @@ test('a completed UTC day with no observation is the day-level alert', () => {
   assert.equal(stamp1gMissingCompletedDay(observedToday, afterMissingDay), '2026-12-01');
   assert.match(formatMissingCompletedDay(observedToday, afterMissingDay), /2026-12-01/);
 
+  // A later real day must not hide the earlier carried day. This is the
+  // 2026-12-01 incident: 2026-12-02 was verified, but 12-01 still had only a
+  // carried placeholder and must stay red.
+  assert.deepEqual(stamp1gMissingCompletedDays(observedToday, afterObservedYesterday), ['2026-12-01']);
+  assert.equal(stamp1gMissingCompletedDay(observedToday, afterObservedYesterday), '2026-12-01');
+  assert.match(
+    formatMissingCompletedDay(observedToday, afterObservedYesterday),
+    /2026-12-01[\s\S]*later day does not clear/,
+  );
+
   // The completed day itself needs a verified row; a carried row never does.
   const recovered = [
     ...observedToday,
     { run_date: '2026-12-01', category: '1G', processing_date: '2026-10-03' }
   ];
-  assert.equal(stamp1gMissingCompletedDay(recovered, afterMissingDay), null);
-  assert.equal(formatMissingCompletedDay(recovered, afterMissingDay), '');
+  for (const now of [afterMissingDay, afterObservedYesterday]) {
+    assert.equal(stamp1gMissingCompletedDay(recovered, now), null);
+    assert.equal(formatMissingCompletedDay(recovered, now), '');
+  }
 });
 
 test("webhook payloads match the configured provider (+2 more)", async () => {

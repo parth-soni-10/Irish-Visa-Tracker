@@ -222,7 +222,7 @@ while the other offices still commit.
 | Variable | State | Effect when absent |
 |---|---|---|
 | `APP_BASE_URL` | Configured | Links fall back to the production origin |
-| `ADMIN_DASHBOARD_TOKEN` | Optional GitHub Actions secret | The daily funnel and search-latency jobs skip with a warning; uptime, freshness and coverage still run |
+| `ADMIN_DASHBOARD_TOKEN` | Required GitHub Actions secret | The daily funnel and search-latency jobs fail when it is absent, so the monitor notifies instead of silently skipping |
 | `PAGES_DEV_REDIRECT_ORIGIN` | Optional until a custom domain is live | The old `pages.dev` host returns no redirect |
 | `ALERT_WEBHOOK_URL` | Optional shared alert destination | The consolidated monitor opens one GitHub issue and cron failures record issues; there is no out-of-band delivery |
 | `SCRAPER_CRON_SECRET` | Configured | `/api/alerts/run` and `/api/digest/send` return 503; the daily retention purge cannot authenticate |
