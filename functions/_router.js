@@ -199,7 +199,7 @@ function addSecurityHeaders(response) {
     "style-src-elem 'self'" + INLINE_STYLE_SHA256S.map((hash) => ` '${hash}'`).join("") + "; " +
     "font-src 'self' data:; " +
     "img-src 'self' data: https:; " +
-    "connect-src 'self' https://fcm.googleapis.com; " +
+    "connect-src 'self' https://fcm.googleapis.com https://cloudflareinsights.com; " +
     "frame-ancestors 'none'; " +
     "base-uri 'self'; " +
     "form-action 'self' https://visa.vfsglobal.com; " +
