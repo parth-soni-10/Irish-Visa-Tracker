@@ -19,25 +19,13 @@ const READ_ONLY_START = /^\s*(?:select|explain)\b/i;
 const READ_ONLY_PRAGMA = /^\s*pragma\s+(?:table_info|table_xinfo|index_list|index_info|foreign_key_list|database_list|compile_options)\b/i;
 const MUTATING_KEYWORD = /\b(?:insert|update|delete|replace|create|drop|alter|attach|detach|vacuum|reindex|truncate)\b/i;
 
-function isPreviewUrl(value) {
-  try {
-    const hostname = new URL(String(value || '')).hostname.toLowerCase();
-    // Cloudflare previews use <hash>.<project>.pages.dev; the production
-    // pages.dev hostname has one fewer label. Custom domains are not guessed.
-    return hostname.endsWith('.pages.dev') && hostname.split('.').length > 3;
-  } catch {
-    return false;
-  }
-}
-
 export function isPreviewEnvironment(env) {
   const branch = String((env && env.CF_PAGES_BRANCH) || '').trim();
-  if (branch) return branch !== 'main';
-  // Cloudflare normally injects CF_PAGES_BRANCH. If it is missing, a
-  // preview-looking Pages URL still gets the guard; a production hostname
-  // (including the custom domain) stays writable rather than risking an
-  // outage from a missing deployment variable.
-  return Boolean(env && env.CF_PAGES) && isPreviewUrl(env.CF_PAGES_URL);
+  // CF_PAGES_URL is the current deployment URL even in production (a hash
+  // hostname), so it cannot distinguish a preview. Rely on the branch that
+  // Cloudflare injects; a missing branch stays writable rather than risking a
+  // production outage from a missing deployment variable.
+  return Boolean(branch) && branch !== 'main';
 }
 
 function isReadOnlySql(sql) {
