@@ -449,6 +449,22 @@ time {
   background: var(--bp-wash);
   color: var(--bp-ink);
 }
+/* The offices menu is the left-most dropdown. Anchored to its right edge like
+   the data menu, its 244px panel ran past the left edge of the viewport (x =
+   -15px at a 1056px window, -36px at 1440px) and clipped the first links. */
+@media (min-width: 961px) {
+  .sitebar-offices > .sitebar-more-panel {
+    right: auto;
+    left: 0;
+  }
+  /* A short window (or a zoomed-in browser) left the bottom of the long data
+     menu below the fold with no way to scroll it. */
+  .sitebar-more-panel {
+    max-height: calc(100dvh - 112px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+}
 .sitebar-prefs-panel {
   min-width: 268px;
   padding: 12px;

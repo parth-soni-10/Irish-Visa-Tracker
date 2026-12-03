@@ -56,8 +56,20 @@
   font-size: 13.5px;
   display: none;
 }
-.wait-time-status.success { display: block; background: #f0fdf4; border: 1px solid #86efac; color: #166534; }
-.wait-time-status.error { display: block; background: #fef2f2; border: 1px solid #fecaca; color: #991b1b; }
+/* Pulled from the shared status tokens so the box stays legible on the dark
+   theme instead of a pale green/red block with dark text. */
+.wait-time-status.success {
+  display: block;
+  background: var(--bp-approved-soft);
+  border: 1px solid color-mix(in oklab, var(--bp-approved) 45%, transparent);
+  color: var(--bp-approved);
+}
+.wait-time-status.error {
+  display: block;
+  background: var(--bp-refused-soft);
+  border: 1px solid color-mix(in oklab, var(--bp-refused) 45%, transparent);
+  color: var(--bp-refused);
+}
 
 .wait-time-notes { margin: 32px 0; }
 .wait-time-notes h2 { margin-bottom: 12px; }

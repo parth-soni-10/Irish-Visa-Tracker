@@ -8,23 +8,20 @@
   font-weight: 700;
   white-space: normal;
 }
-.coverage-good { color: var(--green-ink, #14532d); background: #ecfdf5; border-color: #86efac; }
-.coverage-warn { color: #78350f; background: #fffbeb; border-color: #fcd34d; }
-.coverage-bad { color: #7f1d1d; background: #fef2f2; border-color: #fca5a5; }
+/* The theme is driven by html[data-theme], not the OS preference: a visitor
+   who chose Light on a dark desktop was getting dark chips on a light page. */
+.coverage-good { color: var(--bp-approved); background: var(--bp-approved-soft); border-color: color-mix(in oklab, var(--bp-approved) 45%, transparent); }
+.coverage-warn { color: var(--bp-pending); background: var(--bp-pending-soft); border-color: color-mix(in oklab, var(--bp-pending) 45%, transparent); }
+.coverage-bad { color: var(--bp-refused); background: var(--bp-refused-soft); border-color: color-mix(in oklab, var(--bp-refused) 45%, transparent); }
 .coverage-json {
   max-height: 260px;
   overflow: auto;
   padding: 12px;
   border: 1px solid var(--border);
   border-radius: var(--r-control);
-  background: var(--surface-soft, #f8fafc);
+  background: var(--bp-paper-2, #f8fafc);
   color: var(--ink);
   font: 12px/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
-}
-@media (prefers-color-scheme: dark) {
-  .coverage-good { color: #bbf7d0; background: #052e16; border-color: #166534; }
-  .coverage-warn { color: #fde68a; background: #422006; border-color: #92400e; }
-  .coverage-bad { color: #fecaca; background: #450a0a; border-color: #991b1b; }
 }
