@@ -40,7 +40,24 @@ test('preview blocks writes before they reach D1', () => {
   assert.throws(() => guarded.prepare('SELECT 1; DELETE FROM submissions'), /blocked/);
   assert.throws(() => guarded.exec('DELETE FROM submissions'), /blocked/);
   assert.throws(() => guarded.batch([]), /blocked/);
+  // D1 sessions expose their own prepare/exec/batch methods; do not hand one
+  // out from a preview binding.
+  assert.throws(() => guarded.withSession(), /blocked/);
   assert.equal(db.prepared.length, 0);
+});
+
+test('a preview Pages URL is guarded when the branch variable is absent', () => {
+  assert.equal(isPreviewEnvironment({
+    CF_PAGES: '1',
+    CF_PAGES_URL: 'https://abc123.irishvisaupdatetracker.pages.dev'
+  }), true);
+  assert.equal(isPreviewEnvironment({
+    CF_PAGES: '1',
+    CF_PAGES_URL: 'https://irishvisaupdatetracker.pages.dev'
+  }), false);
+  // No Pages URL and no branch: keep production writable rather than turning
+  // a missing deployment variable into a read-only outage.
+  assert.equal(isPreviewEnvironment({ CF_PAGES: '1' }), false);
 });
 
 test('preview allows reads, read-only CTEs and read-only pragmas', () => {
