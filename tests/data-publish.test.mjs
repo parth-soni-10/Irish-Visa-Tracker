@@ -43,6 +43,9 @@ test('the publisher approves, checks, merges and deploys', () => {
   assert.match(script, /gh run watch[\s\S]*--exit-status/);
   assert.match(script, /gh pr merge[\s\S]*--squash/);
   assert.match(script, /gh workflow run Tests[\s\S]*--ref main/);
+  assert.match(script, /gh pr update-branch "\$pr_number"/);
+  assert.match(script, /main advanced while checks ran/);
+  assert.match(script, /gh pr comment "\$pr_number"/);
 });
 
 test('retired direct-push examples are gone', () => {
