@@ -15,7 +15,7 @@ function assetsEnv() {
     ASSETS: {
       async fetch(request) {
         const path = new URL(request.url).pathname;
-        if (path === '/' || path === '/index.html' || path === '/about') {
+        if (path === '/' || path === '/index.html' || path === '/about' || path === '/status') {
           return new Response('<!doctype html><h1>Tracker</h1>', {
             headers: { 'Content-Type': 'text/html; charset=utf-8' }
           });
@@ -61,7 +61,7 @@ test("a .html to clean-URL redirect is revalidated rather than cached as a stati
   await (async () => {
   // The browser must revalidate before reuse so a deploy is visible; only the
   // edge is allowed a one-minute copy to remove the round trip per visitor.
-  for (const path of ['/', '/index.html']) {
+  for (const path of ['/', '/index.html', '/status']) {
     const response = await router.fetch(new Request('https://tracker.test' + path), env, ctx);
     assert.equal(response.status, 200, path);
     assert.equal(response.headers.get('Cache-Control'), 'no-cache, must-revalidate, max-age=0', path);

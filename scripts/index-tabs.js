@@ -669,7 +669,8 @@ function wireWatchBackup() {
 
   // ---- renderPastLayout ----
 function renderPastLayout(rows) {
-                if (!rows.length) return '<div class="empty">No decisions recorded yet.</div>';
+                if (!rows.length) return '<div class="empty">' +
+                    (ctx.dataLoadError ? 'No decisions could be loaded.' : 'No decisions recorded yet.') + '</div>';
                 const cacheKey = ctx.dataVersion + '|' + ctx.pastDateFilter + '|' + ctx.pastPageSize + '|' + ctx.pastStatusFilter;
                 if (ctx.pastLayoutCache && ctx.pastLayoutCache.key === cacheKey) return ctx.pastLayoutCache.html;
 

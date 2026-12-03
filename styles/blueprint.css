@@ -1783,6 +1783,15 @@ textarea:focus-visible {
   font-size: 10.5px;
   line-height: 1.5;
 }
+/* The tracker skeleton's placeholder meta is one line; the settled meta names
+   the file count and the search scope and takes three lines on a phone. That
+   late growth moved the tab bar and #tab-body 71px (0.045 CLS in the 3 Dec
+   lab). Reserve the settled height on mobile so the shell does not grow. */
+@media (max-width: 760px) {
+  #visa-dash .visa-page-title .page-meta {
+    min-height: 4.5em;
+  }
+}
 #visa-dash .navpills {
   display: flex;
   flex-wrap: wrap;
@@ -2788,12 +2797,55 @@ textarea:focus-visible {
   color: var(--bp-muted);
 }
 #visa-dash .site-freshness {
+  display: flex;
+  align-items: center;
+  /* Reserve the settled summary row before the office manifest resolves. The
+     banner used to be inserted after paint and moved the tab bar by 71px. */
+  min-height: 55px;
+  margin-bottom: 16px;
   border: 1px solid color-mix(in oklab, var(--bp-pending) 45%, transparent);
   border-left: 3px solid var(--bp-pending);
   border-radius: 0;
   background: var(--bp-pending-soft);
   color: var(--bp-pending);
   padding: 0;
+}
+#visa-dash .site-freshness.is-checking {
+  border-color: var(--bp-rule);
+  border-left-color: var(--bp-muted);
+  background: var(--bp-paper-2);
+  color: var(--bp-muted);
+}
+#visa-dash .site-freshness.is-current {
+  /* A fresh report is not a decision state, so this row stays neutral rather
+     than using the reserved approved green. */
+  border-color: var(--bp-rule);
+  border-left-color: var(--bp-muted);
+  background: var(--bp-paper-2);
+  color: var(--bp-muted);
+}
+/* At 320 px the settled warning summary wraps to two lines (72 px); reserve
+   that row before the office manifest resolves so it cannot push the tabs. */
+@media (max-width: 340px) {
+  #visa-dash .site-freshness {
+    min-height: 73px;
+  }
+}
+#visa-dash .site-freshness.is-unavailable {
+  border-color: color-mix(in oklab, var(--bp-pending) 45%, transparent);
+  border-left-color: var(--bp-pending);
+  background: var(--bp-pending-soft);
+  color: var(--bp-pending);
+}
+#visa-dash .site-freshness-current {
+  width: 100%;
+  margin: 0;
+  padding: 9px 14px;
+  font-size: 13px;
+  line-height: 1.5;
+}
+#visa-dash .site-freshness > * {
+  width: 100%;
 }
 #visa-dash .site-freshness-details > summary {
   display: flex;
@@ -3919,9 +3971,31 @@ body.home-page #visa-dash .bp-home-cover .landing-freshness.is-warn::before {
     max-width: none;
     font-size: 12.5px;
   }
+  /* The overview meta and a tracker card's meta both start as one short
+     loading line and settle on two lines (three at 320px). Their late growth
+     moved the latest-report sections by 18px twice while the reader was
+     scrolled there. Reserve the settled heights. */
+  #visa-dash #landing-overview-meta {
+    min-height: 4.4em;
+  }
+  #visa-dash .tracker-meta {
+    min-height: 4.5em;
+  }
+  /* These two cards grow when their long metadata fills in at 320–360 px.
+     Reserving the settled heights keeps the latest-report sections still. */
+  #visa-dash .tracker-card[data-tracker='1g'] {
+    min-height: 222px;
+  }
+  #visa-dash .tracker-card[data-tracker='permits'] {
+    min-height: 197px;
+  }
   body.home-page #visa-dash .bp-home-cover .landing-freshness {
     max-width: none;
-    min-height: 3em;
+    /* Starts as one line ("Checking report freshness…") and settles on the
+       office/date line, which is three lines on a phone. Without the reserved
+       height that late growth moved every section below the cover (0.006 CLS
+       at the top, 0.06 after scrolling to the directory). */
+    min-height: 4.5em;
     margin-top: 8px;
     font-size: 12.5px;
     text-align: left;

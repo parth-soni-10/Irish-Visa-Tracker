@@ -482,3 +482,164 @@ node tools/cloudflare-analytics.mjs --since=<deploy-date> --by=all --gate --writ
 
 The 29 Nov–1 Dec baseline above is the comparison. No deploy, field re-pull or
 CSS A/B has been run from this change set.
+
+## 10. p95 tail investigation (3 December)
+
+### What the 30-day field window showed
+
+Window 3 November–3 December 2026, bots excluded.
+
+| Device | Samples | LCP p75 / p95 / p99 | INP p75 / p95 / p99 | CLS p75 / p95 / p99 |
+| --- | --- | --- | --- | --- |
+| Mobile | 2,550 | 1,060 / 2,264 / 4,344 ms | 120 / 224 / 536 ms | 0 / 0.165 / 0.225 |
+| Desktop | 590 | 780 / 1,912 / 3,988 ms | 88 / **8,320** / 9,584 ms | 0.034 / 0.427 / 0.842 |
+
+The desktop INP tail is not the current build. Every 8-second desktop sample
+came from the removed `.gn-on.gooey-nav.navpills > button.active.navpill`
+control on an older deployment; the current source has no `.gn-on` or
+`.gooey-nav`, and the active-navpill click already returns early. On 2 December
+the desktop build measured LCP p95 1,044 ms, INP p95 8 ms and CLS p95 0.058
+(n=80), and 1 December measured 496 / 8 / 0 (n=50). The 30-day tail will age out
+as those old sessions leave the window; there is no current desktop INP work to
+do.
+
+The mobile tail was current and split three ways:
+
+- `/status` mobile p95 LCP 5,460 ms over 11 sessions, with TTFB about 4.95 s.
+  The homepage itself measured 1,968 ms p95 on the same day. This is a
+  low-volume static document served through the catch-all Function; it is a
+  host/edge latency outlier, not a page or element fix. The audit follow-up
+  below gives `/status` the same 60 s edge copy as the homepage, while the
+  browser still revalidates and `Vary: Accept` keeps Markdown separate.
+- Direct tracker loads painted the final `p.page-meta` at 4.3 s (3.9 s render
+  delay), and the late freshness `<li>` reached 11.7 s p95.
+- CLS at `#visa-dash` 0.165, `latest-official` 0.273, `office-directory` 0.742
+  and the desktop footer 0.95.
+
+Current-build INP attribution was `#landing-q` pointer 544 ms (3 sessions) and
+`#home-search` keyboard 592 ms (1 session); the old 1.2 s keyboard tail came
+from `#landing-q` on 29 November, before the `afterNextPaint()` yield.
+
+### What changed
+
+1. **Homepage fonts no longer swap after first paint.** `inlineIndexStyles()`
+   rewrites the inlined homepage copy to `font-display: optional`; the external
+   bundle and every content page keep `swap`, and the existing no-homepage-
+   preload guard is unchanged. A late font swap in a throttled mobile run
+   produced 0.104 of the 0.111 CLS; blocking every font URL left 0.006. With
+   `optional` the same run is 0.006, and no preload is added (the 1 December A/B
+   remains the reason). Cold first visits may render the metric-matched fallback
+   and use the webfont after it is cached; that is the deliberate trade for a
+   stable first paint.
+2. **Entering a tracker scrolls before it swaps documents.** `setTracker()` moves
+   the viewport to the top while the long landing document is still intact.
+   Submitting the search from the office directory used to collapse the page
+   under the reader: that scenario measured 0.989 CLS; it is now 0.
+3. **The landing freshness line reserves its settled height.** The line starts
+   as one line and settles on three at 390 px, growing the cover by 56 px after
+   first paint. The mobile rule now reserves `4.5em` (3 lines), so the top-of-
+   page CLS is 0 rather than 0.006.
+4. **The overview meta and tracker-card meta reserve their loaded heights.** The
+   overview line grows from one line to two and the Stamp 1G card meta wraps to
+   two or three; each growth moved `latest-official` by 18 px while the reader
+   was scrolled there. `#landing-overview-meta` reserves 3 lines and
+   `.tracker-meta` reserves 3 lines on mobile. The scrolled-homepage lab CLS at
+   390 px fell from 0.059 to 0.
+5. **The tracker shell paints the freshness banner and search form instead of
+   inserting them.** The first paint now includes the breadcrumb, the served
+   static page-meta count, a 55 px banner row with “Checking office report
+   freshness…”, the tab bar and, on the search tab, the lookup form. The preview
+   then fills the lower New Delhi rows and page-meta in place rather than
+   creating a new LCP-sized block. The banner becomes “All six office reports
+   current.” or the warning summary in place. Previously it was hidden until the
+   office manifest resolved, then pushed the tab bar and `#tab-body` down 71 px
+   (0.044 CLS); a 3 s-delayed preview made the form copy a 3.4 s LCP. Direct
+   tracker CLS is now 0 and its slow-preview LCP is the static summary at
+   1.46 s.
+
+### Verified locally
+
+- `npm run build` passes; 266/266 Node tests pass; `npm run lint:css` and
+  `node tools/check-js-syntax.mjs` pass.
+- `npm run lighthouse` passes all six URLs and all three runs. Homepage LCP
+  median 1,006 ms, CLS 0, TBT 281 ms; content pages CLS 0–0.014.
+- Throttled Playwright probe (390×844, 6× CPU, 2.4 Mbps): homepage top CLS 0,
+  scrolled-to-latest CLS 0, early submit from the directory CLS 0.0198 before
+  the card/meta reservations and 0 after; direct tracker CLS 0.
+- At 320 and 360 px the same probe gives tracker CLS 0 and scrolled homepage
+  CLS 0 after the two narrow cards reserve their settled heights; the 320 px
+  warning banner is 73 px and reserves that height before the manifest
+  resolves.
+
+### Still not established
+
+Nothing was deployed. The field numbers above still describe the old build; a
+deploy followed by a clean 7-day window is the only way to see the p95 change.
+`/status` now gets the same 60 s edge copy as the homepage (the browser still
+revalidates and `Vary: Accept` separates Markdown), but the 5,460 ms p95 was
+11 sessions and its field movement is unverified. The current-build search-input
+INP samples (544/592 ms) are few and below the 200 ms p95 target once
+aggregated; they were not reworked without a reproducible long task.
+
+### Audit follow-up (3 December)
+
+- The tracker banner is now a real three-state status row: checking, all six
+  current (neutral, not the reserved decision green), or “Office report
+  freshness is unavailable” when the manifest/freshness request fails. A failed
+  manifest previously resolved as an empty map and falsely rendered “All six
+  office reports current.”
+- The 55 px banner is painted with the shell and replaced in place, never
+  injected later.
+- The shell’s `page.meta` now carries the served static New Delhi count and the
+  final line repeats it; a 3 s-delayed preview run keeps the early static
+  summary as LCP instead of waiting for the preview.
+- The page-meta reservation is scoped to `.visa-page-title`; Stamp 1G and
+  permits keep their natural short meta line.
+- `landingCanSwap()` now checks `.latest-official`, the first section after
+  `main`, not the farther `.office-directory`.
+- `.tracker-meta` reserves 4.5em (three lines at the 12 px mobile floor). At
+  320–360 px the Stamp 1G and permits cards now reserve their settled heights
+  too, so the scrolled-homepage run is 0 there as well as at 390 px.
+- The shell and search form paint before `loadPreview()` resolves; the search
+  tab shows “Loading the latest New Delhi decisions…” and the preview replaces
+  it with the filled table and page-meta. A 3 s-delayed preview keeps the static
+  summary as LCP at 1.46 s instead of a late form copy at 3.4 s; a value typed
+  while the request is in flight is preserved across the repaint.
+- `loadPreview()` no longer overwrites a completed full history: both loaders
+  write `cache`, so the slower preview now returns the authoritative full rows.
+  With `search_preview.json` delayed 3 s, History renders all 34 daily-summary
+  rows instead of the ten-row preview (the regression that made the page claim
+  no decisions were recorded).
+- The 320 px warning banner reserves 73 px, matching its two-line settled
+  height, so an office manifest that resolves after first paint cannot move the
+  tabs.
+- `/status` now shares a 60 s edge copy through the same `fetchDocument` path as
+  the homepage; the browser still revalidates. The cache-policy test covers the
+  headers.
+- The new build-output font test makes the homepage `optional` behavior
+  fail-safe; the Node suite is 266/266.
+- The banner now treats the freshness model's `attention` flag as an issue and
+  requires a computed status for every one of the six offices. A partial or
+  unknown freshness payload now says freshness is unavailable instead of
+  “All six office reports current”; the build-time static banner and the
+  hydrated banner use the same rule, with copy for an attention-only office.
+- History and Saved no longer wait for the search preview once the full data
+  is loaded. A slow preview used to hold a complete history table behind a
+  request it did not need; Search still waits for its ten-row preview.
+- If the full-history request itself fails, History and Saved wait for a
+  successful preview, label it “Full history could not be loaded. Showing the
+  latest preview.” and offer a reload. If both fail they say “No decisions
+  could be loaded.”, never “No decisions recorded yet.” The empty state in the
+  All decisions view follows the same flag.
+- The banner count says “flagged” rather than “late”, so an attention-only
+  office is not described as late when its body says it needs attention. The
+  landing freshness line uses the same word for a mixed or attention-only set,
+  instead of calling every non-overdue issue “stale”.
+- A tab switch now loads the full 2.3 MB history only for History and Saved;
+  Guides and Alerts paint immediately (probe: 67 ms while the history request
+  was held for 3 s). This removes the 3.5 s Guides delay the final audit found
+  and keeps the same rows contract on every tab.
+- Clicking History or Saved after a failed full load now waits for the preview
+  and repaints it with the failure notice, instead of leaving a permanent
+  “could not load” header. The daily and All decisions empty states use the
+  same “No decisions could be loaded.” copy.

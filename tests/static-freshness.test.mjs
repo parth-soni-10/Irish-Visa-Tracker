@@ -45,18 +45,26 @@ test("no issue means no banner in the served HTML (+2 more)", async () => {
   assert.match(result.html, /href="\/abu-dhabi-visa-decisions"/);
   assert.match(result.html, /href="\/status"/);
 })();
+    await (async () => {
+    const result = staticFreshnessBannerHTML({
+      offices: [
+        office({ slug: 'abuja', name: 'Abuja <office>', status: 'error' }),
+        office({ slug: 'ankara', name: 'Ankara', stale: true, overdue: false }),
+      ],
+    });
+    assert.deepEqual(result.offices, ['abuja', 'ankara']);
+    assert.match(result.html, /The Abuja &lt;office&gt; source was unavailable at the last check\./);
+    assert.match(result.html, /The latest Ankara report is 9 days old\./);
+    assert.ok(!result.html.includes('<office>'), 'office names are escaped');
+  })();
   await (async () => {
-  const result = staticFreshnessBannerHTML({
-    offices: [
-      office({ slug: 'abuja', name: 'Abuja <office>', status: 'error' }),
-      office({ slug: 'ankara', name: 'Ankara', stale: true, overdue: false }),
-    ],
-  });
-  assert.deepEqual(result.offices, ['abuja', 'ankara']);
-  assert.match(result.html, /The Abuja &lt;office&gt; source was unavailable at the last check\./);
-  assert.match(result.html, /The latest Ankara report is 9 days old\./);
-  assert.ok(!result.html.includes('<office>'), 'office names are escaped');
-})();
+    const result = staticFreshnessBannerHTML({
+      offices: [office({ slug: 'beijing', name: 'Beijing', status: 'partial', attention: true })],
+    });
+    assert.deepEqual(result.offices, ['beijing']);
+    assert.match(result.html, /The latest Beijing report needs attention\./);
+    assert.match(result.html, /The latest official report is 20 Nov 2026\./);
+  })();
 });
 
 test('the banner is written between the markers in the built homepage', () => {

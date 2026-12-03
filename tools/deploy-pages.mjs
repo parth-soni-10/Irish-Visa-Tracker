@@ -506,6 +506,16 @@ function inlineContentPageStyles() {
  * over three runs, so the homepage keeps the inline copy. The bundle file
  * stays on disk because an HTML copy that a browser or edge cached just before
  * this deploy still references it.
+ *
+ * The inline copy also makes the homepage's webfonts `optional` instead of
+ * `swap`. The hero is the first paint and carries the LCP, so a font that
+ * arrives after it re-lays out the h1, search hint and office strip. In the
+ * 2 Dec 2026 field window that late swap measured about 0.10 CLS on mobile
+ * (blocking every font URL dropped a throttled lab run from 0.111 to 0.006),
+ * while preloading the fonts had already been measured as an LCP and TBT
+ * regression. `optional` keeps the fallback for that first paint and uses the
+ * font on the next navigation, once it is cached; the long-lived external
+ * bundle and every other page keep `swap`.
  */
 function inlineIndexStyles() {
   const pagePath = path.resolve(distDir, 'index.html');
@@ -517,7 +527,8 @@ function inlineIndexStyles() {
   const css = fs.readFileSync(bundlePath, 'utf8')
     .replace(/\r\n?/g, '\n')
     .replace(/\/\*[\s\S]*?\*\//g, '')
-    .replace(/\n[ \t]+/g, '\n');
+    .replace(/\n[ \t]+/g, '\n')
+    .replace(/font-display:\s*swap/g, 'font-display: optional');
   if (/<\/style/i.test(css)) {
     throw new Error('index-bundle.css contains a closing </style> sequence and cannot be inlined');
   }
@@ -954,6 +965,10 @@ function staticOfficeImpact(office) {
     return `The latest ${name} report is ${office.age_label || 'older than expected'}.` +
       (report ? ` It is dated ${report}.` : '') + missing;
   }
+  if (office.attention) {
+    return `The latest ${name} report needs attention.` +
+      (report ? ` The latest official report is ${report}.` : '') + missing;
+  }
   return '';
 }
 
@@ -968,8 +983,10 @@ function staticOfficeImpact(office) {
  * banner is the same size it does not replace the candidate.
  */
 export function staticFreshnessBannerHTML(freshness = loadFreshness(assetsRootDir)) {
+  // `attention` covers error, a non-official status, overdue and stale; use it
+  // as well as the individual flags so the static and hydrated banners agree.
   const issues = freshness.offices.filter((office) =>
-    office.status === 'error' || office.overdue || office.stale);
+    office.attention || office.status === 'error' || office.overdue || office.stale);
   if (!issues.length) return { html: '', offices: [] };
   const items = issues.map((office) =>
     `<li>${escapeHtml(staticOfficeImpact(office))} ` +
@@ -979,7 +996,7 @@ export function staticFreshnessBannerHTML(freshness = loadFreshness(assetsRootDi
     offices: issues.map((office) => office.slug),
     html: '<div class="site-freshness" role="status"><details class="site-freshness-details">' +
       '<summary><strong>Some search results may be incomplete.</strong>' +
-      `<span class="site-freshness-count">${issues.length}${issues.length === 1 ? ' office' : ' offices'} late</span></summary>` +
+      `<span class="site-freshness-count">${issues.length}${issues.length === 1 ? ' office' : ' offices'} flagged</span></summary>` +
       `<div class="site-freshness-body"><ul class="site-freshness-list">${items}</ul>` +
       '<p>Check the office page before assuming a decision is not published. ' +
       '<a href="/status">See what each office covers</a>.</p></div></details></div>',

@@ -106,7 +106,10 @@ approve_and_watch() {
       sleep 5
     done
   fi
-  gh run watch "$run_id" --repo "$GITHUB_REPOSITORY" --exit-status
+  if ! gh run watch "$run_id" --repo "$GITHUB_REPOSITORY" --exit-status; then
+    echo "::error::the Tests gate failed for run ${run_id}; the observation was not published" >&2
+    exit 1
+  fi
 }
 
 run_id="$(find_tests_run "$branch")" || {

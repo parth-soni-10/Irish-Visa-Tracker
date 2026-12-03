@@ -6,6 +6,8 @@
  * request routing.
  */
 
+import { PREVIEW_READ_ONLY } from "./db-guard.js";
+
 // Database schema
 export const SCHEMA = `
 CREATE TABLE IF NOT EXISTS submissions (
@@ -167,7 +169,7 @@ CREATE INDEX IF NOT EXISTS idx_api_metrics_endpoint ON api_metrics(endpoint, cre
 
 let schemaReady = false;
 export async function ensureSchema(db) {
-  if (schemaReady) return;
+  if (schemaReady || (db && db[PREVIEW_READ_ONLY])) return;
   
   // Strip full-line SQL comments BEFORE splitting on semicolons. Splitting
   // first lets a semicolon inside a comment become a bogus SQL statement.
