@@ -179,7 +179,14 @@ function latestTimelineSuccess(rows, meta) {
 
 function dataSuccess(stream, { rows, meta }) {
   if (stream.kind === 'stamp') {
-    return latestStampRows(rows)[0]?.observed || null;
+    const entries = latestStampRows(rows);
+    // A later row from another stamp category does not prove the 1G source
+    // was read. Use only a verified 1G row for this stream's data timestamp.
+    const entry = stream.id === 'stamp-1g'
+      ? entries.find(({ row }) => String(row.category || '1G') === '1G'
+        && /^\d{4}-\d{2}-\d{2}$/.test(String(row.processing_date || '')))
+      : entries[0];
+    return entry?.observed || null;
   }
   if (stream.kind === 'sync') {
     return latestTimelineSuccess(rows, meta);
