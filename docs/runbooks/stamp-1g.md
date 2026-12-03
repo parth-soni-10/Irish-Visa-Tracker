@@ -23,12 +23,25 @@ Red is reserved for real breakage such as a parser failure, a write error or a n
 ## Recovery
 
 ```bash
-node tools/track-1g.mjs
+python track_1g.py
+git diff -- data/stamp_1g.json
+```
+
+Dispatch the workflow if you want its retry ladder instead:
+
+```bash
+gh workflow run track_1g.yml --ref main
+```
+
+Only after `track_1g.py` records a verified observation (not `carried_forward`):
+
+```bash
 node tools/record-attempt.mjs --stream stamp-1g --outcome success
 node tools/reliability.mjs --write
 ```
 
 If the source is blocked, leave the last verified date in place and let the
 stream record the skipped attempt (`ingest-attempts.json` carries the reason);
-do not fabricate a run date. The public freshness warning must name the source
-problem, not just the age.
+do not run the success recorder and do not fabricate a run date. The public
+freshness warning must name the source problem, not just the age. A carried
+day remains an unresolved gap until the official source is read.
