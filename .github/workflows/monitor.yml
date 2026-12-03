@@ -18,9 +18,10 @@ permissions:
   contents: read
 
 concurrency:
-  # A weekly coverage run and the 06:15/06:17 checks can overlap. Wait rather
-  # than cancel a check that is already reading production.
-  group: consolidated-monitor
+  # Serialize runs of the same schedule only. A workflow-wide group lets a
+  # later schedule replace the one pending run, which can cancel the daily
+  # 06:15/06:17 check while weekly coverage is still running.
+  group: consolidated-monitor-${{ github.event.schedule || 'manual' }}
   cancel-in-progress: false
 
 jobs:

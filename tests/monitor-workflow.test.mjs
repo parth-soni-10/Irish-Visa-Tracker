@@ -35,6 +35,17 @@ test('one monitor workflow replaces the standalone check workflows', () => {
   assert.doesNotMatch(monitor, /ADMIN_DASHBOARD_TOKEN[\s\S]{0,120}exit 0/);
 });
 
+test('monitor concurrency is scoped to each schedule', () => {
+  const topLevel = monitor.split('\njobs:')[0];
+  assert.match(
+    topLevel,
+    /group:\s*consolidated-monitor-\$\{\{\s*github\.event\.schedule\s*\|\|\s*'manual'\s*\}\}/,
+    'different schedules must not replace one another in a shared concurrency group',
+  );
+  assert.doesNotMatch(topLevel, /group:\s*consolidated-monitor\s*$/m);
+  assert.match(topLevel, /cancel-in-progress:\s*false/);
+});
+
 test('the check jobs do not send their own alerts', () => {
   const checks = monitor.split('  notify:')[0];
   assert.doesNotMatch(checks, /ALERT_WEBHOOK_URL/);
