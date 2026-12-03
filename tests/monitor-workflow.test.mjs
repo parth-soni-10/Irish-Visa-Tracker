@@ -11,7 +11,7 @@ import { test } from 'node:test';
 
 const root = new URL('../', import.meta.url);
 const workflows = new URL('.github/workflows/', root);
-const monitor = fs.readFileSync(new URL('monitor.yml', workflows), 'utf8');
+const monitor = fs.readFileSync(new URL('monitor.yml', workflows), 'utf8').replace(/\r\n/g, '\n');
 
 test('one monitor workflow replaces the standalone check workflows', () => {
   for (const retired of ['uptime.yml', 'funnel-health.yml', 'latency.yml', 'coverage.yml']) {
@@ -41,6 +41,35 @@ test('a scheduled check is never replaced by a different schedule', () => {
     topLevel,
     /^concurrency:/m,
     'a workflow-wide concurrency group can replace a pending check from another schedule',
+  );
+});
+
+test('a scheduled check is never cancelled by a different schedule', () => {
+  // GitHub concurrency keeps one running + one pending run per group and
+  // replaces the older pending one. A single workflow-wide group therefore lets
+  // the 06:17 uptime run cancel the pending 06:15 funnel/latency run while a
+  // 20-minute weekly coverage run holds the group - a skipped daily check.
+  const lines = monitor.split('\n');
+  const start = lines.findIndex((line) => line === 'concurrency:');
+  if (start === -1) return; // no workflow-level group: schedules stay independent
+  const block = [lines[start]];
+  for (let i = start + 1; i < lines.length; i++) {
+    const line = lines[i];
+    if (line.trim() === '') { block.push(line); continue; }
+    if (!/^\s/.test(line)) break; // next top-level key
+    block.push(line);
+  }
+  const text = block.join('\n');
+  assert.match(text, /cancel-in-progress:\s*false/, 'a running check must not be cancelled');
+  assert.match(
+    text,
+    /github\.event\.schedule/,
+    'group must vary per schedule, or one schedule can replace another pending run',
+  );
+  assert.doesNotMatch(
+    text,
+    /group:[ \t]*consolidated-monitor[ \t]*\r?$/m,
+    'a single static group collapses the different schedules',
   );
 });
 
