@@ -71,7 +71,7 @@ export default defineConfig({
   
   // Global setup - start dev server
   webServer: {
-    command: `npx wrangler@4.170.0 pages dev . --port ${port}`,
+    command: `npx wrangler@4.170.0 pages dev . --port ${port} --binding CF_PAGES_BRANCH=main`,
     url: baseURL + '/',
     reuseExistingServer: !process.env.CI,
     timeout: 180000,

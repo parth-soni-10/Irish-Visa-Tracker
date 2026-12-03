@@ -71,6 +71,8 @@ The site is a Cloudflare Pages project (`irishvisaupdatetracker`). Pages compile
 
 Production is deployed by the `Tests` workflow's `Deploy production` job after the test, accessibility, chrome, qa-sweep and e2e jobs pass. It runs for a push to `main` and for the full dispatch `tools/publish-data-pr.sh` queues after a data PR merges; work on a branch and merge to deploy. The job needs the repository secrets `CLOUDFLARE_API_TOKEN` (Pages: Edit; D1: Edit for retention) and `CLOUDFLARE_ACCOUNT_ID`. Cloudflare Pages' Git integration must be disconnected, or it will build every push independently of that gate and consume the build quota.
 
+Every same-repository pull request gets a public, read-only Cloudflare Pages preview from `.github/workflows/preview.yml`; a preview is advisory, not a required check. The preview uses the production D1 binding; `functions/_middleware.js` rejects unsafe methods before routing, and `functions/db-guard.js` blocks D1 writes from non-`main` branches and fails closed when a Pages deployment has no branch. It can still read production data, so previews are limited to trusted same-repository PRs. See [branching and previews](docs/branching-and-previews.md) for the branch model, protected data PR path and break-glass rules.
+
 For manual recovery only:
 
 ```bash

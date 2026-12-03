@@ -124,7 +124,7 @@ jobs:
         run: |
           # Retry wrapper for flaky CI infrastructure
           for attempt in 1 2 3; do
-            npx wrangler@4.170.0 pages dev .pages-dist --port 8794 > /tmp/wrangler-a11y.log 2>&1 &
+            npx wrangler@4.170.0 pages dev .pages-dist --port 8794 --binding CF_PAGES_BRANCH=main > /tmp/wrangler-a11y.log 2>&1 &
             server_pid=$!
             trap 'kill $server_pid 2>/dev/null || true' EXIT
             for i in $(seq 1 90); do
@@ -307,7 +307,7 @@ jobs:
         run: |
           # Retry wrapper for flaky CI infrastructure
           for attempt in 1 2 3; do
-            npx wrangler@4.170.0 pages dev .pages-dist --port 8795 > /tmp/wrangler-chrome.log 2>&1 &
+            npx wrangler@4.170.0 pages dev .pages-dist --port 8795 --binding CF_PAGES_BRANCH=main > /tmp/wrangler-chrome.log 2>&1 &
             server_pid=$!
             trap 'kill $server_pid 2>/dev/null || true' EXIT
             for i in $(seq 1 90); do

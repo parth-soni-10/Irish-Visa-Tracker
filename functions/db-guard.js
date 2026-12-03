@@ -22,10 +22,13 @@ const MUTATING_KEYWORD = /\b(?:insert|update|delete|replace|create|drop|alter|at
 export function isPreviewEnvironment(env) {
   const branch = String((env && env.CF_PAGES_BRANCH) || '').trim();
   // CF_PAGES_URL is the current deployment URL even in production (a hash
-  // hostname), so it cannot distinguish a preview. Rely on the branch that
-  // Cloudflare injects; a missing branch stays writable rather than risking a
-  // production outage from a missing deployment variable.
-  return Boolean(branch) && branch !== 'main';
+  // hostname), so it cannot distinguish a preview. The branch is the signal.
+  if (branch) return branch !== 'main';
+  // A Pages deployment without a branch cannot prove it is production, so fail
+  // closed. A bare unit-test environment (no CF_PAGES marker) stays writable
+  // for direct imports; local `wrangler pages dev` sets CF_PAGES_BRANCH=main
+  // through the npm script.
+  return Boolean(env && env.CF_PAGES);
 }
 
 function isReadOnlySql(sql) {

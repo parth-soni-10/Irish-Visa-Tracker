@@ -27,7 +27,7 @@
     "test:e2e:webkit": "playwright test chrome-tests.js --project=\"Mobile Safari\"",
     "audit:a11y": "node accessibility-audit.js",
     "qa:sweep": "node tools/qa-sweep.mjs",
-    "dev": "npx wrangler@4.170.0 pages dev .",
+    "dev": "npx wrangler@4.170.0 pages dev . --binding CF_PAGES_BRANCH=main",
     "deploy": "npm run build && npx wrangler@4.170.0 pages deploy && npm run smoke",
     "audit:discovery": "node tools/audit-discovery.mjs",
     "audit:bots": "node tools/audit-search-bots.mjs",
