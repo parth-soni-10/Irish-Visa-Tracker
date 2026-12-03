@@ -192,14 +192,14 @@ function addSecurityHeaders(response) {
   headers.set(
     "Content-Security-Policy",
     "default-src 'self'; " +
-    "script-src 'self' https://cdn.jsdelivr.net https://static.cloudflareinsights.com; " +
+    "script-src 'self' https://cdn.jsdelivr.net; " +
     "script-src-attr 'none'; " +
     "style-src 'self'; " +
     "style-src-attr 'unsafe-inline'; " +
     "style-src-elem 'self'" + INLINE_STYLE_SHA256S.map((hash) => ` '${hash}'`).join("") + "; " +
     "font-src 'self' data:; " +
     "img-src 'self' data: https:; " +
-    "connect-src 'self' https://fcm.googleapis.com https://cloudflareinsights.com; " +
+    "connect-src 'self' https://fcm.googleapis.com; " +
     "frame-ancestors 'none'; " +
     "base-uri 'self'; " +
     "form-action 'self' https://visa.vfsglobal.com; " +
