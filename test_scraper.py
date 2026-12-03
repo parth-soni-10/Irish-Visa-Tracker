@@ -337,6 +337,12 @@ class MainPlaceholderTests(unittest.TestCase):
         upd_meta.assert_called_once()
         push.assert_not_called()
 
+    def test_blocked_page_status_raises_source_blocked(self):
+        response = Mock(status_code=403, content=b"", text="", headers={})
+        with patch("scraper.requests.get", return_value=response):
+            with self.assertRaises(scraper.SourceBlockedError):
+                scraper.find_decisions_link()
+
     def test_blocked_http_status_raises_source_blocked(self):
         response = Mock(status_code=404, content=b"", headers={})
         with patch("scraper.requests.get", return_value=response):

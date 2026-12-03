@@ -37,7 +37,9 @@ placeholder is cleared automatically.
 A gap alert runs on business days: if no genuinely new file has appeared for
 GAP_ALERT_BUSINESS_DAYS consecutive business days, the run fails loudly. This
 turns a silent site change/outage (which otherwise just writes "no file" rows
-forever) into a visible GitHub Actions failure.
+forever) into a visible GitHub Actions failure. An explicit upstream block
+(403/404/429/503) is the exception: it is recorded as a gap, alerts, and lets
+the rest of the pipeline publish the previous snapshot.
 
 Flags (env vars, all optional):
   ENABLE_NO_UPLOAD_PLACEHOLDER "true" (default) or "false" - turns ALL of the
@@ -47,7 +49,8 @@ Flags (env vars, all optional):
                                 days (Mon-Fri, excluding listed closure dates),
                                 so a site change or outage shows up as a red
                                 GitHub Actions run instead of silent "no file"
-                                rows. "0" disables the check.
+                                rows. An explicit source block warns and keeps
+                                the pipeline alive. "0" disables the check.
   ALERT_WEBHOOK_URL         unset (default) - set to a webhook URL to ALSO
                                 fire an out-of-band notification outside GitHub
                                 whenever the gap alert trips. Accepts Slack /
@@ -103,11 +106,11 @@ GAP_ALERT_BUSINESS_DAYS = _env_int("GAP_ALERT_BUSINESS_DAYS", 3)
 
 
 class SourceBlockedError(RuntimeError):
-    """The official source refused or lost the decision file.
+    """The official source refused or lost its page or decision file.
 
     A 403/404/429/503 from the CDN is an upstream availability problem, not a
     parser change. It becomes a recorded gap so the other offices and the build
-    still run; repeated gaps are caught by the existing gap alert.
+    still run; the gap alert still records and notifies repeated blocks.
     """
 
 
@@ -176,6 +179,9 @@ def find_decisions_link():
                         params={"_cb": int(time.time())}, timeout=30)
     print(f"Page fetch status: {resp.status_code} | length: {len(resp.text)}")
     if resp.status_code != 200:
+        if resp.status_code in (403, 404, 429, 503):
+            raise SourceBlockedError(
+                f"Blocked fetching page - status {resp.status_code}")
         raise RuntimeError(f"Blocked fetching page - status {resp.status_code}")
 
     match = re.search(
@@ -873,9 +879,9 @@ def send_webhook_alert(message):
       * anything else              -> {"text": ...} generic fallback
 
     Completely best-effort and NEVER fatal: a webhook outage (network error,
-    non-2xx, bad JSON) is logged but must not suppress the real signal - the
-    run still fails on the gap alert as before. Only sends when
-    ``ALERT_WEBHOOK_URL`` is configured.
+    non-2xx, bad JSON) is logged but must not suppress the real signal. A
+    genuine gap still fails the run; an explicit source block warns and lets
+    the pipeline continue. Only sends when ``ALERT_WEBHOOK_URL`` is configured.
     """
     if not ALERT_WEBHOOK_URL:
         return
@@ -903,8 +909,8 @@ def send_webhook_alert(message):
         else:
             print("Alert webhook sent successfully.")
     except requests.exceptions.RequestException as e:
-        print(f"Alert webhook failed to send ({e}) - non-fatal, the run still "
-              f"fails on the gap alert itself as usual.")
+        print(f"Alert webhook failed to send ({e}) - non-fatal; the gap "
+              f"diagnosis above is still the signal.")
 
 
 

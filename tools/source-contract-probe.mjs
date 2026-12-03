@@ -25,10 +25,17 @@ import {
 import { sendAlert } from './alert-webhook.mjs';
 import { writeJSONIfChanged } from './write-json.mjs';
 
-const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const ROOT = path.resolve(
+  process.env.SOURCE_CONTRACT_ROOT || path.dirname(fileURLToPath(import.meta.url)) + '/..'
+);
 const DATA = path.join(ROOT, 'data');
 const CONTRACT_FILE = path.join(DATA, 'source-contracts.json');
 const STATUS_FILE = path.join(DATA, 'source-contract-status.json');
+
+function isUnavailableMessage(message) {
+  return /\bHTTP (?:403|404|429|503)\b/.test(message) ||
+    /\b(?:fetch failed|ENOTFOUND|EAI_AGAIN|ETIMEDOUT|ECONNRESET|socket hang up)\b/i.test(message);
+}
 const UA =
   'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 ' +
   '(KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36';
@@ -236,12 +243,11 @@ async function main() {
   const baselineMissing = [];
   // An office whose live page and archive copy are both unreachable (a
   // Cloudflare block, a 429 from the archive) is an upstream condition, not a
-  // contract change. Record it as a warning so the daily probe stays green
-  // until the source is readable again. Keep the slugs too: accepting a
+  // contract change. Record one source record per office, then derive the
+  // warning text and slug set from it so the two cannot drift. Accepting a
   // contract while an office is blocked must carry its previous entry forward,
   // never silently erase it from the baseline.
-  const blocked = [];
-  const blockedSlugs = new Set();
+  const blockedSources = [];
 
   for (const office of config.embassies || []) {
     if (!office.enabled) continue;
@@ -260,8 +266,10 @@ async function main() {
           note: `archive ${archived.capturedAt}`,
         };
       } catch (fallbackError) {
-        blocked.push(`${slug}: page unavailable (${error.message}; ${fallbackError.message})`);
-        blockedSlugs.add(slug);
+        blockedSources.push({
+          slug,
+          message: `page unavailable (${error.message}; ${fallbackError.message})`,
+        });
         continue;
       }
     }
@@ -295,15 +303,16 @@ async function main() {
       );
     } catch (error) {
       const message = String(error && error.message ? error.message : error);
-      if (/\bHTTP (?:403|404|429|503)\b/.test(message)) {
-        blocked.push(`${slug}: source unavailable (${message})`);
-        blockedSlugs.add(slug);
+      if (isUnavailableMessage(message)) {
+        blockedSources.push({ slug, message: `source unavailable (${message})` });
       } else {
         violations.push(`${slug}: source fetch/parse failed (${message})`);
       }
     }
   }
 
+  const blocked = blockedSources.map(({ slug, message }) => `${slug}: ${message}`);
+  const blockedSlugs = new Set(blockedSources.map(({ slug }) => slug));
   if (blocked.length) {
     console.warn(`Blocked sources (not contract failures): ${blocked.join(', ')}`);
   }
