@@ -1,0 +1,73 @@
+/**
+ * Pull request preview and publishing workflow contract.
+ *
+ *   node --test tests/preview-workflow.test.mjs
+ *
+ * These are static checks on the workflow files: the preview must stay a
+ * separate, same-repository-only Cloudflare upload, and no scheduled data
+ * workflow may bypass the protected publishing gate with a direct push.
+ */
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import { test } from 'node:test';
+
+const workflowsDir = new URL('../.github/workflows/', import.meta.url);
+const preview = fs.readFileSync(new URL('preview.yml', workflowsDir), 'utf8');
+const previewWithoutComments = preview.replace(/^\s*#.*$/gm, '');
+const tests = fs.readFileSync(new URL('test.yml', workflowsDir), 'utf8');
+
+test('preview is a separate pull_request workflow with sticky comments', () => {
+  assert.match(preview, /^on:\s*\n\s+pull_request:/m);
+  assert.doesNotMatch(previewWithoutComments, /pull_request_target/);
+  assert.match(preview, /persist-credentials:\s*false/);
+  assert.match(preview, /ref:\s*\$\{\{\s*github\.event\.pull_request\.head\.sha\s*\}\}/);
+  assert.match(preview, /if:\s*github\.event\.pull_request\.head\.repo\.full_name\s*==\s*github\.repository/);
+  assert.match(preview, /permissions:\s*\n\s+contents:\s*read\s*\n\s+pull-requests:\s*write/);
+  assert.match(preview, /concurrency:\s*\n\s+group:\s*preview-pr-\$\{\{\s*github\.event\.pull_request\.number\s*\}\}\s*\n\s+cancel-in-progress:\s*true/);
+  assert.match(preview, /cloudflare-pages-preview/);
+  assert.match(preview, /github\.rest\.issues\.updateComment/);
+  assert.match(preview, /github\.rest\.issues\.createComment/);
+});
+
+test('preview builds its own tree and deploys the PR branch alias', () => {
+  assert.match(preview, /npm ci --ignore-scripts/);
+  assert.match(preview, /npm run build/);
+  assert.match(preview, /SITE_ORIGIN:\s*https:\/\/pr-\$\{\{\s*github\.event\.pull_request\.number\s*\}\}\.irishvisaupdatetracker\.pages\.dev/);
+  assert.match(preview, /--project-name=irishvisaupdatetracker/);
+  assert.match(preview, /--branch="\$PREVIEW_BRANCH"/);
+  assert.doesNotMatch(preview, /--branch=main/);
+  assert.doesNotMatch(preview, /actions\/download-artifact/);
+});
+
+test('every Wrangler dev server runs in production mode', () => {
+  const files = [
+    ['test.yml', tests],
+    ['playwright.config.js', fs.readFileSync(new URL('../playwright.config.js', import.meta.url), 'utf8')],
+    ['playwright.visual.config.js', fs.readFileSync(new URL('../playwright.visual.config.js', import.meta.url), 'utf8')]
+  ];
+  for (const [name, body] of files) {
+    const commands = body.split(/\r?\n/).filter((line) => /wrangler@4\.170\.0 pages dev/.test(line));
+    assert.ok(commands.length > 0, `${name} should start a Wrangler dev server`);
+    for (const command of commands) {
+      assert.match(command, /--binding CF_PAGES_BRANCH=main/, `${name} must not run its local server in preview mode`);
+    }
+  }
+});
+
+test('the Tests workflow keeps the seven required job names', () => {
+  for (const job of ['test', 'accessibility', 'chrome', 'qa-sweep', 'e2e', 'webkit', 'lighthouse']) {
+    assert.match(tests, new RegExp(`^  ${job}:`, 'm'), `${job} must remain a stable required check`);
+  }
+  assert.doesNotMatch(tests, /^\s{2}preview:/m, 'preview deployment belongs in preview.yml');
+});
+
+test('no workflow bypasses the protected data-publishing gate with a direct push', () => {
+  for (const name of fs.readdirSync(workflowsDir).filter((entry) => entry.endsWith('.yml'))) {
+    const body = fs.readFileSync(new URL(name, workflowsDir), 'utf8');
+    assert.doesNotMatch(
+      body,
+      /^\s*git(?:\s+-C\s+\S+)?\s+push\b/m,
+      `${name} must publish through tools/publish-data-pr.sh`
+    );
+  }
+});

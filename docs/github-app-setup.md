@@ -2,6 +2,8 @@
 
 This document explains how the scheduled data workflows publish changes to the protected `main` branch.
 
+The selected policy is PR-based publishing, not a GitHub App bypass or a broad PAT. The branch model, preview workflow and emergency procedure are documented in [branching-and-previews.md](branching-and-previews.md).
+
 ## Problem
 
 The repository has branch protection on `main` requiring 7 status checks to pass. Scheduled workflows (`scrape.yml`, `track_1g.yml`, `track_permits.yml`, `timelines.yml`) need to commit data updates, but direct pushes to `main` are blocked by branch protection.
