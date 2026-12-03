@@ -192,7 +192,7 @@ function addSecurityHeaders(response) {
   headers.set(
     "Content-Security-Policy",
     "default-src 'self'; " +
-    "script-src 'self' https://cdn.jsdelivr.net; " +
+    "script-src 'self' https://cdn.jsdelivr.net https://static.cloudflareinsights.com; " +
     "script-src-attr 'none'; " +
     "style-src 'self'; " +
     "style-src-attr 'unsafe-inline'; " +

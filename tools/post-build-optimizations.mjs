@@ -64,15 +64,23 @@ function removeCloudflareInsightsFromCSP() {
   const headersPath = path.join(distDir, '_headers');
   let headers = fs.readFileSync(headersPath, 'utf8');
   
-  // Remove cloudflareinsights from CSP
-  headers = headers.replace(/https:\/\/static\.cloudflareinsights\.com\s*;?\s*/g, '');
+  // Ensure CSP has cloudflareinsights in script-src but NOT in connect-src
+  // Cloudflare Pages auto-injects the beacon script, so we need it in script-src
+  // but we don't need it in connect-src (it's a script, not a fetch)
+  
+  // Ensure script-src has cloudflareinsights
+  if (!headers.includes('static.cloudflareinsights.com')) {
+    headers = headers.replace(
+      /script-src 'self' https:\/\/cdn\.jsdelivr\.net;/,
+      "script-src 'self' https://cdn.jsdelivr.net https://static.cloudflareinsights.com;"
+    );
+  }
+  
+  // Ensure connect-src does NOT have cloudflareinsights
   headers = headers.replace(/https:\/\/cloudflareinsights\.com\s*;?\s*/g, '');
   
-  // Also remove preconnect/dns-prefetch for cloudflareinsights
-  // (will be handled by deploy-pages.mjs in future builds)
-  
   fs.writeFileSync(headersPath, headers);
-  console.log('Removed Cloudflare Insights from CSP');
+  console.log('Updated CSP for Cloudflare Insights (script-src only, not connect-src)');
 }
 
 function removeCloudflareInsightsFromPreconnect() {
