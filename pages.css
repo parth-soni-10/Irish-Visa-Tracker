@@ -1725,7 +1725,7 @@ html[data-theme="dark"] .model-card .model-gate { color: #fbbf24; }
   padding: 0.9rem 1rem;
   border: 1px solid var(--border);
   border-radius: 0.5rem;
-  background: var(--surface-muted, #f6f8fa);
+  background: var(--bp-wash, #f6f8fa);
   color: inherit;
   font-family: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
   font-size: 0.875rem;
