@@ -102,34 +102,48 @@ export function stamp1gIsStale(rows, now = Date.now()) {
 }
 
 /**
- * The most recent completed UTC day with no verified 1G row, or null when
- * every completed day has one.
+ * Completed UTC days with no verified 1G row, oldest first.
  *
- * The workflow records a blocked final attempt as a skipped attempt, so the
- * run stays green. This check is the day-level alert: once a UTC day is over
- * without a verified observation, the monitor must not wait for a second day.
- * Carried-forward placeholders never satisfy it.
+ * A later day's real observation must not hide an earlier carried day: the
+ * carried row is still only a placeholder, so its date remains an unresolved
+ * gap until a real 1G observation for that same date exists. Yesterday is also
+ * checked directly, because a day with no row at all is still a completed day
+ * without an observation. Older days with no row cannot be distinguished from
+ * normal source gaps, so only carried rows are retained for them.
  */
-export function stamp1gMissingCompletedDay(rows, now = Date.now()) {
+export function stamp1gMissingCompletedDays(rows, now = Date.now()) {
   const current = new Date(now);
-  if (!Number.isFinite(current.getTime())) return null;
+  if (!Number.isFinite(current.getTime())) return [];
   const today = current.toISOString().slice(0, 10);
   const yesterday = new Date(Date.parse(`${today}T00:00:00Z`) - DAY_MS)
     .toISOString().slice(0, 10);
-  // Check if yesterday specifically has a verified (non-carried) 1G row.
-  const yesterdayVerified = (Array.isArray(rows) ? rows : []).some(
-    (row) => row && !row.carried_forward && String(row.category || '1G') === '1G' && isoDate(row.run_date) === yesterday
-  );
-  if (yesterdayVerified) return null;
-  return yesterday;
+  const verified = new Set();
+  const unverified = new Set();
+  for (const row of Array.isArray(rows) ? rows : []) {
+    if (!row || String(row.category || '1G') !== '1G') continue;
+    const day = isoDate(row.run_date);
+    if (!day || day > yesterday) continue;
+    if (row.carried_forward) {
+      unverified.add(day);
+    } else if (isoDate(row.processing_date)) {
+      verified.add(day);
+    }
+  }
+  if (!verified.has(yesterday)) unverified.add(yesterday);
+  return [...unverified].filter((day) => !verified.has(day)).sort();
+}
+
+/** The oldest completed UTC day with no verified 1G row, or null. */
+export function stamp1gMissingCompletedDay(rows, now = Date.now()) {
+  return stamp1gMissingCompletedDays(rows, now)[0] || null;
 }
 
 export function formatMissingCompletedDay(rows, now = Date.now()) {
-  const day = stamp1gMissingCompletedDay(rows, now);
-  if (!day) return '';
+  const days = stamp1gMissingCompletedDays(rows, now);
+  if (!days.length) return '';
   const last = stamp1gLastVerified(rows, now);
-  return `Stamp 1G: no verified observation for ${day} `
-    + `(last verified ${last || 'never'}; alert at one completed day)`;
+  return `Stamp 1G: no verified observation for ${days.join(', ')} `
+    + `(last verified ${last || 'never'}; a later day does not clear a carried day)`;
 }
 
 export function formatStaleStamp1G(rows, now = Date.now()) {

@@ -63,12 +63,9 @@ jobs:
           ADMIN_DASHBOARD_TOKEN: ${{ secrets.ADMIN_DASHBOARD_TOKEN }}
           FUNNEL_MIN_EVENTS: ${{ vars.FUNNEL_MIN_EVENTS || '20' }}
           FUNNEL_MIN_SESSION_COVERAGE: ${{ vars.FUNNEL_MIN_SESSION_COVERAGE || '50' }}
-        run: |
-          if [ -z "${ADMIN_DASHBOARD_TOKEN}" ]; then
-            echo "::warning::ADMIN_DASHBOARD_TOKEN is not set; skipping the funnel check."
-            exit 0
-          fi
-          node tools/funnel-alert.mjs --fail
+        # The script fails when the token is absent. A missing required
+        # credential must make the monitor red, not silently skip the check.
+        run: node tools/funnel-alert.mjs --fail
 
   latency:
     name: Search latency check
@@ -89,12 +86,9 @@ jobs:
           APP_BASE_URL: ${{ vars.APP_BASE_URL || 'https://irishvisaupdatetracker.pages.dev' }}
           ADMIN_DASHBOARD_TOKEN: ${{ secrets.ADMIN_DASHBOARD_TOKEN }}
           SEARCH_P95_TARGET_MS: ${{ vars.SEARCH_P95_TARGET_MS || '1000' }}
-        run: |
-          if [ -z "${ADMIN_DASHBOARD_TOKEN}" ]; then
-            echo "::warning::ADMIN_DASHBOARD_TOKEN is not set; skipping the latency check."
-            exit 0
-          fi
-          node tools/latency-alert.mjs --fail
+        # The script fails when the token is absent. A missing required
+        # credential must make the monitor red, not silently skip the check.
+        run: node tools/latency-alert.mjs --fail
 
   coverage:
     name: Weekly search coverage
