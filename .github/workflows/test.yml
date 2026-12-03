@@ -358,6 +358,16 @@ jobs:
           name: pages-dist
           path: .pages-dist
 
+      - name: Align the CSP style hashes with the tree being deployed
+        # The hash list lives in functions/_csp-inline-style.js, which the build
+        # regenerates locally but CI never commits. The deploy job checks out a
+        # fresh tree, so without this step the router ships the previous build's
+        # hashes and every page with an inlined stylesheet loses its CSS
+        # (40 pages did, 2026-12-03). The artifact's _headers is the same build
+        # as its HTML, so take the list from there and verify every page against
+        # it before uploading.
+        run: node tools/csp-inline-styles.mjs --dist .pages-dist --write-module functions/_csp-inline-style.js
+
       - name: Deploy to Cloudflare Pages
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
