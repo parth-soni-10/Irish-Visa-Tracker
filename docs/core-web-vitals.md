@@ -717,3 +717,42 @@ regression.
 - Browser checks on the built tree: theme bootstrap, the cover wrapper, the
   freshness line and time formatting all still run from the bundle; no console
   errors other than the API 404s the static preview server does not serve.
+
+## The History tab's 2.4 MB payload (4 December 2026)
+
+History and Saved are the only views that need the full New Delhi record, and
+they fetched it as `data/visa_decisions.json`: 2.4 MB of
+`[date, application number, decision]` rows, 198 KB compressed on the live
+origin. On the throttled mobile profile (1.6 Mbps, 150 ms RTT, 4x CPU) the
+request did not start until 1.4 s — the tab cannot mount before the bundle has
+executed — and the table's first rows appeared at 4.4 s.
+
+`data/visa_compact.json` carries the same rows columnar: one date list, and per
+date a string of application numbers delta encoded against the previous number
+(the file is ascending within every day, so the deltas are small) each suffixed
+`A` or `R`, with notice rows kept verbatim. `scripts/visa-compact.js` decodes it
+back into the identical row array, so no render path changed, and starts the
+request itself when the URL already names History or Saved. The published
+dataset keeps its documented shape for the open-data page, the JSON-LD dataset
+entries and the Functions that read it server-side.
+
+Measured on the built tree, same profile, same machine, compact file hidden for
+the before run:
+
+| View | First rows, before | First rows, after | Transfer |
+|---|---|---|---|
+| History, Daily summary | 3,167 ms | 2,098 ms | 175 KB → 67 KB |
+| History, All decisions | 2,993 ms | 2,332 ms | 175 KB → 67 KB |
+
+The payload is 238 KB raw (67 KB gzipped) against 2.4 MB (160 KB gzipped), so
+the `JSON.parse` of 2.4 MB became a `JSON.parse` of 238 KB plus a decode loop.
+`/visa-processing-times` counted the same file only to sum it per day and now
+reads the compact build too, replacing its 2.4 MB download with the same 238 KB.
+A failure to load or validate the compact payload falls back to the full file,
+so the tab cannot end up with less data than before.
+
+What is left in that tab is no longer the file: the remaining ~0.7 s after the
+rows arrive is classify and model building for 45,000 rows, and ~0.5 s before
+that is main-thread bundle execution. A counts-only first paint would remove
+the former; the render paths (drill-down, Saved, All decisions) all read row
+objects, so that is a larger change than this one and was not attempted.

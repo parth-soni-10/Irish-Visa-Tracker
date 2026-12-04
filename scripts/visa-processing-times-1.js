@@ -46,10 +46,20 @@
       if (el && text) el.textContent = text;
     }
 
+    // The decision file is 2.4 MB and this page only counts it. scripts/
+    // visa-compact.js serves the same rows from a third of the transfer.
+    function getVisaRows() {
+      var compact = window.IVVisaCompact;
+      if (compact && typeof compact.rows === 'function') {
+        return compact.rows().catch(function () { return null; });
+      }
+      return get('/data/visa_decisions.json');
+    }
+
     Promise.all([
       get('/data/stamp_1g.json'),
       get('/data/work_permits.json'),
-      get('/data/visa_decisions.json')
+      getVisaRows()
     ]).then(function (res) {
       var g1 = res[0], pm = res[1], dec = res[2];
       var queueObservations = [];

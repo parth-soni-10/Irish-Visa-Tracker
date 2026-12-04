@@ -61,6 +61,13 @@ test.describe.configure({ retries: 1 });
 test.use({ serviceWorkers: 'block' });
 
 test.describe('SPA shell', () => {
+  // The tracker prefers the compact history payload. Tests in this block stub
+  // the published decision file with a handful of rows, so the compact file
+  // is blocked to keep that stub authoritative.
+  test.beforeEach(async ({ page }) => {
+    await page.route('**/data/visa_compact.json', (route) => route.abort());
+  });
+
   test('loads the landing page', async ({ page }) => {
     await gotoHome(page);
     await expect(page.locator('h1').first()).toContainText('Check your Irish visa decision');

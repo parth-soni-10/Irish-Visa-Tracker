@@ -10,6 +10,7 @@ import { execSync } from 'child_process';
 import { fileURLToPath } from 'url';
 import { buildSearchFallback } from './build-search-fallback.mjs';
 import { buildSearchPreview } from './build-search-preview.mjs';
+import { buildVisaCompact } from './build-visa-compact.mjs';
 import { buildInsightPages } from './insight-pages.mjs';
 import { buildGrowthPages } from './growth-pages.mjs';
 import { buildMonthlyPages } from './monthly-pages.mjs';
@@ -1839,6 +1840,14 @@ async function main() {
     outFile: path.resolve(assetsRootDir, 'data', 'search_preview.json'),
   });
   console.log(`Search preview: ${preview.rows} rows (${(preview.bytes / 1024).toFixed(1)} KiB)`);
+  // History and Saved download every published row. The compact build of the
+  // same rows is what the tracker fetches; see tools/build-visa-compact.mjs.
+  const compact = buildVisaCompact({
+    dataDir: path.resolve(assetsRootDir, 'data'),
+    outFile: path.resolve(assetsRootDir, 'data', 'visa_compact.json'),
+  });
+  console.log(`Compact history: ${compact.rows} rows (${(compact.bytes / 1024).toFixed(0)} KiB)` +
+    (compact.unchanged ? ', unchanged' : ''));
   
   // Clean and create .pages-dist directory
   if (fs.existsSync(distDir)) {
