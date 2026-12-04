@@ -1438,17 +1438,21 @@ textarea:focus-visible {
 }
 
 /* Registers. These are wide on purpose where the data is wide; the wrapper
-   owns any horizontal scroll rather than the page. */
+   owns any horizontal scroll rather than the page. The wrapper is also the
+   card: a hairline frame with a 6px inner gutter, so a caption and the last
+   row sit inside it instead of running edge to edge. */
 .table-wrap,
 .compare-table-wrap {
   width: 100%;
-  border: 0;
-  border-top: 1px solid var(--bp-ink);
-  border-bottom: 1px solid var(--bp-ink);
-  border-radius: 0;
-  background: transparent;
+  padding: 6px;
+  border: 1px solid var(--bp-rule);
+  border-radius: 10px;
+  background: var(--bp-paper-2);
+  box-shadow: 0 1px 2px oklch(20% 0.05 256 / 0.04), 0 18px 34px -30px oklch(20% 0.05 256 / 0.55);
   overflow-x: auto;
   -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
+  scrollbar-color: var(--bp-rule-2) transparent;
 }
 .table-wrap table {
   min-width: 560px;
@@ -1471,7 +1475,7 @@ textarea:focus-visible {
 .compare-table td,
 .page .dublin-queue-table th,
 .page .dublin-queue-table td {
-  padding: 11px 12px;
+  padding: 12px 16px;
   border-bottom: 1px solid var(--bp-rule);
   text-align: left;
   vertical-align: top;
@@ -1479,13 +1483,15 @@ textarea:focus-visible {
 .page .office-table thead th,
 .compare-table thead th,
 .page .dublin-queue-table thead th {
+  background: var(--bp-paper-2);
+  border-bottom: 1px solid var(--bp-rule);
   color: var(--bp-muted);
-  font-family: var(--bp-font-mono);
-  font-size: 10px;
-  font-weight: 400;
-  letter-spacing: 0.03em;
+  font-family: var(--bp-font-body);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0;
   line-height: 1.4;
-  text-transform: uppercase;
+  text-transform: none;
 }
 .page .office-table tbody th,
 .compare-table tbody th {
@@ -1505,6 +1511,49 @@ textarea:focus-visible {
 .compare-table tbody tr:last-child th,
 .compare-table tbody tr:last-child td {
   border-bottom: 0;
+}
+/* The monthly report is the one page with a `main.wrap` shell, so the .page
+   register rules never reached it. Give it the same card cells, header band,
+   caption and zebra as every other report table. */
+main.wrap .table-wrap table { background: var(--bp-paper); }
+main.wrap .table-wrap th,
+main.wrap .office-table th,
+main.wrap .table-wrap td,
+main.wrap .office-table td {
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--bp-rule);
+  text-align: left;
+  vertical-align: top;
+}
+main.wrap .table-wrap thead th,
+main.wrap .office-table thead th {
+  background: var(--bp-paper-2);
+  border-bottom: 1px solid var(--bp-rule);
+  color: var(--bp-muted);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
+}
+main.wrap .table-wrap td,
+main.wrap .office-table td {
+  color: var(--bp-ink-soft);
+  font-size: 13.5px;
+  line-height: 1.5;
+}
+main.wrap .table-wrap caption,
+main.wrap .office-table caption {
+  padding: 9px 16px 10px;
+  color: var(--bp-muted);
+  font-size: 12.5px;
+  line-height: 1.5;
+  text-align: left;
+}
+main.wrap .table-wrap tbody tr:nth-child(even) > *,
+main.wrap .office-table tbody tr:nth-child(even) > * { background: var(--bp-paper-2); }
+@media (hover: hover) {
+  main.wrap .table-wrap tbody tr:hover > *,
+  main.wrap .office-table tbody tr:hover > * { background: var(--bp-wash); }
 }
 .page .office-table time,
 .compare-table time {
@@ -1578,20 +1627,30 @@ textarea:focus-visible {
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 0;
   margin: 24px 0 12px;
-  border-top: 1px solid var(--bp-ink);
-  border-bottom: 1px solid var(--bp-ink);
+  padding: 6px;
+  border: 1px solid var(--bp-rule);
+  border-radius: 10px;
+  background: var(--bp-paper-2);
+  box-shadow: 0 1px 2px oklch(20% 0.05 256 / 0.04), 0 18px 34px -30px oklch(20% 0.05 256 / 0.55);
 }
 /* The manifest loads after first paint. Reserve the final KPI height so
    #office-coverage does not move down when "Loading..." becomes four metrics
    (field CLS 0.192 on /status). */
-#status-summary.status-kpis { min-height: 133px; }
+#status-summary.status-kpis { min-height: 145px; }
 @media (max-width: 640px) {
   #status-summary.status-kpis { min-height: 232px; }
+}
+/* At 320px the two-column metrics wrap to a fourth line and the strip is
+   taller than the 640px reservation; reserve that height only here so common
+   phone widths do not carry the extra blank space. */
+@media (max-width: 340px) {
+  #status-summary.status-kpis { min-height: 274px; }
 }
 .status-metric {
   min-width: 0;
   padding: 16px 18px;
   border-right: 1px solid var(--bp-rule);
+  background: var(--bp-paper);
 }
 .status-metric + .status-metric {
   padding-left: 18px;
@@ -2655,41 +2714,70 @@ textarea:focus-visible {
   font-family: var(--bp-font-body);
   font-size: 13px;
 }
-#visa-dash .table-wrap {
+/* The dashboard registers are data cards: a hairline frame with a 6px inner
+   gutter, so the header band and the last row never sit on the border. A
+   tinted header row, a light zebra and a pointer-only hover keep a wide row
+   readable; green, red and amber stay reserved for decision states. */
+#visa-dash .table-wrap,
+#visa-dash .search-results-table {
   width: 100%;
+  padding: 6px;
+  border: 1px solid var(--bp-rule);
+  border-radius: 10px;
+  background: var(--bp-paper-2);
+  box-shadow: 0 1px 2px oklch(20% 0.05 256 / 0.04), 0 18px 34px -30px oklch(20% 0.05 256 / 0.55);
+  overflow-x: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--bp-rule-2) transparent;
+}
+#visa-dash .table-wrap {
   max-width: 1080px;
   margin: 18px auto;
-  border-top: 1px solid var(--bp-ink);
-  border-bottom: 1px solid var(--bp-ink);
-  overflow-x: auto;
 }
 #visa-dash table {
   width: 100%;
   border-collapse: collapse;
+  background: var(--bp-paper);
 }
 #visa-dash th {
-  padding: 10px 12px;
-  border-bottom: 1px solid var(--bp-ink);
-  background: transparent;
+  padding: 10px 16px;
+  border-bottom: 1px solid var(--bp-rule);
+  background: var(--bp-paper-2);
   color: var(--bp-muted);
-  font-family: var(--bp-font-mono);
-  font-size: 10px;
-  font-weight: 400;
-  letter-spacing: 0.02em;
+  font-family: var(--bp-font-body);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0;
   line-height: 1.4;
   text-align: left;
-  text-transform: uppercase;
+  text-transform: none;
 }
 #visa-dash td {
-  padding: 11px 12px;
+  padding: 12px 16px;
   border-bottom: 1px solid var(--bp-rule);
   background: transparent;
   color: var(--bp-ink-soft);
-  font-size: 13px;
-  line-height: 1.4;
+  font-size: 13.5px;
+  line-height: 1.45;
+  transition: background-color 0.12s ease;
 }
-#visa-dash tbody tr:hover {
+#visa-dash table caption {
+  caption-side: top;
+  padding: 10px 16px;
+  background: transparent;
+  color: var(--bp-muted);
+  font-size: 12px;
+  line-height: 1.5;
+  text-align: left;
+}
+#visa-dash tbody tr:nth-child(even):not(.ph-row):not(.dd-row) td {
+  background: var(--bp-paper-2);
+}
+#visa-dash tbody tr:hover td {
   background: var(--bp-wash);
+}
+#visa-dash tbody tr.ph-row td {
+  background: var(--amber-soft);
 }
 #visa-dash tbody tr:hover td:first-child::before {
   background: var(--bp-accent);
