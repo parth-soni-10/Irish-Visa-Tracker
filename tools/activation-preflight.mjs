@@ -53,11 +53,6 @@ export function preflight() {
   if (!stale.length) add('streams', 'pass', 'all stream freshness contracts are current');
   else add('streams', 'warn', `${stale.length} stream(s) stale, failed or skipped`, { streams: stale.map((stream) => stream.id) });
 
-  for (const [name, id] of [
-    ['ALERT_WEBHOOK_URL', 'alert-webhook'],
-  ]) {
-    add(id, envPresent(name) ? 'pass' : 'block', `${name} is ${envPresent(name) ? 'present' : 'not present in this shell'}; verify it in Cloudflare/GitHub, not here`);
-  }
   const cronSecretPresent = envPresent('ALERTS_CRON_SECRET') || envPresent('SCRAPER_CRON_SECRET');
   add('cron-secret', cronSecretPresent ? 'pass' : 'block', `ALERTS_CRON_SECRET (or SCRAPER_CRON_SECRET) is ${cronSecretPresent ? 'present' : 'not present in this shell'}; verify it in Cloudflare/GitHub, not here`);
 

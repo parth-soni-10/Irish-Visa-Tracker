@@ -24,9 +24,7 @@ No deploy step exists. The workflows need these repository secrets
 (Settings → Secrets and variables → Actions):
 
 ```text
-ALERT_WEBHOOK_URL      shared alert destination (optional)
-ADMIN_DASHBOARD_TOKEN  admin token for the funnel and latency checks (required)
-SCRAPER_CRON_SECRET    same value as the Pages secret; retention and alerts
+SCRAPER_CRON_SECRET    same value as the Pages secret; alerts and digests
 IA_ACCESS_KEY          Save Page Now fallback for the final 1G attempt
 IA_SECRET_KEY          Save Page Now fallback for the final 1G attempt
 ```

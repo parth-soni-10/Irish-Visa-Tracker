@@ -45,7 +45,6 @@ function runProbe(root, extraArgs = []) {
         ...process.env,
         SOURCE_CONTRACT_ROOT: root,
         GITHUB_TOKEN: '',
-        ALERT_WEBHOOK_URL: '',
         CONTRACT_REVIEWER: 'test-reviewer',
         CONTRACT_REVIEW_REASON: 'blocked source fixture',
       },

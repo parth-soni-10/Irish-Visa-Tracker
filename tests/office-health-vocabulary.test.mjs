@@ -31,13 +31,3 @@ test('Abuja is operationally healthy while its weekly report is overdue', () => 
   assert.equal(health.publication, 'overdue', 'a late weekly report is overdue, not down');
   assert.notEqual(health.operational, health.publication);
 });
-
-test('the funnel freshness uses the shared vocabulary, not age alone', () => {
-  const admin = read('functions/admin-api.js');
-  assert.match(admin, /officeHealth\(\{ \.\.\.office/);
-  assert.doesNotMatch(
-    admin,
-    /status:\s*ageDays == null \? 'down' : ageDays <= 2 \? 'healthy'/,
-    'the funnel must not classify publication age as operational down',
-  );
-});

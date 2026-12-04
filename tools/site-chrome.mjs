@@ -88,7 +88,6 @@ export const PAGES = [
   { file: 'ankara-visa-decisions.html', route: '/ankara-visa-decisions', current: '/', skip: 'content' },
   { file: 'dublin-visa-decisions.html', route: '/dublin-visa-decisions', current: '/', skip: 'content' },
   { file: 'about.html', route: '/about', current: '/about', skip: 'content' },
-  { file: 'admin.html', route: '/admin', current: null, skip: 'content' },
   { file: 'community-timelines.html', route: '/community-timelines', current: null, skip: 'content' },
   { file: 'data.html', route: '/data', current: null, skip: 'content' },
   { file: 'data-study.html', route: '/data-study', current: '/data-study', skip: 'content' },

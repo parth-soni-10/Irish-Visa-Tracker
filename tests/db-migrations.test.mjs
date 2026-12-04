@@ -53,7 +53,6 @@ test('every migration is applied once and recorded', async () => {
   assert.equal(first.applied, SCHEMA_MIGRATIONS.length);
   assert.deepEqual(db.applied.map((row) => row.id), SCHEMA_MIGRATIONS.map((row) => row.id));
   assert.equal(db.statements.filter((sql) => /ALTER TABLE conversion_events/i.test(sql)).length, 3);
-  assert.equal(db.statements.filter((sql) => /CREATE TABLE IF NOT EXISTS api_metrics/i.test(sql)).length, 1);
 
   const before = db.statements.length;
   const second = await runMigrations(db);

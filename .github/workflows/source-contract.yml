@@ -37,7 +37,6 @@ jobs:
       - name: Probe source contracts
         id: probe
         env:
-          ALERT_WEBHOOK_URL: ${{ secrets.ALERT_WEBHOOK_URL }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GITHUB_REPOSITORY: ${{ github.repository }}
         run: node tools/source-contract-probe.mjs

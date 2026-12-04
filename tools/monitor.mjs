@@ -11,13 +11,12 @@
  *   node tools/monitor.mjs
  *   MONITOR_BASE_URL=http://127.0.0.1:8788 node tools/monitor.mjs
  *
- * A failure sends ALERT_WEBHOOK_URL when configured and exits 1. Without a
+ * A failure exits 1 so the workflow run and its issue carry the report. Without a
  * webhook the failed workflow itself is the alert (GitHub notifies the
  * workflow's owner).
  */
 import process from 'node:process';
 
-import { sendAlert } from './alert-webhook.mjs';
 import {
   reviewableKnownGaps,
   formatStaleOffice,
@@ -188,15 +187,7 @@ if (failures.length) {
     ...failures.map((failure) => `- ${failure}`)
   ].join('\n');
   console.error(message);
-  if (process.env.ALERT_WEBHOOK_URL) {
-    try {
-      await sendAlert(process.env.ALERT_WEBHOOK_URL, message);
-    } catch (error) {
-      console.error(`Alert webhook failed: ${String(error.message || error).slice(0, 300)}`);
-    }
-  } else {
-    console.error('ALERT_WEBHOOK_URL is not configured; relying on the failed workflow notification.');
-  }
+  // The workflow run turns red and the notify job records it in an issue.
   process.exitCode = 1;
 } else {
   console.log('External monitor passed.');

@@ -5,7 +5,6 @@
  */
 
 import { MAX_JSON_BODY_BYTES, readJsonBody } from '../_json-body.js';
-import { recordSearchMetric } from '../api-metrics.js';
 
 // Shared cache for decisions data (module-level, survives across requests)
 let decisionsCache = null;
@@ -545,15 +544,7 @@ async function searchPost(context) {
 }
 
 export async function onRequestPost(context) {
-  const startedAt = Date.now();
-  const response = await searchPost(context);
-  const task = recordSearchMetric(context.env, {
-    status: response.status,
-    durationMs: Date.now() - startedAt
-  });
-  if (context && typeof context.waitUntil === 'function') context.waitUntil(task);
-  else await task;
-  return response;
+  return searchPost(context);
 }
 
 // Field weights decide what "more relevant" means. Matches in a specific field

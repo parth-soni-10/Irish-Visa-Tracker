@@ -3,11 +3,10 @@ name: Cron Failure Alerts
 # GitHub notifies people, not the repository: a scheduled failure reaches only
 # the user who last edited the cron schedule, and a manual dispatch reaches the
 # account that started it — a 30-minute dispatcher therefore paged one person
-# sixteen times while the repo stayed quiet. This companion workflow forwards
+# sixteen times while the repo stayed quiet. This companion workflow records
 # every failed run of the workflows below, whatever triggered it (schedule,
-# dispatch or push), to the repository's ALERT_WEBHOOK_URL. If that secret is
-# absent the job records the failure in a GitHub issue and stays green, so a
-# failure is still announced without turning one failed run into two.
+# dispatch or push), in one GitHub issue per workflow, commented on for later
+# failures instead of opening an issue per run.
 on:
   workflow_run:
     workflows:
@@ -30,7 +29,7 @@ on:
 
 permissions:
   contents: read
-  issues: write   # fallback channel when ALERT_WEBHOOK_URL is not configured
+  issues: write   # the issue is the alert channel
 
 concurrency:
   group: cron-failure-alert-${{ github.event.workflow_run.id }}
@@ -51,24 +50,13 @@ jobs:
         with:
           node-version: '22'
 
-      - name: Send failure alert
-        env:
-          ALERT_WEBHOOK_URL: ${{ secrets.ALERT_WEBHOOK_URL }}
-          WORKFLOW_NAME: ${{ github.event.workflow_run.name }}
-          WORKFLOW_CONCLUSION: ${{ github.event.workflow_run.conclusion }}
-          WORKFLOW_EVENT: ${{ github.event.workflow_run.event }}
-          WORKFLOW_BRANCH: ${{ github.event.workflow_run.head_branch }}
-          WORKFLOW_RUN_URL: ${{ github.event.workflow_run.html_url }}
-        run: node tools/alert-run-failure.mjs
-
-      # Without a webhook the failure would only be visible to whoever opens the
-      # Actions tab. GitHub issues need no setup and notify the repository owner,
-      # so they are the default channel: one open issue per workflow, commented
-      # on for each later failure instead of one issue per run.
-      - name: Record the failure in an issue when no webhook is configured
+      # A failure would otherwise only be visible to whoever opens the Actions
+      # tab. GitHub issues need no setup and notify the repository owner, so they
+      # are the channel: one open issue per workflow, commented on for each
+      # later failure instead of one issue per run.
+      - name: Record the failure in an issue
         env:
           GH_TOKEN: ${{ github.token }}
-          ALERT_WEBHOOK_URL: ${{ secrets.ALERT_WEBHOOK_URL }}
           WORKFLOW_NAME: ${{ github.event.workflow_run.name }}
           WORKFLOW_EVENT: ${{ github.event.workflow_run.event }}
           WORKFLOW_RUN_URL: ${{ github.event.workflow_run.html_url }}

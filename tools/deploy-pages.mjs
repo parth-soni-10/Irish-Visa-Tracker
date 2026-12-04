@@ -1915,12 +1915,10 @@ async function main() {
     }
   }
 
-  // /admin is deliberately not deployed. Remove its client assets too so the
-  // public bundle contains no token form or scraper controls to discover.
   // styles/coverage.css and data/search-coverage.json only belong to the
   // search-coverage ops artifact, which is uploaded to the monitoring run
   // rather than served to visitors.
-  for (const file of ['scripts/admin-1.js', 'styles/admin.css', 'styles/coverage.css', 'data/search-coverage.json']) {
+  for (const file of ['styles/coverage.css', 'data/search-coverage.json']) {
     fs.rmSync(path.resolve(distDir, file), { force: true });
   }
 

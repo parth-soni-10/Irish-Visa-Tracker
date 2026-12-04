@@ -15,7 +15,6 @@ never stored in this repository and must not be pasted into chat or committed.
   `TELEGRAM_CHANNEL_URL`.
   Optional custom-domain cutover setting: `PAGES_DEV_REDIRECT_ORIGIN` (the new
   `https://` origin; absent means no old-host redirect).
-- Optional monitoring secret: `ALERT_WEBHOOK_URL` (GitHub Actions).
 
 ## Deployments
 
@@ -110,52 +109,31 @@ D1 also stores the operational counters and the activation funnel:
   `push_permission_granted`, `push_permission_denied`, `push_subscribed`,
   `push_subscription_failed`, watchlist, activation and PWA events), with
   optional `device` and `office` dimensions. Client
-  events also carry a random `session_id` held only in page memory, so the
-  admin can report distinct page sessions without a cookie or persistent
-  identifier. `search_started` is once per page session;
+  events also carry a random `session_id` held only in page memory, so distinct
+  page sessions can be counted without a cookie or persistent identifier. `search_started` is once per page session;
   `application_search` is deduplicated across the Enter keydown/submit pair;
   `search_no_result` is emitted once per settled valid search; `alert_cta_view`
   is once per search when a result or no-result CTA is rendered. It stores no
-  email address, IP address, cookie or free text. `/api/admin/funnel?days=7`
-  returns a seven-day window (bounded to 1–90 days; the default remains 30) so
-  the first clean post-deploy week is not mixed with older instrumentation.
-  The endpoint reports `count` and distinct `sessions` separately, plus a
-  same-session cohort (`searched` -> `matched` -> `saved` -> `clicked` ->
-  `handoff` -> `confirmed`), no-result counts by office/source, and current
-  office freshness. Coverage is measured only over client events after the
-  first session-keyed event, so pre-deployment rows and server-only delivery
-  events do not create a false health alarm. A session is capped at 40 events
-  per minute; the existing per-IP API limit still applies.
+  email address, IP address, cookie or free text. The rows are read only by the
+  scheduled retention purge, which deletes them after `RETENTION_DAYS`. A
+  session is capped at 40 events per minute; the existing per-IP API limit still
+  applies.
 
-`POST /api/admin/retention` deletes aggregate `conversion_events` older than
-`RETENTION_DAYS` (default 180) and `rate_limits` rows older than
-`RATE_LIMIT_RETENTION_HOURS` (default 48), and `submissions` rows for the
-`suggestions`, `feedback` and `corrections` forms once they are more than 7 days
-old. It never touches timeline submissions, subscriptions, application rows or
-alert history. This is the only place those form rows are pruned: pruning only
-when a new form arrived could not bound a row's age, because the row that needs
-deleting is the one nothing new follows. The daily **Scrape Visa Decisions**
-workflow runs `tools/retention-purge.sh`: with `CLOUDFLARE_API_TOKEN` and
-`CLOUDFLARE_ACCOUNT_ID` it uses direct D1, otherwise it sends `X-Cron-Secret`
-(`ALERTS_CRON_SECRET` or `SCRAPER_CRON_SECRET`); an admin bearer token works
-too. The response reports both the expired rows `found` and the rows `deleted`,
-and a count or delete failure, or a table with more expired rows `found` than
-`deleted`, returns HTTP 500 with `ok: false`, so a failed prune cannot pass as a
-clean run. The workflow fails instead of
-skipping when no secret is configured, and its failures are forwarded by
-**Cron Failure Alerts**.
-
-The scheduled purge prefers direct D1: when `CLOUDFLARE_API_TOKEN` and
-`CLOUDFLARE_ACCOUNT_ID` are available, `tools/retention-purge.sh` runs
-`tools/d1-retention.mjs` and never calls the endpoint. The endpoint remains as
-the fallback for a deployment without that token, and as a manual admin path.
-
-`GET /api/admin/feedback?limit=50` returns the most recent suggestion, complaint and
-data-error rows, newest first (1–200 entries, default 50). It is admin-only and
-`Cache-Control: no-store`: each row carries a visitor's name and an optional reply
-address. Entries are shaped `{ id, form, topic, name, email, message, created_at }`,
-where `topic` is `suggestion`, `complaint` or `data-error`. Timeline rows are
-excluded, and the same seven-day retention applies.
+The scheduled purge (`tools/retention-purge.sh` running `tools/d1-retention.mjs`)
+deletes aggregate `conversion_events` older than `RETENTION_DAYS` (default 180),
+`rate_limits` rows older than `RATE_LIMIT_RETENTION_HOURS` (default 48), and
+`submissions` rows for the `suggestions`, `feedback` and `corrections` forms
+once they are more than 7 days old. It never touches timeline submissions,
+subscriptions, application rows or alert history. This is the only place those
+form rows are pruned: pruning only when a new form arrived could not bound a
+row's age, because the row that needs deleting is the one nothing new follows.
+The daily **Scrape Visa Decisions** workflow runs the script after the data
+commit; it needs `CLOUDFLARE_API_TOKEN` (D1: Edit) and `CLOUDFLARE_ACCOUNT_ID`
+and queries D1 directly. The response reports both the expired rows `found` and
+the rows `deleted`, and a count or delete failure, or a table with more expired
+rows `found` than `deleted`, fails the run, so a failed prune cannot pass as a
+clean run. The workflow fails instead of skipping when the token is not
+configured, and its failures are forwarded by **Cron Failure Alerts**.
 
 ## ISD processing-date fetch
 
@@ -227,10 +205,8 @@ while the other offices still commit.
 | Variable | State | Effect when absent |
 |---|---|---|
 | `APP_BASE_URL` | Configured | Links fall back to the production origin |
-| `ADMIN_DASHBOARD_TOKEN` | Required GitHub Actions secret | The daily funnel and search-latency jobs fail when it is absent, so the monitor notifies instead of silently skipping |
 | `PAGES_DEV_REDIRECT_ORIGIN` | Optional until a custom domain is live | The old `pages.dev` host returns no redirect |
-| `ALERT_WEBHOOK_URL` | Optional shared alert destination | The consolidated monitor opens one GitHub issue and cron failures record issues; there is no out-of-band delivery |
-| `SCRAPER_CRON_SECRET` | Configured | `/api/alerts/run` and `/api/digest/send` return 503; the daily retention purge cannot authenticate |
+| `SCRAPER_CRON_SECRET` | Configured | `/api/alerts/run` and `/api/digest/send` return 503 |
 | `ALERTS_CRON_SECRET` | Optional alias for `SCRAPER_CRON_SECRET` | `/api/alerts/run` returns 503 when neither is set, so the hourly alerts workflow cannot authenticate |
 | `IA_ACCESS_KEY` / `IA_SECRET_KEY` | Required GitHub Actions secrets for the final 1G fallback | The final 1G attempt cannot submit an authenticated Save Page Now job, so it fails instead of parsing an older crawler capture; earlier runs can still use a usable capture |
 | `TELEGRAM_BOT_TOKEN` | Configured (deployment secret) | Telegram alerts report disabled |
@@ -364,12 +340,11 @@ Sentry was removed by product decision on 2026-11-12. The supported stack is:
   SHA-256 and bounded to 30 files per office. Embassy artifacts are indexed for
   `tools/replay-source.mjs`; Stamp 1G raw pages are not indexed. They are
   committed for audit but excluded from the published Pages assets.
-- `.github/workflows/monitor.yml` — the consolidated uptime, freshness, funnel,
-  latency and weekly coverage monitor, with one `notify` job; there is no
-  monitoring Worker.
+- `.github/workflows/monitor.yml` — the consolidated uptime, freshness and
+  weekly coverage monitor, with one `notify` job; there is no monitoring Worker.
 - `.github/workflows/alerts.yml` — decision alerts, deliberately separate.
-- `.github/workflows/cron-failure-alerts.yml` — posts failed scheduled data and
-  decision-alert workflows (not the consolidated monitor) to `ALERT_WEBHOOK_URL`.
+- `.github/workflows/cron-failure-alerts.yml` — records failed scheduled data and
+  decision-alert workflows (not the consolidated monitor) in a GitHub issue.
 
 Cloudflare Pages Functions do not persist logs, so app errors use the live
 structured stream and the GitHub run log. Every scheduled check runs on GitHub
@@ -424,8 +399,8 @@ The GitHub alert and digest workflows call their `/api/*` endpoints with
 Secrets and variables → Actions) with the same value as the Pages secret, then
 run each workflow once with `workflow_dispatch` to verify it.
 
-Failed runs of those data workflows are forwarded to the shared alert webhook by
+Failed runs of those data workflows are recorded in a GitHub issue by
 `cron-failure-alerts.yml`, whatever triggered them. The consolidated monitor does
-not use `SCRAPER_CRON_SECRET`; its uptime job only reads public endpoints and its
-admin checks use `ADMIN_DASHBOARD_TOKEN`. Decision alerts remain separate and
-continue to authenticate their endpoint with `SCRAPER_CRON_SECRET`.
+not use `SCRAPER_CRON_SECRET`: its checks only read public endpoints. Decision
+alerts remain separate and continue to authenticate their endpoint with
+`SCRAPER_CRON_SECRET`.

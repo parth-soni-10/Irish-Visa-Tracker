@@ -15,10 +15,6 @@ import {
   feedbackMessage,
   notifyFeedback
 } from '../functions/feedback-notify.js';
-import {
-  FEEDBACK_RETENTION_DAYS,
-  pruneOldFeedbackRows
-} from '../functions/submission-retention.js';
 import { handleTelegramWebhook } from '../functions/telegram.js';
 import router from '../functions/_router.js';
 
@@ -208,43 +204,6 @@ test('a suggestion DM names the sender and quotes the message (+4 more)', async 
     assert.ok(text.length < 1400, 'long messages are clipped for Telegram');
     assert.match(text, /…/);
   })();
-});
-
-/* -------------------------------------------------------------- retention */
-
-test('week-old suggestions and corrections are deleted; timelines are not', async () => {
-  assert.equal(FEEDBACK_RETENTION_DAYS, 7);
-  const { db, deletes } = makeDb();
-  const pruned = await pruneOldFeedbackRows(telegramEnv(db));
-
-  assert.deepEqual(pruned, { found: 3, deleted: 3, ok: true });
-  assert.equal(deletes.length, 1);
-  assert.match(deletes[0].sql, /DELETE FROM submissions/i);
-  assert.match(deletes[0].sql, /'suggestions', 'corrections', 'feedback'/);
-  assert.doesNotMatch(deletes[0].sql, /timelines/i);
-  assert.deepEqual(deletes[0].args, ['-7 days']);
-});
-
-test('a form retention delete with no count, or a short delete, is not ok', async () => {
-  const dbWith = (run) => ({
-    prepare(sql) {
-      return {
-        sql,
-        bind() { return this; },
-        async first() { return { expired_rows: 3 }; },
-        async run() { return run(sql); }
-      };
-    }
-  });
-
-  assert.deepEqual(
-    await pruneOldFeedbackRows({ DB: dbWith(() => ({ success: true })) }),
-    { found: 3, deleted: null, ok: false }
-  );
-  assert.deepEqual(
-    await pruneOldFeedbackRows({ DB: dbWith(() => ({ meta: { changes: 0 } })) }),
-    { found: 3, deleted: 0, ok: false }
-  );
 });
 
 /* ---------------------------------------------------------------- ceiling */
