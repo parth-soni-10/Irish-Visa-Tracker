@@ -900,7 +900,7 @@ def append_tracking_rows(dates: dict, today: date | None = None,
             # source was unreadable, and clears metadata that only described
             # the observation it is replacing.
             for key in ("carried_forward", "manual", "operator", "note",
-                        "estimate", "estimate_from", "source_url"):
+                        "estimate_from", "source_url"):
                 previous.pop(key, None)
             previous.update({
                 "run_time": stamp,
@@ -987,8 +987,24 @@ def missing_days_since_verified(rows: list[dict],
     return max(0, (today - max(verified_days)).days)
 
 
-ESTIMATE_NOTE = ("estimated from the newest verified read; the source could "
-                 "not be read that day")
+def _apply_estimate(row: dict, processing_date: date, source_run: str,
+                    day: date) -> bool:
+    """Apply the estimate fields for `source_run` to `row`.
+
+    Returns True when the row actually changed.
+    """
+    lag_days = (day - processing_date).days
+    fields = {
+        "processing_date": processing_date.isoformat(),
+        "lag_days": lag_days,
+        "lag_weeks": round(lag_days / 7, 2),
+        "carried_forward": True,
+        "estimate_from": source_run,
+    }
+    if all(row.get(key) == value for key, value in fields.items()):
+        return False
+    row.update(fields)
+    return True
 
 
 def append_carried_forward_row(today: date | None = None,
@@ -998,9 +1014,10 @@ def append_carried_forward_row(today: date | None = None,
 
     This is not an observation: it records that the last date we actually saw
     was still the newest one, which is the lag the day is known to be at least.
-    The row carries `carried_forward: true`, and a later real read for the same
-    date replaces it, so a day blocked by the bot challenge corrects itself as
-    soon as the page or the archive answers again.
+    The row carries `carried_forward: true` and names the read it copies in
+    `estimate_from`; a later real read for the same date replaces it, so a day
+    blocked by the bot challenge corrects itself as soon as the page or the
+    archive answers again.
 
     A stale archive capture has already been recorded under its own capture
     date by append_tracking_rows(). It must not set today's placeholder: the
@@ -1008,12 +1025,9 @@ def append_carried_forward_row(today: date | None = None,
     Categories with no verified row are left alone rather than seeded from a
     stale capture; a later real read can add them.
 
-    Every carried row this run can see leaves with `estimate: true` and
-    `estimate_from`, the run date of the verified read it copies, so a plateau
-    is never mistaken for a checked day that did not move. That labelling
-    happens here rather than in a separate backfill: a blocked run is the only
-    thing that creates these rows, so it must not depend on someone remembering
-    to run another command afterwards.
+    Every carried row with a verified read before it is labelled in the same
+    run, so an estimate cannot exist without provenance and no separate
+    backfill is needed.
     """
     now = _utc_moment(observed_at)
     today = today or now.date()
@@ -1031,49 +1045,26 @@ def append_carried_forward_row(today: date | None = None,
 
     added = 0
     for category, (processing_date, source_run) in known.items():
-        lag_days = (today - processing_date).days
         existing = by_key.get((run_date_str, category))
-        if existing is not None and not existing.get("carried_forward"):
-            continue
-        if existing is not None \
-                and existing.get("processing_date") == processing_date.isoformat():
-            continue
         if existing is not None:
+            if not existing.get("carried_forward"):
+                continue
+            if existing.get("processing_date") == processing_date.isoformat():
+                continue
             previous_at = _row_moment(existing)
             if previous_at is not None and now <= previous_at:
                 continue
-            existing.update({
-                "run_time": stamp,
-                "processing_date": processing_date.isoformat(),
-                "lag_days": lag_days,
-                "lag_weeks": round(lag_days / 7, 2),
-                "carried_forward": True,
-                "estimate": True,
-                "estimate_from": source_run,
-                "note": ESTIMATE_NOTE,
-            })
-            added += 1
-            continue
-        rows.append({
-            "run_date": run_date_str,
-            "run_time": stamp,
-            "category": category,
-            "processing_date": processing_date.isoformat(),
-            "lag_days": lag_days,
-            "lag_weeks": round(lag_days / 7, 2),
-            "carried_forward": True,
-            "estimate": True,
-            "estimate_from": source_run,
-            "note": ESTIMATE_NOTE,
-        })
+            row = existing
+        else:
+            row = {"run_date": run_date_str, "category": category}
+            rows.append(row)
+        row["run_time"] = stamp
+        _apply_estimate(row, processing_date, source_run, today)
         added += 1
-    # Label every carried row in the file, not only today's: a placeholder left
-    # unlabelled by an older run used to wait for --backfill-estimates, and a
-    # row without estimate_from reads like a checked day that did not move.
-    relabelled = _label_estimate_rows(rows)
-    if added or relabelled:
+    changed = _label_carried_rows(rows)
+    if added or changed:
         save_history(rows)
-    return added + relabelled
+    return added + changed
 
 
 def _parse_manual_date(value: date | str) -> date:
@@ -1161,7 +1152,7 @@ def record_manual_observation(processing_date: date | str,
         )
         return 0
     if existing is not None:
-        for key in ("carried_forward", "estimate", "estimate_from"):
+        for key in ("carried_forward", "estimate_from"):
             existing.pop(key, None)
         existing.update(row)
     else:
@@ -1277,7 +1268,7 @@ def record_manual_table(entries: dict[str, str | date],
             None,
         )
         if existing is not None:
-            for key in ("carried_forward", "estimate", "estimate_from",
+            for key in ("carried_forward", "estimate_from",
                         "note", "source_url"):
                 existing.pop(key, None)
             existing.update(row)
@@ -1289,91 +1280,42 @@ def record_manual_table(entries: dict[str, str | date],
     return len(planned)
 
 
-def _label_estimate_rows(rows: list[dict]) -> int:
-    """Add `estimate` provenance to every carried row that lacks it.
+def _label_carried_rows(rows: list[dict]) -> int:
+    """Name the verified read behind every carried row.
 
-    A carried-forward row already says the page could not be read, but nothing
-    in it names the read it copies, so a plateau looks like a checked day that
-    did not move. This walks every placeholder day between real reads and adds
-    ``estimate: true`` plus ``estimate_from`` (the newest verified run date
-    before it) to that day's row.
+    A carried row already says the page could not be read, but without
+    `estimate_from` a plateau looks like a checked day that did not move. One
+    pass in run-date order gives each placeholder the newest verified read
+    before its day, plus the processing date that read saw. It never invents a
+    date, never creates a day the pipeline did not run, never changes a
+    verified row, and is idempotent. Mutates `rows` in place; returns how many
+    rows changed.
 
-    It never invents a processing date, never creates a day the pipeline did
-    not run, never changes a verified row, and is idempotent. It mutates
-    `rows` in place and returns how many rows changed; append_estimate_rows()
-    wraps it for the file on disk, and append_carried_forward_row() runs it on
-    the rows it is about to write so the label never waits for a backfill.
+    Real rows sort before carried rows on the same date, so a duplicate
+    placeholder cannot borrow that day's own read.
     """
-    if not rows:
-        return 0
-
-    # Every day the pipeline actually ran, and every real read per category.
-    # A missing day is a day no run recorded; it is not guessed at here.
-    by_day: dict[date, dict[str, dict]] = {}
-    reads: dict[str, list[tuple[date, dict]]] = {}
-    for row in rows:
+    latest: dict[str, tuple[date, date, str]] = {}
+    changed = 0
+    for row in sorted(rows, key=lambda r: (str(r.get("run_date", "")),
+                                           bool(r.get("carried_forward")))):
         try:
             day = date.fromisoformat(str(row.get("run_date", "")).strip())
         except ValueError:
             continue
         category = _row_category(row)
-        by_day.setdefault(day, {})[category] = row
-        if not row.get("carried_forward") and _processing_date(row) is not None:
-            reads.setdefault(category, []).append((day, row))
-    if not by_day:
-        return 0
-
-    added = 0
-    for category, category_reads in reads.items():
-        category_reads.sort(key=lambda pair: pair[0])
-        verified_days = {day for day, _ in category_reads}
-        for day in sorted(by_day):
-            existing = by_day[day].get(category)
-            if existing is None or not existing.get("carried_forward"):
-                continue
-            if day in verified_days:
-                continue
-            source = next(
-                ((d, row) for d, row in reversed(category_reads) if d < day),
-                None,
-            )
-            if source is None:
-                # The series had no verified read before this day yet.
-                continue
-            source_day, source_row = source
-            processing = _processing_date(source_row)
-            if processing is None:
-                continue
-            lag_days = (day - processing).days
-            desired = {
-                "processing_date": processing.isoformat(),
-                "lag_days": lag_days,
-                "lag_weeks": round(lag_days / 7, 2),
-                "carried_forward": True,
-                "estimate": True,
-                "estimate_from": source_day.isoformat(),
-                "note": ESTIMATE_NOTE,
-            }
-            if all(existing.get(key) == value
-                   for key, value in desired.items()):
-                continue
-            existing.update(desired)
-            added += 1
-    return added
-
-
-def append_estimate_rows(observed_at: datetime | None = None) -> int:
-    """Label every unread day on disk as an explicit estimate of its last read.
-
-    The blocked-day path already writes the label as part of the run, so this
-    is a repair tool: it names the read behind a placeholder written before
-    that labelling existed. It is idempotent and safe to re-run.
-    """
-    rows = load_history()
-    added = _label_estimate_rows(rows)
-    if added:
-        save_history(rows)
-    return added
+        if not row.get("carried_forward"):
+            processing = _processing_date(row)
+            source_run = str(row.get("run_date") or "").strip()
+            if processing is not None and source_run:
+                latest[category] = (day, processing, source_run)
+            continue
+        source = latest.get(category)
+        if source is None or source[0] >= day:
+            continue
+        _, processing, source_run = source
+        if _apply_estimate(row, processing, source_run, day):
+            changed += 1
+    return changed
 
 
 def main(argv: list[str] | None = None) -> None:
@@ -1397,21 +1339,11 @@ def main(argv: list[str] | None = None) -> None:
              "'1G=2026-10-02;1, 1H=2026-10-04;...' separated by ';'",
     )
     parser.add_argument(
-        "--backfill-estimates",
-        action="store_true",
-        help="label every unread day as an estimate of the newest verified read",
-    )
-    parser.add_argument(
         "--outcome-file",
         help="write the skipped-attempt reason here when the final run is "
              "blocked upstream",
     )
     args = parser.parse_args(argv)
-
-    if args.backfill_estimates:
-        added = append_estimate_rows()
-        print(f"JSON:    {added} estimate row(s) written -> {DATA_FILE}")
-        return
 
     if args.manual_table:
         try:

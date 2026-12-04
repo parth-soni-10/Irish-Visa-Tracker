@@ -313,9 +313,8 @@ class HistoryTests(unittest.TestCase):
         self.assertTrue(row["carried_forward"])
 
     def test_blocked_run_labels_its_own_row_with_provenance(self):
-        # The blocked path writes the row and the label together: no estimate
-        # row can exist without estimate_from, even though nobody ran the
-        # backfill and nothing else writes these rows.
+        # The blocked path writes the row and the label together: no carried
+        # row can exist without estimate_from, and no separate backfill runs.
         existing = [{"run_date": "2026-11-29", "run_time": "08:00:00",
                      "category": "1G", "processing_date": "2026-10-01",
                      "lag_days": 59, "lag_weeks": 8.43}]
@@ -325,12 +324,12 @@ class HistoryTests(unittest.TestCase):
         self.assertEqual(added, 1)
         row = save.call_args.args[0][-1]
         self.assertEqual(row["estimate_from"], "2026-11-29")
-        self.assertTrue(row["estimate"])
-        self.assertEqual(row["note"], track_1g.ESTIMATE_NOTE)
+        self.assertNotIn("estimate", row)
+        self.assertNotIn("note", row)
 
     def test_blocked_run_labels_a_placeholder_written_before_the_field_existed(self):
         # A carried row from an older version has no estimate_from. The next
-        # blocked run must label it in place, not wait for --backfill-estimates.
+        # blocked run labels it in place, with no separate backfill command.
         existing = [
             {"run_date": "2026-11-28", "category": "1G",
              "processing_date": "2026-10-01", "lag_days": 58,
@@ -347,7 +346,8 @@ class HistoryTests(unittest.TestCase):
         saved = save.call_args.args[0]
         labelled = next(r for r in saved if r["run_date"] == "2026-11-29")
         self.assertEqual(labelled["estimate_from"], "2026-11-28")
-        self.assertEqual(labelled["note"], track_1g.ESTIMATE_NOTE)
+        self.assertNotIn("estimate", labelled)
+        self.assertNotIn("note", labelled)
         # One row per run date: labelling repairs a row in place.
         self.assertEqual(
             sum(1 for r in saved if r["run_date"] == "2026-11-29"), 1)
@@ -360,8 +360,7 @@ class HistoryTests(unittest.TestCase):
             {"run_date": "2026-12-01", "run_time": "08:00:00",
              "category": "1G", "processing_date": "2026-10-01",
              "lag_days": 61, "lag_weeks": 8.71,
-             "carried_forward": True, "estimate": True,
-             "estimate_from": "2026-11-29", "note": track_1g.ESTIMATE_NOTE},
+             "carried_forward": True, "estimate_from": "2026-11-29"},
         ]
         with patch.object(track_1g, "load_history", return_value=list(rows)), \
              patch.object(track_1g, "save_history") as save:
@@ -1413,9 +1412,8 @@ class ManualTableTests(unittest.TestCase):
         existing = [{"run_date": "2026-12-04", "category": "1G",
                      "run_time": "08:00:00", "processing_date": "2026-10-02",
                      "lag_days": 63, "lag_weeks": 9.0,
-                     "carried_forward": True, "estimate": True,
-                     "estimate_from": "2026-11-30",
-                     "note": track_1g.ESTIMATE_NOTE}]
+                     "carried_forward": True,
+                     "estimate_from": "2026-11-30"}]
         with patch.object(track_1g, "load_history", return_value=list(existing)), \
              patch.object(track_1g, "save_history") as save:
             track_1g.record_manual_table(
@@ -1454,78 +1452,13 @@ class ManualTableTests(unittest.TestCase):
         save.assert_not_called()
 
 
-class EstimateBackfillTests(unittest.TestCase):
-    def _series(self):
-        return [
-            {"run_date": "2026-11-30", "category": "1G", "run_time": "08:00:00",
-             "processing_date": "2026-10-02", "lag_days": 59, "lag_weeks": 8.43},
-            {"run_date": "2026-12-01", "category": "1G", "run_time": "08:00:00",
-             "processing_date": "2026-10-02", "lag_days": 60, "lag_weeks": 8.57,
-             "carried_forward": True},
-            {"run_date": "2026-12-03", "category": "1G", "run_time": "01:44:16",
-             "processing_date": "2026-10-02", "lag_days": 62, "lag_weeks": 8.86,
-             "carried_forward": True},
-        ]
-
-    def test_backfill_labels_unread_days_with_the_read_they_copy(self):
-        with patch.object(track_1g, "load_history",
-                          return_value=self._series()), \
-             patch.object(track_1g, "save_history") as save:
-            added = track_1g.append_estimate_rows(
-                observed_at=datetime(2026, 12, 4, 18, 0))
-
-        # 1 and 3 December hold placeholders. 2 December has no row at all,
-        # and a day the pipeline never ran is not invented to fill the gap.
-        self.assertEqual(added, 2)
-        saved = save.call_args.args[0]
-        self.assertNotIn("2026-12-02", [r["run_date"] for r in saved])
-        for run_date in ("2026-12-01", "2026-12-03"):
-            row = next(r for r in saved if r["run_date"] == run_date)
-            self.assertTrue(row["carried_forward"])
-            self.assertTrue(row["estimate"])
-            self.assertEqual(row["estimate_from"], "2026-11-30")
-            self.assertEqual(row["note"], track_1g.ESTIMATE_NOTE)
-            self.assertNotIn("manual", row)
-        self.assertNotIn("estimate", saved[0])
-        self.assertNotIn("2026-12-04",
-                         [r["run_date"] for r in saved])
-
-    def test_backfill_is_idempotent(self):
-        rows = self._series()
-        with patch.object(track_1g, "load_history", return_value=rows), \
-             patch.object(track_1g, "save_history"):
-            track_1g.append_estimate_rows(
-                observed_at=datetime(2026, 12, 4, 18, 0))
-        with patch.object(track_1g, "load_history", return_value=rows), \
-             patch.object(track_1g, "save_history") as save:
-            again = track_1g.append_estimate_rows(
-                observed_at=datetime(2026, 12, 4, 18, 5))
-
-        self.assertEqual(again, 0)
-        save.assert_not_called()
-
-    def test_backfill_never_touches_a_verified_day(self):
-        rows = self._series()
-        rows.append({"run_date": "2026-12-02", "category": "1G",
-                     "run_time": "09:10:00", "processing_date": "2026-10-02",
-                     "lag_days": 61, "lag_weeks": 8.71})
-        with patch.object(track_1g, "load_history", return_value=rows), \
-             patch.object(track_1g, "save_history") as save:
-            track_1g.append_estimate_rows(
-                observed_at=datetime(2026, 12, 4, 18, 0))
-
-        saved = save.call_args.args[0]
-        real = next(r for r in saved if r["run_date"] == "2026-12-02")
-        self.assertEqual(real["run_time"], "09:10:00")
-        self.assertNotIn("estimate", real)
-        self.assertNotIn("estimate_from", real)
-
+class EstimateMetadataTests(unittest.TestCase):
     def test_a_real_read_clears_the_estimate_metadata(self):
         rows = [{"run_date": "2026-12-01", "category": "1G",
                  "run_time": "08:00:00", "processing_date": "2026-10-02",
                  "lag_days": 60, "lag_weeks": 8.57,
-                 "carried_forward": True, "estimate": True,
-                 "estimate_from": "2026-11-30", "note": track_1g.ESTIMATE_NOTE}]
+                 "carried_forward": True,
+                 "estimate_from": "2026-11-30"}]
         with patch.object(track_1g, "load_history", return_value=rows), \
              patch.object(track_1g, "save_history") as save:
             track_1g.append_tracking_rows(
@@ -1537,3 +1470,76 @@ class EstimateBackfillTests(unittest.TestCase):
         self.assertNotIn("estimate", row)
         self.assertNotIn("estimate_from", row)
         self.assertNotIn("note", row)
+
+    def test_labelling_leaves_a_verified_row_alone(self):
+        rows = [
+            {"run_date": "2026-11-30", "category": "1G", "run_time": "08:00:00",
+             "processing_date": "2026-10-02", "lag_days": 59, "lag_weeks": 8.43},
+            {"run_date": "2026-12-01", "category": "1G", "run_time": "08:00:00",
+             "processing_date": "2026-10-02", "lag_days": 60, "lag_weeks": 8.57,
+             "carried_forward": True},
+            {"run_date": "2026-12-02", "category": "1G", "run_time": "09:10:00",
+             "processing_date": "2026-10-02", "lag_days": 61, "lag_weeks": 8.71},
+        ]
+        with patch.object(track_1g, "load_history", return_value=rows), \
+             patch.object(track_1g, "save_history") as save:
+            track_1g.append_carried_forward_row(today=date(2026, 12, 3))
+
+        saved = save.call_args.args[0]
+        real = next(r for r in saved if r["run_date"] == "2026-12-02")
+        self.assertEqual(real["run_time"], "09:10:00")
+        self.assertNotIn("carried_forward", real)
+        self.assertNotIn("estimate_from", real)
+        placeholder = next(r for r in saved if r["run_date"] == "2026-12-01")
+        self.assertTrue(placeholder["carried_forward"])
+        self.assertEqual(placeholder["estimate_from"], "2026-11-30")
+
+    def test_labelling_is_per_category_and_skips_days_before_the_first_read(self):
+        rows = [
+            {"run_date": "2026-12-02", "category": "4", "run_time": "10:00:00",
+             "processing_date": "2026-10-01", "lag_days": 62, "lag_weeks": 8.86,
+             "carried_forward": True},
+            {"run_date": "2026-12-02", "category": "4", "run_time": "09:00:00",
+             "processing_date": "2026-10-01", "lag_days": 62, "lag_weeks": 8.86},
+            {"run_date": "2026-11-29", "category": "4", "run_time": "09:00:00",
+             "processing_date": "2026-10-01", "lag_days": 59, "lag_weeks": 8.43},
+            {"run_date": "2026-11-28", "category": "4", "run_time": "08:00:00",
+             "processing_date": "2026-10-01", "lag_days": 58, "lag_weeks": 8.29,
+             "carried_forward": True},
+            {"run_date": "2026-12-01", "category": "1G", "run_time": "08:00:00",
+             "processing_date": "2026-10-02", "lag_days": 60, "lag_weeks": 8.57},
+            {"run_date": "2026-12-02", "category": "1G", "run_time": "08:00:00",
+             "processing_date": "2026-10-02", "lag_days": 61, "lag_weeks": 8.71,
+             "carried_forward": True},
+            {"run_date": "2026-12-03", "category": "1G", "run_time": "08:00:00",
+             "processing_date": "2026-10-02", "lag_days": 62, "lag_weeks": 8.86,
+             "carried_forward": True},
+        ]
+        with patch.object(track_1g, "load_history", return_value=rows), \
+             patch.object(track_1g, "save_history") as save:
+            track_1g.append_carried_forward_row(today=date(2026, 12, 4))
+
+        saved = save.call_args.args[0]
+        by_key = {(r["run_date"], r["category"]): r for r in saved}
+        # No verified read before 28 November for category 4: leave it alone.
+        self.assertNotIn("estimate_from", by_key[("2026-11-28", "4")])
+        # Each category follows its own newest read, not a global one.
+        self.assertEqual(by_key[("2026-12-02", "1G")]["estimate_from"],
+                         "2026-12-01")
+        self.assertEqual(by_key[("2026-12-03", "1G")]["estimate_from"],
+                         "2026-12-01")
+        self.assertEqual(by_key[("2026-12-04", "4")]["estimate_from"],
+                         "2026-12-02")
+        self.assertEqual(by_key[("2026-12-04", "1G")]["estimate_from"],
+                         "2026-12-01")
+        # Verified rows keep their own timestamps.
+        self.assertEqual(by_key[("2026-12-02", "4")]["run_time"], "09:00:00")
+        self.assertNotIn("estimate_from", by_key[("2026-12-02", "4")])
+        # A same-day carried duplicate cannot borrow that day's own read.
+        duplicate = next(
+            r for r in saved
+            if r["run_date"] == "2026-12-02" and r["category"] == "4"
+            and r.get("carried_forward")
+        )
+        self.assertEqual(duplicate["run_time"], "10:00:00")
+        self.assertNotIn("estimate_from", duplicate)
