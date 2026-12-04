@@ -21,6 +21,7 @@
  */
 
 import { handleHealthCheck } from "./health.js";
+import { recordApiMetric, trackedApiEndpoint } from "./api-metrics.js";
 import { handleWaitTimes, WAIT_TIMES_PATH, WAIT_TIMES_JSON_PATH } from "./_wait-times.js";
 import { getRequestId, logEvent, logRequest, withRequestId } from "./monitoring.js";
 import { ensureSchema } from "./db-schema.js";
@@ -644,42 +645,10 @@ async function handleRequest(request, env, ctx) {
 
 
 
-  // Cron-friendly scraper trigger (shared secret, no admin auth required)
-  // For cron-job.org, EasyCron, etc. Set SCRAPER_CRON_SECRET in Cloudflare Pages env vars
-  if (pathname === '/api/scraper/trigger' && request.method === 'POST') {
-    const expected = env.SCRAPER_CRON_SECRET;
-    if (!expected) {
-      return new Response(JSON.stringify({ error: 'Cron secret not configured' }), {
-        status: 500,
-        headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }
-      });
-    }
-
-    // Parse body first to check for secret in body
-    let body = {};
-    try { body = await request.json(); } catch {}
-    const secret = request.headers.get('X-Cron-Secret') || 
-                   new URL(request.url).searchParams.get('secret') || 
-                   body.secret;
-    
-    if (secret !== expected) {
-      return new Response(JSON.stringify({ error: 'Invalid or missing cron secret' }), {
-        status: 401,
-        headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }
-      });
-    }
-
-    const { embassy } = body; // optional: specific embassy or all
-
-    return new Response(JSON.stringify({
-      success: true,
-      message: embassy ? `Scraper trigger received for ${embassy}` : 'Scraper trigger received for all embassies',
-      note: 'Actual scraping runs via GitHub Actions on schedule; this endpoint acknowledges the cron trigger'
-    }), {
-      status: 200,
-      headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }
-    });
-  }
+  // There is deliberately no /api/scraper/trigger route. An earlier version
+  // authenticated the request and returned success without starting a scrape,
+  // which made a cron caller believe work had happened. Real ingestion is
+  // dispatched by GitHub Actions (scrape.yml) only.
 
   // API routes are handled explicitly above. Only the legacy HTML form posts
   // should reach the generic form handler below.
@@ -966,6 +935,20 @@ export default {
     try {
       const response = await handleRequest(request, env, ctx);
       logRequest({ request, response, requestId, startedAt });
+      // Route-level latency for everything the catch-all handles. File-based
+      // Pages routes (/api/search and the other functions/api/*.js modules)
+      // wrap themselves with the same helper; search does not pass through
+      // here, so no request is counted twice.
+      const endpoint = trackedApiEndpoint(new URL(request.url).pathname);
+      if (endpoint) {
+        const task = recordApiMetric(env, {
+          endpoint,
+          status: response.status,
+          durationMs: Date.now() - startedAt
+        });
+        if (ctx && typeof ctx.waitUntil === 'function') ctx.waitUntil(task);
+        else task.catch(() => {});
+      }
       return withRequestId(response, requestId, request);
     } catch (error) {
       logRequest({ request, requestId, startedAt, error });

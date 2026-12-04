@@ -4,6 +4,7 @@
  */
 
 import { MAX_JSON_BODY_BYTES, readJsonBody } from '../_json-body.js';
+import { withApiMetric } from '../api-metrics.js';
 
 // Base document requirements by visa type
 const VISA_DOCUMENTS = {
@@ -381,4 +382,7 @@ export async function onRequestGet(context) {
   }), { headers: { 'Content-Type': 'application/json' } });
 }
 
-export const onRequest = { POST: onRequestPost, GET: onRequestGet };
+export const onRequest = {
+  POST: (context) => withApiMetric(context, '/api/checklist', onRequestPost),
+  GET: (context) => withApiMetric(context, '/api/checklist', onRequestGet),
+};

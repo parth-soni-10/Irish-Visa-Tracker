@@ -4,7 +4,6 @@
  * Fetches data from deployed site's data files
  */
 
-import { ensureSchema } from '../_router.js';
 import { MAX_JSON_BODY_BYTES, readJsonBody } from '../_json-body.js';
 import { recordSearchMetric } from '../api-metrics.js';
 
@@ -194,7 +193,6 @@ async function loadIndexedDecisions(request, env) {
       report_date: row[4] || null
     };
     if (!decision.date || !decision.number || !decision.decision) continue;
-    decorateResult(decision, offices[slug] || {});
     decisions.push(decision);
   }
   if (!decisions.length) return null;
@@ -281,7 +279,6 @@ async function loadAllDecisions(request, env) {
       for (const row of rows) {
         const normalized = normalizeRow(row, 'new-delhi', 'tracker', null);
         if (!normalized || !normalized.number || !normalized.decision || !normalized.date) continue;
-        decorateResult(normalized, offices['new-delhi'] || {});
         const key = normalized.embassy + '|' + normalized.number;
         const existing = byKey.get(key);
         if (!existing || normalized.date >= existing.date) {
@@ -301,7 +298,6 @@ async function loadAllDecisions(request, env) {
     for (const row of data.decisions || []) {
       const normalized = normalizeRow(row, slug, source, reportDate);
       if (!normalized || !normalized.number || !normalized.decision || !normalized.date) continue;
-      decorateResult(normalized, offices[slug] || {});
       const key = normalized.embassy + '|' + normalized.number;
       const existing = byKey.get(key);
       if (!existing || normalized.date >= existing.date) {
@@ -339,8 +335,10 @@ async function searchPost(context) {
   });
 
   try {
-    await ensureSchema(env.DB);
-
+    // The search path is read-only. ensureSchema() used to run a dozen DDL
+    // round-trips against D1 before the first byte of a cold search could be
+    // scored; that work belongs to the background metrics write below, not to
+    // the request the visitor is waiting on.
     const parsedBody = await readJsonBody(request);
     if (parsedBody.tooLarge) {
       return invalid(`Body must be at most ${MAX_JSON_BODY_BYTES} bytes.`, { max_bytes: MAX_JSON_BODY_BYTES }, 413);
@@ -439,6 +437,8 @@ async function searchPost(context) {
     
     // Build search results based on mode
     let results = [];
+    // True when `results` is already newest-first and date_desc needs no sort.
+    let dateOrdered = false;
     
     if (mode === 'fuzzy' || mode === 'hybrid') {
       if (hasQuery) {
@@ -460,22 +460,30 @@ async function searchPost(context) {
     // here would drown the query results in unrelated decisions.
     if (mode === 'filter' || (!hasQuery && Object.keys(filters).length > 0)) {
       results = filterSearch(allDecisions, filters);
+      dateOrdered = true;
     }
     
     // If no query or filters, return latest
     if (!hasQuery && Object.keys(filters).length === 0) {
       results = allDecisions;
+      dateOrdered = true;
     }
     
-    // Apply sorting
-    results = applySorting(results, sort);
+    // Apply sorting. The loaded index and a filter-only result both arrive in
+    // newest-first order, so re-sorting the whole corpus for the default
+    // date_desc sort was pure cost on every request.
+    if (!(sort === 'date_desc' && dateOrdered)) {
+      results = applySorting(results, sort);
+    }
     
     // Get total count for pagination
     const total = results.length;
     
-    // Apply pagination. Ranking fields are internal-only, so they never reach
-    // the response body.
-    const paginated = results.slice(offset, offset + limit).map(publicResult);
+    // Apply pagination and add office provenance only to the page the caller
+    // asked for. Decorating all ~75k rows on a cold isolate cost more than the
+    // response itself.
+    const paginated = results.slice(offset, offset + limit)
+      .map((row) => decorateResult(publicResult(row), offices[row.embassy] || {}));
     
     return new Response(JSON.stringify({
       success: true,
@@ -709,7 +717,6 @@ function applySorting(results, sort) {
 export async function onRequestGet(context) {
   const { env } = context;
   try {
-    await ensureSchema(env.DB);
     return new Response(JSON.stringify({
       modes: [...SEARCH_MODES],
       filters: [
@@ -739,3 +746,15 @@ export async function onRequestGet(context) {
 }
 
 export const onRequest = { POST: onRequestPost, GET: onRequestGet };
+
+/** Test/benchmark seam. Not used by the route itself. */
+export const __searchInternals = {
+  loadAllDecisions,
+  applySorting,
+  decorateResult,
+  resetCache() {
+    decisionsCache = null;
+    officesCache = null;
+    cacheTimestamp = 0;
+  },
+};

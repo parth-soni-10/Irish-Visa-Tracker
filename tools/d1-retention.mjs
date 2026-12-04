@@ -41,6 +41,8 @@ const DATABASE_ID = databaseId();
 const API_BASE = String(process.env.D1_API_BASE || 'https://api.cloudflare.com/client/v4').replace(/\/+$/, '');
 const DAYS = Math.min(3650, Math.max(1, Math.floor(Number(process.env.RETENTION_DAYS) || 180)));
 const HOURS = Math.min(168, Math.max(1, Math.floor(Number(process.env.RATE_LIMIT_RETENTION_HOURS) || 48)));
+const API_METRICS_DAYS = Math.min(3650, Math.max(1, Math.floor(Number(process.env.API_METRICS_RETENTION_DAYS) || 90)));
+const CLIENT_ERROR_DAYS = Math.min(3650, Math.max(1, Math.floor(Number(process.env.CLIENT_ERROR_RETENTION_DAYS) || 30)));
 
 function fail(message) {
   console.error(message);
@@ -99,6 +101,18 @@ const TABLES = [
     params: [Date.now() - HOURS * 3600000],
   },
   {
+    name: 'apiMetrics',
+    where: "created_at < datetime('now', ?)",
+    params: [`-${API_METRICS_DAYS} days`],
+    table: 'api_metrics',
+  },
+  {
+    name: 'clientErrors',
+    where: "created_at < datetime('now', ?)",
+    params: [`-${CLIENT_ERROR_DAYS} days`],
+    table: 'client_errors',
+  },
+  {
     name: 'formSubmissions',
     where: "form IN ('suggestions', 'corrections', 'feedback') AND created_at < datetime('now', ?)",
     params: [`-${FEEDBACK_DAYS} days`],
@@ -108,7 +122,9 @@ const TABLES = [
 async function purgeTable({ name, where, params }) {
   const table = name === 'formSubmissions' ? 'submissions'
     : name === 'conversionEvents' ? 'conversion_events'
-      : 'rate_limits';
+      : name === 'apiMetrics' ? 'api_metrics'
+        : name === 'clientErrors' ? 'client_errors'
+          : 'rate_limits';
   const foundResult = await query(
     `SELECT COUNT(*) AS expired_rows FROM ${table} WHERE ${where}`,
     params,
@@ -155,6 +171,8 @@ async function main() {
     retention: {
       conversionEventDays: DAYS,
       rateLimitHours: HOURS,
+      apiMetricsDays: API_METRICS_DAYS,
+      clientErrorDays: CLIENT_ERROR_DAYS,
       formSubmissionDays: FEEDBACK_DAYS,
     },
     source: 'd1',

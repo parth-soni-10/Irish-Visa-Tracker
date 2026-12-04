@@ -19,6 +19,7 @@ import process from 'node:process';
 
 import { sendAlert } from './alert-webhook.mjs';
 import {
+  reviewableKnownGaps,
   formatStaleOffice,
   formatStaleStream,
   formatMissingCompletedDay,
@@ -80,9 +81,25 @@ async function checkHealth() {
   }
 }
 
+/** Reviewed source gaps, if the ledger is published. A missing or malformed
+ *  ledger is treated as no ledger, which is stricter, never quieter. */
+async function loadKnownGaps() {
+  try {
+    const { response, text } = await get('/data/known-gaps.json', 1);
+    if (response.status !== 200) return new Set();
+    const ledger = parseJson(text);
+    const gaps = reviewableKnownGaps(ledger);
+    if (gaps.size) console.log(`Reviewed known gaps: ${[...gaps].sort().join(', ')}`);
+    return gaps;
+  } catch {
+    return new Set();
+  }
+}
+
 async function checkStamp1G() {
   try {
-    const { response, text } = await get('/data/stamp_1g.json');
+    const [knownGaps, payload] = await Promise.all([loadKnownGaps(), get('/data/stamp_1g.json')]);
+    const { response, text } = payload;
     const rows = parseJson(text);
     if (response.status !== 200 || !Array.isArray(rows)) {
       failures.push(`stamp 1G: HTTP ${response.status}, stamp_1g.json is missing or not an array`);
@@ -90,16 +107,17 @@ async function checkStamp1G() {
     }
     const last = stamp1gLastVerified(rows);
     const missing = stamp1gMissingDays(rows);
+    const options = { knownGaps };
     // A completed day with no verified observation is the day-level alert.
     // The workflow records a blocked final attempt as skipped, so waiting for
     // the second missing day would hide the first whole day without data.
     // Carried days stay listed until a real observation for that date exists;
     // a later day's success must not hide the earlier gap.
-    if (stamp1gMissingCompletedDays(rows).length) {
-      failures.push(formatMissingCompletedDay(rows));
+    if (stamp1gMissingCompletedDays(rows, Date.now(), options).length) {
+      failures.push(formatMissingCompletedDay(rows, Date.now(), options));
       return false;
     }
-    if (stamp1gIsStale(rows)) {
+    if (stamp1gIsStale(rows, Date.now(), options)) {
       failures.push(formatStaleStamp1G(rows));
       return false;
     }
