@@ -112,3 +112,13 @@ test('the latency window is caller-bounded and defaults to seven days', () => {
   assert.equal(latencyWindowDays('3.6'), 4);
   assert.equal(latencyWindowDays('365'), 90);
 });
+
+test('a since window is echoed so the gate can judge one deploy', async () => {
+  const db = dbWithRows([
+    { endpoint: '/api/search', status: 200, duration_ms: 100 },
+    { endpoint: '/api/search', status: 200, duration_ms: 200 },
+  ]);
+  const result = await apiLatency({ DB: db }, { since: '2026-12-04T00:00:00.000Z', targetMs: 1000 });
+  assert.equal(result.since, '2026-12-04T00:00:00.000Z');
+  assert.equal(result.samples, 2);
+});

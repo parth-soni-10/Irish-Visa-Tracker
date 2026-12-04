@@ -19,19 +19,27 @@ import { sendAlert } from './alert-webhook.mjs';
 
 export const DEFAULT_BASE_URL = 'https://irishvisaupdatetracker.pages.dev';
 export const DEFAULT_TARGET_MS = 1000;
+// A p95 over a handful of requests is noise. The field gate uses the same
+// floor: below it the window is "insufficient data", not a pass or a breach.
+export const MIN_SAMPLES = 50;
 
 export function evaluateLatency(body, targetMs = DEFAULT_TARGET_MS) {
   const target = Math.max(1, Number(targetMs) || DEFAULT_TARGET_MS);
   const configured = Boolean(body && body.configured);
   const samples = Number(body && body.samples) || 0;
   const p95Ms = body && body.p95Ms != null ? Number(body.p95Ms) : null;
+  const p99Ms = body && body.p99Ms != null ? Number(body.p99Ms) : null;
   const failures = Number(body && body.failures) || 0;
+  const since = body && body.since ? String(body.since) : '';
 
   if (!configured) {
-    return { alert: false, reason: 'not-configured', targetMs: target, samples, p95Ms, failures };
+    return { alert: false, reason: 'not-configured', targetMs: target, samples, p95Ms, p99Ms, failures, since };
   }
   if (!samples || p95Ms == null || !Number.isFinite(p95Ms)) {
-    return { alert: false, reason: 'no-samples', targetMs: target, samples, p95Ms, failures };
+    return { alert: false, reason: 'no-samples', targetMs: target, samples, p95Ms, p99Ms, failures, since };
+  }
+  if (samples < MIN_SAMPLES) {
+    return { alert: false, reason: 'insufficient-samples', targetMs: target, samples, p95Ms, p99Ms, failures, since };
   }
   return {
     alert: p95Ms > target,
@@ -39,7 +47,9 @@ export function evaluateLatency(body, targetMs = DEFAULT_TARGET_MS) {
     targetMs: target,
     samples,
     p95Ms,
+    p99Ms,
     failures,
+    since,
     // The search p95 can be fine while another measured route is the slow one;
     // the alert names it instead of implying everything is healthy.
     worst: (body && body.worst) || null,
@@ -52,8 +62,12 @@ export function formatLatencyAlert(result, baseUrl = DEFAULT_BASE_URL) {
     'Search p95 latency above target',
     '',
     `- p95: ${result.p95Ms} ms`,
+    ...(result.p99Ms != null ? [`- p99: ${result.p99Ms} ms`] : []),
     `- target: ${result.targetMs} ms`,
-    `- samples (7 days): ${result.samples}`,
+    result.since
+      ? `- window: this deploy, from ${result.since}`
+      : `- samples (7 days): ${result.samples}`,
+    ...(result.since ? [`- samples: ${result.samples}`] : []),
     `- failures (status >= 400): ${result.failures}`,
     ...(result.worst && result.worst.endpoint && result.worst.endpoint !== '/api/search'
       ? [`- slowest measured route: ${result.worst.endpoint} p95 ${result.worst.p95Ms} ms`]
@@ -77,7 +91,26 @@ async function main() {
     process.exit(2);
   }
 
-  const endpoint = `${baseUrl.replace(/\/$/, '')}/api/admin/latency`;
+  // Judge this deploy, not a rolling window that still carries the previous
+  // build. /build-info.json records when the live tree was built; the endpoint
+  // then measures api_metrics from that instant.
+  let since = '';
+  try {
+    const infoResponse = await fetch(`${baseUrl.replace(/\/$/, '')}/build-info.json`, {
+      signal: AbortSignal.timeout(10000),
+    });
+    if (infoResponse.ok) {
+      const info = await infoResponse.json();
+      if (info && info.built_at && Number.isFinite(Date.parse(info.built_at))) {
+        since = new Date(info.built_at).toISOString();
+      }
+    }
+  } catch {
+    // Fall back to the rolling window when the marker is unavailable.
+  }
+
+  const endpoint = `${baseUrl.replace(/\/$/, '')}/api/admin/latency` +
+    (since ? `?since=${encodeURIComponent(since)}` : '');
   const response = await fetch(endpoint, {
     headers: { Authorization: `Bearer ${token}`, Accept: 'application/json' },
     signal: AbortSignal.timeout(15000),
@@ -88,11 +121,13 @@ async function main() {
   }
 
   const result = evaluateLatency(body, targetMs);
+  const windowLabel = result.since ? `this deploy since ${result.since}` : `the last ${body.windowDays || 7} day(s)`;
   console.log(
     result.p95Ms == null
-      ? `Latency: no samples in the last ${body.windowDays || 7} day(s).`
-      : `Latency: p95 ${result.p95Ms} ms against ${result.targetMs} ms ` +
-        `(${result.samples} sample(s), ${result.failures} failure(s)) — ${result.reason}.`
+      ? `Latency: no samples in ${windowLabel}.`
+      : `Latency: p95 ${result.p95Ms} ms` +
+        (result.p99Ms != null ? ` / p99 ${result.p99Ms} ms` : '') +
+        ` against ${result.targetMs} ms (${result.samples} sample(s), ${result.failures} failure(s), ${windowLabel}) - ${result.reason}.`
   );
   if (!result.alert) return;
 
