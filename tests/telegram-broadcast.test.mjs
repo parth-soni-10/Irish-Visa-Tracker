@@ -7,7 +7,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { buildAnnouncement, handleTelegramBroadcast } from '../functions/telegram-broadcast.js';
+import { buildAnnouncement, handleTelegramBroadcast, isAnnouncementKnown } from '../functions/telegram-broadcast.js';
 
 const entry = {
   office_name: 'New Delhi',
@@ -73,4 +73,30 @@ test('a page-only snapshot is announced as an official page', () => {
   assert.match(message, /New official snapshot — Dublin/);
   assert.match(message, /Official page: https:\/\/www\.irishimmigration\.ie\/visa-decisions\//);
   assert.doesNotMatch(message, /Official file:/);
+});
+
+test('a legacy dated page id still counts as the announced snapshot', () => {
+  const announced = new Set(['dublin:2026-11-30:bcefedf1']);
+  assert.equal(
+    isAnnouncementKnown(
+      { id: 'dublin:bcefedf1', office: 'dublin', checksum: 'bcefedf1', source_file: '' },
+      announced
+    ),
+    true
+  );
+  assert.equal(
+    isAnnouncementKnown(
+      { id: 'dublin:other', office: 'dublin', checksum: 'other', source_file: '' },
+      announced
+    ),
+    false
+  );
+  assert.equal(
+    isAnnouncementKnown(
+      { id: 'new-delhi:x', office: 'new-delhi', checksum: 'bcefedf1', source_file: 'https://example.test/file.ods' },
+      announced
+    ),
+    false,
+    'a file entry must match its own id only'
+  );
 });

@@ -315,8 +315,11 @@ For a public low-noise channel, add the bot as a channel administrator and set
 `TELEGRAM_CHANNEL_ID` (numeric `-100...` id or `@channelusername`) plus the public
 `TELEGRAM_CHANNEL_URL`. After a verified production deploy, the deploy workflow
 calls `/api/telegram/broadcast`; its first run seeds existing history rather than
-backfilling the channel, and later runs post one message per new official file.
-The feed itself is available at `/feed.xml` and `/official-file-feed.json`.
+backfilling the channel, and later runs post one message per new official file,
+or per new snapshot for an office that publishes only a page. The feed itself is
+available at `/feed.xml` and `/official-file-feed.json`. A page snapshot is
+identified by its checksum and dated by its first observation, so an unchanged
+page re-crawled later does not create a new item or announcement.
 
 ## Calendar subscription
 
