@@ -26,7 +26,7 @@ becomes a tracked issue; this is a record of the gaps, not a backlog promise.
 | Item | Why it is open | Next action |
 | --- | --- | --- |
 | Search p95 after the hot-path change | The seven-day window is still dominated by pre-deploy traffic, so the post-change reading is a lagging indicator. On `main` the window is fixed at seven days. | Re-read `/api/admin/latency` after 2026-12-05 06:42Z, or deploy the branch that adds `?windowDays=`, and report only the rolled window. |
-| Python coverage floor | The Node floor is enforced in the required test job (79 / 63 / 79); Python has no measured baseline, so no floor was set. | Measure with `pytest-cov`, then add `--cov-fail-under` at the measured value. |
+| Python coverage floor | Done: measured 76.3% on Python 3.11 and the required job now fails below 74% for `scraper`, `track_1g`, `track_permits` and `sync_timelines`. | — |
 
 ## Known gaps without an owner yet
 
