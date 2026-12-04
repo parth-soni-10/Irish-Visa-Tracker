@@ -160,10 +160,6 @@ test("build renders the study, schedule, press, embed and community pages from t
   assert.match(embed, /Embed the latest official file/);
   assert.match(embed, new RegExp(`${SITE}/badges/new-delhi.svg`));
 
-  const community = await readFile(path.join(dist, "community-timelines.html"), "utf8");
-  assert.match(community, /Not enough data to publish an aggregate yet/);
-  assert.match(community, /<meta name="robots" content="noindex, follow">/);
-  assert.doesNotMatch(community, /Median wait/);
 
   const openData = await readFile(path.join(dist, "data.html"), "utf8");
   assert.match(openData, /"@type": "Dataset"/);
@@ -177,7 +173,7 @@ test("build renders the study, schedule, press, embed and community pages from t
   assert.match(openData, /latest office publications dated [^)]+; (?:data checked|offices last successfully checked) [^)]+/);
   assert.match(openData, new RegExp(`six offices — latest publications dated [^·]+ · ${escapeRegExp(checkRange)}`));
 
-  for (const file of ["data", "data-study", "when-are-visa-decisions-published", "press", "embed", "community-timelines"]) {
+  for (const file of ["data", "data-study", "when-are-visa-decisions-published", "press", "embed"]) {
     const html = await readFile(path.join(dist, `${file}.html`), "utf8");
     assert.match(html, new RegExp(`<link rel="canonical" href="${SITE}/`), file);
     assert.match(html, /<main id="main-content"/, file);

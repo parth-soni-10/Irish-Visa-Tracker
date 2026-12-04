@@ -116,12 +116,6 @@ const CONTENT_PAGES = [
     description: 'A small, static SVG badge showing the latest official file date and decision count for each Irish visa office.',
   },
   {
-    file: 'community-timelines.html',
-    route: '/community-timelines',
-    title: 'Community Processing Timelines | Tracker',
-    description: 'Privacy-safe aggregate of community-reported processing timelines, published only when a group has enough submissions to protect anonymity.',
-  },
-  {
     file: 'reports.html',
     route: '/reports',
     title: 'Ireland Visa Decision Reports — Official Archive',
@@ -1400,6 +1394,24 @@ function dataPage(data) {
         <li><strong>Dated decision.</strong> A row whose office publishes an official decision or report-period date. New Delhi tracker rows are observation-dated and excluded from dated monthly totals; New Delhi, Beijing and Dublin latest files are reported separately.</li>
         <li><strong>Missing row.</strong> A number absent from a file has not necessarily been refused. It may be unpublished, handled by another office, or affected by a file gap or OCR error.</li>
       </ul>
+      <h3>Field reference</h3>
+      <div class="table-wrap" role="region" aria-label="Field reference" tabindex="0">
+        <table class="office-table">
+          <caption>Fields in the public files, their units and where each value comes from</caption>
+          <thead><tr><th scope="col">Field</th><th scope="col">Unit or format</th><th scope="col">Source</th></tr></thead>
+          <tbody>
+            <tr><th scope="row"><code>date</code></th><td>YYYY-MM-DD</td><td>The decision date printed in a dated official file; for New Delhi tracker rows, the date the tracker observed the row.</td></tr>
+            <tr><th scope="row"><code>application_number</code></th><td>8 digits</td><td>The number printed in the office file. It is not a passport, PPS or client number.</td></tr>
+            <tr><th scope="row"><code>decision</code></th><td>Approved / Refused</td><td>The outcome printed in the office file. A missing number is not a refusal.</td></tr>
+            <tr><th scope="row"><code>report_date</code></th><td>YYYY-MM-DD</td><td>The date on the official file or the end of its reporting period.</td></tr>
+            <tr><th scope="row"><code>approved</code>, <code>refused</code></th><td>Row counts</td><td>Counted from the rows in the same file or period; the two add up to <code>decisions</code>.</td></tr>
+            <tr><th scope="row"><code>checksum</code></th><td>16 hex characters</td><td>A digest of the decision rows, so a citation can be checked against the archived file.</td></tr>
+            <tr><th scope="row"><code>source_file</code></th><td>https URL</td><td>The official file the rows came from; page-only offices link to the office page instead.</td></tr>
+            <tr><th scope="row"><code>fetched_at</code></th><td>ISO 8601 UTC</td><td>When the tracker observed the file. It is not the office's upload time.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="small-note">Every archive entry carries its own <code>checksum</code>, <code>source_file</code> and <code>fetched_at</code> in <a href="/data/reports/index.json"><code>reports/index.json</code></a>, so a row can be traced to the official artifact that produced it.</p>
     </section>
 
     <section>
@@ -1637,87 +1649,6 @@ function embedPage(data) {
       description: 'Static SVG badges for the latest Irish visa decision files.',
       inLanguage: 'en',
       dateModified: asOf,
-      isPartOf: { '@id': `${SITE}/#website` },
-    },
-  });
-}
-
-function communityPage(data) {
-  const groups = communityAggregates(data.community);
-  const total = data.community.filter((row) => row && row.applied && row.decided).length;
-  const publishable = groups.filter((group) => group.enough);
-  const asOf = String(data.meta.lastRunAt || data.meta.fileDate || '').slice(0, 10);
-
-  const rows = groups.map((group) => `<tr>
-          <th scope="row">${esc(group.tracker)}</th>
-          <td>${esc(group.outcome === 'granted' ? 'Granted' : group.outcome === 'refused' ? 'Refused' : group.outcome)}</td>
-          <td>${num(group.count)}</td>
-          <td>${group.enough ? `${num(group.median)} days` : 'Not enough data'}</td>
-        </tr>`).join('\n        ');
-
-  const body = `    <p class="page-kicker">Community timelines</p>
-    <h1>Community processing timelines: the aggregate view</h1>
-    <p class="page-meta">Anonymous aggregates only &bull; Minimum group size ${MIN_COMMUNITY_SAMPLE} &bull; Anecdotes, not statistics</p>
-
-    <p class="page-lede">Visitors can share how long their own application took. Those submissions are anecdotes, not a representative sample. This page publishes a group only when it has at least ${MIN_COMMUNITY_SAMPLE} submissions, so no single person's timeline can be identified by subtraction.</p>
-
-    <div class="study-grid">
-      <div class="study-stat"><span class="status-kicker">Submissions in the public aggregate</span><strong>${num(total)}</strong><span>All trackers</span></div>
-      <div class="study-stat"><span class="status-kicker">Groups large enough to publish</span><strong>${num(publishable.length)}</strong><span>Minimum ${MIN_COMMUNITY_SAMPLE} per group</span></div>
-      <div class="study-stat"><span class="status-kicker">Individual timelines shown</span><strong>0</strong><span>Never published</span></div>
-    </div>
-
-    <section>
-      <h2>What can be published</h2>
-      ${publishable.length
-        ? `<div class="table-wrap" role="region" aria-label="Community timeline aggregates" tabindex="0">
-        <table class="office-table">
-          <caption>Median days from application to decision, by group</caption>
-          <thead><tr><th scope="col">Tracker</th><th scope="col">Outcome</th><th scope="col">Submissions</th><th scope="col">Median wait</th></tr></thead>
-          <tbody>${rows}</tbody>
-        </table>
-      </div>`
-        : `<div class="community-empty">
-        <p><strong>Not enough data to publish an aggregate yet.</strong></p>
-        <p>The public file currently holds ${num(total)} submission${total === 1 ? '' : 's'}. A group needs at least ${MIN_COMMUNITY_SAMPLE} to be shown, and no individual timeline is ever published.</p>
-        <p><a href="/contact#share-timeline">Share your timeline</a> to help the next reader. It is anonymous and appears only in aggregate.</p>
-      </div>`}
-      ${groups.length && !publishable.length ? `<div class="table-wrap" role="region" aria-label="Community timeline group sizes" tabindex="0">
-        <table class="office-table">
-          <caption>Current groups and their sample sizes</caption>
-          <thead><tr><th scope="col">Tracker</th><th scope="col">Outcome</th><th scope="col">Submissions</th><th scope="col">Status</th></tr></thead>
-          <tbody>${rows}</tbody>
-        </table>
-      </div>` : ''}
-      <p class="small-note">A median is shown only when the group is large enough. Even then it describes the people who chose to share, not everyone who applied.</p>
-    </section>
-
-    <section>
-      <h2>Privacy rules</h2>
-      <ul class="study-list">
-        <li><strong>No individual rows.</strong> The page never lists an application, a date pair or a free-text note on its own.</li>
-        <li><strong>No identifiers.</strong> Names, emails, passport numbers and application numbers are not part of the aggregate file.</li>
-        <li><strong>Small groups stay hidden.</strong> A group below ${MIN_COMMUNITY_SAMPLE} is suppressed, including when it is the only group.</li>
-        <li><strong>Anecdotes are labelled.</strong> Submission is self-selected, so the aggregate can over-represent fast or slow cases.</li>
-      </ul>
-      <p class="small-note">Source: <a href="/data/community_timelines.json">community_timelines.json</a>. The tracker's own processing-time tracker is separate and based on official queues.</p>
-      <p class="page-nav"><a href="/contact#share-timeline">Share a timeline</a> &middot; <a href="/stamp-1g-processing-dates">Stamp 1G dates</a> &middot; <a href="/visa-processing-times">Visa processing times</a> &middot; <a href="/privacy">Privacy</a></p>
-    </section>`;
-
-  return shell({
-    route: '/community-timelines',
-    title: CONTENT_PAGES.find((page) => page.route === '/community-timelines').title,
-    description: CONTENT_PAGES.find((page) => page.route === '/community-timelines').description,
-    robots: 'noindex, follow',
-    body,
-    jsonLd: {
-      '@context': 'https://schema.org',
-      '@type': 'WebPage',
-      url: `${SITE}/community-timelines`,
-      name: 'Community processing timelines: aggregate view',
-      description: 'Privacy-safe aggregate of community-reported Irish visa and Stamp 1G processing timelines.',
-      inLanguage: 'en',
-      dateModified: asOf || undefined,
       isPartOf: { '@id': `${SITE}/#website` },
     },
   });
@@ -2279,7 +2210,6 @@ export function buildInsightPages(options = {}) {
     'when-are-visa-decisions-published.html': schedulePage(data),
     'press.html': pressPage(data),
     'embed.html': embedPage(data),
-    'community-timelines.html': communityPage(data),
     'reports.html': reportsIndexPage(data),
   };
   const footer = freshnessFooterHTML(data.freshness);
@@ -2333,9 +2263,7 @@ export function buildInsightPages(options = {}) {
   let sitemapAdded = 0;
   if (!options.writeSource) {
     const additions = [
-      // Community timelines stays available but out of the sitemap until its
-      // groups clear the minimum sample size again.
-      ...CONTENT_PAGES.filter((page) => page.route !== '/community-timelines')
+      ...CONTENT_PAGES
         .map((page) => ({ loc: `${SITE}${page.route}`, lastmod: asOf })),
       { loc: `${SITE}/reports`, lastmod: archive.latest || asOf },
       ...data.offices.map((office) => ({ loc: `${SITE}/reports/${office.slug}`, lastmod: String(office.report_date || asOf).slice(0, 10) })),

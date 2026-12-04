@@ -65,7 +65,6 @@ const assetsToCopy = [
   'vfs-tracking.html',
   'status.html',
   'contact.html',
-  'feedback.html',
   'corrections.html',
   'daily-summaries.html',
   'new-delhi-visa-decisions.html',

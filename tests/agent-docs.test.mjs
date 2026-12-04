@@ -366,19 +366,13 @@ test("trust pages are real pages with the expected content (+2 more)", async () 
   }
 })();
   await (async () => {
-  const html = await read("community-timelines.html");
-  assert.match(html, /<meta name="robots" content="noindex, follow">/);
-})();
-  await (async () => {
   const sitemap = await read("sitemap.xml");
   for (const path of ["/", "/about", "/contact", "/corrections", "/privacy"]) {
     assert.match(sitemap, new RegExp(`<loc>https://irishvisaupdatetracker\\.pages\\.dev${path}</loc>`));
   }
   for (const page of PAGES) {
     if (page.file === "admin.html" || page.file === "404.html") continue;
-    // Community timelines stays available but is not promoted until its
-    // aggregate clears the minimum sample size.
-    if (page.route === "/community-timelines" || page.noindex) continue;
+    if (page.noindex) continue;
     assert.match(
       sitemap,
       new RegExp(`<loc>https://irishvisaupdatetracker\\.pages\\.dev${page.route}</loc>`),

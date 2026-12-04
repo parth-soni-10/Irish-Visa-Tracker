@@ -81,6 +81,7 @@ test("feed is one item per official report, newest first, with no applicant rows
   const json = buildJsonFeed(buildOfficialFeed(reports, { manifest, baseUrl: 'https://tracker.test' }));
   assert.equal(json.version, 'https://jsonfeed.org/version/1.1');
   assert.equal(json.feed_url, 'https://tracker.test/official-file-feed.json');
+  assert.equal(json._data_as_of, '2026-11-16', 'the feed names the newest report date it carries');
   assert.equal(json.items[0].url, 'https://www.ireland.ie/example?a=1&b=2');
   assert.equal(json.items[0]._official_file.checksum, 'abc123');
   assert.match(json.items[0].title, /New Delhi: 43,152 decisions/);
