@@ -807,9 +807,11 @@ export async function handleSearchLatency(request, env) {
   if (!auth.authorized) return auth.response;
   try {
     const requested = new URL(request.url).searchParams.get('windowDays');
+    const since = new URL(request.url).searchParams.get('since') || '';
     const latency = await searchLatency(env, {
       windowDays: latencyWindowDays(requested),
-      targetMs: Number(env.SEARCH_P95_TARGET_MS) || DEFAULT_P95_TARGET_MS
+      targetMs: Number(env.SEARCH_P95_TARGET_MS) || DEFAULT_P95_TARGET_MS,
+      since
     });
     return json(latency);
   } catch (error) {

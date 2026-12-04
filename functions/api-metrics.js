@@ -83,13 +83,22 @@ export async function withApiMetric(context, endpoint, handler) {
  * The table is read once and grouped in the worker: D1 has no percentile
  * function, and one query keeps the admin view cheap even as routes are added.
  */
-export async function apiLatency(env, { windowDays = 7, targetMs = DEFAULT_P95_TARGET_MS } = {}) {
+export async function apiLatency(env, { windowDays = 7, targetMs = DEFAULT_P95_TARGET_MS, since = '' } = {}) {
   const days = Math.max(1, Math.min(90, Number(windowDays) || 7));
   const target = Math.max(1, Number(targetMs) || DEFAULT_P95_TARGET_MS);
+  // A release gate should judge the deploy, not a window that mixes the old and
+  // new build. `since` is the deployed build timestamp; when it is absent the
+  // rolling window stays the default.
+  const sinceDate = since ? new Date(since) : null;
+  const sinceValid = sinceDate && Number.isFinite(sinceDate.getTime());
+  const cutoff = sinceValid
+    ? sinceDate.toISOString()
+    : new Date(Date.now() - days * 86400000).toISOString();
   const empty = {
     configured: false,
     windowDays: days,
     targetMs: target,
+    since: sinceValid ? cutoff : null,
     samples: 0,
     failures: 0,
     endpoints: {},
@@ -114,7 +123,7 @@ export async function apiLatency(env, { windowDays = 7, targetMs = DEFAULT_P95_T
              MAX(duration_ms) OVER (PARTITION BY endpoint) AS max_ms,
              ROW_NUMBER() OVER (PARTITION BY endpoint ORDER BY duration_ms ASC) AS rank
       FROM api_metrics
-      WHERE created_at >= datetime('now', '-${days} days')
+      WHERE created_at >= datetime(?)
     ),
     summary AS (
       SELECT endpoint, MAX(total) AS samples, MAX(failures) AS failures, MAX(max_ms) AS max_ms
@@ -127,9 +136,12 @@ export async function apiLatency(env, { windowDays = 7, targetMs = DEFAULT_P95_T
            summary.max_ms,
            (SELECT tail.duration_ms FROM windowed AS tail
             WHERE tail.endpoint = summary.endpoint
-              AND tail.rank = (summary.samples * 95 + 99) / 100) AS p95_ms
+              AND tail.rank = (summary.samples * 95 + 99) / 100) AS p95_ms,
+           (SELECT tail.duration_ms FROM windowed AS tail
+            WHERE tail.endpoint = summary.endpoint
+              AND tail.rank = (summary.samples * 99 + 99) / 100) AS p99_ms
     FROM summary
-  `).all().catch(() => null);
+  `).bind(cutoff).all().catch(() => null);
   if (!rows) return { ...empty, note: 'Latency query failed.' };
 
   const endpoints = {};
@@ -141,12 +153,14 @@ export async function apiLatency(env, { windowDays = 7, targetMs = DEFAULT_P95_T
     if (!endpoint || !count) continue;
     const failed = Number(row.failures) || 0;
     const p95Ms = row.p95_ms == null ? null : Number(row.p95_ms);
+    const p99Ms = row.p99_ms == null ? null : Number(row.p99_ms);
     endpoints[endpoint] = {
       endpoint,
       samples: count,
       failures: failed,
       failureRate: Math.round((failed / count) * 1000) / 10,
       p95Ms,
+      p99Ms,
       maxMs: row.max_ms == null ? null : Number(row.max_ms),
       withinTarget: p95Ms == null ? null : p95Ms <= target
     };
@@ -161,6 +175,7 @@ export async function apiLatency(env, { windowDays = 7, targetMs = DEFAULT_P95_T
     configured: true,
     windowDays: days,
     targetMs: target,
+    since: sinceValid ? cutoff : null,
     samples,
     failures,
     failureRate: samples ? Math.round((failures / samples) * 1000) / 10 : 0,
@@ -178,8 +193,8 @@ export async function apiLatency(env, { windowDays = 7, targetMs = DEFAULT_P95_T
 }
 
 /** Backwards-compatible search-only view over apiLatency(). */
-export async function searchLatency(env, { windowDays = 7, targetMs = DEFAULT_P95_TARGET_MS } = {}) {
-  const all = await apiLatency(env, { windowDays, targetMs });
+export async function searchLatency(env, { windowDays = 7, targetMs = DEFAULT_P95_TARGET_MS, since = '' } = {}) {
+  const all = await apiLatency(env, { windowDays, targetMs, since });
   const search = all.endpoints ? all.endpoints[SEARCH_ENDPOINT] : null;
   return {
     ...all,
@@ -188,6 +203,7 @@ export async function searchLatency(env, { windowDays = 7, targetMs = DEFAULT_P9
     failures: search ? search.failures : 0,
     failureRate: search ? search.failureRate : 0,
     p95Ms: search ? search.p95Ms : null,
+    p99Ms: search ? search.p99Ms : null,
     withinTarget: search ? search.withinTarget : null,
     note: search ? all.note : 'No search requests recorded in this window yet.'
   };

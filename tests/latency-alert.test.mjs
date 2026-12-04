@@ -58,3 +58,16 @@ test('the alert names the slowest route when search is not it', () => {
   }), 1000);
   assert.doesNotMatch(formatLatencyAlert(search, 'https://example.test'), /slowest measured route/);
 });
+
+test('a deploy window with too few samples is insufficient, not a breach', () => {
+  const result = evaluateLatency({ configured: true, samples: 20, p95Ms: 4000, p99Ms: 6000, failures: 0, since: '2026-12-04T00:00:00.000Z' }, 1000);
+  assert.equal(result.alert, false);
+  assert.equal(result.reason, 'insufficient-samples');
+});
+
+test('the alert reports p99 and the deploy window', () => {
+  const result = evaluateLatency({ configured: true, samples: 120, p95Ms: 1500, p99Ms: 4000, failures: 0, since: '2026-12-04T00:00:00.000Z' }, 1000);
+  const message = formatLatencyAlert(result, 'https://example.test');
+  assert.match(message, /p99: 4000 ms/);
+  assert.match(message, /this deploy, from 2026-12-04T00:00:00.000Z/);
+});
