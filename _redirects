@@ -5,3 +5,7 @@
 /comparison.html /about#method 301
 /vac-transit /help#vac 301
 /vac-transit.html /help#vac 301
+# The search-coverage dashboard is an operational GitHub Actions artifact,
+# not a public page; keep old bookmarks landing on the data status page.
+/search-coverage /status 301
+/search-coverage.html /status 301

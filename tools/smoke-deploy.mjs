@@ -101,6 +101,13 @@ check('comparison route redirects to method section', comparisonRoute.status ===
 const vacRoute = await get('/vac-transit', { redirect: 'manual' });
 check('vac-transit route redirects to help', vacRoute.status === 301 && /\/help#vac/.test(vacRoute.location), 'HTTP ' + vacRoute.status);
 
+// The weekly coverage dashboard is no longer a page; only the redirect should
+// remain, so a bookmark lands on the data status page instead of a 404.
+const coverageRoute = await get('/search-coverage', { redirect: 'manual' });
+check('retired coverage dashboard redirects to status',
+  coverageRoute.status === 301 && /\/status$/.test(coverageRoute.location || ''),
+  'HTTP ' + coverageRoute.status + ' -> ' + coverageRoute.location);
+
 const statusPage = await get('/status');
 check('data status page serves', statusPage.status === 200 && /Data status/i.test(statusPage.text), 'HTTP ' + statusPage.status);
 

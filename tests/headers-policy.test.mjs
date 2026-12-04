@@ -40,12 +40,6 @@ test("the static layer treats the root icons as immutable, like the router does 
   await (async () => {
   const headers = blocks(await read('_headers'));
 
-  for (const selector of ['/search-coverage', '/search-coverage.html']) {
-    const rules = headers.get(selector);
-    assert.ok(rules, `${selector} block missing`);
-    assert.match(rules, /X-Robots-Tag: noindex/, selector);
-  }
-
   for (const selector of ['/404-internal', '/404-internal.html', '/404.html']) {
     const rules = headers.get(selector);
     assert.ok(rules, `${selector} block missing`);

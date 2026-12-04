@@ -141,7 +141,17 @@ jobs:
           BING_WEBMASTER_API_KEY: ${{ secrets.BING_WEBMASTER_API_KEY }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
-        run: node tools/coverage-dashboard.mjs
+        run: node tools/coverage-dashboard.mjs --html="$RUNNER_TEMP/search-coverage.html"
+
+      # The detail view is operational, so it travels with the run instead of
+      # being published on the site. Only the JSON snapshot is committed.
+      - name: Upload the coverage dashboard
+        if: always() && steps.refresh.outcome == 'success'
+        uses: actions/upload-artifact@v4
+        with:
+          name: search-coverage-dashboard
+          path: ${{ runner.temp }}/search-coverage.html
+          retention-days: 30
 
       # Report the regression to the one notify job, but keep the refreshed
       # dashboard publishable. The job stays failed so the monitor alert fires.
@@ -153,14 +163,14 @@ jobs:
             --after data/search-coverage.json \
             --fail | tee "$RUNNER_TEMP/coverage-alerts.txt"
 
-      - name: Publish the snapshot and dashboard through the protected gate
+      - name: Publish the snapshot through the protected gate
         if: always() && steps.refresh.outcome == 'success'
         env:
           GH_TOKEN: ${{ github.token }}
         run: >-
           bash tools/publish-data-pr.sh
           "ops: refresh search coverage snapshot"
-          data/search-coverage.json search-coverage.html
+          data/search-coverage.json
 
       # A failed API call must be visible. The script keeps the seed data,
       # records the error in the dashboard and leaves the run non-zero only

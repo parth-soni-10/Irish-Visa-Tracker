@@ -88,6 +88,9 @@ const LEGACY_REDIRECTS = new Map([
   ["/comparison.html", "/about#method"],
   ["/vac-transit", "/help#vac"],
   ["/vac-transit.html", "/help#vac"],
+  // The weekly search-coverage dashboard is an ops artifact now, not a page.
+  ["/search-coverage", "/status"],
+  ["/search-coverage.html", "/status"],
 ]);
 
 // The dashboard's data files are written by the GitHub Actions job

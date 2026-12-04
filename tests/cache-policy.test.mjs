@@ -35,10 +35,10 @@ function assetsEnv() {
             headers: { 'Content-Type': 'application/json' }
           });
         }
-        if (path === '/search-coverage.html') {
+        if (path === '/about.html') {
           return new Response(null, {
             status: 308,
-            headers: { Location: '/search-coverage', 'Cache-Control': 'public, max-age=3600' }
+            headers: { Location: '/about', 'Cache-Control': 'public, max-age=3600' }
           });
         }
         return new Response('missing', { status: 404 });
@@ -52,9 +52,9 @@ const ctx = { waitUntil() {}, passThroughOnException() {} };
 
 test("a .html to clean-URL redirect is revalidated rather than cached as a static file (+2 more)", async () => {
   await (async () => {
-  const response = await router.fetch(new Request('https://tracker.test/search-coverage.html'), env, ctx);
+  const response = await router.fetch(new Request('https://tracker.test/about.html'), env, ctx);
   assert.equal(response.status, 308);
-  assert.equal(response.headers.get('Location'), '/search-coverage');
+  assert.equal(response.headers.get('Location'), '/about');
   assert.match(response.headers.get('Cache-Control'), /no-cache/);
   assert.doesNotMatch(response.headers.get('Cache-Control'), /max-age=3600/);
 })();
