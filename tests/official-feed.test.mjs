@@ -98,6 +98,8 @@ test('Dublin feed links to the current ISD decisions page', () => {
   }, { manifest });
 
   assert.equal(feed.entries[0].source_page, 'https://www.irishimmigration.ie/visa-decisions/');
+  assert.equal(feed.entries[0].source_file, '', 'Dublin is a page-only source, not a decision file');
+  assert.equal(buildJsonFeed(feed).items[0]._official_file.source_file, null);
 });
 
 test('RSS escapes XML and uses a stable guid', () => {

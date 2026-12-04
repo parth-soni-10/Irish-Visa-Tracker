@@ -32,3 +32,12 @@ node tools/replay-archive.mjs --office dublin
 node tools/verify-data-invariants.mjs
 npm run rebuild:pages
 ```
+
+## Source-access decision
+
+As of 2026-12-03, the 1 December live page remains Cloudflare-challenged and
+no usable 1 December archive capture exists. The decision is to request an ISD
+allowlist or an official feed for the tracker rather than infer or backfill
+applicant rows. Until a verified official capture arrives, keep the stored
+snapshot at 30 November (4,848 decisions) and report the gap; do not hand-edit
+the office file to clear a freshness gate.

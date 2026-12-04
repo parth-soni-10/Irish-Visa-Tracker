@@ -39,6 +39,13 @@ test('preview builds its own tree and deploys the PR branch alias', () => {
   assert.doesNotMatch(preview, /actions\/download-artifact/);
 });
 
+test('preview deploys with a Wrangler install outside the PR checkout', () => {
+  assert.doesNotMatch(previewWithoutComments, /npx\s+wrangler@/);
+  assert.match(preview, /RUNNER_TEMP\/wrangler/);
+  assert.match(preview, /node_modules\/\.bin\/wrangler/);
+  assert.match(preview, /npm install --ignore-scripts --no-save --package-lock=false wrangler@4\.170\.0/);
+});
+
 test('every Wrangler dev server runs in production mode', () => {
   const files = [
     ['test.yml', tests],
