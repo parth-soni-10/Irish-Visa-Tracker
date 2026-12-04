@@ -239,15 +239,157 @@ function plainArchiveErrorBody(raw) {
     .slice(0, 240);
 }
 
+const SAVE_PAGE_NOW_STATUS_URL = 'https://web.archive.org/save/status/';
+const SPN_POLL_ATTEMPTS = 24;
+const SPN_POLL_INTERVAL_MS = 5000;
+const SPN_STATUS_TIMEOUT_MS = 30000;
+
+/**
+ * Archive.org S3 keys for an authenticated SPN2 capture, when configured.
+ *
+ * Anonymous Save Page Now is rate-limited and refused outright for these
+ * sources (the archive's crawler meets the same Cloudflare challenge as this
+ * scraper), so a challenged office can only be refreshed with these keys.
+ */
+function spnCredentials() {
+  const access = String(process.env.IA_ACCESS_KEY || '').trim();
+  const secret = String(process.env.IA_SECRET_KEY || '').trim();
+  return access && secret ? { access, secret } : null;
+}
+
+function spnHeaders(credentials) {
+  return {
+    'User-Agent': UA,
+    Accept: 'application/json',
+    Authorization: `LOW ${credentials.access}:${credentials.secret}`,
+  };
+}
+
+async function spnJson(response, context) {
+  const raw = await response.text();
+  try {
+    return JSON.parse(raw);
+  } catch {
+    throw new Error(
+      `Save Page Now ${context} did not return JSON (HTTP ${response.status}).`
+    );
+  }
+}
+
+/**
+ * Submit an authenticated SPN2 job and poll it to completion.
+ *
+ * Capture mode stays at its default (HTTP 200 only): a challenge response must
+ * never be stored as if it were the office's page.
+ */
+async function authenticatedCapture(pageUrl, fetchImpl, credentials) {
+  let response;
+  try {
+    response = await fetchImpl(SAVE_PAGE_NOW_URL, {
+      method: 'POST',
+      headers: {
+        ...spnHeaders(credentials),
+        'Content-Type': 'application/x-www-form-urlencoded',
+      },
+      body: new URLSearchParams({ url: pageUrl }).toString(),
+      signal: AbortSignal.timeout(SAVE_PAGE_NOW_TIMEOUT_MS),
+    });
+  } catch (error) {
+    throw new Error(`Save Page Now request failed: ${error.message}`);
+  }
+  if (response.ok === false || Number(response.status) >= 400) {
+    throw new Error(savePageNowError(response));
+  }
+  const job = await spnJson(response, 'capture request');
+  const jobId = String(job.job_id || '').trim();
+  if (!jobId) {
+    throw new Error('Save Page Now refused the capture: it did not return a job id.');
+  }
+
+  for (let attempt = 0; attempt < SPN_POLL_ATTEMPTS; attempt += 1) {
+    const status = await fetchImpl(
+      `${SAVE_PAGE_NOW_STATUS_URL}${encodeURIComponent(jobId)}?timestamp=${Date.now()}`,
+      { headers: spnHeaders(credentials), signal: AbortSignal.timeout(SPN_STATUS_TIMEOUT_MS) }
+    );
+    if (status.ok === false || Number(status.status) >= 400) {
+      throw new Error(savePageNowError(status));
+    }
+    const state = await spnJson(status, `job ${jobId} status`);
+    const phase = String(state.status || '').trim().toLowerCase();
+    if (phase === 'success') {
+      const httpStatus = state.http_status == null ? '200' : String(state.http_status).trim();
+      if (httpStatus !== '200') {
+        throw new Error(
+          `Save Page Now job ${jobId} completed with HTTP ${httpStatus}; ` +
+          'that captured page is not usable.'
+        );
+      }
+      const stamp = String(state.timestamp || '').trim();
+      const capturedAt = archiveTimestampISO(stamp);
+      if (!/^\d{14}$/.test(stamp) || Number.isNaN(Date.parse(capturedAt))) {
+        throw new Error(
+          `Save Page Now job ${jobId} succeeded without a usable capture timestamp.`
+        );
+      }
+      return capturedAt;
+    }
+    if (['error', 'failed', 'failure'].includes(phase)) {
+      const detail = ['status_ext', 'message', 'error', 'exception']
+        .map((key) => String(state[key] || '').trim())
+        .filter(Boolean)
+        .join('; ') || 'no error detail';
+      throw new Error(`Save Page Now job ${jobId} failed (${detail}).`);
+    }
+    if (attempt + 1 < SPN_POLL_ATTEMPTS) {
+      await new Promise((resolve) => setTimeout(resolve, SPN_POLL_INTERVAL_MS));
+    }
+  }
+  throw new Error(
+    `Save Page Now job ${jobId} did not finish within ` +
+    `${Math.round((SPN_POLL_ATTEMPTS * SPN_POLL_INTERVAL_MS) / 1000)} seconds.`
+  );
+}
+
+/** Read back a named capture and return its HTML. */
+async function readCapture(pageUrl, capturedAt, fetchImpl) {
+  if (Date.parse(capturedAt) > Date.now() + 5 * 60 * 1000) {
+    throw new Error(`Save Page Now returned a future capture timestamp (${capturedAt}).`);
+  }
+
+  const rawUrl = `${WAYBACK_SNAPSHOT_URL}${capturedAt.replace(/[-:TZ.]/g, '').slice(0, 14)}id_/${pageUrl}`;
+  let snapshot;
+  try {
+    snapshot = await fetchImpl(rawUrl, { headers: { 'User-Agent': UA }, redirect: 'follow' });
+  } catch (error) {
+    throw new Error(
+      `Save Page Now created ${capturedAt} but its capture could not be read: ${error.message}`
+    );
+  }
+  if (!snapshot.ok) {
+    throw new Error(
+      `Save Page Now created ${capturedAt} but its capture answered HTTP ${snapshot.status}.`
+    );
+  }
+  return { html: await snapshot.text(), capturedAt };
+}
+
 /**
  * Ask Internet Archive's Save Page Now for a fresh capture of a page.
  *
- * This is best-effort: anonymous Save Page Now is rate-limited, and the
- * archive's crawler can meet the same bot challenge as this scraper. A refusal
- * therefore carries the archive's HTTP status, Retry-After and error detail so
- * the caller can report a real gap rather than substituting an older page.
+ * Authenticated SPN2 is used when `IA_ACCESS_KEY`/`IA_SECRET_KEY` are set.
+ * Otherwise this is best-effort: anonymous Save Page Now is rate-limited, and
+ * the archive's crawler can meet the same bot challenge as this scraper. A
+ * refusal therefore carries the archive's HTTP status, Retry-After and error
+ * detail so the caller can report a real gap rather than substituting an
+ * older page.
  */
 export async function savePageNow(pageUrl, fetchImpl = fetch) {
+  const credentials = spnCredentials();
+  if (credentials) {
+    const capturedAt = await authenticatedCapture(pageUrl, fetchImpl, credentials);
+    return readCapture(pageUrl, capturedAt, fetchImpl);
+  }
+
   let response;
   try {
     response = await fetchImpl(SAVE_PAGE_NOW_URL + pageUrl, {
@@ -313,25 +455,7 @@ export async function savePageNow(pageUrl, fetchImpl = fetch) {
       'Save Page Now refused the capture: the response did not name a capture timestamp.'
     );
   }
-  if (Date.parse(capturedAt) > Date.now() + 5 * 60 * 1000) {
-    throw new Error(`Save Page Now returned a future capture timestamp (${capturedAt}).`);
-  }
-
-  const rawUrl = `${WAYBACK_SNAPSHOT_URL}${capturedAt.replace(/[-:TZ.]/g, '').slice(0, 14)}id_/${pageUrl}`;
-  let snapshot;
-  try {
-    snapshot = await fetchImpl(rawUrl, { headers: { 'User-Agent': UA }, redirect: 'follow' });
-  } catch (error) {
-    throw new Error(
-      `Save Page Now created ${capturedAt} but its capture could not be read: ${error.message}`
-    );
-  }
-  if (!snapshot.ok) {
-    throw new Error(
-      `Save Page Now created ${capturedAt} but its capture answered HTTP ${snapshot.status}.`
-    );
-  }
-  return { html: await snapshot.text(), capturedAt };
+  return readCapture(pageUrl, capturedAt, fetchImpl);
 }
 
 /** Whether an archive capture can replace the stored snapshot without rewinding it. */
