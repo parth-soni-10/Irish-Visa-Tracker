@@ -744,6 +744,11 @@ the before run:
 | History, Daily summary | 3,167 ms | 2,098 ms | 175 KB → 67 KB |
 | History, All decisions | 2,993 ms | 2,332 ms | 175 KB → 67 KB |
 
+Against the deployed origin on the same profile: production before this change
+put the first rows at 4,068 ms (Daily summary) and 3,975 ms (All decisions) with
+198 KB transferred, and the PR preview served 73 KB and put them at 2,310 ms and
+2,200 ms.
+
 The payload is 238 KB raw (67 KB gzipped) against 2.4 MB (160 KB gzipped), so
 the `JSON.parse` of 2.4 MB became a `JSON.parse` of 238 KB plus a decode loop.
 `/visa-processing-times` counted the same file only to sum it per day and now
