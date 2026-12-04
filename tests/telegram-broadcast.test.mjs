@@ -59,3 +59,18 @@ test("announcement names the office, report facts and official source (+2 more)"
   assert.equal(body.sent, 0);
 })();
 });
+
+test('a page-only snapshot is announced as an official page', () => {
+  const message = buildAnnouncement({
+    office_name: 'Dublin',
+    report_date: '2026-11-30',
+    decisions: 4848,
+    approved: 2985,
+    refused: 1863,
+    source_file: '',
+    source_page: 'https://www.irishimmigration.ie/visa-decisions/'
+  }, 'https://tracker.test');
+  assert.match(message, /New official snapshot — Dublin/);
+  assert.match(message, /Official page: https:\/\/www\.irishimmigration\.ie\/visa-decisions\//);
+  assert.doesNotMatch(message, /Official file:/);
+});

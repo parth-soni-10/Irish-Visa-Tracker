@@ -62,6 +62,7 @@ test('a blocked-only probe is green, writes blocked evidence, and leaves the con
     const status = runProbe(root);
     assert.equal(status.outcome, 'success');
     assert.deepEqual(status.violations, []);
+    assert.ok(Array.isArray(status.source_fallbacks));
     assert.match(status.blocked[0], /^dublin: /);
     assert.deepEqual(
       JSON.parse(fs.readFileSync(path.join(data, 'source-contracts.json'), 'utf8')),
