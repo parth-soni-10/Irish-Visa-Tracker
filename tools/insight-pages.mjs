@@ -1394,6 +1394,24 @@ function dataPage(data) {
         <li><strong>Dated decision.</strong> A row whose office publishes an official decision or report-period date. New Delhi tracker rows are observation-dated and excluded from dated monthly totals; New Delhi, Beijing and Dublin latest files are reported separately.</li>
         <li><strong>Missing row.</strong> A number absent from a file has not necessarily been refused. It may be unpublished, handled by another office, or affected by a file gap or OCR error.</li>
       </ul>
+      <h3>Field reference</h3>
+      <div class="table-wrap" role="region" aria-label="Field reference" tabindex="0">
+        <table class="office-table">
+          <caption>Fields in the public files, their units and where each value comes from</caption>
+          <thead><tr><th scope="col">Field</th><th scope="col">Unit or format</th><th scope="col">Source</th></tr></thead>
+          <tbody>
+            <tr><th scope="row"><code>date</code></th><td>YYYY-MM-DD</td><td>The decision date printed in a dated official file; for New Delhi tracker rows, the date the tracker observed the row.</td></tr>
+            <tr><th scope="row"><code>application_number</code></th><td>8 digits</td><td>The number printed in the office file. It is not a passport, PPS or client number.</td></tr>
+            <tr><th scope="row"><code>decision</code></th><td>Approved / Refused</td><td>The outcome printed in the office file. A missing number is not a refusal.</td></tr>
+            <tr><th scope="row"><code>report_date</code></th><td>YYYY-MM-DD</td><td>The date on the official file or the end of its reporting period.</td></tr>
+            <tr><th scope="row"><code>approved</code>, <code>refused</code></th><td>Row counts</td><td>Counted from the rows in the same file or period; the two add up to <code>decisions</code>.</td></tr>
+            <tr><th scope="row"><code>checksum</code></th><td>16 hex characters</td><td>A digest of the decision rows, so a citation can be checked against the archived file.</td></tr>
+            <tr><th scope="row"><code>source_file</code></th><td>https URL</td><td>The official file the rows came from; page-only offices link to the office page instead.</td></tr>
+            <tr><th scope="row"><code>fetched_at</code></th><td>ISO 8601 UTC</td><td>When the tracker observed the file. It is not the office's upload time.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="small-note">Every archive entry carries its own <code>checksum</code>, <code>source_file</code> and <code>fetched_at</code> in <a href="/data/reports/index.json"><code>reports/index.json</code></a>, so a row can be traced to the official artifact that produced it.</p>
     </section>
 
     <section>
