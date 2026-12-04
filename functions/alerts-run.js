@@ -229,7 +229,7 @@ async function runTelegramAlerts(env, report, dryRun) {
     const message = 'Visa ' + decision.decision + ' for ' + row.application_number +
       ' at ' + row.embassy + ' (published ' + decision.date + '). View: ' +
       String(env.APP_BASE_URL || DEFAULT_BASE).replace(/\/+$/, '') +
-      '/?tab=search&q=' + encodeURIComponent(row.application_number) +
+      '/visa?tab=search&q=' + encodeURIComponent(row.application_number) +
       '\n\nToo many messages? Send /digest weekly, or /stop to turn alerts off.';
     const result = await sendTelegram(env, row.chat_id, message);
     if (!result.sent) {
