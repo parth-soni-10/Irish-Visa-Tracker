@@ -130,6 +130,10 @@ subscription data. Only same-repository, trusted PRs are previewed for that
 reason. If collaborators outside that trust boundary are added, provision a
 separate preview D1 binding before opening previews to them.
 
+Cloudflare Pages scopes environment variables per environment. Keep
+production-only secrets in the Production environment so preview deployments
+do not receive them; a variable needed by both must be set for both.
+
 ## Data publishing
 
 The chosen data-writer policy is **data pull requests**, not a GitHub App bypass

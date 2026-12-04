@@ -76,7 +76,7 @@ function formatDate(iso) {
 export function buildAnnouncement(entry, baseUrl) {
   const source = entry.source_file || entry.source_page;
   const lines = [
-    'New official file — ' + entry.office_name,
+    (entry.source_file ? 'New official file — ' : 'New official snapshot — ') + entry.office_name,
     '',
     formatDate(entry.report_date) + ' · ' + entry.decisions.toLocaleString('en-IE') + ' decisions',
     'Approved ' + entry.approved.toLocaleString('en-IE') + ' · Refused ' + entry.refused.toLocaleString('en-IE')
@@ -86,7 +86,7 @@ export function buildAnnouncement(entry, baseUrl) {
   if (entry.corrections) lines.push('Corrected rows: ' + entry.corrections.toLocaleString('en-IE'));
   lines.push(
     '',
-    'Official file: ' + source,
+    (entry.source_file ? 'Official file: ' : 'Official page: ') + source,
     'Tracker: ' + String(baseUrl).replace(/\/+$/, '') + '/status#office-coverage'
   );
   return lines.join('\n');

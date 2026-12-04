@@ -5,9 +5,11 @@
 #
 # There is no Worker config and no Worker. What answers a form POST or serves
 # `data/` is a Pages Function: `functions/[[path]].js` catches every request and
-# hands it to `functions/_router.js`. Pages compiles those files as part of the
-# deploy, so nothing is bundled here, there is no `_worker.js` to stage, and
-# `wrangler deploy` is not a command this repository has any use for.
+# hands it to `functions/_router.js`. The production Pages deploy compiles those
+# files itself, so nothing is bundled here and `wrangler deploy` is not a
+# command this repository has any use for. PR previews differ: the deploy job
+# has no checkout, so `.github/workflows/preview.yml` prebuilds the Functions
+# into `_worker.js` in the uploaded preview tree.
 #
 # `pages_build_output_dir` names the upload tools/deploy-pages.mjs stages from
 # this repository (the repository root, minus `.assetsignore`), and `_headers`

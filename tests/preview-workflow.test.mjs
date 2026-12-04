@@ -112,6 +112,12 @@ test('every Wrangler dev server runs in production mode', () => {
 
 test('the trusted preview config mirrors wrangler.toml runtime and D1 settings', () => {
   const trusted = trustedPreviewConfig();
+  assert.equal(
+    tomlValue(trusted, 'name'),
+    tomlValue(wranglerToml, 'name'),
+    'preview project name must match wrangler.toml'
+  );
+  assert.match(preview, new RegExp(`--project-name=${tomlValue(wranglerToml, 'name')}`));
   for (const key of ['compatibility_date', 'compatibility_flags']) {
     assert.equal(
       tomlValue(trusted, key),

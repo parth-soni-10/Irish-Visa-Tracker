@@ -72,7 +72,8 @@ test("feed is one item per official report, newest first, with no applicant rows
     }
   }, { manifest });
   const oldEntry = feed.entries.find((entry) => entry.report_date === '2026-11-10');
-  assert.equal(oldEntry.source_file, NDVO_SOURCE_PAGE);
+  assert.equal(oldEntry.source_file, '', 'a retired file links to the office page, not a decision file');
+  assert.equal(oldEntry.source_page, NDVO_SOURCE_PAGE);
   assert.equal(feed.entries.find((entry) => entry.report_date === '2026-11-26').source_file,
     'https://www.ireland.ie/5384/20261126_NDVO_Visa_Decisions.ods');
 })();
@@ -90,35 +91,61 @@ test("feed is one item per official report, newest first, with no applicant rows
 })();
 });
 
-test('Dublin feed links to the current ISD decisions page', () => {
+test('a page-only office yields one item per distinct snapshot, linked to its page', () => {
+  const page = 'https://www.irishimmigration.ie/visa-decisions/';
+  const observation = (report_date, fetched_at, decisions, checksum, source_file) => ({
+    report_date,
+    fetched_at,
+    decisions,
+    approved: decisions - 1000,
+    refused: 1000,
+    checksum,
+    ...(source_file ? { source_file } : {})
+  });
   const feed = buildOfficialFeed({
     offices: {
       dublin: [
-        {
-          report_date: '2026-11-30',
-          decisions: 4848,
-          source_file: 'https://www.irishimmigration.ie/visa-decisions/'
-        },
-        { report_date: '2026-11-23', decisions: 4790 }
+        observation('2026-11-30', '2026-11-30T10:00:00.000Z', 4848, 'aaa', page),
+        observation('2026-11-27', '2026-11-27T10:00:00.000Z', 4848, 'aaa', page),
+        observation('2026-11-24', '2026-11-24T10:00:00.000Z', 4848, 'aaa'),
+        observation('2026-11-23', '2026-11-23T10:00:00.000Z', 4475, 'bbb', page),
+        observation('2026-11-17', '2026-11-17T10:00:00.000Z', 4475, 'bbb'),
+        observation('2026-11-16', '2026-11-16T10:00:00.000Z', 4335, 'ccc'),
+        observation('2026-11-10', '2026-11-10T10:00:00.000Z', 4335, 'ccc')
       ]
     }
   }, { manifest });
 
-  assert.equal(feed.entries[0].source_page, 'https://www.irishimmigration.ie/visa-decisions/');
-  assert.equal(feed.entries[0].source_file, '', 'Dublin is a page-only source, not a decision file');
-  const item = buildJsonFeed(feed).items[0];
-  assert.equal(item.url, 'https://www.irishimmigration.ie/visa-decisions/');
-  assert.equal(item._official_file.source_file, null);
-  assert.equal(item._official_file.source_page, 'https://www.irishimmigration.ie/visa-decisions/');
-  // A page-only entry without a stored source file must behave the same way.
-  assert.equal(feed.entries[1].source_file, '');
-  assert.equal(buildJsonFeed(feed).items[1].url, 'https://www.irishimmigration.ie/visa-decisions/');
+  assert.equal(feed.entries.length, 3, 'repeated crawls of one page snapshot are one item');
+  assert.deepEqual(
+    feed.entries.map((entry) => entry.report_date),
+    ['2026-11-30', '2026-11-23', '2026-11-16']
+  );
+  assert.deepEqual(feed.entries.map((entry) => entry.decisions), [4848, 4475, 4335]);
+  for (const entry of feed.entries) {
+    assert.equal(entry.source_file, '', 'Dublin is a page-only source, not a decision file');
+    assert.equal(entry.source_page, page);
+  }
+
+  const json = buildJsonFeed(feed);
+  assert.equal(json.items.length, 3);
+  assert.match(json.description, /only a page/);
+  for (const item of json.items) {
+    assert.equal(item.url, page);
+    assert.equal(item._official_file.source_file, null);
+    assert.equal(item._official_file.source_page, page);
+    assert.match(item.content_text, /Official page: https:\/\/www\.irishimmigration\.ie\/visa-decisions\//);
+    assert.doesNotMatch(item.content_text, /Official file:/);
+  }
+
   const xml = buildRssFeed(feed);
   assert.equal(
     (xml.match(/<link>https:\/\/www\.irishimmigration\.ie\/visa-decisions\/<\/link>/g) || []).length,
-    2,
-    'both Dublin items link to the ISD page in RSS'
+    3,
+    'each Dublin snapshot links to the ISD page in RSS'
   );
+  assert.equal((xml.match(/Official page:/g) || []).length, 3);
+  assert.doesNotMatch(xml, /Official file:/);
 });
 
 test('RSS escapes XML and uses a stable guid', () => {
