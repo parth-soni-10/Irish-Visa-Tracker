@@ -31,7 +31,7 @@ const SKIP_LINKS = {
 // the header instead of hiding behind More.
 const PRIMARY_LINKS = [
   { href: '/', label: 'Search' },
-  { href: '/?tab=alerts', label: 'Alerts' },
+  { href: '/visa?tab=alerts', label: 'Alerts' },
   { href: '/daily-summaries', label: 'Daily summaries' },
   { href: '/visa-processing-times', label: 'Processing times' },
   { href: '/decisions', label: 'Decisions by date' },
