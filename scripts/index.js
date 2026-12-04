@@ -3,6 +3,9 @@
             // no secrets, no configuration. Same shape the Apps Script API
             // used to serve, so every render path below is untouched.
             const VISA_DATA_URL = 'data/visa_decisions.json';
+            // Columnar build of the same rows: a third of the transfer and a
+            // much smaller JSON.parse for the History and Saved tabs.
+            const VISA_COMPACT_URL = 'data/visa_compact.json';
             const VISA_PREVIEW_URL = 'data/search_preview.json';
             const VISA_META_URL = 'data/visa_meta.json';
             const TRACKING_STARTED = '2026-07-13';
@@ -684,9 +687,10 @@
                         rows[i] = preloadRow(Array.isArray(r) ? { date: r[0], irl: r[1], decision: r[2] } : r);
                         builder.add(rows[i]);
                     }
-                    if (end < raw.length) {
-                        await new Promise(function(resolve) { setTimeout(resolve, 0); });
-                    }
+                    // scheduler.yield() continues without the nested-timer
+                    // floor, so 90 slices of 500 rows no longer cost a
+                    // clamped 4 ms each on a throttled phone.
+                    if (end < raw.length) await yieldToMain();
                 }
                 return { rows: rows, model: builder.finish(rows) };
             }
@@ -1243,6 +1247,37 @@
                 return previewPromise;
             }
 
+            // History and Saved need every row, and the published dataset is
+            // 2.4 MB. Prefer the compact columnar build (decoded back to the
+            // same [date, number, decision] rows) and fall back to the full
+            // file if it is missing, stale or malformed.
+            async function fetchVisaRows() {
+                try {
+                    // scripts/visa-compact.js owns the request, so a URL that
+                    // already names History or Saved started it before this
+                    // bundle finished executing.
+                    const compact = window.IVVisaCompact;
+                    if (compact && typeof compact.rows === 'function') {
+                        const rows = await compact.rows();
+                        if (Array.isArray(rows) && rows.length) return rows;
+                        throw new Error('empty compact payload');
+                    }
+                    const compactRes = await fetch(VISA_COMPACT_URL);
+                    if (!compactRes.ok) throw new Error('HTTP ' + compactRes.status);
+                    const payload = await compactRes.json();
+                    const decode = compact && compact.decode;
+                    if (typeof decode !== 'function') throw new Error('decoder unavailable');
+                    return decode(payload);
+                } catch (compactError) {
+                    console.warn('Compact history unavailable, loading the full file:', compactError);
+                    const res = await fetch(VISA_DATA_URL);
+                    if (!res.ok) throw new Error('HTTP ' + res.status);
+                    const raw = await res.json();
+                    if (!Array.isArray(raw)) throw new Error('bad payload');
+                    return raw;
+                }
+            }
+
             async function loadData(options) {
                 const force = options && options.force;
                 // Return cached data only if it's still fresh AND we're not forcing a refresh.
@@ -1250,10 +1285,8 @@
                 if (dataPromise) return dataPromise;
                 dataPromise = (async () => {
                     try {
-                        const res = await fetch(VISA_DATA_URL);
-                        if (!res.ok) throw new Error('HTTP ' + res.status);
-                        const raw = await res.json();
-                        if (!Array.isArray(raw)) throw new Error('bad payload');
+                        const raw = await fetchVisaRows();
+                        if (!raw.length) throw new Error('bad payload');
                         staleAt = null;
                         dataLoadError = false;
                         // Pre-compute classify + row HTML once per row, then sort by
