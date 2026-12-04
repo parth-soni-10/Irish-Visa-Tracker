@@ -758,12 +758,6 @@ button.small-note {
 
 /* Comparison and status tables become one labelled card per row on a phone. */
 @media (max-width: 700px) {
-  .compare-table-wrap {
-    border: 0;
-    border-radius: 0;
-    overflow: visible;
-    background: transparent;
-  }
   .compare-table {
     display: block;
     min-width: 0;
