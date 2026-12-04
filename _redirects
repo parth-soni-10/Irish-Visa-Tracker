@@ -13,3 +13,7 @@
 # Community timelines merged into the single community surface.
 /community-timelines /wait-times 301
 /community-timelines.html /wait-times 301
+
+# The standalone feedback page folded into the contact page.
+/feedback /contact#feedback 301
+/feedback.html /contact#feedback 301

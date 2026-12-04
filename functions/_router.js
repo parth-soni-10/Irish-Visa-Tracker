@@ -91,6 +91,8 @@ const LEGACY_REDIRECTS = new Map([
   ["/search-coverage", "/status"],
   ["/search-coverage.html", "/status"],
   ["/community-timelines", "/wait-times"],
+  ["/feedback", "/contact#feedback"],
+  ["/feedback.html", "/contact#feedback"],
   ["/community-timelines.html", "/wait-times"],
 ]);
 
@@ -777,7 +779,6 @@ async function handleRequest(request, env, ctx) {
     { path: "/help", file: "help.html" },
     { path: "/vfs-tracking", file: "vfs-tracking.html" },
     { path: "/contact", file: "contact.html" },
-    { path: "/feedback", file: "feedback.html" },
     { path: "/corrections", file: "corrections.html" },
     { path: "/privacy", file: "privacy.html" },
     { path: "/terms", file: "terms.html" },

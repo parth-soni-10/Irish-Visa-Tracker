@@ -96,7 +96,7 @@
             <a href="/employment-permit-processing-dates">Employment permits</a>
             <a href="/vfs-tracking">VFS tracking</a>
             <a href="/help">Help</a>
-            <a href="/feedback">Feedback</a>
+            <a href="/contact#feedback">Feedback</a>
             <a href="/corrections">Correction ledger</a>
             <a href="/contact" aria-current="page">Contact</a>
             <a href="/privacy">Privacy</a>
@@ -152,7 +152,7 @@
           <a href="/employment-permit-processing-dates">Employment permits</a>
           <a href="/vfs-tracking">VFS tracking</a>
           <a href="/help">Help</a>
-          <a href="/feedback">Feedback</a>
+          <a href="/contact#feedback">Feedback</a>
           <a href="/corrections">Correction ledger</a>
           <a href="/contact" aria-current="page">Contact</a>
           <a href="/privacy">Privacy</a>
@@ -206,7 +206,7 @@
           <span>Best for a reproducible bug in the dashboard or the scrapers. The code and data are public.</span>
         </li>
         <li>
-          <a href="/feedback">Use the feedback form</a>
+          <a href="/contact#feedback">Use the feedback form</a>
           <span>Best for a feature request or a complaint. It is stored in the site's D1 database.</span>
         </li>
         <li>
@@ -267,8 +267,32 @@
 
     <section id="feedback">
       <h2>Send feedback</h2>
-      <p>For a feature request, a general note or a complaint, use the <a href="/feedback">feedback form</a>. It asks whether the message is a suggestion or a complaint, takes an optional reply email, stores the entry in the site's D1 database and is not published.</p>
-      <p><a href="/feedback">Open the feedback form</a></p>
+      <p>For a feature request, a general note or a complaint, use this form. It asks whether the message is a suggestion or a complaint, takes an optional reply email, stores the entry in the site's D1 database and is not published.</p>
+      <form class="contact-form" id="feedback-form" name="feedback" action="/contact" method="post" data-async-form>
+        <input type="hidden" name="form-name" value="feedback">
+        <input class="contact-honeypot" type="text" name="bot-field" tabindex="-1" autocomplete="off" aria-hidden="true">
+        <div class="contact-form-fields">
+          <fieldset class="contact-field contact-field-wide contact-choice">
+            <legend>Is this a suggestion or a complaint?</legend>
+            <div class="contact-choice-options">
+              <label class="contact-choice-option"><input type="radio" name="topic" value="suggestion" checked><span>Suggestion</span></label>
+              <label class="contact-choice-option"><input type="radio" name="topic" value="complaint"><span>Complaint</span></label>
+            </div>
+          </fieldset>
+          <label class="contact-field contact-field-wide" for="feedback-name">Name
+            <input id="feedback-name" name="name" type="text" maxlength="200" autocomplete="name" required placeholder="Your name">
+          </label>
+          <label class="contact-field contact-field-wide" for="feedback-email">Email (optional, only if you want a reply)
+            <input id="feedback-email" name="email" type="email" maxlength="200" autocomplete="email" placeholder="you@example.com">
+          </label>
+          <label class="contact-field contact-field-wide" for="feedback-message">Message
+            <textarea id="feedback-message" name="message" maxlength="5000" required placeholder="What would you like to say?"></textarea>
+          </label>
+        </div>
+        <button class="btn primary" type="submit">Send feedback</button>
+        <p class="contact-form-status" id="feedback-status" role="status" aria-live="polite"></p>
+      </form>
+      <p class="small-note">The stored row is deleted seven days after it arrives. Do not send passport scans, receipts or PPS numbers. For a specific row that is missing or wrong, the <a href="/contact#report-error">structured data-error report</a> is faster.</p>
     </section>
 
     <section id="share-timeline">
