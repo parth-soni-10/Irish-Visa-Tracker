@@ -1,0 +1,11 @@
+name: PR trigger probe
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "pull_request workflow dispatch works"
