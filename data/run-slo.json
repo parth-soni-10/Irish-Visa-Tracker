@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-04T13:12:44.962Z",
+  "generated_at": "2026-12-04T15:15:36.898Z",
   "offices": [
     {
       "office": "new-delhi",
@@ -10,7 +10,7 @@
       "first_success_at": "2026-12-04T08:47:10.045Z",
       "ingest_hours": 8.8,
       "last_success_at": "2026-12-04T08:46:21.767Z",
-      "last_attempt_at": "2026-12-04T08:47:09.983Z"
+      "last_attempt_at": "2026-12-04T15:15:32.774Z"
     },
     {
       "office": "beijing",
@@ -21,18 +21,18 @@
       "first_success_at": null,
       "ingest_hours": null,
       "last_success_at": "2026-12-02T08:48:37.150Z",
-      "last_attempt_at": "2026-12-04T08:47:09.983Z"
+      "last_attempt_at": "2026-12-04T15:15:32.774Z"
     },
     {
       "office": "abu-dhabi",
-      "due_at": "2026-12-04T00:00:00.000Z",
+      "due_at": "2026-12-11T00:00:00.000Z",
       "overdue": false,
-      "detection_at": "2026-12-04T08:47:10.048Z",
-      "detection_hours": 8.8,
-      "first_success_at": "2026-12-04T08:47:10.048Z",
-      "ingest_hours": 8.8,
-      "last_success_at": "2026-12-01T23:41:28.192Z",
-      "last_attempt_at": "2026-12-04T08:47:09.983Z"
+      "detection_at": null,
+      "detection_hours": null,
+      "first_success_at": null,
+      "ingest_hours": null,
+      "last_success_at": "2026-12-04T15:14:57.508Z",
+      "last_attempt_at": "2026-12-04T15:15:32.774Z"
     },
     {
       "office": "abuja",
@@ -43,7 +43,7 @@
       "first_success_at": "2026-12-02T01:00:37.138Z",
       "ingest_hours": 97,
       "last_success_at": "2026-12-01T23:41:28.454Z",
-      "last_attempt_at": "2026-12-04T08:47:09.983Z"
+      "last_attempt_at": "2026-12-04T15:15:32.774Z"
     },
     {
       "office": "ankara",
@@ -54,7 +54,7 @@
       "first_success_at": null,
       "ingest_hours": null,
       "last_success_at": "2026-12-01T23:41:28.868Z",
-      "last_attempt_at": "2026-12-04T08:47:09.983Z"
+      "last_attempt_at": "2026-12-04T15:15:32.774Z"
     },
     {
       "office": "dublin",
@@ -65,7 +65,7 @@
       "first_success_at": null,
       "ingest_hours": null,
       "last_success_at": "2026-11-30T10:19:32.968Z",
-      "last_attempt_at": "2026-12-04T08:47:09.983Z"
+      "last_attempt_at": "2026-12-04T15:15:32.774Z"
     }
   ],
   "streams": [

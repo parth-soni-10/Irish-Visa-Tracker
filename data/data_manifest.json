@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-04T08:47:09.983Z",
+  "generated_at": "2026-12-04T15:15:32.774Z",
   "offices": [
     {
       "slug": "new-delhi",
@@ -24,7 +24,7 @@
       "approved": 37926,
       "refused": 7290,
       "corrections": 0,
-      "added": 244
+      "added": 0
     },
     {
       "slug": "beijing",
@@ -55,17 +55,21 @@
       "slug": "abu-dhabi",
       "name": "Abu Dhabi",
       "source_url": "https://www.ireland.ie/en/uae/abudhabi/services/visas/weekly-decision-reports/",
-      "source_file": "https://www.ireland.ie/5385/Decisions_for_period_from_22-11-2026_to_27-11-2026.pdf",
+      "source_file": "https://www.ireland.ie/5425/Decisions_for_period_from_29-11-2026_to_04-12-2026.pdf",
       "source_name": "Embassy of Ireland, Abu Dhabi",
-      "report_date": "2026-11-27",
-      "as_of": "2026-12-01",
-      "fetched_at": "2026-12-01T23:41:28.192Z",
+      "report_date": "2026-12-04",
+      "as_of": "2026-12-04",
+      "fetched_at": "2026-12-04T15:14:57.508Z",
       "status": "official",
       "note": null,
-      "decisions": 182,
-      "archive_decisions": 3081,
-      "historical_decisions": 2899,
+      "decisions": 73,
+      "archive_decisions": 3154,
+      "historical_decisions": 3081,
       "archive_reports": [
+        {
+          "report_date": "2026-12-04",
+          "decisions": 73
+        },
         {
           "report_date": "2026-11-27",
           "decisions": 182
@@ -115,10 +119,10 @@
           "decisions": 311
         }
       ],
-      "approved": 144,
-      "refused": 38,
+      "approved": 59,
+      "refused": 14,
       "corrections": 0,
-      "added": 0
+      "added": 73
     },
     {
       "slug": "abuja",
@@ -316,7 +320,7 @@
       "as_of": "2026-12-04",
       "fetched_at": "2026-11-30T10:19:32.968Z",
       "status": "error",
-      "note": "HTTP 403 for https://www.irishimmigration.ie/visa-decisions/?_cb=1796374000663; the newest Internet Archive capture (2026-11-22) is not newer than the stored snapshot (2026-11-30); Save Page Now also failed: Save Page Now refused the capture with HTTP 520 (Wayback Machine Keep the news in the Wayback Machine. Sign Fight for the Future's letter . Close banner Please Don't Scroll Past This Can you chip in? The Wayback Machine is fighting for universal access to quality information; we keep the ).",
+      "note": "HTTP 403 for https://www.irishimmigration.ie/visa-decisions/?_cb=1796397314153; the newest Internet Archive capture (2026-11-22) is not newer than the stored snapshot (2026-11-30); Save Page Now also failed: Save Page Now refused the capture with HTTP 520 (Wayback Machine Keep the news in the Wayback Machine. Sign Fight for the Future's letter . Close banner Please Don't Scroll Past This Can you chip in? The Wayback Machine is fighting for universal access to quality information; we keep the ).",
       "decisions": 4848,
       "archive_decisions": 4848,
       "historical_decisions": 0,
