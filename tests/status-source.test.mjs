@@ -20,17 +20,23 @@ function between(html, start, end) {
   return html.slice(from + start.length, to);
 }
 
+// A Windows checkout stores CRLF while the build emits LF. The guard is about
+// stale content, not the checkout's line endings, so compare text only.
+function lf(value) {
+  return String(value ?? '').replace(/\r\n/g, '\n');
+}
+
 test('the committed status page matches the freshness data', () => {
   const html = read('status.html');
   const { history, footer } = statusFreshnessBlocks();
   assert.equal(
-    between(html, '<!-- freshness-history:start -->', '<!-- freshness-history:end -->'),
-    history,
+    lf(between(html, '<!-- freshness-history:start -->', '<!-- freshness-history:end -->')),
+    lf(history),
     'root status.html is stale: run npm run build',
   );
   assert.equal(
-    between(html, '<!-- freshness-footer:start -->', '<!-- freshness-footer:end -->'),
-    footer,
+    lf(between(html, '<!-- freshness-footer:start -->', '<!-- freshness-footer:end -->')),
+    lf(footer),
     'root status.html is stale: run npm run build',
   );
 });

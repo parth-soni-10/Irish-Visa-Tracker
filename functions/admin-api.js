@@ -728,12 +728,22 @@ export async function handleErrorLogs(request, env) {
   });
 }
 
+// A fixed seven-day window makes a just-deployed change unmeasurable: the
+// window is still mostly pre-deploy rows. Callers may narrow it, bounded the
+// same way as the funnel's window.
+export function latencyWindowDays(value) {
+  const days = Number(value);
+  if (!Number.isFinite(days) || days <= 0) return 7;
+  return Math.min(90, Math.max(1, Math.round(days)));
+}
+
 export async function handleSearchLatency(request, env) {
   const auth = await requireAdmin(request, env);
   if (!auth.authorized) return auth.response;
   try {
+    const requested = new URL(request.url).searchParams.get('windowDays');
     const latency = await searchLatency(env, {
-      windowDays: 7,
+      windowDays: latencyWindowDays(requested),
       targetMs: Number(env.SEARCH_P95_TARGET_MS) || DEFAULT_P95_TARGET_MS
     });
     return json(latency);

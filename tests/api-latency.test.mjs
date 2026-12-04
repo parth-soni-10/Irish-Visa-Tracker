@@ -7,6 +7,7 @@ import {
   recordApiMetric,
   trackedApiEndpoint,
 } from '../functions/api-metrics.js';
+import { latencyWindowDays } from '../functions/admin-api.js';
 
 /** Stand-in for the SQL aggregate: counts and the nearest-rank p95 per
  *  endpoint, computed independently of the module under test. */
@@ -100,4 +101,14 @@ test('a metric write rejects 404/405 and stores the fixed endpoint', async () =>
 test('percentile keeps the nearest-rank definition', () => {
   assert.equal(percentile([1, 2, 3, 4], 95), 4);
   assert.equal(percentile([], 95), null);
+});
+
+test('the latency window is caller-bounded and defaults to seven days', () => {
+  assert.equal(latencyWindowDays(null), 7);
+  assert.equal(latencyWindowDays(''), 7);
+  assert.equal(latencyWindowDays('0'), 7);
+  assert.equal(latencyWindowDays('abc'), 7);
+  assert.equal(latencyWindowDays('1'), 1);
+  assert.equal(latencyWindowDays('3.6'), 4);
+  assert.equal(latencyWindowDays('365'), 90);
 });

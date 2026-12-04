@@ -57,6 +57,32 @@ function isoDate(value) {
   return /^\d{4}-\d{2}-\d{2}$/.test(raw) ? raw : '';
 }
 
+const DAY_MS = 86400000;
+
+// A calendar day as an integer. Rows and filters then compare as numbers, so a
+// request never builds a Date per row per date filter.
+function dayValue(value) {
+  const text = String(value || '').trim();
+  if (!text) return null;
+  const time = Date.parse(text.length <= 10 ? text + 'T00:00:00Z' : text);
+  return Number.isFinite(time) ? Math.floor(time / DAY_MS) : null;
+}
+
+// Lower-casing the scored fields and parsing the date and number are identical
+// for every request that reads a row. Doing that work once per cache load keeps
+// a query from repeating ~75k lower-casings, date parses and digit scans,
+// which is pure cost on a cold isolate.
+function prepareDecision(row) {
+  row._lc = {};
+  for (const field of SCORED_FIELDS) row._lc[field] = String(row[field] || '').toLowerCase();
+  const match = String(row.number || '').match(/(\d{6,})/);
+  row._num = match ? parseInt(match[1], 10) : null;
+  row._digits = digitsOf(row.number);
+  row._day = dayValue(row.date);
+  row._appDay = row.application_date ? dayValue(row.application_date) : null;
+  return row;
+}
+
 function normalizeRow(row, fallbackEmbassy, source, reportDate) {
   if (Array.isArray(row)) {
     return {
@@ -196,7 +222,8 @@ async function loadIndexedDecisions(request, env) {
     decisions.push(decision);
   }
   if (!decisions.length) return null;
-  decisions.sort((a, b) => new Date(b.date) - new Date(a.date));
+  for (const decision of decisions) prepareDecision(decision);
+  decisions.sort((a, b) => (b._day || 0) - (a._day || 0));
   return { decisions, offices };
 }
 
@@ -308,7 +335,8 @@ async function loadAllDecisions(request, env) {
   }
 
   const allDecisions = [...byKey.values()];
-  allDecisions.sort((a, b) => new Date(b.date) - new Date(a.date));
+  for (const decision of allDecisions) prepareDecision(decision);
+  allDecisions.sort((a, b) => (b._day || 0) - (a._day || 0));
 
   decisionsCache = allDecisions;
   officesCache = offices;
@@ -550,8 +578,8 @@ function digitsOf(value) {
 // An application number a visitor types should outrank a text coincidence.
 // Exact digits beat a prefix, a prefix beats the digits appearing mid-number,
 // and a longer typed prefix beats a shorter one.
-function numberScore(number, queryDigits) {
-  const digits = digitsOf(number).replace(/^0+/, '');
+function numberScore(digitsText, queryDigits) {
+  const digits = String(digitsText || '').replace(/^0+/, '');
   const wanted = queryDigits.replace(/^0+/, '');
   if (!digits || wanted.length < 3) return 0;
   if (digits === wanted) return 100;
@@ -574,14 +602,7 @@ function fuzzySearch(decisions, query, filters) {
   // Score each decision on field-weighted term hits plus number proximity
   const scored = [];
   for (const decision of filtered) {
-    const fields = {
-      number: String(decision.number || '').toLowerCase(),
-      visa_type: String(decision.visa_type || '').toLowerCase(),
-      embassy: String(decision.embassy || '').toLowerCase(),
-      country: String(decision.country || '').toLowerCase(),
-      decision: String(decision.decision || '').toLowerCase(),
-      application_date: String(decision.application_date || '').toLowerCase()
-    };
+    const fields = decision._lc || prepareDecision(decision)._lc;
 
     let score = 0;
     for (const term of terms) {
@@ -589,7 +610,7 @@ function fuzzySearch(decisions, query, filters) {
         if (fields[field] && fields[field].includes(term)) score += FIELD_WEIGHTS[field];
       }
     }
-    score += numberScore(fields.number, queryDigits);
+    score += numberScore(decision._digits, queryDigits);
 
     if (score > 0) scored.push({ ...decision, _search_score: score });
   }
@@ -609,21 +630,20 @@ function nearestNeighborSearch(decisions, query, filters) {
   const range = 10000; // Search within ±10000
   
   // Apply filters first
-  let filtered = applyFilters(decisions, filters);
+  const filtered = applyFilters(decisions, filters);
   
-  // Calculate distance for each decision
-  const withDistance = filtered.map(decision => {
-    // Extract numeric part from number (e.g., "IRL2020123456" -> 2020123456)
-    const numMatch = decision.number.match(/(\d{6,})/);
-    const num = numMatch ? parseInt(numMatch[1]) : 0;
-    const distance = Math.abs(num - targetNum);
-    return { ...decision, _distance: distance };
-  });
-  
-  // Sort by distance
-  return withDistance
-    .filter(d => d._distance <= range)
-    .sort((a, b) => a._distance - b._distance);
+  // Only rows inside the window are copied. Spreading every filtered row just
+  // to read a distance allocated a new object for the whole archive.
+  const hits = [];
+  for (const decision of filtered) {
+    if (decision._num == null) continue;
+    const distance = Math.abs(decision._num - targetNum);
+    if (distance <= range) hits.push({ decision, distance });
+  }
+
+  return hits
+    .sort((a, b) => a.distance - b.distance)
+    .map((hit) => ({ ...hit.decision, _distance: hit.distance }));
 }
 
 // Filter-based search
@@ -633,18 +653,29 @@ function filterSearch(decisions, filters) {
 
 // Apply filters to decisions
 function applyFilters(decisions, filters) {
+  // Parse each bound once, not once per row.
+  const dateFrom = filters.date_from ? dayValue(filters.date_from) : null;
+  const dateTo = filters.date_to ? dayValue(filters.date_to) : null;
+  const appliedFrom = filters.application_date_from ? dayValue(filters.application_date_from) : null;
+  const appliedTo = filters.application_date_to ? dayValue(filters.application_date_to) : null;
   return decisions.filter(decision => {
     if (filters.embassy && decision.embassy !== filters.embassy) return false;
     if (filters.visa_type && decision.visa_type !== filters.visa_type) return false;
     if (filters.decision && decision.decision !== filters.decision) return false;
     if (filters.country && decision.country !== filters.country) return false;
     
-    if (filters.date_from && new Date(decision.date) < new Date(filters.date_from)) return false;
-    if (filters.date_to && new Date(decision.date) > new Date(filters.date_to)) return false;
-    if (filters.application_date_from && decision.application_date && new Date(decision.application_date) < new Date(filters.application_date_from)) return false;
-    if (filters.application_date_to && decision.application_date && new Date(decision.application_date) > new Date(filters.application_date_to)) return false;
+    const day = typeof decision._day === 'number' ? decision._day : dayValue(decision.date);
+    if (dateFrom != null && day < dateFrom) return false;
+    if (dateTo != null && day > dateTo) return false;
+    const appDay = decision.application_date
+      ? (typeof decision._appDay === 'number' ? decision._appDay : dayValue(decision.application_date))
+      : null;
+    if (appliedFrom != null && appDay != null && appDay < appliedFrom) return false;
+    if (appliedTo != null && appDay != null && appDay > appliedTo) return false;
     
     if (filters.number_range) {
+      // Deliberately the stored value, not the extracted digits: number_range
+      // has always compared the leading integer of the number field.
       const num = parseInt(decision.number) || 0;
       if (num < filters.number_range[0] || num > filters.number_range[1]) return false;
     }
@@ -658,8 +689,13 @@ function applyFilters(decisions, filters) {
 function relevanceSort(a, b) {
   return ((b._search_score || 0) - (a._search_score || 0)) ||
     (distanceOf(a) - distanceOf(b)) ||
-    (new Date(b.date) - new Date(a.date)) ||
+    (dayOfRow(b) - dayOfRow(a)) ||
     String(a.number || '').localeCompare(String(b.number || ''));
+}
+
+function dayOfRow(row) {
+  if (row && typeof row._day === 'number') return row._day;
+  return dayValue(row && row.date) || 0;
 }
 
 function distanceOf(row) {
@@ -669,7 +705,8 @@ function distanceOf(row) {
 // Drop internal ranking fields so the public row shape is unchanged.
 function publicResult(row) {
   if (!row || typeof row !== 'object') return row;
-  const { _search_score, _distance, ...rest } = row;
+  // Derived search fields stay server-side; the public row shape does not move.
+  const { _search_score, _distance, _lc, _num, _digits, _day, _appDay, ...rest } = row;
   return rest;
 }
 
@@ -678,9 +715,10 @@ function mergeResults(results1, results2) {
   const seen = new Set();
   const merged = [];
   
-  for (const r of [...results1, ...results2]) {
-    const key = `${r.date}|${r.number}|${r.embassy}`;
-    if (!seen.has(key)) {
+  for (const list of [results1, results2]) {
+    for (const r of list) {
+      const key = `${r.date}|${r.number}|${r.embassy}`;
+      if (seen.has(key)) continue;
       seen.add(key);
       merged.push(r);
     }
@@ -697,9 +735,9 @@ function applySorting(results, sort) {
     case 'relevance':
       return sorted.sort(relevanceSort);
     case 'date_asc':
-      return sorted.sort((a, b) => new Date(a.date) - new Date(b.date));
+      return sorted.sort((a, b) => dayOfRow(a) - dayOfRow(b));
     case 'date_desc':
-      return sorted.sort((a, b) => new Date(b.date) - new Date(a.date));
+      return sorted.sort((a, b) => dayOfRow(b) - dayOfRow(a));
     case 'number_asc':
       return sorted.sort((a, b) => parseInt(a.number) - parseInt(b.number));
     case 'number_desc':

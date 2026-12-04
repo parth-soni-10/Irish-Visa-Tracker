@@ -41,3 +41,20 @@ test('the target is always a positive number', () => {
   assert.equal(evaluateLatency(sample({ p95Ms: 10 }), 0).targetMs, 1000);
   assert.equal(evaluateLatency(sample({ p95Ms: 10 }), 'nope').targetMs, 1000);
 });
+
+test('the alert names the slowest route when search is not it', () => {
+  const other = evaluateLatency(sample({
+    p95Ms: 1200,
+    worst: { endpoint: '/api/alerts/run', p95Ms: 9000 },
+  }), 1000);
+  assert.match(
+    formatLatencyAlert(other, 'https://example.test'),
+    /slowest measured route: \/api\/alerts\/run p95 9000 ms/
+  );
+
+  const search = evaluateLatency(sample({
+    p95Ms: 1200,
+    worst: { endpoint: '/api/search', p95Ms: 1200 },
+  }), 1000);
+  assert.doesNotMatch(formatLatencyAlert(search, 'https://example.test'), /slowest measured route/);
+});

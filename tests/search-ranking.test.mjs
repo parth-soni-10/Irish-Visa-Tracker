@@ -81,3 +81,24 @@ test("a text query ranks by relevance, not by decision date (+2 more)", async ()
   assert.deepEqual(dates, [...dates].sort().reverse());
 })();
 });
+
+test('precomputed row fields stay server-side', async () => {
+  const payload = await search({ query: 'approved', limit: 5 });
+  assert.ok(payload.results.length);
+  for (const row of payload.results) {
+    for (const key of Object.keys(row)) {
+      assert.equal(key.startsWith('_'), false, `response leaked ${key}`);
+    }
+    assert.equal(Object.hasOwn(row, 'source_label'), true);
+  }
+});
+
+test('date filters still bound the page after days are precomputed', async () => {
+  const base = await search({ query: 'beijing', limit: 1 });
+  assert.ok(base.results.length);
+  const day = base.results[0].date;
+
+  const payload = await search({ query: 'beijing', date_from: day, date_to: day, limit: 10 });
+  assert.ok(payload.results.length, `no rows matched the single-day window ${day}`);
+  for (const row of payload.results) assert.equal(row.date, day);
+});
