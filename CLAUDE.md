@@ -90,8 +90,9 @@ in `index.html` (filled by `injectStaticFreshness`) is the pattern to copy.
 
 See `docs/services.md` and `docs/monitoring.md` for variable names, current
 status and the safe secret procedure. Do not invent provider credentials.
-Telegram and push are the supported alert channels; email is used only for the
-monthly report digest. SMS/WhatsApp are not part of the product.
+Telegram and push are the supported alert channels; the monthly report is a
+Telegram channel post, so there is no email or SMS delivery. SMS/WhatsApp are
+not part of the product.
 
 ## Workflows
 
