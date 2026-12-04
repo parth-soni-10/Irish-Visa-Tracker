@@ -25,9 +25,10 @@
 - Scheduled work: GitHub Actions, because Pages Functions do not support cron
   triggers. Alert and digest endpoints require `X-Cron-Secret`.
 - Data workflows (scrape, track_1g, track_permits, timelines) publish to `main`
-  via PRs opened by `tools/publish-data-pr.sh`. The PR goes through the full
-  7-check Tests gate (test, accessibility, chrome, qa-sweep, e2e, lighthouse, webkit)
-  before squash-merging. A `DATA_WRITER_TOKEN` (PAT with repo scope) can be set
+  via PRs opened by `tools/publish-data-pr.sh`. The PR goes through the two
+  required Tests checks (test, chrome); the deeper accessibility, qa-sweep,
+  e2e, lighthouse and webkit suites run nightly and on manual dispatch.
+  The data PR is squash-merged after the required checks pass. A `DATA_WRITER_TOKEN` (PAT with repo scope) can be set
   as a fallback for the PR authoring token; otherwise `GITHUB_TOKEN` is used.
   Direct pushes to main are blocked by branch protection.
 
