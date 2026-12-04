@@ -380,6 +380,20 @@ jobs:
         # checker must run against the built tree rather than the source tree.
         run: npm run build
 
+      - name: Report bundle sizes
+        # A per-PR record of what the build actually ships. The Lighthouse
+        # budgets are absolute; this makes a regression visible in the diff of
+        # the job summary even when the lab score still passes.
+        run: |
+          {
+            echo "### Bundle sizes"
+            echo ""
+            echo '```'
+            du -sb .pages-dist/scripts .pages-dist/styles .pages-dist/fonts .pages-dist/data \
+              | sort -k2
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
       - name: Check internal links and header layout
         # Link targets and the header-height invariant need the site served by
         # the same static layer production uses.
