@@ -4253,7 +4253,13 @@
                                 // Keep the placeholder marker: the cards, fit and
                                 // history must be able to tell a carried-forward
                                 // day from a real read (see g1VerifiedRows).
-                                carried_forward: !!r.carried_forward
+                                carried_forward: !!r.carried_forward,
+                                // An estimate names the verified read it copies,
+                                // so the history can say which day a plateau is
+                                // still standing on.
+                                estimate_from: r.estimate_from
+                                    ? String(r.estimate_from).slice(0, 10)
+                                    : null
                             };
                         })
                         .sort(function(a, b) { return a.run_date.localeCompare(b.run_date); });
