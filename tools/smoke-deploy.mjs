@@ -170,6 +170,18 @@ const missingActivationEvents = requiredActivationEvents.filter((event) => !defe
 check('deferred bundle carries the activation events', missingActivationEvents.length === 0,
   missingActivationEvents.length ? 'missing ' + missingActivationEvents.join(', ') : requiredActivationEvents.length + ' events');
 
+// The service worker stores nothing on purpose, so a repeat visit is fast only
+// because versioned assets are immutable. Prove both halves of that contract:
+// the shared content bundle is referenced, and its URL is cacheable for a year.
+const aboutPage = await get('/about');
+const sharedBundle = (aboutPage.text.match(/(?:src|href)="(\/scripts\/site-bundle\.js\?v=[a-f0-9]+)"/) || [])[1];
+check('content pages load the shared script bundle', Boolean(sharedBundle), sharedBundle || 'not referenced');
+if (sharedBundle) {
+  const asset = await get(sharedBundle);
+  check('shared script bundle serves', asset.status === 200 && asset.type.includes('javascript'), 'HTTP ' + asset.status + ' ' + asset.type);
+  check('versioned assets are immutable', /max-age=31536000/.test(asset.cacheControl) && /immutable/.test(asset.cacheControl), asset.cacheControl);
+}
+
 const icon = await get('/icon-192.png');
 check('manifest icon serves', icon.status === 200 && icon.type.includes('image/png'), 'HTTP ' + icon.status + ' ' + icon.type);
 

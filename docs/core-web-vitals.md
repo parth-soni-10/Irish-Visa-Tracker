@@ -644,3 +644,76 @@ aggregated; they were not reworked without a reproducible long task.
   and repaints it with the failure notice, instead of leaving a permanent
   “could not load” header. The daily and All decisions empty states use the
   same “No decisions could be loaded.” copy.
+
+## 11. Request and byte reductions (3 December, second pass)
+
+A second pass looked for work every page repeats rather than for a metric
+regression.
+
+### What changed
+
+1. **Content pages load one shared script instead of four.**
+   `freshness.js`, `error-reporting.js`, `time-mode.js` and `site-chrome.js`
+   appeared, in the same order, on almost every page. They are independent
+   IIFEs, so `bundleContentPageScripts()` in `tools/deploy-pages.mjs` writes one
+   minified `/scripts/site-bundle.js` (16.0 KiB) and replaces the four tags on
+   the 169 non-home pages. The bundle is version-addressed and immutable, so a
+   visitor pays for it once per build and repeat visits hit the HTTP cache. A
+   per-page bundle was rejected: it would defeat cross-page caching.
+   Page-specific scripts (`public-channel.js`, `bulk.js`, the monthly report,
+   status and processing-time scripts) stay separate.
+2. **The unused Inter preload is gone from content pages.** The Blueprint pages
+   set `--sc-sans` to IBM Plex Sans; no element on an inlined page resolves to
+   Inter (checked across office, report, help, about, contact, legal, daily and
+   today pages). The preload was fetching 47.1 KiB that nothing rendered, on
+   top of the three faces the cover does use. Preloads are now Chakra Petch 600,
+   IBM Plex Mono 400 and IBM Plex Sans (60.1 KiB, down from 115.6 KiB).
+3. **The fonts are subset to the characters the site prints.**
+   `tools/subset-fonts.mjs` (`npm run fonts:subset`) reads the repository text,
+   keeps ASCII, Latin-1 and every character found in the HTML, data, scripts
+   and styles, then rebuilds the six fonts with `pyftsubset`. Total face bytes
+   for a content page fall from 134.9 KiB to 80.5 KiB. Latin-1 is always kept,
+   so names and place names do not fall back. A test
+   (`tests/font-subset.test.mjs`) fails if new copy uses a character the
+   committed subset does not keep, which is the only way this can rot.
+4. **Images decode off the main thread.** `addAsyncImageDecoding()` adds
+   `decoding="async"` to the 170 pages that carry an image. Every in-page image
+   is an SVG icon (width and height were already set), so WebP/AVIF and
+   `srcset` do not apply; the generated Open Graph cards stay PNG because social
+   consumers do not reliably accept WebP and no page loads them.
+5. **The service worker still stores nothing, and that is verified.**
+   `tools/smoke-deploy.mjs` now proves both halves of the design: `/about`
+   references the versioned shared bundle, the bundle serves, and its response
+   carries `max-age=31536000, immutable`. The existing check that `sw.js` has no
+   fetch handler and no Cache Storage stays. Caching assets in the worker would
+   re-introduce the stale-deploy problem the current design avoids.
+
+### What was deliberately not done
+
+- **Cloudflare Insights stays in the CSP.** The beacon is not unused: Cloudflare
+  Pages injects `static.cloudflareinsights.com/beacon.min.js` and the page POSTs
+  to `cloudflareinsights.com/cdn-cgi/rum` (verified in the browser on the live
+  origin). That RUM feed is the source for `tools/cloudflare-analytics.mjs` and
+  the `perf-field` gate. Removing the two CSP entries would block it and leave
+  the weekly field check with no data, which is what the 3 December fix
+  (`#48`, `#49`) restored.
+- **The export libraries were already lazy.** `xlsx`, `jspdf` and
+  `jspdf-autotable` are not in `index-bundle.js`; `LazyLoader` fetches them from
+  the CDN only when the reader clicks Excel or PDF export. Likewise
+  `index-tabs.js` (97 KiB) is requested by `index.js` on the first tab that
+  needs it, not on first load. The homepage bundle therefore contains only the
+  app code it must.
+- **Brotli was already on.** Re-checked against the deployed origin: HTML, CSS
+  and JS answer with `Content-Encoding: br`.
+
+### Verification
+
+- `npm run build` emits the bundle and the three-font preload set; 169 pages
+  reference `site-bundle.js`, none reference the four individual scripts.
+- 292/292 Node tests pass (`node --test tests/*.test.mjs`), including the new
+  font-subset test.
+- `node tools/check-chrome-layout.mjs --base http://127.0.0.1:4174` passes
+  59 pages x 7 widths; `npm run lint:css` and `check-js-syntax.mjs` pass.
+- Browser checks on the built tree: theme bootstrap, the cover wrapper, the
+  freshness line and time formatting all still run from the bundle; no console
+  errors other than the API 404s the static preview server does not serve.

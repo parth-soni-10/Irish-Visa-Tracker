@@ -262,6 +262,36 @@ function enableSafeAreaViewport() {
   return changed;
 }
 
+/**
+ * Let the browser decode images off the main thread.
+ *
+ * Every image this site ships in a page is a small SVG icon, but decoding it
+ * still competes with first paint on a low-end phone. The social cards stay
+ * PNG on purpose: Open Graph consumers do not reliably accept WebP, and no
+ * page loads them.
+ */
+function addAsyncImageDecoding() {
+  let pages = 0;
+  const walk = (dir) => {
+    for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+      const file = path.join(dir, entry.name);
+      if (entry.isDirectory()) {
+        walk(file);
+        continue;
+      }
+      if (path.extname(entry.name).toLowerCase() !== '.html') continue;
+      const before = fs.readFileSync(file, 'utf8');
+      if (!/<img\b/i.test(before)) continue;
+      const after = before.replace(/<img\b(?![^>]*\bdecoding=)/gi, '<img decoding="async"');
+      if (after === before) continue;
+      fs.writeFileSync(file, after);
+      pages += 1;
+    }
+  };
+  walk(distDir);
+  return pages;
+}
+
 function buildCommit() {
   if (process.env.GITHUB_SHA) return process.env.GITHUB_SHA;
   try {
@@ -387,6 +417,63 @@ const INLINE_STYLE_PAGES = [
 
 const INLINE_STYLE_MODULE = path.resolve(rootDir, 'functions', '_csp-inline-style.js');
 
+// Scripts that every content page repeats verbatim. They are independent
+// IIFEs, so one shared, immutably cached bundle can replace four requests on
+// each page without changing execution order or per-page behaviour.
+const CONTENT_BUNDLE_SCRIPTS = [
+  '/scripts/freshness.js',
+  '/scripts/error-reporting.js',
+  '/scripts/time-mode.js',
+  '/site-chrome.js',
+];
+
+/**
+ * Bundle the four scripts every content page loads into one request.
+ *
+ * These files are byte-identical across ~50 pages, so the per-page bundle is
+ * pointless: it would defeat cross-page caching. One shared
+ * /scripts/site-bundle.js is versioned by version-assets.mjs like any other
+ * asset and is cached immutably, so a visitor pays for it once per build.
+ */
+function bundleContentPageScripts() {
+  const sources = CONTENT_BUNDLE_SCRIPTS.map((href) => path.resolve(distDir, href.slice(1)));
+  if (!sources.every((file) => fs.existsSync(file))) {
+    console.warn('Content script bundle skipped: a shared script is missing');
+    return { pages: 0 };
+  }
+  const bundle = minifyAsset(sources.map((file) => fs.readFileSync(file, 'utf8')).join('\n;\n'), 'js');
+  fs.writeFileSync(path.resolve(distDir, 'scripts', 'site-bundle.js'), bundle);
+
+  const scriptTag = /<script\b[^>]*\bsrc="([^"]+)"[^>]*>\s*<\/script>/gi;
+  let pages = 0;
+  const walk = (dir) => {
+    for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+      const file = path.join(dir, entry.name);
+      if (entry.isDirectory()) {
+        walk(file);
+        continue;
+      }
+      if (!entry.name.endsWith('.html') || entry.name === 'index.html') continue;
+      const html = fs.readFileSync(file, 'utf8');
+      let replaced = false;
+      const next = html.replace(scriptTag, (tag, href) => {
+        if (/\bdata-(?:deferred|bundle-skip)\b/i.test(tag)) return tag;
+        if (!CONTENT_BUNDLE_SCRIPTS.includes(href.split('?')[0])) return tag;
+        if (replaced) return '';
+        replaced = true;
+        return '<script src="/scripts/site-bundle.js" defer></script>';
+      });
+      if (replaced) {
+        fs.writeFileSync(file, next);
+        pages += 1;
+      }
+    }
+  };
+  walk(distDir);
+  console.log(`Content script bundle: ${sources.length} scripts -> /scripts/site-bundle.js on ${pages} page(s).`);
+  return { pages, bytes: Buffer.byteLength(bundle) };
+}
+
 function inlineStyleHash(css) {
   return 'sha256-' + createHash('sha256').update(css, 'utf8').digest('base64');
 }
@@ -463,10 +550,11 @@ function inlineContentPageStyles() {
     if (css !== canonical) {
       throw new Error(`${path.basename(file)}: inlined styles differ from the other content pages, so the CSP hash would not match`);
     }
-    const fontUrl = (css.match(/url\('?([^')]*inter-latin\.woff2[^')]*)'?\)/) || [])[1];
     // The cover uses Chakra Petch for the H1 and IBM Plex Mono for the
-    // topline; only Inter was preloaded. Preload every face used above the
-    // search form so a late swap cannot reflow the cover.
+    // topline. Preload every face used above the search form so a late swap
+    // cannot reflow the cover. Inter is deliberately absent: the Blueprint
+    // pages set --sc-sans to IBM Plex Sans and no element on an inlined page
+    // resolves to Inter, so preloading it fetched 47 KB nobody rendered.
     const displayUrl = (css.match(/url\('?([^')]*chakra-petch-600[^')]*)'?\)/) || [])[1];
     // The cover topline and page meta use IBM Plex Mono. Without a preload the
     // mono face swapped after first paint, the topline wrapped to another line,
@@ -486,7 +574,6 @@ function inlineContentPageStyles() {
     ].join('\n    ');
 
     const replacement = [
-      fontUrl ? `<link rel="preload" href="${fontUrl}" as="font" type="font/woff2" crossorigin>` : '',
       displayUrl ? `<link rel="preload" href="${displayUrl}" as="font" type="font/woff2" crossorigin>` : '',
       monoUrl ? `<link rel="preload" href="${monoUrl}" as="font" type="font/woff2" crossorigin>` : '',
       bodyUrl ? `<link rel="preload" href="${bodyUrl}" as="font" type="font/woff2" crossorigin>` : '',
@@ -1932,6 +2019,12 @@ const safeAreaPages = enableSafeAreaViewport();
   console.log(`Safe-area viewport: ${safeAreaPages} HTML page(s) updated.`);
   const socialAlt = injectSocialImageAlt(distDir);
   console.log(`Social image alt: ${socialAlt} page(s) gained an og:image:alt.`);
+  const asyncImages = addAsyncImageDecoding();
+  console.log(`Async image decoding: ${asyncImages} page(s) updated.`);
+  // Run after every page template has been emitted (insight, growth, monthly
+  // and report pages are written later than the source tree) so they all get
+  // the same single shared script instead of four.
+  bundleContentPageScripts();
   const assetVersion = versionAssets(distDir);
   console.log(`Asset version: ${assetVersion.version} (${assetVersion.htmlFiles} HTML, ${assetVersion.cssFiles} CSS files).`);
 
