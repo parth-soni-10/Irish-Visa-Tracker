@@ -1451,27 +1451,9 @@ body { letter-spacing: -.005em; }
 .page .compare-table,
 .page .correction-table,
 .page .dublin-queue-table { background: var(--surface); font-size: 13.5px; }
-.page .office-table thead th,
-.page .compare-table thead th,
-.page .correction-table th,
-.page .dublin-queue-table th {
-  background: var(--surface-raised);
-  border-bottom: 1px solid var(--border);
-  color: var(--ink-muted);
-  font-size: 12px;
-  font-weight: 500;
-  letter-spacing: 0;
-  text-transform: none;
-}
-.page .office-table th,
-.page .office-table td,
-.page .compare-table th,
-.page .compare-table td,
-.page .correction-table th,
-.page .correction-table td,
-.page .dublin-queue-table th,
-.page .dublin-queue-table td { padding: 12px 16px; }
-.page .compare-table-wrap { overflow-x: auto; }
+/* Cell padding, the header band and the scroll container are owned by the
+   blueprint sheet, which loads last; the page-specific rules below only add
+   the corner-page variants. */
 .page .compare-table caption,
 .page .office-table caption {
   padding: 9px 16px 10px;
@@ -1833,15 +1815,13 @@ html[data-theme="dark"] .model-card .model-gate { color: #fbbf24; }
    stacked-card treatment. */
 @media (max-width: 700px) {
   .status-page .compare-table.status-table tbody tr {
-    margin: 0;
-    padding: 12px 0;
-    border: 0;
-    border-top: 1px solid var(--border);
-    border-radius: 0;
-    overflow: visible;
-    background: transparent;
+    margin: 0 0 10px;
+    padding: 12px 14px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+    background: var(--surface);
   }
-  .status-page .compare-table.status-table tbody tr:first-child { border-top: 0; }
   .status-page .compare-table.status-table tbody th,
   .status-page .compare-table.status-table tbody td {
     display: block;
