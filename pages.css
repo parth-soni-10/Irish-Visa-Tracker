@@ -568,10 +568,7 @@ button.small-note {
    the text until the columns stop being readable. */
 .compare-table-wrap {
   margin-top: 20px;
-  border: 1px solid var(--border);
-  border-radius: 10px;
   overflow-x: auto;
-  background: var(--surface);
 }
 .compare-table {
   width: 100%;
@@ -1454,19 +1451,6 @@ body { letter-spacing: -.005em; }
 .page .compare-table,
 .page .correction-table,
 .page .dublin-queue-table { background: var(--surface); font-size: 13.5px; }
-/* The same data card as the dashboard: a hairline frame with a 6px inner
-   gutter, so a caption and the last row sit inside the frame instead of
-   running edge to edge. */
-.page .table-wrap,
-.page .compare-table-wrap {
-  padding: 6px;
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  background: var(--surface-raised);
-  box-shadow: 0 1px 2px rgba(15, 23, 42, .04), 0 18px 34px -30px rgba(15, 23, 42, .45);
-  scrollbar-width: thin;
-  scrollbar-color: var(--border-strong) transparent;
-}
 .page .office-table thead th,
 .page .compare-table thead th,
 .page .correction-table th,
