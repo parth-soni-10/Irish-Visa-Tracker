@@ -64,7 +64,7 @@ const SEASONAL_PAGES = [
         <h2>If your decision is delayed</h2>
         <ul>
           <li>Check <a href="/wait-times">community wait times</a> to see if your wait is within the normal range.</li>
-          <li>Set a free <a href="/?tracker=visa&tab=alerts">Telegram alert</a> for your application number.</li>
+          <li>Set a free <a href="/visa?tab=alerts">Telegram alert</a> for your application number.</li>
           <li>If beyond the 90th percentile for your office, consider a polite follow-up via the embassy contact channel (do not submit a new application).</li>
           <li>For courses starting imminently: contact your university's international office — they may have escalation channels.</li>
         </ul>
@@ -231,7 +231,7 @@ const SEASONAL_PAGES = [
         <ul>
           <li><strong>Apply before early December</strong> for a decision before the holiday pause.</li>
           <li><strong>Decisions made during the pause</strong> will not appear until the office resumes publishing.</li>
-          <li><strong>Set alerts:</strong> Free <a href="/?tracker=visa&tab=alerts">Telegram alerts</a> notify you the day your number is published, even during holidays.</li>
+          <li><strong>Set alerts:</strong> Free <a href="/visa?tab=alerts">Telegram alerts</a> notify you the day your number is published, even during holidays.</li>
           <li><strong>Don't re-apply:</strong> A missing number during the pause is normal. Wait for the office to resume.</li>
         </ul>
       </section>

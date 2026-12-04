@@ -228,7 +228,7 @@ export function buildDigestMessage(chatRows, options = {}) {
     lines.push('');
   }
 
-  lines.push('View or manage: ' + base + '/?tracker=visa&tab=alerts');
+  lines.push('View or manage: ' + base + '/visa?tab=alerts');
   lines.push('Send /status to review linked applications, /digest off for immediate alerts.');
   return lines.join('\n').slice(0, 4000);
 }
