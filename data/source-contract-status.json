@@ -1,10 +1,13 @@
 {
-  "generated_at": "2026-12-03T15:42:40.003Z",
-  "attempted_at": "2026-12-03T15:42:40.003Z",
+  "generated_at": "2026-12-04T00:30:37.351Z",
+  "attempted_at": "2026-12-04T00:30:37.351Z",
   "outcome": "success",
   "baseline_missing": [],
   "violations": [],
   "blocked": [],
+  "source_fallbacks": [
+    "dublin: archive 2026-11-22T15:26:23.000Z"
+  ],
   "content_changes": [
     "new-delhi: sha256",
     "new-delhi: bytes 468749 -> 472588",

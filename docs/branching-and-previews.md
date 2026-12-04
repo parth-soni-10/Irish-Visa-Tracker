@@ -70,11 +70,24 @@ them is an administrative action, not a code change.
 `.github/workflows/preview.yml` runs on `pull_request` for opened, synchronised
 and reopened same-repository PRs.
 
-- It checks out the PR head commit (not a synthetic merge commit), builds with
-  `npm ci --ignore-scripts` and `npm run build` in its own run. It does not
-  depend on an artifact from the Tests workflow.
-- It deploys with pinned `wrangler@4.170.0` to the branch alias
-  `pr-<number>` in the existing Cloudflare Pages project.
+- A `build` job checks out the PR head commit (not a synthetic merge commit),
+  builds with `npm ci --ignore-scripts` and `npm run build`, aligns the CSP
+  style hashes, compiles the Pages Functions into `pages-dist/_worker.js`,
+  moves the output to a visible `pages-dist` directory, and uploads it as a
+  short-lived artifact. It has no Cloudflare secret. It does not depend on an
+  artifact from the Tests workflow.
+- A separate `deploy` job has no checkout and runs no PR code. It downloads
+  only the built artifact, installs pinned `wrangler@4.170.0` outside the
+  workspace, writes a fixed compatibility config (the same
+  `compatibility_date`, `nodejs_compat` flag and D1 binding as
+  `wrangler.toml`), and deploys to the branch alias `pr-<number>` in the
+  existing Cloudflare Pages project. This is the credential boundary: a PR
+  build cannot replace the binary or the config that receives the Cloudflare
+  token, and the deploy job needs neither `functions/` nor `node_modules`.
+- The Functions are uploaded as a prebuilt `_worker.js` because the deploy job
+  has no checkout. Building them in the credential job would require checking
+  out and executing PR code there; uploading only the compiled worker keeps
+  the API available on the preview without crossing that boundary.
 - The stable URL is
   `https://pr-<number>.irishvisaupdatetracker.pages.dev`.
 - It waits for `/api/health`, then creates or updates one sticky PR comment
