@@ -90,6 +90,10 @@ const LEGACY_REDIRECTS = new Map([
   // The weekly search-coverage dashboard is an ops artifact now, not a page.
   ["/search-coverage", "/status"],
   ["/search-coverage.html", "/status"],
+  ["/community-timelines", "/wait-times"],
+  ["/feedback", "/contact#feedback"],
+  ["/feedback.html", "/contact#feedback"],
+  ["/community-timelines.html", "/wait-times"],
 ]);
 
 // The dashboard's data files are written by the GitHub Actions job
@@ -775,7 +779,6 @@ async function handleRequest(request, env, ctx) {
     { path: "/help", file: "help.html" },
     { path: "/vfs-tracking", file: "vfs-tracking.html" },
     { path: "/contact", file: "contact.html" },
-    { path: "/feedback", file: "feedback.html" },
     { path: "/corrections", file: "corrections.html" },
     { path: "/privacy", file: "privacy.html" },
     { path: "/terms", file: "terms.html" },
@@ -801,7 +804,6 @@ async function handleRequest(request, env, ctx) {
     { path: "/when-are-visa-decisions-published", file: "when-are-visa-decisions-published.html" },
     { path: "/press", file: "press.html" },
     { path: "/embed", file: "embed.html" },
-    { path: "/community-timelines", file: "community-timelines.html" },
     { path: "/reports", file: "reports.html" },
     { path: "/all-pages", file: "all-pages.html" },
     { path: "/after-approval", file: "after-approval.html" },

@@ -196,6 +196,7 @@ export function buildOfficialFeed(reportsDoc, options = {}) {
 
   return {
     entries,
+    data_as_of: entries.length ? entries[0].report_date : '',
     generated_at: options.generatedAt || new Date().toISOString(),
     base_url: String(options.baseUrl || 'https://irishvisaupdatetracker.pages.dev').replace(/\/+$/, ''),
     channel_url: safeSource(options.channelUrl)
@@ -211,6 +212,7 @@ export function buildJsonFeed(feed) {
     feed_url: `${base}/official-file-feed.json`,
     description: FEED_DESCRIPTION,
     language: 'en',
+    _data_as_of: feed.data_as_of || null,
     ...(feed.channel_url ? { _telegram_channel_url: feed.channel_url } : {}),
     items: feed.entries.map((entry) => {
       const source = entry.source_file || entry.source_page;
@@ -314,6 +316,7 @@ export async function officialFeedResponse(env, request) {
     headers: {
       'Content-Type': isRss ? 'application/rss+xml; charset=utf-8' : 'application/feed+json; charset=utf-8',
       'Cache-Control': `public, max-age=${CACHE_SECONDS}, s-maxage=${CACHE_SECONDS}`,
+      ...(feed.data_as_of ? { 'X-Data-As-Of': feed.data_as_of } : {}),
       'X-Content-Type-Options': 'nosniff'
     }
   });
