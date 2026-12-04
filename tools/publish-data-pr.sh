@@ -32,6 +32,12 @@ shift
 git config user.name "github-actions[bot]"
 git config user.email "github-actions[bot]@users.noreply.github.com"
 
+# A data PR changes the volume figures the README quotes. Refresh them before
+# staging so the README drift test passes on the PR instead of blocking it.
+if node tools/readme-facts.mjs --write >/dev/null 2>&1; then
+  git add README.md || true
+fi
+
 if (( $# > 0 )); then
   git add -- "$@"
 else
