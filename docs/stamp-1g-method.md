@@ -31,15 +31,13 @@ One thing is written on such a day, and it is not a read:
 
 - **A carried-forward estimate.** The run records that the newest date we
   actually saw was still the newest one, and names the read it copies in the
-  same write: `carried_forward: true`, `estimate: true`,
-  `estimate_from: <run date of that read>` and a `note`. The dashboard shows the
-  label ("estimated from 2026-11-30") instead of a bare plateau.
+  same write: `carried_forward: true` and
+  `estimate_from: <run date of that read>`. The dashboard shows the label
+  ("estimated from 2026-11-30") instead of a bare plateau.
 
 The blocked run also labels any older carried row in the file that has no
 `estimate_from`, so an estimate cannot exist without provenance. That guarantee
-is part of the run: it does not depend on anyone running
-`python track_1g.py --backfill-estimates`, which remains as a repair tool for a
-data file written before this behaviour.
+is part of the run; there is no separate backfill command to remember.
 
 An estimate copies a real `processing_date` from a real read. It never invents a
 date, never changes a verified row, never creates a day the pipeline did not
@@ -73,10 +71,10 @@ The write paths refuse to damage an existing read:
 | Situation | Result |
 | --- | --- |
 | Manual table, and one category already has a real row that day | Nothing is written; the command exits 2 and names the category. A partial write would leave one day holding two different reads. |
-| Manual table over a carried-forward estimate | The estimate is replaced and its `estimate`/`estimate_from`/`note` metadata is dropped. |
+| Manual table over a carried-forward estimate | The estimate is replaced and its `estimate_from` metadata is dropped. |
 | Manual date older than the newest verified date for that category | Rejected; a manual read cannot rewind the series. |
 | Manual date in the future | Rejected. |
-| Real automated read over a placeholder | Replaces it and clears `carried_forward`, `estimate`, `estimate_from`, `note` and `source_url`. |
+| Real automated read over a placeholder | Replaces it and clears `carried_forward`, `estimate_from`, `note` and `source_url`. |
 | Automated or carried write over a real or manual row | Skipped. |
 | Labelling estimates | Only rows that are already `carried_forward` and have a verified read before them; run automatically on every blocked day. |
 
