@@ -111,8 +111,9 @@ URL Inspection would refresh the old origin.
   the live file contained 170 URLs when checked on 4 December 2026. Search
   Console’s sitemap count can lag the live XML after a deploy or recrawl; confirm
   the URL count in the live `sitemap.xml` before treating a lower GSC number as
-  missing pages. A “couldn't fetch” status on the shared `pages.dev` host is a
-  reason to move to the custom domain, not to resubmit the same URL.
+  missing pages. If Search Console reports a “couldn't fetch” status on the
+  shared `pages.dev` host, that is a reason to move to the custom domain, not
+  to resubmit the same URL.
 - **Page indexing:** compare the sitemap count with the indexed count. A page
   that is excluded because it is new, thin or `noindex` is not automatically a
   defect; check its purpose before changing it. `/community-timelines` is

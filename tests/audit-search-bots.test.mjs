@@ -164,6 +164,14 @@ test("the default bot audit covers every sitemap family and the priority queue",
   ]) {
     assert.ok(paths.includes(route), `bot audit is missing ${route}`);
   }
+  assert.deepEqual(PRIORITY_ROUTES, [
+    '/irish-visa-decisions-today',
+    '/daily-summaries',
+    '/visa-processing-times',
+    '/stamp-1g-processing-dates',
+    '/monthly-report',
+    '/reports',
+  ]);
   for (const route of PRIORITY_ROUTES) {
     assert.ok(paths.includes(route), `bot audit is missing ${route}`);
   }
