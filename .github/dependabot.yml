@@ -1,0 +1,35 @@
+version: 2
+
+# Grouped, monthly dependency updates. The repo runs npm, pip and GitHub
+# Actions, so all three are covered. Minor and patch npm updates arrive as one
+# PR to keep review noise down; majors stay separate because they need a test
+# pass and a look at the changelog.
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: monthly
+    open-pull-requests-limit: 5
+    groups:
+      npm-minor-patch:
+        patterns: ['*']
+        update-types: ['minor', 'patch']
+    ignore:
+      # Playwright browser and library versions must move together with the
+      # cached browser build; a lone library bump makes the cache miss.
+      - dependency-name: playwright
+        update-types: ['version-update:semver-major']
+      - dependency-name: '@playwright/test'
+        update-types: ['version-update:semver-major']
+
+  - package-ecosystem: pip
+    directory: /
+    schedule:
+      interval: monthly
+    open-pull-requests-limit: 3
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    open-pull-requests-limit: 3

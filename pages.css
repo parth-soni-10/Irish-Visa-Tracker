@@ -171,7 +171,21 @@ button.small-note {
 .est-submit .btn { min-height: 42px; }
 @media (max-width: 560px) { .estimator-form { grid-template-columns: 1fr; } }
 
-.table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.table-wrap {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  /* A shadow on the scrollable edge, without JS: the two opaque gradients sit
+     under the table (background-attachment: local) and cover the shadow once
+     the reader reaches that edge. */
+  background:
+    linear-gradient(to right, var(--surface, #fff) 30%, transparent) left center,
+    linear-gradient(to left, var(--surface, #fff) 30%, transparent) right center,
+    radial-gradient(farthest-side at 0 50%, rgba(15, 23, 42, 0.18), transparent) left center,
+    radial-gradient(farthest-side at 100% 50%, rgba(15, 23, 42, 0.18), transparent) right center;
+  background-repeat: no-repeat;
+  background-size: 40px 100%, 40px 100%, 14px 100%, 14px 100%;
+  background-attachment: local, local, scroll, scroll;
+}
 .table-wrap table { min-width: 560px; }
 /* Two-column key/value tables fit the viewport; the 560px floor is for wide
    data tables that need to pan. */
@@ -1855,4 +1869,15 @@ html[data-theme="dark"] .model-card .model-gate { color: #fbbf24; }
   .status-page .compare-table.status-table tbody td:first-child::before { display: none; }
   .status-page .compare-table.status-table tbody td br { display: none; }
   .status-page .compare-table.status-table tbody td > .small-note { grid-column: 2; }
+}
+
+/* Windows High Contrast / forced colors replaces the palette, so a state that
+   was carried by colour alone must gain a system border or outline. */
+@media (forced-colors: active) {
+  .table-wrap { background: none; }
+  .status-pill { border: 1px solid CanvasText; }
+  .navpill[aria-current="page"] { border: 2px solid Highlight; }
+  a:focus-visible,
+  button:focus-visible,
+  .btn:focus-visible { outline: 2px solid Highlight; }
 }

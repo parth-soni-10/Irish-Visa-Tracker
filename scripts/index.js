@@ -466,6 +466,25 @@
                 };
             }
             window.__IVT_TRACK__ = trackConversion;
+
+            // An outbound click on an official source is the clearest signal
+            // that a reader followed the guidance. Record the source family
+            // only: never the URL, the application number or the page text.
+            document.addEventListener('click', function (event) {
+                var link = event.target && event.target.closest ? event.target.closest('a[href]') : null;
+                if (!link) return;
+                var href = link.getAttribute('href') || '';
+                if (!/^https?:\/\//i.test(href)) return;
+                try {
+                    var host = new URL(href).hostname;
+                    if (host === location.hostname) return;
+                    var source = /(^|\.)irishimmigration\.ie$/i.test(host) ? 'isd'
+                        : /(^|\.)vfsglobal\.com$/i.test(host) ? 'vfs'
+                        : /(^|\.)ireland\.ie$/i.test(host) ? 'ireland_ie'
+                        : '';
+                    if (source) trackConversion('official_source_click', source);
+                } catch (error) { /* a malformed href is not worth reporting */ }
+            }, { passive: true });
             function syncUrl(mode) {
                 const p = new URLSearchParams();
                 if (activeTracker === 'visa') {
@@ -1223,7 +1242,7 @@
                 if (previewPromise) return previewPromise;
                 previewPromise = (async () => {
                     try {
-                        const res = await fetch(VISA_PREVIEW_URL);
+                        const res = await fetch(VISA_PREVIEW_URL, { cache: 'no-store' });
                         if (!res.ok) throw new Error('HTTP ' + res.status);
                         const payload = await res.json();
                         if (!payload || !Array.isArray(payload.rows)) throw new Error('bad payload');
