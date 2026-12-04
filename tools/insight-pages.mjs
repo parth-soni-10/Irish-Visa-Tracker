@@ -693,7 +693,7 @@ function studyPage(data) {
 
     <p class="page-lede">Six Irish visa offices publish decision files, each in a different shape: New Delhi a cumulative daily spreadsheet, three embassies weekly PDF reports, Dublin a Tuesday snapshot and Beijing an irregular cumulative file. This study measures what those files actually contain — published decisions, not the probability that any one application will be approved.</p>
 
-    <p class="small-note">This study uses the same six-office files as the tracker. For the live New Delhi count and checked time, see <a href="/status">Data status</a>; to query the underlying rows, use <a href="/?tracker=visa&amp;tab=history">History</a>.</p>
+    <p class="small-note">This study uses the same six-office files as the tracker. For the live New Delhi count and checked time, see <a href="/status">Data status</a>; to query the underlying rows, use <a href="/visa?tab=history">History</a>.</p>
 
     <section>
       <h2>Approval rates by office</h2>
@@ -1085,7 +1085,7 @@ ${crossOfficeDates.map((date) => `        <li><a href="/decisions/${date}">${esc
       <h2>Check an application number</h2>
       <p>The tracker searches the published files of all six offices. It records decisions only; it cannot see an application that has not been published or tell you when a passport will be returned.</p>
       <p class="study-downloads">
-        <a class="btn" href="/?tracker=visa&amp;tab=search">Search an application number</a>
+        <a class="btn" href="/visa?tab=search">Search an application number</a>
         <a class="btn" href="/daily-summaries">Ireland visa decisions by date</a>
         <a class="btn" href="/when-are-visa-decisions-published">Publication schedule</a>
       </p>
@@ -1996,7 +1996,7 @@ function reportDetailPage(data, office, entry, prior, next) {
 
     <section>
       <h2>How to use this page</h2>
-      <p>Use the report counts to verify a published figure, or follow the source file to the office's own document. To check one application number, use <a href="/?tracker=visa&amp;tab=search&amp;office=${office.slug}">office search</a> with the number from your receipt.</p>
+      <p>Use the report counts to verify a published figure, or follow the source file to the office's own document. To check one application number, use <a href="/visa?tab=search&amp;office=${office.slug}">office search</a> with the number from your receipt.</p>
       <p>A missing number is not a refusal. The report records decisions, not passport collection, and the official document remains the authority.</p>
       <nav class="page-nav related-pages" aria-label="Related pages"><strong>Related pages:</strong> <a href="/reports/${office.slug}">${esc(office.name)} report archive</a> &middot; <a href="${office.route}">${esc(office.name)} office page</a> &middot; <a href="/reports">All reports</a> &middot; <a href="/irish-visa-decisions-today#changes">What changed since the previous report</a> &middot; <a href="/data-study">Data study</a> &middot; <a href="/all-pages">All pages</a></nav>
     </section>`;

@@ -84,7 +84,7 @@ export function recentDaysHtml(days, { fileExists = () => false } = {}) {
           </tbody>
         </table>
       </div>
-      <p class="small-note">These are the days the tracker recorded, not a claim that every application was decided. A date with no official file is a closure or a gap; the newest day can be partial. Full history: <a href="/?tracker=visa&amp;tab=history">the interactive History tab</a>.</p>
+      <p class="small-note">These are the days the tracker recorded, not a claim that every application was decided. A date with no official file is a closure or a gap; the newest day can be partial. Full history: <a href="/visa?tab=history">the interactive History tab</a>.</p>
       </div><!-- /data-daily-recent -->`;
 }
 
