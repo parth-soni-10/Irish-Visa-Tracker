@@ -64,11 +64,11 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: preview-dist
-          path: .pages-dist
+          # The Pages output directory itself starts with a dot. Upload its
+          # visible contents explicitly; no hidden build output is required.
+          path: .pages-dist/**
           if-no-files-found: error
           retention-days: 1
-          # The Pages output directory itself starts with a dot.
-          include-hidden-files: true
 
   deploy:
     name: Deploy same-repo PR preview

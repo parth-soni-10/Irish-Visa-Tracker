@@ -46,7 +46,7 @@ test('preview build has no Cloudflare secret and deploy has no PR checkout', () 
   assert.match(preview, /needs:\s*build/);
   assert.match(buildPart, /actions\/checkout@v5/);
   assert.match(buildPart, /actions\/upload-artifact@v4/);
-  assert.match(buildPart, /include-hidden-files:\s*true/);
+  assert.match(buildPart, /path:\s*\.pages-dist\/\*\*/);
   assert.doesNotMatch(buildPart, /CLOUDFLARE_API_TOKEN|CLOUDFLARE_ACCOUNT_ID/);
   assert.match(deployPart, /actions\/download-artifact@v4/);
   assert.doesNotMatch(deployPart, /actions\/checkout/);
