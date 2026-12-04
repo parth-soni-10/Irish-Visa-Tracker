@@ -7,6 +7,7 @@
  */
 
 import { sha256 } from './crypto.js';
+import { checkRateLimit, getClientIp } from './rate-limit.js';
 import { MAX_JSON_BODY_BYTES, readJsonBody } from './_json-body.js';
 import { loadReportData } from './report-data.js';
 import { searchLatency, DEFAULT_P95_TARGET_MS } from './api-metrics.js';
@@ -21,15 +22,19 @@ const DEFAULT_RATE_LIMIT_RETENTION_HOURS = 48;
 const DEFAULT_API_METRICS_RETENTION_DAYS = 90;
 const DEFAULT_CLIENT_ERROR_RETENTION_DAYS = 30;
 const SNAPSHOT_OFFICES = new Set(['beijing', 'dublin']);
+// Ten wrong tokens in five minutes from one address is not a mistyped paste.
+const ADMIN_AUTH_FAILURE_LIMIT = 10;
+const ADMIN_AUTH_FAILURE_WINDOW_SECONDS = 300;
+const ADMIN_AUDIT_RETENTION_DAYS = 90;
 
 function hashToken(token) {
   return sha256(String(token || ''));
 }
 
-function json(body, status = 200) {
+function json(body, status = 200, extraHeaders = {}) {
   return new Response(JSON.stringify(body), {
     status,
-    headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }
+    headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store', ...extraHeaders }
   });
 }
 
@@ -55,6 +60,20 @@ async function ensureAdminSchema(env) {
       created_at TEXT NOT NULL DEFAULT (datetime('now'))
     )
   `).run().catch(() => {});
+  // One row per authenticated or rejected admin call. Rows older than
+  // ADMIN_AUDIT_RETENTION_DAYS are pruned by the same table's writer.
+  await env.DB.prepare(`
+    CREATE TABLE IF NOT EXISTS admin_audit (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      route TEXT NOT NULL,
+      method TEXT NOT NULL,
+      outcome TEXT NOT NULL,
+      actor TEXT,
+      ip TEXT,
+      created_at TEXT NOT NULL DEFAULT (datetime('now'))
+    )
+  `).run().catch(() => {});
+  await env.DB.prepare('CREATE INDEX IF NOT EXISTS idx_admin_audit_created ON admin_audit(created_at)').run().catch(() => {});
   try {
     await env.DB.prepare('SELECT last_used_at FROM admin_tokens LIMIT 1').first();
   } catch {
@@ -64,10 +83,10 @@ async function ensureAdminSchema(env) {
 }
 
 async function validateAdminToken(env, token) {
-  if (!token) return false;
+  if (!token) return null;
   // Bootstrap access. Rotate this after creating a named token.
-  if (env.ADMIN_DASHBOARD_TOKEN && tokenMatches(token, env.ADMIN_DASHBOARD_TOKEN)) return true;
-  if (!env.DB) return false;
+  if (env.ADMIN_DASHBOARD_TOKEN && tokenMatches(token, env.ADMIN_DASHBOARD_TOKEN)) return 'bootstrap';
+  if (!env.DB) return null;
 
   const tokenHash = await hashToken(token);
   const record = await env.DB.prepare(`
@@ -78,8 +97,27 @@ async function validateAdminToken(env, token) {
   if (record) {
     env.DB.prepare("UPDATE admin_tokens SET last_used_at = datetime('now') WHERE id = ?")
       .bind(record.id).run().catch(() => {});
+    return 'token:' + record.id;
   }
-  return Boolean(record);
+  return null;
+}
+
+/**
+ * Record one admin call. The route and outcome are enough to answer "who
+ * touched what, and when"; the token value is never written.
+ */
+function recordAdminAudit(env, request, outcome, identity = '') {
+  if (!env || !env.DB) return;
+  let route = '';
+  try { route = new URL(request.url).pathname.slice(0, 120); } catch { route = ''; }
+  env.DB.prepare('INSERT INTO admin_audit (route, method, outcome, actor, ip) VALUES (?, ?, ?, ?, ?)')
+    .bind(route, String(request.method || '').slice(0, 10), outcome, String(identity || '').slice(0, 80), getClientIp(request))
+    .run().catch(() => {});
+  // Best-effort prune keeps the table bounded without a delete on every call.
+  if (Math.random() < 0.02) {
+    env.DB.prepare('DELETE FROM admin_audit WHERE created_at < datetime(\'now\', ?)')
+      .bind(`-${ADMIN_AUDIT_RETENTION_DAYS} days`).run().catch(() => {});
+  }
 }
 
 async function requireAdmin(request, env) {
@@ -90,10 +128,31 @@ async function requireAdmin(request, env) {
   if (!(await ensureAdminSchema(env))) {
     return { authorized: false, response: json({ error: 'Database not configured' }, 503) };
   }
-  if (!(await validateAdminToken(env, authHeader.slice(7).trim()))) {
+  const identity = await validateAdminToken(env, authHeader.slice(7).trim());
+  if (!identity) {
+    // Only failed attempts count, so a valid token is never throttled by a
+    // neighbour on the same address.
+    const throttle = await checkRateLimit(env, {
+      bucket: 'admin_auth',
+      subject: getClientIp(request),
+      limit: ADMIN_AUTH_FAILURE_LIMIT,
+      windowSeconds: ADMIN_AUTH_FAILURE_WINDOW_SECONDS
+    });
+    recordAdminAudit(env, request, 'denied');
+    if (!throttle.allowed) {
+      return {
+        authorized: false,
+        response: json(
+          { error: 'Too many failed admin attempts', retry_after_seconds: throttle.retryAfter },
+          429,
+          { 'Retry-After': String(throttle.retryAfter) }
+        )
+      };
+    }
     return { authorized: false, response: json({ error: 'Invalid admin token' }, 401) };
   }
-  return { authorized: true };
+  recordAdminAudit(env, request, 'allowed', identity);
+  return { authorized: true, identity };
 }
 
 function daysSince(dateString) {
