@@ -36,14 +36,16 @@ function authHeader(token) {
 
 /** Small stateful D1 stand-in for the admin tables and metric queries. */
 function adminDB({ failDeletes = false, zeroDeleteTables = [], partialDeleteTables = [],
-  missingDeleteChangesTables = [], missingCountTables = [] } = {}) {
+  missingDeleteChangesTables = [], missingCountTables = [], authFailures = 0 } = {}) {
   const tokens = new Map();
+  const audits = [];
   const deletes = [];
   const reads = [];
   return {
     tokens,
     deletes,
     reads,
+    audits,
     prepare(sql) {
       const statement = {
         args: [],
@@ -57,6 +59,7 @@ function adminDB({ failDeletes = false, zeroDeleteTables = [], partialDeleteTabl
           if (/SELECT COUNT\(\*\) AS expired_rows FROM client_errors/.test(sql)) return { expired_rows: 6 };
           if (/SELECT COUNT\(\*\) AS expired_rows FROM submissions/.test(sql)) return { expired_rows: 3 };
           if (/SELECT last_used_at FROM admin_tokens/.test(sql)) return { last_used_at: null };
+          if (/INSERT INTO rate_limits/.test(sql) && /RETURNING count/.test(sql)) return { count: authFailures + 1 };
           if (/FROM telegram_subscriptions/.test(sql)) return { total: 3, active: 2 };
           if (/FROM admin_tokens\s+WHERE token_hash/.test(sql)) {
             const record = [...tokens.values()].find((item) => item.token_hash === this.args[0]);
@@ -150,6 +153,8 @@ function adminDB({ failDeletes = false, zeroDeleteTables = [], partialDeleteTabl
             return { success: true };
           }
           if (/UPDATE admin_tokens SET last_used_at/.test(sql)) return { success: true };
+          if (/INSERT INTO admin_audit/.test(sql)) { audits.push({ sql, args: this.args }); return { success: true }; }
+          if (/DELETE FROM admin_audit/.test(sql)) { audits.push({ sql, args: this.args }); return { meta: { changes: 0 } }; }
           if (/UPDATE admin_tokens SET revoked = 1/.test(sql)) {
             const record = tokens.get(this.args[0]);
             if (record) record.revoked = 1;
@@ -476,4 +481,44 @@ test('the error endpoint reads the privacy-light client error table', async () =
   assert.equal(body.source, 'd1:client_errors');
   assert.deepEqual(body.logs, []);
   assert.match(body.note, /never stored/);
+});
+
+test('a rejected admin token below the failure limit still returns 401', async () => {
+  const db = adminDB({ authFailures: 3 });
+  const response = await handleSystemMetrics(
+    request('/api/admin/metrics', { headers: authHeader('wrong') }),
+    { ...env(), DB: db }
+  );
+  assert.equal(response.status, 401);
+  const body = await response.json();
+  assert.equal(body.error, 'Invalid admin token');
+});
+
+test('failed admin tokens are throttled with a Retry-After header', async () => {
+  const db = adminDB({ authFailures: 10 });
+  const response = await handleSystemMetrics(
+    request('/api/admin/metrics', { headers: authHeader('wrong') }),
+    { ...env(), DB: db }
+  );
+  assert.equal(response.status, 429);
+  assert.ok(Number(response.headers.get('Retry-After')) >= 1, '429 carries a retry hint');
+  const body = await response.json();
+  assert.equal(body.error, 'Too many failed admin attempts');
+  const denied = db.audits.filter((entry) => /INSERT INTO admin_audit/.test(entry.sql));
+  assert.equal(denied.length, 1);
+  assert.equal(denied[0].args[0], '/api/admin/metrics');
+  assert.equal(denied[0].args[2], 'denied');
+});
+
+test('an accepted admin request records the route and token identity', async () => {
+  const db = adminDB();
+  const response = await handleSystemMetrics(
+    request('/api/admin/metrics', { headers: authHeader(BOOTSTRAP) }),
+    { ...env(), DB: db }
+  );
+  assert.equal(response.status, 200);
+  const allowed = db.audits.filter((entry) => /INSERT INTO admin_audit/.test(entry.sql));
+  assert.equal(allowed.length, 1);
+  assert.deepEqual(allowed[0].args.slice(0, 4), ['/api/admin/metrics', 'GET', 'allowed', 'bootstrap']);
+  assert.equal(allowed[0].args[4], 'unknown', 'no CF header in the fixture');
 });

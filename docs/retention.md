@@ -11,6 +11,7 @@ purge is part of the scrape workflow; `retention.yml` is a manual re-run.
 | `rate_limits` | Fixed-window counters | 48 hours | `RATE_LIMIT_RETENTION_HOURS` | The longest window is one hour. |
 | `api_metrics` | Endpoint, status, duration | 90 days | `API_METRICS_RETENTION_DAYS` | Long enough to compare releases, short enough to bound rows. |
 | `client_errors` | Fixed failure kind + pathname | 30 days | `CLIENT_ERROR_RETENTION_DAYS` | Debugging window only. |
+| `admin_audit` | Admin route, method, outcome, token identity, caller IP | 90 days | `ADMIN_AUDIT_RETENTION_DAYS` (code) | Answers who touched the admin API and when; pruned by its own writer rather than the daily purge. |
 
 Never deleted by this job: timeline submissions (they feed the public community
 aggregate), `prediction_feedback`, `wait_times`, `push_subscriptions`,

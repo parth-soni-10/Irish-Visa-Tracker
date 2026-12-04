@@ -3,6 +3,24 @@
 The verification tag is already in the site. This is a monthly content review,
 not an indexing campaign.
 
+## Baseline: 4 December 2026
+
+Read from the Search Console API rather than the CSV export.
+
+| Measure | Value |
+| --- | --- |
+| Clicks / impressions, 5 Nov – 2 Dec | 278 / 7,534 (CTR 3.7%, average position 9.5) |
+| Pages receiving impressions | 3: `/` (268 clicks), `/data-study` (10), `/reports/beijing/2026-11-22` (0) |
+| Sitemaps submitted | 5, all `isPending`, 0 errors, 0 warnings |
+| Indexed, of the seven core URLs inspected | 2: `/` and `/dublin-visa-decisions` |
+
+The other five office pages — New Delhi, Beijing, Abu Dhabi, Abuja and Ankara —
+return 200 and are listed in `sitemap-offices.xml`, but URL Inspection reports
+"URL is unknown to Google". That is a discovery/crawl gap, not a broken page.
+They are the documented exceptions for this baseline: the monthly review should
+re-inspect them and record the date each one is first indexed, rather than
+requesting indexing as a batch.
+
 ## Once a month
 
 1. **Performance → Search results → Export.**

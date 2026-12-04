@@ -38,10 +38,17 @@ jobs:
           python-version: '3.11'
 
       - name: Install dependencies
-        run: pip install -r requirements.txt pytest
+        run: pip install -r requirements.txt pytest pytest-cov
 
       - name: Run scraper + tracker tests
-        run: python -m pytest test_scraper.py test_track_1g.py test_permits.py test_timelines.py -q
+        # Coverage is a ratchet, not a target: the ingestion modules measured
+        # 76.3% on 2026-12-04, so the job fails below 74% rather than letting
+        # scraper and tracker coverage drift down unnoticed.
+        run: >
+          python -m pytest test_scraper.py test_track_1g.py test_permits.py
+          test_timelines.py -q
+          --cov=scraper --cov=track_1g --cov=track_permits --cov=sync_timelines
+          --cov-fail-under=74 --cov-report=term
 
       - name: Set up Node
         uses: actions/setup-node@v5
@@ -78,10 +85,13 @@ jobs:
       - name: Run the full Node test suite
         # The hand-picked list missed the CSP-hash and font-loading suites,
         # so a production styling regression shipped unnoticed. The full
-        # suite takes about ten seconds.
+        # suite takes about ten seconds. The coverage thresholds are a ratchet,
+        # not a target: they fail a regression below the measured floor
+        # (80.5 lines / 64.9 branches / 80.3 functions, 2026-12-04) and would
+        # rather be lowered deliberately than drift down unnoticed.
         env:
           SITE_HTML_BASE: .pages-dist
-        run: node --test tests/*.test.mjs
+        run: npm run test:coverage
 
       - name: Audit served HTML for inline assets
         # The deployed CSP has no unsafe-inline for scripts or <style> elements;

@@ -3946,47 +3946,57 @@
   },
   {
     "run_date": "2026-12-04",
-    "run_time": "03:57:44",
+    "run_time": "17:06:15",
     "category": "1G",
     "processing_date": "2026-10-02",
     "lag_days": 63,
     "lag_weeks": 9.0,
-    "carried_forward": true
+    "manual": true,
+    "operator": "freebuff-agent/local-browser",
+    "note": "read from the ISD submission-date table in a headed local browser on 2026-12-04; the origin returns HTTP 403 to automated clients and archive Save Page Now is blocked"
   },
   {
     "run_date": "2026-12-04",
-    "run_time": "03:57:44",
+    "run_time": "17:06:15",
     "category": "1, 1H",
     "processing_date": "2026-10-04",
     "lag_days": 61,
     "lag_weeks": 8.71,
-    "carried_forward": true
+    "manual": true,
+    "operator": "freebuff-agent/local-browser",
+    "note": "read from the ISD submission-date table in a headed local browser on 2026-12-04; the origin returns HTTP 403 to automated clients and archive Save Page Now is blocked"
   },
   {
     "run_date": "2026-12-04",
-    "run_time": "03:57:44",
+    "run_time": "17:06:16",
     "category": "2, 2A, 1A",
     "processing_date": "2026-09-30",
     "lag_days": 65,
     "lag_weeks": 9.29,
-    "carried_forward": true
+    "manual": true,
+    "operator": "freebuff-agent/local-browser",
+    "note": "read from the ISD submission-date table in a headed local browser on 2026-12-04; the origin returns HTTP 403 to automated clients and archive Save Page Now is blocked"
   },
   {
     "run_date": "2026-12-04",
-    "run_time": "03:57:44",
+    "run_time": "17:06:16",
     "category": "4",
     "processing_date": "2026-10-13",
     "lag_days": 52,
     "lag_weeks": 7.43,
-    "carried_forward": true
+    "manual": true,
+    "operator": "freebuff-agent/local-browser",
+    "note": "read from the ISD submission-date table in a headed local browser on 2026-12-04; the origin returns HTTP 403 to automated clients and archive Save Page Now is blocked"
   },
   {
     "run_date": "2026-12-04",
-    "run_time": "03:57:44",
+    "run_time": "17:06:17",
     "category": "Other",
     "processing_date": "2026-10-20",
     "lag_days": 45,
     "lag_weeks": 6.43,
-    "carried_forward": true
+    "manual": true,
+    "operator": "freebuff-agent/local-browser",
+    "note": "read from the ISD submission-date table in a headed local browser on 2026-12-04; the origin returns HTTP 403 to automated clients and archive Save Page Now is blocked"
   }
 ]

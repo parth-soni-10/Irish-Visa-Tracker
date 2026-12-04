@@ -211,6 +211,22 @@ export const SCHEMA_MIGRATIONS = Object.freeze([
       { sql: 'CREATE UNIQUE INDEX IF NOT EXISTS idx_prediction_feedback_source ON prediction_feedback(source_submission_id)' },
     ],
   },
+  {
+    id: 4,
+    name: 'admin-audit',
+    statements: [
+      { sql: `CREATE TABLE IF NOT EXISTS admin_audit (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        route TEXT NOT NULL,
+        method TEXT NOT NULL,
+        outcome TEXT NOT NULL,
+        actor TEXT,
+        ip TEXT,
+        created_at TEXT NOT NULL DEFAULT (datetime('now'))
+      )` },
+      { sql: 'CREATE INDEX IF NOT EXISTS idx_admin_audit_created ON admin_audit(created_at)' },
+    ],
+  },
 ]);
 
 /** Small deterministic checksum: enough to detect a silently edited migration. */

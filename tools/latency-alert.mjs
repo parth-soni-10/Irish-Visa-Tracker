@@ -40,6 +40,9 @@ export function evaluateLatency(body, targetMs = DEFAULT_TARGET_MS) {
     samples,
     p95Ms,
     failures,
+    // The search p95 can be fine while another measured route is the slow one;
+    // the alert names it instead of implying everything is healthy.
+    worst: (body && body.worst) || null,
   };
 }
 
@@ -52,6 +55,9 @@ export function formatLatencyAlert(result, baseUrl = DEFAULT_BASE_URL) {
     `- target: ${result.targetMs} ms`,
     `- samples (7 days): ${result.samples}`,
     `- failures (status >= 400): ${result.failures}`,
+    ...(result.worst && result.worst.endpoint && result.worst.endpoint !== '/api/search'
+      ? [`- slowest measured route: ${result.worst.endpoint} p95 ${result.worst.p95Ms} ms`]
+      : []),
     '',
     `Detail: ${baseUrl.replace(/\/$/, '')}/api/admin/latency`,
   ].join('\n');
