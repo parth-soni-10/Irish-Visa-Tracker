@@ -538,10 +538,16 @@ export async function handleConversionFunnel(request, env) {
         const report = await loadReportData(env, request);
         noResult.freshness = {};
         for (const office of report.officeList || []) {
-          const ageDays = daysSince(office.report_date);
+          // Same vocabulary as the health API and the public status page:
+          // operational answers "was the source read?", publication answers
+          // "is the report overdue?". Age alone must not call Abuja "down".
+          const health = officeHealth({ ...office, snapshot: SNAPSHOT_OFFICES.has(office.slug) });
           noResult.freshness[office.slug] = {
-            status: ageDays == null ? 'down' : ageDays <= 2 ? 'healthy' : ageDays <= 7 ? 'stale' : 'down',
-            ageDays,
+            status: health.operational,
+            statusLabel: health.operationalLabel,
+            publicationStatus: health.publication,
+            publicationLabel: health.publicationLabel,
+            ageDays: daysSince(office.report_date),
             reportDate: office.report_date || null,
           };
         }
