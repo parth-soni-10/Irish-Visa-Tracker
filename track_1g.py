@@ -987,6 +987,10 @@ def missing_days_since_verified(rows: list[dict],
     return max(0, (today - max(verified_days)).days)
 
 
+ESTIMATE_NOTE = ("estimated from the newest verified read; the source could "
+                 "not be read that day")
+
+
 def append_carried_forward_row(today: date | None = None,
                                observed_at: datetime | None = None) -> int:
     """Write today's row from the last verified date per category when the
@@ -1003,6 +1007,13 @@ def append_carried_forward_row(today: date | None = None,
     placeholder always follows the newest verified row for each category.
     Categories with no verified row are left alone rather than seeded from a
     stale capture; a later real read can add them.
+
+    Every carried row this run can see leaves with `estimate: true` and
+    `estimate_from`, the run date of the verified read it copies, so a plateau
+    is never mistaken for a checked day that did not move. That labelling
+    happens here rather than in a separate backfill: a blocked run is the only
+    thing that creates these rows, so it must not depend on someone remembering
+    to run another command afterwards.
     """
     now = _utc_moment(observed_at)
     today = today or now.date()
@@ -1039,6 +1050,7 @@ def append_carried_forward_row(today: date | None = None,
                 "carried_forward": True,
                 "estimate": True,
                 "estimate_from": source_run,
+                "note": ESTIMATE_NOTE,
             })
             added += 1
             continue
@@ -1052,11 +1064,16 @@ def append_carried_forward_row(today: date | None = None,
             "carried_forward": True,
             "estimate": True,
             "estimate_from": source_run,
+            "note": ESTIMATE_NOTE,
         })
         added += 1
-    if added:
+    # Label every carried row in the file, not only today's: a placeholder left
+    # unlabelled by an older run used to wait for --backfill-estimates, and a
+    # row without estimate_from reads like a checked day that did not move.
+    relabelled = _label_estimate_rows(rows)
+    if added or relabelled:
         save_history(rows)
-    return added
+    return added + relabelled
 
 
 def _parse_manual_date(value: date | str) -> date:
@@ -1272,12 +1289,8 @@ def record_manual_table(entries: dict[str, str | date],
     return len(planned)
 
 
-ESTIMATE_NOTE = ("estimated from the newest verified read; the source could "
-                 "not be read that day")
-
-
-def append_estimate_rows(observed_at: datetime | None = None) -> int:
-    """Label every unread day as an explicit estimate of the last real read.
+def _label_estimate_rows(rows: list[dict]) -> int:
+    """Add `estimate` provenance to every carried row that lacks it.
 
     A carried-forward row already says the page could not be read, but nothing
     in it names the read it copies, so a plateau looks like a checked day that
@@ -1286,9 +1299,11 @@ def append_estimate_rows(observed_at: datetime | None = None) -> int:
     before it) to that day's row.
 
     It never invents a processing date, never creates a day the pipeline did
-    not run, never changes a verified row, and is idempotent.
+    not run, never changes a verified row, and is idempotent. It mutates
+    `rows` in place and returns how many rows changed; append_estimate_rows()
+    wraps it for the file on disk, and append_carried_forward_row() runs it on
+    the rows it is about to write so the label never waits for a backfill.
     """
-    rows = load_history()
     if not rows:
         return 0
 
@@ -1344,6 +1359,18 @@ def append_estimate_rows(observed_at: datetime | None = None) -> int:
                 continue
             existing.update(desired)
             added += 1
+    return added
+
+
+def append_estimate_rows(observed_at: datetime | None = None) -> int:
+    """Label every unread day on disk as an explicit estimate of its last read.
+
+    The blocked-day path already writes the label as part of the run, so this
+    is a repair tool: it names the read behind a placeholder written before
+    that labelling existed. It is idempotent and safe to re-run.
+    """
+    rows = load_history()
+    added = _label_estimate_rows(rows)
     if added:
         save_history(rows)
     return added
@@ -1441,8 +1468,9 @@ def main(argv: list[str] | None = None) -> None:
                 print(f"WARNING: could not write a carried-forward row: "
                       f"{write_exc}", file=sys.stderr)
             if carried:
-                print(f"JSON:    {carried} carried-forward row(s) written "
-                      f"after the parse failure -> {DATA_FILE}")
+                print(f"JSON:    {carried} carried-forward estimate row(s) "
+                      f"written or labelled after the parse failure "
+                      f"-> {DATA_FILE}")
             label = ("Internet Archive copy" if source == "archive"
                      else "live page")
             raise RuntimeError(
@@ -1481,8 +1509,9 @@ def main(argv: list[str] | None = None) -> None:
             print(f"WARNING: could not write a carried-forward row: {write_exc}",
                   file=sys.stderr)
         if carried:
-            print(f"JSON:    {carried} carried-forward row(s) written from "
-                  f"the last known dates -> {DATA_FILE}")
+            print(f"JSON:    {carried} carried-forward estimate row(s) "
+                  f"written or labelled from the last known dates "
+                  f"-> {DATA_FILE}")
         # An upstream block, including Save Page Now being unavailable or
         # refusing the job, is an external condition rather than a defect in
         # this job. It is recorded as a skipped attempt with a warning, so a
@@ -1551,8 +1580,9 @@ def main(argv: list[str] | None = None) -> None:
             print(f"WARNING: could not write a carried-forward row: {write_exc}",
                   file=sys.stderr)
         if carried:
-            print(f"JSON:    {carried} carried-forward row(s) written so "
-                  f"{today_str} is not a hole -> {DATA_FILE}")
+            print(f"JSON:    {carried} carried-forward estimate row(s) "
+                  f"written or labelled so {today_str} is not a hole "
+                  f"-> {DATA_FILE}")
         if not is_final_attempt():
             print(
                 f"SKIP: {reason} The final attempt at/after 18:00 UTC will "

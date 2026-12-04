@@ -27,14 +27,19 @@ comes back `error:no-request` with HTTP 403, because the site blocks the
 archive's crawler as well. Run 47185468466 recorded that, and it is why the
 daily job still reports a blocked day instead of a date.
 
-Two things may be written on such a day, and neither is a read:
+One thing is written on such a day, and it is not a read:
 
-- **Carried-forward rows.** The run records that the newest date we actually saw
-  was still the newest one. `carried_forward: true`.
-- **Estimate labels.** `python track_1g.py --backfill-estimates` adds
-  `estimate: true` and `estimate_from: <run date>` to every carried-forward row,
-  naming the verified read that day is standing on. The dashboard shows the
+- **A carried-forward estimate.** The run records that the newest date we
+  actually saw was still the newest one, and names the read it copies in the
+  same write: `carried_forward: true`, `estimate: true`,
+  `estimate_from: <run date of that read>` and a `note`. The dashboard shows the
   label ("estimated from 2026-11-30") instead of a bare plateau.
+
+The blocked run also labels any older carried row in the file that has no
+`estimate_from`, so an estimate cannot exist without provenance. That guarantee
+is part of the run: it does not depend on anyone running
+`python track_1g.py --backfill-estimates`, which remains as a repair tool for a
+data file written before this behaviour.
 
 An estimate copies a real `processing_date` from a real read. It never invents a
 date, never changes a verified row, never creates a day the pipeline did not
@@ -73,7 +78,7 @@ The write paths refuse to damage an existing read:
 | Manual date in the future | Rejected. |
 | Real automated read over a placeholder | Replaces it and clears `carried_forward`, `estimate`, `estimate_from`, `note` and `source_url`. |
 | Automated or carried write over a real or manual row | Skipped. |
-| Backfill estimates | Only rows that are already `carried_forward` and have a verified read before them. |
+| Labelling estimates | Only rows that are already `carried_forward` and have a verified read before them; run automatically on every blocked day. |
 
 A day with no run at all stays missing. The fix for that is a run, not a guess.
 

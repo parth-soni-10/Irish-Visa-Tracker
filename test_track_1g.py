@@ -304,12 +304,72 @@ class HistoryTests(unittest.TestCase):
         with patch.object(track_1g, "load_history", return_value=list(existing)), \
              patch.object(track_1g, "save_history") as save:
             added = track_1g.append_carried_forward_row(today=date(2026, 12, 1))
-        self.assertEqual(added, 1)
+        # The new day plus the older placeholder that run labelled.
+        self.assertEqual(added, 2)
         row = save.call_args.args[0][-1]
         self.assertEqual(row["run_date"], "2026-12-01")
         self.assertEqual(row["processing_date"], "2026-10-01")
         self.assertEqual(row["lag_days"], 61)
         self.assertTrue(row["carried_forward"])
+
+    def test_blocked_run_labels_its_own_row_with_provenance(self):
+        # The blocked path writes the row and the label together: no estimate
+        # row can exist without estimate_from, even though nobody ran the
+        # backfill and nothing else writes these rows.
+        existing = [{"run_date": "2026-11-29", "run_time": "08:00:00",
+                     "category": "1G", "processing_date": "2026-10-01",
+                     "lag_days": 59, "lag_weeks": 8.43}]
+        with patch.object(track_1g, "load_history", return_value=list(existing)), \
+             patch.object(track_1g, "save_history") as save:
+            added = track_1g.append_carried_forward_row(today=date(2026, 12, 1))
+        self.assertEqual(added, 1)
+        row = save.call_args.args[0][-1]
+        self.assertEqual(row["estimate_from"], "2026-11-29")
+        self.assertTrue(row["estimate"])
+        self.assertEqual(row["note"], track_1g.ESTIMATE_NOTE)
+
+    def test_blocked_run_labels_a_placeholder_written_before_the_field_existed(self):
+        # A carried row from an older version has no estimate_from. The next
+        # blocked run must label it in place, not wait for --backfill-estimates.
+        existing = [
+            {"run_date": "2026-11-28", "category": "1G",
+             "processing_date": "2026-10-01", "lag_days": 58,
+             "lag_weeks": 8.29},
+            {"run_date": "2026-11-29", "category": "1G",
+             "processing_date": "2026-10-01", "lag_days": 59,
+             "lag_weeks": 8.43, "carried_forward": True},
+        ]
+        with patch.object(track_1g, "load_history", return_value=list(existing)), \
+             patch.object(track_1g, "save_history") as save:
+            added = track_1g.append_carried_forward_row(today=date(2026, 11, 30))
+        # Today's row plus the repaired placeholder.
+        self.assertEqual(added, 2)
+        saved = save.call_args.args[0]
+        labelled = next(r for r in saved if r["run_date"] == "2026-11-29")
+        self.assertEqual(labelled["estimate_from"], "2026-11-28")
+        self.assertEqual(labelled["note"], track_1g.ESTIMATE_NOTE)
+        # One row per run date: labelling repairs a row in place.
+        self.assertEqual(
+            sum(1 for r in saved if r["run_date"] == "2026-11-29"), 1)
+
+    def test_a_second_blocked_run_changes_nothing(self):
+        rows = [
+            {"run_date": "2026-11-29", "run_time": "08:00:00",
+             "category": "1G", "processing_date": "2026-10-01",
+             "lag_days": 59, "lag_weeks": 8.43},
+            {"run_date": "2026-12-01", "run_time": "08:00:00",
+             "category": "1G", "processing_date": "2026-10-01",
+             "lag_days": 61, "lag_weeks": 8.71,
+             "carried_forward": True, "estimate": True,
+             "estimate_from": "2026-11-29", "note": track_1g.ESTIMATE_NOTE},
+        ]
+        with patch.object(track_1g, "load_history", return_value=list(rows)), \
+             patch.object(track_1g, "save_history") as save:
+            again = track_1g.append_carried_forward_row(
+                today=date(2026, 12, 1),
+                observed_at=datetime(2026, 12, 1, 12, 0))
+        self.assertEqual(again, 0)
+        save.assert_not_called()
 
     def test_carried_forward_row_writes_every_verified_category(self):
         # The stale archive path used to pass its own category map here, so a

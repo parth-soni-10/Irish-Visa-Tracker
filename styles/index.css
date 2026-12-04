@@ -4552,22 +4552,31 @@
 #visa-dash .home-lookup-form { gap: 8px; }
 #visa-dash .home-lookup-submit { min-height: 44px; }
 
-/* Tables: full-width data, not cards. */
-#visa-dash .table-wrap,
-#visa-dash .recent-decisions-section .table-wrap,
-#visa-dash .watchlist-table-wrap {
-  border: 0;
-  border-top: 1px solid var(--border);
-  border-bottom: 1px solid var(--border);
-  border-radius: 0;
-  background: transparent;
-  box-shadow: none;
+/* Tables: one quiet data card. The frame gives the header and the last row a
+   6px gutter instead of running them into the border, the header sits on a
+   faint band, and a light zebra keeps the eye on one row across a wide
+   register. Green, red and amber stay reserved for decision states.
+
+   `html` outranks the blueprint sheet's own #visa-dash rules, which are
+   inlined after this file: without it the frame and the roomier cells lose on
+   source order. */
+html #visa-dash .table-wrap,
+html #visa-dash .recent-decisions-section .table-wrap,
+html #visa-dash .watchlist-table-wrap {
+  padding: 6px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface-raised);
+  box-shadow: 0 1px 2px rgba(15, 23, 42, .04), 0 18px 34px -30px rgba(15, 23, 42, .45);
+  overflow-x: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-strong) transparent;
 }
-#visa-dash table { background: transparent; }
-#visa-dash th {
-  padding: 10px 12px;
+html #visa-dash table { background: var(--surface); }
+html #visa-dash th {
+  padding: 10px 16px;
   border-bottom: 1px solid var(--border);
-  background: var(--surface);
+  background: var(--surface-raised);
   color: var(--ink-muted);
   font-size: 12px;
   font-weight: 500;
@@ -4583,26 +4592,29 @@
   letter-spacing: 0;
   font-weight: 500;
 }
-#visa-dash td {
-  padding: 11px 12px;
+html #visa-dash td {
+  padding: 12px 16px;
   border-bottom: 1px solid var(--border);
   color: var(--ink-soft);
   font-size: 13.5px;
+  line-height: 1.45;
 }
 #visa-dash tbody tr { transition: background-color .12s ease; }
-#visa-dash tbody tr:hover { background: var(--surface-raised); }
+#visa-dash tbody tr:nth-child(even):not(.ph-row):not(.dd-row) td { background: var(--surface-raised); }
+#visa-dash tbody tr:hover td { background: var(--surface-hover); }
+#visa-dash tbody tr.ph-row td { background: var(--amber-soft); }
 #visa-dash tbody tr:hover td:first-child::before { opacity: 0; }
 #visa-dash tbody tr td:first-child::before { display: none; }
 #visa-dash .home-results-table th,
 #visa-dash .home-results-table td,
 #visa-dash .past-results-table th,
-#visa-dash .past-results-table td { padding: 10px 12px; font-size: 13.5px; }
+#visa-dash .past-results-table td { padding: 11px 16px; font-size: 13.5px; }
 #visa-dash .home-results-table .pill { white-space: nowrap; }
 #visa-dash .coverage-table tbody td:first-of-type { color: var(--ink); font-weight: 500; }
 #visa-dash .coverage-table tbody th,
 #visa-dash .coverage-table tbody td { color: var(--ink-soft); }
 #visa-dash .table-wrap caption,
-#visa-dash .coverage-table caption { padding: 10px 0; color: var(--ink-muted); font-size: 12px; }
+#visa-dash .coverage-table caption { padding: 10px 16px; color: var(--ink-muted); font-size: 12px; text-align: left; }
 
 /* Status: a dot and a word, not a coloured capsule. */
 #visa-dash .pill,
@@ -4870,7 +4882,7 @@
   }
   #visa-dash .cards .card:nth-child(2n) { padding-left: 14px; border-right: 0; }
   #visa-dash .cards .card:nth-last-child(-n + 2) { border-bottom: 0; }
-  #visa-dash .table-wrap { border-radius: 0; }
+  html #visa-dash .table-wrap { border-radius: 10px; padding: 4px; }
   #visa-dash .home-results-table th,
   #visa-dash .home-results-table td,
   #visa-dash .past-results-table th,
