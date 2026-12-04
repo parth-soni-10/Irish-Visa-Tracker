@@ -69,7 +69,7 @@
 <g>
       <text x="0" y="397" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="13" fill="#4b5563">December 2026</text>
       <rect x="160" y="386" width="430" height="14" rx="7" fill="#f1f5f9"/>
-      <rect x="160" y="386" width="35" height="14" rx="7" fill="#6b7280"/>
-      <text x="604" y="397" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="13" font-weight="600" fill="#111827">341</text>
+      <rect x="160" y="386" width="59" height="14" rx="7" fill="#6b7280"/>
+      <text x="604" y="397" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="13" font-weight="600" fill="#111827">584</text>
     </g>
 </svg>
