@@ -102,24 +102,40 @@ test('a page-only office yields one item per distinct snapshot, linked to its pa
     checksum,
     ...(source_file ? { source_file } : {})
   });
+  const observations = [
+    observation('2026-11-30', '2026-11-30T10:00:00.000Z', 4848, 'aaa', page),
+    observation('2026-11-27', '2026-11-27T10:00:00.000Z', 4848, 'aaa', page.replace(/\/$/, '')),
+    observation('2026-11-24', '2026-11-24T10:00:00.000Z', 4848, 'aaa', `${page}?x=1`),
+    observation('2026-11-23', '2026-11-23T10:00:00.000Z', 4475, 'bbb', page),
+    observation('2026-11-17', '2026-11-17T10:00:00.000Z', 4475, 'bbb'),
+    observation('2026-11-16', '2026-11-16T10:00:00.000Z', 4335, 'ccc', page),
+    observation('2026-11-10', '2026-11-10T10:00:00.000Z', 4335, 'ccc')
+  ];
+  const withoutLater = buildOfficialFeed({ offices: { dublin: observations } }, { manifest });
   const feed = buildOfficialFeed({
     offices: {
       dublin: [
-        observation('2026-11-30', '2026-11-30T10:00:00.000Z', 4848, 'aaa', page),
-        observation('2026-11-27', '2026-11-27T10:00:00.000Z', 4848, 'aaa', page),
-        observation('2026-11-24', '2026-11-24T10:00:00.000Z', 4848, 'aaa'),
-        observation('2026-11-23', '2026-11-23T10:00:00.000Z', 4475, 'bbb', page),
-        observation('2026-11-17', '2026-11-17T10:00:00.000Z', 4475, 'bbb'),
-        observation('2026-11-16', '2026-11-16T10:00:00.000Z', 4335, 'ccc'),
-        observation('2026-11-10', '2026-11-10T10:00:00.000Z', 4335, 'ccc')
+        ...observations,
+        observation('2026-12-01', '2026-12-01T10:00:00.000Z', 4848, 'aaa', page)
       ]
     }
   }, { manifest });
 
   assert.equal(feed.entries.length, 3, 'repeated crawls of one page snapshot are one item');
   assert.deepEqual(
+    feed.entries.map((entry) => entry.id),
+    ['dublin:aaa', 'dublin:bbb', 'dublin:ccc'],
+    'a page snapshot id is its checksum, not the crawl date'
+  );
+  assert.deepEqual(
     feed.entries.map((entry) => entry.report_date),
-    ['2026-11-30', '2026-11-23', '2026-11-16']
+    ['2026-11-24', '2026-11-17', '2026-11-10'],
+    'a page snapshot keeps the date it was first observed'
+  );
+  assert.deepEqual(
+    feed.entries.map((entry) => [entry.id, entry.report_date]),
+    withoutLater.entries.map((entry) => [entry.id, entry.report_date]),
+    'a later identical crawl does not re-identify the snapshot'
   );
   assert.deepEqual(feed.entries.map((entry) => entry.decisions), [4848, 4475, 4335]);
   for (const entry of feed.entries) {
@@ -134,6 +150,7 @@ test('a page-only office yields one item per distinct snapshot, linked to its pa
     assert.equal(item.url, page);
     assert.equal(item._official_file.source_file, null);
     assert.equal(item._official_file.source_page, page);
+    assert.equal(item.tags[0], 'official-page');
     assert.match(item.content_text, /Official page: https:\/\/www\.irishimmigration\.ie\/visa-decisions\//);
     assert.doesNotMatch(item.content_text, /Official file:/);
   }
@@ -146,6 +163,7 @@ test('a page-only office yields one item per distinct snapshot, linked to its pa
   );
   assert.equal((xml.match(/Official page:/g) || []).length, 3);
   assert.doesNotMatch(xml, /Official file:/);
+  assert.match(xml, /<guid isPermaLink="false">dublin:aaa<\/guid>/);
 });
 
 test('RSS escapes XML and uses a stable guid', () => {

@@ -73,6 +73,21 @@ function formatDate(iso) {
   });
 }
 
+export function isAnnouncementKnown(entry, announced) {
+  if (announced.has(entry.id)) return true;
+  // Page snapshots used to carry the crawl date in their id. Accept those
+  // legacy ids for the same checksum so a feed id change does not re-announce
+  // a snapshot the channel already posted.
+  if (entry.source_file || !entry.checksum) return false;
+  const prefix = `${entry.office}:`;
+  const suffix = `:${entry.checksum}`;
+  for (const id of announced) {
+    const value = String(id);
+    if (value.startsWith(prefix) && value.endsWith(suffix)) return true;
+  }
+  return false;
+}
+
 export function buildAnnouncement(entry, baseUrl) {
   const source = entry.source_file || entry.source_page;
   const lines = [
@@ -133,7 +148,7 @@ export async function handleTelegramBroadcast(request, env) {
     }
 
     const candidates = feed.entries
-      .filter((entry) => !announced.has(entry.id))
+      .filter((entry) => !isAnnouncementKnown(entry, announced))
       .sort((a, b) => a.report_date.localeCompare(b.report_date) || a.fetched_at.localeCompare(b.fetched_at))
       .slice(0, BATCH_SIZE);
     if (!candidates.length) return json({ ok: true, seeded: 0, sent: 0, would_send: 0 });
