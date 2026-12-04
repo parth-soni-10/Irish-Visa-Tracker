@@ -13,8 +13,8 @@ shared-host/sitemap-fetch risk is unchanged.
 ## Recommendation
 
 **Move now, before the first earned links.** Only three sampled URLs are indexed
-(`/`, `/data-study` and `/dublin-visa-decisions`); the
-office pages have no ranking history to preserve, and the new domain can inherit
+(`/`, `/data-study` and `/dublin-visa-decisions`); the office pages have no
+ranking history to preserve, and the new domain can inherit
 the existing canonicals before outreach starts. The candidate is
 `irishvisadecisiontracker.ie` if it is available; a close `.com` is the fallback.
 Do not use a name that implies an official Government of Ireland service.

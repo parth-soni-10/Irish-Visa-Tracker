@@ -574,7 +574,7 @@ was performed.
 | Data study | Last crawled 4 Dec 2026 06:43 UTC, mobile, successful |
 | Dublin office | Last crawled 2 Dec 2026 22:23 UTC, mobile, successful |
 | Live sitemap | 170 URLs in 4 children; all 200; valid XML |
-| Page checks | 170/170 return 200 with a self-referencing canonical and no `robots` meta |
+| Page checks | 170/170 return 200 with a self-referencing canonical, no `robots` meta and no `X-Robots-Tag: noindex` |
 | Bot access | 48/48 on the pre-change audit; 66/66 after the expansion (4 December) |
 | Internal links | `/` has 141 static anchors; the shared header lists all six office pages |
 
@@ -601,7 +601,7 @@ shared `pages.dev` host is the documented structural risk; see
    sitemaps.
 
 A separate priority sitemap was considered and rejected for now: the 13-URL
-`sitemap-offices.xml` is already pending, so a smaller file would not bypass
+`sitemap-offices.xml` is already pending, so there is no evidence a smaller file would bypass
 the host-level queue. Revisit after a custom-domain cutover.
 
 Do not resubmit the five sitemaps while they are pending, and do not treat the
