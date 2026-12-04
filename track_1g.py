@@ -987,9 +987,9 @@ def missing_days_since_verified(rows: list[dict],
     return max(0, (today - max(verified_days)).days)
 
 
-def _set_estimate(row: dict, processing_date: date, source_run: str,
-                  day: date) -> bool:
-    """Label `row` as the estimate of `source_run` for `day`.
+def _apply_estimate(row: dict, processing_date: date, source_run: str,
+                    day: date) -> bool:
+    """Apply the estimate fields for `source_run` to `row`.
 
     Returns True when the row actually changed.
     """
@@ -1025,8 +1025,9 @@ def append_carried_forward_row(today: date | None = None,
     Categories with no verified row are left alone rather than seeded from a
     stale capture; a later real read can add them.
 
-    Every carried row in the file is labelled in the same run, so an estimate
-    cannot exist without provenance and no separate backfill is needed.
+    Every carried row with a verified read before it is labelled in the same
+    run, so an estimate cannot exist without provenance and no separate
+    backfill is needed.
     """
     now = _utc_moment(observed_at)
     today = today or now.date()
@@ -1058,7 +1059,7 @@ def append_carried_forward_row(today: date | None = None,
             row = {"run_date": run_date_str, "category": category}
             rows.append(row)
         row["run_time"] = stamp
-        _set_estimate(row, processing_date, source_run, today)
+        _apply_estimate(row, processing_date, source_run, today)
         added += 1
     changed = _label_carried_rows(rows)
     if added or changed:
@@ -1312,7 +1313,7 @@ def _label_carried_rows(rows: list[dict]) -> int:
         if source is None or source[0] >= day:
             continue
         _, processing, source_run = source
-        if _set_estimate(row, processing, source_run, day):
+        if _apply_estimate(row, processing, source_run, day):
             changed += 1
     return changed
 

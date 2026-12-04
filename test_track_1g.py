@@ -1490,3 +1490,45 @@ class EstimateMetadataTests(unittest.TestCase):
         self.assertEqual(real["run_time"], "09:10:00")
         self.assertNotIn("carried_forward", real)
         self.assertNotIn("estimate_from", real)
+        placeholder = next(r for r in saved if r["run_date"] == "2026-12-01")
+        self.assertTrue(placeholder["carried_forward"])
+        self.assertEqual(placeholder["estimate_from"], "2026-11-30")
+
+    def test_labelling_is_per_category_and_skips_days_before_the_first_read(self):
+        rows = [
+            {"run_date": "2026-12-02", "category": "4", "run_time": "09:00:00",
+             "processing_date": "2026-10-01", "lag_days": 62, "lag_weeks": 8.86},
+            {"run_date": "2026-11-29", "category": "4", "run_time": "09:00:00",
+             "processing_date": "2026-10-01", "lag_days": 59, "lag_weeks": 8.43},
+            {"run_date": "2026-11-28", "category": "4", "run_time": "08:00:00",
+             "processing_date": "2026-10-01", "lag_days": 58, "lag_weeks": 8.29,
+             "carried_forward": True},
+            {"run_date": "2026-12-01", "category": "1G", "run_time": "08:00:00",
+             "processing_date": "2026-10-02", "lag_days": 60, "lag_weeks": 8.57},
+            {"run_date": "2026-12-02", "category": "1G", "run_time": "08:00:00",
+             "processing_date": "2026-10-02", "lag_days": 61, "lag_weeks": 8.71,
+             "carried_forward": True},
+            {"run_date": "2026-12-03", "category": "1G", "run_time": "08:00:00",
+             "processing_date": "2026-10-02", "lag_days": 62, "lag_weeks": 8.86,
+             "carried_forward": True},
+        ]
+        with patch.object(track_1g, "load_history", return_value=rows), \
+             patch.object(track_1g, "save_history") as save:
+            track_1g.append_carried_forward_row(today=date(2026, 12, 4))
+
+        saved = save.call_args.args[0]
+        by_key = {(r["run_date"], r["category"]): r for r in saved}
+        # No verified read before 28 November for category 4: leave it alone.
+        self.assertNotIn("estimate_from", by_key[("2026-11-28", "4")])
+        # Each category follows its own newest read, not a global one.
+        self.assertEqual(by_key[("2026-12-02", "1G")]["estimate_from"],
+                         "2026-12-01")
+        self.assertEqual(by_key[("2026-12-03", "1G")]["estimate_from"],
+                         "2026-12-01")
+        self.assertEqual(by_key[("2026-12-04", "4")]["estimate_from"],
+                         "2026-12-02")
+        self.assertEqual(by_key[("2026-12-04", "1G")]["estimate_from"],
+                         "2026-12-01")
+        # Verified rows keep their own timestamps.
+        self.assertEqual(by_key[("2026-12-02", "4")]["run_time"], "09:00:00")
+        self.assertNotIn("estimate_from", by_key[("2026-12-02", "4")])
