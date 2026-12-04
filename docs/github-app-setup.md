@@ -6,7 +6,7 @@ The selected policy is PR-based publishing, not a GitHub App bypass or a broad P
 
 ## Problem
 
-The repository has branch protection on `main` requiring 7 status checks to pass. Scheduled workflows (`scrape.yml`, `track_1g.yml`, `track_permits.yml`, `timelines.yml`) need to commit data updates, but direct pushes to `main` are blocked by branch protection.
+The repository has branch protection on `main` requiring two status checks (`test` and `chrome`) to pass. Scheduled workflows (`scrape.yml`, `track_1g.yml`, `track_permits.yml`, `timelines.yml`) need to commit data updates, but direct pushes to `main` are blocked by branch protection.
 
 ## Solution: PR-Based Publishing
 
@@ -14,9 +14,9 @@ Data workflows now use a PR-based approach via `tools/publish-data-pr.sh`:
 
 1. Commit data changes to a temporary branch (`data/ci-<run-id>`)
 2. Open a PR against `main`
-3. The PR triggers the full 7-check Tests workflow
-4. The script approves the token-created Tests run and waits for all checks
-5. Squash-merges the PR when all checks pass
+3. The PR triggers the fast Tests workflow (`test` and `chrome`)
+4. The script approves the token-created Tests run and waits for the required checks
+5. Squash-merges the PR when the required checks pass
 6. Queues a new Tests run on `main` to deploy the merged data
 
 ## Setup Required
@@ -33,12 +33,11 @@ Go to **Repository Settings** → **Secrets and variables** → **Actions** → 
 
 The `main` branch must have these status checks required:
 - `test` (Node test suite)
-- `accessibility` (axe-core audit)
 - `chrome` (internal links + header layout)
-- `qa-sweep` (full-route QA sweep)
-- `e2e` (Chromium E2E tests)
-- `lighthouse` (performance budgets)
-- `webkit` (Mobile Safari tests)
+
+The deeper `accessibility`, `qa-sweep`, `e2e`, `webkit` and `lighthouse` suites
+run nightly and on manual branch dispatches; they are not PR checks and must
+not remain in the required-check list.
 
 ## How It Works
 
@@ -50,7 +49,7 @@ This script is the single writer allowed to update `main`:
 2. **Pushes a data branch** (`data/ci-<GITHUB_RUN_ID>`)
 3. **Opens a PR** against `main` with the commit message as title
 4. **Approves the Tests run** created by the token (bypasses `action_required` pause)
-5. **Waits for all 7 checks** to pass (retries if `main` advances during checks)
+5. **Waits for the Tests run to finish**; on a PR that means `test` and `chrome` pass while the deep suites are skipped (retries if `main` advances during checks)
 6. **Squash-merges** the PR
 7. **Queues a Tests run** on `main` to deploy the merged data
 
@@ -59,7 +58,7 @@ This script is the single writer allowed to update `main`:
 If `DATA_WRITER_TOKEN` is not set, the script uses `GITHUB_TOKEN`:
 - Works for PR creation and merge
 - The token-created PR can pause at `action_required` (script handles this)
-- Branch protection still enforced (PR must pass all checks)
+- Branch protection still enforced (PR must pass the required checks)
 
 ## Workflow Integration
 
@@ -85,7 +84,7 @@ Example from `scrape.yml`:
 
 1. Trigger a workflow manually (e.g., `scrape.yml` with `confirm: run`)
 2. Watch for the data PR to be created
-3. Verify the 7 Tests checks run on the PR
+3. Verify the `test` and `chrome` checks run on the PR
 4. Verify squash-merge and deploy queue
 
 ## Security Notes

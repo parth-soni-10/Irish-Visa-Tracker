@@ -1,12 +1,17 @@
 name: Tests
 
 on:
+  # Pull requests are the fast gate: only `test` and `chrome` are required.
+  # The deeper accessibility, QA, E2E, WebKit and Lighthouse suites run
+  # nightly and on manual branch dispatches, so a skipped deep job is never a
+  # required check. A main push is the deploy event: the merged PR already ran
+  # the required checks, so main runs the fast test job and deploy only.
   push:
     branches: [main]
   pull_request:
   schedule:
-    # The full-route sweep also runs on pushes to main; the nightly run adds
-    # the second-engine check.
+    # The nightly run exercises the deep suites, including the second engine
+    # and Lighthouse, without blocking a merge. Chrome also runs here.
     - cron: '0 4 * * *'
   workflow_dispatch: {}
 
@@ -98,6 +103,10 @@ jobs:
         run: node tools/check-dead-code.mjs
 
   accessibility:
+    # Deep check, not a PR gate: run it nightly and on manual branch
+    # dispatches. Its condition excludes pull_request, and branch protection
+    # does not require it, so a skipped job cannot pass falsely.
+    if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && github.ref != 'refs/heads/main')
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
@@ -112,7 +121,18 @@ jobs:
       - name: Install dependencies
         run: npm ci --ignore-scripts
 
+      - name: Cache Playwright Chromium
+        uses: actions/cache@v6
+        with:
+          path: ~/.cache/ms-playwright
+          key: ${{ runner.os }}-playwright-chromium-${{ hashFiles('package-lock.json') }}
+          restore-keys: |
+            ${{ runner.os }}-playwright-chromium-
+
       - name: Install Chromium
+        # On a cache hit Playwright skips the browser download; on a miss or a
+        # partial cache it repairs the install. --with-deps still installs the
+        # system libraries that are not part of the browser cache.
         run: npx playwright install --with-deps chromium
 
       - name: Build static assets
@@ -143,10 +163,9 @@ jobs:
           exit 1
 
   lighthouse:
-    # Performance budgets gate pull requests and the temporary data branch's
-    # required Tests run before its checked commit is pushed to main. A
-    # production dispatch uses the checks already attached to the data commit.
-    if: github.event_name == 'pull_request' || (github.event_name == 'workflow_dispatch' && github.ref != 'refs/heads/main')
+    # Deep check, not a PR gate: performance budgets run nightly and on manual
+    # branch dispatches. Their condition excludes pull_request.
+    if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && github.ref != 'refs/heads/main')
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -176,11 +195,10 @@ jobs:
           if-no-files-found: ignore
 
   qa-sweep:
-    # The full-route pass covers every sitemap URL at both target widths. It is
-    # separate from the focused accessibility job because a route-level layout
-    # or link regression should fail with its own named check. It runs on pull
-    # requests, the nightly schedule, manual dispatch and every code push to
-    # main, so the route sweep guards the branch Cloudflare Pages deploys.
+    # Deep check, not a PR gate: the full-route pass covers every sitemap URL
+    # at both target widths nightly and on manual branch dispatches. Its
+    # condition excludes pull_request, and it is not a required check.
+    if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && github.ref != 'refs/heads/main')
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -195,7 +213,18 @@ jobs:
       - name: Install dependencies
         run: npm ci --ignore-scripts
 
+      - name: Cache Playwright Chromium
+        uses: actions/cache@v6
+        with:
+          path: ~/.cache/ms-playwright
+          key: ${{ runner.os }}-playwright-chromium-${{ hashFiles('package-lock.json') }}
+          restore-keys: |
+            ${{ runner.os }}-playwright-chromium-
+
       - name: Install Chromium
+        # On a cache hit Playwright skips the browser download; on a miss or a
+        # partial cache it repairs the install. --with-deps still installs the
+        # system libraries that are not part of the browser cache.
         run: npx playwright install --with-deps chromium
 
       - name: Build static assets
@@ -229,6 +258,10 @@ jobs:
           exit 1
 
   e2e:
+    # Deep check, not a PR gate: interaction tests run nightly and on manual
+    # branch dispatches, so they do not add Chromium time to every PR. The
+    # condition excludes pull_request, and branch protection does not require it.
+    if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && github.ref != 'refs/heads/main')
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
@@ -243,7 +276,18 @@ jobs:
       - name: Install dependencies
         run: npm ci --ignore-scripts
 
+      - name: Cache Playwright Chromium
+        uses: actions/cache@v6
+        with:
+          path: ~/.cache/ms-playwright
+          key: ${{ runner.os }}-playwright-chromium-${{ hashFiles('package-lock.json') }}
+          restore-keys: |
+            ${{ runner.os }}-playwright-chromium-
+
       - name: Install Chromium
+        # On a cache hit Playwright skips the browser download; on a miss or a
+        # partial cache it repairs the install. --with-deps still installs the
+        # system libraries that are not part of the browser cache.
         run: npx playwright install --with-deps chromium
 
       - name: Run Chromium E2E
@@ -253,9 +297,9 @@ jobs:
     # macOS hosted runners can sit unassigned past the job timeout; this job
     # produced no steps and was cancelled at 15 minutes twice in a row. Ubuntu
     # runners are plentiful, and --with-deps installs WebKit's system libraries
-    # before the test. It runs on pull requests, the nightly schedule and manual
-    # dispatch, not every push.
-    if: github.event_name != 'push'
+    # before the test. It runs nightly and on manual branch dispatches, not on
+    # pull requests, a main push or a main dispatch.
+    if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && github.ref != 'refs/heads/main')
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -270,7 +314,18 @@ jobs:
       - name: Install dependencies
         run: npm ci --ignore-scripts
 
+      - name: Cache Playwright WebKit
+        uses: actions/cache@v6
+        with:
+          path: ~/.cache/ms-playwright
+          key: ${{ runner.os }}-playwright-webkit-${{ hashFiles('package-lock.json') }}
+          restore-keys: |
+            ${{ runner.os }}-playwright-webkit-
+
       - name: Install WebKit
+        # On a cache hit Playwright skips the browser download; on a miss or a
+        # partial cache it repairs the install. --with-deps still installs the
+        # system libraries that are not part of the browser cache.
         run: npx playwright install --with-deps webkit
 
       - name: Run WebKit chrome tests
@@ -279,6 +334,9 @@ jobs:
         run: npx playwright test chrome-tests.js --project="Mobile Safari" --timeout=120000 --workers=1
 
   chrome:
+    # One of the two required PR checks. It also runs nightly and on manual
+    # branch dispatches; a main push has already passed it on the merged PR.
+    if: github.event_name == 'pull_request' || github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && github.ref != 'refs/heads/main')
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
@@ -293,7 +351,18 @@ jobs:
       - name: Install dependencies
         run: npm ci --ignore-scripts
 
+      - name: Cache Playwright Chromium
+        uses: actions/cache@v6
+        with:
+          path: ~/.cache/ms-playwright
+          key: ${{ runner.os }}-playwright-chromium-${{ hashFiles('package-lock.json') }}
+          restore-keys: |
+            ${{ runner.os }}-playwright-chromium-
+
       - name: Install Chromium
+        # On a cache hit Playwright skips the browser download; on a miss or a
+        # partial cache it repairs the install. --with-deps still installs the
+        # system libraries that are not part of the browser cache.
         run: npx playwright install --with-deps chromium
 
       - name: Build static assets
@@ -328,10 +397,13 @@ jobs:
 
   deploy:
     name: Deploy production (main only)
-    # Direct upload replaces the Cloudflare Git integration. Every dispatch and
-    # push to main runs the jobs above; a failing browser gate skips this job.
+    # Direct upload replaces the Cloudflare Git integration. A push to main is
+    # the deploy event: its PR already passed the required `test` and `chrome`
+    # checks, so the fast test job is the only gate needed here. Branch
+    # protection enforces both checks on the PR; main-only dispatches stay on
+    # the same fast path.
     if: (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main'
-    needs: [test, accessibility, chrome, qa-sweep, e2e]
+    needs: [test]
     runs-on: ubuntu-latest
     timeout-minutes: 20
     permissions:

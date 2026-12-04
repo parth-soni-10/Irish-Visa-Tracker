@@ -2,8 +2,8 @@
  * Data publication contract.
  *
  * Every workflow that changes data/ must go through the protected-main PR
- * publisher. Direct pushes fail branch protection with "7 of 7 required status
- * checks are expected", which loses observations. Pin the publisher and the
+ * publisher. Direct pushes fail branch protection because the required PR
+ * checks are missing, which loses observations. Pin the publisher and the
  * approval/merge/deploy steps here; each workflow serializes only its own runs
  * so GitHub cannot replace a pending run from another schedule.
  */

@@ -24,8 +24,8 @@ Fork PRs are intentionally not previewed.
 - [ ] `npm run build`
 - [ ] `node --test tests/*.test.mjs` (and Python tests when `*.py` changed
       or data ingestion changed)
-- [ ] The seven required checks are green, or I explained why a check is
-      unavailable.
+- [ ] The two required checks (`test`, `chrome`) are green, or I explained
+      why one is unavailable.
 
 ## Data and security
 

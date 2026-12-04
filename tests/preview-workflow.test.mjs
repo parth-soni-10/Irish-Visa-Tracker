@@ -138,11 +138,36 @@ test('the trusted preview config mirrors wrangler.toml runtime and D1 settings',
   assert.match(preview, /--compatibility-flags nodejs_compat/);
 });
 
-test('the Tests workflow keeps the seven required job names', () => {
-  for (const job of ['test', 'accessibility', 'chrome', 'qa-sweep', 'e2e', 'webkit', 'lighthouse']) {
-    assert.match(tests, new RegExp(`^  ${job}:`, 'm'), `${job} must remain a stable required check`);
+function jobBlock(job) {
+  const lines = tests.split(/\r?\n/);
+  const start = lines.findIndex((line) => line === `  ${job}:`);
+  assert.ok(start >= 0, `${job} job missing`);
+  const end = lines.findIndex((line, index) => index > start && /^  [a-z0-9-]+:/.test(line));
+  return lines.slice(start, end === -1 ? undefined : end).join('\n');
+}
+
+test('the Tests workflow keeps two required PR checks and the deep suites', () => {
+  assert.match(tests, /^  pull_request:/m, 'the Tests workflow must run on pull requests');
+  for (const job of ['test', 'chrome', 'accessibility', 'qa-sweep', 'e2e', 'webkit', 'lighthouse']) {
+    assert.match(tests, new RegExp(`^  ${job}:`, 'm'), `${job} job missing`);
   }
   assert.doesNotMatch(tests, /^\s{2}preview:/m, 'preview deployment belongs in preview.yml');
+
+  assert.doesNotMatch(jobBlock('test'), /^    if:/m, 'the fast test job must run on every event');
+  assert.match(jobBlock('chrome'), /^    if:.*github\.event_name == 'pull_request'/m, 'chrome must remain a PR check');
+
+  for (const job of ['accessibility', 'qa-sweep', 'e2e', 'webkit', 'lighthouse']) {
+    const block = jobBlock(job);
+    const ifLine = block.split('\n').find((line) => line.trim().startsWith('if:')) || '';
+    assert.doesNotMatch(ifLine, /pull_request/, `${job} must not run on PRs`);
+    assert.match(ifLine, /github\.event_name == 'schedule'/, `${job} must run nightly`);
+    assert.match(ifLine, /github\.ref != 'refs\/heads\/main'/, `${job} must run on manual branch dispatch`);
+  }
+});
+
+test('main pushes deploy on the fast test job without repeating browser suites', () => {
+  const deploy = tests.slice(tests.indexOf('  deploy:'));
+  assert.match(deploy, /needs: \[test\]/, 'the main push deploy must need only the fast test job');
 });
 
 test('no workflow bypasses the protected data-publishing gate with a direct push', () => {

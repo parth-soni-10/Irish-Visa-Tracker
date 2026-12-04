@@ -140,7 +140,7 @@ jobs:
         # to. Invariants and the build still have to pass, so invalid data or
         # stale derived pages are never committed.
         #
-        # tools/publish-data-pr.sh opens a PR, gets the seven-check Tests gate
+        # tools/publish-data-pr.sh opens a PR, gets the required Tests gate
         # green, merges, and queues the deploy. It is the only writer allowed
         # to update main; direct pushes are rejected by branch protection.
         if: always() && steps.invariants.outcome == 'success' && steps.build.outcome == 'success'
