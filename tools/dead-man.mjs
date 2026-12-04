@@ -111,9 +111,14 @@ export function stamp1gIsStale(rows, now = Date.now()) {
  * without an observation. Older days with no row cannot be distinguished from
  * normal source gaps, so only carried rows are retained for them.
  */
-export function stamp1gMissingCompletedDays(rows, now = Date.now()) {
+export function stamp1gMissingCompletedDays(rows, now = Date.now(), reviewed = []) {
   const current = new Date(now);
   if (!Number.isFinite(current.getTime())) return [];
+  const reviewedDays = new Set(
+    (Array.isArray(reviewed) ? reviewed : [])
+      .map((gap) => isoDate(typeof gap === 'string' ? gap : gap && gap.date))
+      .filter(Boolean),
+  );
   const today = current.toISOString().slice(0, 10);
   const yesterday = new Date(Date.parse(`${today}T00:00:00Z`) - DAY_MS)
     .toISOString().slice(0, 10);
@@ -130,7 +135,7 @@ export function stamp1gMissingCompletedDays(rows, now = Date.now()) {
     }
   }
   if (!verified.has(yesterday)) unverified.add(yesterday);
-  return [...unverified].filter((day) => !verified.has(day)).sort();
+  return [...unverified].filter((day) => !verified.has(day) && !reviewedDays.has(day)).sort();
 }
 
 /** The oldest completed UTC day with no verified 1G row, or null. */
@@ -138,8 +143,8 @@ export function stamp1gMissingCompletedDay(rows, now = Date.now()) {
   return stamp1gMissingCompletedDays(rows, now)[0] || null;
 }
 
-export function formatMissingCompletedDay(rows, now = Date.now()) {
-  const days = stamp1gMissingCompletedDays(rows, now);
+export function formatMissingCompletedDay(rows, now = Date.now(), reviewed = []) {
+  const days = stamp1gMissingCompletedDays(rows, now, reviewed);
   if (!days.length) return '';
   const last = stamp1gLastVerified(rows, now);
   return `Stamp 1G: no verified observation for ${days.join(', ')} `

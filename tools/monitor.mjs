@@ -16,6 +16,9 @@
  * workflow's owner).
  */
 import process from 'node:process';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 import { sendAlert } from './alert-webhook.mjs';
 import {
@@ -32,6 +35,25 @@ import {
 } from './dead-man.mjs';
 
 const BASE_URL = String(process.env.MONITOR_BASE_URL || 'https://irishvisaupdatetracker.pages.dev').replace(/\/+$/, '');
+
+// A reviewed source gap is a day that was actually checked and genuinely had no
+// observation. Only those exact dates are excused, only while unexpired; any
+// other carried or missing day still fails the check.
+function reviewedSourceGaps(stream, today = new Date().toISOString().slice(0, 10)) {
+  try {
+    const file = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'data', 'known-gaps.json');
+    const ledger = JSON.parse(fs.readFileSync(file, 'utf8'));
+    return (ledger.gaps || [])
+      .filter((gap) => gap && gap.stream === stream)
+      .filter((gap) => !gap.expires || String(gap.expires).slice(0, 10) >= today)
+      .map((gap) => String(gap.date || '').slice(0, 10))
+      .filter(Boolean);
+  } catch {
+    return [];
+  }
+}
+
+const STAMP_1G_REVIEWED_GAPS = reviewedSourceGaps('stamp-1g');
 const failures = [];
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -95,8 +117,8 @@ async function checkStamp1G() {
     // the second missing day would hide the first whole day without data.
     // Carried days stay listed until a real observation for that date exists;
     // a later day's success must not hide the earlier gap.
-    if (stamp1gMissingCompletedDays(rows).length) {
-      failures.push(formatMissingCompletedDay(rows));
+    if (stamp1gMissingCompletedDays(rows, Date.now(), STAMP_1G_REVIEWED_GAPS).length) {
+      failures.push(formatMissingCompletedDay(rows, Date.now(), STAMP_1G_REVIEWED_GAPS));
       return false;
     }
     if (stamp1gIsStale(rows)) {

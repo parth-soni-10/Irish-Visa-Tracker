@@ -1616,8 +1616,12 @@ export function injectLatestReports(options = {}) {
 /** Write the one canonical official report-date / data-through / checked line
  *  into each office page. A tracker observation, when newer, is appended as a
  *  separate labelled sentence so it is never paired with the official count. */
-export function injectOfficeFreshness(options = {}) {
-  const assetsRoot = path.resolve(options.assetsRootDir || assetsRootDir);
+/** The exact history/footer blocks the build injects into the status page. */
+export function statusFreshnessBlocks(freshness = loadFreshness(assetsRootDir)) {
+  return { history: freshnessHistoryHTML(freshness), footer: freshnessFooterHTML(freshness) };
+}
+
+export function injectOfficeFreshness(options = {}) {  const assetsRoot = path.resolve(options.assetsRootDir || assetsRootDir);
   const dist = path.resolve(options.distDir || distDir);
   const freshness = loadFreshness(assetsRoot);
   for (const office of freshness.offices) {
@@ -1656,8 +1660,7 @@ export function injectOfficeFreshness(options = {}) {
   const statusPath = path.resolve(dist, 'status.html');
   if (fs.existsSync(statusPath)) {
     let html = fs.readFileSync(statusPath, 'utf8');
-    const history = freshnessHistoryHTML(freshness);
-    const footer = freshnessFooterHTML(freshness);
+    const { history, footer } = statusFreshnessBlocks(freshness);
     html = html.replace(
       /(<!-- freshness-history:start -->)[\s\S]*?(<!-- freshness-history:end -->)/i,
       `$1${history}$2`,
@@ -1667,6 +1670,22 @@ export function injectOfficeFreshness(options = {}) {
       `$1${footer}$2`,
     );
     fs.writeFileSync(statusPath, html);
+    // Keep the committed source page current as well. Tests read the source
+    // tree locally; before this the root status.html kept an old build's
+    // timestamps and the freshness test failed with a stale-page mismatch.
+    const sourceStatus = path.resolve(assetsRoot, 'status.html');
+    if (sourceStatus !== statusPath && fs.existsSync(sourceStatus)) {
+      let source = fs.readFileSync(sourceStatus, 'utf8');
+      source = source.replace(
+        /(<!-- freshness-history:start -->)[\s\S]*?(<!-- freshness-history:end -->)/i,
+        `$1${history}$2`,
+      );
+      source = source.replace(
+        /(<!-- freshness-footer:start -->)[\s\S]*?(<!-- freshness-footer:end -->)/i,
+        `$1${footer}$2`,
+      );
+      fs.writeFileSync(sourceStatus, source);
+    }
     injectStreamsSection(dist, loadStreamFreshness(assetsRoot));
   }
   console.log('Office pages: injected canonical freshness lines.');
@@ -1875,6 +1894,9 @@ async function main() {
   injectOfficePages();
   injectOfficeFreshness();
   injectLatestReports();
+  // The committed source status page feeds local tests and diffs; keep its
+  // injected report rows on the same data as the deployed copy.
+  injectLatestReports({ distDir: assetsRootDir });
   injectDailyToday();
   const dailyRecent = injectDailyRecent({ assetsRootDir, distDir });
   console.log(`Daily recent table: ${dailyRecent.written ? `${dailyRecent.days} day(s)` : dailyRecent.reason}.`);

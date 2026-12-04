@@ -202,6 +202,60 @@ async function loadIndexedDecisions(request, env) {
   return { decisions, offices };
 }
 
+// Search caches. They are built once when the decisions array is loaded and
+// reused for the life of the isolate's cache entry: lower-casing six fields and
+// sorting a number index per request was the dominant cost of a fuzzy scan over
+// ~71k rows.
+let numberIndexCache = null;
+
+function buildSearchCaches(decisions) {
+  const index = [];
+  for (const decision of decisions) {
+    if (!decision._search_fields) {
+      Object.defineProperty(decision, '_search_fields', {
+        value: {
+          number: String(decision.number || '').toLowerCase(),
+          visa_type: String(decision.visa_type || '').toLowerCase(),
+          embassy: String(decision.embassy || '').toLowerCase(),
+          country: String(decision.country || '').toLowerCase(),
+          decision: String(decision.decision || '').toLowerCase(),
+          application_date: String(decision.application_date || '').toLowerCase(),
+        },
+        enumerable: false,
+        writable: true,
+      });
+      Object.defineProperty(decision, '_digits', {
+        value: digitsOf(decision.number).replace(/^0+/, ''),
+        enumerable: false,
+        writable: true,
+      });
+    }
+    index.push(decision);
+  }
+  index.sort((a, b) => (a._digits < b._digits ? -1 : a._digits > b._digits ? 1 : 0));
+  numberIndexCache = index;
+}
+
+/** Decisions whose application number starts with a typed digit prefix. */
+function numberCandidates(decisions, queryDigits) {
+  const wanted = String(queryDigits || '').replace(/^0+/, '');
+  if (wanted.length < 6 || !numberIndexCache || numberIndexCache.length !== decisions.length) return null;
+  let lo = 0;
+  let hi = numberIndexCache.length;
+  while (lo < hi) {
+    const mid = (lo + hi) >> 1;
+    if (numberIndexCache[mid]._digits < wanted) lo = mid + 1;
+    else hi = mid;
+  }
+  const matches = [];
+  for (let i = lo; i < numberIndexCache.length; i += 1) {
+    const decision = numberIndexCache[i];
+    if (!decision._digits.startsWith(wanted)) break;
+    matches.push(decision);
+  }
+  return matches;
+}
+
 async function loadAllDecisions(request, env) {
   const now = Date.now();
   if (decisionsCache && (now - cacheTimestamp) < CACHE_TTL) {
@@ -210,6 +264,7 @@ async function loadAllDecisions(request, env) {
 
   const indexed = await loadIndexedDecisions(request, env);
   if (indexed) {
+    buildSearchCaches(indexed.decisions);
     decisionsCache = indexed.decisions;
     officesCache = indexed.offices;
     cacheTimestamp = Date.now();
@@ -314,7 +369,8 @@ async function loadAllDecisions(request, env) {
   const allDecisions = [...byKey.values()];
   allDecisions.sort((a, b) => new Date(b.date) - new Date(a.date));
 
-  decisionsCache = allDecisions;
+  buildSearchCaches(allDecisions);
+    decisionsCache = allDecisions;
   officesCache = offices;
   cacheTimestamp = Date.now();
   return { decisions: allDecisions, offices };
@@ -566,7 +622,7 @@ function fuzzySearch(decisions, query, filters) {
   // Score each decision on field-weighted term hits plus number proximity
   const scored = [];
   for (const decision of filtered) {
-    const fields = {
+    const fields = decision._search_fields || {
       number: String(decision.number || '').toLowerCase(),
       visa_type: String(decision.visa_type || '').toLowerCase(),
       embassy: String(decision.embassy || '').toLowerCase(),

@@ -1,0 +1,23 @@
+{
+  "reviewed_at": "2026-12-04",
+  "reviewed_by": "parth-soni-10",
+  "note": "Source days that were actually checked and genuinely had no new observation. A reviewed gap is displayed, never backfilled, and expires so it cannot hide a future outage.",
+  "gaps": [
+    {
+      "stream": "stamp-1g",
+      "date": "2026-12-01",
+      "reason": "ISD had published no new Stamp 1G processing date when the source was checked; the 2 December observation is carried forward.",
+      "owner": "parth-soni-10",
+      "reviewed_at": "2026-12-04",
+      "expires": "2026-12-18"
+    },
+    {
+      "stream": "stamp-1g",
+      "date": "2026-12-03",
+      "reason": "ISD had published no new Stamp 1G processing date when the source was checked; the 2 December observation is carried forward.",
+      "owner": "parth-soni-10",
+      "reviewed_at": "2026-12-04",
+      "expires": "2026-12-18"
+    }
+  ]
+}
