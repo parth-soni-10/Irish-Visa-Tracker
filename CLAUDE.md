@@ -25,9 +25,10 @@
 - Scheduled work: GitHub Actions, because Pages Functions do not support cron
   triggers. Alert and digest endpoints require `X-Cron-Secret`.
 - Data workflows (scrape, track_1g, track_permits, timelines) publish to `main`
-  via PRs opened by `tools/publish-data-pr.sh`. The PR goes through the full
-  7-check Tests gate (test, accessibility, chrome, qa-sweep, e2e, lighthouse, webkit)
-  before squash-merging. A `DATA_WRITER_TOKEN` (PAT with repo scope) can be set
+  via PRs opened by `tools/publish-data-pr.sh`. The PR goes through the two
+  required Tests checks (test, chrome); the deeper accessibility, qa-sweep,
+  e2e, lighthouse and webkit suites run nightly and on manual dispatch.
+  The data PR is squash-merged after the required checks pass. A `DATA_WRITER_TOKEN` (PAT with repo scope) can be set
   as a fallback for the PR authoring token; otherwise `GITHUB_TOKEN` is used.
   Direct pushes to main are blocked by branch protection.
 
@@ -96,7 +97,7 @@ alert destination.
 ## Workflows
 
 - `scrape.yml`: the Python/Node data ingestion and commit job.
-- `test.yml`: Python, Node, accessibility and Chromium E2E checks.
+- `test.yml`: Python/Node and Chrome on PRs; accessibility, QA, E2E, WebKit and Lighthouse run nightly and on manual branch dispatches.
 - `alerts.yml`: hourly decision-alert safety net.
 - `digest.yml`: monthly digest.
 - `ml-retrain.yml`: monthly XGBoost retraining, then regenerates

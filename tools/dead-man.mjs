@@ -97,8 +97,41 @@ export function stamp1gFinalAttemptReached(now = Date.now()) {
     && current.getUTCHours() * 60 + current.getUTCMinutes() >= FINAL_ATTEMPT_UTC_MINUTE;
 }
 
-export function stamp1gIsStale(rows, now = Date.now()) {
-  return stamp1gFinalAttemptReached(now) && stamp1gMissingDays(rows, now) >= 2;
+/**
+ * Dates a person has reviewed as an accepted, unresolved source gap.
+ *
+ * Only the named stream, only the exact date, and only while the review has not
+ * expired. The ledger suppresses the alert; it never creates a row.
+ */
+export function reviewableKnownGaps(ledger, { stream = 'stamp-1g', now = Date.now() } = {}) {
+  const today = new Date(now).toISOString().slice(0, 10);
+  const entries = ledger && ledger.streams && Array.isArray(ledger.streams[stream])
+    ? ledger.streams[stream]
+    : [];
+  const dates = new Set();
+  for (const entry of entries) {
+    const date = isoDate(entry && entry.date);
+    if (!date || date > today) continue;
+    if (entry.reviewed_at && String(entry.reviewed_at).slice(0, 10) > today) continue;
+    if (entry.expires_at && String(entry.expires_at).slice(0, 10) < today) continue;
+    dates.add(date);
+  }
+  return dates;
+}
+
+function gapSet(value) {
+  if (value instanceof Set) return value;
+  if (Array.isArray(value)) return new Set(value);
+  return new Set();
+}
+
+export function stamp1gIsStale(rows, now = Date.now(), { knownGaps = [] } = {}) {
+  if (!stamp1gFinalAttemptReached(now) || stamp1gMissingDays(rows, now) < 2) return false;
+  // With a ledger, a run is stale only when at least one completed day is
+  // missing and has not been reviewed. Two reviewed gaps in a row are quiet;
+  // a third, unreviewed day still alerts.
+  if (!gapSet(knownGaps).size) return true;
+  return stamp1gMissingCompletedDays(rows, now, { knownGaps }).length > 0;
 }
 
 /**
@@ -111,9 +144,10 @@ export function stamp1gIsStale(rows, now = Date.now()) {
  * without an observation. Older days with no row cannot be distinguished from
  * normal source gaps, so only carried rows are retained for them.
  */
-export function stamp1gMissingCompletedDays(rows, now = Date.now()) {
+export function stamp1gMissingCompletedDays(rows, now = Date.now(), { knownGaps = [] } = {}) {
   const current = new Date(now);
   if (!Number.isFinite(current.getTime())) return [];
+  const gaps = gapSet(knownGaps);
   const today = current.toISOString().slice(0, 10);
   const yesterday = new Date(Date.parse(`${today}T00:00:00Z`) - DAY_MS)
     .toISOString().slice(0, 10);
@@ -130,16 +164,18 @@ export function stamp1gMissingCompletedDays(rows, now = Date.now()) {
     }
   }
   if (!verified.has(yesterday)) unverified.add(yesterday);
-  return [...unverified].filter((day) => !verified.has(day)).sort();
+  return [...unverified]
+    .filter((day) => !verified.has(day) && !gaps.has(day))
+    .sort();
 }
 
 /** The oldest completed UTC day with no verified 1G row, or null. */
-export function stamp1gMissingCompletedDay(rows, now = Date.now()) {
-  return stamp1gMissingCompletedDays(rows, now)[0] || null;
+export function stamp1gMissingCompletedDay(rows, now = Date.now(), options = {}) {
+  return stamp1gMissingCompletedDays(rows, now, options)[0] || null;
 }
 
-export function formatMissingCompletedDay(rows, now = Date.now()) {
-  const days = stamp1gMissingCompletedDays(rows, now);
+export function formatMissingCompletedDay(rows, now = Date.now(), options = {}) {
+  const days = stamp1gMissingCompletedDays(rows, now, options);
   if (!days.length) return '';
   const last = stamp1gLastVerified(rows, now);
   return `Stamp 1G: no verified observation for ${days.join(', ')} `

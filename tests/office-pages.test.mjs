@@ -85,7 +85,7 @@ test("office pages carry unique crawl metadata and working schema (+2 more)", as
   await (async () => {
   for (const page of PAGES) {
     const html = await read(page.file);
-    assert.match(html, new RegExp(`\\?tracker=visa&amp;tab=search&amp;office=${page.slug}`, "i"), page.file);
+    assert.match(html, new RegExp(`/visa\\?tab=search(?:&amp;|&)office=${page.slug}`, "i"), page.file);
     assert.match(html, /<label[^>]*>Search by application number<\/label>/, page.file);
     assert.match(html, /Cite this page:/, page.file);
     for (const other of PAGES) {

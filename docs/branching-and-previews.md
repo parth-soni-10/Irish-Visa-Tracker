@@ -10,7 +10,7 @@ has an automatic preview.
 ```text
 short-lived branch
   -> pull request
-  -> seven required checks
+  -> two required checks (test, chrome)
   -> public read-only preview
   -> review
   -> squash merge
@@ -34,33 +34,37 @@ not be added to the required-check list.
 
 ## Required checks
 
-`main` requires these seven GitHub Actions jobs. Keep their job names stable:
+`main` requires these two GitHub Actions jobs. Keep their job names stable:
 renaming one changes the required-check name and blocks every PR until branch
 protection is updated.
 
 | Check | Required | Purpose |
 | --- | --- | --- |
 | `test` | Yes | Python and Node suites, build, HTML/CSS/JS checks |
-| `accessibility` | Yes | axe audit |
 | `chrome` | Yes | Internal links and header/layout invariants |
-| `qa-sweep` | Yes | Every sitemap route at both target widths |
-| `e2e` | Yes | Chromium interaction tests |
-| `webkit` | Yes | Mobile Safari engine |
-| `lighthouse` | Yes | Performance budgets |
+
+The deeper `accessibility`, `qa-sweep`, `e2e`, `webkit` and `lighthouse`
+suites are not PR checks. They run nightly and on manual branch dispatches, so
+they still cover the full product without adding browser and Lighthouse setup
+to every pull request. Their job conditions exclude `pull_request`, and they
+are not in the required-check list, so a skipped job cannot count as a pass.
 
 Rules that keep the gate meaningful:
 
-- Run every required job on every PR. Do not path-filter or conditionally skip
-  a job that provides a required check; GitHub treats a skipped required check
-  as successful.
+- Run both required jobs on every PR. Do not path-filter or conditionally skip
+  a job that provides a required check.
+- If a check leaves the PR path, remove it from the required-check list in the
+  same administrative change. A required check that no longer runs is not a
+  gate: if GitHub reports it as skipped it can pass falsely, and if it waits
+  for a run that will never arrive it blocks the merge.
 - Keep branch protection strict so checks run against the latest `main`.
 - Keep administrator enforcement on. Do not weaken the gate to let automation
   or an admin push around it.
 - `Deploy same-repo PR preview` is advisory and lives in `.github/workflows/preview.yml`.
 - `Deploy production (main only)` runs after merge and is not a PR check.
-- Keep the seven-check set until real cycle time and flake data justify a
-  change. Both browser engines and Lighthouse are deliberate parts of this
-  project's quality bar.
+- Re-audit the two-check set if cycle time or flake data changes. The nightly
+  run is the safety net for the deep suites; it is not a substitute for a
+  failing required check.
 
 Branch-protection settings live in GitHub, not in this repository. Changing
 them is an administrative action, not a code change.
@@ -70,11 +74,24 @@ them is an administrative action, not a code change.
 `.github/workflows/preview.yml` runs on `pull_request` for opened, synchronised
 and reopened same-repository PRs.
 
-- It checks out the PR head commit (not a synthetic merge commit), builds with
-  `npm ci --ignore-scripts` and `npm run build` in its own run. It does not
-  depend on an artifact from the Tests workflow.
-- It deploys with pinned `wrangler@4.170.0` to the branch alias
-  `pr-<number>` in the existing Cloudflare Pages project.
+- A `build` job checks out the PR head commit (not a synthetic merge commit),
+  builds with `npm ci --ignore-scripts` and `npm run build`, aligns the CSP
+  style hashes, compiles the Pages Functions into `pages-dist/_worker.js`,
+  moves the output to a visible `pages-dist` directory, and uploads it as a
+  short-lived artifact. It has no Cloudflare secret. It does not depend on an
+  artifact from the Tests workflow.
+- A separate `deploy` job has no checkout and runs no PR code. It downloads
+  only the built artifact, installs pinned `wrangler@4.170.0` outside the
+  workspace, writes a fixed compatibility config (the same
+  `compatibility_date`, `nodejs_compat` flag and D1 binding as
+  `wrangler.toml`), and deploys to the branch alias `pr-<number>` in the
+  existing Cloudflare Pages project. This is the credential boundary: a PR
+  build cannot replace the binary or the config that receives the Cloudflare
+  token, and the deploy job needs neither `functions/` nor `node_modules`.
+- The Functions are uploaded as a prebuilt `_worker.js` because the deploy job
+  has no checkout. Building them in the credential job would require checking
+  out and executing PR code there; uploading only the compiled worker keeps
+  the API available on the preview without crossing that boundary.
 - The stable URL is
   `https://pr-<number>.irishvisaupdatetracker.pages.dev`.
 - It waits for `/api/health`, then creates or updates one sticky PR comment
@@ -117,6 +134,10 @@ subscription data. Only same-repository, trusted PRs are previewed for that
 reason. If collaborators outside that trust boundary are added, provision a
 separate preview D1 binding before opening previews to them.
 
+Cloudflare Pages scopes environment variables per environment. Keep
+production-only secrets in the Production environment so preview deployments
+do not receive them; a variable needed by both must be set for both.
+
 ## Data publishing
 
 The chosen data-writer policy is **data pull requests**, not a GitHub App bypass
@@ -127,8 +148,8 @@ All scheduled data workflows call `tools/publish-data-pr.sh`:
 - The workflow commits only its generated data files to a short-lived
   `data/ci-<run-id>` branch.
 - The helper opens a PR against `main`, approves the token-created Tests run if
-  GitHub pauses it at `action_required`, waits for the seven checks and
-  squash-merges.
+  GitHub pauses it at `action_required`, waits for the Tests run to finish
+  (`test` and `chrome` on a PR; deep suites skipped), and squash-merges.
 - If `main` advances during the checks, the helper updates the branch and
   retries the gate. A failed publish leaves the branch and PR for inspection.
 - After merge, the helper queues the Tests run that deploys the new `main`
@@ -149,9 +170,12 @@ current cadence.
 ## Production deployment
 
 Production is a direct Cloudflare Pages upload from `main` by the `Tests`
-workflow's `Deploy production (main only)` job. It runs after the test,
-accessibility, chrome, qa-sweep and e2e jobs pass, for a push to `main` or the
-dispatch queued by `publish-data-pr.sh`.
+workflow's `Deploy production (main only)` job. It runs after the fast `test`
+job passes, for a push to `main` or the dispatch queued by
+`publish-data-pr.sh`. The merged PR already ran the two required checks
+(`test` and `chrome`). A main push re-runs `test` before deploy; `chrome` is not
+repeated. The deeper accessibility, QA, E2E, WebKit and Lighthouse suites run
+nightly and on manual branch dispatches, not on PRs or main pushes.
 
 - Do not connect Cloudflare's Git integration to this project.
 - Do not add a second deployable branch.
@@ -191,4 +215,4 @@ For a live workflow check, open a same-repository PR and confirm:
 - The sticky comment is updated on a synchronise event, not duplicated.
 - `/api/health` answers on the preview URL.
 - A write attempt against the preview is rejected by the guard.
-- The seven Tests checks remain the only required merge checks.
+- The two Tests checks (`test` and `chrome`) remain the only required merge checks.

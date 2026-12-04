@@ -5,24 +5,28 @@
     {
       "id": "stamp-1g",
       "name": "Stamp 1G processing dates",
-      "status": "failed",
-      "status_tone": "error",
+      "status": "skipped",
+      "status_tone": "warn",
       "cadence_days": 1,
       "expected_runs_per_day": 7,
       "last_success_at": "2026-12-02T23:43:49.000Z",
       "last_verified_at": "2026-12-02T23:43:49.000Z",
       "last_attempt_at": "2026-12-04T03:57:47.172Z",
       "next_due_at": "2026-12-03T23:43:49.000Z",
-      "age_days": 1,
+      "age_days": 2,
       "stale": false,
-      "failure_reason": "Stamp 1G: no verified observation for 2026-12-01, 2026-12-03 (a later day does not clear a carried day)",
+      "failure_reason": "the live page answered HTTP 403 Cloudflare challenge; the newest Internet Archive capture is too old. Nothing was written; check the page manually: https://www.irishimmigration.ie/registering-your-immigration-permission/how-to-renew-your-current-permission/renewing-your-registration-permission-if-you-live-in-the-republic-of-ireland/ (2 consecutive day(s) without a verified read)",
       "last_outcome": "skipped",
       "last_reason": "the live page answered HTTP 403 Cloudflare challenge; the newest Internet Archive capture is too old. Nothing was written; check the page manually: https://www.irishimmigration.ie/registering-your-immigration-permission/how-to-renew-your-current-permission/renewing-your-registration-permission-if-you-live-in-the-republic-of-ireland/ (2 consecutive day(s) without a verified read)",
       "last_actor": "parth-soni-10",
       "source": "irishimmigration.ie",
       "workflow": "track_1g.yml",
       "runbook": "docs/runbooks/stamp-1g.md",
-      "data_file": "stamp_1g.json"
+      "data_file": "stamp_1g.json",
+      "known_gaps": [
+        "2026-12-01",
+        "2026-12-03"
+      ]
     },
     {
       "id": "work-permits",
@@ -44,7 +48,8 @@
       "source": "enterprise.gov.ie",
       "workflow": "track_permits.yml",
       "runbook": "docs/runbooks/work-permits.md",
-      "data_file": "work_permits.json"
+      "data_file": "work_permits.json",
+      "known_gaps": []
     },
     {
       "id": "community-timelines",
@@ -57,7 +62,7 @@
       "last_verified_at": "2026-11-08T15:10:00.000Z",
       "last_attempt_at": "2026-12-03T20:13:47.371Z",
       "next_due_at": "2026-12-04T20:13:47.371Z",
-      "age_days": 0,
+      "age_days": 1,
       "stale": false,
       "failure_reason": "",
       "last_outcome": "success",
@@ -66,7 +71,8 @@
       "source": "community submissions",
       "workflow": "timelines.yml",
       "runbook": "docs/runbooks/community-timelines.md",
-      "data_file": "community_timelines.json"
+      "data_file": "community_timelines.json",
+      "known_gaps": []
     },
     {
       "id": "source-contract",
@@ -75,10 +81,10 @@
       "status_tone": "",
       "cadence_days": 1,
       "expected_runs_per_day": 1,
-      "last_success_at": "2026-12-03T15:42:40.003Z",
-      "last_verified_at": "2026-12-03T15:42:40.003Z",
+      "last_success_at": "2026-12-04T00:30:37.351Z",
+      "last_verified_at": "2026-12-04T00:30:37.351Z",
       "last_attempt_at": "",
-      "next_due_at": "2026-12-04T15:42:40.003Z",
+      "next_due_at": "2026-12-05T00:30:37.351Z",
       "age_days": 1,
       "stale": false,
       "failure_reason": "",
@@ -88,7 +94,8 @@
       "source": "official office pages",
       "workflow": "source-contract.yml",
       "runbook": "docs/runbooks/source-contracts.md",
-      "data_file": "source-contracts.json"
+      "data_file": "source-contracts.json",
+      "known_gaps": []
     }
   ]
 }

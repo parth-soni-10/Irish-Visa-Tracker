@@ -31,6 +31,9 @@ probe must leave evidence.
   the probe stays green and writes the blocked office into the status file.
   `--accept` carries that office's previous baseline entry forward, so a
   temporary block cannot erase it.
+- `source_fallbacks`: offices that answered with a page or archive note instead
+  of a fresh file (for example a Dublin archive capture). This is diagnostic
+  evidence in the status file; it does not change the outcome.
 - `unaccepted_baseline`: the probe has no hash/rows to compare. This is blind,
   not healthy.
 

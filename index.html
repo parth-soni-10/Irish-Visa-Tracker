@@ -145,6 +145,7 @@
     <!-- Web Push: the public VAPID key is supplied by /api/config. The
          subscription is created only from a user gesture, then posted to the
          anonymous per-application endpoint. -->
+    <script src="/scripts/legacy-tracker-redirect.js" defer data-bundle-skip></script>
     <script src="/scripts/index-loader.js" defer data-bundle-skip></script>
     <script src="/scripts/index-push.js" defer data-deferred></script>
 
@@ -160,7 +161,7 @@
       </a>
       <nav class="sitebar-nav" aria-label="Site">
         <a href="/" aria-current="page">Search</a>
-        <a href="/?tab=alerts">Alerts</a>
+        <a href="/visa?tab=alerts">Alerts</a>
         <details class="sitebar-more sitebar-offices">
           <summary>Offices</summary>
           <div class="sitebar-more-panel">
@@ -221,7 +222,7 @@
         <div class="sitebar-more-panel sitebar-mobile-panel">
           <p class="sitebar-mobile-title">Tracker</p>
           <a href="/" aria-current="page">Search</a>
-          <a href="/?tab=alerts">Alerts</a>
+          <a href="/visa?tab=alerts">Alerts</a>
           <p class="sitebar-mobile-title">Offices</p>
           <a href="/new-delhi-visa-decisions">New Delhi visa decisions</a>
           <a href="/beijing-visa-decisions">Beijing visa decisions</a>
@@ -269,9 +270,9 @@
     </div>
   </header>
   <nav class="mobile-quicknav" aria-label="Quick actions">
-    <a href="/?tracker=visa&amp;tab=search">Search</a>
+    <a href="/visa?tab=search">Search</a>
     <a href="/daily-summaries">Daily</a>
-    <a href="/?tracker=visa&amp;tab=alerts">Alerts</a>
+    <a href="/visa?tab=alerts">Alerts</a>
   </nav>
   <!-- site-chrome:end -->
     <main id="visa-dash" tabindex="-1">
@@ -334,7 +335,7 @@
         <p class="static-today" data-today-line>As of 25 November 2026, an official decision file dated today has been published.</p>
         <p class="static-india" data-india-line><strong>India:</strong> <a href="/new-delhi-visa-decisions">New Delhi Irish visa decisions</a> — latest official file 24 November 2026, 43,937 decisions.</p>
         <p class="static-nav"><a href="/irish-visa-decisions-today">Irish visa decisions today — all six offices</a> &middot; <a href="/decisions">Irish visa decisions by date</a> &middot; <a href="/help#check-status">check application status</a> &middot; <a href="/vfs-tracking">track on VFS Global</a></p>
-        <p class="static-alert"><strong>Free decision alerts.</strong> Get a free Telegram message the day your number is published. No account, no fee. <a href="/?tracker=visa&amp;tab=alerts">Set up alerts</a>.</p>
+        <p class="static-alert"><strong>Free decision alerts.</strong> Get a free Telegram message the day your number is published. No account, no fee. <a href="/visa?tab=alerts">Set up alerts</a>.</p>
         <p class="static-lede">
           The <strong>Irish Visa Decision Tracker</strong> (also known as the Irish Visa Update
           Tracker) is an independent, unofficial record of visa decisions published by

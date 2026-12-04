@@ -140,7 +140,7 @@ test("deploy office-page injection writes current manifest data into a temporary
 
     assert.match(
       html,
-      new RegExp(`href="/\\?tracker=visa&amp;tab=search&amp;office=${escapeRegExp(office.slug)}"`),
+      new RegExp(`href="/visa\\?tab=search(?:&amp;|&)office=${escapeRegExp(office.slug)}"`),
       `${file}: missing office-preselected Search CTA`,
     );
 

@@ -1323,7 +1323,7 @@ function dataPage(data) {
     ['/data/reports/index.json', 'Official report archive', 'Dated official reports with counts, approval shares, checksums and source files.', 'Each data refresh'],
     ['/data/study/office-summary.csv', 'Office summary CSV', 'Latest-file totals by office for the data study.', 'Each deploy'],
     ['/data/study/monthly-volume.csv', 'Monthly volume CSV', 'Dated publication volume by office and month.', 'Each deploy'],
-    ['/official-file-feed.json', 'Official file feed', 'JSON Feed of newly published official files. No applicant rows.', 'Each data refresh'],
+    ['/official-file-feed.json', 'Official file feed', 'JSON Feed of newly published official files, or new snapshots for offices that publish only a page. No applicant rows.', 'Each data refresh'],
   ];
   const jsonLd = {
     '@context': 'https://schema.org',

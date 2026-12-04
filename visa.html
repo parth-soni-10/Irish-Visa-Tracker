@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Visa decision search | Irish Visa Decision Tracker</title>
+<meta name="theme-color" content="#ffffff">
+<meta name="google-site-verification" content="HkazW2pbKNbaIJp901Sa-uoQz8MDAvnu9Sk01uhfFCo">
+<meta name="description" content="Search the published Irish visa decision files of six offices by application number.">
+<link rel="canonical" href="https://irishvisaupdatetracker.pages.dev/">
+<link rel="manifest" href="/manifest.json">
+<link rel="apple-touch-icon" href="/icon-192.png">
+<link rel="alternate" type="text/markdown" href="/index.md" title="Markdown version">
+<link rel="alternate" type="application/rss+xml" title="Irish visa official file feed" href="/feed.xml">
+<link rel="alternate" type="application/feed+json" title="Irish visa official file feed (JSON)" href="/official-file-feed.json">
+<link rel="describedby" href="/llms.txt" type="text/plain">
+<meta property="og:site_name" content="Irish Visa Decision Tracker">
+<meta property="og:title" content="Ireland Visa Decisions Today — All 6 Offices">
+<meta property="og:description" content="Check Ireland visa decisions across all six offices by application number, with the latest official file date, approved and refused counts and processing queues.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://irishvisaupdatetracker.pages.dev/">
+<meta property="og:image" content="https://irishvisaupdatetracker.pages.dev/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Irish Visa Decision Tracker dashboard">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Ireland Visa Decisions Today — All 6 Offices">
+<meta name="twitter:description" content="Check Ireland visa decisions across all six offices by application number, with the latest official file date, approved and refused counts and processing queues.">
+<meta name="twitter:image" content="https://irishvisaupdatetracker.pages.dev/og-image.png">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": "https://irishvisaupdatetracker.pages.dev/#organization",
+      "name": "Irish Visa Decision Tracker",
+      "alternateName": "Irish Visa Update Tracker",
+      "url": "https://irishvisaupdatetracker.pages.dev/",
+      "description": "An independent, unofficial tracker for visa decisions published by six Irish visa offices, plus Stamp 1G and employment-permit processing dates.",
+      "logo": {
+        "@type": "ImageObject",
+        "url": "https://irishvisaupdatetracker.pages.dev/icon-512.png",
+        "width": 512,
+        "height": 512
+      },
+      "email": "soni.soni.parth@gmail.com",
+      "founder": { "@type": "Person", "name": "Parth Soni" },
+      "contactPoint": {
+        "@type": "ContactPoint",
+        "contactType": "customer support",
+        "email": "soni.soni.parth@gmail.com",
+        "url": "https://irishvisaupdatetracker.pages.dev/contact",
+        "availableLanguage": ["English"]
+      },
+      "address": {
+        "@type": "PostalAddress",
+        "addressLocality": "Dublin",
+        "addressCountry": "IE"
+      },
+      "sameAs": ["https://github.com/parth-soni-10/Irish-Visa-Tracker"]
+    },
+    {
+      "@type": "WebSite",
+      "@id": "https://irishvisaupdatetracker.pages.dev/#website",
+      "name": "Irish Visa Decision Tracker",
+      "url": "https://irishvisaupdatetracker.pages.dev/",
+      "inLanguage": "en",
+      "publisher": { "@id": "https://irishvisaupdatetracker.pages.dev/#organization" }
+    },
+    {
+      "@type": "SoftwareApplication",
+      "@id": "https://irishvisaupdatetracker.pages.dev/#app",
+      "name": "Irish Visa Decision Tracker",
+      "url": "https://irishvisaupdatetracker.pages.dev/",
+      "applicationCategory": "UtilitiesApplication",
+      "operatingSystem": "Any",
+      "isAccessibleForFree": true,
+      "description": "Search Irish visa decisions by application number across all six offices, with official file dates, approved/refused counts, and Stamp 1G and employment-permit processing dates.",
+      "offers": { "@type": "Offer", "price": "0", "priceCurrency": "EUR" },
+      "author": { "@type": "Person", "name": "Parth Soni" },
+      "publisher": { "@id": "https://irishvisaupdatetracker.pages.dev/#organization" },
+      "featureList": [
+        "Search visa decisions by application number",
+        "Daily approved and refused summaries",
+        "Stamp 1G processing dates and lag trends",
+        "Employment-permit processing dates by category",
+        "Community-reported timelines with public JSON endpoints"
+      ]
+    }
+    ,
+    {
+      "@type": "Dataset",
+      "@id": "https://irishvisaupdatetracker.pages.dev/#dataset-visa-decisions",
+      "name": "Irish Visa Decision Tracker — Embassy of Ireland New Delhi visa decisions",
+      "description": "Daily approved/refused visa decisions published by the Embassy of Ireland in New Delhi, as [date, application number, decision] rows.",
+      "url": "https://irishvisaupdatetracker.pages.dev/data/visa_decisions.json",
+      "encodingFormat": "application/json",
+      "isAccessibleForFree": true,
+      "creator": { "@type": "Organization", "@id": "https://irishvisaupdatetracker.pages.dev/#organization", "name": "Irish Visa Decision Tracker", "url": "https://irishvisaupdatetracker.pages.dev/" },
+      "license": "https://irishvisaupdatetracker.pages.dev/terms",
+      "publisher": { "@id": "https://irishvisaupdatetracker.pages.dev/#organization" },
+      "dateModified": "2026-11-25"
+    },
+    {
+      "@type": "Dataset",
+      "@id": "https://irishvisaupdatetracker.pages.dev/#dataset-stamp-1g",
+      "name": "Irish Visa Decision Tracker — Stamp 1G processing dates",
+      "description": "ISD Stamp 1G processing queue observations: run_date, processing_date, lag_days, lag_weeks and category.",
+      "url": "https://irishvisaupdatetracker.pages.dev/data/stamp_1g.json",
+      "encodingFormat": "application/json",
+      "isAccessibleForFree": true,
+      "creator": { "@type": "Organization", "@id": "https://irishvisaupdatetracker.pages.dev/#organization", "name": "Irish Visa Decision Tracker", "url": "https://irishvisaupdatetracker.pages.dev/" },
+      "license": "https://irishvisaupdatetracker.pages.dev/terms",
+      "publisher": { "@id": "https://irishvisaupdatetracker.pages.dev/#organization" },
+      "dateModified": "2026-11-25"
+    },
+    {
+      "@type": "Dataset",
+      "@id": "https://irishvisaupdatetracker.pages.dev/#dataset-work-permits",
+      "name": "Irish Visa Decision Tracker — Employment permit processing dates",
+      "description": "DETE employment-permit processing dates by category: run_date, category, processing_date, lag_days and lag_weeks.",
+      "url": "https://irishvisaupdatetracker.pages.dev/data/work_permits.json",
+      "encodingFormat": "application/json",
+      "isAccessibleForFree": true,
+      "creator": { "@type": "Organization", "@id": "https://irishvisaupdatetracker.pages.dev/#organization", "name": "Irish Visa Decision Tracker", "url": "https://irishvisaupdatetracker.pages.dev/" },
+      "license": "https://irishvisaupdatetracker.pages.dev/terms",
+      "publisher": { "@id": "https://irishvisaupdatetracker.pages.dev/#organization" },
+      "dateModified": "2026-11-25"
+    }
+  ]
+}
+</script>
+<!-- Website icons. The tab icon is the app's own "approved" mark and the
+     apple-touch-icon is the same mark at 180px, full-bleed because iOS applies
+     its own mask. Both are same-origin, which is all img-src 'self' needs. -->
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+    <link rel="stylesheet" href="analytics-chart.css" data-deferred />
+    <link rel="stylesheet" href="site-chrome.css" />
+    <link rel="stylesheet" href="/styles/index.css">
+    <link rel="stylesheet" href="/styles/blueprint.css">
+
+
+    <!-- Web Push: the public VAPID key is supplied by /api/config. The
+         subscription is created only from a user gesture, then posted to the
+         anonymous per-application endpoint. -->
+    <script src="/scripts/index-loader.js" defer data-bundle-skip></script>
+    <script src="/scripts/index-push.js" defer data-deferred></script>
+
+  <meta name="robots" content="noindex, follow">
+</head>
+<body class="home-page">
+  <!-- site-chrome:start -->
+  <a class="skip-link" href="#visa-dash">Skip to tracker</a>
+  <header class="sitebar">
+    <div class="sitebar-inner">
+      <a class="brand" href="/" aria-label="Irish Visa Decision Tracker home">
+        <img src="/icon.svg" alt="" width="24" height="24">
+        <span>Irish Visa Decision Tracker</span>
+      </a>
+      <nav class="sitebar-nav" aria-label="Site">
+        <a href="/" aria-current="page">Search</a>
+        <a href="/visa?tab=alerts">Alerts</a>
+        <details class="sitebar-more sitebar-offices">
+          <summary>Offices</summary>
+          <div class="sitebar-more-panel">
+            <a href="/new-delhi-visa-decisions">New Delhi visa decisions</a>
+            <a href="/beijing-visa-decisions">Beijing visa decisions</a>
+            <a href="/abu-dhabi-visa-decisions">Abu Dhabi visa decisions</a>
+            <a href="/abuja-visa-decisions">Abuja visa decisions</a>
+            <a href="/ankara-visa-decisions">Ankara visa decisions</a>
+            <a href="/dublin-visa-decisions">Dublin visa decisions</a>
+          </div>
+        </details>
+        <a href="/daily-summaries">Daily summaries</a>
+        <a href="/visa-processing-times">Processing times</a>
+        <a href="/decisions">Decisions by date</a>
+        <a href="/about">About</a>
+        <details class="sitebar-more">
+          <summary>More</summary>
+          <div class="sitebar-more-panel">
+            <a href="/status">Data status</a>
+            <a href="/monthly-report">Monthly report</a>
+            <a href="/data-study">Data study</a>
+            <a href="/reports">Report archive</a>
+            <a href="/when-are-visa-decisions-published">Publication schedule</a>
+            <a href="/refusal-reasons">Refusal reasons</a>
+            <a href="/wait-times">Community wait times</a>
+            <a href="/stamp-1g-processing-dates">Stamp 1G</a>
+            <a href="/employment-permit-processing-dates">Employment permits</a>
+            <a href="/vfs-tracking">VFS tracking</a>
+            <a href="/help">Help</a>
+            <a href="/feedback">Feedback</a>
+            <a href="/contact">Contact</a>
+            <a href="/privacy">Privacy</a>
+            <a href="/terms">Terms</a>
+            <a href="/agent-widget">Agent widget</a>
+            <a href="/seasonal">Seasonal guides</a>
+          </div>
+        </details>
+        <details class="sitebar-prefs">
+          <summary>Preferences</summary>
+          <div class="sitebar-more-panel sitebar-prefs-panel">
+            <div class="sitebar-pref-row">
+              <span class="sitebar-pref-label">Time zone</span>
+              <button class="sitebar-pref-button" type="button" data-time-mode-toggle data-mode="local" aria-pressed="true">
+                <span data-time-mode-label>Local</span>
+              </button>
+            </div>
+            <div class="sitebar-pref-row">
+              <span class="sitebar-pref-label">Theme</span>
+              <button class="sitebar-pref-button" type="button" data-theme-toggle aria-pressed="false">
+                <span data-theme-label>Light</span>
+              </button>
+            </div>
+          </div>
+        </details>
+      </nav>
+      <details class="sitebar-mobile">
+        <summary><span class="sitebar-mobile-bars" aria-hidden="true"></span>Menu</summary>
+        <div class="sitebar-more-panel sitebar-mobile-panel">
+          <p class="sitebar-mobile-title">Tracker</p>
+          <a href="/" aria-current="page">Search</a>
+          <a href="/visa?tab=alerts">Alerts</a>
+          <p class="sitebar-mobile-title">Offices</p>
+          <a href="/new-delhi-visa-decisions">New Delhi visa decisions</a>
+          <a href="/beijing-visa-decisions">Beijing visa decisions</a>
+          <a href="/abu-dhabi-visa-decisions">Abu Dhabi visa decisions</a>
+          <a href="/abuja-visa-decisions">Abuja visa decisions</a>
+          <a href="/ankara-visa-decisions">Ankara visa decisions</a>
+          <a href="/dublin-visa-decisions">Dublin visa decisions</a>
+          <a href="/daily-summaries">Daily summaries</a>
+          <a href="/visa-processing-times">Processing times</a>
+          <a href="/decisions">Decisions by date</a>
+          <a href="/about">About</a>
+          <p class="sitebar-mobile-title">More</p>
+          <a href="/status">Data status</a>
+          <a href="/monthly-report">Monthly report</a>
+          <a href="/data-study">Data study</a>
+          <a href="/reports">Report archive</a>
+          <a href="/when-are-visa-decisions-published">Publication schedule</a>
+          <a href="/refusal-reasons">Refusal reasons</a>
+          <a href="/wait-times">Community wait times</a>
+          <a href="/stamp-1g-processing-dates">Stamp 1G</a>
+          <a href="/employment-permit-processing-dates">Employment permits</a>
+          <a href="/vfs-tracking">VFS tracking</a>
+          <a href="/help">Help</a>
+          <a href="/feedback">Feedback</a>
+          <a href="/contact">Contact</a>
+          <a href="/privacy">Privacy</a>
+          <a href="/terms">Terms</a>
+          <a href="/agent-widget">Agent widget</a>
+          <a href="/seasonal">Seasonal guides</a>
+          <p class="sitebar-mobile-title">Preferences</p>
+          <div class="sitebar-pref-row">
+            <span class="sitebar-pref-label">Time zone</span>
+            <button class="sitebar-pref-button" type="button" data-time-mode-toggle data-mode="local" aria-pressed="true">
+              <span data-time-mode-label>Local</span>
+            </button>
+          </div>
+          <div class="sitebar-pref-row">
+            <span class="sitebar-pref-label">Theme</span>
+            <button class="sitebar-pref-button" type="button" data-theme-toggle aria-pressed="false">
+              <span data-theme-label>Light</span>
+            </button>
+          </div>
+        </div>
+      </details>
+    </div>
+  </header>
+  <nav class="mobile-quicknav" aria-label="Quick actions">
+    <a href="/visa?tab=search">Search</a>
+    <a href="/daily-summaries">Daily</a>
+    <a href="/visa?tab=alerts">Alerts</a>
+  </nav>
+  <!-- site-chrome:end -->
+    <main id="visa-dash" tabindex="-1" data-tracker-shell="visa">
+      <nav class="breadcrumbs tracker-breadcrumbs" aria-label="Breadcrumb"><ol><li><a href="/">All trackers</a></li><li><span aria-current="page">Visa decisions</span></li></ol></nav>
+      <div class="page-title-block visa-page-title">
+        <h1>Visa decisions</h1>
+        <p class="page-task">Search published decisions from six Irish offices by application number.</p>
+        <p class="page-meta">New Delhi decisions in the latest file &middot; The six-office search below uses each office’s latest file</p>
+      </div>
+      <div id="site-freshness-banner" class="site-freshness is-checking" role="status"><p class="site-freshness-current">Checking office report freshness…</p></div>
+      <nav class="navpills" aria-label="Visa tracker sections">
+        <button type="button" class="navpill" data-tab="search">Search</button>
+        <button type="button" class="navpill" data-tab="history">History</button>
+        <button type="button" class="navpill" data-tab="alerts">Alerts</button>
+        <button type="button" class="navpill" data-tab="saved">Saved</button>
+        <button type="button" class="navpill" data-tab="tools">Guides</button>
+      </nav>
+      <div class="navpills-mobile"><label for="tracker-section">Section</label><select id="tracker-section" aria-label="Visa tracker section"><option value="search">Search</option><option value="history">History</option><option value="alerts">Alerts</option><option value="saved">Saved</option><option value="tools">Guides</option></select></div>
+      <div id="stale-banner-slot"></div>
+      <div id="since-banner-slot"></div>
+      <div id="tab-body" data-static-tab="search">
+<section class="home-lookup" aria-labelledby="home-lookup-title"><div class="home-lookup-head"><div><h2 id="home-lookup-title">Find your application</h2></div></div><nav class="home-task-strip" aria-label="Start here"><span class="home-task-strip-label">Start here</span><a href="/irish-visa-decisions-today">Today’s decisions</a><a href="/new-delhi-visa-decisions">New Delhi decisions</a><a href="/help#check-status">Check application status</a><a href="/reports">Official reports</a><a href="/help">Help</a></nav><p class="home-lookup-copy" id="home-lookup-copy">Search all six offices at once. Use the 8-digit application number on your receipt; an IRL prefix, spaces and dashes are optional. Example: <strong>12345678</strong> (example number, not a published application).</p><form class="home-lookup-form" id="home-lookup-form" role="search" novalidate=""><div class="home-lookup-field home-lookup-number"><div class="home-lookup-field-head"><label for="home-search">Application number</label><p class="home-lookup-count" id="home-search-count" role="status" aria-live="polite"></p></div><div class="searchbar"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M21 21l-4.3-4.3"></path></svg><input type="text" id="home-search" name="q" inputmode="numeric" autocomplete="off" maxlength="15" aria-describedby="home-lookup-copy home-search-format home-number-help" aria-label="Search by application number" placeholder="8-digit application number" value=""></div></div><button class="btn home-lookup-submit" type="submit" id="home-lookup-submit">Search all offices</button></form><p class="search-format-status" id="home-search-format" data-home-search-format="" data-format-state="idle" role="status" aria-live="polite"></p><details class="search-options" id="home-search-options"><summary>Search options — choose a visa office</summary><label class="search-options-label" for="home-office">Visa office</label><select id="home-office" name="office" aria-label="Visa office to search"><option value="all" selected="">All six offices</option><option value="new-delhi">New Delhi</option><option value="beijing">Beijing</option><option value="dublin">Dublin</option><option value="abu-dhabi">Abu Dhabi</option><option value="abuja">Abuja</option><option value="ankara">Ankara</option></select><p>All six offices are searched by default. Selecting one narrows the same published-file search.</p></details><nav class="home-office-strip" aria-label="Browse visa decisions by office"><span class="home-office-strip-label">Browse by office</span><a href="/new-delhi-visa-decisions">New Delhi visa decisions</a><a href="/beijing-visa-decisions">Beijing visa decisions</a><a href="/abu-dhabi-visa-decisions">Abu Dhabi visa decisions</a><a href="/abuja-visa-decisions">Abuja visa decisions</a><a href="/ankara-visa-decisions">Ankara visa decisions</a><a href="/dublin-visa-decisions">Dublin visa decisions</a></nav><p class="home-lookup-coverage" data-lookup-coverage-line=""><strong>Coverage:</strong> New Delhi: daily decisions &middot; Beijing and Dublin: latest snapshot &middot; Abu Dhabi, Abuja and Ankara: dated reports.</p><div class="home-lookup-tools"><div id="recent-searches"></div><button type="button" class="export-btn tu-btn" id="home-search-clear" title="Clear the search and show every result" hidden="">Clear search</button></div><div class="home-lookup-help"><details id="home-number-help"><summary>Where do I find my application number?</summary><p>Use the application number on your receipt, acknowledgement or decision email. It is usually <strong>8 digits</strong> (6–12 digits is accepted), and an <strong>IRL</strong> prefix, spaces or dashes are optional. Do not use a VFS reference number or your passport number.</p><p><a href="/help#find-number">More help with numbers and missing results</a></p></details><a class="home-lookup-help-link" href="/help">Help &amp; FAQ</a></div><div class="home-lookup-status note2" id="home-lookup-status" role="status" aria-live="polite">Enter a number. All six offices are searched by default.</div><div id="home-lookup-results"></div></section>
+
+        <div id="tab-body-rest"></div>
+      </div>
+      <button class="scroll-top-btn" id="scroll-top-btn" title="Back to top" aria-label="Back to top">↑</button>
+    </main>
+
+  <!-- site-footer:start -->
+  <footer class="sitebar-footer">
+    <div class="sitebar-footer-inner">
+      <div class="sitebar-footer-brand">
+        <a class="brand" href="/" aria-label="Irish Visa Decision Tracker home">
+          <img src="/icon.svg" alt="" width="24" height="24">
+          <span>Irish Visa Decision Tracker</span>
+        </a>
+        <p>Independent and unofficial. Not immigration advice.</p>
+      </div>
+      <div class="sitebar-footer-col">
+        <p class="sitebar-footer-title">Data</p>
+        <ul>
+          <li><a href="/status">Data status</a></li>
+          <li><a href="/data">Open data</a></li>
+          <li><a href="/about#method">Method &amp; sources</a></li>
+          <li><a href="/monthly-report">Monthly report</a></li>
+          <li><a href="/data-study">Data study</a></li>
+          <li><a href="/reports">Report archive</a></li>
+          <li><a href="/when-are-visa-decisions-published">Publication schedule</a></li>
+          <li><a href="/press">Press &amp; citation</a></li>
+          <li><a href="/whats-new">What’s new</a></li>
+          <li><a href="/embed">Embed badge</a></li>
+        </ul>
+      </div>
+      <div class="sitebar-footer-col">
+        <p class="sitebar-footer-title">Trackers</p>
+        <ul>
+          <li><a href="/stamp-1g-processing-dates">Stamp 1G</a></li>
+          <li><a href="/employment-permit-processing-dates">Employment permits</a></li>
+          <li><a href="/status">Latest office reports</a></li>
+        </ul>
+      </div>
+      <div class="sitebar-footer-col">
+        <p class="sitebar-footer-title">Help &amp; legal</p>
+        <ul>
+          <li><a href="/help">Help</a></li>
+          <li><a href="/how-to-read-irish-visa-decision-list">How to read a decision list</a></li>
+          <li><a href="/methodology">Methodology</a></li>
+          <li><a href="/find-my-office">Find my office</a></li>
+          <li><a href="/bulk-tools">Bulk check</a></li>
+          <li><a href="/contact">Contact</a></li>
+          <li><a href="/privacy">Privacy</a></li>
+          <li><a href="/terms">Terms</a></li>
+          <li><a href="https://github.com/parth-soni-10/Irish-Visa-Tracker" rel="noopener">GitHub</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="sitebar-footer-bottom">
+      <p class="sitebar-footer-index"><strong>All pages index:</strong> <a href="/all-pages">every office, report and guide</a> &middot; <a href="/sitemap.xml">XML sitemap</a></p>
+      <p>&copy; 2026 Parth Soni &middot; Dublin, Ireland</p>
+    </div>
+  </footer>
+  <script src="/scripts/freshness.js" defer></script>
+  <script src="/scripts/error-reporting.js" defer></script>
+  <!-- site-footer:end -->
+    <script src="analytics-chart.js" defer data-deferred></script>
+    <script src="/scripts/time-mode.js" defer></script>
+    <script src="/scripts/index.js" defer></script>
+  <script src="/site-chrome.js" defer></script>
+  <!-- One explicit state model for the tab, alert-permission and freshness
+       flows. Both files only read what scripts/index.js already writes. -->
+  <script src="/scripts/state-machine.js" defer data-deferred></script>
+  <script src="/scripts/app-machines.js" defer data-deferred></script>
+</body>
+</html>

@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "reviewed_by": "parth-soni-10",
+  "reviewed_at": "2026-12-04",
+  "note": "Reviewed source gaps. An entry suppresses only that exact day for that stream and only until expires_at. It never backfills a row, and any other missing day still fails. A real observation for the same date wins over the entry.",
+  "streams": {
+    "stamp-1g": [
+      {
+        "date": "2026-12-01",
+        "reason": "The ISD page answered a Cloudflare challenge and no acceptable Internet Archive capture existed; the attempt was recorded as skipped. Reviewed manually; no processing date was invented.",
+        "owner": "parth-soni-10",
+        "reviewed_at": "2026-12-04",
+        "expires_at": "2026-12-31",
+        "source_url": "https://www.irishimmigration.ie/processing-times-and-decisions/"
+      },
+      {
+        "date": "2026-12-03",
+        "reason": "Same upstream block as 2026-12-01; the 01:44 UTC run stored a carried placeholder only. Reviewed manually; no processing date was invented.",
+        "owner": "parth-soni-10",
+        "reviewed_at": "2026-12-04",
+        "expires_at": "2026-12-31",
+        "source_url": "https://www.irishimmigration.ie/processing-times-and-decisions/"
+      }
+    ]
+  }
+}

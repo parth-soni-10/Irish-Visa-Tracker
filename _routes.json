@@ -4,6 +4,8 @@
   "exclude": [
     "/",
     "/index.html",
+    "/visa",
+    "/visa.html",
     "/build-info.json",
     "/5ba7cee4d0b7816bb7950443892c3b7d.txt",
     "/styles/*",

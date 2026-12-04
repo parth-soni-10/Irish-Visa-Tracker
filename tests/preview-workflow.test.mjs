@@ -15,6 +15,23 @@ const workflowsDir = new URL('../.github/workflows/', import.meta.url);
 const preview = fs.readFileSync(new URL('preview.yml', workflowsDir), 'utf8');
 const previewWithoutComments = preview.replace(/^\s*#.*$/gm, '');
 const tests = fs.readFileSync(new URL('test.yml', workflowsDir), 'utf8');
+const wranglerToml = fs.readFileSync(new URL('../wrangler.toml', import.meta.url), 'utf8');
+
+function tomlValue(source, key) {
+  const match = source.match(new RegExp(`^\\s*${key}\\s*=\\s*(.+?)\\s*$`, 'm'));
+  return match ? match[1].replace(/^["']|["']$/g, '') : '';
+}
+
+function d1Section(source) {
+  const index = source.indexOf('[[d1_databases]]');
+  return index === -1 ? '' : source.slice(index);
+}
+
+function trustedPreviewConfig() {
+  const match = preview.match(/cat > wrangler\.toml <<'EOF'\r?\n([\s\S]*?)\r?\n\s*EOF/);
+  assert.ok(match, 'preview must write a trusted wrangler.toml for the deploy job');
+  return match[1].split(/\r?\n/).map((line) => line.trim()).join('\n');
+}
 
 test('preview is a separate pull_request workflow with sticky comments', () => {
   assert.match(preview, /^on:\s*\n\s+pull_request:/m);
@@ -36,10 +53,42 @@ test('preview builds its own tree and deploys the PR branch alias', () => {
   assert.match(preview, /--project-name=irishvisaupdatetracker/);
   assert.match(preview, /--branch="\$PREVIEW_BRANCH"/);
   assert.doesNotMatch(preview, /--branch=main/);
-  assert.doesNotMatch(preview, /actions\/download-artifact/);
+  assert.match(preview, /actions\/upload-artifact@v4/);
 });
 
-test('preview deploys with a Wrangler install outside the PR checkout', () => {
+test('preview build has no Cloudflare secret and deploy has no PR checkout', () => {
+  const [buildPart, deployPart] = previewWithoutComments.split(/^  deploy:/m);
+  assert.match(preview, /^  build:/m);
+  assert.match(preview, /^  deploy:/m);
+  assert.match(preview, /needs:\s*build/);
+  assert.match(buildPart, /actions\/checkout@v5/);
+  assert.match(buildPart, /actions\/upload-artifact@v4/);
+  assert.match(buildPart, /path:\s*pages-dist/);
+  assert.match(buildPart, /mv \.pages-dist pages-dist/);
+  assert.match(buildPart, /test -f pages-dist\/_worker\.js/);
+  assert.doesNotMatch(buildPart, /CLOUDFLARE_API_TOKEN|CLOUDFLARE_ACCOUNT_ID/);
+  assert.match(deployPart, /actions\/download-artifact@v4/);
+  assert.doesNotMatch(deployPart, /actions\/checkout/);
+  assert.doesNotMatch(deployPart, /npm ci|npm run build/);
+  assert.match(deployPart, /find pages-dist -type l/);
+  assert.match(deployPart, /test -f pages-dist\/_worker\.js/);
+  assert.match(deployPart, /CLOUDFLARE_API_TOKEN/);
+});
+
+test('preview compiles Functions into the credential-isolated deploy artifact', () => {
+  assert.match(preview, /pages functions build/);
+  assert.match(preview, /--outdir "\$RUNNER_TEMP\/preview-functions"/);
+  assert.match(preview, /--compatibility-flags nodejs_compat/);
+  assert.match(preview, /mv "\$RUNNER_TEMP\/preview-functions\/index\.js" \.pages-dist\/_worker\.js/);
+  assert.ok(
+    preview.indexOf('pages functions build') > preview.indexOf('csp-inline-styles.mjs'),
+    'the Functions bundle must be compiled after the CSP style hashes are aligned'
+  );
+  assert.match(preview, /compatibility_flags = \["nodejs_compat"\]/);
+  assert.match(preview, /database_name = "irish-visa-tracker-submissions"/);
+});
+
+test('preview deploys with a trusted Wrangler install outside the PR checkout', () => {
   assert.doesNotMatch(previewWithoutComments, /npx\s+wrangler@/);
   assert.match(preview, /RUNNER_TEMP\/wrangler/);
   assert.match(preview, /node_modules\/\.bin\/wrangler/);
@@ -61,11 +110,74 @@ test('every Wrangler dev server runs in production mode', () => {
   }
 });
 
-test('the Tests workflow keeps the seven required job names', () => {
-  for (const job of ['test', 'accessibility', 'chrome', 'qa-sweep', 'e2e', 'webkit', 'lighthouse']) {
-    assert.match(tests, new RegExp(`^  ${job}:`, 'm'), `${job} must remain a stable required check`);
+test('the trusted preview config mirrors wrangler.toml runtime and D1 settings', () => {
+  const trusted = trustedPreviewConfig();
+  assert.equal(
+    tomlValue(trusted, 'name'),
+    tomlValue(wranglerToml, 'name'),
+    'preview project name must match wrangler.toml'
+  );
+  assert.match(preview, new RegExp(`--project-name=${tomlValue(wranglerToml, 'name')}`));
+  for (const key of ['compatibility_date', 'compatibility_flags']) {
+    assert.equal(
+      tomlValue(trusted, key),
+      tomlValue(wranglerToml, key),
+      `preview ${key} must match wrangler.toml`
+    );
+  }
+  for (const key of ['binding', 'database_name', 'database_id']) {
+    assert.equal(
+      tomlValue(d1Section(trusted), key),
+      tomlValue(d1Section(wranglerToml), key),
+      `preview D1 ${key} must match wrangler.toml`
+    );
+  }
+  assert.equal(tomlValue(trusted, 'pages_build_output_dir'), 'pages-dist');
+  assert.equal(tomlValue(wranglerToml, 'pages_build_output_dir'), '.pages-dist');
+  assert.match(preview, new RegExp(`--compatibility-date ${tomlValue(wranglerToml, 'compatibility_date')}`));
+  assert.match(preview, /--compatibility-flags nodejs_compat/);
+});
+
+function jobBlock(job) {
+  const lines = tests.split(/\r?\n/);
+  const start = lines.findIndex((line) => line === `  ${job}:`);
+  assert.ok(start >= 0, `${job} job missing`);
+  const end = lines.findIndex((line, index) => index > start && /^  [a-z0-9-]+:/.test(line));
+  return lines.slice(start, end === -1 ? undefined : end).join('\n');
+}
+
+test('the Tests workflow keeps two required PR checks and the deep suites', () => {
+  assert.match(tests, /^  pull_request:/m, 'the Tests workflow must run on pull requests');
+  for (const job of ['test', 'chrome', 'accessibility', 'qa-sweep', 'e2e', 'webkit', 'lighthouse']) {
+    assert.match(tests, new RegExp(`^  ${job}:`, 'm'), `${job} job missing`);
   }
   assert.doesNotMatch(tests, /^\s{2}preview:/m, 'preview deployment belongs in preview.yml');
+
+  assert.doesNotMatch(jobBlock('test'), /^    if:/m, 'the fast test job must run on every event');
+  assert.match(jobBlock('chrome'), /^    if:.*github\.event_name == 'pull_request'/m, 'chrome must remain a PR check');
+  assert.doesNotMatch(
+    jobBlock('chrome').split('\n').find((line) => line.trim().startsWith('if:')) || '',
+    /github\.event_name == 'push'/,
+    'chrome must not run on a main push'
+  );
+
+  for (const job of ['accessibility', 'qa-sweep', 'e2e', 'webkit', 'lighthouse']) {
+    const block = jobBlock(job);
+    const ifLine = block.split('\n').find((line) => line.trim().startsWith('if:')) || '';
+    assert.doesNotMatch(ifLine, /pull_request/, `${job} must not run on PRs`);
+    assert.match(ifLine, /github\.event_name == 'schedule'/, `${job} must run nightly`);
+    assert.match(ifLine, /github\.ref != 'refs\/heads\/main'/, `${job} must run on manual branch dispatch`);
+  }
+});
+
+test('main pushes deploy on the fast test job without repeating browser suites', () => {
+  const deploy = jobBlock('deploy');
+  const deployIf = deploy.split('\n').find((line) => line.trim().startsWith('if:')) || '';
+  assert.match(deploy, /needs: \[test\]/, 'the main push deploy must need only the fast test job');
+  assert.match(deployIf, /github\.event_name == 'push'/, 'a main push must deploy');
+  assert.match(deployIf, /github\.event_name == 'workflow_dispatch'/, 'a main dispatch must deploy');
+  assert.match(deployIf, /github\.ref == 'refs\/heads\/main'/, 'deploy must stay main-only');
+  assert.doesNotMatch(deployIf, /pull_request/, 'deploy must never run on a pull request');
 });
 
 test('no workflow bypasses the protected data-publishing gate with a direct push', () => {

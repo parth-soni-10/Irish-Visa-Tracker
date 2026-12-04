@@ -38,11 +38,14 @@ module.exports = {
       numberOfRuns: 3,
       url: [
         'http://localhost/index.html',
+        'http://localhost/visa.html',
         'http://localhost/new-delhi-visa-decisions.html',
         'http://localhost/help.html',
         'http://localhost/dublin-visa-decisions.html',
         'http://localhost/irish-visa-decisions-today.html',
         'http://localhost/reports.html',
+        'http://localhost/data-study.html',
+        'http://localhost/status.html',
       ],
       settings: {
         formFactor: 'mobile',

@@ -1,7 +1,7 @@
 # Dublin runbook
 
 Source: <https://www.irishimmigration.ie/visa-decisions/> (HTML table, live snapshot).
-Schedule: Tuesday; see `data/embassy-config.json`.
+Schedule: Tuesday; see `embassy-config.json` (repository root).
 
 Dublin is the office most likely to be challenged by a plain HTTP client. The
 scraper tries the live page, then the newest Internet Archive capture, then Save
@@ -35,9 +35,33 @@ npm run rebuild:pages
 
 ## Source-access decision
 
-As of 2026-12-03, the 1 December live page remains Cloudflare-challenged and
-no usable 1 December archive capture exists. The decision is to request an ISD
-allowlist or an official feed for the tracker rather than infer or backfill
-applicant rows. Until a verified official capture arrives, keep the stored
-snapshot at 30 November (4,848 decisions) and report the gap; do not hand-edit
-the office file to clear a freshness gate.
+As of 2026-12-04, the 1 December live page remains Cloudflare-challenged and no
+usable 1 December archive capture exists; the CDX index shows only a 3 December
+challenge capture. The decision is to request an ISD allowlist or an official
+feed for the tracker rather than infer or backfill applicant rows. Until a
+verified official capture arrives, keep the stored snapshot at 30 November
+(4,848 decisions) and report the gap; do not hand-edit the office file to clear
+a freshness gate.
+
+### Request draft (not sent)
+
+No request has been sent. The intended recipient is the Irish Immigration
+Service Delivery contact route published on <https://www.irishimmigration.ie/>
+(the visa decisions page links to it); the owner is the repository maintainer.
+Confirm the current contact address before sending.
+
+> Hello,
+>
+> I maintain Irish Visa Tracker, a small non-commercial site that reports the
+> published visa decision totals for each Irish visa office. The Dublin visa
+> decisions page is behind a Cloudflare challenge for ordinary HTTP clients, so
+> the tracker currently relies on Internet Archive captures and cannot verify
+> the weekly figures directly.
+>
+> Could you confirm whether the visa decisions page can be allowlisted for this
+> use, or whether ISD publishes the Dublin decision totals as a file or feed? I
+> can provide the tracker's egress address and follow any usage conditions you
+> require. The tracker only reads the published totals; it does not republish
+> applicant-level rows.
+>
+> Thank you.

@@ -1,10 +1,11 @@
 /**
- * Public feed of newly published official office files.
+ * Public feed of newly published official office reports.
  *
- * The feed is deliberately narrower than the tracker: one item per office
- * report file, no applicant rows, no inferred counts. JSON Feed 1.1 is the
- * canonical representation; RSS 2.0 is generated from the same entries for
- * readers and feed-to-Telegram relays.
+ * The feed is deliberately narrower than the tracker: one item per official
+ * office report file — or, for an office that publishes only an HTML page, one
+ * item per distinct page snapshot. There are no applicant rows and no inferred
+ * counts. JSON Feed 1.1 is the canonical representation; RSS 2.0 is generated
+ * from the same entries for readers and feed-to-Telegram relays.
  */
 
 import { reportSource } from './_report-sources.js';
@@ -12,6 +13,7 @@ import { OFFICE_PAGES } from './_office-pages.js';
 
 const FEED_LIMIT = 80;
 const CACHE_SECONDS = 300;
+const FEED_DESCRIPTION = 'One item per newly published official Irish visa office decision file, or per distinct snapshot where an office publishes only a page. No applicant rows.';
 
 const OFFICE_NAMES = {
   'new-delhi': 'New Delhi',
@@ -30,6 +32,18 @@ function isoDate(value) {
 function safeSource(value) {
   const raw = String(value || '').trim();
   return /^https?:\/\//i.test(raw) ? raw : '';
+}
+
+function normalizeSource(value) {
+  const raw = safeSource(value);
+  if (!raw) return '';
+  try {
+    const url = new URL(raw);
+    const path = url.pathname.replace(/\/+$/, '');
+    return `${url.protocol}//${url.host}${path}`;
+  } catch {
+    return raw.replace(/[?#].*$/, '').replace(/\/+$/, '');
+  }
 }
 
 function xmlEscape(value) {
@@ -57,6 +71,32 @@ function formatDateLabel(iso) {
     year: 'numeric',
     timeZone: 'UTC'
   });
+}
+
+function sourceLabel(entry) {
+  return entry.source_file ? 'Official file' : 'Official page';
+}
+
+function entryLines(entry, base) {
+  const label = formatDateLabel(entry.report_date);
+  const source = entry.source_file || entry.source_page;
+  return [
+    `Office: ${entry.office_name}`,
+    `Report date: ${label}`,
+    `Decisions: ${entry.decisions.toLocaleString('en-IE')}`,
+    `Approved: ${entry.approved.toLocaleString('en-IE')}`,
+    `Refused: ${entry.refused.toLocaleString('en-IE')}`,
+    entry.added ? `Added since previous report: ${entry.added}` : '',
+    entry.removed ? `Removed since previous report: ${entry.removed}` : '',
+    entry.corrections ? `Corrected rows: ${entry.corrections}` : '',
+    `Observed by tracker: ${entry.fetched_at}`,
+    `${sourceLabel(entry)}: ${source}`,
+    `Tracker: ${base}/status#office-coverage`
+  ].filter(Boolean).join('\n');
+}
+
+function entryTitle(entry) {
+  return `${entry.office_name}: ${entry.decisions.toLocaleString('en-IE')} decisions — ${formatDateLabel(entry.report_date)}`;
 }
 
 /**
@@ -96,19 +136,30 @@ export function buildOfficialFeed(reportsDoc, options = {}) {
       );
       const sourceFile = safeSource(resolvedSource.href);
       // A page-only office has no official file; keep that distinction in the
-      // feed instead of presenting the HTML page as a decision document.
-      const sourceIsPage = Boolean(
-        sourcePage && sourceFile === sourcePage && (!rawSourceFile || rawSourceFile === sourcePage)
+      // feed instead of presenting the HTML page as a decision document. The
+      // same applies to a retired file that now resolves to its office page,
+      // and to a stored page URL with a query string or no trailing slash.
+      const canonicalPage = normalizeSource(sourcePage);
+      const sourceIsPage = Boolean(sourcePage) && (
+        Boolean(resolvedSource.retired) ||
+        !rawSourceFile ||
+        normalizeSource(rawSourceFile) === canonicalPage ||
+        normalizeSource(sourceFile) === canonicalPage
       );
       if (!sourceFile && !sourcePage) continue;
       const checksum = String((entry && entry.checksum) || '').trim();
-      const id = [slug, reportDate, checksum || rawSourceFile || sourcePage].join(':');
-      if (seen.has(id)) continue;
+      // A page-only snapshot is identified by its content, not by the crawl
+      // date: later identical crawls must keep the same id, date and RSS guid
+      // so subscribers are not sent the same snapshot again. Its report date is
+      // the first crawl that saw this checksum.
+      const id = sourceIsPage
+        ? `${slug}:${checksum || 'page'}`
+        : [slug, reportDate, checksum || rawSourceFile || sourcePage].join(':');
       const fetchedAt = dateISO(entry && entry.fetched_at, reportDate);
       const decisions = Math.max(0, Number(entry && entry.decisions) || 0);
       const approved = Math.max(0, Number(entry && entry.approved) || 0);
       const refused = Math.max(0, Number(entry && entry.refused) || 0);
-      seen.set(id, {
+      const candidate = {
         id,
         office: slug,
         office_name: manifestNames.get(slug) || OFFICE_NAMES[slug] || slug,
@@ -123,7 +174,16 @@ export function buildOfficialFeed(reportsDoc, options = {}) {
         added: Number(entry && entry.added) || 0,
         removed: Number(entry && entry.removed) || 0,
         corrections: Array.isArray(entry && entry.changed) ? entry.changed.length : 0
-      });
+      };
+      const existing = seen.get(id);
+      if (!existing) {
+        seen.set(id, candidate);
+        continue;
+      }
+      if (!sourceIsPage) continue;
+      const earlier = reportDate < existing.report_date ||
+        (reportDate === existing.report_date && fetchedAt < existing.fetched_at);
+      if (earlier) seen.set(id, candidate);
     }
   }
 
@@ -149,35 +209,22 @@ export function buildJsonFeed(feed) {
     title: 'Irish visa official file feed',
     home_page_url: `${base}/status`,
     feed_url: `${base}/official-file-feed.json`,
-    description: 'One item per newly published official Irish visa office decision file. No applicant rows.',
+    description: FEED_DESCRIPTION,
     language: 'en',
     ...(feed.channel_url ? { _telegram_channel_url: feed.channel_url } : {}),
     items: feed.entries.map((entry) => {
-      const label = formatDateLabel(entry.report_date);
       const source = entry.source_file || entry.source_page;
       return {
         id: entry.id,
         url: source,
-        title: `${entry.office_name}: ${entry.decisions.toLocaleString('en-IE')} decisions — ${label}`,
-        content_text: [
-          `Office: ${entry.office_name}`,
-          `Report date: ${label}`,
-          `Decisions: ${entry.decisions.toLocaleString('en-IE')}`,
-          `Approved: ${entry.approved.toLocaleString('en-IE')}`,
-          `Refused: ${entry.refused.toLocaleString('en-IE')}`,
-          entry.added ? `Added since previous report: ${entry.added}` : '',
-          entry.removed ? `Removed since previous report: ${entry.removed}` : '',
-          entry.corrections ? `Corrected rows: ${entry.corrections}` : '',
-          `Observed by tracker: ${entry.fetched_at}`,
-          `Official file: ${source}`,
-          `Tracker: ${base}/status#office-coverage`
-        ].filter(Boolean).join('\n'),
+        title: entryTitle(entry),
+        content_text: entryLines(entry, base),
         // Readers expect pubDate to be the report's publication date. The
         // tracker's observation time is exposed separately instead of making
         // a file published on the 16th look published on the 17th.
         date_published: `${entry.report_date}T00:00:00.000Z`,
         _observed_at: entry.fetched_at,
-        tags: ['official-file', entry.office],
+        tags: [entry.source_file ? 'official-file' : 'official-page', entry.office],
         _official_file: {
           office: entry.office,
           office_name: entry.office_name,
@@ -200,29 +247,15 @@ export function buildJsonFeed(feed) {
 export function buildRssFeed(feed) {
   const base = feed.base_url;
   const items = feed.entries.map((entry) => {
-    const label = formatDateLabel(entry.report_date);
     const source = entry.source_file || entry.source_page;
-    const description = [
-      `Office: ${entry.office_name}`,
-      `Report date: ${label}`,
-      `Decisions: ${entry.decisions.toLocaleString('en-IE')}`,
-      `Approved: ${entry.approved.toLocaleString('en-IE')}`,
-      `Refused: ${entry.refused.toLocaleString('en-IE')}`,
-      entry.added ? `Added since previous report: ${entry.added}` : '',
-      entry.removed ? `Removed since previous report: ${entry.removed}` : '',
-      entry.corrections ? `Corrected rows: ${entry.corrections}` : '',
-      `Observed by tracker: ${entry.fetched_at}`,
-      `Official file: ${source}`,
-      `Tracker: ${base}/status#office-coverage`
-    ].filter(Boolean).join('\n');
     return [
       '    <item>',
-      `      <title>${xmlEscape(`${entry.office_name}: ${entry.decisions.toLocaleString('en-IE')} decisions — ${label}`)}</title>`,
+      `      <title>${xmlEscape(entryTitle(entry))}</title>`,
       `      <link>${xmlEscape(source)}</link>`,
       `      <guid isPermaLink="false">${xmlEscape(entry.id)}</guid>`,
       `      <pubDate>${xmlEscape(new Date(`${entry.report_date}T00:00:00Z`).toUTCString())}</pubDate>`,
       `      <category>${xmlEscape(entry.office_name)}</category>`,
-      `      <description>${xmlEscape(description)}</description>`,
+      `      <description>${xmlEscape(entryLines(entry, base))}</description>`,
       '    </item>'
     ].join('\n');
   }).join('\n');
@@ -233,7 +266,7 @@ export function buildRssFeed(feed) {
     '  <channel>',
     '    <title>Irish visa official file feed</title>',
     `    <link>${xmlEscape(`${base}/status`)}</link>`,
-    '    <description>One item per newly published official Irish visa office decision file. No applicant rows.</description>',
+    `    <description>${xmlEscape(FEED_DESCRIPTION)}</description>`,
     '    <language>en</language>',
     `    <lastBuildDate>${xmlEscape(new Date(feed.generated_at).toUTCString())}</lastBuildDate>`,
     `    <atom:link href="${xmlEscape(`${base}/feed.xml`)}" rel="self" type="application/rss+xml"/>`,

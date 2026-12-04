@@ -31,7 +31,7 @@ const SKIP_LINKS = {
 // the header instead of hiding behind More.
 const PRIMARY_LINKS = [
   { href: '/', label: 'Search' },
-  { href: '/?tab=alerts', label: 'Alerts' },
+  { href: '/visa?tab=alerts', label: 'Alerts' },
   { href: '/daily-summaries', label: 'Daily summaries' },
   { href: '/visa-processing-times', label: 'Processing times' },
   { href: '/decisions', label: 'Decisions by date' },
@@ -76,6 +76,9 @@ const CORRECTIONS_LINK = { href: '/corrections', label: 'Correction ledger' };
 
 export const PAGES = [
   { file: 'index.html', route: '/', current: '/', skip: 'tracker' },
+  // Static tracker entry: the search shell ships in the HTML so the lookup
+  // copy is the first paint. Noindex; the canonical is the homepage.
+  { file: 'visa.html', route: '/visa', current: '/', skip: 'tracker', noindex: true },
   // Office pages are part of the tracker section, so the primary Tracker
   // link stays current when a reader lands on one from search.
   { file: 'new-delhi-visa-decisions.html', route: '/new-delhi-visa-decisions', current: '/', skip: 'content' },
@@ -256,9 +259,9 @@ function headerLines(page) {
     // already has the search form and the five tracker tabs, so it opts out in
     // CSS rather than rendering two navigation systems at once.
     '<nav class="mobile-quicknav" aria-label="Quick actions">',
-    '  <a href="/?tracker=visa&amp;tab=search">Search</a>',
+    '  <a href="/visa?tab=search">Search</a>',
     '  <a href="/daily-summaries">Daily</a>',
-    '  <a href="/?tracker=visa&amp;tab=alerts">Alerts</a>',
+    '  <a href="/visa?tab=alerts">Alerts</a>',
     '</nav>',
     HEADER_END,
   ];

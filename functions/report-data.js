@@ -163,6 +163,12 @@ export async function loadReportData(env, request) {
         archive_decisions: office.archive_decisions || office.decisions || 0,
         historical_decisions: office.historical_decisions || 0,
         reported_total: office.decisions || 0,
+        // A total the office itself printed in the report, distinct from the
+        // number of rows the tracker parsed. Null when the source publishes no
+        // comparable total; never substitute the latest report row count.
+        published_total: Number.isFinite(Number(office.reported_total))
+          ? Number(office.reported_total)
+          : null,
         reported_approved: office.approved || 0,
         reported_refused: office.refused || 0
       }))
