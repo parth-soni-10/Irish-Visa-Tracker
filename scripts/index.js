@@ -543,6 +543,63 @@
                 return tabsPromise;
             }
 
+            // The first visit to History or Saved costs the 100 KB tab chunk and
+            // the 2.3 MB decision file, both behind a skeleton: about a second
+            // on a fast connection and much worse on mobile. Warm whichever tab
+            // the pointer, focus or finger is already heading for, so the click
+            // lands on a painted panel instead of a placeholder.
+            var primedTabs = Object.create(null);
+            function primeTab(tabId) {
+                if (!tabId || primedTabs[tabId] === 'done') return;
+                if (primedTabs[tabId] === 'started') return;
+                primedTabs[tabId] = 'started';
+                var work = ensureTabs();
+                if (tabId === 'history' || tabId === 'saved') {
+                    work = work.then(function() { return loadData(); });
+                }
+                work.then(function() { primedTabs[tabId] = 'done'; }, function() {
+                    // A failed warm-up must not stick: the real click retries it.
+                    primedTabs[tabId] = null;
+                });
+            }
+            function tabIdFromEvent(event) {
+                var target = event.target;
+                if (!target || !target.closest) return null;
+                var pill = target.closest('#visa-dash .navpill[data-tab]');
+                if (pill) return pill.getAttribute('data-tab');
+                // The narrow layout swaps the pills for a select; focusing it is
+                // the same signal that a section is about to be opened.
+                var picker = target.closest('#tracker-section');
+                return picker ? picker.value : null;
+            }
+            function primeFromEvent(event) {
+                var tabId = tabIdFromEvent(event);
+                if (tabId) primeTab(tabId);
+            }
+            document.addEventListener('pointerover', primeFromEvent, { passive: true });
+            document.addEventListener('focusin', primeFromEvent);
+            document.addEventListener('touchstart', primeFromEvent, { passive: true });
+
+            // No hover on a phone, so touching the pill is already too late. Warm
+            // the 100 KB tab chunk once the first paint is done, unless the
+            // visitor asked to save data or is on a slow connection. The 2.3 MB
+            // decision file is only fetched on real intent: warming that for
+            // everyone would cost more than the tab it saves.
+            function primeQuietly() {
+                var connection = navigator.connection || navigator.mozConnection
+                    || navigator.webkitConnection;
+                if (connection && (connection.saveData
+                        || connection.effectiveType === 'slow-2g'
+                        || connection.effectiveType === '2g'
+                        || connection.effectiveType === '3g')) return;
+                ensureTabs().catch(function() { /* the click retries */ });
+            }
+            if (typeof requestIdleCallback === 'function') {
+                requestIdleCallback(primeQuietly, { timeout: 4000 });
+            } else {
+                setTimeout(primeQuietly, 2500);
+            }
+
             function classify(decision) {
                 const s = (decision || '').toLowerCase();
                 if (/(approv|grant|accept|issu)/.test(s)) return 'accepted';
