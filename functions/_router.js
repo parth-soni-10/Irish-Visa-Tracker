@@ -803,7 +803,6 @@ async function handleRequest(request, env, ctx) {
     { path: "/when-are-visa-decisions-published", file: "when-are-visa-decisions-published.html" },
     { path: "/press", file: "press.html" },
     { path: "/embed", file: "embed.html" },
-    { path: "/community-timelines", file: "community-timelines.html" },
     { path: "/reports", file: "reports.html" },
     { path: "/all-pages", file: "all-pages.html" },
     { path: "/after-approval", file: "after-approval.html" },
