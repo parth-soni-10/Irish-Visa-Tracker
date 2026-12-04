@@ -1332,7 +1332,14 @@ function renderG1Layout(rows, cats, activeCat) {
                 var histRows = rows.slice().reverse().map(function(r) {
                     // A carried-forward row has no fresh read behind it: say so,
                     // so the plateau is not read as a checked day.
-                    var carried = r.carried_forward ? ' <span class="small-note">last checked, not re-read</span>' : '';
+                    var carried = '';
+                    if (r.carried_forward) {
+                        // An estimate names the read it copies, so a plateau in
+                        // this table says which day it is still standing on.
+                        carried = r.estimate_from
+                            ? ' <span class="small-note">estimated from ' + r.estimate_from + '</span>'
+                            : ' <span class="small-note">last checked, not re-read</span>';
+                    }
                     return '<tr><td class="mono">' + r.run_date + '</td><td class="mono">' + r.processing_date + carried +
                         '</td><td>' + r.lag_days + '</td><td>' + r.lag_weeks.toFixed(2) + '</td></tr>';
                 }).join('');

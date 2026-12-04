@@ -3814,7 +3814,10 @@
     "processing_date": "2026-10-02",
     "lag_days": 60,
     "lag_weeks": 8.57,
-    "carried_forward": true
+    "carried_forward": true,
+    "estimate": true,
+    "estimate_from": "2026-11-30",
+    "note": "estimated from the newest verified read; the source could not be read that day"
   },
   {
     "run_date": "2026-12-01",
@@ -3823,7 +3826,10 @@
     "processing_date": "2026-10-04",
     "lag_days": 58,
     "lag_weeks": 8.29,
-    "carried_forward": true
+    "carried_forward": true,
+    "estimate": true,
+    "estimate_from": "2026-11-30",
+    "note": "estimated from the newest verified read; the source could not be read that day"
   },
   {
     "run_date": "2026-12-01",
@@ -3832,7 +3838,10 @@
     "processing_date": "2026-09-30",
     "lag_days": 62,
     "lag_weeks": 8.86,
-    "carried_forward": true
+    "carried_forward": true,
+    "estimate": true,
+    "estimate_from": "2026-11-30",
+    "note": "estimated from the newest verified read; the source could not be read that day"
   },
   {
     "run_date": "2026-12-01",
@@ -3841,7 +3850,10 @@
     "processing_date": "2026-10-13",
     "lag_days": 49,
     "lag_weeks": 7.0,
-    "carried_forward": true
+    "carried_forward": true,
+    "estimate": true,
+    "estimate_from": "2026-11-30",
+    "note": "estimated from the newest verified read; the source could not be read that day"
   },
   {
     "run_date": "2026-12-01",
@@ -3850,7 +3862,10 @@
     "processing_date": "2026-10-20",
     "lag_days": 42,
     "lag_weeks": 6.0,
-    "carried_forward": true
+    "carried_forward": true,
+    "estimate": true,
+    "estimate_from": "2026-11-30",
+    "note": "estimated from the newest verified read; the source could not be read that day"
   },
   {
     "run_date": "2026-12-02",
@@ -3870,7 +3885,10 @@
     "processing_date": "2026-10-04",
     "lag_days": 59,
     "lag_weeks": 8.43,
-    "carried_forward": true
+    "carried_forward": true,
+    "estimate": true,
+    "estimate_from": "2026-11-30",
+    "note": "estimated from the newest verified read; the source could not be read that day"
   },
   {
     "run_date": "2026-12-02",
@@ -3879,7 +3897,10 @@
     "processing_date": "2026-09-30",
     "lag_days": 63,
     "lag_weeks": 9.0,
-    "carried_forward": true
+    "carried_forward": true,
+    "estimate": true,
+    "estimate_from": "2026-11-30",
+    "note": "estimated from the newest verified read; the source could not be read that day"
   },
   {
     "run_date": "2026-12-02",
@@ -3888,7 +3909,10 @@
     "processing_date": "2026-10-13",
     "lag_days": 50,
     "lag_weeks": 7.14,
-    "carried_forward": true
+    "carried_forward": true,
+    "estimate": true,
+    "estimate_from": "2026-11-30",
+    "note": "estimated from the newest verified read; the source could not be read that day"
   },
   {
     "run_date": "2026-12-02",
@@ -3897,7 +3921,10 @@
     "processing_date": "2026-10-20",
     "lag_days": 43,
     "lag_weeks": 6.14,
-    "carried_forward": true
+    "carried_forward": true,
+    "estimate": true,
+    "estimate_from": "2026-11-30",
+    "note": "estimated from the newest verified read; the source could not be read that day"
   },
   {
     "run_date": "2026-12-03",
@@ -3906,7 +3933,10 @@
     "processing_date": "2026-10-02",
     "lag_days": 62,
     "lag_weeks": 8.86,
-    "carried_forward": true
+    "carried_forward": true,
+    "estimate": true,
+    "estimate_from": "2026-12-02",
+    "note": "estimated from the newest verified read; the source could not be read that day"
   },
   {
     "run_date": "2026-12-03",
@@ -3915,7 +3945,10 @@
     "processing_date": "2026-10-04",
     "lag_days": 60,
     "lag_weeks": 8.57,
-    "carried_forward": true
+    "carried_forward": true,
+    "estimate": true,
+    "estimate_from": "2026-11-30",
+    "note": "estimated from the newest verified read; the source could not be read that day"
   },
   {
     "run_date": "2026-12-03",
@@ -3924,7 +3957,10 @@
     "processing_date": "2026-09-30",
     "lag_days": 64,
     "lag_weeks": 9.14,
-    "carried_forward": true
+    "carried_forward": true,
+    "estimate": true,
+    "estimate_from": "2026-11-30",
+    "note": "estimated from the newest verified read; the source could not be read that day"
   },
   {
     "run_date": "2026-12-03",
@@ -3933,7 +3969,10 @@
     "processing_date": "2026-10-13",
     "lag_days": 51,
     "lag_weeks": 7.29,
-    "carried_forward": true
+    "carried_forward": true,
+    "estimate": true,
+    "estimate_from": "2026-11-30",
+    "note": "estimated from the newest verified read; the source could not be read that day"
   },
   {
     "run_date": "2026-12-03",
@@ -3942,7 +3981,10 @@
     "processing_date": "2026-10-20",
     "lag_days": 44,
     "lag_weeks": 6.29,
-    "carried_forward": true
+    "carried_forward": true,
+    "estimate": true,
+    "estimate_from": "2026-11-30",
+    "note": "estimated from the newest verified read; the source could not be read that day"
   },
   {
     "run_date": "2026-12-04",
