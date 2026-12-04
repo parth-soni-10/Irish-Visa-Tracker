@@ -899,7 +899,8 @@ def append_tracking_rows(dates: dict, today: date | None = None,
             # A real read also replaces the placeholder written while the
             # source was unreadable, and clears metadata that only described
             # the observation it is replacing.
-            for key in ("carried_forward", "manual", "operator", "note"):
+            for key in ("carried_forward", "manual", "operator", "note",
+                        "estimate", "estimate_from", "source_url"):
                 previous.pop(key, None)
             previous.update({
                 "run_time": stamp,
@@ -1013,11 +1014,12 @@ def append_carried_forward_row(today: date | None = None,
     known = {}
     for category, row in _latest_real_rows(rows).items():
         processing_date = _processing_date(row)
-        if processing_date is not None:
-            known[category] = processing_date
+        source_run = str(row.get("run_date") or "").strip()
+        if processing_date is not None and source_run:
+            known[category] = (processing_date, source_run)
 
     added = 0
-    for category, processing_date in known.items():
+    for category, (processing_date, source_run) in known.items():
         lag_days = (today - processing_date).days
         existing = by_key.get((run_date_str, category))
         if existing is not None and not existing.get("carried_forward"):
@@ -1035,6 +1037,8 @@ def append_carried_forward_row(today: date | None = None,
                 "lag_days": lag_days,
                 "lag_weeks": round(lag_days / 7, 2),
                 "carried_forward": True,
+                "estimate": True,
+                "estimate_from": source_run,
             })
             added += 1
             continue
@@ -1046,6 +1050,8 @@ def append_carried_forward_row(today: date | None = None,
             "lag_days": lag_days,
             "lag_weeks": round(lag_days / 7, 2),
             "carried_forward": True,
+            "estimate": True,
+            "estimate_from": source_run,
         })
         added += 1
     if added:
@@ -1053,10 +1059,25 @@ def append_carried_forward_row(today: date | None = None,
     return added
 
 
+def _parse_manual_date(value: date | str) -> date:
+    """Parse a manual processing date, rejecting anything that is not a day."""
+    if isinstance(value, str):
+        try:
+            return date.fromisoformat(value.strip())
+        except ValueError as exc:
+            raise ValueError(
+                "manual processing date must be YYYY-MM-DD"
+            ) from exc
+    if not isinstance(value, date):
+        raise ValueError("manual processing date must be a date or YYYY-MM-DD")
+    return value
+
+
 def record_manual_observation(processing_date: date | str,
                               category: str = "1G",
                               operator: str = "",
                               note: str = "",
+                              source_url: str = "",
                               today: date | None = None,
                               observed_at: datetime | None = None) -> int:
     """Record a processing date a person read on the ISD page.
@@ -1068,15 +1089,7 @@ def record_manual_observation(processing_date: date | str,
     observation. An older processing date than the newest verified row is
     rejected so a manual entry cannot rewind the series.
     """
-    if isinstance(processing_date, str):
-        try:
-            processing_date = date.fromisoformat(processing_date.strip())
-        except ValueError as exc:
-            raise ValueError(
-                "manual processing date must be YYYY-MM-DD"
-            ) from exc
-    if not isinstance(processing_date, date):
-        raise ValueError("manual processing date must be a date or YYYY-MM-DD")
+    processing_date = _parse_manual_date(processing_date)
 
     now = _utc_moment(observed_at)
     run_date = today or now.date()
@@ -1117,6 +1130,8 @@ def record_manual_observation(processing_date: date | str,
     }
     if note:
         row["note"] = note
+    if str(source_url or "").strip():
+        row["source_url"] = str(source_url).strip()
 
     existing = next(
         (r for r in rows if _row_key(r) == (run_date_str, category)),
@@ -1129,12 +1144,209 @@ def record_manual_observation(processing_date: date | str,
         )
         return 0
     if existing is not None:
-        existing.pop("carried_forward", None)
+        for key in ("carried_forward", "estimate", "estimate_from"):
+            existing.pop(key, None)
         existing.update(row)
     else:
         rows.append(row)
     save_history(rows)
     return 1
+
+
+def _manual_table_entries(spec: str) -> dict[str, str]:
+    """Parse ``CATEGORY=YYYY-MM-DD`` pairs separated by ``;``.
+
+    The separator is ``;`` and not ``,`` because three of the five categories
+    contain a comma (``1, 1H``; ``2, 2A, 1A``).
+    """
+    entries: dict[str, str] = {}
+    for chunk in str(spec or "").split(";"):
+        part = chunk.strip()
+        if not part:
+            continue
+        category, separator, value = part.rpartition("=")
+        if not separator or not category.strip() or not value.strip():
+            raise ValueError(
+                f"manual table entry {part!r} must look like '1G=2026-10-02'"
+            )
+        entries[category.strip()] = value.strip()
+    if not entries:
+        raise ValueError(
+            "manual table is empty; expected 'CATEGORY=YYYY-MM-DD;...'"
+        )
+    return entries
+
+
+def record_manual_table(entries: dict[str, str | date],
+                        operator: str = "",
+                        note: str = "",
+                        source_url: str = "",
+                        today: date | None = None,
+                        observed_at: datetime | None = None) -> int:
+    """Record one person's read of the whole ISD table, atomically.
+
+    The published page shows every category at once, so a read produces rows
+    that share ``run_time``, ``operator``, ``note`` and ``source_url``. Nothing
+    is written unless every row is acceptable: a partial write would leave one
+    day holding two different reads with no way to tell which table was shown.
+
+    This is a read, not a backfill. It may replace a carried-forward estimate,
+    never a real automated row, and it may not move a category backwards.
+    """
+    if not entries:
+        raise ValueError("manual table is empty; nothing to record")
+
+    now = _utc_moment(observed_at)
+    run_date = today or now.date()
+    run_date_str = run_date.isoformat()
+    operator = str(operator or "").strip() or "unspecified"
+    note = str(note or "").strip()
+    source_url = str(source_url or "").strip()
+    stamp = now.strftime("%H:%M:%S")
+
+    rows = load_history()
+    verified = _latest_real_rows(rows)
+    planned: list[tuple[str, date]] = []
+    conflicts: list[str] = []
+    for raw_category, raw_date in entries.items():
+        category = normalize_category(raw_category)
+        processing_date = _parse_manual_date(raw_date)
+        if processing_date > run_date:
+            raise ValueError(
+                f"manual processing date {processing_date.isoformat()} is in "
+                f"the future; it cannot be recorded on "
+                f"{run_date.isoformat()}"
+            )
+        latest = verified.get(category)
+        if latest is not None:
+            latest_date = _processing_date(latest)
+            if latest_date is not None and processing_date < latest_date:
+                raise ValueError(
+                    f"manual processing date {processing_date.isoformat()} is "
+                    f"older than the newest verified {category} date "
+                    f"{latest_date.isoformat()}"
+                )
+        existing = next(
+            (r for r in rows if _row_key(r) == (run_date_str, category)),
+            None,
+        )
+        if existing is not None and not existing.get("carried_forward"):
+            conflicts.append(f"{category} ({existing.get('run_time', 'read')})")
+            continue
+        planned.append((category, processing_date))
+
+    if conflicts:
+        raise ValueError(
+            f"{run_date_str} already has a real observation for "
+            f"{', '.join(conflicts)}; a manual table will not overwrite it"
+        )
+
+    for category, processing_date in planned:
+        lag_days = (run_date - processing_date).days
+        row = {
+            "run_time": stamp,
+            "processing_date": processing_date.isoformat(),
+            "lag_days": lag_days,
+            "lag_weeks": round(lag_days / 7, 2),
+            "manual": True,
+            "operator": operator,
+        }
+        if note:
+            row["note"] = note
+        if source_url:
+            row["source_url"] = source_url
+        existing = next(
+            (r for r in rows if _row_key(r) == (run_date_str, category)),
+            None,
+        )
+        if existing is not None:
+            for key in ("carried_forward", "estimate", "estimate_from",
+                        "note", "source_url"):
+                existing.pop(key, None)
+            existing.update(row)
+        else:
+            rows.append({"run_date": run_date_str, "category": category, **row})
+
+    if planned:
+        save_history(rows)
+    return len(planned)
+
+
+ESTIMATE_NOTE = ("estimated from the newest verified read; the source could "
+                 "not be read that day")
+
+
+def append_estimate_rows(observed_at: datetime | None = None) -> int:
+    """Label every unread day as an explicit estimate of the last real read.
+
+    A carried-forward row already says the page could not be read, but nothing
+    in it names the read it copies, so a plateau looks like a checked day that
+    did not move. This walks every placeholder day between real reads and adds
+    ``estimate: true`` plus ``estimate_from`` (the newest verified run date
+    before it) to that day's row.
+
+    It never invents a processing date, never creates a day the pipeline did
+    not run, never changes a verified row, and is idempotent.
+    """
+    rows = load_history()
+    if not rows:
+        return 0
+
+    # Every day the pipeline actually ran, and every real read per category.
+    # A missing day is a day no run recorded; it is not guessed at here.
+    by_day: dict[date, dict[str, dict]] = {}
+    reads: dict[str, list[tuple[date, dict]]] = {}
+    for row in rows:
+        try:
+            day = date.fromisoformat(str(row.get("run_date", "")).strip())
+        except ValueError:
+            continue
+        category = _row_category(row)
+        by_day.setdefault(day, {})[category] = row
+        if not row.get("carried_forward") and _processing_date(row) is not None:
+            reads.setdefault(category, []).append((day, row))
+    if not by_day:
+        return 0
+
+    added = 0
+    for category, category_reads in reads.items():
+        category_reads.sort(key=lambda pair: pair[0])
+        verified_days = {day for day, _ in category_reads}
+        for day in sorted(by_day):
+            existing = by_day[day].get(category)
+            if existing is None or not existing.get("carried_forward"):
+                continue
+            if day in verified_days:
+                continue
+            source = next(
+                ((d, row) for d, row in reversed(category_reads) if d < day),
+                None,
+            )
+            if source is None:
+                # The series had no verified read before this day yet.
+                continue
+            source_day, source_row = source
+            processing = _processing_date(source_row)
+            if processing is None:
+                continue
+            lag_days = (day - processing).days
+            desired = {
+                "processing_date": processing.isoformat(),
+                "lag_days": lag_days,
+                "lag_weeks": round(lag_days / 7, 2),
+                "carried_forward": True,
+                "estimate": True,
+                "estimate_from": source_day.isoformat(),
+                "note": ESTIMATE_NOTE,
+            }
+            if all(existing.get(key) == value
+                   for key, value in desired.items()):
+                continue
+            existing.update(desired)
+            added += 1
+    if added:
+        save_history(rows)
+    return added
 
 
 def main(argv: list[str] | None = None) -> None:
@@ -1150,12 +1362,43 @@ def main(argv: list[str] | None = None) -> None:
                         help="person recording the manual observation")
     parser.add_argument("--manual-note", default="",
                         help="optional note for the manual observation")
+    parser.add_argument("--manual-source-url", default="",
+                        help="URL the manual observation was read from")
+    parser.add_argument(
+        "--manual-table",
+        help="record a whole browser read in one command: "
+             "'1G=2026-10-02;1, 1H=2026-10-04;...' separated by ';'",
+    )
+    parser.add_argument(
+        "--backfill-estimates",
+        action="store_true",
+        help="label every unread day as an estimate of the newest verified read",
+    )
     parser.add_argument(
         "--outcome-file",
         help="write the skipped-attempt reason here when the final run is "
              "blocked upstream",
     )
     args = parser.parse_args(argv)
+
+    if args.backfill_estimates:
+        added = append_estimate_rows()
+        print(f"JSON:    {added} estimate row(s) written -> {DATA_FILE}")
+        return
+
+    if args.manual_table:
+        try:
+            added = record_manual_table(
+                _manual_table_entries(args.manual_table),
+                operator=args.manual_operator,
+                note=args.manual_note,
+                source_url=args.manual_source_url,
+            )
+        except ValueError as exc:
+            print(f"ERROR: {exc}", file=sys.stderr)
+            sys.exit(2)
+        print(f"JSON:    {added} manual observation(s) written -> {DATA_FILE}")
+        return
 
     if args.manual_processing_date:
         try:
@@ -1164,6 +1407,7 @@ def main(argv: list[str] | None = None) -> None:
                 category=args.manual_category,
                 operator=args.manual_operator,
                 note=args.manual_note,
+                source_url=args.manual_source_url,
             )
         except ValueError as exc:
             print(f"ERROR: {exc}", file=sys.stderr)
