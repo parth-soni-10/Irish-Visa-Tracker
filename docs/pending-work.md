@@ -33,7 +33,8 @@ becomes a tracked issue; this is a record of the gaps, not a backlog promise.
 | Item | Detail |
 | --- | --- |
 | Five office pages are unknown to Google | New Delhi, Beijing, Abu Dhabi, Abuja and Ankara return 200 and are listed in `sitemap-offices.xml`, but URL Inspection reports "URL is unknown to Google". Only the homepage and Dublin are indexed. Recorded in `docs/search-console.md`; fixing it is internal-link and crawl work. |
-| Stamp 1G (issue #5) | There is no real source read after 2 December. The reviewed gap ledger covers 1 and 3 December, so the monitor is honest rather than green. The issue closes only after an actual page read, and no date may be backfilled. |
+| Stamp 1G (issue #5) | 4 December was read from the official table in a headed browser and recorded as five manual observations; 1 and 3 December are still reviewed gaps from the ledger. The origin returned HTTP 403 to every automated client, so the daily job cannot read it by itself. |
+| Archive capture of `irishimmigration.ie` | Save Page Now is authenticated in CI, but the archive is blocked by the same challenge: run 47185468466 recorded `error:no-request` with `HTTP status=403`. Authenticated SPN is therefore a real path for other sources, not a fix for this origin. |
 | `xlsx` dependency advisories | GHSA-4r6h-8v6p-xvw6 and GHSA-5pgg-2g8v-p4x9 remain in `npm audit` with no fix; Dependabot, CodeQL and Actions pinning were named in the plan but are not in place. |
 
 ## Known, deliberately unchanged
