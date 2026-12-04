@@ -578,12 +578,17 @@ was performed.
 | Bot access | 48/48 on the pre-change audit; 66/66 after the expansion (4 December) |
 | Internal links | `/` has 141 static anchors; the shared header lists all six office pages |
 
+The committed `data/search-coverage.json` is the 28 November seed and still
+shows 2/18; the live API pass above is the current figure. The weekly monitor
+will refresh it.
+
 **Diagnosis.** There is no on-page or sitemap defect to fix. Google has crawled
 the homepage and data study, but URL Inspection still returns "URL is unknown
 to Google" for the five office pages and the priority queue, and none of the
 five sitemaps has been processed. That is a discovery/crawl-demand gap, not a
-malformed sitemap: the files are valid and the queue has not advanced. The shared `pages.dev`
-host is the documented structural risk; see `docs/custom-domain.md`.
+malformed sitemap: the files are valid and the queue has not advanced. The
+shared `pages.dev` host is the documented structural risk; see
+`docs/custom-domain.md`.
 
 **Remaining actions, all owner- or signed-in-only:**
 
@@ -594,6 +599,10 @@ host is the documented structural risk; see `docs/custom-domain.md`.
    supports `SITE_ORIGIN` and `PAGES_DEV_REDIRECT_ORIGIN`.
 4. Earn one or two relevant external citations; do not mass-submit the
    sitemaps.
+
+A separate priority sitemap was considered and rejected for now: the 13-URL
+`sitemap-offices.xml` is already pending, so a smaller file would not bypass
+the host-level queue. Revisit after a custom-domain cutover.
 
 Do not resubmit the five sitemaps while they are pending, and do not treat the
 static header links as a guarantee of indexing.

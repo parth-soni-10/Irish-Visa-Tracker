@@ -12,7 +12,8 @@ shared-host/sitemap-fetch risk is unchanged.
 
 ## Recommendation
 
-**Move now, before the first earned links.** Only two URLs are indexed, the
+**Move now, before the first earned links.** Only three sampled URLs are indexed
+(`/`, `/data-study` and `/dublin-visa-decisions`); the
 office pages have no ranking history to preserve, and the new domain can inherit
 the existing canonicals before outreach starts. The candidate is
 `irishvisadecisiontracker.ie` if it is available; a close `.com` is the fallback.
@@ -30,11 +31,13 @@ rankings exist.
 
 ## Why move
 
-The shared `pages.dev` host is the reason Search Console reports sitemap
-“couldn't fetch” conditions and treats the property as one of many on a shared
-host. A custom domain gives the site a stable, branded origin for canonicals,
-sitemaps, the press kit and outreach. It does not fix indexing by itself: the
-priority URLs must still be crawled.
+The shared `pages.dev` host can produce sitemap fetch and trust problems, and
+Search Console treats the property as one of many on a shared host. The
+current state is **Pending**, not “couldn't fetch”: all five sitemaps have 0
+errors, and Bing accepted the same host's sitemap. A custom domain gives the
+site a stable, branded origin for canonicals, sitemaps, the press kit and
+outreach. It does not fix indexing by itself: the priority URLs must still be
+crawled.
 
 ## Decision criteria
 
