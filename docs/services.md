@@ -20,9 +20,12 @@ never stored in this repository and must not be pasted into chat or committed.
 ## Deployments
 
 Production is uploaded by the `Deploy production` job in
-`.github/workflows/test.yml`, after `test`, `accessibility`, `chrome`,
-`qa-sweep` and `e2e` pass. It only runs for a push to `main`, so work happens
-on a branch and merging is the deploy action; `main` stays the stable product.
+`.github/workflows/test.yml`, after the fast `test` job passes. The merged PR
+already ran the two required checks (`test`, `chrome`); the deeper
+accessibility, QA, E2E, WebKit and Lighthouse suites run nightly and on manual
+branch dispatches, not on PRs or the main commit. The deploy job runs for a
+push to `main` or a main-only manual dispatch, so work happens on a branch and
+merging is the deploy action; `main` stays the stable product.
 
 Required repository secrets:
 
@@ -411,7 +414,7 @@ on the Cloudflare account, so adding scheduled work means adding a workflow.
 
 Every workflow that writes repository data publishes through
 `tools/publish-data-pr.sh`. The helper pushes a per-run branch, opens a PR,
-approves the `action_required` Tests run, waits for the seven required checks,
+approves the `action_required` Tests run, waits for the two required checks,
 squash-merges, and dispatches the production gate; no data workflow pushes
 directly to `main`.
 
