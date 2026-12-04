@@ -1,19 +1,22 @@
 {
-  "generated_at": "2026-12-04T00:30:37.351Z",
-  "attempted_at": "2026-12-04T00:30:37.351Z",
+  "generated_at": "2026-12-04T16:20:00.196Z",
+  "attempted_at": "2026-12-04T16:20:00.196Z",
   "outcome": "success",
   "baseline_missing": [],
   "violations": [],
-  "blocked": [],
-  "source_fallbacks": [
-    "dublin: archive 2026-11-22T15:26:23.000Z"
+  "blocked": [
+    "dublin: page unavailable (HTTP 403; archive copy HTTP 503 for https://www.irishimmigration.ie/visa-decisions/)"
   ],
+  "source_fallbacks": [],
   "content_changes": [
     "new-delhi: sha256",
-    "new-delhi: bytes 468749 -> 472588",
-    "new-delhi: rows 44632 -> 44973"
+    "new-delhi: bytes 468749 -> 475134",
+    "new-delhi: rows 44632 -> 45216",
+    "abu-dhabi: sha256",
+    "abu-dhabi: bytes 102431 -> 78500",
+    "abu-dhabi: rows 182 -> 73"
   ],
-  "offices": 6,
+  "offices": 5,
   "accepted_at": "2026-12-03T15:13:53.868Z",
   "baseline_accepted": true
 }
