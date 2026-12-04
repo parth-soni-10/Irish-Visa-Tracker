@@ -263,6 +263,18 @@
     ],
     "abu-dhabi": [
       {
+        "report_date": "2026-12-04",
+        "fetched_at": "2026-12-04T15:14:57.508Z",
+        "decisions": 73,
+        "approved": 59,
+        "refused": 14,
+        "source_file": "https://www.ireland.ie/5425/Decisions_for_period_from_29-11-2026_to_04-12-2026.pdf",
+        "checksum": "b1ccebddb8591295",
+        "added": 73,
+        "removed": 0,
+        "changed": []
+      },
+      {
         "report_date": "2026-11-27",
         "fetched_at": "2026-12-01T11:07:30.440Z",
         "decisions": 182,
