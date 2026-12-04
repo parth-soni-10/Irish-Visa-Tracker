@@ -518,11 +518,23 @@ export async function buildReport(token, accountId, host, days, options = {}) {
   }
   // A 28-day window can span several deploys. `--since=<deploy date>` measures
   // the build being judged instead of a mixture of old and new code.
-  const until = options.until || new Date().toISOString().slice(0, 10);
+  //
+  // The default end is today at midnight, which is right for a rolling window
+  // of completed days but makes `--since=<today>` an empty interval: a deploy
+  // judged on its own day used to report "no rows". With an explicit --since
+  // and no --until, end the window at the current instant instead.
+  const now = new Date();
+  const until = options.until || (options.since ? now.toISOString() : now.toISOString().slice(0, 10));
   const since = options.since || new Date(Date.now() - days * 86400000).toISOString().slice(0, 10);
+  const untilDay = until.slice(0, 10);
   const windowDays = Math.max(1, Math.round(
-    (Date.parse(`${until}T00:00:00Z`) - Date.parse(`${since}T00:00:00Z`)) / 86400000));
-  const variables = { account, host, since: `${since}T00:00:00Z`, until: `${until}T00:00:00Z` };
+    (Date.parse(`${untilDay}T00:00:00Z`) - Date.parse(`${since}T00:00:00Z`)) / 86400000));
+  const variables = {
+    account,
+    host,
+    since: `${since}T00:00:00Z`,
+    until: until.includes('T') ? until : `${until}T00:00:00Z`,
+  };
   const by = String(options.by || 'device').split(',').map((value) => value.trim()).filter(Boolean);
   const wants = (kind) => by.includes(kind) || by.includes('all');
   const wantsPath = wants('path') || Boolean(options.gate);
