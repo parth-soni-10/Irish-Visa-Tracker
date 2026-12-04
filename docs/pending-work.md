@@ -18,6 +18,7 @@ becomes a tracked issue; this is a record of the gaps, not a backlog promise.
 | SheetJS risk sign-off | A decision record exists at `docs/security/xlsx-risk.md`; it is accepted in scope but not signed, and the advisory has no fix. | Maintainer review before 2027-03-04. |
 | Community timelines vs wait times | Community timelines has 1 row with a null `generated_at`; local `wait_times` has 0 rows. Two contribution surfaces, neither with real data. | Keep one privacy-gated surface with a minimum-sample rule, or retire both. |
 | Browser push | One subscriber, one denied permission. Delivery has never been proven on a real device. | Test a real subscription end to end, or remove the UI and route. |
+| Custom domain | `docs/custom-domain.md` recommends moving off the shared `pages.dev` host before links and rankings accumulate; the decision is due 5 December 2026. | Choose and buy a domain, attach it to the Pages project, set `SITE_ORIGIN` and `PAGES_DEV_REDIRECT_ORIGIN`, then submit the new sitemap and use Change of address. |
 
 ## Waiting on time or a measurement
 
@@ -30,7 +31,7 @@ becomes a tracked issue; this is a record of the gaps, not a backlog promise.
 
 | Item | Detail |
 | --- | --- |
-| Five office pages are unknown to Google | New Delhi, Beijing, Abu Dhabi, Abuja and Ankara return 200 and are listed in `sitemap-offices.xml`, but URL Inspection reports "URL is unknown to Google". Only the homepage and Dublin are indexed. The homepage has linked all five since #79, so the internal-link work is done and what remains is Google's crawl. Recorded in `docs/search-console.md`. |
+| Five office pages are unknown to Google | Checked 4 December 2026: `/`, `/data-study` and `/dublin-visa-decisions` are indexed; New Delhi, Beijing, Abu Dhabi, Abuja and Ankara still return "URL is unknown to Google". All five sitemaps are pending with 0 errors. All 170 sitemap URLs return 200 with self-canonicals and no noindex; the bot audit passes 48/48. The shared header lists all six offices as static links. The remaining gap is Google crawl demand and the unprocessed sitemap queue, not an on-page block. |
 | Stamp 1G (issue #5) | 4 December was read from the official table in a headed browser and recorded as five manual observations; 1 and 3 December are still reviewed gaps from the ledger and now carry explicit `estimate_from` provenance naming the 30 November / 2 December read they copy, so no day is blank and none is mistaken for a read. The method is written down in `docs/stamp-1g-method.md`. The origin returns HTTP 403 to every automated client, so the daily job cannot read it by itself. |
 | Archive capture of `irishimmigration.ie` | Save Page Now is authenticated in CI, but the archive is blocked by the same challenge: run 47185468466 recorded `error:no-request` with `HTTP status=403`. Authenticated SPN is therefore a real path for other sources, not a fix for this origin. |
 | `xlsx` dependency advisories | GHSA-4r6h-8v6p-xvw6 and GHSA-5pgg-2g8v-p4x9 remain in `npm audit` with no fix; Dependabot, CodeQL and Actions pinning were named in the plan but are not in place. |

@@ -4,6 +4,7 @@ import test from 'node:test';
 import {
   assessBotResponse,
   auditSearchBots,
+  defaultAuditPaths,
   findMissingLinks,
   officeRoutes,
   requiredInternalLinks,
@@ -149,4 +150,22 @@ test("the audited office list comes from the manifest (+1 more)", async () => {
   assert.equal(report.results.length, 4);
   assert.deepEqual(seen.map((item) => item.userAgent), ['test-bingbot', 'test-bingbot', 'test-yandexbot', 'test-yandexbot']);
 })();
+});
+
+test("the default bot audit covers every sitemap family and the priority queue", () => {
+  const paths = defaultAuditPaths('');
+  for (const route of [
+    '/sitemap.xml',
+    '/sitemap-offices.xml',
+    '/sitemap-pages.xml',
+    '/sitemap-reports.xml',
+    '/sitemap-decisions.xml',
+    '/daily-summaries',
+    '/visa-processing-times',
+    '/stamp-1g-processing-dates',
+    '/monthly-report',
+    '/reports',
+  ]) {
+    assert.ok(paths.includes(route), `bot audit is missing ${route}`);
+  }
 });

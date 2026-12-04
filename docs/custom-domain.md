@@ -4,6 +4,12 @@
 `https://irishvisaupdatetracker.pages.dev`. The code side of the cutover is
 already in place; the remaining step is choosing, buying and attaching a domain.
 
+**4 December 2026 recheck:** all five sitemaps are still pending with zero
+errors, and 15 of the 18 sampled URLs are still unknown to Google. Googlebot
+crawled `/` on 2 December and `/data-study` on 4 December, but not the office
+pages. The shared header lists all six office links as static links; the
+shared-host/sitemap-fetch risk is unchanged.
+
 ## Recommendation
 
 **Move now, before the first earned links.** Only two URLs are indexed, the
