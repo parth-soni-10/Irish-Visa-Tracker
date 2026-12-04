@@ -88,7 +88,7 @@ test('the deploy job derives the CSP module from the deployed artifact', () => {
   const workflow = fs.readFileSync(new URL('../.github/workflows/test.yml', import.meta.url), 'utf8');
   const deploy = workflow.slice(workflow.indexOf('  deploy:'));
   const align = deploy.indexOf('--write-module functions/_csp-inline-style.js');
-  const upload = deploy.indexOf('wrangler@4.170.0 pages deploy');
+  const upload = deploy.search(/wrangler\S* pages deploy/);
   assert.ok(align > 0, 'the deploy job must align the CSP hashes before uploading');
   assert.ok(upload > align, 'the alignment must run before the upload');
   assert.match(deploy.slice(0, upload), /--dist \.pages-dist/);

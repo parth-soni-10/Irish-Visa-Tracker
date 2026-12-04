@@ -54,6 +54,11 @@ jobs:
           MONITOR_BASE_URL: ${{ vars.APP_BASE_URL || 'https://irishvisaupdatetracker.pages.dev' }}
         run: node tools/monitor.mjs
 
+      - name: Probe the public search endpoint
+        env:
+          MONITOR_BASE_URL: ${{ vars.APP_BASE_URL || 'https://irishvisaupdatetracker.pages.dev' }}
+        run: node tools/search-probe.mjs
+
   coverage:
     name: Weekly search coverage
     if: github.event_name == 'workflow_dispatch' || github.event.schedule == '0 6 * * 1'
