@@ -812,7 +812,7 @@ const HELP_MARKDOWN = lines(
   "been published.",
   "",
   "- **Canonical HTML:** https://irishvisaupdatetracker.pages.dev/help",
-  "- **Search:** https://irishvisaupdatetracker.pages.dev/?tracker=visa&tab=search",
+  "- **Search:** https://irishvisaupdatetracker.pages.dev/visa?tab=search",
   "- **Data status:** https://irishvisaupdatetracker.pages.dev/status",
   "",
   "## Find the application number",

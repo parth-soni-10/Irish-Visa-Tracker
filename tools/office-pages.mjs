@@ -79,7 +79,7 @@ const OFFICES = [
       <p>New Delhi accepts visa applications from <strong>India, Bangladesh, Nepal and Sri Lanka</strong>.</p>
       <p>A VFS centre is not the visa office. Your receipt or acknowledgement shows which office has your file.</p>
       <p>Some applications are transferred to Dublin for processing: EU Free Movement family applications; Join Family applications for an Irish national de facto partner, a CSEP/HA de facto partner or a UK national; Minister of Religion; and Volunteer. Those decisions appear in Dublin’s list, not New Delhi’s.</p>
-      <p>If your number is missing here, search <a href="/?tracker=visa&amp;tab=search">all six offices</a> before concluding anything.</p>`,
+      <p>If your number is missing here, search <a href="/visa?tab=search">all six offices</a> before concluding anything.</p>`,
     scheduleTitle: 'New Delhi processing times',
     scheduleHtml: `
       <div class="table-wrap" role="region" aria-label="New Delhi processing times" tabindex="0">
@@ -150,7 +150,7 @@ const OFFICES = [
     scopeHtml: `
       <p>Beijing accepts visa applications from <strong>China, Hong Kong, Macau and Mongolia</strong>.</p>
       <p>A VFS centre is not the visa office. Your receipt or acknowledgement shows which office has your file.</p>
-      <p>If your number is missing here, search <a href="/?tracker=visa&amp;tab=search">all six offices</a> before concluding anything.</p>`,
+      <p>If your number is missing here, search <a href="/visa?tab=search">all six offices</a> before concluding anything.</p>`,
     scheduleTitle: 'How to read the Beijing snapshot',
     scheduleHtml: `
       <p>Beijing’s file is a snapshot, not a daily list. The tracker does not hold a separate dated history for Beijing, so the counts on this page describe the latest snapshot only.</p>
@@ -205,7 +205,7 @@ const OFFICES = [
       <p>Abu Dhabi accepts visa applications from the <strong>United Arab Emirates, Afghanistan, Algeria, Bahrain, Jordan, Kuwait, Lebanon, Libya, Morocco, Oman, Qatar, Sudan, Syria and Tunisia</strong>.</p>
       <p>Abu Dhabi’s published country list does not include Pakistan. Join-family applications from residents of Pakistan are considered by the <a href="/dublin-visa-decisions">Dublin Visa Office</a>.</p>
       <p>A VFS centre is not the visa office. Your receipt or acknowledgement shows which office has your file.</p>
-      <p>If your number is missing here, search <a href="/?tracker=visa&amp;tab=search">all six offices</a> before concluding anything.</p>`,
+      <p>If your number is missing here, search <a href="/visa?tab=search">all six offices</a> before concluding anything.</p>`,
     scheduleTitle: 'How the weekly reports work',
     scheduleHtml: `
       <p>Each report covers a reporting period and ends on the report date shown above. The applications in that report may have been decided at different points inside the period.</p>
@@ -259,7 +259,7 @@ const OFFICES = [
     scopeHtml: `
       <p>Abuja accepts visa applications from <strong>Nigeria, Côte d’Ivoire, Ghana and Senegal</strong>.</p>
       <p>A VFS centre is not the visa office. Your receipt or acknowledgement shows which office has your file.</p>
-      <p>If your number is missing here, search <a href="/?tracker=visa&amp;tab=search">all six offices</a> before concluding anything.</p>`,
+      <p>If your number is missing here, search <a href="/visa?tab=search">all six offices</a> before concluding anything.</p>`,
     scheduleTitle: 'How the weekly reports work',
     scheduleHtml: `
       <p>Each report covers a reporting period and ends on the report date shown above. The applications in that report may have been decided at different points inside the period.</p>
@@ -313,7 +313,7 @@ const OFFICES = [
     scopeHtml: `
       <p>Ankara accepts visa applications from <strong>Türkiye, Azerbaijan and visa-required nationals resident in Saudi Arabia</strong>.</p>
       <p>A VFS centre is not the visa office. Your receipt or acknowledgement shows which office has your file.</p>
-      <p>If your number is missing here, search <a href="/?tracker=visa&amp;tab=search">all six offices</a> before concluding anything.</p>`,
+      <p>If your number is missing here, search <a href="/visa?tab=search">all six offices</a> before concluding anything.</p>`,
     scheduleTitle: 'How the weekly reports and OCR work',
     scheduleHtml: `
       <p>Each report covers a reporting period and ends on the report date shown above. The applications in that report may have been decided at different points inside the period.</p>
@@ -643,7 +643,7 @@ function officeSearch(office) {
         <input id="${id}" name="q" type="text" inputmode="numeric" autocomplete="off" maxlength="200" placeholder="e.g. 12345678" aria-describedby="${id}-note" required>
         <button class="btn primary" type="submit">Check ${office.name}</button>
       </div>
-      <p class="small-note" id="${id}-note">The 8-digit number on your receipt or decision email. An IRL prefix, spaces and dashes are optional. <a href="/?tracker=visa&amp;tab=search">Search all six offices</a>.</p>
+      <p class="small-note" id="${id}-note">The 8-digit number on your receipt or decision email. An IRL prefix, spaces and dashes are optional. <a href="/visa?tab=search">Search all six offices</a>.</p>
     </form>`;
 }
 
@@ -789,11 +789,11 @@ ${schemaFor(office)}
     <section>
       <h2>How to search and get alerts</h2>
       <ol>
-        <li>Open <a href="/?tracker=visa&amp;tab=search&amp;office=${office.slug}">Search</a> with ${office.name} already selected.</li>
+        <li>Open <a href="/visa?tab=search&amp;office=${office.slug}">Search</a> with ${office.name} already selected.</li>
         <li>Enter the 8-digit application number.</li>
         <li>Confirm the result against the official ${office.name} file.</li>
       </ol>
-      <p><strong>Free Telegram alert:</strong> add the number in the <a href="/?tracker=visa&amp;tab=alerts">Alerts tab</a> and open the Telegram bot link. The bot sends one message when the number appears in a later published report. No account and no fee.</p>
+      <p><strong>Free Telegram alert:</strong> add the number in the <a href="/visa?tab=alerts">Alerts tab</a> and open the Telegram bot link. The bot sends one message when the number appears in a later published report. No account and no fee.</p>
     </section>
 
     <section>

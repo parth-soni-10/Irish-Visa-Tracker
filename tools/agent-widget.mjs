@@ -307,7 +307,7 @@ function writePage() {
 
     <section class="widget-demo">
       <h2>Try the search</h2>
-      <p class="small-note">Open the tracker's <a href="/?tracker=visa&amp;tab=search">application search</a> to try the same lookup the widget embeds.</p>
+      <p class="small-note">Open the tracker's <a href="/visa?tab=search">application search</a> to try the same lookup the widget embeds.</p>
     </section>
 
     <section class="widget-config">
