@@ -117,6 +117,20 @@
       "source_checksum": "4c30c273e25db95a",
       "file": "source-artifacts/new-delhi/20261204T084602Z-c7dd9fae262146cee5773a33e80877af01cf08ee8fae325dd6e6fed9fecaeeb9.ods",
       "first_seen_at": "2026-12-04T08:46:02Z"
+    },
+    {
+      "office": "abu-dhabi",
+      "sha256": "09151720f778e1b076fda166db0fad8d7dd1a05e73cefa40682c007ba09bea55",
+      "bytes": 78500,
+      "content_type": "application/pdf",
+      "url": "https://www.ireland.ie/5425/Decisions_for_period_from_29-11-2026_to_04-12-2026.pdf",
+      "fetched_at": "2026-12-04T16:40:32.800Z",
+      "report_date": "2026-12-04",
+      "source_checksum": "b1ccebddb8591295",
+      "parser_version": "scrape-embassies-2026-12-01",
+      "schema_version": 1,
+      "file": "source-artifacts/abu-dhabi/20261204T164032Z-09151720f778e1b076fda166db0fad8d7dd1a05e73cefa40682c007ba09bea55.pdf",
+      "first_seen_at": "2026-12-04T16:40:32.800Z"
     }
   ]
 }
