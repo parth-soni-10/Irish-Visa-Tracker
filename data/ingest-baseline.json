@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-03T08:05:14.168Z",
+  "generated_at": "2026-12-04T08:47:13.153Z",
   "offices": {
     "abu-dhabi": {
       "total": 3081,
@@ -27,9 +27,9 @@
       "checksum": "bcefedf1a39f8722"
     },
     "new-delhi": {
-      "total": 44973,
-      "report_date": "2026-12-02",
-      "checksum": "53c8d31b6d4a778a"
+      "total": 45216,
+      "report_date": "2026-12-03",
+      "checksum": "4c30c273e25db95a"
     }
   }
 }
