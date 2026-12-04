@@ -1496,6 +1496,9 @@ class EstimateMetadataTests(unittest.TestCase):
 
     def test_labelling_is_per_category_and_skips_days_before_the_first_read(self):
         rows = [
+            {"run_date": "2026-12-02", "category": "4", "run_time": "10:00:00",
+             "processing_date": "2026-10-01", "lag_days": 62, "lag_weeks": 8.86,
+             "carried_forward": True},
             {"run_date": "2026-12-02", "category": "4", "run_time": "09:00:00",
              "processing_date": "2026-10-01", "lag_days": 62, "lag_weeks": 8.86},
             {"run_date": "2026-11-29", "category": "4", "run_time": "09:00:00",
@@ -1532,3 +1535,11 @@ class EstimateMetadataTests(unittest.TestCase):
         # Verified rows keep their own timestamps.
         self.assertEqual(by_key[("2026-12-02", "4")]["run_time"], "09:00:00")
         self.assertNotIn("estimate_from", by_key[("2026-12-02", "4")])
+        # A same-day carried duplicate cannot borrow that day's own read.
+        duplicate = next(
+            r for r in saved
+            if r["run_date"] == "2026-12-02" and r["category"] == "4"
+            and r.get("carried_forward")
+        )
+        self.assertEqual(duplicate["run_time"], "10:00:00")
+        self.assertNotIn("estimate_from", duplicate)
