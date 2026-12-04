@@ -8,18 +8,10 @@
  */
 
 import { reportSource } from './_report-sources.js';
+import { OFFICE_PAGES } from './_office-pages.js';
 
 const FEED_LIMIT = 80;
 const CACHE_SECONDS = 300;
-
-const OFFICE_PAGES = {
-  'new-delhi': 'https://www.ireland.ie/en/india/newdelhi/services/visas/processing-times-and-decisions/',
-  beijing: 'https://www.ireland.ie/en/china/beijing/services/visas/visa-decisions/',
-  dublin: 'https://www.irishimmigration.ie/visa-decisions/',
-  'abu-dhabi': 'https://www.ireland.ie/en/uae/abudhabi/services/visas/weekly-decision-reports/',
-  abuja: 'https://www.ireland.ie/en/nigeria/abuja/services/visas/weekly-decision-reports/',
-  ankara: 'https://www.ireland.ie/en/turkiye/ankara/services/visas/weekly-decision-report/'
-};
 
 const OFFICE_NAMES = {
   'new-delhi': 'New Delhi',
@@ -103,6 +95,11 @@ export function buildOfficialFeed(reportsDoc, options = {}) {
         { slug, source_url: sourcePage, report_date: latestBySlug.get(slug) || '' },
       );
       const sourceFile = safeSource(resolvedSource.href);
+      // A page-only office has no official file; keep that distinction in the
+      // feed instead of presenting the HTML page as a decision document.
+      const sourceIsPage = Boolean(
+        sourcePage && sourceFile === sourcePage && (!rawSourceFile || rawSourceFile === sourcePage)
+      );
       if (!sourceFile && !sourcePage) continue;
       const checksum = String((entry && entry.checksum) || '').trim();
       const id = [slug, reportDate, checksum || rawSourceFile || sourcePage].join(':');
@@ -120,7 +117,7 @@ export function buildOfficialFeed(reportsDoc, options = {}) {
         decisions,
         approved,
         refused,
-        source_file: sourceFile,
+        source_file: sourceIsPage ? '' : sourceFile,
         source_page: sourcePage,
         checksum,
         added: Number(entry && entry.added) || 0,

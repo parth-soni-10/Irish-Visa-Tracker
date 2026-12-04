@@ -14,6 +14,7 @@ import {
   expectedDate,
 } from '../shared/publication-schedule.js';
 import { reportSource } from './_report-sources.js';
+import { OFFICE_PAGES } from './_office-pages.js';
 
 const IST_OFFSET_MINUTES = 330; // UTC+05:30, no daylight saving.
 const UPDATE_HOUR = 11;
@@ -123,15 +124,6 @@ const LOOKBACK_DAYS = 28;
 // local schedules, and the tracker cannot guarantee a file will appear at a
 // particular minute. The dates themselves come from the shared schedule module.
 const OFFICE_SCHEDULES = PUBLICATION_SCHEDULES;
-
-const OFFICE_PAGES = {
-  'new-delhi': 'https://www.ireland.ie/en/india/newdelhi/services/visas/processing-times-and-decisions/',
-  beijing: 'https://www.ireland.ie/en/china/beijing/services/visas/visa-decisions/',
-  dublin: 'https://www.irishimmigration.ie/visa-decisions/',
-  'abu-dhabi': 'https://www.ireland.ie/en/uae/abudhabi/services/visas/weekly-decision-reports/',
-  abuja: 'https://www.ireland.ie/en/nigeria/abuja/services/visas/weekly-decision-reports/',
-  ankara: 'https://www.ireland.ie/en/turkiye/ankara/services/visas/weekly-decision-report/'
-};
 
 function safeHttpUrl(value) {
   const raw = String(value == null ? '' : value).trim();

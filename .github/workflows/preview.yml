@@ -60,6 +60,17 @@ jobs:
         # hashes for the same HTML it is about to serve.
         run: node tools/csp-inline-styles.mjs --dist .pages-dist --write-module functions/_csp-inline-style.js
 
+      - name: Install Wrangler outside the PR checkout
+        # The build and npm ci are PR-controlled. Resolve the deploy binary from
+        # a separate, pinned install so PR code cannot shadow Wrangler while
+        # the Cloudflare token is in the environment.
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/wrangler"
+          cd "$RUNNER_TEMP/wrangler"
+          printf '{"private": true}\n' > package.json
+          npm install --ignore-scripts --no-save --package-lock=false wrangler@4.170.0
+
       - name: Deploy preview to Cloudflare Pages
         id: deploy
         env:
@@ -71,9 +82,9 @@ jobs:
             echo "::error::PR preview needs CLOUDFLARE_API_TOKEN (Pages:Edit) and CLOUDFLARE_ACCOUNT_ID as a repository secret or variable."
             exit 1
           fi
-          # Pin Wrangler for the same reason as the production deploy: a new
-          # major must not silently change upload behavior.
-          npx wrangler@4.170.0 pages deploy .pages-dist \
+          # Use the trusted copy installed outside the PR checkout. This keeps
+          # a PR-controlled binary from inheriting the Cloudflare token.
+          "$RUNNER_TEMP/wrangler/node_modules/.bin/wrangler" pages deploy .pages-dist \
             --project-name=irishvisaupdatetracker \
             --branch="$PREVIEW_BRANCH" \
             --commit-dirty=true
