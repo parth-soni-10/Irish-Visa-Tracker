@@ -97,7 +97,7 @@ alert destination.
 ## Workflows
 
 - `scrape.yml`: the Python/Node data ingestion and commit job.
-- `test.yml`: Python, Node, accessibility and Chromium E2E checks.
+- `test.yml`: Python/Node and Chrome on PRs; accessibility, QA, E2E, WebKit and Lighthouse run nightly and on manual branch dispatches.
 - `alerts.yml`: hourly decision-alert safety net.
 - `digest.yml`: monthly digest.
 - `ml-retrain.yml`: monthly XGBoost retraining, then regenerates
