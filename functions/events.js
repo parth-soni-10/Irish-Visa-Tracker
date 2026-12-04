@@ -29,7 +29,8 @@ const CLIENT_EVENTS = new Set([
   'push_subscribed',
   'push_subscription_failed',
   'alert_prompt_view',
-  'alert_telegram_link_confirmed'
+  'alert_telegram_link_confirmed',
+  'official_source_click'
 ]);
 
 // These are written by the delivery path, never accepted from a browser.

@@ -108,6 +108,21 @@ check('retired coverage dashboard redirects to status',
   coverageRoute.status === 301 && /\/status$/.test(coverageRoute.location || ''),
   'HTTP ' + coverageRoute.status + ' -> ' + coverageRoute.location);
 
+const visaEntry = await get('/visa');
+check('static tracker entry serves',
+  visaEntry.status === 200 && /application number/i.test(visaEntry.text),
+  'HTTP ' + visaEntry.status + ', ' + visaEntry.text.length + ' bytes');
+
+const communityRoute = await get('/community-timelines', { redirect: 'manual' });
+check('retired community timelines redirects to wait times',
+  communityRoute.status === 301 && /\/wait-times$/.test(communityRoute.location || ''),
+  'HTTP ' + communityRoute.status + ' -> ' + communityRoute.location);
+
+const feedbackRoute = await get('/feedback', { redirect: 'manual' });
+check('retired feedback page redirects to the contact form',
+  feedbackRoute.status === 301 && /\/contact#feedback$/.test(feedbackRoute.location || ''),
+  'HTTP ' + feedbackRoute.status + ' -> ' + feedbackRoute.location);
+
 const statusPage = await get('/status');
 check('data status page serves', statusPage.status === 200 && /Data status/i.test(statusPage.text), 'HTTP ' + statusPage.status);
 

@@ -102,7 +102,7 @@ test('every Wrangler dev server runs in production mode', () => {
     ['playwright.visual.config.js', fs.readFileSync(new URL('../playwright.visual.config.js', import.meta.url), 'utf8')]
   ];
   for (const [name, body] of files) {
-    const commands = body.split(/\r?\n/).filter((line) => /wrangler@4\.170\.0 pages dev/.test(line));
+    const commands = body.split(/\r?\n/).filter((line) => /wrangler\S* pages dev/.test(line));
     assert.ok(commands.length > 0, `${name} should start a Wrangler dev server`);
     for (const command of commands) {
       assert.match(command, /--binding CF_PAGES_BRANCH=main/, `${name} must not run its local server in preview mode`);

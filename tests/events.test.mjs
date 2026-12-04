@@ -47,17 +47,20 @@ test("conversion events accept only the fixed vocabulary (+2 more)", async () =>
   assert.equal(viewed.status, 202);
   const started = await handleEvents(request({ event: 'search_started', source: 'landing' }), env);
   assert.equal(started.status, 202);
+  const official = await handleEvents(request({ event: 'official_source_click', source: 'ireland_ie' }), env);
+  assert.equal(official.status, 202);
   assert.deepEqual(env.DB.inserts, [
     ['alert_telegram_click', 'home', null, 'mobile', 'new-delhi', null],
     ['search_result_useful', 'lookup_result', null, null, null, null],
     ['search_no_result', 'home', null, null, null, null],
     ['homepage_view', 'landing', null, null, null, null],
-    ['search_started', 'landing', null, null, null, null]
+    ['search_started', 'landing', null, null, null, null],
+    ['official_source_click', 'ireland_ie', null, null, null, null]
   ]);
 
   const rejected = await handleEvents(request({ event: 'pasted-free-text', source: 'home' }), env);
   assert.equal(rejected.status, 400);
-  assert.equal(env.DB.inserts.length, 5);
+  assert.equal(env.DB.inserts.length, 6);
 })();
   await (async () => {
   const env = { DB: eventDB() };

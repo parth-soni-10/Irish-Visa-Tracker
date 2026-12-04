@@ -9,6 +9,9 @@ on:
   push:
     branches: [main]
   pull_request:
+  # Lets the same required checks run in a GitHub merge queue if the repo
+  # enables one; without this trigger a queued merge would sit forever.
+  merge_group:
   schedule:
     # The nightly run exercises the deep suites, including the second engine
     # and Lighthouse, without blocking a merge. Chrome also runs here.
@@ -154,7 +157,7 @@ jobs:
         run: |
           # Retry wrapper for flaky CI infrastructure
           for attempt in 1 2 3; do
-            npx wrangler@4.170.0 pages dev .pages-dist --port 8794 --binding CF_PAGES_BRANCH=main > /tmp/wrangler-a11y.log 2>&1 &
+            npx --no-install wrangler pages dev .pages-dist --port 8794 --binding CF_PAGES_BRANCH=main > /tmp/wrangler-a11y.log 2>&1 &
             server_pid=$!
             trap 'kill $server_pid 2>/dev/null || true' EXIT
             for i in $(seq 1 90); do
@@ -249,7 +252,7 @@ jobs:
           # preview D1 guard would otherwise skip schema bootstrap on an empty
           # local D1, and every DB-backed route in the sweep would return 500.
           for attempt in 1 2 3; do
-            npx wrangler@4.170.0 pages dev .pages-dist --port 8796 --binding CF_PAGES_BRANCH=main > /tmp/wrangler-qa.log 2>&1 &
+            npx --no-install wrangler pages dev .pages-dist --port 8796 --binding CF_PAGES_BRANCH=main > /tmp/wrangler-qa.log 2>&1 &
             server_pid=$!
             trap 'kill $server_pid 2>/dev/null || true' EXIT
             for i in $(seq 1 90); do
@@ -400,7 +403,7 @@ jobs:
         run: |
           # Retry wrapper for flaky CI infrastructure
           for attempt in 1 2 3; do
-            npx wrangler@4.170.0 pages dev .pages-dist --port 8795 --binding CF_PAGES_BRANCH=main > /tmp/wrangler-chrome.log 2>&1 &
+            npx --no-install wrangler pages dev .pages-dist --port 8795 --binding CF_PAGES_BRANCH=main > /tmp/wrangler-chrome.log 2>&1 &
             server_pid=$!
             trap 'kill $server_pid 2>/dev/null || true' EXIT
             for i in $(seq 1 90); do
@@ -477,7 +480,7 @@ jobs:
           # Pin the uploader. npx otherwise resolves the latest release at run
           # time, so a new Wrangler major could break production uploads with no
           # repository change. 4.170.0 completed the last successful deploy.
-          npx wrangler@4.170.0 pages deploy .pages-dist \
+          npx --no-install wrangler pages deploy .pages-dist \
             --project-name=irishvisaupdatetracker \
             --branch=main \
             --commit-dirty=true
