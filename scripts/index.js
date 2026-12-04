@@ -572,11 +572,30 @@
                 var picker = target.closest('#tracker-section');
                 return picker ? picker.value : null;
             }
+            // The chunk is 100 KB; the decision file is 2.26 MB. A pointer that
+            // only passes over a pill should not pay for the second, so the
+            // data warm waits for a short dwell and is cancelled on pointerout.
+            var primeTimer = null;
             function primeFromEvent(event) {
                 var tabId = tabIdFromEvent(event);
-                if (tabId) primeTab(tabId);
+                if (!tabId) return;
+                ensureTabs().catch(function() { /* the click retries */ });
+                if (tabId !== 'history' && tabId !== 'saved') return;
+                if (primedTabs[tabId] === 'done') return;
+                if (primeTimer) clearTimeout(primeTimer);
+                primeTimer = setTimeout(function() {
+                    primeTimer = null;
+                    primeTab(tabId);
+                }, 150);
+            }
+            function cancelPrime() {
+                if (primeTimer) {
+                    clearTimeout(primeTimer);
+                    primeTimer = null;
+                }
             }
             document.addEventListener('pointerover', primeFromEvent, { passive: true });
+            document.addEventListener('pointerout', cancelPrime, { passive: true });
             document.addEventListener('focusin', primeFromEvent);
             document.addEventListener('touchstart', primeFromEvent, { passive: true });
 
