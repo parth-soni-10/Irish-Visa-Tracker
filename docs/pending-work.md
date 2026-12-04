@@ -25,14 +25,14 @@ becomes a tracked issue; this is a record of the gaps, not a backlog promise.
 
 | Item | Why it is open | Next action |
 | --- | --- | --- |
-| Search p95 after the hot-path change | The seven-day window is still dominated by pre-deploy traffic, so the post-change reading is a lagging indicator. On `main` the window is fixed at seven days. | Re-read `/api/admin/latency` after 2026-12-05 06:42Z, or deploy the branch that adds `?windowDays=`, and report only the rolled window. |
+| Search p95 after the hot-path change | The seven-day window is still dominated by pre-deploy traffic, so the post-change reading is a lagging indicator. On `main` the window is fixed at seven days. A client-side check after the 2026-12-04 deploy measured p50 62 ms and p95 88 ms over 25 `/api/search` requests, including TLS. | Re-read `/api/admin/latency` after 2026-12-05 06:42Z and report only the rolled window. |
 | Python coverage floor | Done: measured 76.3% on Python 3.11 and the required job now fails below 74% for `scraper`, `track_1g`, `track_permits` and `sync_timelines`. | — |
 
 ## Known gaps without an owner yet
 
 | Item | Detail |
 | --- | --- |
-| Five office pages are unknown to Google | New Delhi, Beijing, Abu Dhabi, Abuja and Ankara return 200 and are listed in `sitemap-offices.xml`, but URL Inspection reports "URL is unknown to Google". Only the homepage and Dublin are indexed. Recorded in `docs/search-console.md`; fixing it is internal-link and crawl work. |
+| Five office pages are unknown to Google | New Delhi, Beijing, Abu Dhabi, Abuja and Ankara return 200 and are listed in `sitemap-offices.xml`, but URL Inspection reports "URL is unknown to Google". Only the homepage and Dublin are indexed. The homepage has linked all five since #79, so the internal-link work is done and what remains is Google's crawl. Recorded in `docs/search-console.md`. |
 | Stamp 1G (issue #5) | 4 December was read from the official table in a headed browser and recorded as five manual observations; 1 and 3 December are still reviewed gaps from the ledger. The origin returned HTTP 403 to every automated client, so the daily job cannot read it by itself. |
 | Archive capture of `irishimmigration.ie` | Save Page Now is authenticated in CI, but the archive is blocked by the same challenge: run 47185468466 recorded `error:no-request` with `HTTP status=403`. Authenticated SPN is therefore a real path for other sources, not a fix for this origin. |
 | `xlsx` dependency advisories | GHSA-4r6h-8v6p-xvw6 and GHSA-5pgg-2g8v-p4x9 remain in `npm audit` with no fix; Dependabot, CodeQL and Actions pinning were named in the plan but are not in place. |
