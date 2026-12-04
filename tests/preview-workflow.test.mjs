@@ -155,6 +155,11 @@ test('the Tests workflow keeps two required PR checks and the deep suites', () =
 
   assert.doesNotMatch(jobBlock('test'), /^    if:/m, 'the fast test job must run on every event');
   assert.match(jobBlock('chrome'), /^    if:.*github\.event_name == 'pull_request'/m, 'chrome must remain a PR check');
+  assert.doesNotMatch(
+    jobBlock('chrome').split('\n').find((line) => line.trim().startsWith('if:')) || '',
+    /github\.event_name == 'push'/,
+    'chrome must not run on a main push'
+  );
 
   for (const job of ['accessibility', 'qa-sweep', 'e2e', 'webkit', 'lighthouse']) {
     const block = jobBlock(job);
@@ -166,8 +171,13 @@ test('the Tests workflow keeps two required PR checks and the deep suites', () =
 });
 
 test('main pushes deploy on the fast test job without repeating browser suites', () => {
-  const deploy = tests.slice(tests.indexOf('  deploy:'));
+  const deploy = jobBlock('deploy');
+  const deployIf = deploy.split('\n').find((line) => line.trim().startsWith('if:')) || '';
   assert.match(deploy, /needs: \[test\]/, 'the main push deploy must need only the fast test job');
+  assert.match(deployIf, /github\.event_name == 'push'/, 'a main push must deploy');
+  assert.match(deployIf, /github\.event_name == 'workflow_dispatch'/, 'a main dispatch must deploy');
+  assert.match(deployIf, /github\.ref == 'refs\/heads\/main'/, 'deploy must stay main-only');
+  assert.doesNotMatch(deployIf, /pull_request/, 'deploy must never run on a pull request');
 });
 
 test('no workflow bypasses the protected data-publishing gate with a direct push', () => {
