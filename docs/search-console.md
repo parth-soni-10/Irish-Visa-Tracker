@@ -68,7 +68,8 @@ cannot press the button. Do one URL at a time, only after the live page returns
 | `/stamp-1g-processing-dates` | Unknown | — | 5 Dec 2026 |
 | `/monthly-report` | Unknown | — | 5 Dec 2026 |
 
-The weekly coverage dashboard carries the same queue with live coverage states,
+The weekly coverage run carries the same queue with live coverage states
+(download the `search-coverage-dashboard` artifact from the monitor run),
 so update this table only when a request is actually made. Do not mass-request
 the 136 sitemap URLs; the target is 8–10 indexed URLs by 15 December 2026.
 
@@ -197,9 +198,11 @@ not repeat it as if it were new work.
   `no-store, no-cache, must-revalidate, max-age=0`; the sitemap is
   `public, max-age=3600, must-revalidate`.
 
-The scorecard is at `/search-coverage` (noindex). It distinguishes a submitted
-URL from a discovered, crawled or indexed one, and breaks the sample down by
-core page, office hub, report hub, dated report, monthly report and date view.
+The scorecard lives in the `search-coverage-dashboard` artifact attached to the
+weekly monitor run (the committed snapshot is `data/search-coverage.json`). It
+distinguishes a submitted URL from a discovered, crawled or indexed one, and
+breaks the sample down by core page, office hub, report hub, dated report,
+monthly report and date view.
 
 ## Crawl and index trend, 26 November 2026
 
@@ -352,10 +355,12 @@ property yet:
 2. Refresh the Google and Bing inspection sample. Record `Unknown` or
    `Not exposed` rather than turning a missing API field into zero.
 3. Count submitted URLs from the live `sitemap.xml`, not from an old seed.
-4. Run `node tools/coverage-dashboard.mjs`; it preserves the scorecard and
-   re-renders `/search-coverage`.
-5. Commit the JSON and HTML with the weekly snapshot. Do not mark the page
-   indexable; it is an operations page (`noindex, follow`).
+4. Run `node tools/coverage-dashboard.mjs --html=/tmp/search-coverage.html`; it
+   preserves the scorecard, writes the JSON snapshot and a self-contained
+   dashboard you can open locally.
+5. Commit `data/search-coverage.json` only. The workflow uploads the dashboard
+   as a run artifact; it is operational data and is no longer deployed, and
+   `/search-coverage` redirects to `/status`.
 
 ## Split sitemaps (per-family diagnostics)
 

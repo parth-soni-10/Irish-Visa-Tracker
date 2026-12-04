@@ -145,9 +145,6 @@ export const PAGES = [
   { file: 'methodology.html', route: '/methodology', current: '/about', skip: 'content' },
   { file: 'decisions.html', route: '/decisions', current: '/decisions', skip: 'content' },
   { file: 'irish-visa-decision-dates-2026.html', route: '/irish-visa-decision-dates-2026', current: '/decisions', skip: 'content' },
-  // Operational dashboard: available to the maintainer and linked from the
-  // crawl hub, but deliberately noindex and excluded from the sitemap.
-  { file: 'search-coverage.html', route: '/search-coverage', current: null, skip: 'content', noindex: true },
   // `wrangler pages dev` answers unknown paths with its own not-found page and
   // ignores the checked-in 404.html, so this page is covered by --check rather
   // than by the live layout/audit matrices.

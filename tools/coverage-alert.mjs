@@ -20,7 +20,7 @@ import { fileURLToPath } from 'node:url';
 import { sendAlert } from './alert-webhook.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const DASHBOARD = 'https://irishvisaupdatetracker.pages.dev/search-coverage';
+const DASHBOARD = 'https://irishvisaupdatetracker.pages.dev/status';
 
 const readJson = (file, fallback) => {
   try { return JSON.parse(fs.readFileSync(file, 'utf8')); } catch { return fallback; }

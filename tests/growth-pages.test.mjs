@@ -42,7 +42,7 @@ test("the growth hub has a plain link path and a quality-gated date archive (+2 
   assert.match(allPages, /\/bulk-tools/);
   assert.match(allPages, /\/after-refusal/);
   assert.match(allPages, /\/find-my-office/);
-  assert.match(allPages, /\/search-coverage/);
+  assert.doesNotMatch(allPages, /\/search-coverage/);
   assert.doesNotMatch(allPages, /\/reports\/dublin\/2026-11-22/);
 
   const decision = await readFile(path.join(dist, 'decisions', '2026-11-23.html'), 'utf8');
@@ -167,7 +167,7 @@ test("IndexNow covers report permalinks, date pages and growth pages without dup
   assert.match(html, /Office-intent queries landing on the homepage/);
   assert.match(html, /132/);
   assert.match(html, /Request indexing/);
-  assert.match(html, /search-coverage/);
+  assert.match(html, /not part of the deployed site/);
 })();
 });
 

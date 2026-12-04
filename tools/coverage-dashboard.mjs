@@ -4,10 +4,10 @@
  *
  * Reads Search Console Search Analytics, URL Inspection and sitemap status,
  * Bing Webmaster crawl data and Cloudflare Web Analytics (RUM) traffic when the
- * matching credentials are reachable. Writes a noindex dashboard and a small
- * JSON snapshot. Each source is measured independently: a source without
- * credentials keeps its seeded section and records a warning, so one reachable
- * credential still produces a fresh snapshot instead of discarding the rest.
+ * matching credentials are reachable. Writes the small JSON snapshot that the
+ * monitor and scorecard read, and - when --html=<path> is given - the detail
+ * dashboard, which the workflow uploads as a run artifact. Nothing is written
+ * into the deployed site: this is operational data, not a public page.
  *
  * Credentials (never checked in) come from the environment first, then the
  * gitignored `.dev.vars` / `.env` files used by the other tools:
@@ -19,7 +19,7 @@
  *   CLOUDFLARE_API_TOKEN             Account -> Account Analytics -> Read
  *   CLOUDFLARE_ACCOUNT_ID            required when the token is account-scoped
  *
- *   node tools/coverage-dashboard.mjs [--sources=gsc,bing,cloudflare] [--days=28]
+ *   node tools/coverage-dashboard.mjs [--sources=gsc,bing,cloudflare] [--days=28] [--html=path]
  */
 
 import crypto from 'node:crypto';
@@ -35,7 +35,6 @@ import { buildReport as cloudflareReport, readLocalEnv } from './cloudflare-anal
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const SITE = SITE_ORIGIN;
 const DATA_FILE = path.join(ROOT, 'data', 'search-coverage.json');
-const HTML_FILE = path.join(ROOT, 'search-coverage.html');
 const GSC_SCOPE = 'https://www.googleapis.com/auth/webmasters.readonly';
 const OFFICE_SLUGS = ['new-delhi', 'beijing', 'abu-dhabi', 'abuja', 'ankara', 'dublin'];
 const MANUAL_INDEXING_ROUTES = [
@@ -840,7 +839,7 @@ ${bing.issues && bing.issues.error ? `<p class="small-note">Bing crawl issues re
 
     <section>
       <h2>Refresh</h2>
-      <p>Run <code>npm run coverage:dashboard</code> with the credentials listed in the script header, or restrict a run to the sources you have (<code>--sources=cloudflare</code>). Credentials are read from the environment, then from the gitignored <code>.dev.vars</code>/<code>.env</code>. A source without credentials keeps its seeded section and adds a warning above. The weekly workflow does the same and commits the snapshot. This page is deliberately excluded from the sitemap and carries <code>noindex, follow</code>.</p>
+      <p>Run <code>npm run coverage:dashboard</code> with the credentials listed in the script header, or restrict a run to the sources you have (<code>--sources=cloudflare</code>). Credentials are read from the environment, then from the gitignored <code>.dev.vars</code>/<code>.env</code>. A source without credentials keeps its seeded section and adds a warning above. The weekly workflow writes this dashboard to a run artifact and commits only the JSON snapshot; it is not part of the deployed site.</p>
       <p class="page-nav"><a href="/status">Data status</a> &middot; <a href="/all-pages">All pages</a> &middot; <a href="/reports">Report archive</a></p>
     </section>`;
   const descriptor = pageDescriptor('/search-coverage');
@@ -851,7 +850,6 @@ ${bing.issues && bing.issues.error ? `<p class="small-note">Bing crawl issues re
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Search coverage dashboard | Irish Visa Decision Tracker</title>
   <meta name="description" content="Internal weekly Search Console, Bing and Core Web Vitals snapshot for the Irish Visa Decision Tracker.">
-  <link rel="canonical" href="${SITE}/search-coverage">
   <meta name="robots" content="noindex, follow">
   <link rel="manifest" href="/manifest.json">
   <link rel="icon" href="/icon.svg" type="image/svg+xml">
@@ -875,13 +873,41 @@ ${body.replace(/[ \t]+$/gm, '')}
 `, descriptor);
 }
 
-export async function writeCoverageDashboard({ root = ROOT, ...options } = {}) {
+export async function writeCoverageDashboard({ root = ROOT, htmlFile = '', ...options } = {}) {
   const data = await refreshCoverage({ root, ...options });
   const dataFile = path.join(root, 'data', 'search-coverage.json');
   fs.mkdirSync(path.dirname(dataFile), { recursive: true });
   fs.writeFileSync(dataFile, JSON.stringify(data, null, 2) + '\n');
-  fs.writeFileSync(path.join(root, 'search-coverage.html'), renderCoverageDashboard(data));
+  // The dashboard is an operational view, not a public page. The monitor
+  // workflow asks for it explicitly and uploads it as a run artifact, so the
+  // styles are folded into the one file the artifact carries.
+  if (htmlFile) {
+    fs.mkdirSync(path.dirname(htmlFile), { recursive: true });
+    fs.writeFileSync(htmlFile, inlineDashboardAssets(renderCoverageDashboard(data), root));
+  }
   return data;
+}
+
+/** Fold the dashboard's stylesheets and its two behaviour scripts into one
+ *  self-contained file, so a downloaded artifact renders without the site. */
+function inlineDashboardAssets(html, root) {
+  const sheets = [
+    ['/pages.css', 'pages.css'],
+    ['/site-chrome.css', 'site-chrome.css'],
+    ['/styles/blueprint.css', 'styles/blueprint.css'],
+    ['/styles/coverage.css', 'styles/coverage.css'],
+  ];
+  let out = html;
+  for (const [href, file] of sheets) {
+    const full = path.join(root, file);
+    if (!fs.existsSync(full)) continue;
+    const css = fs.readFileSync(full, 'utf8');
+    out = out.replace(`<link rel="stylesheet" href="${href}">`, `<style>\n${css}\n</style>`);
+  }
+  // The artifact is read offline: no site script can run against it, and any
+  // relative /scripts URL would 404 next to the downloaded file.
+  out = out.replace(/<script src="\/[^"]+"[^>]*><\/script>\s*/g, '');
+  return out;
 }
 
 function cliOptions(argv = process.argv.slice(2)) {
@@ -892,7 +918,7 @@ function cliOptions(argv = process.argv.slice(2)) {
   };
   const days = Math.max(1, Math.min(90, Number(value('days')) || 28));
   const sources = value('sources').split(',').map((name) => name.trim()).filter(Boolean);
-  return { days, ...(sources.length ? { sources } : {}) };
+  return { days, htmlFile: value('html'), ...(sources.length ? { sources } : {}) };
 }
 
 const isMain = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);

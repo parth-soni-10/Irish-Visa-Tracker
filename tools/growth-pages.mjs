@@ -367,7 +367,6 @@ function allPagesPage(data, archives) {
         <li><a href="/contact">Contact and corrections</a> and <a href="/corrections">correction ledger</a>.</li>
         <li><a href="/methodology">Methodology and revision log</a> — sources, checks and dated changes.</li>
         <li><a href="/privacy">Privacy</a> and <a href="/terms">terms</a>.</li>
-        <li><a href="/search-coverage">Search coverage dashboard</a> — internal weekly GSC/Bing snapshot (noindex).</li>
       </ul>
     </section>
 

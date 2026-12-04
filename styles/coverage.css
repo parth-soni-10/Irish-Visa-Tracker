@@ -1,4 +1,7 @@
-/* Internal search-coverage dashboard. Noindex; kept out of the sitemap. */
+/* Styles for the weekly search-coverage dashboard. That dashboard is an
+   operations artifact uploaded by the monitor workflow (see
+   tools/coverage-dashboard.mjs); this file is inlined into it at render time
+   and is not deployed with the site. */
 .coverage-pill {
   display: inline-block;
   padding: 2px 7px;

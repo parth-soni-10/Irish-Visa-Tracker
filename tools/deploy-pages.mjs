@@ -88,7 +88,6 @@ const assetsToCopy = [
   'vfs-reference-vs-application-number.html',
   'methodology.html',
   'decisions.html',
-  'search-coverage.html',
 
   'stamp-1g-processing-dates.html',
   'visa-processing-times.html',
@@ -1847,7 +1846,9 @@ async function main() {
 
   // /admin is deliberately not deployed. Remove its client assets too so the
   // public bundle contains no token form or scraper controls to discover.
-  for (const file of ['scripts/admin-1.js', 'styles/admin.css']) {
+  // styles/coverage.css only styles the search-coverage ops artifact, which is
+  // uploaded to the monitoring run rather than served to visitors.
+  for (const file of ['scripts/admin-1.js', 'styles/admin.css', 'styles/coverage.css']) {
     fs.rmSync(path.resolve(distDir, file), { force: true });
   }
 
