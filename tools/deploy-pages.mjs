@@ -56,6 +56,7 @@ const distDir = path.resolve(rootDir, outDir);
 // Only includes files that actually exist
 const assetsToCopy = [
   'index.html',
+  'visa.html',
   '404.html',
   'about.html',
   'help.html',
@@ -313,81 +314,92 @@ function minifyAsset(source, loader) {
 }
 
 function bundleIndexAssets() {
-  const indexPath = path.resolve(distDir, 'index.html');
-  let html = fs.readFileSync(indexPath, 'utf8');
-  const cssFiles = [];
-  const deferredCssFiles = [];
-  let cssInserted = false;
-  html = html.replace(/<link\b[^>]*\brel="stylesheet"[^>]*>/gi, (tag) => {
-    const match = tag.match(/\bhref="([^"]+)"/i);
-    const file = localDistPath(match && match[1]);
-    if (!file || !fs.existsSync(file)) return tag;
-    if (/\bdata-deferred\b/i.test(tag)) {
-      deferredCssFiles.push(file);
-      return '';
+  // The landing page and the static /visa entry share one stylesheet and one
+  // script bundle. /visa ships the tracker shell so its LCP is the served
+  // document; the bundle work is identical, so process both here.
+  const pages = ['index.html', 'visa.html'];
+  let wroteCss = false;
+  let wroteJs = false;
+  let cssCount = 0;
+  let scriptCount = 0;
+  for (const name of pages) {
+    const pagePath = path.resolve(distDir, name);
+    if (!fs.existsSync(pagePath)) continue;
+    let html = fs.readFileSync(pagePath, 'utf8');
+    const cssFiles = [];
+    const deferredCssFiles = [];
+    let cssInserted = false;
+    html = html.replace(/<link\b[^>]*\brel="stylesheet"[^>]*>/gi, (tag) => {
+      const match = tag.match(/\bhref="([^"]+)"/i);
+      const file = localDistPath(match && match[1]);
+      if (!file || !fs.existsSync(file)) return tag;
+      if (/\bdata-deferred\b/i.test(tag)) {
+        deferredCssFiles.push(file);
+        return '';
+      }
+      cssFiles.push(file);
+      if (cssInserted) return '';
+      cssInserted = true;
+      return '<link rel="stylesheet" href="/styles/index-bundle.css">';
+    });
+    if (!wroteCss && cssFiles.length) {
+      fs.writeFileSync(
+        path.resolve(distDir, 'styles', 'index-bundle.css'),
+        minifyAsset(cssFiles.map((file) => fs.readFileSync(file, 'utf8')).join('\n'), 'css')
+      );
+      const deferredCssPath = path.resolve(distDir, 'styles', 'index-deferred.css');
+      if (deferredCssFiles.length) {
+        fs.writeFileSync(
+          deferredCssPath,
+          minifyAsset(deferredCssFiles.map((file) => fs.readFileSync(file, 'utf8')).join('\n'), 'css')
+        );
+      } else {
+        fs.rmSync(deferredCssPath, { force: true });
+      }
+      wroteCss = true;
+      cssCount = cssFiles.length;
     }
-    cssFiles.push(file);
-    if (cssInserted) return '';
-    cssInserted = true;
-    return '<link rel="stylesheet" href="/styles/index-bundle.css">';
-  });
-  if (cssFiles.length) {
-    fs.writeFileSync(
-      path.resolve(distDir, 'styles', 'index-bundle.css'),
-      minifyAsset(cssFiles.map((file) => fs.readFileSync(file, 'utf8')).join('\n'), 'css')
-    );
-  }
-  const deferredCssPath = path.resolve(distDir, 'styles', 'index-deferred.css');
-  if (deferredCssFiles.length) {
-    fs.writeFileSync(
-      deferredCssPath,
-      minifyAsset(deferredCssFiles.map((file) => fs.readFileSync(file, 'utf8')).join('\n'), 'css')
-    );
-  } else {
-    fs.rmSync(deferredCssPath, { force: true });
-  }
 
-  const scriptFiles = [];
-  const deferredFiles = [];
-  let scriptInserted = false;
-  html = html.replace(/<script\b[^>]*\bsrc="([^"]+)"[^>]*>\s*<\/script>/gi, (tag, href) => {
-    // The loader itself is already tiny and must stay outside the bundle so it
-    // can request the optional bundle after the load event.
-    if (/\bdata-bundle-skip\b/i.test(tag)) return tag;
-    const file = localDistPath(href);
-    if (!file || !fs.existsSync(file)) return tag;
-    if (/\bdata-deferred\b/i.test(tag)) {
-      deferredFiles.push(file);
-      return '';
+    const scriptFiles = [];
+    const deferredFiles = [];
+    let scriptInserted = false;
+    html = html.replace(/<script\b[^>]*\bsrc="([^"]+)"[^>]*>\s*<\/script>/gi, (tag, href) => {
+      // The loader itself is already tiny and must stay outside the bundle so it
+      // can request the optional bundle after the load event.
+      if (/\bdata-bundle-skip\b/i.test(tag)) return tag;
+      const file = localDistPath(href);
+      if (!file || !fs.existsSync(file)) return tag;
+      if (/\bdata-deferred\b/i.test(tag)) {
+        deferredFiles.push(file);
+        return '';
+      }
+      scriptFiles.push(file);
+      if (scriptInserted) return '';
+      scriptInserted = true;
+      return '<script src="/scripts/index-bundle.js" defer></script>';
+    });
+    if (!wroteJs && scriptFiles.length) {
+      fs.writeFileSync(
+        path.resolve(distDir, 'scripts', 'index-bundle.js'),
+        minifyAsset(scriptFiles.map((file) => fs.readFileSync(file, 'utf8')).join('\n;\n'), 'js')
+      );
+      const deferredPath = path.resolve(distDir, 'scripts', 'index-deferred.js');
+      if (deferredFiles.length) {
+        fs.writeFileSync(
+          deferredPath,
+          minifyAsset(deferredFiles.map((file) => fs.readFileSync(file, 'utf8')).join('\n;\n'), 'js')
+        );
+      } else {
+        fs.rmSync(deferredPath, { force: true });
+      }
+      wroteJs = true;
+      scriptCount = scriptFiles.length;
     }
-    scriptFiles.push(file);
-    if (scriptInserted) return '';
-    scriptInserted = true;
-    return '<script src="/scripts/index-bundle.js" defer></script>';
-  });
-  if (scriptFiles.length) {
-    fs.writeFileSync(
-      path.resolve(distDir, 'scripts', 'index-bundle.js'),
-      minifyAsset(scriptFiles.map((file) => fs.readFileSync(file, 'utf8')).join('\n;\n'), 'js')
-    );
+    fs.writeFileSync(pagePath, html);
   }
-
-
-  const deferredPath = path.resolve(distDir, 'scripts', 'index-deferred.js');
-  if (deferredFiles.length) {
-    fs.writeFileSync(
-      deferredPath,
-      minifyAsset(deferredFiles.map((file) => fs.readFileSync(file, 'utf8')).join('\n;\n'), 'js')
-    );
-  } else {
-    fs.rmSync(deferredPath, { force: true });
-  }
-  // Resource hints are added in inlineIndexStyles() for the homepage
-  // to avoid duplication (inlineIndexStyles runs after bundleIndexAssets)
-
-  fs.writeFileSync(indexPath, html);
-  console.log(`Bundled ${cssFiles.length} stylesheets and ${scriptFiles.length} scripts for index.html ` +
-    `(${deferredCssFiles.length} deferred stylesheets, ${deferredFiles.length} deferred scripts)`);
+  // Resource hints are added in inlineIndexStyles() to avoid duplication
+  // (inlineIndexStyles runs after bundleIndexAssets).
+  console.log(`Bundled ${cssCount} stylesheets and ${scriptCount} scripts for index.html and visa.html`);
 }
 
 // Office, Today and the daily summaries linked two small stylesheets, so the
@@ -411,6 +423,10 @@ const INLINE_STYLE_PAGES = [
   // so it inlines to the same text and the same CSP hash; inlining also lets it
   // preload the body face instead of swapping it in after first paint.
   /^help\.html$/,
+  // /data-study had a font-swap CLS on the freshness line above the lede.
+  // Inlining its three sheets also lets the build preload the body and mono
+  // faces, so the line cannot reflow after first paint.
+  /^data-study\.html$/,
   /^(about|contact|privacy|terms)\.html$/,
 ];
 
@@ -452,7 +468,7 @@ function bundleContentPageScripts() {
         walk(file);
         continue;
       }
-      if (!entry.name.endsWith('.html') || entry.name === 'index.html') continue;
+      if (!entry.name.endsWith('.html') || entry.name === 'index.html' || entry.name === 'visa.html') continue;
       const html = fs.readFileSync(file, 'utf8');
       let replaced = false;
       const next = html.replace(scriptTag, (tag, href) => {
@@ -613,13 +629,11 @@ function inlineContentPageStyles() {
  * bundle and every other page keep `swap`.
  */
 function inlineIndexStyles() {
-  const pagePath = path.resolve(distDir, 'index.html');
   const bundlePath = path.resolve(distDir, 'styles', 'index-bundle.css');
-  if (!fs.existsSync(pagePath) || !fs.existsSync(bundlePath)) return null;
-  const html = fs.readFileSync(pagePath, 'utf8');
+  if (!fs.existsSync(bundlePath)) return null;
   const linkPattern = /<link\b[^>]*\brel="stylesheet"[^>]*\bhref="\/styles\/index-bundle\.css(?:\?[^"]*)?"[^>]*>/i;
-  if (!linkPattern.test(html)) return null;
-  const css = fs.readFileSync(bundlePath, 'utf8')
+  const raw = fs.readFileSync(bundlePath, 'utf8');
+  const css = raw
     .replace(/\r\n?/g, '\n')
     .replace(/\/\*[\s\S]*?\*\//g, '')
     .replace(/\n[ \t]+/g, '\n')
@@ -627,19 +641,24 @@ function inlineIndexStyles() {
   if (/<\/style/i.test(css)) {
     throw new Error('index-bundle.css contains a closing </style> sequence and cannot be inlined');
   }
-  // Add resource hints for faster third-party connections (no font preloads on homepage)
   const resourceHints = [
     '<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>',
     '<link rel="dns-prefetch" href="https://cdn.jsdelivr.net">',
-    // Font origin (self-hosted) - preconnect helps with font preloads
     '<link rel="preconnect" href="https://irishvisaupdatetracker.pages.dev" crossorigin>',
   ].join('\n    ');
-
   const newHead = `    ${resourceHints}\n  </head>`;
-  const withStyle = html.replace(linkPattern, `<style>${css}</style>`);
-  const finalHtml = withStyle.replace('</head>', newHead);
-  fs.writeFileSync(pagePath, finalHtml);
-  return { hash: inlineStyleHash(css), bytes: Buffer.byteLength(css, 'utf8') };
+  let inlined = 0;
+  for (const name of ['index.html', 'visa.html']) {
+    const pagePath = path.resolve(distDir, name);
+    if (!fs.existsSync(pagePath)) continue;
+    const html = fs.readFileSync(pagePath, 'utf8');
+    if (!linkPattern.test(html)) continue;
+    const withStyle = html.replace(linkPattern, `<style>${css}</style>`);
+    fs.writeFileSync(pagePath, withStyle.replace('</head>', newHead));
+    inlined += 1;
+  }
+  if (!inlined) return null;
+  return { hash: inlineStyleHash(css), bytes: Buffer.byteLength(css, 'utf8'), pages: inlined };
 }
 
 function summarizeByDate(rows) {

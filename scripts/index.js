@@ -444,9 +444,12 @@
                 const p = new URLSearchParams(location.search);
                 const requestedTab = p.get('tab') || '';
                 const tab = LEGACY_TAB_ALIASES[requestedTab] || requestedTab;
+                const shellEl = document.querySelector('[data-tracker-shell]');
+                const shellTracker = shellEl ? shellEl.getAttribute('data-tracker-shell') : '';
                 const tracker = p.get('tracker');
                 let resolved = 'home';
                 if (tracker && KNOWN_TRACKERS.indexOf(tracker) !== -1) resolved = tracker;
+                else if (shellTracker && KNOWN_TRACKERS.indexOf(shellTracker) !== -1) resolved = shellTracker;
                 else if (tab && KNOWN_TABS.indexOf(tab) !== -1) resolved = 'visa';
                 const requestedOffice = p.get('office');
                 return {
@@ -463,7 +466,9 @@
             function syncUrl(mode) {
                 const p = new URLSearchParams();
                 if (activeTracker === 'visa') {
-                    p.set('tracker', 'visa');
+                    // /visa keeps a clean URL; only the legacy query entry
+                    // needs the tracker parameter.
+                    if (!document.querySelector('[data-tracker-shell]')) p.set('tracker', 'visa');
                     p.set('tab', activeTab);
                     if ((activeTab === 'history' || activeTab === 'tools') && activeView) p.set('view', activeView);
                     if (homeSearchTerm) p.set('q', homeSearchTerm);
@@ -742,7 +747,7 @@
                 return '<div class="status-line pub-live">Since you last checked (' + when + '): <strong>' + fresh.length +
                     ' new decision' + (fresh.length === 1 ? '' : 's') + '</strong>' +
                     (refused ? ' \u00b7 ' + refused + ' refused' : '') +
-                    '. <a href="?tracker=visa&amp;tab=history&amp;view=daily">See the latest day</a></div>';
+                    '. <a href="/visa?tab=history&amp;view=daily">See the latest day</a></div>';
             }
             function markVisited() {
                 if (!dataComplete || visited || !cache || !cache.length) return;
@@ -1518,7 +1523,10 @@
                     // body[data-env="touch"]); desktop keeps the search focused.
                     if (homeSearchTerm.trim()) paintSearchFormat(homeSearchEl, '[data-home-search-format]');
                     if (activeTab === 'search' && document.body.dataset.env !== 'touch') {
-                        homeSearchEl.focus();
+                        // Keep the desktop focus, but never scroll the page to
+                        // it: on a short window the input sits below the fold and
+                        // focusing it moved the header off-screen on load.
+                        homeSearchEl.focus({ preventScroll: true });
                         homeSearchEl.setSelectionRange(homeSearchEl.value.length, homeSearchEl.value.length);
                     }
                     if (homeSearchTerm.trim()) runHomeLookup();
@@ -1898,6 +1906,54 @@
             }
 
             // Paint one tab and its deferred content. This is the single path
+            // ---- tab-height reservation -------------------------------------
+            // A tab switch replaces #tab-body wholesale. Reserving the height
+            // the same tab settled at (per breakpoint) stops the document from
+            // collapsing and re-growing while the new body paints.
+            let tabHeights = {};
+            function tabHeightKey(tabId) {
+                var bp = window.innerWidth < 641 ? 's' : window.innerWidth < 961 ? 'm' : 'l';
+                return tabId + '@' + bp;
+            }
+            function reserveTabHeight(tabId) {
+                var el = document.getElementById('tab-body');
+                if (!el) return;
+                var h = tabHeights[tabHeightKey(tabId)];
+                el.style.minHeight = h ? h + 'px' : '';
+            }
+            function rememberTabHeight(tabId) {
+                var el = document.getElementById('tab-body');
+                if (!el) return;
+                var h = el.offsetHeight;
+                if (h > 0) {
+                    tabHeights[tabHeightKey(tabId)] = h;
+                    el.style.minHeight = h + 'px';
+                }
+            }
+            function resetTabHeights() {
+                tabHeights = {};
+                var el = document.getElementById('tab-body');
+                if (el) el.style.minHeight = '';
+            }
+            window.addEventListener('resize', resetTabHeights);
+            if (document.fonts && document.fonts.ready) {
+                document.fonts.ready.then(function() { rememberTabHeight(activeTab); });
+            }
+
+            // /visa renders the lookup section in the served HTML. Paint only
+            // the dynamic remainder into #tab-body-rest so the static block is
+            // never replaced (it is usually the LCP element).
+            function paintStaticSearch(rows, opts) {
+                var rest = document.getElementById('tab-body-rest');
+                if (!rest) return false;
+                var stale = document.getElementById('stale-banner-slot');
+                if (stale) stale.innerHTML = staleBannerHTML();
+                var since = document.getElementById('since-banner-slot');
+                if (since) since.innerHTML = rows.length ? sinceBannerHTML(rows) : '';
+                rest.innerHTML = renderHomeRest(rows, opts);
+                return true;
+            }
+
             // used by initial mount, tab changes and stale-data retries.
             function paintTabBody(tabId, rows, opts) {
                 var tabBody = document.getElementById('tab-body');
@@ -1928,7 +1984,9 @@
                         tabBody.innerHTML = '<div class="empty">This section could not load. Reload the page to try again.</div>';
                     });
                 }
-                if (tabId === 'search') tabBody.innerHTML = renderHomeLayout(rows, opts);
+                if (tabId === 'search') {
+                    if (!paintStaticSearch(rows, opts)) tabBody.innerHTML = renderHomeLayout(rows, opts);
+                }
                 else if (tabId === 'history') tabBody.innerHTML = dataNotice + renderHistoryLayout(rows);
                 else if (tabId === 'saved') {
                     tabBody.innerHTML = dataNotice + renderWatchlistLayout(rows);
@@ -1947,6 +2005,7 @@
                 else if (tabId === 'alerts') paintAlertsPush();
                 else if (tabId === 'tools' && activeView === 'checklist') wireChecklistForm();
                 else if (tabId === 'tools' && activeView === 'vfs') wireVFSTracking();
+                if (tabId === activeTab) rememberTabHeight(tabId);
             }
 
             // Let the browser paint the selected pill before building the tab
@@ -1993,6 +2052,9 @@
                 if (tabId === 'history' || tabId === 'tools') activeView = resolveTabView(tabId, activeView);
                 if (!(opts && opts.noUrl)) syncUrl('push');
                 syncTabControls(tabId);
+                // Hold the outgoing height while the new tab paints; paintTabBody
+                // updates the cache and the reservation when it is done.
+                reserveTabHeight(tabId);
                 var paintSeq = ++tabPaintSeq;
                 await afterNextPaint();
                 // A second click may have replaced this request while the first
@@ -2015,6 +2077,7 @@
                 }
                 if (paintSeq !== tabPaintSeq || activeTab !== tabId) return;
                 await paintTabBody(tabId, rows);
+                if (paintSeq === tabPaintSeq && activeTab === tabId) rememberTabHeight(tabId);
                 markVisited();
             }
 
@@ -3546,25 +3609,22 @@
             // per tab switch. paintHomeRows() then updates the lower New Delhi
             // table; the all-office lookup repaints independently in the panel
             // above it.
-            function renderHomeLayout(rows, opts) {
+            function renderHomeRest(rows, opts) {
                 const loading = !!(opts && opts.loading);
                 const empty = loading
                     ? '<div class="empty" role="status">Loading the latest New Delhi decisions…</div>'
                     : '<div class="empty">No New Delhi decisions recorded yet. The all-office search above still checks the other offices.</div>';
-                if (!rows.length) return staleBannerHTML() + homeLookupHTML() + empty;
+                if (!rows.length) return empty;
                 const model = getDatasetModel(rows);
                 const latest = model.latestDay;
-                if (!latest) return staleBannerHTML() + homeLookupHTML() + empty;
+                if (!latest) return empty;
                 // Newest day with real data (the latest Excel file's date); the
                 // top day may instead be a placeholder notice like "no file yet".
                 const latestPlaceholder = model.latestPlaceholder;
                 const latestDate = model.latestRealDay ? model.latestRealDay[0] : latest[0];
                 const latestCount = model.latestCount;
 
-                return staleBannerHTML() +
-                    sinceBannerHTML(rows) +
-                    homeLookupHTML() +
-                    renderAdvancedSearchPanel() +
+                return renderAdvancedSearchPanel() +
                     '<section class="home-freshness" aria-labelledby="home-freshness-title">' +
                     '<div class="home-freshness-head"><div>' +
                     '<h2 class="landing-h3" id="home-freshness-title">Data freshness</h2>' +
@@ -3584,7 +3644,7 @@
                     '<section class="home-latest" aria-labelledby="home-latest-title">' +
                     '<div class="home-latest-head"><div>' +
                     '<h2 class="landing-h3" id="home-latest-title">Latest New Delhi decisions</h2>' +
-                    '<p class="note2">Ten most recent rows from the latest file. Search above covers all six offices; full history is under <a href="?tracker=visa&amp;tab=history&amp;view=past">History</a>.</p>' +
+                    '<p class="note2">Ten most recent rows from the latest file. Search above covers all six offices; full history is under <a href="/visa?tab=history&amp;view=past">History</a>.</p>' +
                     '</div><details class="download-menu"><summary>Download</summary><div class="download-menu-panel">' +
                     '<button type="button" class="export-btn" id="home-export" title="Download the latest New Delhi decisions as CSV">CSV</button>' +
                     '<button type="button" class="export-btn" id="home-export-excel" title="Download the latest New Delhi decisions as Excel">Excel</button>' +
@@ -3597,8 +3657,17 @@
                     '<caption>Newest applications in the latest New Delhi file. Their decision date is shown once, beside the first row.</caption>' +
                     '<thead><tr><th scope="col">Decision date</th><th scope="col">Application number</th><th scope="col">Decision</th></tr></thead>' +
                     '<tbody id="home-rows"></tbody></table></div>' +
-                    '<p class="home-latest-foot"><a href="?tracker=visa&amp;tab=history&amp;view=past">View all published decisions</a> &middot; <a href="/help#missing">Why a result may be missing</a></p>' +
+                    '<p class="home-latest-foot"><a href="/visa?tab=history&amp;view=past">View all published decisions</a> &middot; <a href="/help#missing">Why a result may be missing</a></p>' +
                     '</section>';
+            }
+
+            // Full search layout for the legacy query entry and the homepage
+            // shell. /visa paints only the remainder (paintStaticSearch).
+            function renderHomeLayout(rows, opts) {
+                return staleBannerHTML() +
+                    (rows.length ? sinceBannerHTML(rows) : '') +
+                    homeLookupHTML() +
+                    renderHomeRest(rows, opts);
             }
 
             function paintHomeRows() {
@@ -3626,12 +3695,12 @@
                             countHtml += ' (' + visible.length + ' rows)';
                             if (visible.length > preview.length) {
                                 countHtml += ' \u00b7 showing ' + preview.length +
-                                    ' \u00b7 <a href="?tracker=visa&amp;tab=history&amp;view=past&date=' +
+                                    ' \u00b7 <a href="/visa?tab=history&amp;view=past&date=' +
                                     encodeURIComponent(latest[0]) + '">View all</a>';
                             }
                         } else {
                             countHtml += ' \u00b7 showing ' + preview.length + ' most recent' +
-                                ' \u00b7 <a href="?tracker=visa&amp;tab=history&amp;view=past&date=' +
+                                ' \u00b7 <a href="/visa?tab=history&amp;view=past&date=' +
                                 encodeURIComponent(latest[0]) + '">View all</a>';
                         }
                         countNote.innerHTML = countHtml;
@@ -4861,12 +4930,12 @@ async function renderLandingPage() {
                     '<li><a href="/missing-decision"><strong>My number is not listed</strong><span>Why a decision may be absent, and when to check again</span></a></li>' +
                     '<li><a href="/find-my-office"><strong>Which office handled it?</strong><span>Match your receipt to the right office</span></a></li>' +
                     '</ul></nav>' +
-                    '<p class="landing-alert-line"><strong>Free decision alerts.</strong> Get a free Telegram message the day your number is published. No account, no fee. <a href="/?tracker=visa&amp;tab=alerts">Set up alerts</a>.</p>' +
+                    '<p class="landing-alert-line"><strong>Free decision alerts.</strong> Get a free Telegram message the day your number is published. No account, no fee. <a href="/visa?tab=alerts">Set up alerts</a>.</p>' +
                     '<section class="landing-overview" aria-labelledby="landing-overview-title">' +
                     '<div class="landing-overview-head"><div>' +
                     '<h2 id="landing-overview-title">Latest New Delhi decisions</h2>' +
                     '<p class="note2" id="landing-overview-meta">Checking the latest office files…</p>' +
-                    '</div><a href="/?tracker=visa&amp;tab=history&amp;view=daily">Daily summaries</a></div>' +
+                    '</div><a href="/visa?tab=history&amp;view=daily">Daily summaries</a></div>' +
                     '<div id="recent-decisions-section" class="landing-recent"></div>' +
                     '<p class="note2 landing-overview-foot">Newest rows in the New Delhi tracker, including observations after the latest official file. <a href="/status">See every office’s latest report and check time</a>.</p>' +
                     '</section>' +
@@ -5060,7 +5129,10 @@ async function renderLandingPage() {
                 if (activeTracker === 'permits') { await renderPermitsPage(); return; }
                 document.title = 'Visa Decision Search - Six Offices | Irish Visa Decision Tracker';
                 var initialTab = activeTab;
-                root.innerHTML =
+                // /visa ships this shell in the served HTML so the search copy
+                // and form are the first paint. Hydrate it; never replace it.
+                var hasStaticShell = root.getAttribute('data-tracker-shell') === 'visa';
+                if (!hasStaticShell) root.innerHTML =
                     BREADCRUMB_HTML +
                     '<div class="page-title-block visa-page-title">' +
                     '<h1>Visa decisions</h1>' +
