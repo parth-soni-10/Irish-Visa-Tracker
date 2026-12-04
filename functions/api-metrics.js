@@ -10,6 +10,15 @@ import { getDbSafe } from './db-guard.js';
 
 export const SEARCH_ENDPOINT = '/api/search';
 export const DEFAULT_P95_TARGET_MS = 1000;
+// One fixed path per route. Arbitrary visitor-supplied paths and query strings
+// never reach the table, so the endpoint column keeps a bounded cardinality.
+const ENDPOINT_PATTERN = /^\/api\/[a-z0-9][a-z0-9/_-]{0,80}$/i;
+const UNRECORDED_STATUSES = new Set([404, 405]);
+
+export function trackedApiEndpoint(pathname) {
+  const value = String(pathname || '').replace(/\/+$/, '').toLowerCase();
+  return ENDPOINT_PATTERN.test(value) ? value : '';
+}
 
 export function clampDuration(value) {
   const number = Number(value);
@@ -27,8 +36,11 @@ export function percentile(values, percent = 95) {
   return sorted[Math.max(0, Math.min(sorted.length - 1, rank))];
 }
 
-export async function recordSearchMetric(env, { status, durationMs } = {}) {
+export async function recordApiMetric(env, { endpoint, status, durationMs } = {}) {
   if (!env) return { recorded: false, reason: 'no-env' };
+  const path = trackedApiEndpoint(endpoint);
+  const code = Number(status) || 0;
+  if (!path || UNRECORDED_STATUSES.has(code)) return { recorded: false, reason: 'not-tracked' };
   const db = await getDbSafe(env);
   if (!db) return { recorded: false, reason: 'no-db' };
   try {
@@ -36,78 +48,147 @@ export async function recordSearchMetric(env, { status, durationMs } = {}) {
     await ensureSchema(db);
     await db.prepare(
       'INSERT INTO api_metrics (endpoint, status, duration_ms) VALUES (?, ?, ?)'
-    ).bind(SEARCH_ENDPOINT, Number(status) || 0, clampDuration(durationMs)).run();
+    ).bind(path, code, clampDuration(durationMs)).run();
     return { recorded: true };
   } catch (error) {
-    // Observability must never turn a working search into a failed request.
+    // Observability must never turn a working request into a failed one.
     console.warn('API metric store failed:', error.message);
     return { recorded: false, reason: 'store-unavailable' };
   }
 }
 
-export async function searchLatency(env, { windowDays = 7, targetMs = DEFAULT_P95_TARGET_MS } = {}) {
-  if (!env) {
-    return {
-      configured: false,
-      endpoint: SEARCH_ENDPOINT,
-      windowDays,
-      targetMs,
-      samples: 0,
-      failures: 0,
-      p95Ms: null,
-      withinTarget: null,
-      note: 'D1 is not configured.'
-    };
-  }
+/** Backwards-compatible name for the search route's own timing wrapper. */
+export function recordSearchMetric(env, { status, durationMs } = {}) {
+  return recordApiMetric(env, { endpoint: SEARCH_ENDPOINT, status, durationMs });
+}
 
-  const db = await getDbSafe(env);
-  if (!db) {
-    return {
-      configured: false,
-      endpoint: SEARCH_ENDPOINT,
-      windowDays,
-      targetMs,
-      samples: 0,
-      failures: 0,
-      p95Ms: null,
-      withinTarget: null,
-      note: 'D1 is not configured.'
-    };
-  }
+/** Wrap a file-based Pages Function handler so every /api/ module records the
+ *  same endpoint/status/duration row as the catch-all routes. */
+export async function withApiMetric(context, endpoint, handler) {
+  const startedAt = Date.now();
+  const response = await handler(context);
+  const task = recordApiMetric(context.env, {
+    endpoint,
+    status: response.status,
+    durationMs: Date.now() - startedAt
+  });
+  if (context && typeof context.waitUntil === 'function') context.waitUntil(task);
+  else task.catch(() => {});
+  return response;
+}
 
+/**
+ * Latency and error budget for every measured API route.
+ *
+ * The table is read once and grouped in the worker: D1 has no percentile
+ * function, and one query keeps the admin view cheap even as routes are added.
+ */
+export async function apiLatency(env, { windowDays = 7, targetMs = DEFAULT_P95_TARGET_MS } = {}) {
   const days = Math.max(1, Math.min(90, Number(windowDays) || 7));
   const target = Math.max(1, Number(targetMs) || DEFAULT_P95_TARGET_MS);
-  const summary = await db.prepare(`
-    SELECT COUNT(*) AS samples,
-           SUM(CASE WHEN status >= 400 THEN 1 ELSE 0 END) AS failures
-    FROM api_metrics
-    WHERE endpoint = '${SEARCH_ENDPOINT}'
-      AND created_at >= datetime('now', '-${days} days')
-  `).first().catch(() => null);
-  const rows = await db.prepare(`
-    SELECT duration_ms FROM api_metrics
-    WHERE endpoint = '${SEARCH_ENDPOINT}'
-      AND created_at >= datetime('now', '-${days} days')
-    ORDER BY duration_ms ASC
-    LIMIT 5000
-  `).all().catch(() => ({ results: [] }));
+  const empty = {
+    configured: false,
+    windowDays: days,
+    targetMs: target,
+    samples: 0,
+    failures: 0,
+    endpoints: {},
+    worst: null,
+    note: 'D1 is not configured.'
+  };
+  if (!env) return empty;
+  const db = await getDbSafe(env);
+  if (!db) return empty;
 
-  const samples = Number(summary && summary.samples) || (rows.results || []).length;
-  const failures = Number(summary && summary.failures) || 0;
-  const p95Ms = percentile((rows.results || []).map((row) => row.duration_ms), 95);
+  // Counting and ranking happen in D1, over the whole window. Reading rows
+  // back in ascending order under a LIMIT kept the fastest samples and dropped
+  // the slow tail the p95 is made of, so a busy week could report a p95 below
+  // the real one. The rank is the same nearest-rank definition as percentile().
+  const rows = await db.prepare(`
+    WITH windowed AS (
+      SELECT endpoint,
+             status,
+             duration_ms,
+             COUNT(*) OVER (PARTITION BY endpoint) AS total,
+             SUM(CASE WHEN status >= 400 THEN 1 ELSE 0 END) OVER (PARTITION BY endpoint) AS failures,
+             MAX(duration_ms) OVER (PARTITION BY endpoint) AS max_ms,
+             ROW_NUMBER() OVER (PARTITION BY endpoint ORDER BY duration_ms ASC) AS rank
+      FROM api_metrics
+      WHERE created_at >= datetime('now', '-${days} days')
+    ),
+    summary AS (
+      SELECT endpoint, MAX(total) AS samples, MAX(failures) AS failures, MAX(max_ms) AS max_ms
+      FROM windowed
+      GROUP BY endpoint
+    )
+    SELECT summary.endpoint,
+           summary.samples,
+           summary.failures,
+           summary.max_ms,
+           (SELECT tail.duration_ms FROM windowed AS tail
+            WHERE tail.endpoint = summary.endpoint
+              AND tail.rank = (summary.samples * 95 + 99) / 100) AS p95_ms
+    FROM summary
+  `).all().catch(() => null);
+  if (!rows) return { ...empty, note: 'Latency query failed.' };
+
+  const endpoints = {};
+  let samples = 0;
+  let failures = 0;
+  for (const row of rows.results || []) {
+    const endpoint = trackedApiEndpoint(row.endpoint);
+    const count = Number(row.samples) || 0;
+    if (!endpoint || !count) continue;
+    const failed = Number(row.failures) || 0;
+    const p95Ms = row.p95_ms == null ? null : Number(row.p95_ms);
+    endpoints[endpoint] = {
+      endpoint,
+      samples: count,
+      failures: failed,
+      failureRate: Math.round((failed / count) * 1000) / 10,
+      p95Ms,
+      maxMs: row.max_ms == null ? null : Number(row.max_ms),
+      withinTarget: p95Ms == null ? null : p95Ms <= target
+    };
+    samples += count;
+    failures += failed;
+  }
+  const worst = Object.values(endpoints)
+    .filter((entry) => entry.p95Ms != null)
+    .sort((a, b) => b.p95Ms - a.p95Ms)[0] || null;
 
   return {
     configured: true,
-    endpoint: SEARCH_ENDPOINT,
     windowDays: days,
     targetMs: target,
     samples,
     failures,
     failureRate: samples ? Math.round((failures / samples) * 1000) / 10 : 0,
-    p95Ms,
-    withinTarget: p95Ms == null ? null : p95Ms <= target,
+    endpoints,
+    worst: worst ? {
+      endpoint: worst.endpoint,
+      p95Ms: worst.p95Ms,
+      withinTarget: worst.withinTarget,
+      samples: worst.samples
+    } : null,
     note: samples
-      ? 'Durations are server time from request start to response, without query strings or client identifiers.'
-      : 'No search requests recorded in this window yet.'
+      ? 'Durations are server time from request start to response, without query strings or client identifiers. p95 is the nearest-rank value per endpoint over the whole window.'
+      : 'No API requests recorded in this window yet.'
+  };
+}
+
+/** Backwards-compatible search-only view over apiLatency(). */
+export async function searchLatency(env, { windowDays = 7, targetMs = DEFAULT_P95_TARGET_MS } = {}) {
+  const all = await apiLatency(env, { windowDays, targetMs });
+  const search = all.endpoints ? all.endpoints[SEARCH_ENDPOINT] : null;
+  return {
+    ...all,
+    endpoint: SEARCH_ENDPOINT,
+    samples: search ? search.samples : 0,
+    failures: search ? search.failures : 0,
+    failureRate: search ? search.failureRate : 0,
+    p95Ms: search ? search.p95Ms : null,
+    withinTarget: search ? search.withinTarget : null,
+    note: search ? all.note : 'No search requests recorded in this window yet.'
   };
 }

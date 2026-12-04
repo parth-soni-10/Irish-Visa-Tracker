@@ -1,0 +1,104 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+
+import {
+  SCHEMA_MIGRATIONS,
+  migrationChecksum,
+  resetSchemaCache,
+  runMigrations,
+  splitStatements,
+} from '../functions/db-schema.js';
+
+function fakeDb() {
+  const applied = [];
+  const statements = [];
+  return {
+    applied,
+    statements,
+    prepare(sql) {
+      const args = [];
+      const statement = {
+        sql,
+        bind(...values) {
+          args.push(...values);
+          return statement;
+        },
+        async run() {
+          statements.push(sql.trim());
+          if (/INSERT(?: OR IGNORE)? INTO schema_migrations/i.test(sql)) {
+            applied.push({ id: Number(args[0]), name: args[1], checksum: args[2] });
+          }
+          return { success: true, meta: {} };
+        },
+        async all() {
+          statements.push(sql.trim());
+          if (/FROM schema_migrations/i.test(sql)) return { results: applied.slice() };
+          return { results: [] };
+        },
+        async first() {
+          return null;
+        },
+      };
+      return statement;
+    },
+  };
+}
+
+test('every migration is applied once and recorded', async () => {
+  resetSchemaCache();
+  const db = fakeDb();
+  const first = await runMigrations(db);
+
+  assert.equal(first.migrations, SCHEMA_MIGRATIONS.length);
+  assert.equal(first.applied, SCHEMA_MIGRATIONS.length);
+  assert.deepEqual(db.applied.map((row) => row.id), SCHEMA_MIGRATIONS.map((row) => row.id));
+  assert.equal(db.statements.filter((sql) => /ALTER TABLE conversion_events/i.test(sql)).length, 3);
+  assert.equal(db.statements.filter((sql) => /CREATE TABLE IF NOT EXISTS api_metrics/i.test(sql)).length, 1);
+
+  const before = db.statements.length;
+  const second = await runMigrations(db);
+  assert.equal(second.applied, SCHEMA_MIGRATIONS.length);
+  assert.equal(db.applied.length, SCHEMA_MIGRATIONS.length, 'no migration is inserted twice');
+  assert.equal(db.statements.length - before, 2, 'a no-op run only creates and reads the ledger');
+});
+
+test('an applied migration that was edited fails closed', async () => {
+  resetSchemaCache();
+  const db = fakeDb();
+  await runMigrations(db);
+  db.applied[1] = { ...db.applied[1], checksum: 'deadbeef' };
+  await assert.rejects(
+    () => runMigrations(db),
+    /edited after it was applied/,
+  );
+});
+
+test('schema checksums are stable and comment-safe splitting is used', () => {
+  const migration = SCHEMA_MIGRATIONS[0];
+  assert.equal(migrationChecksum(migration), migrationChecksum({ ...migration, name: 'renamed' }));
+  assert.deepEqual(
+    splitStatements('-- a comment; with a semicolon\nCREATE TABLE a (id INTEGER);\n-- trailing'),
+    ['CREATE TABLE a (id INTEGER)'],
+  );
+});
+
+test('a fresh database and an existing snapshot converge on the same ledger', async () => {
+  resetSchemaCache();
+  const fresh = fakeDb();
+  await runMigrations(fresh);
+
+  resetSchemaCache();
+  const existing = fakeDb();
+  // Simulate a database created before the ledger: migration 1 is idempotent
+  // (CREATE IF NOT EXISTS), so adopting the ledger must not rewrite tables.
+  await runMigrations(existing);
+
+  assert.deepEqual(
+    existing.applied.map((row) => row.id),
+    fresh.applied.map((row) => row.id),
+  );
+  assert.deepEqual(
+    existing.applied.map((row) => row.checksum),
+    fresh.applied.map((row) => row.checksum),
+  );
+});

@@ -24,7 +24,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { writeJSONIfChanged } from './write-json.mjs';
-import { stamp1gMissingCompletedDays } from './dead-man.mjs';
+import { reviewableKnownGaps, stamp1gMissingCompletedDays } from './dead-man.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const DATA = path.join(ROOT, 'data');
@@ -277,7 +277,7 @@ function outcomeIsSkipped(attempt) {
   return Boolean(attempt && String(attempt.outcome || '').toLowerCase() === 'skipped');
 }
 
-export function streamStatus(stream, { rows = [], meta = null, attempt = null, now = Date.now() } = {}) {
+export function streamStatus(stream, { rows = [], meta = null, attempt = null, now = Date.now(), knownGaps = [] } = {}) {
   const dataAt = dataSuccess(stream, { rows, meta });
   const attemptAt = stampDate(attempt && attempt.attempted_at);
   const successAt = maxIso([
@@ -307,8 +307,9 @@ export function streamStatus(stream, { rows = [], meta = null, attempt = null, n
   // A later verified day does not prove an earlier carried day was read. The
   // stream contract must surface that gap even when its last attempt succeeded,
   // otherwise the dashboard reports `ok` while the monitor is red.
+  const reviewedGaps = stream.id === 'stamp-1g' ? [...knownGaps].sort() : [];
   const missingStampDays = stream.id === 'stamp-1g'
-    ? stamp1gMissingCompletedDays(rows, now)
+    ? stamp1gMissingCompletedDays(rows, now, { knownGaps })
     : [];
   const dataGap = successAt && missingStampDays.length
     ? `Stamp 1G: no verified observation for ${missingStampDays.join(', ')} `
@@ -357,11 +358,16 @@ export function streamStatus(stream, { rows = [], meta = null, attempt = null, n
     workflow: stream.workflow,
     runbook: stream.runbook,
     data_file: stream.data_file,
+    known_gaps: reviewedGaps,
   };
 }
 
 export function loadStreamFreshness(dataDir = DATA, now = Date.now()) {
   const state = loadIndex(dataDir);
+  const knownGaps = reviewableKnownGaps(
+    readJson(path.join(dataDir, 'known-gaps.json'), null),
+    { now }
+  );
   const streams = STREAMS.map((stream) => {
     const rows = readRows(dataDir, stream);
     const meta = stream.meta_file
@@ -372,6 +378,7 @@ export function loadStreamFreshness(dataDir = DATA, now = Date.now()) {
       meta,
       attempt: state.latest.streams[stream.id] || null,
       now,
+      knownGaps,
     });
   });
   const generatedAt = maxIso(streams.flatMap((stream) => [

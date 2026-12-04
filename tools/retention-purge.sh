@@ -44,8 +44,8 @@ printf '%s\n' "${response}"
 if ! printf '%s' "${response}" | jq -e '
   . as $r
   | $r.ok == true
-    and (($r.found | keys | sort) == ["conversionEvents", "formSubmissions", "rateLimits"])
-    and (($r.deleted | keys | sort) == ["conversionEvents", "formSubmissions", "rateLimits"])
+    and (($r.found | keys | sort) == ["apiMetrics", "clientErrors", "conversionEvents", "formSubmissions", "rateLimits"])
+    and (($r.deleted | keys | sort) == ["apiMetrics", "clientErrors", "conversionEvents", "formSubmissions", "rateLimits"])
     and ($r.found | to_entries | all(.[];
       (.value | type) == "number"
       and ($r.deleted[.key] | type) == "number"
