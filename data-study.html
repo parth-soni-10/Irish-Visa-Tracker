@@ -205,7 +205,7 @@
 
     <p class="page-lede">Six Irish visa offices publish decision files, each in a different shape: New Delhi a cumulative daily spreadsheet, three embassies weekly PDF reports, Dublin a Tuesday snapshot and Beijing an irregular cumulative file. This study measures what those files actually contain — published decisions, not the probability that any one application will be approved.</p>
 
-    <p class="small-note">This study uses the same six-office files as the tracker. For the live New Delhi count and checked time, see <a href="/status">Data status</a>; to query the underlying rows, use <a href="/?tracker=visa&amp;tab=history">History</a>.</p>
+    <p class="small-note">This study uses the same six-office files as the tracker. For the live New Delhi count and checked time, see <a href="/status">Data status</a>; to query the underlying rows, use <a href="/visa?tab=history">History</a>.</p>
 
     <section>
       <h2>Approval rates by office</h2>
@@ -222,7 +222,7 @@
       <div class="table-wrap" role="region" aria-label="Approval rate by office" tabindex="0">
         <table class="office-table">
           <caption>Latest official file by office</caption>
-          <thead><tr><th scope="col">Office</th><th scope="col">Report basis</th><th scope="col">Decisions</th><th scope="col">Approved</th><th scope="col">Refused</th><th scope="col">Approval rate</th></tr></thead>
+          <thead><tr><th scope="col">Office</th><th scope="col">Report basis</th><th scope="col">Decisions</th><th scope="col">Approved</th><th scope="col">Refused</th><th scope="col">Approval rate</th><th scope="col">95% interval</th></tr></thead>
           <tbody>
         <tr>
           <th scope="row"><a href="/new-delhi-visa-decisions">New Delhi</a></th>
@@ -231,6 +231,7 @@
           <td>37,926</td>
           <td>7,290</td>
           <td>83.9%</td>
+          <td>83.5%-84.2%</td>
         </tr>
         <tr>
           <th scope="row"><a href="/beijing-visa-decisions">Beijing</a></th>
@@ -239,6 +240,7 @@
           <td>12,312</td>
           <td>2,514</td>
           <td>83.0%</td>
+          <td>82.4%-83.6%</td>
         </tr>
         <tr>
           <th scope="row"><a href="/abu-dhabi-visa-decisions">Abu Dhabi</a></th>
@@ -247,6 +249,7 @@
           <td>59</td>
           <td>14</td>
           <td>80.8%</td>
+          <td>70.3%-88.2%</td>
         </tr>
         <tr>
           <th scope="row"><a href="/abuja-visa-decisions">Abuja</a></th>
@@ -255,6 +258,7 @@
           <td>90</td>
           <td>126</td>
           <td>41.7%</td>
+          <td>35.3%-48.3%</td>
         </tr>
         <tr>
           <th scope="row"><a href="/ankara-visa-decisions">Ankara</a></th>
@@ -263,6 +267,7 @@
           <td>142</td>
           <td>32</td>
           <td>81.6%</td>
+          <td>75.2%-86.7%</td>
         </tr>
         <tr>
           <th scope="row"><a href="/dublin-visa-decisions">Dublin</a></th>
@@ -271,11 +276,12 @@
           <td>2,985</td>
           <td>1,863</td>
           <td>61.6%</td>
+          <td>60.2%-62.9%</td>
         </tr>
           </tbody>
         </table>
       </div>
-      <p class="small-note">A high or low rate is a property of the published rows. It is not an approval probability and does not control for visa category, nationality or application date, because those fields are not in the public files.</p>
+      <p class="small-note">A high or low rate is a property of the published rows. It is not an approval probability and does not control for visa category, nationality or application date, because those fields are not in the public files. The 95% interval is a Wilson score interval for the published share: it shows how much the rate could move from sampling alone, not a range for any applicant.</p>
     </section>
 
     <section>

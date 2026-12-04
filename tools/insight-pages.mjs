@@ -590,8 +590,23 @@ ${items}
       </ul>`;
 }
 
-function approvalRows(data) {
-  return data.offices
+// The share is measured over published rows, so it carries sampling error.
+// A Wilson score interval is honest about that without pretending the file is
+// a random sample of applicants; the page says so next to the table.
+function wilsonInterval(part, total) {
+  const n = Number(total) || 0;
+  const x = Number(part) || 0;
+  if (!n) return 'not available';
+  const p = Math.min(1, Math.max(0, x / n));
+  const z = 1.959963984540054;
+  const denominator = 1 + (z * z) / n;
+  const centre = (p + (z * z) / (2 * n)) / denominator;
+  const margin = (z * Math.sqrt((p * (1 - p)) / n + (z * z) / (4 * n * n))) / denominator;
+  const fmt = (value) => `${(Math.max(0, Math.min(1, value)) * 100).toFixed(1)}%`;
+  return `${fmt(centre - margin)}-${fmt(centre + margin)}`;
+}
+
+function approvalRows(data) {  return data.offices
     .filter((office) => Number(office.decisions) > 0)
     .map((office) => {
       const decisions = Number(office.decisions) || 0;
@@ -651,6 +666,7 @@ function studyPage(data) {
           <td>${num(approved)}</td>
           <td>${num(refused)}</td>
           <td>${pct(approved, decisions)}</td>
+          <td>${wilsonInterval(approved, decisions)}</td>
         </tr>`;
     }).join('\n        ');
 
@@ -697,13 +713,13 @@ function studyPage(data) {
       <div class="table-wrap" role="region" aria-label="Approval rate by office" tabindex="0">
         <table class="office-table">
           <caption>Latest official file by office</caption>
-          <thead><tr><th scope="col">Office</th><th scope="col">Report basis</th><th scope="col">Decisions</th><th scope="col">Approved</th><th scope="col">Refused</th><th scope="col">Approval rate</th></tr></thead>
+          <thead><tr><th scope="col">Office</th><th scope="col">Report basis</th><th scope="col">Decisions</th><th scope="col">Approved</th><th scope="col">Refused</th><th scope="col">Approval rate</th><th scope="col">95% interval</th></tr></thead>
           <tbody>
         ${rateRows}
           </tbody>
         </table>
       </div>
-      <p class="small-note">A high or low rate is a property of the published rows. It is not an approval probability and does not control for visa category, nationality or application date, because those fields are not in the public files.</p>
+      <p class="small-note">A high or low rate is a property of the published rows. It is not an approval probability and does not control for visa category, nationality or application date, because those fields are not in the public files. The 95% interval is a Wilson score interval for the published share: it shows how much the rate could move from sampling alone, not a range for any applicant.</p>
     </section>
 
     <section>
