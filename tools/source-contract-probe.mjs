@@ -150,6 +150,7 @@ async function shapeFor({ office, config, pageResult, fileResult, fileUrl, pageU
     page_url: pageUrl,
     file_url: fileUrl,
     page_status: pageResult.status,
+    page_note: pageResult.note || null,
     content_type: fileResult.contentType || null,
     file_extension: fileExtension,
     bytes: fileResult.buffer.length,
@@ -341,6 +342,9 @@ async function main() {
   }
 
   const blocked = blockedSources.map(({ slug, message }) => `${slug}: ${message}`);
+  const sourceFallbacks = Object.entries(current)
+    .filter(([, shape]) => shape.page_note)
+    .map(([slug, shape]) => `${slug}: ${shape.page_note}`);
   const blockedSlugs = new Set(blockedSources.map(({ slug }) => slug));
   if (blocked.length) {
     console.warn(`Blocked sources (not contract failures): ${blocked.join(', ')}`);
@@ -379,6 +383,7 @@ async function main() {
       baseline_missing: baselineMissing,
       violations,
       blocked,
+      source_fallbacks: sourceFallbacks,
       content_changes: changes,
       offices: Object.keys(current).length,
     });
@@ -449,6 +454,7 @@ async function main() {
     baseline_missing: baselineMissing,
     violations: [],
     blocked,
+    source_fallbacks: sourceFallbacks,
     content_changes: changes,
     offices: Object.keys(current).length,
     accepted_at: accept ? new Date().toISOString() : (baseline.generated_at || null),

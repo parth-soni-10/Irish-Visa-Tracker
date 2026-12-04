@@ -36,10 +36,26 @@ test('preview builds its own tree and deploys the PR branch alias', () => {
   assert.match(preview, /--project-name=irishvisaupdatetracker/);
   assert.match(preview, /--branch="\$PREVIEW_BRANCH"/);
   assert.doesNotMatch(preview, /--branch=main/);
-  assert.doesNotMatch(preview, /actions\/download-artifact/);
+  assert.match(preview, /actions\/upload-artifact@v4/);
 });
 
-test('preview deploys with a Wrangler install outside the PR checkout', () => {
+test('preview build has no Cloudflare secret and deploy has no PR checkout', () => {
+  const [buildPart, deployPart] = previewWithoutComments.split(/^  deploy:/m);
+  assert.match(preview, /^  build:/m);
+  assert.match(preview, /^  deploy:/m);
+  assert.match(preview, /needs:\s*build/);
+  assert.match(buildPart, /actions\/checkout@v5/);
+  assert.match(buildPart, /actions\/upload-artifact@v4/);
+  assert.match(buildPart, /include-hidden-files:\s*true/);
+  assert.doesNotMatch(buildPart, /CLOUDFLARE_API_TOKEN|CLOUDFLARE_ACCOUNT_ID/);
+  assert.match(deployPart, /actions\/download-artifact@v4/);
+  assert.doesNotMatch(deployPart, /actions\/checkout/);
+  assert.doesNotMatch(deployPart, /npm ci|npm run build/);
+  assert.match(deployPart, /find \.pages-dist -type l/);
+  assert.match(deployPart, /CLOUDFLARE_API_TOKEN/);
+});
+
+test('preview deploys with a trusted Wrangler install outside the PR checkout', () => {
   assert.doesNotMatch(previewWithoutComments, /npx\s+wrangler@/);
   assert.match(preview, /RUNNER_TEMP\/wrangler/);
   assert.match(preview, /node_modules\/\.bin\/wrangler/);

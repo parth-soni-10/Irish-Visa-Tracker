@@ -70,11 +70,15 @@ them is an administrative action, not a code change.
 `.github/workflows/preview.yml` runs on `pull_request` for opened, synchronised
 and reopened same-repository PRs.
 
-- It checks out the PR head commit (not a synthetic merge commit), builds with
-  `npm ci --ignore-scripts` and `npm run build` in its own run. It does not
-  depend on an artifact from the Tests workflow.
-- It deploys with pinned `wrangler@4.170.0` to the branch alias
-  `pr-<number>` in the existing Cloudflare Pages project.
+- A `build` job checks out the PR head commit (not a synthetic merge commit),
+  builds with `npm ci --ignore-scripts` and `npm run build`, and uploads the
+  resulting `.pages-dist` as a short-lived artifact. It has no Cloudflare
+  secret. It does not depend on an artifact from the Tests workflow.
+- A separate `deploy` job has no checkout and runs no PR code. It downloads
+  only the built artifact, installs pinned `wrangler@4.170.0` outside the
+  workspace, and deploys to the branch alias `pr-<number>` in the existing
+  Cloudflare Pages project. This is the credential boundary: a PR build cannot
+  replace the binary that receives the Cloudflare token.
 - The stable URL is
   `https://pr-<number>.irishvisaupdatetracker.pages.dev`.
 - It waits for `/api/health`, then creates or updates one sticky PR comment

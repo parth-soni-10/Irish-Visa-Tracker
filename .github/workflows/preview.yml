@@ -17,15 +17,13 @@ permissions:
   pull-requests: write
 
 jobs:
-  preview:
-    name: Deploy same-repo PR preview
+  build:
+    name: Build same-repo PR preview
     if: github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
     timeout-minutes: 20
     env:
       PREVIEW_BRANCH: pr-${{ github.event.pull_request.number }}
-      PREVIEW_URL: https://pr-${{ github.event.pull_request.number }}.irishvisaupdatetracker.pages.dev
-      HEAD_SHA: ${{ github.event.pull_request.head.sha }}
     steps:
       - name: Check out repository
         uses: actions/checkout@v5
@@ -60,10 +58,54 @@ jobs:
         # hashes for the same HTML it is about to serve.
         run: node tools/csp-inline-styles.mjs --dist .pages-dist --write-module functions/_csp-inline-style.js
 
-      - name: Install Wrangler outside the PR checkout
-        # The build and npm ci are PR-controlled. Resolve the deploy binary from
-        # a separate, pinned install so PR code cannot shadow Wrangler while
-        # the Cloudflare token is in the environment.
+      - name: Upload the preview tree
+        # This job has no Cloudflare secret. The deploy job receives only this
+        # artifact; it never checks out or executes PR code.
+        uses: actions/upload-artifact@v4
+        with:
+          name: preview-dist
+          path: .pages-dist
+          if-no-files-found: error
+          retention-days: 1
+          # The Pages output directory itself starts with a dot.
+          include-hidden-files: true
+
+  deploy:
+    name: Deploy same-repo PR preview
+    needs: build
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      PREVIEW_BRANCH: pr-${{ github.event.pull_request.number }}
+      PREVIEW_URL: https://pr-${{ github.event.pull_request.number }}.irishvisaupdatetracker.pages.dev
+      HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+    steps:
+      - name: Download the preview tree
+        # No checkout and no PR commands in this job. The artifact is data; the
+        # only executable installed below is trusted, pinned Wrangler.
+        uses: actions/download-artifact@v4
+        with:
+          name: preview-dist
+          path: .pages-dist
+
+      - name: Reject symlinks in the preview tree
+        run: |
+          set -euo pipefail
+          if [ -n "$(find .pages-dist -type l -print -quit)" ]; then
+            echo "::error::Preview artifact contains a symlink; refusing to upload it."
+            exit 1
+          fi
+
+      - name: Set up Node
+        uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+
+      - name: Install Wrangler outside the workspace
+        # Resolve the deploy binary in a separate temporary install. PR code is
+        # absent from this job, so it cannot shadow the binary that receives
+        # the Cloudflare token.
         run: |
           set -euo pipefail
           mkdir -p "$RUNNER_TEMP/wrangler"
@@ -82,8 +124,6 @@ jobs:
             echo "::error::PR preview needs CLOUDFLARE_API_TOKEN (Pages:Edit) and CLOUDFLARE_ACCOUNT_ID as a repository secret or variable."
             exit 1
           fi
-          # Use the trusted copy installed outside the PR checkout. This keeps
-          # a PR-controlled binary from inheriting the Cloudflare token.
           "$RUNNER_TEMP/wrangler/node_modules/.bin/wrangler" pages deploy .pages-dist \
             --project-name=irishvisaupdatetracker \
             --branch="$PREVIEW_BRANCH" \
