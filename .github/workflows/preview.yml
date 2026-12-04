@@ -7,6 +7,7 @@ name: PR preview
 on:
   pull_request:
     types: [opened, synchronize, reopened]
+  workflow_dispatch:
 
 concurrency:
   group: preview-pr-${{ github.event.pull_request.number }}
