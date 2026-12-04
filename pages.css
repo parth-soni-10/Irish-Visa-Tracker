@@ -1459,12 +1459,25 @@ body { letter-spacing: -.005em; }
 .page .office-table,
 .page .compare-table,
 .page .correction-table,
-.page .dublin-queue-table { font-size: 13.5px; }
+.page .dublin-queue-table { background: var(--surface); font-size: 13.5px; }
+/* The same data card as the dashboard: a hairline frame with a 6px inner
+   gutter, so a caption and the last row sit inside the frame instead of
+   running edge to edge. */
+.page .table-wrap,
+.page .compare-table-wrap {
+  padding: 6px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface-raised);
+  box-shadow: 0 1px 2px rgba(15, 23, 42, .04), 0 18px 34px -30px rgba(15, 23, 42, .45);
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-strong) transparent;
+}
 .page .office-table thead th,
 .page .compare-table thead th,
 .page .correction-table th,
 .page .dublin-queue-table th {
-  background: transparent;
+  background: var(--surface-raised);
   border-bottom: 1px solid var(--border);
   color: var(--ink-muted);
   font-size: 12px;
@@ -1479,19 +1492,47 @@ body { letter-spacing: -.005em; }
 .page .correction-table th,
 .page .correction-table td,
 .page .dublin-queue-table th,
-.page .dublin-queue-table td { padding: 11px 10px; }
-.page .compare-table-wrap {
-  border: 0;
-  border-top: 1px solid var(--border);
-  border-bottom: 1px solid var(--border);
-  border-radius: 0;
-  background: transparent;
-}
+.page .dublin-queue-table td { padding: 12px 16px; }
+.page .compare-table-wrap { overflow-x: auto; }
 .page .compare-table caption,
 .page .office-table caption {
-  padding: 12px 0;
+  padding: 9px 16px 10px;
   font-size: 12.5px;
   color: var(--ink-muted);
+}
+/* A light zebra track, and a hover wash only where a pointer can ask for it. */
+.page .office-table tbody tr:nth-child(even) th,
+.page .office-table tbody tr:nth-child(even) td,
+.page .compare-table tbody tr:nth-child(even) > *,
+.page .correction-table tbody tr:nth-child(even) > *,
+.page .dublin-queue-table tbody tr:nth-child(even) > * { background: var(--surface-raised); }
+@media (hover: hover) {
+  .page .office-table tbody tr:hover > *,
+  .page .compare-table tbody tr:hover > *,
+  .page .correction-table tbody tr:hover > *,
+  .page .dublin-queue-table tbody tr:hover > * { background: var(--hover); }
+}
+/* At phone width each comparison row is already its own card (see the 700px
+   block above); a frame around those cards would be a card inside a card. */
+@media (max-width: 700px) {
+  .page .compare-table-wrap {
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+    overflow: visible;
+  }
+  .page .compare-table tbody tr:nth-child(even) > * { background: transparent; }
+  .page .compare-table tbody th { background: var(--raised); }
+}
+@media (max-width: 640px) {
+  /* A stacked report row is a card of its own; the desktop zebra would tint
+     one card instead of drawing a track across a row. The frame keeps a little
+     more side room so the stacked labels do not crowd the border. */
+  main .office-table.stack-table tbody tr:nth-child(even) th,
+  main .office-table.stack-table tbody tr:nth-child(even) td { background: transparent; }
+  .page .table-wrap:has(.stack-table) { padding: 4px 12px; }
 }
 .page .compare-table .yes { color: var(--ink); font-weight: 500; }
 .page .callout,
