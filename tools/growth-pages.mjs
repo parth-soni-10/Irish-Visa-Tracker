@@ -1183,7 +1183,7 @@ function newDelhiOrDublinPage(data) {
     <section>
       <h2>How to check both</h2>
       <ol class="study-list">
-        <li>Search the 8-digit application number across <a href="/?tracker=visa&amp;tab=search">all six offices</a>.</li>
+        <li>Search the 8-digit application number across <a href="/visa?tab=search">all six offices</a>.</li>
         <li>If you restricted the search, open <a href="${delhi.route}">New Delhi</a> and <a href="${dublin.route}">Dublin</a> and check their latest report pages.</li>
         <li>Compare the number, outcome and report date with the official file linked from each report.</li>
         <li>Allow for publication lag. A transfer does not create a new application number or a guaranteed publication date.</li>
@@ -1236,7 +1236,7 @@ function vfsReferencePage() {
         <li>Open the VFS confirmation or tracking page that gave you the reference.</li>
         <li>Look for a separate application number or application ID, usually eight digits.</li>
         <li>If the receipt only shows the VFS reference, contact the visa application centre that handled the application and ask which number the visa office uses.</li>
-        <li>Once you have the application number, <a href="/?tracker=visa&amp;tab=search">search all six offices</a>.</li>
+        <li>Once you have the application number, <a href="/visa?tab=search">search all six offices</a>.</li>
       </ol>
       <p class="page-nav"><a href="/vfs-tracking">VFS tracking handoff</a> &middot; <a href="/help#find-number">Where to find the application number</a> &middot; <a href="/missing-decision">Number missing</a> &middot; <a href="/how-to-read-irish-visa-decision-list">How to read the list</a> &middot; <a href="/all-pages">All pages</a></p>
     </section>`;

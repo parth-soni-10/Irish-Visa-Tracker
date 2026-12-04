@@ -687,7 +687,7 @@ function renderPastLayout(rows) {
 
                 const html = '<p class="note" style="margin-top:0;">This view is the interactive record. For provenance and checksums, see the <a href="/reports">report archive</a>; for analysis and caveats, see the <a href="/data-study">data study</a>.</p>' +
                     '<div class="filter-row">' +
-                    '<div class="note" style="margin-top:0;">Use <a href="?tracker=visa&amp;tab=search">Search</a> for one application number. This view is the full published history.</div>' +
+                    '<div class="note" style="margin-top:0;">Use <a href="/visa?tab=search">Search</a> for one application number. This view is the full published history.</div>' +
                     '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">' +
                     '<label class="status-filter">Decision <select id="past-status-filter">' +
                     '<option value="all"' + (ctx.pastStatusFilter === 'all' ? ' selected' : '') + '>All</option>' +
@@ -772,7 +772,7 @@ function paintPastRows() {
 function alertsPushListHTML(list) {
                 if (!list.length) {
                     return '<p class="note2 alerts-push-empty">No applications saved in this browser yet. ' +
-                        '<a href="?tracker=visa&amp;tab=search">Find and save one</a> to enable push.</p>';
+                        '<a href="/visa?tab=search">Find and save one</a> to enable push.</p>';
                 }
                 return '<div class="alerts-push-items">' + list.map(function(item) {
                     if (item.office === 'all') {
@@ -803,7 +803,7 @@ function renderAlertsLayout() {
                 return ctx.safetyNoticeHTML() +
                     '<div class="alerts-channel-grid" role="note">' +
                     '<section><h3>Browser notifications</h3><p>Work on this device and this browser only. ' +
-                    'Save an application first, then enable notifications for it below or in <a href="?tracker=visa&amp;tab=saved">My applications</a>.</p></section>' +
+                    'Save an application first, then enable notifications for it below or in <a href="/visa?tab=saved">My applications</a>.</p></section>' +
                     '<section><h3>Telegram alerts</h3><p>Require linking this tracker to the Telegram bot. ' +
                     'Once linked, the bot can send each decision immediately or include it in a daily or weekly digest.</p></section>' +
                     '</div>' +
@@ -824,7 +824,7 @@ function renderAlertsLayout() {
                             '<p class="note2">These are applications saved on this device. Browser notifications arrive through this browser; Telegram subscriptions are managed inside the bot.</p>' +
                             '<div id="alerts-push-list"></div>' +
                             '<div class="note" id="alerts-push-status" role="status" aria-live="polite"></div>' +
-                            '<p class="note2" style="margin-bottom:0;"><a href="?tracker=visa&amp;tab=saved">Manage saved applications and backups</a></p>' +
+                            '<p class="note2" style="margin-bottom:0;"><a href="/visa?tab=saved">Manage saved applications and backups</a></p>' +
                         '</section>' +
                     '</div>' +
                     '<p class="note2 alerts-help">Need to report a correction, send feedback or share your timeline? Those forms now live on <a href="/contact#feedback">Contact &amp; feedback</a>.</p>';
