@@ -1307,3 +1307,173 @@ class FinalAttemptTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class ManualTableTests(unittest.TestCase):
+    def test_manual_table_records_every_category_with_one_run_time(self):
+        with patch.object(track_1g, "load_history", return_value=[]), \
+             patch.object(track_1g, "save_history") as save:
+            added = track_1g.record_manual_table(
+                {"1G": "2026-10-02", "1, 1H": "2026-10-04",
+                 "2, 2A, 1A": "2026-09-30"},
+                operator="Parth",
+                note="read in a headed browser",
+                source_url="https://www.irishimmigration.ie/processing-times/",
+                today=date(2026, 12, 4),
+                observed_at=datetime(2026, 12, 4, 18, 0, 5))
+
+        self.assertEqual(added, 3)
+        saved = save.call_args.args[0]
+        self.assertEqual([r["category"] for r in saved],
+                         ["1G", "1, 1H", "2, 2A, 1A"])
+        self.assertEqual({r["run_time"] for r in saved}, {"18:00:05"})
+        self.assertTrue(all(r["manual"] for r in saved))
+        self.assertEqual({r["operator"] for r in saved}, {"Parth"})
+        self.assertEqual({r["source_url"] for r in saved},
+                         {"https://www.irishimmigration.ie/processing-times/"})
+        self.assertEqual(
+            [r["lag_days"] for r in saved], [63, 61, 65])
+        self.assertTrue(all("carried_forward" not in r for r in saved))
+
+    def test_manual_table_writes_nothing_when_one_category_was_really_read(self):
+        existing = [{"run_date": "2026-12-04", "category": "1G",
+                     "run_time": "08:00:00", "processing_date": "2026-10-02",
+                     "lag_days": 63, "lag_weeks": 9.0}]
+        with patch.object(track_1g, "load_history", return_value=list(existing)), \
+             patch.object(track_1g, "save_history") as save:
+            with self.assertRaisesRegex(ValueError, "will not overwrite"):
+                track_1g.record_manual_table(
+                    {"1G": "2026-10-02", "4": "2026-10-13"},
+                    today=date(2026, 12, 4),
+                    observed_at=datetime(2026, 12, 4, 18, 0))
+
+        save.assert_not_called()
+
+    def test_manual_table_replaces_an_estimate_and_drops_its_metadata(self):
+        existing = [{"run_date": "2026-12-04", "category": "1G",
+                     "run_time": "08:00:00", "processing_date": "2026-10-02",
+                     "lag_days": 63, "lag_weeks": 9.0,
+                     "carried_forward": True, "estimate": True,
+                     "estimate_from": "2026-11-30",
+                     "note": track_1g.ESTIMATE_NOTE}]
+        with patch.object(track_1g, "load_history", return_value=list(existing)), \
+             patch.object(track_1g, "save_history") as save:
+            track_1g.record_manual_table(
+                {"1G": "2026-10-02"}, operator="Parth",
+                note="browser read", today=date(2026, 12, 4),
+                observed_at=datetime(2026, 12, 4, 18, 0))
+
+        row = save.call_args.args[0][0]
+        self.assertNotIn("carried_forward", row)
+        self.assertNotIn("estimate", row)
+        self.assertNotIn("estimate_from", row)
+        self.assertEqual(row["note"], "browser read")
+
+    def test_manual_table_spec_keeps_categories_that_contain_a_comma(self):
+        entries = track_1g._manual_table_entries(
+            "1G=2026-10-02;1, 1H=2026-10-04;2, 2A, 1A=2026-09-30")
+
+        self.assertEqual(entries, {"1G": "2026-10-02", "1, 1H": "2026-10-04",
+                                   "2, 2A, 1A": "2026-09-30"})
+
+    def test_manual_table_spec_rejects_a_pair_without_a_date(self):
+        with self.assertRaisesRegex(ValueError, "must look like"):
+            track_1g._manual_table_entries("1G 2026-10-02")
+
+    def test_manual_table_rejects_a_date_older_than_the_verified_one(self):
+        existing = [{"run_date": "2026-11-30", "category": "1G",
+                     "processing_date": "2026-10-05", "lag_days": 56,
+                     "lag_weeks": 8.0}]
+        with patch.object(track_1g, "load_history", return_value=list(existing)), \
+             patch.object(track_1g, "save_history") as save:
+            with self.assertRaisesRegex(ValueError, "older than the newest verified"):
+                track_1g.record_manual_table(
+                    {"1G": "2026-10-01"}, today=date(2026, 12, 4),
+                    observed_at=datetime(2026, 12, 4, 18, 0))
+
+        save.assert_not_called()
+
+
+class EstimateBackfillTests(unittest.TestCase):
+    def _series(self):
+        return [
+            {"run_date": "2026-11-30", "category": "1G", "run_time": "08:00:00",
+             "processing_date": "2026-10-02", "lag_days": 59, "lag_weeks": 8.43},
+            {"run_date": "2026-12-01", "category": "1G", "run_time": "08:00:00",
+             "processing_date": "2026-10-02", "lag_days": 60, "lag_weeks": 8.57,
+             "carried_forward": True},
+            {"run_date": "2026-12-03", "category": "1G", "run_time": "01:44:16",
+             "processing_date": "2026-10-02", "lag_days": 62, "lag_weeks": 8.86,
+             "carried_forward": True},
+        ]
+
+    def test_backfill_labels_unread_days_with_the_read_they_copy(self):
+        with patch.object(track_1g, "load_history",
+                          return_value=self._series()), \
+             patch.object(track_1g, "save_history") as save:
+            added = track_1g.append_estimate_rows(
+                observed_at=datetime(2026, 12, 4, 18, 0))
+
+        # 1 and 3 December hold placeholders. 2 December has no row at all,
+        # and a day the pipeline never ran is not invented to fill the gap.
+        self.assertEqual(added, 2)
+        saved = save.call_args.args[0]
+        self.assertNotIn("2026-12-02", [r["run_date"] for r in saved])
+        for run_date in ("2026-12-01", "2026-12-03"):
+            row = next(r for r in saved if r["run_date"] == run_date)
+            self.assertTrue(row["carried_forward"])
+            self.assertTrue(row["estimate"])
+            self.assertEqual(row["estimate_from"], "2026-11-30")
+            self.assertEqual(row["note"], track_1g.ESTIMATE_NOTE)
+            self.assertNotIn("manual", row)
+        self.assertNotIn("estimate", saved[0])
+        self.assertNotIn("2026-12-04",
+                         [r["run_date"] for r in saved])
+
+    def test_backfill_is_idempotent(self):
+        rows = self._series()
+        with patch.object(track_1g, "load_history", return_value=rows), \
+             patch.object(track_1g, "save_history"):
+            track_1g.append_estimate_rows(
+                observed_at=datetime(2026, 12, 4, 18, 0))
+        with patch.object(track_1g, "load_history", return_value=rows), \
+             patch.object(track_1g, "save_history") as save:
+            again = track_1g.append_estimate_rows(
+                observed_at=datetime(2026, 12, 4, 18, 5))
+
+        self.assertEqual(again, 0)
+        save.assert_not_called()
+
+    def test_backfill_never_touches_a_verified_day(self):
+        rows = self._series()
+        rows.append({"run_date": "2026-12-02", "category": "1G",
+                     "run_time": "09:10:00", "processing_date": "2026-10-02",
+                     "lag_days": 61, "lag_weeks": 8.71})
+        with patch.object(track_1g, "load_history", return_value=rows), \
+             patch.object(track_1g, "save_history") as save:
+            track_1g.append_estimate_rows(
+                observed_at=datetime(2026, 12, 4, 18, 0))
+
+        saved = save.call_args.args[0]
+        real = next(r for r in saved if r["run_date"] == "2026-12-02")
+        self.assertEqual(real["run_time"], "09:10:00")
+        self.assertNotIn("estimate", real)
+        self.assertNotIn("estimate_from", real)
+
+    def test_a_real_read_clears_the_estimate_metadata(self):
+        rows = [{"run_date": "2026-12-01", "category": "1G",
+                 "run_time": "08:00:00", "processing_date": "2026-10-02",
+                 "lag_days": 60, "lag_weeks": 8.57,
+                 "carried_forward": True, "estimate": True,
+                 "estimate_from": "2026-11-30", "note": track_1g.ESTIMATE_NOTE}]
+        with patch.object(track_1g, "load_history", return_value=rows), \
+             patch.object(track_1g, "save_history") as save:
+            track_1g.append_tracking_rows(
+                {"1G": date(2026, 10, 2)}, date(2026, 12, 1),
+                observed_at=datetime(2026, 12, 1, 12, 0))
+
+        row = save.call_args.args[0]
+        self.assertNotIn("carried_forward", row)
+        self.assertNotIn("estimate", row)
+        self.assertNotIn("estimate_from", row)
+        self.assertNotIn("note", row)
