@@ -15,6 +15,23 @@ const workflowsDir = new URL('../.github/workflows/', import.meta.url);
 const preview = fs.readFileSync(new URL('preview.yml', workflowsDir), 'utf8');
 const previewWithoutComments = preview.replace(/^\s*#.*$/gm, '');
 const tests = fs.readFileSync(new URL('test.yml', workflowsDir), 'utf8');
+const wranglerToml = fs.readFileSync(new URL('../wrangler.toml', import.meta.url), 'utf8');
+
+function tomlValue(source, key) {
+  const match = source.match(new RegExp(`^\\s*${key}\\s*=\\s*(.+?)\\s*$`, 'm'));
+  return match ? match[1].replace(/^["']|["']$/g, '') : '';
+}
+
+function d1Section(source) {
+  const index = source.indexOf('[[d1_databases]]');
+  return index === -1 ? '' : source.slice(index);
+}
+
+function trustedPreviewConfig() {
+  const match = preview.match(/cat > wrangler\.toml <<'EOF'\r?\n([\s\S]*?)\r?\n\s*EOF/);
+  assert.ok(match, 'preview must write a trusted wrangler.toml for the deploy job');
+  return match[1].split(/\r?\n/).map((line) => line.trim()).join('\n');
+}
 
 test('preview is a separate pull_request workflow with sticky comments', () => {
   assert.match(preview, /^on:\s*\n\s+pull_request:/m);
@@ -91,6 +108,28 @@ test('every Wrangler dev server runs in production mode', () => {
       assert.match(command, /--binding CF_PAGES_BRANCH=main/, `${name} must not run its local server in preview mode`);
     }
   }
+});
+
+test('the trusted preview config mirrors wrangler.toml runtime and D1 settings', () => {
+  const trusted = trustedPreviewConfig();
+  for (const key of ['compatibility_date', 'compatibility_flags']) {
+    assert.equal(
+      tomlValue(trusted, key),
+      tomlValue(wranglerToml, key),
+      `preview ${key} must match wrangler.toml`
+    );
+  }
+  for (const key of ['binding', 'database_name', 'database_id']) {
+    assert.equal(
+      tomlValue(d1Section(trusted), key),
+      tomlValue(d1Section(wranglerToml), key),
+      `preview D1 ${key} must match wrangler.toml`
+    );
+  }
+  assert.equal(tomlValue(trusted, 'pages_build_output_dir'), 'pages-dist');
+  assert.equal(tomlValue(wranglerToml, 'pages_build_output_dir'), '.pages-dist');
+  assert.match(preview, new RegExp(`--compatibility-date ${tomlValue(wranglerToml, 'compatibility_date')}`));
+  assert.match(preview, /--compatibility-flags nodejs_compat/);
 });
 
 test('the Tests workflow keeps the seven required job names', () => {
