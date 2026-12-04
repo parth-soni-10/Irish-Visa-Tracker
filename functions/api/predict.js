@@ -10,6 +10,7 @@
 
 import { MINIMUM_SAMPLES, emptyCalibration, readCalibration } from '../calibration.js';
 import { MAX_JSON_BODY_BYTES, readJsonBody } from '../_json-body.js';
+import { withApiMetric } from '../api-metrics.js';
 
 const MODEL_VERSION = '1.1.0-baseline';
 
@@ -253,4 +254,7 @@ export async function onRequestGet(context = {}) {
   });
 }
 
-export const onRequest = { POST: onRequestPost, GET: onRequestGet };
+export const onRequest = {
+  POST: (context) => withApiMetric(context, '/api/predict', onRequestPost),
+  GET: (context) => withApiMetric(context, '/api/predict', onRequestGet),
+};

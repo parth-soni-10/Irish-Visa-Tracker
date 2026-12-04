@@ -28,12 +28,26 @@ function metricDB() {
           return { count: 0 };
         },
         async all() {
-          if (/SELECT duration_ms FROM api_metrics/.test(sql)) {
+          // The latency query aggregates and ranks per endpoint inside SQLite;
+          // stand in for it with the same nearest-rank definition.
+          if (/WITH windowed AS/.test(sql)) {
+            const groups = new Map();
+            for (const row of rows.api_metrics) {
+              if (!groups.has(row[0])) groups.set(row[0], []);
+              groups.get(row[0]).push(row);
+            }
             return {
-              results: rows.api_metrics
-                .slice()
-                .sort((a, b) => a[2] - b[2])
-                .map((row) => ({ duration_ms: row[2] }))
+              results: [...groups.entries()].map(([endpoint, group]) => {
+                const durations = group.map((row) => row[2]).sort((a, b) => a - b);
+                const rank = Math.max(1, Math.ceil(0.95 * durations.length));
+                return {
+                  endpoint,
+                  samples: durations.length,
+                  failures: group.filter((row) => row[1] >= 400).length,
+                  max_ms: durations[durations.length - 1],
+                  p95_ms: durations[rank - 1]
+                };
+              })
             };
           }
           if (/SELECT kind, path, created_at FROM client_errors/.test(sql)) {

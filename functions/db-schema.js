@@ -167,54 +167,152 @@ CREATE TABLE IF NOT EXISTS api_metrics (
 CREATE INDEX IF NOT EXISTS idx_api_metrics_endpoint ON api_metrics(endpoint, created_at);
 `;
 
-let schemaReady = false;
-export async function ensureSchema(db) {
-  if (schemaReady || (db && db[PREVIEW_READ_ONLY])) return;
-  
-  // Strip full-line SQL comments BEFORE splitting on semicolons. Splitting
-  // first lets a semicolon inside a comment become a bogus SQL statement.
-  const statements = SCHEMA
+/** Strip full-line SQL comments BEFORE splitting on semicolons. Splitting
+ *  first lets a semicolon inside a comment become a bogus SQL statement. */
+export function splitStatements(sql) {
+  return String(sql || '')
     .replace(/^\s*--.*$/gm, '')
     .split(';')
-    .map(s => s.trim())
-    .filter(s => s.length > 0);
-  for (let i = 0; i < statements.length; i++) {
-    const stmt = statements[i];
-    try {
-      await db.prepare(stmt).run();
-    } catch (error) {
-      // Ignore "already exists" errors
-      if (!error.message.includes('already exists') && !error.message.includes('duplicate')) {
-        console.error(`Schema statement ${i} failed:`, stmt.substring(0, 300));
-        console.error('Error:', error.message);
-        throw error;
+    .map((statement) => statement.trim())
+    .filter(Boolean);
+}
+
+/**
+ * Ordered, reviewable migrations. Every schema change is one entry; nothing is
+ * applied implicitly from a request handler. Migration 1 is the original
+ * idempotent base schema, so an existing database that predates this table
+ * adopts the ledger without a destructive rewrite.
+ *
+ * A change that already shipped (for example the conversion funnel columns)
+ * keeps its "column may already exist" tolerance: SQLite has no
+ * ADD COLUMN IF NOT EXISTS.
+ */
+export const SCHEMA_MIGRATIONS = Object.freeze([
+  {
+    id: 1,
+    name: 'base-schema',
+    statements: [{ sql: SCHEMA }],
+  },
+  {
+    id: 2,
+    name: 'conversion-funnel-columns',
+    statements: [
+      { sql: "ALTER TABLE conversion_events ADD COLUMN device TEXT", ignoreDuplicate: true },
+      { sql: "ALTER TABLE conversion_events ADD COLUMN office TEXT", ignoreDuplicate: true },
+      { sql: "ALTER TABLE conversion_events ADD COLUMN session_id TEXT", ignoreDuplicate: true },
+      { sql: 'CREATE INDEX IF NOT EXISTS idx_conversion_events_session ON conversion_events(session_id, created_at)' },
+    ],
+  },
+  {
+    id: 3,
+    name: 'prediction-feedback-source',
+    statements: [
+      { sql: 'ALTER TABLE prediction_feedback ADD COLUMN source_submission_id INTEGER', ignoreDuplicate: true },
+      { sql: 'CREATE UNIQUE INDEX IF NOT EXISTS idx_prediction_feedback_source ON prediction_feedback(source_submission_id)' },
+    ],
+  },
+]);
+
+/** Small deterministic checksum: enough to detect a silently edited migration. */
+export function migrationChecksum(migration) {
+  const text = (migration.statements || []).map((statement) => statement.sql).join('\n');
+  let hash = 0x811c9dc5;
+  for (let index = 0; index < text.length; index += 1) {
+    hash ^= text.charCodeAt(index);
+    hash = Math.imul(hash, 0x01000193) >>> 0;
+  }
+  return hash.toString(16).padStart(8, '0');
+}
+
+let schemaPromise = null;
+
+/** Reset the per-isolate cache. Tests only. */
+export function resetSchemaCache() {
+  schemaPromise = null;
+}
+
+async function isDuplicate(error) {
+  return /duplicate column|already exists/i.test(String(error && error.message));
+}
+
+/**
+ * Apply every pending migration exactly once and record it. The ledger is the
+ * source of truth: a fresh database and the existing production snapshot both
+ * end at the same schema_migrations rows. Re-running is a no-op.
+ */
+export async function runMigrations(db) {
+  if (!db) throw new Error('D1 binding missing');
+  // Some unit-test stand-ins implement first()/run() but not all(). They still
+  // exercise the same DDL; they simply cannot carry a ledger. Production D1
+  // always has all(), so the checksum guard is never skipped there.
+  let ledger = false;
+  try {
+    const probe = db.prepare('SELECT id, name, checksum FROM schema_migrations');
+    ledger = Boolean(probe && typeof probe.all === 'function');
+  } catch {
+    ledger = false;
+  }
+  const applied = new Map();
+  if (ledger) {
+    await db.prepare(`
+      CREATE TABLE IF NOT EXISTS schema_migrations (
+        id INTEGER PRIMARY KEY,
+        name TEXT NOT NULL,
+        checksum TEXT NOT NULL,
+        applied_at TEXT NOT NULL DEFAULT (datetime('now'))
+      )
+    `).run();
+    const appliedRows = await db.prepare('SELECT id, name, checksum FROM schema_migrations').all();
+    for (const row of (appliedRows && appliedRows.results) || []) {
+      applied.set(Number(row.id), row);
+    }
+  }
+
+  for (const migration of SCHEMA_MIGRATIONS) {
+    const checksum = migrationChecksum(migration);
+    const previous = applied.get(migration.id);
+    if (previous) {
+      if (String(previous.checksum) !== checksum) {
+        throw new Error(
+          `Migration ${migration.id} (${migration.name}) was edited after it was applied. ` +
+          'Add a new migration instead of changing an applied one.'
+        );
+      }
+      continue;
+    }
+
+    for (const [index, statement] of (migration.statements || []).entries()) {
+      for (const sql of splitStatements(statement.sql)) {
+        try {
+          await db.prepare(sql).run();
+        } catch (error) {
+          if (statement.ignoreDuplicate && (await isDuplicate(error))) continue;
+          console.error(`Migration ${migration.id} statement ${index} failed:`, sql.substring(0, 300));
+          console.error('Error:', error.message);
+          throw error;
+        }
       }
     }
-  }
-
-  // Existing deployments created conversion_events before it carried the
-  // funnel dimensions. Add them in place; a fresh table already has them.
-  // Legacy rows stay readable with NULL device/office and are reported as
-  // "unknown" rather than being backfilled with guessed values.
-  for (const column of ['device', 'office', 'session_id']) {
-    try {
-      await db.prepare(`ALTER TABLE conversion_events ADD COLUMN ${column} TEXT`).run();
-    } catch (error) {
-      if (!/duplicate column|already exists/i.test(String(error.message))) throw error;
+    if (ledger) {
+      await db.prepare(
+        'INSERT OR IGNORE INTO schema_migrations (id, name, checksum) VALUES (?, ?, ?)'
+      ).bind(migration.id, migration.name, checksum).run();
     }
+    applied.set(migration.id, { id: migration.id, name: migration.name, checksum });
   }
-  await db.prepare('CREATE INDEX IF NOT EXISTS idx_conversion_events_session ON conversion_events(session_id, created_at)').run();
+  return { applied: applied.size, migrations: SCHEMA_MIGRATIONS.length };
+}
 
-  // Existing deployments created prediction_feedback before it carried the
-  // community-timeline link. Add the column in place; a fresh table already has
-  // it. The unique index makes one community timeline count at most once, while
-  // leaving legacy unverified rows (NULL) readable but outside the gate.
-  try {
-    await db.prepare('ALTER TABLE prediction_feedback ADD COLUMN source_submission_id INTEGER').run();
-  } catch (error) {
-    if (!/duplicate column|already exists/i.test(String(error.message))) throw error;
+export async function ensureSchema(db) {
+  // A preview deployment gets a read-only binding; it must not migrate.
+  if (!db || db[PREVIEW_READ_ONLY]) return;
+  // Cache the in-flight run, not just its success: concurrent first requests in
+  // one isolate must share a single migration pass instead of racing inserts.
+  if (!schemaPromise) {
+    schemaPromise = runMigrations(db).catch((error) => {
+      schemaPromise = null;
+      throw error;
+    });
   }
-  await db.prepare('CREATE UNIQUE INDEX IF NOT EXISTS idx_prediction_feedback_source ON prediction_feedback(source_submission_id)').run();
-
-  schemaReady = true;
+  return schemaPromise;
 }

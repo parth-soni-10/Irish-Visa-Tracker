@@ -12,11 +12,15 @@ import { loadReportData } from './report-data.js';
 import { searchLatency, DEFAULT_P95_TARGET_MS } from './api-metrics.js';
 import { CLIENT_EVENT_NAMES } from './events.js';
 import { FEEDBACK_RETENTION_DAYS, pruneOldFeedbackRows } from './submission-retention.js';
+import { officeHealth } from '../shared/office-health.js';
 
 const FUNNEL_MIN_CLIENT_EVENTS = 20;
 const FUNNEL_MIN_SESSION_COVERAGE = 50;
 const DEFAULT_RETENTION_DAYS = 180;
 const DEFAULT_RATE_LIMIT_RETENTION_HOURS = 48;
+const DEFAULT_API_METRICS_RETENTION_DAYS = 90;
+const DEFAULT_CLIENT_ERROR_RETENTION_DAYS = 30;
+const SNAPSHOT_OFFICES = new Set(['beijing', 'dublin']);
 
 function hashToken(token) {
   return sha256(String(token || ''));
@@ -116,17 +120,25 @@ export async function handleScraperHealth(request, env) {
     const embassies = {};
     for (const office of report.officeList) {
       const rows = report.rows.filter((row) => row.office === office.slug);
-      const ageDays = daysSince(office.report_date);
-      const status = ageDays == null
-        ? (rows.length ? 'healthy' : 'down')
-        : ageDays <= 2 ? 'healthy' : ageDays <= 7 ? 'stale' : 'down';
+      // One vocabulary with the public status page: operational health answers
+      // "was the source read?", publication answers "is the report overdue?".
+      // Abuja is operationally healthy while its weekly report is overdue.
+      const health = officeHealth({
+        ...office,
+        snapshot: SNAPSHOT_OFFICES.has(office.slug),
+      });
       const fetched = office.fetched_at || null;
       embassies[office.slug] = {
-        status,
+        status: health.operational,
+        statusLabel: health.operationalLabel,
+        publicationStatus: health.publication,
+        publicationLabel: health.publicationLabel,
+        operationalStatus: health.operational,
+        reportDate: office.report_date,
+        dueAt: health.dueAt,
         lastRun: fetched,
         hoursSinceRun: fetched ? Math.round((Date.now() - new Date(fetched).getTime()) / 360000) / 10 : null,
-        reportDate: office.report_date,
-        hoursSinceData: ageDays == null ? null : ageDays * 24,
+        hoursSinceData: daysSince(office.report_date) == null ? null : daysSince(office.report_date) * 24,
         decisions: rows.length,
         reportedTotal: Number(office.reported_total) || 0,
         successRate: rows.length ? 100 : 0,
@@ -161,6 +173,7 @@ export async function handleDataQuality(request, env) {
       let complete = 0;
       let min = null;
       let max = null;
+      const latestRows = rows.filter((row) => row.date === office.report_date);
       for (const row of rows) {
         if (row.number && row.decision && row.date) complete += 1;
         seen.set(String(row.number || ''), (seen.get(String(row.number || '')) || 0) + 1);
@@ -173,10 +186,29 @@ export async function handleDataQuality(request, env) {
       }
       const trend = [...monthly.entries()].sort(([a], [b]) => a.localeCompare(b)).slice(-12)
         .map(([month, count]) => ({ month, count }));
+      const fieldCompleteness = rows.length
+        ? Number(((complete / rows.length) * 100).toFixed(1))
+        : 0;
+      // Only compare a latest report's rows with a total the office itself
+      // published. Comparing a cumulative archive with a latest report count
+      // (Abu Dhabi's 3,081 rows against a 182-row report) reports nonsense.
+      const publishedTotal = office.published_total;
+      const latestReportCoverage = publishedTotal && latestRows.length <= publishedTotal
+        ? Number(((latestRows.length / publishedTotal) * 100).toFixed(1))
+        : null;
       embassies[office.slug] = {
         totalDecisions: rows.length,
+        latestReportRows: latestRows.length,
         reportedTotal: Number(office.reported_total) || 0,
-        completeness: rows.length ? Number(((complete / rows.length) * 100).toFixed(1)) : 0,
+        publishedTotal,
+        fieldCompleteness,
+        // Deprecated alias kept so an older admin client keeps rendering.
+        // New clients should read fieldCompleteness and latestReportCoverage.
+        completeness: fieldCompleteness,
+        latestReportCoverage,
+        coverageBasis: latestReportCoverage == null
+          ? 'no published total for the latest report'
+          : 'latest report rows / published total',
         duplicateCount: [...seen.values()].filter((count) => count > 1).length,
         dateRange: min ? { min, max } : null,
         monthlyTrend: trend,
@@ -185,7 +217,11 @@ export async function handleDataQuality(request, env) {
           : 0
       };
     }
-    return json({ timestamp: new Date().toISOString(), embassies });
+    return json({
+      timestamp: new Date().toISOString(),
+      embassies,
+      note: 'fieldCompleteness checks number/decision/date on every row. latestReportCoverage compares only the latest report with a total the office published; null means no comparable total.'
+    });
   } catch (error) {
     console.error('Data quality error:', error);
     return json({ error: 'Failed to fetch quality metrics' }, 500);
@@ -497,7 +533,11 @@ export async function handleConversionFunnel(request, env) {
 function retentionWindow(env) {
   const days = Math.min(3650, Math.max(1, Math.floor(Number(env.RETENTION_DAYS) || DEFAULT_RETENTION_DAYS)));
   const hours = Math.min(168, Math.max(1, Math.floor(Number(env.RATE_LIMIT_RETENTION_HOURS) || DEFAULT_RATE_LIMIT_RETENTION_HOURS)));
-  return { days, hours };
+  const apiMetricsDays = Math.min(3650, Math.max(1,
+    Math.floor(Number(env.API_METRICS_RETENTION_DAYS) || DEFAULT_API_METRICS_RETENTION_DAYS)));
+  const clientErrorDays = Math.min(3650, Math.max(1,
+    Math.floor(Number(env.CLIENT_ERROR_RETENTION_DAYS) || DEFAULT_CLIENT_ERROR_RETENTION_DAYS)));
+  return { days, hours, apiMetricsDays, clientErrorDays };
 }
 
 function changes(result) {
@@ -588,18 +628,24 @@ export async function handleRetention(request, env) {
   }
   if (request.method !== 'POST') return json({ error: 'Method not allowed' }, 405);
   if (!env.DB) return json({ ok: false, error: 'Database not configured' }, 503);
-  const { days, hours } = retentionWindow(env);
+  const { days, hours, apiMetricsDays, clientErrorDays } = retentionWindow(env);
   const cutoffMs = Date.now() - hours * 3600000;
   const conversionFilter = "created_at < datetime('now', ?)";
   const rateLimitFilter = 'window_start < ?';
+  const apiMetricsFilter = "created_at < datetime('now', ?)";
+  const clientErrorFilter = "created_at < datetime('now', ?)";
   let failed = false;
   // Count before deleting so a failed delete still reports what was there.
   // Both statements reuse the same predicate, so they select the same rows.
-  const [conversionFound, rateLimitFound, formPrune] = await Promise.all([
+  const [conversionFound, rateLimitFound, apiMetricsFound, clientErrorsFound, formPrune] = await Promise.all([
     env.DB.prepare(`SELECT COUNT(*) AS expired_rows FROM conversion_events WHERE ${conversionFilter}`)
       .bind(`-${days} days`).first().catch(() => { failed = true; return null; }),
     env.DB.prepare(`SELECT COUNT(*) AS expired_rows FROM rate_limits WHERE ${rateLimitFilter}`)
       .bind(cutoffMs).first().catch(() => { failed = true; return null; }),
+    env.DB.prepare(`SELECT COUNT(*) AS expired_rows FROM api_metrics WHERE ${apiMetricsFilter}`)
+      .bind(`-${apiMetricsDays} days`).first().catch(() => { failed = true; return null; }),
+    env.DB.prepare(`SELECT COUNT(*) AS expired_rows FROM client_errors WHERE ${clientErrorFilter}`)
+      .bind(`-${clientErrorDays} days`).first().catch(() => { failed = true; return null; }),
     pruneOldFeedbackRows(env).catch((error) => {
       console.error('feedback retention failed:', error.message);
       return { found: null, deleted: null, ok: false };
@@ -607,20 +653,28 @@ export async function handleRetention(request, env) {
   ]);
   const formResult = formPrune || { found: null, deleted: null, ok: false };
   if (!formResult.ok) failed = true;
-  const [conversion, rateLimits] = await Promise.all([
+  const [conversion, rateLimits, apiMetrics, clientErrors] = await Promise.all([
     env.DB.prepare(`DELETE FROM conversion_events WHERE ${conversionFilter}`)
       .bind(`-${days} days`).run().catch(() => { failed = true; return null; }),
     env.DB.prepare(`DELETE FROM rate_limits WHERE ${rateLimitFilter}`)
       .bind(cutoffMs).run().catch(() => { failed = true; return null; }),
+    env.DB.prepare(`DELETE FROM api_metrics WHERE ${apiMetricsFilter}`)
+      .bind(`-${apiMetricsDays} days`).run().catch(() => { failed = true; return null; }),
+    env.DB.prepare(`DELETE FROM client_errors WHERE ${clientErrorFilter}`)
+      .bind(`-${clientErrorDays} days`).run().catch(() => { failed = true; return null; }),
   ]);
   const found = {
     conversionEvents: expiredCount(conversionFound),
     rateLimits: expiredCount(rateLimitFound),
+    apiMetrics: expiredCount(apiMetricsFound),
+    clientErrors: expiredCount(clientErrorsFound),
     formSubmissions: finiteOrNull(formResult.found),
   };
   const deleted = {
     conversionEvents: changes(conversion),
     rateLimits: changes(rateLimits),
+    apiMetrics: changes(apiMetrics),
+    clientErrors: changes(clientErrors),
     formSubmissions: finiteOrNull(formResult.deleted),
   };
   // A count or delete that did not return a number is a failure, not a zero.
@@ -641,6 +695,8 @@ export async function handleRetention(request, env) {
     retention: {
       conversionEventDays: days,
       rateLimitHours: hours,
+      apiMetricsDays,
+      clientErrorDays,
       formSubmissionDays: FEEDBACK_RETENTION_DAYS,
     },
   }, failed ? 500 : 200);

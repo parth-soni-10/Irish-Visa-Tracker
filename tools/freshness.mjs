@@ -30,6 +30,7 @@ import {
   expectedRule,
   scheduleFor,
 } from '../shared/publication-schedule.js';
+import { officeHealth } from '../shared/office-health.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -273,6 +274,17 @@ export function loadFreshness(assetsRoot = ROOT) {
     // arrived, while due_at still pointed at it and the label jumped forward to
     // the next window. Keep the label on the window that was actually missed.
     const overdue = Boolean(dueAt && asOf && dueAt < asOf);
+    // The public page and the admin API read one vocabulary: operational
+    // health (was the source read?) is separate from publication health (is
+    // the report overdue?). Abuja can be operationally healthy and overdue.
+    const health = officeHealth({
+      slug,
+      status,
+      report_date: reportDate,
+      snapshot,
+      last_success_at: successAt,
+      cadence_days: cadence,
+    }, Date.now());
     const dueLabel = dueAt
       ? overdue
         ? `Due since ${longDate(dueAt)} — not yet published`
@@ -304,6 +316,11 @@ export function loadFreshness(assetsRoot = ROOT) {
       last_attempt_label: checkedStamp(attemptAt),
       status,
       status_label: status === 'error' ? 'Source unavailable' : overdue ? 'Report overdue' : snapshot ? 'Snapshot' : status.charAt(0).toUpperCase() + status.slice(1),
+      operational_status: health.operational,
+      operational_status_label: health.operationalLabel,
+      publication_status: health.publication,
+      publication_status_label: health.publicationLabel,
+      health_label: health.label,
       status_tone: statusTone,
       attention: Boolean(statusTone),
       note: office.note || '',

@@ -99,10 +99,18 @@ test("health and quality reject a missing or invalid token (+2 more)", async () 
     );
     for (const [slug, office] of Object.entries(body.embassies)) {
       assert.ok(['healthy', 'stale', 'down'].includes(office.status), `${slug} status`);
+      assert.equal(office.status, office.operationalStatus, `${slug} operational status`);
+      assert.ok(
+        ['published', 'overdue', 'snapshot', 'error'].includes(office.publicationStatus),
+        `${slug} publication status`,
+      );
       assert.equal(typeof office.decisions, 'number', `${slug} decisions`);
       assert.ok('reportDate' in office, `${slug} report date`);
       assert.ok(Array.isArray(office.recentErrors), `${slug} recentErrors`);
     }
+    // Abuja's weekly report is overdue while its source is still readable.
+    assert.equal(body.embassies.abuja.publicationStatus, 'overdue');
+    assert.notEqual(body.embassies.abuja.statusLabel, 'Source unavailable');
   } finally {
     restore();
   }
@@ -120,6 +128,14 @@ test("health and quality reject a missing or invalid token (+2 more)", async () 
     assert.equal(Object.keys(body.embassies).length, 6);
     for (const [slug, office] of Object.entries(body.embassies)) {
       assert.ok(office.completeness >= 0 && office.completeness <= 100, `${slug} completeness`);
+      assert.equal(office.completeness, office.fieldCompleteness, `${slug} legacy alias`);
+      assert.ok(office.fieldCompleteness >= 0 && office.fieldCompleteness <= 100, `${slug} field completeness`);
+      assert.ok(
+        office.latestReportCoverage === null
+          || (office.latestReportCoverage >= 0 && office.latestReportCoverage <= 100),
+        `${slug} latest report coverage`,
+      );
+      assert.equal(typeof office.latestReportRows, 'number', `${slug} latest report rows`);
       assert.ok(office.duplicateCount >= 0, `${slug} duplicates`);
       assert.ok(office.monthlyTrend.length <= 12, `${slug} trend length`);
       if (office.dateRange) {

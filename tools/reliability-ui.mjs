@@ -50,8 +50,11 @@ export function streamsHTML(freshness) {
     const verified = stream.last_verified_at && stream.last_verified_at !== stream.last_success_at
       ? `<br><span class="small-note">verified ${when(stream.last_verified_at)}</span>`
       : '';
+    const gaps = Array.isArray(stream.known_gaps) && stream.known_gaps.length
+      ? `<br><span class="small-note">Reviewed source gap: ${esc(stream.known_gaps.join(', '))} — not backfilled; any other missing day still alerts.</span>`
+      : '';
     return `<tr data-stream="${esc(stream.id)}">
-      <td><strong>${esc(stream.name)}</strong><br>${pill(stream)}${reason}</td>
+      <td><strong>${esc(stream.name)}</strong><br>${pill(stream)}${reason}${gaps}</td>
       <td data-label="Last successful check">${when(stream.last_success_at)}${verified}<br><span class="small-note">${stream.age_days == null ? 'age unknown' : `${esc(stream.age_days)} day${stream.age_days === 1 ? '' : 's'} old`}</span></td>
       <td data-label="Last attempt">${when(stream.last_attempt_at)}<br><span class="small-note">${esc(stream.last_outcome || 'no attempts recorded')}</span></td>
       <td data-label="Next due">${when(stream.next_due_at)}<br><span class="small-note">every ${esc(stream.cadence_days)} day${stream.cadence_days === 1 ? '' : 's'}</span></td>
