@@ -256,9 +256,9 @@
     </div>
   </header>
   <nav class="mobile-quicknav" aria-label="Quick actions">
-    <a href="/?tracker=visa&amp;tab=search">Search</a>
+    <a href="/visa?tab=search">Search</a>
     <a href="/daily-summaries">Daily</a>
-    <a href="/?tracker=visa&amp;tab=alerts">Alerts</a>
+    <a href="/visa?tab=alerts">Alerts</a>
   </nav>
   <!-- site-chrome:end -->
 
@@ -277,14 +277,14 @@
     <section id="check-status">
       <h2>How do I check my Irish visa application status?</h2>
       <p>
-        Open <a href="/?tracker=visa&amp;tab=search">Search</a>, leave the office selector on
+        Open <a href="/visa?tab=search">Search</a>, leave the office selector on
         <strong>All six offices</strong>, and enter the application number from your receipt or
         acknowledgement email. It is usually an <strong>8-digit number</strong>; an IRL prefix,
         spaces and dashes are optional. The tracker searches the published decision files only.
         It cannot see an application that has not been published yet.
       </p>
       <p class="callout">
-        <strong>Fastest route:</strong> open the <a href="/?tracker=visa&amp;tab=search">Search tab</a>
+        <strong>Fastest route:</strong> open the <a href="/visa?tab=search">Search tab</a>
         and enter the number. If the result is missing, it is not a refusal - check the official
         office file and your own decision letter.
       </p>
@@ -481,9 +481,9 @@
     <section id="alerts">
       <h2>How do Telegram and browser alerts work?</h2>
       <ul>
-        <li><strong>Telegram:</strong> add an application number in the <a href="/?tracker=visa&amp;tab=alerts">Alerts tab</a>, then open the Telegram bot link. The bot sends one message when the number appears in a later published report.</li>
+        <li><strong>Telegram:</strong> add an application number in the <a href="/visa?tab=alerts">Alerts tab</a>, then open the Telegram bot link. The bot sends one message when the number appears in a later published report.</li>
         <li><strong>Office updates:</strong> each office page, and the <a href="/status">data status</a> page, can subscribe you to one message when that office publishes a new decisions file. No application number is needed, and the subscription stays inside Telegram.</li>
-        <li><strong>Browser push:</strong> save an application in <a href="/?tracker=visa&amp;tab=saved">Saved</a>, enable notifications for that browser, and allow notifications when prompted. Push is per browser and per application.</li>
+        <li><strong>Browser push:</strong> save an application in <a href="/visa?tab=saved">Saved</a>, enable notifications for that browser, and allow notifications when prompted. Push is per browser and per application.</li>
         <li><strong>Telegram digest:</strong> if you track several applications in the Telegram bot, send <code>/digest weekly</code> or <code>/digest daily</code>. Add an hour and IANA timezone to choose delivery, for example <code>/digest daily 8 Europe/Dublin</code>. One message groups applications by office and says which ones have no change. <code>/digest status</code> shows the schedule and the last actual delivery; <code>/digest preview</code> shows what the next message would contain without changing the schedule, including when a daily no-change digest would be skipped. Only applications linked to the Telegram bot are included; applications saved only in this browser stay local and use browser push instead. Use <code>/immediate 12345678</code> to keep one application immediate while the others are in the digest, <code>/digest 12345678</code> to return that one application to the digest, and <code>/remove 12345678</code> to stop alerts for one application.</li>
         <li><strong>Management:</strong> Saved shows what this browser remembers. Telegram subscriptions and digest frequency are managed inside the Telegram bot; this site does not receive a server-side list of your Telegram chats.</li>
       </ul>
@@ -497,7 +497,7 @@
     <section id="checklist">
       <h2>Can I print or save the document checklist?</h2>
       <p>
-        Yes. Open <a href="/?tracker=visa&amp;tab=tools">Tools &rarr; Document checklist</a>, generate
+        Yes. Open <a href="/visa?tab=tools">Tools &rarr; Document checklist</a>, generate
         a checklist, tick the documents you have, and choose <strong>Print / save as PDF</strong>.
         Your browser's print dialog can save it as a PDF or send it to a printer.
       </p>
