@@ -1034,28 +1034,70 @@ time {
   color: var(--bp-ink);
 }
 
-.page-answer {
-  margin: 20px 0;
+/* pages.css ships `.page section { margin: 0; padding: 28px 0 0; border-top:
+   1px solid }`, which outranks this single class. The callout therefore lost
+   its 18px side padding, gained a rule across its top, and its bullets hung
+   outside the raised box - it read as a table with three left edges. Scoping
+   the rules to `.page` keeps the shared box while letting the callout keep
+   its own. */
+.page .page-answer {
+  margin: 28px 0;
   padding: 15px 18px;
+  border: 0;
   border-left: 3px solid var(--bp-ink);
   background: var(--bp-raised, var(--surface-raised));
 }
-.page-answer h2 {
-  margin: 0 0 7px;
+.page .page-answer h2 {
+  margin: 0 0 8px;
+  padding: 0;
+  border: 0;
   font-size: 15px;
   letter-spacing: -0.01em;
 }
-.answer-list {
+/* The same override hit the list: `.page ul` reset the padding, so the markers
+   sat outside the padded box while the text was indented by a margin. */
+.page .page-answer ul {
   margin: 0;
-  padding-left: 18px;
+  padding-left: 1.15em;
+  list-style: disc outside;
 }
-.answer-list li {
+.page .page-answer li {
   margin: 0 0 5px;
   font-size: 13px;
   line-height: 1.55;
   color: var(--bp-muted);
 }
-.answer-list strong { color: var(--bp-ink); }
+.page .page-answer li:last-child { margin-bottom: 0; }
+.page .page-answer strong { color: var(--bp-ink); }
+
+/* Label/value answer rows. The labels are different widths ("Latest file:",
+   "What it cannot tell you:"), so each value started at a different x and its
+   wrapped lines dropped back under the bullet. One shared label column, sized
+   by the widest label, lines every value up. */
+.page .answer-list {
+  list-style: none;
+  padding-left: 0;
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  column-gap: 0.6em;
+  row-gap: 5px;
+}
+.page .answer-list li {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+  margin: 0;
+  align-items: baseline;
+}
+@supports not (grid-template-columns: subgrid) {
+  .page .answer-list li { grid-template-columns: max-content minmax(0, 1fr); }
+}
+@media (max-width: 640px) {
+  /* The width that fits "What it cannot tell you:" would leave a phone value
+     column about 12 characters wide, so stack each pair instead. */
+  .page .answer-list { grid-template-columns: 1fr; row-gap: 7px; }
+  .page .answer-list li { grid-template-columns: 1fr; row-gap: 1px; }
+}
 .page .page-data-freshness {
   margin: 15px 0 0;
   padding: 10px 0;
@@ -1509,15 +1551,21 @@ textarea:focus-visible {
   line-height: 1.5;
 }
 .status-page .status-details {
+  /* This list only appears inside the narrow "Details" cell of the status
+     table. Two columns split 170px into a 108px label and a 51px value, so
+     "3 Dec 2026, 08:03 GMT+0" wrapped to four lines. One column keeps each
+     value on one line; the label/value pairing is still read from the markup. */
   display: grid;
-  grid-template-columns: max-content minmax(0, 1fr);
-  gap: 4px 12px;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1px;
   margin: 8px 0 0;
   font-size: 11.5px;
 }
 .status-page .status-details dt {
+  margin-top: 6px;
   color: var(--bp-muted);
 }
+.status-page .status-details dt:first-of-type { margin-top: 0; }
 .status-page .status-details dd {
   margin: 0;
   color: var(--bp-ink-soft);
