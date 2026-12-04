@@ -1442,7 +1442,8 @@ textarea:focus-visible {
    card: a hairline frame with a 6px inner gutter, so a caption and the last
    row sit inside it instead of running edge to edge. */
 .table-wrap,
-.compare-table-wrap {
+.compare-table-wrap,
+#visa-dash .search-results-table {
   width: 100%;
   padding: 6px;
   border: 1px solid var(--bp-rule);
@@ -1453,6 +1454,12 @@ textarea:focus-visible {
   -webkit-overflow-scrolling: touch;
   scrollbar-width: thin;
   scrollbar-color: var(--bp-rule-2) transparent;
+}
+/* The wrapper is a keyboard-scrollable region; it needs a visible ring. */
+.table-wrap:focus-visible,
+.compare-table-wrap:focus-visible {
+  outline: 2px solid var(--bp-accent);
+  outline-offset: 2px;
 }
 .table-wrap table {
   min-width: 560px;
@@ -1637,12 +1644,14 @@ main.wrap .office-table tbody tr:nth-child(even) > * { background: var(--bp-pape
    #office-coverage does not move down when "Loading..." becomes four metrics
    (field CLS 0.192 on /status). */
 #status-summary.status-kpis { min-height: 145px; }
-@media (max-width: 640px) {
-  #status-summary.status-kpis { min-height: 232px; }
+/* From 960px down the strip is two columns and measures ~196px once the
+   manifest lands, while the loading paragraph is much shorter; reserve that
+   height so #office-coverage does not jump when the metrics replace it. */
+@media (max-width: 960px) {
+  #status-summary.status-kpis { min-height: 196px; }
 }
-/* At 320px the two-column metrics wrap to a fourth line and the strip is
-   taller than the 640px reservation; reserve that height only here so common
-   phone widths do not carry the extra blank space. */
+/* At 320px the dates wrap to a fourth line; reserve that height only here so
+   common phone widths do not carry the extra blank space. */
 @media (max-width: 340px) {
   #status-summary.status-kpis { min-height: 274px; }
 }
@@ -2714,22 +2723,8 @@ main.wrap .office-table tbody tr:nth-child(even) > * { background: var(--bp-pape
   font-family: var(--bp-font-body);
   font-size: 13px;
 }
-/* The dashboard registers are data cards: a hairline frame with a 6px inner
-   gutter, so the header band and the last row never sit on the border. A
-   tinted header row, a light zebra and a pointer-only hover keep a wide row
-   readable; green, red and amber stay reserved for decision states. */
-#visa-dash .table-wrap,
-#visa-dash .search-results-table {
-  width: 100%;
-  padding: 6px;
-  border: 1px solid var(--bp-rule);
-  border-radius: 10px;
-  background: var(--bp-paper-2);
-  box-shadow: 0 1px 2px oklch(20% 0.05 256 / 0.04), 0 18px 34px -30px oklch(20% 0.05 256 / 0.55);
-  overflow-x: auto;
-  scrollbar-width: thin;
-  scrollbar-color: var(--bp-rule-2) transparent;
-}
+/* The dashboard registers use the shared card in the base rule above; only
+   their width and rhythm differ here. */
 #visa-dash .table-wrap {
   max-width: 1080px;
   margin: 18px auto;

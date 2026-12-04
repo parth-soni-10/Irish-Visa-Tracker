@@ -248,13 +248,8 @@
             font-size: 11px;
             line-height: 1.5;
         }
-        #visa-dash .table-wrap {
-            overflow-x: auto;
-            border-radius: var(--r-container);
-            border: 1px solid var(--border);
-            background: var(--surface-raised);
-            box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
-        }
+        /* The register frame, header band and zebra are owned by
+           blueprint.css, which loads last on the dashboard. */
         #visa-dash table {
             width: 100%;
             border-collapse: collapse;
