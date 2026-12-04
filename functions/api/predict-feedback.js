@@ -12,7 +12,6 @@
 import { readCalibration } from '../calibration.js';
 import { ensureSchema } from '../db-schema.js';
 import { checkRateLimit, getClientIp } from '../rate-limit.js';
-import { withApiMetric } from '../api-metrics.js';
 import { estimateBaseline, MODEL_METADATA } from './predict.js';
 import { MAX_JSON_BODY_BYTES, readJsonBody } from '../_json-body.js';
 
@@ -179,6 +178,6 @@ export async function onRequestGet(context) {
 }
 
 export const onRequest = {
-  POST: (context) => withApiMetric(context, '/api/predict/feedback', onRequestPost),
-  GET: (context) => withApiMetric(context, '/api/predict/feedback', onRequestGet),
+  POST: onRequestPost,
+  GET: onRequestGet,
 };

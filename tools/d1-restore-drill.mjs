@@ -35,7 +35,6 @@ const ACCOUNT = String(process.env.CLOUDFLARE_ACCOUNT_ID || '').trim();
 export const COUNTED_TABLES = [
   'submissions',
   'conversion_events',
-  'api_metrics',
   'client_errors',
   'rate_limits',
   'push_subscriptions',

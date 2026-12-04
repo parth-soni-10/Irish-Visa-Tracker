@@ -9,7 +9,7 @@
  *
  * The request guard is the outer boundary for the chosen read-only preview
  * model. Blocking only D1 writes would still let preview code trigger Telegram,
- * push, admin, alert, digest or scraper side effects. The three POST APIs below
+ * push, alert, digest or scraper side effects. The three POST APIs below
  * are read-only computations; preview search may attempt a D1 metrics write,
  * which the binding guard rejects without changing the search response.
  */
@@ -49,7 +49,6 @@ function isReadOnlyPreviewRequest(request) {
   } catch {
     return false;
   }
-  if (pathname === '/api/admin' || pathname.startsWith('/api/admin/')) return false;
   if (BLOCKED_PREVIEW_PATHS.has(pathname)) return false;
   if (SAFE_METHODS.has(request.method)) return true;
   return READ_ONLY_POST_PATHS.has(pathname);

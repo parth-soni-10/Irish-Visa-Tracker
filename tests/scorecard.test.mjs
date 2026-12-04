@@ -28,16 +28,6 @@ test("quarter labels use the UTC calendar quarter (+2 more)", async () => {
   assert.match(body, /1\/2/);
   assert.match(body, /7%/);
   assert.match(body, /950 ms/);
-  assert.match(body, /Search start → valid search \| Not measured/);
   assert.match(body, /Adding another content page would not change that/);
-})();
-  await (async () => {
-  const { body } = buildScorecard({
-    coverage: { gsc: { priorityUrls: [], sitemaps: [] } },
-    funnel: { events: { search_started: 200, application_search: 100, alert_telegram_click: 10 } },
-    now: new Date('2026-11-28T00:00:00Z')
-  });
-  assert.match(body, /50%/);
-  assert.match(body, /10%/);
 })();
 });

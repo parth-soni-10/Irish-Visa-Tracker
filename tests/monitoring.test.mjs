@@ -3,7 +3,6 @@ import fs from 'node:fs';
 import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
 
-import { buildWebhookPayload, sendAlert } from '../tools/alert-webhook.mjs';
 import { getRequestId, logEvent, logRequest, withRequestId } from '../functions/monitoring.js';
 import {
   formatMissingCompletedDay,
@@ -152,26 +151,7 @@ test('a completed UTC day with no observation is the day-level alert', () => {
   }
 });
 
-test("webhook payloads match the configured provider (+2 more)", async () => {
-  await (async () => {
-  assert.deepEqual(buildWebhookPayload('https://hooks.slack.com/services/x', 'down'), { text: 'down' });
-  assert.deepEqual(buildWebhookPayload('https://discord.com/api/webhooks/x', 'down'), {
-    content: 'down',
-    username: 'Visa Decision Tracker'
-  });
-  assert.deepEqual(buildWebhookPayload('https://api.telegram.org/bot1/sendMessage?chat_id=42', 'down'), {
-    chat_id: '42',
-    text: 'down'
-  });
-  assert.deepEqual(buildWebhookPayload('https://alerts.example.test/hook', 'down'), { text: 'down' });
-})();
-  await (async () => {
-  const result = await sendAlert('https://alerts.example.test/hook', 'down', {
-    fetchImpl: async () => new Response('nope', { status: 500 })
-  }).catch((error) => error);
-  assert.match(String(result.message), /HTTP 500/);
-})();
-  await (async () => {
+test("scheduled work stays on GitHub (no monitoring Worker)", async () => {
   // Scheduled work lives on GitHub: no Cloudflare Worker may come back without
   // a decision to spend cron, request and Logpush quota again.
   for (const file of ['monitoring/worker.js', 'monitoring/wrangler.toml']) {
@@ -180,5 +160,4 @@ test("webhook payloads match the configured provider (+2 more)", async () => {
   const docs = await readFile(new URL('../docs/monitoring.md', import.meta.url), 'utf8');
   assert.doesNotMatch(docs, /npx wrangler deploy --config monitoring/);
   assert.match(docs, /There is no monitoring Worker/);
-})();
 });

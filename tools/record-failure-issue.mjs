@@ -1,11 +1,10 @@
 #!/usr/bin/env node
 /**
- * Record a failed workflow run in a GitHub issue when no webhook is set.
+ * Record a failed workflow run in a GitHub issue.
  *
  * Shared by the consolidated monitor and cron-failure-alerts. The caller
- * supplies the title, workflow name and optional failed-check summary. When a
- * webhook is configured this is a no-op, because the webhook already carried
- * the alert.
+ * supplies the title, workflow name and optional failed-check summary. One open
+ * issue per workflow is commented on instead of opening a new issue per run.
  */
 import { execFileSync } from 'node:child_process';
 import process from 'node:process';
@@ -27,10 +26,6 @@ export function failureIssueBody({
   lines.push(`- Trigger: ${event || 'unknown'}`);
   lines.push(`- Run: ${runUrl || 'unknown'}`);
   lines.push(`- Detected: ${now.toISOString().replace('T', ' ').slice(0, 16)} UTC`);
-  lines.push(
-    '',
-    'Set the ALERT_WEBHOOK_URL repository secret to route these to Slack, Teams, Discord or Telegram instead of this issue.'
-  );
   return lines.join('\n');
 }
 
@@ -40,11 +35,6 @@ function gh(args, options = {}) {
 }
 
 function main() {
-  if (process.env.ALERT_WEBHOOK_URL) {
-    console.log('ALERT_WEBHOOK_URL is set; the webhook carried this failure.');
-    return;
-  }
-
   const workflow = process.env.WORKFLOW_NAME || 'unknown workflow';
   const title = failureIssueTitle(workflow, process.env.ISSUE_TITLE);
   const body = failureIssueBody({

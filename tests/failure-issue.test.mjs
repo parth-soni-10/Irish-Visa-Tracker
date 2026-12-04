@@ -45,5 +45,4 @@ test('failure issue body names failed checks and the run', () => {
   assert.match(body, /Trigger: schedule/);
   assert.match(body, /Run: https:\/\/example\.test\/run\/1/);
   assert.match(body, /Detected: 2026-12-03 00:00 UTC/);
-  assert.match(body, /ALERT_WEBHOOK_URL/);
 });

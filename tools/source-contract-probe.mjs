@@ -22,7 +22,6 @@ import {
   parseOds,
   parsePdfReport,
 } from './scrape-embassies.mjs';
-import { sendAlert } from './alert-webhook.mjs';
 import { writeJSONIfChanged } from './write-json.mjs';
 
 const ROOT = path.resolve(
@@ -368,11 +367,6 @@ async function main() {
       'After confirming the official file is valid, set CONTRACT_REVIEWER and CONTRACT_REVIEW_REASON and run `node tools/source-contract-probe.mjs --accept`.',
     ].join('\n');
     console.error(body);
-    if (process.env.ALERT_WEBHOOK_URL) {
-      await sendAlert(process.env.ALERT_WEBHOOK_URL, `Irish Visa Tracker source contract:\n${body}`).catch((error) => {
-        console.error(`Could not send source-contract alert: ${error.message}`);
-      });
-    }
     await ensureIssue(title, body).catch((error) => {
       console.error(`Could not create/append GitHub issue: ${error.message}`);
     });

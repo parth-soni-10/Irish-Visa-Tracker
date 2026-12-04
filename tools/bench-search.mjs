@@ -5,7 +5,7 @@
  * This is not a production latency claim: it runs the real handler and the real
  * committed index against the filesystem, so it isolates JavaScript work from
  * edge/network latency. Run it before and after a search change, and confirm the
- * production p95 from /api/admin/latency after a deploy.
+ * production p95 with a client-side measurement after a deploy.
  *
  *   node tools/bench-search.mjs
  *   node tools/bench-search.mjs --iterations=200 --json
@@ -95,7 +95,7 @@ async function main() {
   } else {
     console.log(`Search cold start: ${result.coldMs} ms`);
     console.log(`Search warm: p50 ${result.warm.p50Ms} ms, p95 ${result.warm.p95Ms} ms, max ${result.warm.maxMs} ms over ${result.warm.samples} requests`);
-    console.log('Local filesystem only; production p95 must still be confirmed from api_metrics.');
+    console.log('Local filesystem only; production p95 must still be measured against production.');
   }
 }
 

@@ -43,7 +43,6 @@ The important variables are:
 - `APP_BASE_URL`, `SCRAPER_CRON_SECRET`
 - `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT`
 - `TELEGRAM_BOT_TOKEN`, `TELEGRAM_WEBHOOK_SECRET`; optional `TELEGRAM_BOT_USERNAME`, `TELEGRAM_CHANNEL_ID`, `TELEGRAM_CHANNEL_URL`
-- Optional shared monitoring alert destination: `ALERT_WEBHOOK_URL`
 
 The tracker sends no email. The monthly report is announced as one post in the Telegram channel, and per-application alerts go to Telegram or browser push, so there is no address to collect, verify or unsubscribe.
 
@@ -96,7 +95,7 @@ Scheduled GitHub Actions cover scraping, community timelines, Stamp 1G and permi
 
 ## Monitoring
 
-Sentry was removed. `GET /api/health` is a readiness probe for D1 and static assets, and Pages Functions emit privacy-light JSON request/error logs. Every scheduled check runs on GitHub Actions — nothing on the Cloudflare account uses cron, and there is no monitoring Worker: `monitor.yml` probes production readiness, freshness, stream contracts and Stamp 1G every six hours and runs the funnel, latency and weekly coverage checks. Its single notify job sends one alert for a failed monitor run, or records one GitHub issue when `ALERT_WEBHOOK_URL` is not set; `cron-failure-alerts.yml` remains the notifier for the other scheduled workflows. Decision alerts stay separate in `alerts.yml`. See [monitoring](docs/monitoring.md).
+Sentry was removed. `GET /api/health` is a readiness probe for D1 and static assets, and Pages Functions emit privacy-light JSON request/error logs. Every scheduled check runs on GitHub Actions — nothing on the Cloudflare account uses cron, and there is no monitoring Worker: `monitor.yml` probes production readiness, freshness, stream contracts and Stamp 1G every six hours and runs the weekly search-coverage check. Its single notify job records a failed monitor run in one GitHub issue; `cron-failure-alerts.yml` does the same for the other scheduled workflows. Decision alerts stay separate in `alerts.yml`. See [monitoring](docs/monitoring.md).
 
 ## Scope decision: mobile
 
@@ -106,4 +105,4 @@ The native iOS/Android app is **deferred**. The supported mobile product is the 
 
 - Unofficial; always confirm a decision on the official source.
 - Community timelines are submissions, not official decisions.
-- A run that finds no new publication fails loudly and can post to an optional alert webhook.
+- A run that finds no new publication fails loudly.

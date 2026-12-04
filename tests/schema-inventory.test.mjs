@@ -5,7 +5,7 @@ import { activeTables, inventory, legacyReferences } from '../tools/schema-inven
 
 test('active schema includes the tables the current code creates', () => {
   const active = activeTables();
-  for (const table of ['submissions', 'conversion_events', 'api_metrics', 'client_errors', 'schema_migrations']) {
+  for (const table of ['submissions', 'conversion_events', 'client_errors', 'schema_migrations']) {
     assert.ok(active.includes(table), `${table} should be active`);
   }
   assert.ok(!active.includes('users'));

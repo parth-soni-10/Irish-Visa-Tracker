@@ -91,8 +91,7 @@ in `index.html` (filled by `injectStaticFreshness`) is the pattern to copy.
 See `docs/services.md` and `docs/monitoring.md` for variable names, current
 status and the safe secret procedure. Do not invent provider credentials.
 Telegram and push are the supported alert channels; email is used only for the
-monthly report digest. SMS/WhatsApp are not part of the product. `ALERT_WEBHOOK_URL` is the optional shared monitoring
-alert destination.
+monthly report digest. SMS/WhatsApp are not part of the product.
 
 ## Workflows
 
@@ -103,14 +102,14 @@ alert destination.
 - `ml-retrain.yml`: monthly XGBoost retraining, then regenerates
   `functions/api/model-trees.js` and commits the artifacts.
 - `timelines.yml`, `track_1g.yml`, `track_permits.yml`: community and queue data.
-- `monitor.yml`: consolidated uptime/freshness, funnel, latency and coverage
-  monitor with one failure notifier.
+- `monitor.yml`: consolidated uptime/freshness and weekly coverage monitor with
+  one failure notifier.
 - `perf-field.yml`: weekly Cloudflare field Core Web Vitals gate and snapshot.
 - `replay-archive.yml`: weekly replay of every retained source artifact.
 - `archive-scrub.yml`: monthly checksum, retention and restore test.
 - `source-canary.yml`: weekly live/archive/browser fallback canary.
-- `cron-failure-alerts.yml`: forwards failed non-monitor workflows to the alert
-  webhook, or opens an issue when it is unset.
+- `cron-failure-alerts.yml`: records failed non-monitor workflows in a GitHub
+  issue.
 
 Reliability commands: `node tools/activation-preflight.mjs`,
 `node tools/reliability.mjs --write`, `node tools/archive-maintenance.mjs`,

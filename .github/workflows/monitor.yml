@@ -1,12 +1,12 @@
 name: Consolidated Monitor
 
 # One scheduled monitor. The individual jobs keep their existing cadence:
-# uptime/freshness/streams/1G every six hours, funnel and latency daily, and
-# search coverage weekly. Decision alerts stay in alerts.yml; this workflow
-# never runs the decision-alert endpoint.
+# uptime/freshness/streams/1G every six hours and search coverage weekly.
+# Decision alerts stay in alerts.yml; this workflow never runs the
+# decision-alert endpoint.
 #
-# Each check job must fail on a real problem but must not send its own webhook.
-# The single notify job turns any combination of failed checks into one alert.
+# Each check job must fail on a real problem and record nothing itself. The
+# single notify job turns any combination of failed checks into one issue.
 #
 # This workflow was added with a six-hour schedule, but GitHub never created a
 # schedule-triggered run. The explicit hour list is a new cron string so GitHub
@@ -17,7 +17,6 @@ on:
   workflow_dispatch: {}
   schedule:
     - cron: '17 0,6,12,18 * * *' # uptime, freshness, streams and Stamp 1G
-    - cron: '15 6 * * *'   # funnel instrumentation and search latency
     - cron: '0 6 * * 1'    # weekly search coverage
 
 permissions:
@@ -25,8 +24,8 @@ permissions:
 
 # No workflow-wide concurrency group. GitHub keeps only ONE pending run per
 # concurrency group and replaces the older pending one, so a single group would
-# let the 06:17 uptime run cancel the pending 06:15 funnel/latency run while a
-# 20-minute weekly coverage run holds the group - a skipped daily check. Every
+# let the 06:17 uptime run cancel the pending weekly coverage run while a
+# 20-minute coverage run holds the group - a skipped check. Every
 # scheduled check here is independent and read-only; the coverage job serialises
 # its data write on its own group instead. If a workflow-level group is ever
 # reintroduced it MUST vary per schedule (`github.event.schedule`) and keep
@@ -36,9 +35,9 @@ jobs:
   uptime:
     name: Uptime, freshness, streams and Stamp 1G
     # Run on manual and six-hour triggers. The final clause catches an
-    # unexpected schedule string without adding duplicate probes to the daily
-    # 06:15 and weekly 06:00 check runs.
-    if: github.event_name == 'workflow_dispatch' || github.event.schedule == '17 0,6,12,18 * * *' || (github.event_name == 'schedule' && github.event.schedule != '15 6 * * *' && github.event.schedule != '0 6 * * 1')
+    # unexpected schedule string without adding duplicate probes to the
+    # weekly 06:00 coverage run.
+    if: github.event_name == 'workflow_dispatch' || github.event.schedule == '17 0,6,12,18 * * *' || (github.event_name == 'schedule' && github.event.schedule != '0 6 * * 1')
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -54,53 +53,6 @@ jobs:
         env:
           MONITOR_BASE_URL: ${{ vars.APP_BASE_URL || 'https://irishvisaupdatetracker.pages.dev' }}
         run: node tools/monitor.mjs
-
-  funnel:
-    name: Funnel instrumentation health
-    if: github.event_name == 'workflow_dispatch' || github.event.schedule == '15 6 * * *'
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    steps:
-      - name: Check out repository
-        uses: actions/checkout@v5
-
-      - name: Set up Node
-        uses: actions/setup-node@v5
-        with:
-          node-version: '22'
-
-      - name: Check the seven-day funnel
-        env:
-          APP_BASE_URL: ${{ vars.APP_BASE_URL || 'https://irishvisaupdatetracker.pages.dev' }}
-          ADMIN_DASHBOARD_TOKEN: ${{ secrets.ADMIN_DASHBOARD_TOKEN }}
-          FUNNEL_MIN_EVENTS: ${{ vars.FUNNEL_MIN_EVENTS || '20' }}
-          FUNNEL_MIN_SESSION_COVERAGE: ${{ vars.FUNNEL_MIN_SESSION_COVERAGE || '50' }}
-        # The script fails when the token is absent. A missing required
-        # credential must make the monitor red, not silently skip the check.
-        run: node tools/funnel-alert.mjs --fail
-
-  latency:
-    name: Search latency check
-    if: github.event_name == 'workflow_dispatch' || github.event.schedule == '15 6 * * *'
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    steps:
-      - name: Check out repository
-        uses: actions/checkout@v5
-
-      - name: Set up Node
-        uses: actions/setup-node@v5
-        with:
-          node-version: '22'
-
-      - name: Check p95 against the target
-        env:
-          APP_BASE_URL: ${{ vars.APP_BASE_URL || 'https://irishvisaupdatetracker.pages.dev' }}
-          ADMIN_DASHBOARD_TOKEN: ${{ secrets.ADMIN_DASHBOARD_TOKEN }}
-          SEARCH_P95_TARGET_MS: ${{ vars.SEARCH_P95_TARGET_MS || '1000' }}
-        # The script fails when the token is absent. A missing required
-        # credential must make the monitor red, not silently skip the check.
-        run: node tools/latency-alert.mjs --fail
 
   coverage:
     name: Weekly search coverage
@@ -181,11 +133,9 @@ jobs:
 
   notify:
     name: Notify on monitor failure
-    needs: [uptime, funnel, latency, coverage]
+    needs: [uptime, coverage]
     if: always() && (
       needs.uptime.result == 'failure' ||
-      needs.funnel.result == 'failure' ||
-      needs.latency.result == 'failure' ||
       needs.coverage.result == 'failure'
       )
     runs-on: ubuntu-latest
@@ -210,23 +160,11 @@ jobs:
           NEEDS_JSON: ${{ toJSON(needs) }}
         run: node tools/summarize-failed-checks.mjs
 
-      - name: Send one failure alert
-        env:
-          ALERT_WEBHOOK_URL: ${{ secrets.ALERT_WEBHOOK_URL }}
-          WORKFLOW_NAME: Consolidated monitor
-          WORKFLOW_CONCLUSION: failure
-          WORKFLOW_EVENT: ${{ github.event_name }}
-          WORKFLOW_BRANCH: ${{ github.ref_name }}
-          WORKFLOW_RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
-          FAILED_CHECKS: ${{ steps.failed.outputs.checks }}
-        run: node tools/alert-run-failure.mjs
-
-      # Without a webhook, one open issue is the shared fallback. It is
-      # commented on for later failures instead of creating an issue per run.
-      - name: Record the monitor failure in an issue when no webhook is configured
+      # One open issue is the alert channel: it is commented on for later
+      # failures instead of creating an issue per run.
+      - name: Record the monitor failure in an issue
         env:
           GH_TOKEN: ${{ github.token }}
-          ALERT_WEBHOOK_URL: ${{ secrets.ALERT_WEBHOOK_URL }}
           WORKFLOW_NAME: Consolidated monitor
           FAILED_CHECKS: ${{ steps.failed.outputs.checks }}
           WORKFLOW_EVENT: ${{ github.event_name }}

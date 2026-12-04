@@ -8,7 +8,6 @@ becomes a tracked issue; this is a record of the gaps, not a backlog promise.
 
 | Item | Why it is open | Next action |
 | --- | --- | --- |
-| Monitor failures reach no human out of band | `ALERT_WEBHOOK_URL` is unset, so a failed `monitor.yml` run only opens an issue (issue #25). If nobody reads issues, a red monitor is silent. | Set the secret, then prove it with a synthetic monitor failure before closing #25. |
 | D1 restore drill | Needs a D1-authorized credential. The drill has not been executed against a non-production database. | `npm run db:restore-drill` with a D1-capable token, record row counts, then write the result into `docs/runbooks/d1-restore.md`. |
 | Production schema inventory, then legacy removal | The local snapshot still contains `users`, `user_sessions`, `email_subscriptions`, `watchlists`, `saved_searches` and the employer tables that no current code creates. Production was never inspected, so nothing was dropped. | `npm run db:inventory` against production, take a backup, then remove dead code and tables in one reviewed change. |
 
@@ -16,7 +15,6 @@ becomes a tracked issue; this is a record of the gaps, not a backlog promise.
 
 | Item | Why it is open | Next action |
 | --- | --- | --- |
-| Admin bootstrap token rotation | Failed attempts are now throttled and every call is audited, but `ADMIN_DASHBOARD_TOKEN` is still the bootstrap value and there is no Cloudflare Access in front of `/api/admin/*`. | With authorization: create a named token, deploy, confirm access, revoke the bootstrap value. |
 | SheetJS risk sign-off | A decision record exists at `docs/security/xlsx-risk.md`; it is accepted in scope but not signed, and the advisory has no fix. | Maintainer review before 2027-03-04. |
 | Community timelines vs wait times | Community timelines has 1 row with a null `generated_at`; local `wait_times` has 0 rows. Two contribution surfaces, neither with real data. | Keep one privacy-gated surface with a minimum-sample rule, or retire both. |
 | Browser push | One subscriber, one denied permission. Delivery has never been proven on a real device. | Test a real subscription end to end, or remove the UI and route. |
@@ -25,7 +23,7 @@ becomes a tracked issue; this is a record of the gaps, not a backlog promise.
 
 | Item | Why it is open | Next action |
 | --- | --- | --- |
-| Search p95 after the hot-path change | The seven-day window is still dominated by pre-deploy traffic, so the post-change reading is a lagging indicator. On `main` the window is fixed at seven days. A client-side check after the 2026-12-04 deploy measured p50 62 ms and p95 88 ms over 25 `/api/search` requests, including TLS. | Re-read `/api/admin/latency` after 2026-12-05 06:42Z and report only the rolled window. |
+| Search p95 after the hot-path change | The admin latency view is gone with the admin API, so there is no stored p95 series to re-read. A client-side check after the 2026-12-04 deploy measured p50 62 ms and p95 88 ms over 25 `/api/search` requests, including TLS. | Re-measure from a client after any later search change and record the number in this row. |
 | Python coverage floor | Done: measured 76.3% on Python 3.11 and the required job now fails below 74% for `scraper`, `track_1g`, `track_permits` and `sync_timelines`. | — |
 
 ## Known gaps without an owner yet
@@ -39,8 +37,6 @@ becomes a tracked issue; this is a record of the gaps, not a backlog promise.
 
 ## Known, deliberately unchanged
 
-- `/api/health` probes now write `api_metrics` rows, so a table-wide sample
-  count includes health checks. Search p95 is unaffected.
 - `handleScraperHealth` calls `daysSince()` twice for the same office. No
   behaviour change; left alone to keep the diff reviewable.
 - `__searchInternals` and `percentile()` are exported for tests and the bench

@@ -17,7 +17,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { sendAlert } from './alert-webhook.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const DASHBOARD = 'https://irishvisaupdatetracker.pages.dev/status';
@@ -114,18 +113,9 @@ async function main() {
     return;
   }
   console.log(message);
-  // The consolidated monitor lets its one notify job send the alert. --fail
-  // makes this check contribute a failed job without sending a second webhook.
+  // The consolidated monitor's notify job records any failed check in an
+  // issue; --fail makes this check contribute a failed job to that summary.
   if (process.argv.includes('--fail')) process.exitCode = 1;
-  if (process.argv.includes('--send')) {
-    const url = process.env.ALERT_WEBHOOK_URL;
-    if (url) {
-      await sendAlert(url, message);
-      console.log('Alert webhook sent.');
-    } else {
-      console.log('ALERT_WEBHOOK_URL is not set; leaving this for the issue fallback.');
-    }
-  }
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {

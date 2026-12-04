@@ -1,9 +1,9 @@
 /**
  * Consolidated monitor contract.
  *
- * One workflow owns uptime/freshness, funnel, latency and weekly coverage.
- * Each check fails on a real problem; only the notify job may send a webhook,
- * and decision alerts must stay in their own workflow.
+ * One workflow owns uptime/freshness and weekly coverage. Each check fails on
+ * a real problem; only the notify job reports it (as an issue), and decision
+ * alerts must stay in their own workflow.
  */
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -22,17 +22,15 @@ test('one monitor workflow replaces the standalone check workflows', () => {
     );
   }
   assert.match(monitor, /^name: Consolidated Monitor/m);
-  for (const cron of ['17 0,6,12,18 \\* \\* \\*', '15 6 \\* \\* \\*', '0 6 \\* \\* 1']) {
+  for (const cron of ['17 0,6,12,18 \\* \\* \\*', '0 6 \\* \\* 1']) {
     assert.match(monitor, new RegExp(`cron: '${cron}'`), `missing schedule ${cron}`);
   }
   assert.match(monitor, /node tools\/monitor\.mjs/);
-  assert.match(monitor, /node tools\/funnel-alert\.mjs --fail/);
-  assert.match(monitor, /node tools\/latency-alert\.mjs --fail/);
   assert.match(monitor, /coverage-alert\.mjs[\s\S]*--fail/);
-  // A missing admin token must fail the job through the script, not silently
-  // skip the check and leave the monitor green.
-  assert.doesNotMatch(monitor, /skipping the funnel check|skipping the latency check/);
-  assert.doesNotMatch(monitor, /ADMIN_DASHBOARD_TOKEN[\s\S]{0,120}exit 0/);
+  // The admin dashboard and the alert webhook are gone: no scheduled check may
+  // depend on their credentials again.
+  assert.doesNotMatch(monitor, /ADMIN_DASHBOARD_TOKEN/);
+  assert.doesNotMatch(monitor, /ALERT_WEBHOOK_URL/);
 });
 
 test('a scheduled check is never replaced by a different schedule', () => {
@@ -47,8 +45,8 @@ test('a scheduled check is never replaced by a different schedule', () => {
 test('a scheduled check is never cancelled by a different schedule', () => {
   // GitHub concurrency keeps one running + one pending run per group and
   // replaces the older pending one. A single workflow-wide group therefore lets
-  // the 06:17 uptime run cancel the pending 06:15 funnel/latency run while a
-  // 20-minute weekly coverage run holds the group - a skipped daily check.
+  // the 06:17 uptime run cancel the pending weekly coverage run while a
+  // 20-minute coverage run holds the group - a skipped check.
   const lines = monitor.split('\n');
   const start = lines.findIndex((line) => line === 'concurrency:');
   if (start === -1) return; // no workflow-level group: schedules stay independent
@@ -74,7 +72,7 @@ test('a scheduled check is never cancelled by a different schedule', () => {
 });
 
 test('every non-watchdog scheduled cron is claimed by a job guard', () => {
-  // The daily and weekly jobs pick their work with
+  // The weekly job picks its work with
   // `github.event.schedule == '<cron>'`. Editing a cron without editing those
   // literals leaves the job skipped and the monitor silently green, so pin the
   // two lists to each other. The uptime job intentionally handles the
@@ -94,26 +92,27 @@ test('every non-watchdog scheduled cron is claimed by a job guard', () => {
 test('the six-hour watchdog tolerates an unexpected schedule string', () => {
   assert.match(
     monitor,
-    /uptime:[\s\S]*?if: github\.event_name == 'workflow_dispatch' \|\| github\.event\.schedule == '17 0,6,12,18 \* \* \*' \|\| \(github\.event_name == 'schedule' && github\.event\.schedule != '15 6 \* \* \*' && github\.event\.schedule != '0 6 \* \* 1'\)/,
+    /uptime:[\s\S]*?if: github\.event_name == 'workflow_dispatch' \|\| github\.event\.schedule == '17 0,6,12,18 \* \* \*' \|\| \(github\.event_name == 'schedule' && github\.event\.schedule != '0 6 \* \* 1'\)/,
     'the watchdog must run on the six-hour or an unexpected schedule string',
   );
 });
 
-test('the check jobs do not send their own alerts', () => {
+test('the check jobs report nothing on their own', () => {
   const checks = monitor.split('  notify:')[0];
   assert.doesNotMatch(checks, /ALERT_WEBHOOK_URL/);
+  assert.doesNotMatch(checks, /record-failure-issue\.mjs/);
   assert.doesNotMatch(checks, /--send/);
 });
 
 test('one notify job handles every failed check', () => {
-  assert.match(monitor, /needs: \[uptime, funnel, latency, coverage\]/);
+  assert.match(monitor, /needs: \[uptime, coverage\]/);
   assert.equal(
     (monitor.match(/name: Notify on monitor failure/g) || []).length,
     1,
     'there must be exactly one failure notifier',
   );
   assert.match(monitor, /FAILED_CHECKS/);
-  assert.match(monitor, /alert-run-failure\.mjs/);
+  assert.doesNotMatch(monitor, /alert-run-failure\.mjs|alert-webhook\.mjs/);
   assert.match(monitor, /summarize-failed-checks\.mjs/);
   assert.match(monitor, /record-failure-issue\.mjs/);
   assert.match(monitor, /toJSON\(needs\)/);

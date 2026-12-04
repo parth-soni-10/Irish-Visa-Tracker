@@ -127,8 +127,6 @@ test('preview rejects mutating HTTP routes before handlers run', async () => {
   for (const [method, path] of [
     ['POST', '/api/telegram/start'],
     ['POST', '/api/push/subscribe'],
-    ['POST', '/api/admin/retention'],
-    ['DELETE', '/api/admin/tokens'],
     ['POST', '/api/events'],
     ['POST', '/api/predict/feedback'],
     ['GET', '/api/push/unsubscribe']

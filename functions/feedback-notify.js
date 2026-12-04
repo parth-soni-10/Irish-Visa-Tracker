@@ -10,9 +10,9 @@
  * Timeline rows are deliberately excluded. They are structured, public by
  * design and synced nightly, so a message per row would be noise.
  *
- * Retention is not this module's job. Rows are pruned by the scheduled
- * retention endpoint alone (see submission-retention.js); a submission must not
- * also spend a D1 write on a cleanup that only the schedule can bound.
+ * Retention is not this module's job. Rows are pruned by the scheduled D1
+ * retention purge alone (`tools/d1-retention.mjs`); a submission must not also
+ * spend a D1 write on a cleanup that only the schedule can bound.
  */
 
 import { checkRateLimit } from './rate-limit.js';

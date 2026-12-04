@@ -38,8 +38,7 @@ contains seeded submissions; never copy its rows into production.
 ## Current tables
 
 Created by migration 1: `submissions`, `wait_times`, `push_subscriptions`,
-`embassy_config`, `visa_type_rules`, `vac_transit_rules`, `admin_tokens`,
-`rate_limits`, `conversion_events`, `prediction_feedback`, `client_errors`,
-`api_metrics`. Migrations 2 and 3 add the funnel columns and the
+`embassy_config`, `visa_type_rules`, `vac_transit_rules`, `rate_limits`,
+`conversion_events`, `prediction_feedback`, `client_errors`. Migrations 2 and 3 add the funnel columns and the
 community-timeline link to `prediction_feedback`. `schema_migrations` is created
 by the runner.

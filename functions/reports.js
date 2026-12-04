@@ -97,11 +97,7 @@ function authorized(request, env) {
   const provided = request.headers.get('X-Cron-Secret') ||
     new URL(request.url).searchParams.get('secret') ||
     '';
-  const admin = request.headers.get('Authorization') || '';
-  return Boolean(
-    (env.SCRAPER_CRON_SECRET && provided === env.SCRAPER_CRON_SECRET) ||
-    (env.ADMIN_TOKEN && admin === 'Bearer ' + env.ADMIN_TOKEN)
-  );
+  return Boolean(env.SCRAPER_CRON_SECRET && provided === env.SCRAPER_CRON_SECRET);
 }
 
 async function monthlyResponse(request, env) {
