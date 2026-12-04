@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-03T20:13:47.377Z",
+  "generated_at": "2026-12-04T03:10:34.177Z",
   "attempts": [
     {
       "id": "473d30a4-9ae2-418e-97ca-6c388a640de9",
@@ -1475,6 +1475,21 @@
       "parser_version": null,
       "outcome": "success",
       "reason": null,
+      "actor": "parth-soni-10",
+      "run_url": null,
+      "report_date": null,
+      "details": null
+    },
+    {
+      "id": "d7f15e25-cc91-4824-a1fc-b9a58464520f",
+      "stream": "stamp-1g",
+      "office": null,
+      "attempted_at": "2026-12-04T03:10:34.099Z",
+      "source_url": "https://www.irishimmigration.ie/processing-times-and-decisions/",
+      "artifact_sha256": null,
+      "parser_version": null,
+      "outcome": "skipped",
+      "reason": "the live page answered HTTP 403 Cloudflare challenge; the newest Internet Archive capture is too old. Nothing was written; check the page manually: https://www.irishimmigration.ie/registering-your-immigration-permission/how-to-renew-your-current-permission/renewing-your-registration-permission-if-you-live-in-the-republic-of-ireland/ (2 consecutive day(s) without a verified read)",
       "actor": "parth-soni-10",
       "run_url": null,
       "report_date": null,
