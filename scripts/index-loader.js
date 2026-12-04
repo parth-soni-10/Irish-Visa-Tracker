@@ -3,7 +3,12 @@
  * Analytics charts, push subscriptions, schema refresh, service-worker
  * registration and the state observers are not needed to render or use the
  * tracker. The build folds them into /scripts/index-deferred.js and this tiny
- * loader requests that file once the page has finished loading. */
+ * loader requests that file once the page has finished loading.
+ *
+ * The build also splits the inlined stylesheet: rules that style a tab surface
+ * no static shell renders (results, history, saved, alerts, tools) are written
+ * to a hashed stylesheet and linked from data-late-css on <html>. Those rules
+ * are only needed after an interaction, so they arrive after first paint. */
 (function () {
   'use strict';
 
@@ -15,6 +20,14 @@
     // script, so there is no generated bundle to fetch.
     if (document.querySelector('script[data-deferred]')) return;
     started = true;
+
+    var late = document.documentElement.getAttribute('data-late-css');
+    if (late) {
+      var extras = document.createElement('link');
+      extras.rel = 'stylesheet';
+      extras.href = late;
+      document.head.appendChild(extras);
+    }
 
     var style = document.createElement('link');
     style.rel = 'stylesheet';

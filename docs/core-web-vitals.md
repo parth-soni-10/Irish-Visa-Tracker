@@ -761,3 +761,35 @@ rows arrive is classify and model building for 45,000 rows, and ~0.5 s before
 that is main-thread bundle execution. A counts-only first paint would remove
 the former; the render paths (drill-down, Saved, All decisions) all read row
 objects, so that is a larger change than this one and was not attempted.
+
+## The inlined stylesheet blocked the document (4 December 2026)
+
+`index.html` and `visa.html` inlined the tracker's complete stylesheet: 222 KiB
+raw, which is 42.8 KB of the gzipped document. Most of those rules style
+surfaces no static shell renders - results tables, history rows, saved
+applications, alerts, the tools tab - and they still had to arrive before
+anything painted.
+
+`tools/css-split.mjs` splits the sheet at build time. A rule stays inline when
+it matches an element of the served shell, including a state variant of one the
+scripts later mark (`.navpill.active` on a `.navpill` that is already in the
+shell), plus every `:root`, `@font-face` and `@keyframes` block. The rest is
+written to `/styles/index-extras-<hash>.css`, named from `data-late-css` on
+`<html>` and requested by `scripts/index-loader.js` after the load event, so it
+never blocks the first paint. A rule that is dropped or duplicated fails the
+build: the split reparses both parts and compares the rule set.
+
+| Profile: 412x900, 1.6 Mbps, 150 ms RTT, 4x CPU | Before | After |
+|---|---|---|
+| `/` first contentful paint | 1,060 ms | 952 ms |
+| `/` largest contentful paint | 1,060 ms | 952 ms |
+| `/visa` first contentful paint | 828 ms | 708 ms |
+| `/visa` largest contentful paint | 944 ms | 840 ms |
+| Document transfer, gzipped `/` | 42.8 KB | 24.3 KB |
+| Document transfer, gzipped `/visa` | 41.0 KB | 22.5 KB |
+
+The static shell does not change. With JavaScript disabled the built `/visa`
+renders a byte-identical screenshot to the previous build, and the
+script-rendered selected tab computes the same weight, colour and background
+before the deferred sheet arrives - which is why state variants of served
+elements stay inline instead of joining the deferred half.
