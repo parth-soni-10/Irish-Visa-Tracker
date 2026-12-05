@@ -1916,6 +1916,16 @@ html[data-theme="dark"] .model-card .model-gate { color: #fbbf24; }
 /* A table copied out of the page still carries its source and citation. */
 .table-cite { margin: 8px 0 0; color: var(--ink-soft); font-size: 12px; line-height: 1.5; }
 
+/* Report-date explainer: three dates, one filing. */
+.date-diagram { margin: 18px 0; }
+.date-diagram svg { width: 100%; height: auto; display: block; }
+.date-diagram figcaption { margin-top: 8px; color: var(--ink-soft); font-size: 13px; line-height: 1.5; }
+
+/* Country-specific next steps from the office finder. */
+.office-next-steps { margin: 18px 0 0; padding: 14px 16px; border: 1px solid var(--border); border-radius: var(--r-container); background: var(--raised); }
+.office-next-steps h3 { margin: 0 0 8px; font-size: 16px; }
+.office-next-steps ol { margin: 0; padding-left: 20px; display: grid; gap: 6px; font-size: 14px; line-height: 1.5; }
+
 @media (max-width: 640px) {
   .case-row { grid-template-columns: 1fr; gap: 4px; }
   .case-form-grid { grid-template-columns: 1fr; }

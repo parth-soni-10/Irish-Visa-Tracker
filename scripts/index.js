@@ -3102,9 +3102,13 @@
                     : '';
                 var checkState = provenance.state
                     ? '<span class="status-pill is-warn">' + escapeHtml(provenance.state) + '</span> ' : '';
+                // Keyboard order follows the DOM: the result heading is the
+                // focus target, then the facts (office link, dates), then the
+                // official source, then the actions. Nothing before the heading
+                // or between the facts is tabbable, so Tab moves in that order.
                 return '<article class="lookup-result-card" id="result-' + escapeHtml(number) + '" data-lookup-result data-source="' +
                     escapeHtml(provenance.source) + '" data-office="' + escapeHtml(office) +
-                    '" data-lookup-number="' + escapeHtml(number) + '">' +
+                    '" data-keyboard-order="heading,facts,source,actions" data-lookup-number="' + escapeHtml(number) + '">' +
                     '<div class="lookup-result-head"><div>' +
                     '<p class="lookup-result-kicker">Published decision</p>' +
                     '<h3 class="lookup-result-title" tabindex="-1">Application <span class="mono">' + escapeHtml(number) + '</span></h3>' +
