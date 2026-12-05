@@ -128,6 +128,7 @@ const assetsToCopy = [
   'og-image.png',
   '5ba7cee4d0b7816bb7950443892c3b7d.txt',
   'robots.txt',
+  'security.txt',
   'sitemap.xml',
   'llms.txt',
   // JS modules
