@@ -1440,6 +1440,20 @@ function dataPage(data) {
     </section>
 
     <section>
+      <h2>How quickly decisions arrive</h2>
+      <p>Community wait-time reports let us show the share of applications decided within 30, 60 and 90 days. Official decision files carry no application date, so this is community data, not an official duration. A group is shown only when it has at least 10 reports.</p>
+      <div class="table-wrap" role="region" aria-label="Share of applications decided within 30, 60 and 90 days" tabindex="0">
+        <table class="office-table stack-table" id="cohort-table">
+          <caption>Share of applications decided within 30, 60 and 90 days, by office</caption>
+          <thead><tr><th scope="col">Office</th><th scope="col">Reports</th><th scope="col">Within 30 days</th><th scope="col">Within 60 days</th><th scope="col">Within 90 days</th></tr></thead>
+          <tbody><tr><td colspan="5">Loading community cohorts&hellip;</td></tr></tbody>
+        </table>
+      </div>
+      <p class="small-note" id="cohort-note">A group with fewer than 10 reports is shown as insufficient data, never as zero.</p>
+      <script src="/scripts/cohort.js" defer></script>
+    </section>
+
+    <section>
       <h2>Reuse and citation</h2>
       <p>The underlying decisions are the publications of the Irish embassies and the Immigration Service Delivery and remain subject to their own re-use terms. The tracker’s compilation, charts and tables may be reused with attribution to the Irish Visa Decision Tracker and a link to this page. The source code is MIT licensed.</p>
       <p><strong>Cite this data:</strong> Parth Soni, <em>Irish Visa Decision Tracker: published Irish visa decisions</em> (${esc(publicationDateCopy(data))}), ${SITE}/data.</p>

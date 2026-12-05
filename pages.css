@@ -971,6 +971,11 @@ html[data-theme="dark"] .page .contact-error-summary {
   border-color: var(--green);
 }
 .model-feedback .btn { margin-top: 12px; }
+.decision-window-form { margin-bottom: 18px; }
+.decision-window-form #decision-window-result { margin-top: 12px; }
+.decision-window-headline { font-size: 15px; }
+#decision-window-result p { margin: 0 0 8px; font-size: 13px; color: var(--ink-soft); }
+#decision-window-result strong { color: var(--ink); }
 @media (max-width: 560px) {
   .model-card dl,
   .model-feedback-grid { grid-template-columns: 1fr; }

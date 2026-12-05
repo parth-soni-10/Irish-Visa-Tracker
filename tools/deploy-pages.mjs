@@ -19,6 +19,7 @@ import { mergePages } from './merge-pages.mjs';
 import { injectStatusQuality } from './status-quality.mjs';
 import { injectFeedLinks } from './feed-links.mjs';
 import { buildSocialCards } from './social-cards.mjs';
+import { injectSurfaceOg } from './surface-og.mjs';
 import { buildLastmodMap, updateSitemap } from './sitemap-lastmod.mjs';
 import { splitSitemap } from './sitemap-index.mjs';
 import { officeAnalysis, officeAnalysisHtml } from './office-analysis.mjs';
@@ -1989,6 +1990,9 @@ async function main() {
   });
   console.log(`Social cards: ${cards.count} PNG(s)` +
     (cards.skipped ? `, ${cards.skipped} skipped (canvas not installed)` : '') + '.');
+
+  const surfaceOg = injectSurfaceOg({ distDir });
+  console.log(`Surface OG images: ${surfaceOg.changed}/${surfaceOg.surfaces} page(s) updated.`);
 
   const lastmod = updateSitemap(
     path.resolve(distDir, 'sitemap.xml'),
