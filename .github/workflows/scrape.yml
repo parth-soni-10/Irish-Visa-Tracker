@@ -106,12 +106,6 @@ jobs:
         # commit so a data push can never leave them stale.
         run: npm run rebuild:pages
 
-      - name: Refresh README data facts
-        # README quotes the manifest; the data changed this run. The publish
-        # script refreshes it again before staging, but the test gate runs
-        # first and must see the same numbers.
-        run: node tools/readme-facts.mjs --write
-
       - name: Verify data invariants and update baseline
         id: invariants
         # Runs after freshness.json is rebuilt, so the manifest, office files
@@ -130,6 +124,14 @@ jobs:
       - name: Verify the full site build
         id: build
         run: npm run build
+
+      - name: Refresh README data facts
+        # The Node suite below reads the facts straight off this working tree,
+        # so this refresh is the step immediately before it: a stale block makes
+        # the gate red on every run that changed data. Keeping it adjacent means
+        # no later step can rewrite data/ between the write and the read. The
+        # publish script refreshes it once more before staging.
+        run: node tools/readme-facts.mjs --write
 
       - name: Run the full Node suite against the rebuilt data
         # The page-level tests compare generated HTML with data/. The root pages

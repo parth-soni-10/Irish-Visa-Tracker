@@ -21,6 +21,27 @@ test('README data facts match the manifest', () => {
   assert.match(block, /dated placeholders/);
 });
 
+test('the scrape refreshes the facts immediately before the gate that reads them', () => {
+  // The scrape job failed for days because this refresh sat in the publish
+  // script, which runs after the Node suite: every run that changed data left
+  // README stale and the gate red. It has to run before the suite, and it has
+  // to be the step right before it, so no intervening step can rewrite data/
+  // between the write and the read.
+  const workflow = fs.readFileSync(
+    path.join(root, '.github', 'workflows', 'scrape.yml'),
+    'utf8',
+  );
+  const steps = workflow.split(/\n {6}- name: /).slice(1)
+    .map((step) => step.split('\n')[0].trim());
+  const refresh = steps.findIndex((name) => name === 'Refresh README data facts');
+  const gate = steps.findIndex((name) => name.startsWith('Run the full Node suite'));
+  assert.ok(refresh > -1, 'scrape.yml must refresh the README data facts');
+  assert.ok(gate > -1, 'scrape.yml must run the Node suite against the data');
+  assert.equal(refresh, gate - 1, 'README facts must be refreshed immediately before the Node suite');
+  assert.ok(refresh < steps.findIndex((name) => name.startsWith('Publish data through the protected gate')),
+    'the refresh must run before the publish step copies the tree');
+});
+
 test('the generated facts are internally consistent', () => {
   const facts = readmeDataFacts();
   assert.ok(facts.latestRows > 0 && facts.archiveRows >= facts.latestRows);
