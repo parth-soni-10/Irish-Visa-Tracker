@@ -40,10 +40,10 @@ test("predict returns the transparent baseline, not the unvalidated tree ensembl
   await (async () => {
   const response = await onRequestGet();
   const data = await response.json();
-  assert.equal(data.model.training_data, 'synthetic-illustrative');
+  assert.match(data.model.training_data, /retired/);
   assert.match(data.model.disclaimer, /Illustrative/);
   assert.equal(data.model.validation.eligible_for_individual_estimates, false);
   assert.equal(data.model.metrics, null);
-  assert.match(data.model.validation.backtesting, /cannot be shown/);
+  assert.match(data.model.validation.backtesting, /baseline/);
 })();
 });

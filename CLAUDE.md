@@ -100,8 +100,6 @@ not part of the product.
 - `test.yml`: Python/Node and Chrome on PRs; accessibility, QA, E2E, WebKit and Lighthouse run nightly and on manual branch dispatches.
 - `alerts.yml`: hourly decision-alert safety net.
 - `digest.yml`: monthly digest.
-- `ml-retrain.yml`: monthly XGBoost retraining, then regenerates
-  `functions/api/model-trees.js` and commits the artifacts.
 - `track_1g.yml`, `track_permits.yml`: community and queue data.
 - `monitor.yml`: consolidated uptime/freshness and weekly coverage monitor with
   one failure notifier.

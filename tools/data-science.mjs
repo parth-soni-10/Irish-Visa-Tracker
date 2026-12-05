@@ -164,7 +164,7 @@ export async function buildDataScience({ root = ROOT } = {}) {
     sources: {
       volume: 'dated rows in the official decision files',
       survival: 'community wait-time submissions (application date and decision date)',
-      excluded: 'data/training_data.json is synthetic and is never used for a published number',
+      excluded: 'No synthetic training set ships; the published numbers use dated rows only',
     },
     seasonality,
     change_points: {
