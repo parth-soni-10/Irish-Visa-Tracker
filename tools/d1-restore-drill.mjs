@@ -37,7 +37,6 @@ export const COUNTED_TABLES = [
   'conversion_events',
   'client_errors',
   'rate_limits',
-  'push_subscriptions',
   'telegram_subscriptions',
   'prediction_feedback',
   'wait_times',

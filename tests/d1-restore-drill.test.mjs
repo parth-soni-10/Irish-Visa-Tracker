@@ -2,12 +2,14 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
 import {
+  COUNTED_TABLES,
   clonePlan,
   getBookmark,
   productionDatabaseId,
   restoreToBookmark,
   timeTravelUrl,
 } from '../tools/d1-restore-drill.mjs';
+import { activeTables } from '../tools/schema-inventory.mjs';
 
 const ACCOUNT = 'acct-123';
 const DATABASE = 'db-456';
@@ -62,4 +64,15 @@ test('the clone plan never restores production in place', () => {
 
 test('the production id comes from wrangler.toml', () => {
   assert.match(productionDatabaseId(), /^[0-9a-f-]{36}$/);
+});
+
+test('the restore drill counts only tables the migrations leave in place', () => {
+  // --counts queries every name here with a real SELECT, so a table that a
+  // migration dropped would fail the drill's preflight: the counts would come
+  // back null and the restore would look unsafe. Keep the list in step.
+  const active = new Set(activeTables());
+  assert.ok(!COUNTED_TABLES.includes('push_subscriptions'), 'the retired push table is not counted');
+  for (const table of COUNTED_TABLES) {
+    assert.ok(active.has(table), `${table} is counted by the drill but no migration creates it`);
+  }
 });

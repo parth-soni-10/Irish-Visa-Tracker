@@ -19,6 +19,10 @@ saved searches and employer tables. Current code creates none of them:
 `functions/employer.js` deliberately answers `410`/`404`, and there are no
 account routes. The local D1 snapshot still contains several of them.
 
+`push_subscriptions` (browser push) is listed with the same treatment:
+migration 8 drops it, and an export taken before that still classifies it as
+removable.
+
 Do **not** drop a table because this file lists it. Production has not been
 inventoried from this repository, and the local snapshot is not production.
 The order is:
@@ -41,9 +45,9 @@ contains seeded submissions; never copy its rows into production.
 
 ## Current tables
 
-Created by migration 1: `submissions`, `wait_times`, `push_subscriptions`,
-`embassy_config`, `visa_type_rules`, `vac_transit_rules`, `rate_limits`,
-`conversion_events`, `prediction_feedback`, `client_errors`. Migrations 2 and 3 add
+Created by migration 1: `submissions`, `wait_times`, `embassy_config`,
+`visa_type_rules`, `vac_transit_rules`, `rate_limits`, `conversion_events`,
+`prediction_feedback`, `client_errors`. Migrations 2 and 3 add
 the funnel columns and the community-timeline link to `prediction_feedback`.
 Migration 6 creates the Telegram and feedback tables. `schema_migrations` is
 created by the runner.
@@ -70,6 +74,15 @@ only got them after the matching endpoint was first hit. The creates are no-ops
 on a database that already has the tables, and the duplicate-column errors the
 `ALTER`s raise there are ignored. Neither handler runs DDL any more; a test
 asserts that.
+
+Migration 8 (`drop-push-subscriptions`) drops `push_subscriptions` and, with it,
+`idx_push_endpoint_app_office` and `idx_push_app_embassy`. Browser push was
+retired in #189, which deleted the route, the client script and the VAPID
+settings that were its only writer; Telegram is the only alert channel. Nothing
+under `functions/` reads or writes the table. Like migration 5 it uses
+`DROP TABLE IF EXISTS`, so it is a no-op where an operator already pruned the
+table, and migration 1's frozen text still creates it on a fresh database. The
+2026-12-05 export retained it, so the drop is recoverable from that backup.
 
 It is migration 5, not 4, because a live database already holds a ledger row for
 id 4 (`admin-audit`, applied 2026-12-04) that this file does not declare. The

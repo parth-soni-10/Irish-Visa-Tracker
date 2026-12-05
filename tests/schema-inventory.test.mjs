@@ -10,6 +10,7 @@ test('active schema includes the tables the current code creates', () => {
   }
   assert.ok(!active.includes('users'));
   assert.ok(!active.includes('watchlists'));
+  assert.ok(!active.includes('push_subscriptions'), 'migration 8 drops the retired push table');
 });
 
 test('no live Function still references a legacy table', () => {
@@ -17,9 +18,11 @@ test('no live Function still references a legacy table', () => {
 });
 
 test('a snapshot is classified into removable and unclassified tables', () => {
-  const result = inventory({ snapshotTables: ['submissions', 'users', 'watchlists', 'mystery_table'] });
-  assert.deepEqual(result.legacyPresent, ['users', 'watchlists']);
-  assert.deepEqual(result.removable, ['users', 'watchlists']);
+  const result = inventory({
+    snapshotTables: ['submissions', 'users', 'watchlists', 'push_subscriptions', 'mystery_table'],
+  });
+  assert.deepEqual(result.legacyPresent, ['push_subscriptions', 'users', 'watchlists']);
+  assert.deepEqual(result.removable, ['push_subscriptions', 'users', 'watchlists']);
   assert.deepEqual(result.unknown, ['mystery_table']);
   assert.equal(result.backupRequired, true);
   assert.equal(result.safeToDropNow, true, 'unclassified tables do not block a legacy drop');
