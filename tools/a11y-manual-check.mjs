@@ -27,6 +27,11 @@ function option(name, fallback) {
 
 function exampleNumber() {
   try {
+    const index = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'search_index.json'), 'utf8'));
+    const number = (index.rows || []).map((row) => String(row[1] || '')).find((value) => /^\d{6,}$/.test(value));
+    if (number) return number;
+  } catch { /* fall through */ }
+  try {
     const preview = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'search_preview.json'), 'utf8'));
     const number = (preview.rows || []).map((row) => String(row[1] || '')).find((value) => /^\d{6,}$/.test(value));
     if (number) return number;
@@ -84,6 +89,9 @@ async function main() {
       detail: first ? `${first.tag} ${first.className || ''}` : 'no focusable element',
     });
 
+    // The core bundle is inert until after the first contentful paint (the
+    // LCP fix), so wait for the loader to swap it in before using the form.
+    await page.waitForTimeout(2500);
     const input = page.locator('#landing-q');
     if (await input.count()) {
       await input.fill(exampleNumber());

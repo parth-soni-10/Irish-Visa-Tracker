@@ -63,7 +63,9 @@
     "newsletter": "node tools/newsletter.mjs --write",
     "outreach:status": "node tools/outreach-status.mjs --write",
     "doi:readiness": "node tools/doi-readiness.mjs",
-    "tokens:audit": "node tools/token-audit.mjs"
+    "tokens:audit": "node tools/token-audit.mjs",
+    "outreach:drafts": "node tools/outreach-drafts.mjs --write",
+    "zenodo:bundle": "node tools/zenodo-bundle.mjs --write --tar"
   },
   "dependencies": {
     "canvas": "^3.2.3",

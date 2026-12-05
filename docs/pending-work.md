@@ -27,15 +27,15 @@ a signature, not another implementation.
 
 | Item | Artifact | What is left |
 | --- | --- | --- |
-| Manual a11y pass | `docs/runbooks/manual-a11y.md`, `tools/a11y-manual-check.mjs` | Run the evidence script and sign the human checklist (screen reader, zoom, high contrast, reduced motion). |
-| Legal review | `docs/legal-review-packet.md` | Send the packet to a solicitor and record the reviewer, date and required wording changes. |
-| DOI deposit | `tools/doi-readiness.mjs`, `docs/data-citation.md` | Deposit the newest snapshot with Zenodo, then set `doi`/`doiUrl` in `data/dataset-identity.json`. |
+| Manual a11y pass | `docs/a11y/manual-2026-12-05.md`, `docs/runbooks/manual-a11y.md` | **Automated evidence done 2026-12-05:** skip-link and result-focus pass, 200% zoom and forced-colour screenshots captured. Sign the human checklist (screen reader, zoom, high contrast, reduced motion). |
+| Legal review | `docs/legal-review-packet.md`, `docs/legal-review/cover-email.md` | Cover email is ready; send it with the packet and record the reviewer, date and required wording changes. |
+| DOI deposit | `tools/doi-readiness.mjs`, `.cache/zenodo/2026-12-04/` | Bundle staged with 16 files, `SHA256SUMS` and a `.tar.gz`; upload it to Zenodo, then set `doi`/`doiUrl` in `data/dataset-identity.json`. |
 | Pre-2026 history | `tools/backfill-pre2026.mjs`, `docs/pre-2026-backfill.md` | Supply a real checksummed pre-2026 archive; the tool writes `data/history/pre-2026.json`. |
-| Admin token cleanup | `docs/security/token-rotation.md`, `tools/token-audit.mjs` | Remove the unused local name or delete the value from the secret store; no route accepts it. |
+| Admin token cleanup | `docs/security/token-rotation.md`, `tools/token-audit.mjs` | **Local name removed 2026-12-05.** Deleted the value from the secret store if it was stored there; no route accepts it. |
 | Wikidata / catalogs | `tools/wikidata-proposal.mjs`, `docs/wikidata.md` | Check notability and QIDs, disclose the conflict of interest, then add the item or use the DOI route. |
 | Bluesky / Mastodon | `tools/social-post.mjs`, `docs/social-posting.md` | Add the platform secrets; the daily workflow then posts one file once. |
-| Newsletter | `tools/newsletter.mjs`, `docs/newsletter/` | Publish or send the draft; there is deliberately no mailing list in the repository. |
-| Outreach | `data/outreach-targets.json`, `tools/outreach-status.mjs` | Send the low-volume messages and update each status; the tracker and packet are ready. |
+| Newsletter | `tools/newsletter.mjs`, `docs/newsletter/2026-12.md` | Draft committed; publish or send it through the chosen channel. |
+| Outreach | `docs/outreach/drafts-2026-12-05.md`, `tools/outreach-status.mjs` | Drafts are ready for ICOS, IUA and University College Dublin; send them and update each status. |
 
 ## Waiting on time or a measurement
 
