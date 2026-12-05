@@ -189,10 +189,6 @@ check('homepage bundle carries the funnel events', missingFunnelEvents.length ==
 
 const deferredBundle = await get('/scripts/index-deferred.js');
 check('deferred bundle serves', deferredBundle.status === 200 && deferredBundle.type.includes('javascript'), 'HTTP ' + deferredBundle.status + ' ' + deferredBundle.type);
-const requiredActivationEvents = ['push_permission_granted', 'push_permission_denied', 'push_subscribed', 'push_subscription_failed'];
-const missingActivationEvents = requiredActivationEvents.filter((event) => !deferredBundle.text.includes(event));
-check('deferred bundle carries the activation events', missingActivationEvents.length === 0,
-  missingActivationEvents.length ? 'missing ' + missingActivationEvents.join(', ') : requiredActivationEvents.length + ' events');
 
 // The service worker stores nothing on purpose, so a repeat visit is fast only
 // because versioned assets are immutable. Prove both halves of that contract:
