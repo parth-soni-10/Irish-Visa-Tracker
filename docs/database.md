@@ -57,3 +57,11 @@ It is migration 5, not 4, because a live database already holds a ledger row for
 id 4 (`admin-audit`, applied 2026-12-04) that this file does not declare. The
 runner fails closed when an applied id reappears with a different checksum, so a
 new change always takes the next free id rather than filling a gap.
+
+Migration 1 is frozen. #94 deleted the `admin_tokens` and `api_metrics` blocks
+from its `SCHEMA` text instead of adding a migration, which changed the checksum
+production had recorded and made every `ensureSchema` call throw: `/api/wait-times`
+and the submission form returned 500 while `/api/health` and `/api/search` stayed
+healthy, because they never migrate. The literal is restored to the applied text
+(`9b89d821`), and `tests/db-migrations.test.mjs` now pins the checksums production
+recorded for migrations 1-3 so the same edit fails in CI.

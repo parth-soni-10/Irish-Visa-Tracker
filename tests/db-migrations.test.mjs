@@ -90,6 +90,22 @@ test('migration ids are unique and ordered, so no id silently collides', () => {
   assert.deepEqual(ids, [...ids].sort((a, b) => a - b), 'migrations apply in id order');
 });
 
+test('applied migrations keep the checksums production recorded', () => {
+  // Production's schema_migrations holds these values. Editing an applied
+  // migration changes its checksum and runMigrations then throws on every
+  // ensureSchema call - exactly what removing the admin tables from migration 1
+  // did to /api/wait-times and the submission form. Freeze them here instead.
+  const applied = { 1: '9b89d821', 2: '5e99ee6c', 3: 'fafe0c10' };
+  for (const migration of SCHEMA_MIGRATIONS) {
+    if (!applied[migration.id]) continue;
+    assert.equal(
+      migrationChecksum(migration),
+      applied[migration.id],
+      `migration ${migration.id} (${migration.name}) changed after it was applied; add a new migration`,
+    );
+  }
+});
+
 test('an applied migration that was edited fails closed', async () => {
   resetSchemaCache();
   const db = fakeDb();
