@@ -848,6 +848,11 @@ async function main() {
 
   try {
     const report = await runReport(token, resolvedAccount, host, days, args.includes('--json'), options);
+    if (args.includes('--gate') && !report.daily.length) {
+      console.error('\nField gate skipped: no RUM rows in the selected window.');
+      console.error('Web Analytics reports final data with a 2-3 day lag; a same-day window is unmeasured, not a regression.');
+      return;
+    }
     if (args.includes('--gate') && !report.gate.ok) {
       console.error(`\nGate failed: ${report.gate.failures.length} device/path metric-percentile pair(s) outside the Good band.`);
       process.exitCode = 1;
