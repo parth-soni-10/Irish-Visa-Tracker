@@ -125,6 +125,15 @@ jobs:
         id: build
         run: npm run build
 
+      - name: Check the accepted source contracts
+        # A scrape that ingests a different official file type (an office moving
+        # from ODS to PDF, say) leaves data/source-contracts.json describing the
+        # old shape until a human accepts the change through the probe. Fail
+        # here, named, instead of letting the full suite report a bare extension
+        # mismatch later. This step only reads: it never rewrites the baseline,
+        # so it cannot bless a source change on its own.
+        run: node --test tests/source-contract-all-offices.test.mjs
+
       - name: Refresh README data facts
         # The Node suite below reads the facts straight off this working tree,
         # so this refresh is the step immediately before it: a stale block makes
