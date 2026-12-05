@@ -23,14 +23,13 @@ function extensionOf(value) {
   }
 }
 
-const ACCEPT_HINT = (slug) => 'A scrape ingested a different official file type, which is a '
-  + 'source-contract transition, not a data bug: do not edit data/source-contracts.json by hand. '
-  + 'The daily Source contract probe (source-contract.yml, 07:30 UTC) records the change as '
-  + 'contract_violation and opens an issue; it does not accept it for you. After reviewing the new '
-  + 'official file, accept it with CONTRACT_REVIEWER="name" CONTRACT_REVIEW_REASON="official page '
-  + `reviewed" node tools/source-contract-probe.mjs --accept --office ${slug} (see `
-  + 'docs/runbooks/source-contracts.md). The scrape still publishes the observation; only this '
-  + 'gate stays red until the contract is reviewed.';
+const ACCEPT_HINT = (slug) => 'An office source contract is the file type a human reviewed for it; '
+  + 'do not edit data/source-contracts.json or data/data_manifest.json by hand. The scraper refuses '
+  + 'to ingest a type no accepted contract covers, so a manifest that leads the contract means '
+  + 'something outside it changed one of the two files. Review the official file, then accept it '
+  + 'with CONTRACT_REVIEWER="name" CONTRACT_REVIEW_REASON="official page reviewed" '
+  + `node tools/source-contract-probe.mjs --accept --office ${slug} (see `
+  + 'docs/runbooks/source-contracts.md); the next scrape ingests the type the contract accepts.';
 
 /** Message for a served file that no longer matches the accepted extension. */
 function transitionMessage(slug, contract, servedFile) {
@@ -60,9 +59,15 @@ test('every office contract matches the file the manifest serves', () => {
           + 'edited or half-accepted. Re-record it with node tools/source-contract-probe.mjs --accept '
           + `--office ${slug} rather than editing the JSON (see docs/runbooks/source-contracts.md).`,
       );
-      assert.equal(
-        extensionOf(office.source_file),
-        String(contract.file_extension).toLowerCase(),
+      const accepted = String(contract.file_extension).toLowerCase();
+      const served = extensionOf(office.source_file);
+      // A contract reviewed after this office's last fetch is a queue, not
+      // drift: the scraper refuses a type no accepted contract covers, so the
+      // manifest keeps serving the last accepted file until the next scrape
+      // ingests the accepted one. A manifest that leads the contract - a file
+      // type already served without review - is still a failure.
+      assert.ok(
+        served === accepted || awaitingScrape(slug, contract, office),
         transitionMessage(slug, contract, office.source_file),
       );
     } else {
@@ -70,6 +75,32 @@ test('every office contract matches the file the manifest serves', () => {
       assert.match(String(contract.content_type), /text\/html/, `${slug} has no extension, so it must be an HTML contract`);
     }
   }
+});
+
+/**
+ * True when the accepted contract was reviewed after the manifest was last
+ * fetched for that office: the review has landed and the scrape that ingests
+ * the new type has not run yet.
+ */
+function awaitingScrape(slug, contract, office) {
+  const review = contract && contract.offices && contract.offices[slug];
+  const reviewed = Date.parse(String((review && review.reviewed_at) || ''));
+  const fetched = Date.parse(String((office && office.fetched_at) || ''));
+  return Number.isFinite(reviewed) && Number.isFinite(fetched) && reviewed > fetched;
+}
+
+test('a reviewed acceptance is a queue, but a served type that leads it is not', () => {
+  // The scraper and the probe write different files hours apart. A contract
+  // reviewed after the office's last fetch means the acceptance landed and the
+  // next scrape has not run; the other order means the manifest serves a type
+  // no review covered, which the assertion above must reject.
+  const contract = {
+    offices: { beijing: { file_extension: '.pdf', reviewed_at: '2026-12-06T09:00:00.000Z' } },
+  };
+  assert.equal(awaitingScrape('beijing', contract, { fetched_at: '2026-12-06T06:30:00.000Z' }), true);
+  assert.equal(awaitingScrape('beijing', contract, { fetched_at: '2026-12-06T12:00:00.000Z' }), false);
+  assert.equal(awaitingScrape('beijing', contract, {}), false, 'without a fetch time the lag cannot be proven');
+  assert.equal(awaitingScrape('beijing', { offices: {} }, { fetched_at: '2026-12-06T06:30:00.000Z' }), false);
 });
 
 test('the source-contract probe accepted the baseline for all six offices', () => {

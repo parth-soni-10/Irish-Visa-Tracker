@@ -615,6 +615,44 @@ export function validateOfficeSource({ slug, config, text, rows, reportDate, pre
   }
 }
 
+/** Lower-case extension of a URL path, '' when the file has none. */
+function sourceExtension(value) {
+  try {
+    const match = /\.([a-z0-9]+)$/i.exec(new URL(String(value)).pathname);
+    return match ? `.${match[1].toLowerCase()}` : '';
+  } catch {
+    return '';
+  }
+}
+
+/**
+ * Refuse to ingest a file type that no accepted source contract covers.
+ *
+ * The parser is chosen from the extension, so a file the office has just
+ * switched to would be parsed by guesswork and published under a manifest that
+ * data/source-contracts.json no longer describes. The suite rejects that state,
+ * which leaves the day's data - every office's - in a PR that cannot pass the
+ * required check. Keeping the last accepted snapshot instead blocks the review
+ * gate on one office rather than the whole run, and the scrape after a reviewed
+ * `--accept` picks the new type up.
+ */
+export function assertAcceptedSourceType({ slug, sourceFile, contracts }) {
+  const contract = contracts && contracts.offices && contracts.offices[slug];
+  const accepted = String((contract && contract.file_extension) || '').toLowerCase();
+  if (!accepted) return; // a page office, or no accepted baseline yet
+  const served = sourceExtension(sourceFile);
+  if (served === accepted) return;
+  throw new Error(
+    `source contract: ${slug} now serves ${served || 'a file with no extension'} but the accepted ` +
+    `contract is ${accepted}. This is a source-contract transition, not a data refresh: the parser ` +
+    'is chosen from the file type, so the scraper keeps the last accepted snapshot instead of ' +
+    'publishing rows no one has reviewed. Review the official file, then accept it with ' +
+    'CONTRACT_REVIEWER="name" CONTRACT_REVIEW_REASON="official page reviewed" ' +
+    `node tools/source-contract-probe.mjs --accept --office ${slug} ` +
+    '(docs/runbooks/source-contracts.md); the next scrape ingests the new type.'
+  );
+}
+
 function decisionMap(rows) {
   const map = new Map();
   for (const row of rows) {
@@ -975,6 +1013,7 @@ export async function ingestOffice(slug, config, context = {}) {
   const fetchArchived = context.fetchArchivedPage || fetchArchivedPage;
   const requestSavePageNow = context.savePageNow || savePageNow;
   const savedPage = context.savedPage || null;
+  const contracts = readJSON(path.join(dataDir, 'source-contracts.json'), null);
   let fetchedAt = savedPage ? savedPage.capturedAt : new Date().toISOString();
   let pageResponse;
   let archiveNote = null;
@@ -1121,6 +1160,7 @@ export async function ingestOffice(slug, config, context = {}) {
   } else {
     let link = findLatestFileLink($, config.page, config.kind);
     if (!link) throw new Error('No decision file link found');
+    assertAcceptedSourceType({ slug, sourceFile: link.url, contracts });
     let buffer = await fetchFile(link.url, config.page);
     let preparedPdf = null;
 

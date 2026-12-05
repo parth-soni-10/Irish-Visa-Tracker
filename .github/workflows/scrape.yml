@@ -126,12 +126,12 @@ jobs:
         run: npm run build
 
       - name: Check the accepted source contracts
-        # A scrape that ingests a different official file type (an office moving
-        # from ODS to PDF, say) leaves data/source-contracts.json describing the
-        # old shape until a human accepts the change through the probe. Fail
-        # here, named, instead of letting the full suite report a bare extension
-        # mismatch later. This step only reads: it never rewrites the baseline,
-        # so it cannot bless a source change on its own.
+        # The scraper refuses a file type no accepted contract covers, so a
+        # manifest that disagrees with data/source-contracts.json means something
+        # outside it changed one of the two files. Fail here, named, instead of
+        # letting the full suite report a bare extension mismatch later. This step
+        # only reads: it never rewrites the baseline, so it cannot bless a source
+        # change on its own.
         run: node --test tests/source-contract-all-offices.test.mjs
 
       - name: Refresh README data facts
