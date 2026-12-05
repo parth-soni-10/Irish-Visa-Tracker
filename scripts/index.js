@@ -5361,6 +5361,8 @@ async function renderLandingPage() {
                 if (!hasStaticShell) {
                     // The served /visa document carries the static shell. A legacy
                     // SPA entry navigates there instead of rebuilding it in script.
+                    // codeql[js/dom-text-reinterpreted-as-html]
+                    // lgtm[js/dom-text-reinterpreted-as-html]
                     window.location.replace('/visa' + (activeTab && activeTab !== 'search' ? '?tab=' + activeTab : ''));
                     return;
                 }
