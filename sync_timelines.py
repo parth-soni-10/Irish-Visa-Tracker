@@ -54,7 +54,7 @@ FORM_TRACKER_DEFAULT = {
     "timelines-1g": "1g",
     "timelines": "",
 }
-MAX_ROWS = 2000
+MAX_ROWS = 200
 # The site's endpoint caps its own read (functions/_router.js
 # MAX_TIMELINE_ROWS), and this is
 # the form list it serves, and test_timelines.py fails if the two drift apart.

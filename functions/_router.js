@@ -55,7 +55,7 @@ const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 // three timeline form names are ever returned, never `suggestions`, which holds
 // a visitor's name and free text.
 const SUBMISSIONS_PATH = "/api/community-submissions";
-const MAX_TIMELINE_ROWS = 5000;
+const MAX_TIMELINE_ROWS = 200;
 const PUSH_PATHS = new Set(["/api/push/subscribe", "/api/push/unsubscribe"]);
 const TELEGRAM_PATHS = new Set(["/api/telegram/start", "/api/telegram/webhook"]);
 const TELEGRAM_LINK_STATUS_PATH = "/api/telegram/link/status";
@@ -301,6 +301,17 @@ function ack(request) {
 }
 
 /** Returns the name of the first invalid field, or null when the payload is acceptable. */
+const SPAM_PATTERN = /\b(viagra|casino|crypto|payday loan|seo services|backlinks?|porn)\b/i;
+/** A cheap content check beside the honeypot and the per-IP budget. */
+function looksLikeSpam(fields) {
+  const text = [fields.name, fields.message, fields.suggestion, fields.details]
+    .filter(Boolean)
+    .join(' ');
+  const links = (text.match(/https?:\/\//gi) || []).length;
+  if (links > 3) return true;
+  return SPAM_PATTERN.test(text);
+}
+
 function invalidField(formName, fields) {
   if (formName === "suggestions") {
     if (!fields.name || fields.name.length > 200) return "name";
@@ -394,7 +405,7 @@ async function serveTimelineSubmissions(env) {
     await ensureSchema(db);
     const { results } = await db
       .prepare(`SELECT form, fields, created_at FROM submissions `
-               + `WHERE form IN (${placeholders}) ORDER BY id LIMIT ?`)
+               + `WHERE form IN (${placeholders}) ORDER BY id DESC LIMIT ?`)
       .bind(...TIMELINE_FORMS, MAX_TIMELINE_ROWS)
       .all();
     return json({ submissions: results || [] });
@@ -759,6 +770,9 @@ async function handleRequest(request, env, ctx) {
 
     const invalid = invalidField(formName, fields);
     if (invalid) return json({ error: `Invalid ${invalid}` }, 400);
+
+    // Content spam gets the same quiet ack as the honeypot and records nothing.
+    if (looksLikeSpam(fields)) return ack(request);
 
     // Only the two forms a person writes by hand are rate limited. Timeline
     // rows are structured, public by design and synced nightly, so a budget

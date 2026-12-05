@@ -1819,3 +1819,6 @@ html[data-theme="dark"] .model-card .model-gate { color: #fbbf24; }
   button:focus-visible,
   .btn:focus-visible { outline: 2px solid Highlight; }
 }
+
+/* The help-page number box, kept as a class so the CSP audit stays clean. */
+.page .help-ask-form { margin: 18px 0 10px; }

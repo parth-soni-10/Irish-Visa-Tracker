@@ -387,6 +387,22 @@ test('a stored suggestion sends one DM; abuse is capped; bad input never sends (
   })();
 
   await (async () => {
+    const { db, inserts } = makeDb({ notifyChats: ['123456789'] });
+    const stub = stubTelegram();
+    try {
+      const response = await router.fetch(
+        postForm(suggestionBody({ suggestion: 'Best backlinks https://a.example https://b.example https://c.example https://d.example' })),
+        telegramEnv(db)
+      );
+      assert.equal(response.status, 200);
+      assert.equal(inserts.length, 0);
+      assert.equal(stub.sent.length, 0);
+    } finally {
+      stub.restore();
+    }
+  })();
+
+  await (async () => {
     const { db, inserts, deletes } = makeDb({ notifyChats: ['123456789'] });
     const stub = stubTelegram();
     try {
