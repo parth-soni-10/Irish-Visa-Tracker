@@ -793,3 +793,75 @@ renders a byte-identical screenshot to the previous build, and the
 script-rendered selected tab computes the same weight, colour and background
 before the deferred sheet arrives - which is why state variants of served
 elements stay inline instead of joining the deferred half.
+
+## The 5 December gate failure is a retired build (5 December 2026)
+
+The weekly field gate run 47547199013 (5 December, 17:19 UTC) failed, and the
+token and dataset behind it are healthy: `CLOUDFLARE_API_TOKEN` is set on the
+repository and in the working copy's `.dev.vars`, and the same run reads
+4,197 pageviews for the week. The failing pair is real data, not an
+authorisation problem.
+
+| Window | Samples | LCP p75 / p95 | INP p75 / p95 | CLS p75 / p95 | Gate |
+|---|---|---|---|---|---|
+| 7 days (28 Nov-5 Dec), mobile | 2,480 | 828 / 1,888 ms | 96 / 192 ms | 0 / 0.043 | good |
+| 7 days, desktop | 488 | 568 / 1,456 ms | 56 / 120 ms | 0.001 / 0.089 | good |
+| 7 days, `/` desktop | 320 | 580 / 1,456 ms | 56 / 136 ms | 0 / **0.151** | **fail** |
+| Since 3 Dec, mobile | 683 | 628 / 1,710 ms | 96 / 184 ms | 0 / 0.009 | good |
+| Since 3 Dec, desktop | 70 | 380 / 1,328 ms | 48 / 136 ms | 0 / 0.002 | good |
+
+Splitting the same query at the 3 December deploy turns the gate green: every
+device and path with at least 50 sessions is Good at p75 and p95, and `/`
+desktop CLS p95 is 0.002. The red 7-day row is the 28 November-2 December
+landing samples, where the old `latest-official` and `office-directory`
+sections collapsed into the tracker shell.
+
+The new `--by=cls` table names the element behind a CLS tail; without it the
+number says a page moved but not what moved. For the 7-day window:
+
+| Element | Device | Samples | CLS p75 | p95 | p99 |
+|---|---|---|---|---|---|
+| `#tab-body` | mobile | 53 | 0.216 | 0.229 | 0.506 |
+| `section.latest-official` | desktop | 13 | 0.205 | 0.716 | 0.716 |
+| `section.office-directory` | desktop | 5 | 0.742 | 0.747 | 0.747 |
+| `#tab-body` | desktop | 17 | 0.053 | 0.103 | 0.103 |
+
+Since 3 December `latest-official` and `office-directory` no longer appear at
+all, which is the same conclusion the per-deploy split gives: the shift those
+elements produced is gone. `#tab-body` keeps a 7-sample mobile tail (p99
+0.506 there; 0.043 p75).
+
+**Lab check of the current build.** Built from `main` (`a58024a3`), served
+with `wrangler pages dev`, Chromium at 390x844, 6x CPU throttling, and a
+`layout-shift` observer validated with a forced 180 px insertion at the top of
+`<body>` (measured 0.2133, attributed to `main#visa-dash`, so the observer
+does report shifts of this shape):
+
+- zero shifts on a direct `/visa` load, on `History -> Tools -> Search ->
+  Saved -> Alerts` tab switches, on a search submit, on `/`, and on
+  `/ -> /visa`;
+- zero shifts with `data/data_manifest.json`, `data/freshness.json` or
+  `data/search_preview.json` each delayed by 3 s (the late-resolution path the
+  banner reservations exist for), and at 1440x900 with the manifest delayed.
+
+Largest contentful paint at 390x844 with the same 6x CPU (no network throttle):
+`/` 1,236 ms (`p.static-summary`), `/visa` 676 ms
+(`p#home-lookup-copy`), `/data` 1,684 ms (`p.page-freshness`), `/help`
+1,092 ms, `/how-to-read-irish-visa-decision-list` 1,196 ms.
+
+No site code changed for this entry: nothing reproducible remained in the
+current build, so there is no measured improvement to claim. Three field
+outliers were checked and are not page cost:
+
+- `/help` mobile LCP 31,648 ms (n=21) and `/refusal-reasons/ankara` desktop
+  28,640 ms (n=3) report the identical value at p75, p95 and p99, the shape of
+  one suspended or restored tab; the same `/help` page paints its LCP at
+  1,092 ms in the lab.
+- `/data-study` mobile LCP 3,392 ms (n=16) is a 301 to `/data#study`, so its
+  LCP includes the redirect hop; `/data` itself is 1,684 ms at 6x CPU. Serving
+  `/data-study` as a 200 page instead of redirecting it would remove one round
+  trip and is noted here as a candidate, not done.
+
+The Monday 8 December gate reads 1-6 December and may still see the 1-2
+December samples; the 15 December window is the first one entirely inside the
+current build.

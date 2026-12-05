@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { gateFailures, isAuthorizationError, metricStatusFor } from '../tools/cloudflare-analytics.mjs';
+import { clsElementRows, gateFailures, isAuthorizationError, metricStatusFor } from '../tools/cloudflare-analytics.mjs';
 
 const good = {
   samples: 100,
@@ -58,4 +58,27 @@ test('an authorization error is a skip, not a gate failure', () => {
   assert.equal(isAuthorizationError('not authorized for that account'), true);
   assert.equal(isAuthorizationError('HTTP 403'), true);
   assert.equal(isAuthorizationError('network timeout'), false);
+});
+
+test('the CLS element table names the culprit element, device and quantiles', () => {
+  const rows = clsElementRows([
+    {
+      count: 53,
+      dimensions: { cumulativeLayoutShiftElement: '#tab-body', deviceType: 'mobile' },
+      quantiles: { cumulativeLayoutShiftP75: 0.2164, cumulativeLayoutShiftP95: 0.229, cumulativeLayoutShiftP99: 0.506 },
+    },
+    { count: 2, dimensions: null, quantiles: null },
+  ]);
+  assert.equal(rows.length, 2);
+  assert.deepEqual(rows[0], {
+    element: '#tab-body',
+    device: 'mobile',
+    samples: 53,
+    cls: 0.216,
+    cls_p95: 0.229,
+    cls_p99: 0.506,
+  });
+  assert.deepEqual(rows[1], { element: 'unknown', device: 'unknown', samples: 2, cls: null, cls_p95: null, cls_p99: null });
+  assert.deepEqual(clsElementRows(), []);
+  assert.deepEqual(clsElementRows(null), []);
 });

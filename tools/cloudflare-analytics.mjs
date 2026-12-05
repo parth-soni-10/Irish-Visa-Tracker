@@ -46,7 +46,7 @@ const USAGE = [
   '  --until=YYYY-MM-DD      window end, exclusive (default today)',
   '  --host=host             override the site host',
   '  --site-tag=tag          label the site tag in output',
-  '  --by=path,element,interaction,device   breakdown tables',
+  '  --by=path,element,interaction,cls,device   breakdown tables',
   '  --gate                  exit 1 when p75 or p95 is not Good per device/path',
   '  --write-field           write perf/field-<until>.json',
   '  --markdown              print a perf/BASELINE.md table row per device',
@@ -440,6 +440,44 @@ const LCP_ELEMENT_QUERY = `query LcpElements($account: String!, $host: String!, 
   }
 }`;
 
+// CLS has its own culprit element dimension. Without it a field CLS tail says a
+// page moved but not what moved, which is the difference between a fix and a
+// guess.
+const CLS_ELEMENT_QUERY = `query ClsElements($account: String!, $host: String!, $since: Time!, $until: Time!) {
+  viewer {
+    accounts(filter: { accountTag: $account }) {
+      rumWebVitalsEventsAdaptiveGroups(
+        limit: 100
+        filter: { datetime_geq: $since, datetime_lt: $until, requestHost: $host, bot: 0 }
+        orderBy: [count_DESC]
+      ) {
+        count
+        dimensions { cumulativeLayoutShiftElement deviceType }
+        quantiles {
+          cumulativeLayoutShiftP75
+          cumulativeLayoutShiftP95
+          cumulativeLayoutShiftP99
+        }
+      }
+    }
+  }
+}`;
+
+/** Rows for the CLS culprit table, from the same groups shape as the others. */
+export function clsElementRows(groups = []) {
+  return (Array.isArray(groups) ? groups : []).map((group) => {
+    const quantiles = group.quantiles || {};
+    return {
+      element: group.dimensions ? group.dimensions.cumulativeLayoutShiftElement || 'unknown' : 'unknown',
+      device: group.dimensions ? group.dimensions.deviceType || 'unknown' : 'unknown',
+      samples: group.count || 0,
+      cls: clsOf(quantiles.cumulativeLayoutShiftP75),
+      cls_p95: clsOf(quantiles.cumulativeLayoutShiftP95),
+      cls_p99: clsOf(quantiles.cumulativeLayoutShiftP99),
+    };
+  });
+}
+
 const INP_INTERACTION_QUERY = `query InpInteractions($account: String!, $host: String!, $since: Time!, $until: Time!) {
   viewer {
     accounts(filter: { accountTag: $account }) {
@@ -552,7 +590,7 @@ export async function buildReport(token, accountId, host, days, options = {}) {
   // Element-level detail is what makes the numbers actionable: it names the
   // LCP element and the interaction behind a slow INP. Each query is optional,
   // so an account whose dataset lacks a dimension still gets the device report.
-  const breakdowns = { path: null, element: null, interaction: null };
+  const breakdowns = { path: null, element: null, interaction: null, cls: null };
   if (wantsPath) {
     const body = await graphql(token, PATH_VITALS_QUERY, variables).catch(() => null);
     breakdowns.path = body ? webVitalsOf(body).map((group) => {
@@ -578,6 +616,10 @@ export async function buildReport(token, accountId, host, days, options = {}) {
       lcp_p95_ms: microToMs((group.quantiles || {}).largestContentfulPaintP95),
       lcp_p99_ms: microToMs((group.quantiles || {}).largestContentfulPaintP99),
     })) : null;
+  }
+  if (wants('cls')) {
+    const body = await graphql(token, CLS_ELEMENT_QUERY, variables).catch(() => null);
+    breakdowns.cls = body ? clsElementRows(webVitalsOf(body)) : null;
   }
   if (wants('interaction')) {
     const body = await graphql(token, INP_INTERACTION_QUERY, variables).catch(() => null);
@@ -756,6 +798,14 @@ async function runReport(token, accountId, host, days, asJson, options = {}) {
         vitals(row.lcp_ms, ' ms'), vitals(row.lcp_p95_ms, ' ms'), vitals(row.lcp_p99_ms, ' ms')]));
   } else if ((options.by || '').includes('element')) {
     console.log('\nLCP element: unavailable for this dataset.');
+  }
+  if (breakdowns.cls) {
+    printTable('CLS element (p75 / p95 / p99)',
+      ['element', 'device', 'samples', 'CLS p75', 'CLS p95', 'CLS p99'],
+      breakdowns.cls.slice(0, 20).map((row) => [row.element, row.device, row.samples,
+        vitals(row.cls), vitals(row.cls_p95), vitals(row.cls_p99)]));
+  } else if ((options.by || '').includes('cls')) {
+    console.log('\nCLS element: unavailable for this dataset.');
   }
   if (breakdowns.interaction) {
     printTable('INP interaction (p75 / p95 / p99)',
