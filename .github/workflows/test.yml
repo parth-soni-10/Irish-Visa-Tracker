@@ -63,6 +63,12 @@ jobs:
         # on ERR_MODULE_NOT_FOUND rather than on a real assertion.
         run: npm ci --ignore-scripts
 
+      - name: Regenerate derived pages
+        # The scrape job runs this before its tests. Without it the PR gate
+        # tests the committed copy of a generated page, so a generator that
+        # drops a manual edit only fails later in the scrape job.
+        run: npm run rebuild:pages
+
       - name: Build static assets
         # Some suites compare the pages the build produces (injected freshness
         # lines, generated snippets) rather than the checked-in snapshot. A

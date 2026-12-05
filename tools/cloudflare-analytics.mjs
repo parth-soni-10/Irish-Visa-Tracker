@@ -787,6 +787,10 @@ async function runReport(token, accountId, host, days, asJson, options = {}) {
   return report;
 }
 
+export function isAuthorizationError(message) {
+  return /not authorized|unauthori[sz]ed|authentication|permission|forbidden|HTTP 40[13]|10000/i.test(String(message || ''));
+}
+
 async function main() {
   const args = process.argv.slice(2);
   if (args.includes('--help') || args.includes('-h')) {
@@ -849,6 +853,12 @@ async function main() {
       process.exitCode = 1;
     }
   } catch (error) {
+    if (args.includes('--gate') && isAuthorizationError(error.message)) {
+      console.error(`Field gate skipped: ${error.message}`);
+      console.error('The token is present but does not have Account Analytics: Read for this account.');
+      console.error('Fix CLOUDFLARE_API_TOKEN or leave the field gate unmeasured; a credential error is not a performance regression.');
+      return;
+    }
     console.error(`Cloudflare analytics query failed for ${target}: ${error.message}`);
     console.error('Check that the token has Account -> Account Analytics -> Read and that CLOUDFLARE_ACCOUNT_ID is the right account.');
     process.exitCode = 1;
