@@ -607,3 +607,44 @@ the host-level queue. Revisit after a custom-domain cutover.
 
 Do not resubmit the five sitemaps while they are pending, and do not treat the
 static header links as a guarantee of indexing.
+
+## 5 December 2026: five office pages re-inspected
+
+The URL Inspection API still reports every non-Dublin office page as unknown.
+There is no fetch, crawl or index record at all - the coverage state is
+"URL is unknown to Google" with `PAGE_FETCH_STATE_UNSPECIFIED`,
+`ROBOTS_TXT_STATE_UNSPECIFIED` and `INDEXING_STATE_UNSPECIFIED`.
+
+| URL | Coverage state | Verdict |
+| --- | --- | --- |
+| /new-delhi-visa-decisions | URL is unknown to Google | NEUTRAL |
+| /beijing-visa-decisions | URL is unknown to Google | NEUTRAL |
+| /abu-dhabi-visa-decisions | URL is unknown to Google | NEUTRAL |
+| /abuja-visa-decisions | URL is unknown to Google | NEUTRAL |
+| /ankara-visa-decisions | URL is unknown to Google | NEUTRAL |
+
+Sitemaps: all five are `isPending` with 0 errors and 0 warnings. The four
+child sitemaps were submitted on 25 November 2026; `sitemap.xml` on
+1 December 2026. Google has not processed any of them in ten days.
+
+Why the pages are not the block, checked the same day:
+
+- All five return 200 with a self-referential canonical.
+- All five are in `sitemap-offices.xml`, which is submitted and error-free.
+- `/` links each of them five to seven times, including in the shared header
+  and the visible office strip.
+- Every `/decisions/<date>` page links all six office pages.
+- Each office page cross-links the other five with office-qualified anchors.
+- `/data` (the target of the indexed `/data-study` redirect) links all six.
+- `robots.txt` allows them and serves no `noindex`.
+- IndexNow is running on every production deploy; the 5 December deploy
+  reported `no new or changed URLs (141 checked)`, so the office URLs are
+  already in its accepted state.
+- Bing accepted all five URLs through URL Submission on 5 December 2026, so
+  the Bing index no longer depends on this queue.
+
+The remaining lever is Request Indexing in the Search Console UI, one URL at a
+time, in this order: New Delhi, Beijing, Abu Dhabi, Abuja, Ankara. It is a
+signed-in action with no API. Re-inspect on 2026-12-19. If the five are still
+unknown then, the cause is crawl demand at the host level, and the next move is
+the external citations in `docs/link-building.md`, not another page change.
