@@ -26,7 +26,7 @@
  * Usage:
  *   node tools/scrape-embassies.mjs
  *   node tools/scrape-embassies.mjs --office dublin
- *   node tools/scrape-embassies.mjs --office dublin --saved-page ./page.html --captured-at 2026-12-09T10:30:00Z
+ *   node tools/scrape-embassies.mjs --office dublin --saved-page ./page.html --captured-at 2026-12-02T10:30:00Z
  */
 
 import fs from 'fs';
@@ -553,6 +553,28 @@ function periodEnd(text) {
   return null;
 }
 
+/**
+ * Compare the incoming page with the rows stored for its report date.
+ *
+ * A saved page is a check as much as a report: ISD often republishes the same
+ * list, and re-dating 4,848 rows every time a maintainer saves the page would
+ * rewrite history without any new decision.
+ */
+function sameDecisionSet(previousRows, previousDate, incoming) {
+  if (!previousDate || !Array.isArray(previousRows) || !incoming.length) return false;
+  const before = new Map();
+  for (const row of previousRows) {
+    if (row && row.date === previousDate) before.set(String(row.number), validDecision(row.decision));
+  }
+  const after = new Map();
+  for (const row of incoming) after.set(String(row.number), validDecision(row.decision));
+  if (!before.size || before.size !== after.size) return false;
+  for (const [number, decision] of after) {
+    if (before.get(number) !== decision) return false;
+  }
+  return true;
+}
+
 function validDecision(value) {
   const v = String(value || '').trim().toLowerCase();
   if (v === 'approved' || v === 'granted') return 'Approved';
@@ -970,7 +992,7 @@ export async function ingestOffice(slug, config, context = {}) {
         `${slug}: saved page capture ${fetchedAt} is not newer than the stored check ` +
           `${storedAt || previous.report_date}; keeping the snapshot.`
       );
-      return manifestBySlugState.get(slug) || {
+      const summary = manifestBySlugState.get(slug) || {
         slug,
         name: config.name,
         source_url: config.page,
@@ -983,6 +1005,10 @@ export async function ingestOffice(slug, config, context = {}) {
           ? previous.decisions.filter((row) => row && row.date === previous.report_date).length
           : 0,
       };
+      // main assembles the manifest from this map; a no-op must not drop the
+      // office out of it.
+      manifestBySlugState.set(slug, summary);
+      return summary;
     }
     pageResponse = { text: async () => savedPage.html };
   } else {
@@ -1040,6 +1066,11 @@ export async function ingestOffice(slug, config, context = {}) {
     // does not expose a report date, so record when we fetched it (or, for an
     // archive capture, when the archive saw it).
     reportDate = fetchedAt.slice(0, 10);
+    if (savedPage && sameDecisionSet(previous.decisions, previous.report_date, decisions)) {
+      // The list is unchanged, so this save is a check, not a new report: keep
+      // the stored report date and row dates and only advance the check time.
+      reportDate = previous.report_date;
+    }
     sourceFile = config.page;
     if (archiveNote) note = archiveNote;
     if (savedPage) {
@@ -1324,10 +1355,9 @@ export async function ingestOffice(slug, config, context = {}) {
   const existingEntry = entries.findIndex((candidate) => candidate.report_date === reportDate);
   if (existingEntry >= 0) {
     const previousEntry = entries[existingEntry];
-    const provenanceMoved = savedPage && (
-      previousEntry.capture_mode !== 'saved-page' ||
-      previousEntry.fetched_at !== stableFetchedAt
-    );
+    const provenanceMoved =
+      (previousEntry.capture_mode || null) !== (savedPage ? 'saved-page' : null) ||
+      previousEntry.fetched_at !== stableFetchedAt;
     if (previousEntry.checksum !== reportChecksum || previousEntry.decisions !== rows.length || provenanceMoved) {
       entries[existingEntry] = entry;
     }
@@ -1462,6 +1492,11 @@ async function main() {
         ? { savedPage: { html: savedHtml, capturedAt: capture.capturedAt } }
         : undefined);
     } catch (error) {
+      if (capture) {
+        // A bad saved file is an operator error, not a source outage: fail the
+        // command without rewriting the office's published health.
+        throw error;
+      }
       const { blocked, note } = markOfficeFailed({ manifestBySlug, slug, config, error });
       console.error(`${slug}: ${note}`);
       // Keep writing the other offices. A source that blocked us is a gap the
