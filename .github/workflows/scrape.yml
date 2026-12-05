@@ -105,6 +105,12 @@ jobs:
         # commit so a data push can never leave them stale.
         run: npm run rebuild:pages
 
+      - name: Refresh README data facts
+        # README quotes the manifest; the data changed this run. The publish
+        # script refreshes it again before staging, but the test gate runs
+        # first and must see the same numbers.
+        run: node tools/readme-facts.mjs --write
+
       - name: Verify data invariants and update baseline
         id: invariants
         # Runs after freshness.json is rebuilt, so the manifest, office files
