@@ -20,6 +20,9 @@ jobs:
     if: github.event_name == 'push'
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    # Branch refresh is a convenience. A GitHub API rate limit must not turn a
+    # data merge red; the next push retries it.
+    continue-on-error: true
     steps:
       - name: Update Dependabot branches that fell behind
         env:

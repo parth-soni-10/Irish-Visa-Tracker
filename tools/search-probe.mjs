@@ -28,17 +28,31 @@ if (!row) {
 }
 
 const number = String(row[1]);
-const started = Date.now();
+let started = Date.now();
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 let response;
-try {
-  response = await fetch(`${BASE}/api/search`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-    body: JSON.stringify({ query: number, mode: 'hybrid', limit: 5 }),
-    signal: AbortSignal.timeout(TIMEOUT_MS),
-  });
-} catch (error) {
-  console.error(`search-probe: request failed: ${error.message}`);
+let lastError;
+for (let attempt = 1; attempt <= 3; attempt += 1) {
+  started = Date.now();
+  try {
+    response = await fetch(`${BASE}/api/search`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+      body: JSON.stringify({ query: number, mode: 'hybrid', limit: 5 }),
+      signal: AbortSignal.timeout(TIMEOUT_MS),
+    });
+    if (response.status >= 500 && attempt < 3) {
+      await sleep(1500);
+      continue;
+    }
+    break;
+  } catch (error) {
+    lastError = error;
+    if (attempt < 3) await sleep(1500);
+  }
+}
+if (!response) {
+  console.error(`search-probe: request failed after 3 attempts: ${lastError && lastError.message}`);
   process.exit(1);
 }
 
