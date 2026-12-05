@@ -483,6 +483,13 @@ Judge the deploy on a clean **7-day** p75/p95 window, not the 28-day mixed view:
 node tools/cloudflare-analytics.mjs --since=<deploy-date> --by=all --gate --write-field --markdown
 ```
 
+`perf-field.yml` now finds that date itself: after the trailing-week gate it
+reads the deployed `/build-info.json` marker, reports the window that starts at
+the live build (`--deploy-window`) and prints one attribution line — *current
+build*, *earlier build* or *not measured*. The deploy window never gates,
+because a build younger than the two-day Web Analytics lag has no final rows;
+the weekly window stays the only gate.
+
 The 29 Nov–1 Dec baseline above is the comparison. No deploy, field re-pull or
 CSS A/B has been run from this change set.
 
@@ -859,10 +866,10 @@ outliers were checked and are not page cost:
   28,640 ms (n=3) report the identical value at p75, p95 and p99, the shape of
   one suspended or restored tab; the same `/help` page paints its LCP at
   1,092 ms in the lab.
-- `/data-study` mobile LCP 3,392 ms (n=16) was a 301 to `/data#study`, so its
-  LCP included the redirect hop. It now serves the study page as a 200 with the
-  same self-referential canonical, and `/data#study` still lands on the merged
-  section; the next field window shows whether the hop was the cost.
+- `/data-study` mobile LCP 3,392 ms (n=16) is a 301 to `/data#study`, so its
+  LCP includes the redirect hop; `/data` itself is 1,684 ms at 6x CPU. Serving
+  `/data-study` as a 200 page instead of redirecting it would remove one round
+  trip and is noted here as a candidate, not done.
 
 The Monday 8 December gate reads 1-6 December and may still see the 1-2
 December samples; the 15 December window is the first one entirely inside the

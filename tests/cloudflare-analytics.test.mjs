@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { clsElementRows, fieldSnapshotName, gateFailures, isAuthorizationError, metricStatusFor, readErrorOutcome } from '../tools/cloudflare-analytics.mjs';
+import { clsElementRows, deployAttribution, deployWindow, fieldSnapshotName, gateFailures, isAuthorizationError, metricStatusFor, readErrorOutcome } from '../tools/cloudflare-analytics.mjs';
 
 const good = {
   samples: 100,
@@ -126,4 +126,57 @@ test('the field snapshot name is portable for Windows and artifact uploads', () 
   assert.equal(fromTimestamp, 'field-2026-12-05T20-44-45.854Z.json');
   assert.equal(fromTimestamp.includes(':'), false);
   assert.equal(fieldSnapshotName(undefined), 'field-window.json');
+  assert.equal(fieldSnapshotName('2026-12-03', 'deploy'), 'field-deploy-2026-12-03.json');
+});
+
+test('the deploy window starts at the live build and stops at the RUM lag', () => {
+  const onDeployDay = deployWindow({
+    builtAt: '2026-12-05T22:48:38.820Z',
+    commit: '92d145edd43370065797ae501e916af667d103a6',
+    today: new Date('2026-12-06T06:17:00Z'),
+  });
+  assert.deepEqual(onDeployDay, {
+    since: '2026-12-05',
+    until: '2026-12-05',
+    readyOn: '2026-12-07',
+    commit: '92d145edd43370065797ae501e916af667d103a6',
+    finalized: false,
+  });
+
+  // Two days later the build has one completed day of final rows.
+  const finalized = deployWindow({ builtAt: '2026-12-05T22:48:38.820Z', today: new Date('2026-12-08T06:17:00Z') });
+  assert.equal(finalized.since, '2026-12-05');
+  assert.equal(finalized.until, '2026-12-06');
+  assert.equal(finalized.readyOn, '2026-12-07');
+  assert.equal(finalized.finalized, true);
+
+  assert.equal(deployWindow({ builtAt: '' }), null);
+  assert.equal(deployWindow({ builtAt: 'not-a-date' }), null);
+});
+
+test('deploy attribution names the build a red trailing week belongs to', () => {
+  const since = '2026-12-05';
+  const commit = '92d145edd43370065797ae501e916af667d103a6';
+
+  assert.equal(deployAttribution({ weeklyFailed: false, measured: true, since, commit }).verdict, 'green');
+
+  // Too few final sessions is unmeasured: neither blame nor clearance.
+  const unmeasured = deployAttribution({ weeklyFailed: true, measured: false, since, commit });
+  assert.equal(unmeasured.verdict, 'not measured');
+  assert.match(unmeasured.text, /fewer than 50 sessions/);
+  assert.match(unmeasured.text, /92d145e/);
+
+  const current = deployAttribution({
+    weeklyFailed: true,
+    measured: true,
+    deployFailures: [{}, {}],
+    since,
+    commit,
+  });
+  assert.equal(current.verdict, 'current build');
+  assert.match(current.text, /2 gated row\(s\) fail inside its own window/);
+
+  const earlier = deployAttribution({ weeklyFailed: true, measured: true, deployFailures: [], since, commit });
+  assert.equal(earlier.verdict, 'earlier build');
+  assert.match(earlier.text, /earlier build or from sessions before 2026-12-05/);
 });
