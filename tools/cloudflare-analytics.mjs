@@ -98,12 +98,23 @@ function needsWork(status) {
 /**
  * Gate every device aggregate and every path x device row at p75 and p95.
  * Unknown is a failure: a missing tail quantile cannot be called Good.
+ *
+ * The one exception is INP on a path with no recorded interaction. INP is
+ * defined by an interaction; a content page that nobody clicked has no INP
+ * observation, so gating it as "unknown" fails a page that could not be slow.
+ * `interactionPaths` carries the `path|device` pairs that did record one, and
+ * is only supplied when the interaction query succeeded. When it is absent the
+ * strict unknown-fails rule applies.
  */
-export function gateFailures(deviceRows = [], pathRows = [], { requirePaths = false } = {}) {
+export function gateFailures(deviceRows = [], pathRows = [], { requirePaths = false, interactionPaths = null } = {}) {
   const failures = [];
   const inspect = (row, scope, percentile) => {
     if (!row || row.samples < MIN_SESSIONS) return;
     for (const metric of GATED_METRICS) {
+      if (scope === 'path' && metric === 'inp_ms' && interactionPaths &&
+          !interactionPaths.has(`${row.path}|${row.device}`)) {
+        continue;
+      }
       const status = metricStatusFor(row, metric, percentile);
       if (!needsWork(status)) continue;
       failures.push({
@@ -482,12 +493,12 @@ const INP_INTERACTION_QUERY = `query InpInteractions($account: String!, $host: S
   viewer {
     accounts(filter: { accountTag: $account }) {
       rumWebVitalsEventsAdaptiveGroups(
-        limit: 100
+        limit: 200
         filter: { datetime_geq: $since, datetime_lt: $until, requestHost: $host, bot: 0 }
         orderBy: [count_DESC]
       ) {
         count
-        dimensions { interactionToNextPaintName deviceType }
+        dimensions { interactionToNextPaintName deviceType requestPath }
         quantiles {
           interactionToNextPaintP75
           interactionToNextPaintP95
@@ -576,6 +587,9 @@ export async function buildReport(token, accountId, host, days, options = {}) {
   const by = String(options.by || 'device').split(',').map((value) => value.trim()).filter(Boolean);
   const wants = (kind) => by.includes(kind) || by.includes('all');
   const wantsPath = wants('path') || Boolean(options.gate);
+  // A gated run needs the interaction breakdown even when the report did not
+  // ask for it, because a path with no interaction has no INP to gate.
+  const wantsInteraction = wants('interaction') || Boolean(options.gate);
 
   const [dailyBody, pagesBody, countryBody, vitalsBody, mixBody] = await Promise.all([
     graphql(token, PAGE_QUERY, variables),
@@ -621,9 +635,10 @@ export async function buildReport(token, accountId, host, days, options = {}) {
     const body = await graphql(token, CLS_ELEMENT_QUERY, variables).catch(() => null);
     breakdowns.cls = body ? clsElementRows(webVitalsOf(body)) : null;
   }
-  if (wants('interaction')) {
+  if (wantsInteraction) {
     const body = await graphql(token, INP_INTERACTION_QUERY, variables).catch(() => null);
     breakdowns.interaction = body ? webVitalsOf(body).map((group) => ({
+      path: group.dimensions ? group.dimensions.requestPath || '/' : '/',
       interaction: group.dimensions ? group.dimensions.interactionToNextPaintName || 'unknown' : 'unknown',
       device: group.dimensions ? group.dimensions.deviceType || 'unknown' : 'unknown',
       samples: group.count || 0,
@@ -676,7 +691,13 @@ export async function buildReport(token, accountId, host, days, options = {}) {
     return row;
   });
 
-  const failures = gateFailures(webVitals, breakdowns.path || [], { requirePaths: Boolean(options.gate) });
+  const interactionPaths = breakdowns.interaction
+    ? new Set(breakdowns.interaction.map((row) => `${row.path}|${row.device}`))
+    : null;
+  const failures = gateFailures(webVitals, breakdowns.path || [], {
+    requirePaths: Boolean(options.gate),
+    interactionPaths,
+  });
   const pathsChecked = new Set((breakdowns.path || [])
     .filter((row) => row.samples >= MIN_SESSIONS)
     .map((row) => row.path)).size;
@@ -818,8 +839,8 @@ async function runReport(token, accountId, host, days, asJson, options = {}) {
   }
   if (breakdowns.interaction) {
     printTable('INP interaction (p75 / p95 / p99)',
-      ['interaction', 'device', 'samples', 'INP p75', 'INP p95', 'INP p99'],
-      breakdowns.interaction.slice(0, 20).map((row) => [row.interaction, row.device, row.samples,
+      ['interaction', 'path', 'device', 'samples', 'INP p75', 'INP p95', 'INP p99'],
+      breakdowns.interaction.slice(0, 20).map((row) => [row.interaction, row.path, row.device, row.samples,
         vitals(row.inp_ms, ' ms'), vitals(row.inp_p95_ms, ' ms'), vitals(row.inp_p99_ms, ' ms')]));
   } else if ((options.by || '').includes('interaction')) {
     console.log('\nINP interaction: unavailable for this dataset.');

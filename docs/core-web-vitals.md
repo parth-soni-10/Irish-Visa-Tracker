@@ -40,7 +40,9 @@ honest:
 Definition of done: for every path × device with ≥ 50 sessions since the
 deploy, all three metrics are Good **at p75 and p95**, and both device
 aggregates are Good at both percentiles. A missing p95 is `unknown`, which
-fails the gate rather than passing it.
+fails the gate rather than passing it. INP is the exception only when the path
+has sessions but no interaction at all: there is no INP to judge, so it is
+reported as `no interactions` instead of failing.
 
 ## 2. Where the site actually stands
 

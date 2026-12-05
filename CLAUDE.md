@@ -78,7 +78,10 @@ node tools/cloudflare-analytics.mjs --days=28 --write-field --markdown
 A percentile over fewer than 50 sessions is `insufficient data`, never `good`.
 The field gate requires **both p75 and p95** to be Good, for every device
 aggregate and every path × device row. `unknown` (a missing tail quantile) fails
-the gate; it is not a pass.
+the gate; it is not a pass. The one exception is INP on a path with sessions
+but no recorded interaction: a content page nobody clicked has no INP to judge,
+so it is reported as `no interactions` and not gated. LCP and CLS on that path
+are still gated.
 
 **Rule:** a client-rendered shell must ship an above-the-fold static
 `equivalent` in the served HTML. Cloudflare RUM showed every LCP sample on this

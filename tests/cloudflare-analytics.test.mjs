@@ -44,6 +44,30 @@ test('a missing tail quantile is unknown and fails, while a small sample is skip
   assert.deepEqual(gateFailures([{ ...missing, samples: 10 }], []), []);
 });
 
+test('a path with no interaction is not gated for INP but a path with one is', () => {
+  // A content page with sessions but no interaction has no INP observation.
+  const contentPage = { ...good, path: '/dublin-visa-decisions', device: 'mobile', inp_ms: null, inp_p95_ms: null };
+  const noInteractions = new Set();
+  assert.deepEqual(
+    gateFailures([good], [contentPage], { interactionPaths: noInteractions }),
+    []
+  );
+
+  // The same row still fails when an interaction was recorded, or when the
+  // interaction breakdown is unavailable and the strict rule applies.
+  const withInteraction = new Set(['/dublin-visa-decisions|mobile']);
+  const failures = gateFailures([good], [contentPage], { interactionPaths: withInteraction });
+  assert.equal(failures.length, 2);
+  assert.ok(failures.every((failure) => failure.metric === 'inp_ms' && failure.status === 'unknown'));
+  assert.equal(gateFailures([good], [contentPage]).length, 2);
+
+  // LCP and CLS on the same path are still gated.
+  const shifted = { ...contentPage, cls_p95: 0.3 };
+  const clsFailure = gateFailures([good], [shifted], { interactionPaths: noInteractions });
+  assert.equal(clsFailure.length, 1);
+  assert.equal(clsFailure[0].metric, 'cls');
+});
+
 test('the gated run fails when no path has enough sessions to judge', () => {
   const failures = gateFailures([good], [], { requirePaths: true });
   assert.equal(failures.length, 1);
