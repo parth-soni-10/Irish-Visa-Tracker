@@ -67,15 +67,25 @@ export function findMissingLinks(body, required = []) {
   return required.filter((route) => !new RegExp(`href=["']${escapeRegExp(route)}(?:["'?#])`, 'i').test(String(body || '')));
 }
 
+export const PRIORITY_ROUTES = [
+  '/irish-visa-decisions-today',
+  '/daily-summaries',
+  '/visa-processing-times',
+  '/stamp-1g-processing-dates',
+  '/monthly-report',
+  '/reports',
+];
+
 export function defaultAuditPaths(key = findIndexNowKey()) {
   const paths = [
     '/',
     '/sitemap.xml',
     '/sitemap-offices.xml',
+    '/sitemap-pages.xml',
     '/sitemap-reports.xml',
     '/sitemap-decisions.xml',
     '/robots.txt',
-    '/irish-visa-decisions-today',
+    ...PRIORITY_ROUTES,
     '/vfs-tracking',
     '/all-pages',
   ];
@@ -96,9 +106,17 @@ const CHALLENGE_PATTERN = /just a moment|cf-chl-|attention required|verify you a
  * Classify one response. Exported so the checks can be tested without making a
  * live request. `body` is the decoded response text.
  */
-export function assessBotResponse({ pathname, status, contentType, cfMitigated, body, key = '' }) {
+export function assessBotResponse({ pathname, status, contentType, cfMitigated, xRobotsTag = '', body, key = '' }) {
   const issues = [];
   const type = expectedType(pathname);
+  const robotsHeader = String(xRobotsTag || '');
+  const metaRobots = [...String(body || '').matchAll(/<meta\b[^>]*\bname=["']robots["'][^>]*>/gi)]
+    .map((match) => match[0])
+    .join(' ');
+  // /visa is intentionally noindex, follow: the canonical tracker is /.
+  if (pathname !== '/visa' && /noindex/i.test(`${robotsHeader} ${metaRobots}`)) {
+    issues.push('noindex directive');
+  }
   if (status !== 200) issues.push(`HTTP ${status}`);
   if (cfMitigated) issues.push(`Cloudflare challenge (${cfMitigated})`);
   if (CHALLENGE_PATTERN.test(body) && (status >= 400 || cfMitigated)) {
@@ -163,6 +181,7 @@ export async function auditSearchBots({
           status: response.status,
           contentType: headers.get('content-type') || '',
           cfMitigated: headers.get('cf-mitigated') || '',
+          xRobotsTag: headers.get('x-robots-tag') || '',
           body,
           key,
         });

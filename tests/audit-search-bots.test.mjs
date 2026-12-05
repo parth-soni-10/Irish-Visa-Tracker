@@ -2,8 +2,10 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 
 import {
+  PRIORITY_ROUTES,
   assessBotResponse,
   auditSearchBots,
+  defaultAuditPaths,
   findMissingLinks,
   officeRoutes,
   requiredInternalLinks,
@@ -149,4 +151,51 @@ test("the audited office list comes from the manifest (+1 more)", async () => {
   assert.equal(report.results.length, 4);
   assert.deepEqual(seen.map((item) => item.userAgent), ['test-bingbot', 'test-bingbot', 'test-yandexbot', 'test-yandexbot']);
 })();
+});
+
+test("the default bot audit covers every sitemap family and the priority queue", () => {
+  const paths = defaultAuditPaths('');
+  for (const route of [
+    '/sitemap.xml',
+    '/sitemap-offices.xml',
+    '/sitemap-pages.xml',
+    '/sitemap-reports.xml',
+    '/sitemap-decisions.xml',
+  ]) {
+    assert.ok(paths.includes(route), `bot audit is missing ${route}`);
+  }
+  assert.deepEqual(PRIORITY_ROUTES, [
+    '/irish-visa-decisions-today',
+    '/daily-summaries',
+    '/visa-processing-times',
+    '/stamp-1g-processing-dates',
+    '/monthly-report',
+    '/reports',
+  ]);
+  for (const route of PRIORITY_ROUTES) {
+    assert.ok(paths.includes(route), `bot audit is missing ${route}`);
+  }
+});
+
+test("noindex responses fail the bot check unless the route is intentionally excluded", () => {
+  const base = {
+    pathname: '/new-delhi-visa-decisions',
+    status: 200,
+    contentType: 'text/html; charset=utf-8',
+    cfMitigated: '',
+    body: '<html><body>Decisions</body></html>',
+  };
+  const header = assessBotResponse({ ...base, xRobotsTag: 'noindex, follow' });
+  assert.equal(header.ok, false);
+  assert.ok(header.issues.some((issue) => issue.includes('noindex')));
+
+  const meta = assessBotResponse({
+    ...base,
+    body: '<html><head><meta name="robots" content="noindex, follow"></head><body>Decisions</body></html>',
+  });
+  assert.equal(meta.ok, false);
+  assert.ok(meta.issues.some((issue) => issue.includes('noindex')));
+
+  const visa = assessBotResponse({ ...base, pathname: '/visa', xRobotsTag: 'noindex, follow' });
+  assert.equal(visa.ok, true);
 });
