@@ -45,7 +45,6 @@ const FORM_NAMES = new Set(["suggestions", "corrections", "feedback", "timelines
 // A visitor correcting a typo submits twice, not thirty times. The budget is
 // per form and per client IP, counted in the durable rate-limit table.
 const FORM_SUBMISSIONS_PER_HOUR = 3;
-const TIMELINE_FORMS = ["timelines-visa", "timelines-1g", "timelines"];
 const CORRECTION_OFFICES = new Set(["new-delhi", "beijing", "dublin", "abu-dhabi", "abuja", "ankara"]);
 const CORRECTION_ISSUES = new Set(["wrong_decision", "missing_row", "wrong_date", "wrong_office", "other"]);
 const FEEDBACK_TOPICS = new Set(["suggestion", "complaint"]);
@@ -54,8 +53,6 @@ const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 // Read-only feed for the nightly community sync. Deliberately narrow: only the
 // three timeline form names are ever returned, never `suggestions`, which holds
 // a visitor's name and free text.
-const SUBMISSIONS_PATH = "/api/community-submissions";
-const MAX_TIMELINE_ROWS = 200;
 const PUSH_PATHS = new Set(["/api/push/subscribe", "/api/push/unsubscribe"]);
 const TELEGRAM_PATHS = new Set(["/api/telegram/start", "/api/telegram/webhook"]);
 const TELEGRAM_LINK_STATUS_PATH = "/api/telegram/link/status";
@@ -398,23 +395,6 @@ const json = (body, status = 200) => {
 /** Serve the timeline rows the sync job reads. No credential: the same rows are
  *  committed to a public data file, so this exposes nothing the pipeline does
  *  not already publish. */
-async function serveTimelineSubmissions(env) {
-  const placeholders = TIMELINE_FORMS.map(() => "?").join(", ");
-  try {
-    const db = getDb(env);
-    await ensureSchema(db);
-    const { results } = await db
-      .prepare(`SELECT form, fields, created_at FROM submissions `
-               + `WHERE form IN (${placeholders}) ORDER BY id DESC LIMIT ?`)
-      .bind(...TIMELINE_FORMS, MAX_TIMELINE_ROWS)
-      .all();
-    return json({ submissions: results || [] });
-  } catch (error) {
-    console.error("timeline submissions read failed:", error);
-    return json({ error: "Could not read submissions" }, 500);
-  }
-}
-
 /** Fetch a negotiated HTML document, falling back to its .html file if the
  *  assets layer does not resolve the clean URL itself. */
 async function fetchDocument(env, request, document) {
@@ -634,17 +614,6 @@ async function handleRequest(request, env, ctx) {
   if (pathname === CSP_REPORT_PATH) {
     if (request.method !== "POST") return new Response("Method not allowed", { status: 405 });
     return handleCspReport(request);
-  }
-
-  // Community timeline rows for the nightly sync job. Public and read-only,
-  // like the data files it replaces the need for a credential with.
-  if (pathname === SUBMISSIONS_PATH) {
-    if (request.method === "HEAD") {
-      const head = await serveTimelineSubmissions(env);
-      return new Response(null, { status: head.status, headers: head.headers });
-    }
-    if (request.method !== "GET") return new Response("Method not allowed", { status: 405 });
-    return serveTimelineSubmissions(env);
   }
 
   // Scheduled decision-alert runner. This is deliberately separate from the
