@@ -1,8 +1,25 @@
 # Custom domain decision and cutover
 
-**Status: decision required by 5 December 2026.** The site still serves from
-`https://irishvisaupdatetracker.pages.dev`. The code side of the cutover is
-already in place; the remaining step is choosing, buying and attaching a domain.
+**Status: decided 5 December 2026 — stay on `pages.dev` until 28 November 2027.**
+The site continues to serve from `https://irishvisaupdatetracker.pages.dev`. The
+code side of a cutover remains ready, but no domain is bought and no origin
+changes. The decision is reviewed on 28 May 2027 and again on 28 November 2027.
+
+## Decision (5 December 2026)
+
+**Stay on `pages.dev` for now.** The recommendation above to move before earned
+links was not adopted because buying and attaching a domain needs a maintainer
+payment and a registrar account, and the five office pages are still unknown to
+Google. A move does not fix that crawl gap by itself. The cost of staying is the
+shared-host trust ceiling; the cost of moving after rankings exist is higher, so
+the review dates are firm.
+
+Reopen the decision if any of these changes:
+
+- The five office pages become indexed on `pages.dev`.
+- The site earns a link from a university, a solicitor or a newsroom.
+- A sponsor or grant covers the domain and the migration.
+- Search Console shows a sitemap or trust problem that a custom domain fixes.
 
 **4 December 2026 recheck:** all five sitemaps are still pending with zero
 errors, and 15 of the 18 sampled URLs are still unknown to Google. Googlebot
