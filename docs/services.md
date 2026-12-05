@@ -392,7 +392,8 @@ job is a GitHub Actions workflow: `scrape.yml` (ingestion and the only retention
 purge), `monitor.yml` (readiness, freshness, streams and 1G every six hours;
 funnel and latency daily; coverage weekly), `alerts.yml` (hourly), `track_1g.yml`,
 `track_permits.yml`, `source-health.yml` (daily contract probe, weekly canary
-and archive replay, monthly archive scrub), `digest.yml`, `perf-field.yml`,
+and archive replay, monthly archive scrub), `announcements.yml` (monthly digest
+and the daily social draft), `perf-field.yml`,
 `monthly-ops.yml` (D1 export, advisory report, SBOM, changelog and the monthly
 product report) and `cron-failure-alerts.yml`. There is no monitor Worker and
 no cron trigger on the Cloudflare account, so adding scheduled work means
