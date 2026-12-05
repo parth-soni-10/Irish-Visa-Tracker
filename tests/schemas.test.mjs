@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { askBodySchema, manifestSchema, validate } from '../functions/_schemas.js';
+import { askBodySchema, manifestSchema, searchBodySchema, validate } from '../functions/_schemas.js';
 import { validateData } from '../tools/validate-data.mjs';
 
 test('the ask body schema accepts a question and rejects an empty one', () => {
@@ -24,4 +24,10 @@ test('the published data files match their boundary schemas', () => {
 test('a manifest without offices fails the data schema', () => {
   const bad = validate(manifestSchema, { offices: [] });
   assert.equal(bad.ok, false);
+});
+
+test('the search body schema describes the documented search contract', () => {
+  assert.equal(validate(searchBodySchema, { query: '86826162', mode: 'hybrid', limit: 5 }).ok, true);
+  assert.equal(validate(searchBodySchema, { mode: 'magic' }).ok, false);
+  assert.equal(validate(searchBodySchema, { limit: 500 }).ok, false);
 });
