@@ -1,0 +1,230 @@
+name: Monthly operations
+
+# The five monthly jobs that report, export or summarise. They used to be five
+# files; keeping them together means one place to review the schedule, one set
+# of pinned actions, and one failure issue instead of five.
+#
+# The 1st runs the backup and the snapshots; the product report waits until the
+# 2nd so the first data publish of the new month has landed.
+on:
+  workflow_dispatch: {}
+  schedule:
+    - cron: '0 5 1 * *'
+    - cron: '0 5 2 * *'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: monthly-ops
+  cancel-in-progress: false
+
+jobs:
+  export:
+    name: D1 export
+    if: github.event_name == 'workflow_dispatch' || github.event.schedule == '0 5 1 * *'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up Node
+        uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
+        with:
+          node-version: '22'
+
+      - name: Install dependencies
+        run: npm ci --ignore-scripts
+
+      - name: Export the database
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID || vars.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then
+            echo "::warning::Cloudflare credentials are not configured; D1 export skipped."
+            exit 0
+          fi
+          npx --no-install wrangler d1 export irish-visa-tracker-submissions \
+            --remote --output d1-export.sql
+          ls -lh d1-export.sql
+          sha256sum d1-export.sql >> d1-export.sha256
+
+      - name: Upload the backup
+        if: hashFiles('d1-export.sql') != ''
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: d1-export
+          path: |
+            d1-export.sql
+            d1-export.sha256
+          retention-days: 90
+          if-no-files-found: error
+
+  dependency-report:
+    name: Dependency report
+    if: github.event_name == 'workflow_dispatch' || github.event.schedule == '0 5 1 * *'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up Node
+        uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
+        with:
+          node-version: '22'
+
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.11'
+
+      - name: Install dependencies
+        run: |
+          npm ci --ignore-scripts
+          pip install pip-audit
+
+      - name: Collect advisories
+        run: |
+          npm audit --omit=dev --json > npm-audit.json || true
+          pip-audit -r requirements.txt --format=json > pip-audit.json || true
+
+      - name: Open or update the monthly report issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          month="$(date -u +%Y-%m)"
+          title="Dependency report ${month}"
+          npm_counts="$(jq -c '.metadata.vulnerabilities // {}' npm-audit.json 2>/dev/null || echo '{}')"
+          pip_count="$(jq 'length' pip-audit.json 2>/dev/null || echo 0)"
+          body="$(printf 'Automated advisory snapshot for %s.\n\n- npm (production): `%s`\n- pip advisories: %s\n\nFull JSON is in the workflow artifact.\n' "$month" "$npm_counts" "$pip_count")"
+          existing="$(gh issue list --state open --search "${title} in:title" --json number --jq '.[0].number // empty')"
+          if [ -n "$existing" ]; then
+            gh issue comment "$existing" --body "$body"
+          else
+            gh issue create --title "$title" --body "$body"
+          fi
+
+      - name: Upload the advisory JSON
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: dependency-report
+          path: |
+            npm-audit.json
+            pip-audit.json
+          if-no-files-found: ignore
+
+  sbom:
+    name: SBOM
+    if: github.event_name == 'workflow_dispatch' || github.event.schedule == '0 5 1 * *'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up Node
+        uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
+        with:
+          node-version: '22'
+
+      - name: Install dependencies
+        run: npm ci --ignore-scripts
+
+      - name: Generate the npm SBOM
+        run: npm sbom --sbom-format=cyclonedx > sbom-npm.json
+
+      - name: Summarise licences
+        run: |
+          {
+            echo "### Production licences"
+            echo ""
+            node -e "const s=require('./sbom-npm.json');const c=new Map();for(const p of s.components||[]){for(const l of p.licenses||[]){const n=l.license?.id||l.license?.name||'unknown';c.set(n,(c.get(n)||0)+1)}}for(const [n,k] of [...c].sort())console.log('- '+n+': '+k)"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload the SBOM
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: sbom
+          path: sbom-npm.json
+          if-no-files-found: error
+
+  changelog:
+    name: Changelog
+    if: github.event_name == 'workflow_dispatch' || github.event.schedule == '0 5 1 * *'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+
+      - name: Set up Node
+        uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
+        with:
+          node-version: '22'
+
+      - name: Generate the changelog
+        run: node tools/changelog.mjs --write
+
+      - name: Summarise
+        run: |
+          {
+            echo "### Changelog"
+            echo ""
+            head -n 30 CHANGELOG.md
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload the changelog
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: changelog
+          path: CHANGELOG.md
+          if-no-files-found: error
+
+  product-report:
+    name: Monthly product report
+    if: github.event_name == 'workflow_dispatch' || github.event.schedule == '0 5 2 * *'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+      pull-requests: write
+      actions: write
+    concurrency:
+      group: product-report
+      cancel-in-progress: true
+    steps:
+      - name: Check out repo
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+
+      - name: Set up Node
+        uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
+        with:
+          node-version: '22'
+
+      - name: Generate the report from committed data
+        run: node tools/product-report.mjs --write
+
+      - name: Generate the community update
+        run: node tools/community-update.mjs --write
+
+      - name: Generate the newsletter draft
+        run: node tools/newsletter.mjs --write
+
+      - name: Publish through the protected gate
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: >-
+          bash tools/publish-data-pr.sh
+          "docs: monthly product report, community update and newsletter $(date -u +%Y-%m)"
+          docs/reports docs/community docs/newsletter
