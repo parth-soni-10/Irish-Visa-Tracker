@@ -7,6 +7,7 @@ import {
   auditSearchBots,
   defaultAuditPaths,
   findMissingLinks,
+  isExpectedRedirect,
   officeRoutes,
   requiredInternalLinks,
 } from '../tools/audit-search-bots.mjs';
@@ -175,6 +176,30 @@ test("the default bot audit covers every sitemap family and the priority queue",
   for (const route of PRIORITY_ROUTES) {
     assert.ok(paths.includes(route), `bot audit is missing ${route}`);
   }
+});
+
+test("the intentional all-pages redirect is not a bot failure", async () => {
+  assert.equal(isExpectedRedirect('/all-pages', 'https://example.test/', 'https://example.test'), true);
+  assert.equal(isExpectedRedirect('/all-pages', 'https://evil.example/', 'https://example.test'), false);
+  assert.equal(isExpectedRedirect('/all-pages', 'https://example.test/elsewhere', 'https://example.test'), false);
+  assert.equal(isExpectedRedirect('/after-approval', 'https://example.test/', 'https://example.test'), false);
+
+  const report = await auditSearchBots({
+    base: 'https://example.test',
+    paths: ['/all-pages'],
+    bots: [{ name: 'Googlebot', userAgent: 'test-googlebot' }],
+    key: '',
+    fetchImpl: async () => {
+      const response = new Response('<html><body>Home</body></html>', {
+        status: 200,
+        headers: { 'content-type': 'text/html' },
+      });
+      Object.defineProperty(response, 'redirected', { value: true });
+      Object.defineProperty(response, 'url', { value: 'https://example.test/' });
+      return response;
+    },
+  });
+  assert.equal(report.failures.length, 0);
 });
 
 test("noindex responses fail the bot check unless the route is intentionally excluded", () => {
