@@ -707,10 +707,19 @@ export async function buildReport(token, accountId, host, days, options = {}) {
   };
 }
 
+// The snapshot name is a file name, so it must be portable: a colon is
+// illegal on Windows and actions/upload-artifact rejects a path that contains
+// one, which reddened a run whose gate had passed. A --since-only window ends
+// at an ISO timestamp, so the name uses dashes and the report keeps the exact
+// window in its body.
+export function fieldSnapshotName(until) {
+  return `field-${String(until || 'window').replace(/:/g, '-')}.json`;
+}
+
 function writeFieldSnapshot(report) {
   const directory = path.join(ROOT, 'perf');
   fs.mkdirSync(directory, { recursive: true });
-  const file = path.join(directory, `field-${report.window.until}.json`);
+  const file = path.join(directory, fieldSnapshotName(report.window.until));
   fs.writeFileSync(file, JSON.stringify(report, null, 2) + '\n');
   return file;
 }
