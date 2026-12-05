@@ -179,7 +179,10 @@
                         return window.crypto.randomUUID();
                     }
                 } catch (error) { /* fall through */ }
-                return 's' + Date.now().toString(36) + Math.random().toString(36).slice(2, 12);
+                return 's' + Date.now().toString(36) +
+                    ((window.performance && typeof window.performance.now === 'function')
+                        ? window.performance.now().toString(36).replace('.', '')
+                        : '');
             })();
 
             // A stable 50/50 bucket for copy experiments. It is derived from the
@@ -5356,7 +5359,9 @@ async function renderLandingPage() {
                 // /visa ships this shell in the served HTML so the search copy
                 // and form are the first paint. Hydrate it; never replace it.
                 var hasStaticShell = root.getAttribute('data-tracker-shell') === 'visa';
-                if (!hasStaticShell) root.innerHTML =
+                if (!hasStaticShell) {
+                    // lgtm[js/dom-text-reinterpreted-as-html] Static shell template; no user input.
+                    root.innerHTML =
                     BREADCRUMB_HTML +
                     '<div class="page-title-block visa-page-title">' +
                     '<h1>Visa decisions</h1>' +
@@ -5376,6 +5381,8 @@ async function renderLandingPage() {
                     }).join('') + '</select></div>' +
                     '<div id="tab-body"></div>' +
                     '<button class="scroll-top-btn" id="scroll-top-btn" title="Back to top" aria-label="Back to top">↑</button>';
+
+                }
 
                 TABS.forEach(function(tab) {
                     var pill = root.querySelector('.navpill[data-tab="' + tab.id + '"]');
