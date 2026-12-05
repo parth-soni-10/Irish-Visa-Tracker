@@ -42,17 +42,20 @@ ingest that exact file with the time you saved it:
 ```bash
 node tools/scrape-embassies.mjs --office dublin \
   --saved-page ~/Downloads/visa-decisions.html \
-  --captured-at 2026-12-09T10:30:00Z
+  --captured-at 2026-12-02T10:30:00Z
 ```
 
 The ingest makes no network request. It parses the saved bytes with the same
 Dublin parser, required markers and minimum row count as a live read, archives
-the file and its SHA-256 under `data/source-artifacts`, records `capture_mode:
-"saved-page"` plus a note naming the capture time, and refuses a capture older
-than the stored snapshot (or an earlier same-day save), so a stale download
-cannot rewind the site. Re-running the same command, or feeding an older
-download, is a no-op that exits successfully and leaves the snapshot and its
-timestamps alone; it does not mark Dublin unavailable.
+the file and its SHA-256 under `data/source-artifacts`, and records
+`capture_mode: "saved-page"` plus a note naming the capture time. A capture
+older than the stored snapshot, or an earlier same-day save, is a successful
+no-op: the snapshot and its timestamps stay as they are and Dublin is not
+marked unavailable, so a stale download cannot rewind the site. A newer save
+whose decision list is unchanged advances only the check time and keeps the
+stored report date and row dates, so re-saving the page does not rewrite
+history. The page's own `updated:` line describes ISD's publication; the
+tracker dates Dublin by the check, as it does for an archive capture.
 
 The ingest only writes data files. Rebuild the public pages and check the
 invariants before publishing, as in Recovery:

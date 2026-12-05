@@ -926,3 +926,69 @@ test('a later same-day saved copy advances the recorded check time', async () =>
     fs.rmSync(state.dir, { recursive: true, force: true });
   }
 });
+
+
+test('a newer save of an unchanged list keeps the report date', async () => {
+  const state = setup();
+  const rows = [
+    { date: '2026-12-05', number: '12345678', decision: 'Approved', embassy: 'dublin', date_basis: 'fetched' },
+    { date: '2026-12-05', number: '87654321', decision: 'Refused', embassy: 'dublin', date_basis: 'fetched' }
+  ];
+  fs.writeFileSync(
+    path.join(state.dataDir, 'embassy-dublin.json'),
+    JSON.stringify({
+      decisions: rows,
+      report_date: '2026-12-05',
+      fetched_at: '2026-12-05T10:30:00.000Z',
+      data_status: 'official'
+    })
+  );
+
+  try {
+    const summary = await ingestOffice('dublin', DUBLIN, {
+      ...context(state, '', {}),
+      savedPage: { html: DUBLIN_HTML, capturedAt: '2026-12-12T09:00:00.000Z' }
+    });
+
+    assert.equal(summary.report_date, '2026-12-05', 'the list did not change, so neither does the report date');
+    assert.equal(summary.fetched_at, '2026-12-12T09:00:00.000Z', 'the check time advances');
+    const stored = JSON.parse(fs.readFileSync(path.join(state.dataDir, 'embassy-dublin.json'), 'utf8'));
+    assert.equal(stored.report_date, '2026-12-05');
+    assert.equal(stored.fetched_at, '2026-12-12T09:00:00.000Z');
+    assert.equal(stored.decisions.length, 2, 'rows are not duplicated or re-dated');
+    assert.deepEqual(
+      [...new Set(stored.decisions.map((row) => row.date))],
+      ['2026-12-05']
+    );
+    assert.match(summary.note, /2026-12-12T09:00:00\.000Z/);
+  } finally {
+    fs.rmSync(state.dir, { recursive: true, force: true });
+  }
+});
+
+test('a no-op still registers the office in the manifest', async () => {
+  const state = setup();
+  fs.writeFileSync(
+    path.join(state.dataDir, 'embassy-dublin.json'),
+    JSON.stringify({
+      decisions: [],
+      report_date: '2026-12-05',
+      fetched_at: '2026-12-05T10:30:00.000Z',
+      data_status: 'official'
+    })
+  );
+
+  try {
+    const summary = await ingestOffice('dublin', DUBLIN, {
+      ...context(state, '', {}),
+      savedPage: { html: DUBLIN_HTML, capturedAt: '2026-12-04T10:00:00.000Z' }
+    });
+
+    assert.equal(summary.status, 'official');
+    const registered = state.manifestBySlug.get('dublin');
+    assert.ok(registered, 'main assembles the manifest from this map');
+    assert.equal(registered.report_date, '2026-12-05');
+  } finally {
+    fs.rmSync(state.dir, { recursive: true, force: true });
+  }
+});
