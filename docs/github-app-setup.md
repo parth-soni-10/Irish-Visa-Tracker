@@ -6,7 +6,7 @@ The selected policy is PR-based publishing, not a GitHub App bypass or a broad P
 
 ## Problem
 
-The repository has branch protection on `main` requiring two status checks (`test` and `chrome`) to pass. Scheduled workflows (`scrape.yml`, `track_1g.yml`, `track_permits.yml`, `timelines.yml`) need to commit data updates, but direct pushes to `main` are blocked by branch protection.
+The repository has branch protection on `main` requiring two status checks (`test` and `chrome`) to pass. Scheduled workflows (`scrape.yml`, `track_1g.yml`, `track_permits.yml`) need to commit data updates, but direct pushes to `main` are blocked by branch protection.
 
 ## Solution: PR-Based Publishing
 
