@@ -24,8 +24,8 @@ becomes a tracked issue; this is a record of the gaps, not a backlog promise.
 
 | Item | Why it is open | Next action |
 | --- | --- | --- |
-| Search p95 after the hot-path change | The admin latency view is gone with the admin API, so there is no stored p95 series to re-read. A client-side check after the 2026-12-04 deploy measured p50 62 ms and p95 88 ms over 25 `/api/search` requests, including TLS. | Re-measure from a client after any later search change and record the number in this row. |
-| Python coverage floor | Done: measured 76.3% on Python 3.11 and the required job now fails below 74% for `scraper`, `track_1g`, `track_permits` and `sync_timelines`. | — |
+| Search p95 after the hot-path change | **Done (2026-12-05):** the admin latency view is gone with the admin API, so this is a client burst against the current deploy. 60 distinct numbers (cold cache) measured p50 135 ms, p95 610 ms, p99 760 ms, 0 errors; the field Core Web Vitals gate also passed. p95 is under the 1000 ms target, so no numeric prefix index is needed. | Re-measure after any later search change and record the number here. |
+| Python coverage floor | Done: measured 76.67% on Python 3.11 after the timeline-sync retirement, and the required job fails below 74% for `scraper`, `track_1g` and `track_permits`. | - |
 
 ## Known gaps without an owner yet
 
