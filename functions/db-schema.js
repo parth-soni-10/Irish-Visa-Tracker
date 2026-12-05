@@ -249,7 +249,8 @@ export function resetSchemaCache() {
   schemaPromise = null;
 }
 
-async function isDuplicate(error) {
+/** True when a migration statement failed only because it was already applied. */
+export function isDuplicateColumnError(error) {
   return /duplicate column|already exists/i.test(String(error && error.message));
 }
 
@@ -306,7 +307,7 @@ export async function runMigrations(db) {
         try {
           await db.prepare(sql).run();
         } catch (error) {
-          if (statement.ignoreDuplicate && (await isDuplicate(error))) continue;
+          if (statement.ignoreDuplicate && isDuplicateColumnError(error)) continue;
           console.error(`Migration ${migration.id} statement ${index} failed:`, sql.substring(0, 300));
           console.error('Error:', error.message);
           throw error;
