@@ -255,9 +255,8 @@ test('only the handlers with an unmigrated table still run DDL', () => {
   ]);
 
   const walk = (dir) => fs.readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
-    const full = new URL(entry.name, dir);
     if (entry.isDirectory()) return walk(new URL(`${entry.name}/`, dir));
-    return entry.name.endsWith('.js') ? [full] : [];
+    return entry.name.endsWith('.js') ? [new URL(entry.name, dir)] : [];
   });
 
   for (const file of walk(new URL('../functions/', import.meta.url))) {
@@ -266,15 +265,6 @@ test('only the handlers with an unmigrated table still run DDL', () => {
     if (allowed.has(name)) continue;
     const source = fs.readFileSync(file, 'utf8');
     assert.doesNotMatch(source, /CREATE\s+(TABLE|INDEX)/i, `${name} must not create tables`);
-  }
-});
-
-test('the request handlers no longer run their own DDL', () => {
-  // A CREATE TABLE in a handler is how a fresh database drifted from
-  // production: the table appeared only after that endpoint was first hit.
-  for (const file of ['telegram.js', 'feedback-notify.js']) {
-    const source = fs.readFileSync(new URL(`../functions/${file}`, import.meta.url), 'utf8');
-    assert.doesNotMatch(source, /CREATE\s+TABLE/i, `${file} must not create tables`);
   }
 });
 
