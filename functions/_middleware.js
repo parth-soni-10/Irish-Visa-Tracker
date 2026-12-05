@@ -18,6 +18,7 @@ import { getDb, isPreviewEnvironment } from './db-guard.js';
 const SAFE_METHODS = new Set(['GET', 'HEAD', 'OPTIONS']);
 const READ_ONLY_POST_PATHS = new Set([
   '/api/search',
+  '/api/ask',
   '/api/predict',
   '/api/checklist'
 ]);

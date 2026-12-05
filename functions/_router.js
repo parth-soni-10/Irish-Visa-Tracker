@@ -65,6 +65,7 @@ const OFFICIAL_FEED_PATHS = new Set(["/feed.xml", "/official-file-feed.json"]);
 const CHECKLIST_PATH = "/api/checklist";
 const VFS_APPOINTMENTS_PATH = "/api/vfs/appointments";
 const SEARCH_PATH = "/api/search";
+const ASK_PATH = "/api/ask";
 const ALERTS_PATH = "/api/alerts/run";
 
 const CONFIG_PATH = "/api/config";
@@ -668,6 +669,13 @@ async function handleRequest(request, env, ctx) {
   // Advanced Search
   if (pathname === SEARCH_PATH) {
     const { onRequest } = await import("./api/search.js");
+    const handler = onRequest[request.method] || onRequest.POST;
+    return handler({ request, env });
+  }
+
+  // Natural-language search with citations
+  if (pathname === ASK_PATH) {
+    const { onRequest } = await import("./api/ask.js");
     const handler = onRequest[request.method] || onRequest.POST;
     return handler({ request, env });
   }

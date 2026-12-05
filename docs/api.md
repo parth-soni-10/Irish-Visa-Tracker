@@ -42,6 +42,45 @@ are `application/json; charset=utf-8`; personalized or dynamic responses are
 The digest endpoints (`/api/digest/preview`, `/api/digest/send`) are not public:
 they require `X-Cron-Secret` and are called by the scheduled workflows.
 
+## Natural-language questions
+
+`POST /api/ask` with `{ "question": "approved decisions in New Delhi last month", "limit": 10 }`.
+
+The endpoint is rule-based, not a model. It maps office names, decision words,
+a 6+ digit number and common date phrases to the search filters, then returns:
+
+- `interpretation` - the filters it read, in plain words;
+- `results` - the same row shape as `/api/search`, capped at 20;
+- `citations` - one entry per official file, with `source_url` and `checksum`;
+- `answer` - a sentence built only from the returned rows.
+
+`GET /api/ask` describes the endpoint. It never claims a fact the published
+files cannot support; if no row matches it says so. Rate limit: 120 requests per
+client per minute. The response carries an `ETag`; send `If-None-Match` to get a
+`304` when the answer is unchanged. `tests/evals/ask-evals.json` is the eval set
+and `tests/ask-evals.test.mjs` runs it.
+
+## Verified summaries
+
+`GET /data/verified-summaries.json` contains one statement per office and for the
+latest month. Each statement is assembled from the manifest, the office file and
+the monthly aggregator, and carries the date, source and checksum. Regenerate it
+with `node tools/verified-summaries.mjs --write`.
+
+## Model Context Protocol
+
+`node tools/mcp-server.mjs` (or `npm run mcp`) is a read-only stdio MCP server
+with three tools - `get_freshness`, `search_decisions` and `get_reports` - and
+the resources `tracker://freshness` and `tracker://reports`. It reads the same
+committed data files and never writes.
+
+## Caching
+
+`/api/search` and `/api/ask` return an `ETag` over the response body. A client
+that sends `If-None-Match` with the current value gets a `304` and no body.
+Dynamic and personalized responses stay `Cache-Control: no-store`; the 60-second
+edge cache for an exact number lookup is unchanged.
+
 ## Feeds and files
 
 - `GET /feed.xml` — RSS of official files.

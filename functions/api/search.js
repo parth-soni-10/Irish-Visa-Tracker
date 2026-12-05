@@ -38,6 +38,17 @@ const MAX_QUERY_LENGTH = 200;
 const DEFAULT_LIMIT = 20;
 const MAX_LIMIT = 100;
 
+// A stable validator for an identical response body. The client can revalidate
+// with If-None-Match and get a 304 instead of the same JSON again.
+function etagFor(text) {
+  let hash = 2166136261;
+  for (let index = 0; index < text.length; index += 1) {
+    hash ^= text.charCodeAt(index);
+    hash = Math.imul(hash, 16777619);
+  }
+  return `"${(hash >>> 0).toString(16)}"`;
+}
+
 function normalizeDecision(value) {
   const v = String(value || '').trim().toLowerCase();
   if (v === 'approved' || v === 'granted') return 'Approved';
@@ -532,12 +543,25 @@ async function searchPost(context) {
     if (cacheKey) {
       const hit = await edgeCache.match(cacheKey);
       if (hit) {
-        return new Response(await hit.text(), {
+        const hitText = await hit.text();
+        const hitEtag = etagFor(hitText);
+        if (request.headers.get('If-None-Match') === hitEtag) {
+          return new Response(null, {
+            status: 304,
+            headers: {
+              ETag: hitEtag,
+              'Cache-Control': 'public, max-age=60, s-maxage=60',
+              'X-Search-Cache': 'HIT',
+            },
+          });
+        }
+        return new Response(hitText, {
           status: 200,
           headers: {
             'Content-Type': 'application/json',
             'Cache-Control': 'public, max-age=60, s-maxage=60',
             'X-Search-Cache': 'HIT',
+            ETag: hitEtag,
           },
         });
       }
@@ -641,10 +665,16 @@ async function searchPost(context) {
           'Pragma': 'no-cache',
           'Expires': '0'
         };
-    const response = new Response(JSON.stringify(payload), { headers });
+    const bodyText = JSON.stringify(payload);
+    const etag = etagFor(bodyText);
+    headers.ETag = etag;
+    if (request.headers.get('If-None-Match') === etag) {
+      return new Response(null, { status: 304, headers });
+    }
+    const response = new Response(bodyText, { headers });
     if (cacheKey) {
-      const stored = new Response(JSON.stringify(payload), {
-        headers: { 'Content-Type': 'application/json', 'Cache-Control': 'public, max-age=60, s-maxage=60' }
+      const stored = new Response(bodyText, {
+        headers: { 'Content-Type': 'application/json', 'Cache-Control': 'public, max-age=60, s-maxage=60', ETag: etag }
       });
       await edgeCache.put(cacheKey, stored).catch(() => {});
     }
@@ -897,6 +927,11 @@ export const __searchInternals = {
   loadAllDecisions,
   applySorting,
   decorateResult,
+  applyFilters,
+  fuzzySearch,
+  prepareDecision,
+  normalizeNumber,
+  officeSlugs: OFFICE_SLUGS,
   resetCache() {
     decisionsCache = null;
     officesCache = null;
