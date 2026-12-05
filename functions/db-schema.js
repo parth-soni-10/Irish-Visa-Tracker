@@ -93,6 +93,16 @@ CREATE TABLE IF NOT EXISTS vac_transit_rules (
 
 CREATE INDEX IF NOT EXISTS idx_vac_embassy ON vac_transit_rules(embassy_slug);
 
+CREATE TABLE IF NOT EXISTS admin_tokens (
+  id TEXT PRIMARY KEY,
+  name TEXT NOT NULL,
+  token_hash TEXT NOT NULL UNIQUE,
+  expires_at TEXT,
+  revoked INTEGER DEFAULT 0,
+  last_used_at TEXT,
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
 -- Shared fixed-window counters. A row is keyed by bucket, subject and the
 -- window's UTC epoch milliseconds, so every edge isolate sees the same count.
 CREATE TABLE IF NOT EXISTS rate_limits (
@@ -145,6 +155,16 @@ CREATE TABLE IF NOT EXISTS client_errors (
   created_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
 CREATE INDEX IF NOT EXISTS idx_client_errors_created ON client_errors(created_at);
+
+-- Search timing without request content. One row per /api/search request.
+CREATE TABLE IF NOT EXISTS api_metrics (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  endpoint TEXT NOT NULL,
+  status INTEGER NOT NULL,
+  duration_ms INTEGER NOT NULL,
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+CREATE INDEX IF NOT EXISTS idx_api_metrics_endpoint ON api_metrics(endpoint, created_at);
 `;
 
 /** Strip full-line SQL comments BEFORE splitting on semicolons. Splitting
