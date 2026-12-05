@@ -37,7 +37,7 @@ export const LEGACY_TABLES = Object.freeze([
   'embassy_decisions',
   'api_logs',
   'error_logs',
-  // Created and written only by the retired admin API. Migration 4 drops them;
+  // Created and written only by the retired admin API. Migration 5 drops them;
   // they stay listed so an inventory of an older export still classifies them.
   'api_metrics',
   'admin_audit',
@@ -52,27 +52,34 @@ function readText(file) {
   }
 }
 
-function tableNamesFrom(sql) {
+/** Tables the current code leaves in place: apply CREATE and DROP statements in
+ *  the order they run, so a table created by the frozen migration-1 text and
+ *  dropped by a later migration is not reported as active. */
+export function tableLifecycle(sql) {
+  const text = String(sql || '').replace(/^\s*--.*$/gm, '');
+  const pattern = /\b(CREATE|DROP)\s+TABLE\s+(?:IF\s+(?:NOT\s+)?EXISTS\s+)?["'`]?([a-z_][a-z0-9_]*)["'`]?/gi;
   const names = new Set();
-  const pattern = /CREATE\s+TABLE\s+(?:IF\s+NOT\s+EXISTS\s+)?["'`]?([a-z_][a-z0-9_]*)["'`]?/gi;
   let match;
-  while ((match = pattern.exec(String(sql || '')))) names.add(match[1].toLowerCase());
+  while ((match = pattern.exec(text))) {
+    const name = match[2].toLowerCase();
+    if (name === 'if' || name === 'not' || name === 'exists') continue;
+    if (match[1].toUpperCase() === 'DROP') names.delete(name);
+    else names.add(name);
+  }
   return names;
 }
 
 export function activeTables(root = ROOT) {
-  const names = new Set();
-  for (const file of [path.join(root, 'schema.sql'), path.join(root, 'functions', 'db-schema.js')]) {
-    // Comments in schema.sql discuss `CREATE TABLE IF` on a wrapped line, which
-    // a raw regex reads as a table named "if". Strip comment lines first.
-    const sql = readText(file).replace(/^\s*--.*$/gm, '');
-    for (const name of tableNamesFrom(sql)) {
-      if (name !== 'if' && name !== 'not' && name !== 'exists') names.add(name);
-    }
-  }
+  // schema.sql is the readable reference, db-schema.js carries the migrations;
+  // read them in that order so a later DROP still wins.
+  const sql = ['schema.sql', 'functions/db-schema.js']
+    .map((name) => readText(path.join(root, name)))
+    .join('\n');
+  const names = tableLifecycle(sql);
   names.add('schema_migrations');
   return [...names].sort();
 }
+
 
 function walk(dir, files = []) {
   for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
