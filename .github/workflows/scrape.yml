@@ -69,7 +69,7 @@ jobs:
       - name: Set up Node
         uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
         with:
-          # tests/push.test.mjs uses node:sqlite, which Node 20 does not ship.
+          # tests/db-schema-fresh.test.mjs uses node:sqlite, which Node 20 does not ship.
           # Keep this in step with the version the Tests workflow uses.
           node-version: '22'
 

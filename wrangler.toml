@@ -20,18 +20,14 @@ name = "irishvisaupdatetracker"
 pages_build_output_dir = ".pages-dist"
 compatibility_date = "2026-10-01"
 
-# Web Push (functions/push.js -> web-push) signs VAPID requests with JWS,
-# which imports Node's stream/util/crypto built-ins. The nodejs_compat flag
-# supplies those; every other handler still uses only fetch, D1 and assets.
-compatibility_flags = ["nodejs_compat"]
+# No compatibility flags: every Function uses only fetch, D1, Web Crypto and
+# the Pages asset binding. Browser push and its web-push/Node shim were
+# removed on 2026-12-05.
 
-# Note: Cron triggers for scheduled scraping are not supported in Pages Functions.
-# The separate monitoring Worker has its own config at monitoring/wrangler.toml;
-# it is configured but not deployed.
-# Scheduled scraping should be handled via:
-# 1. GitHub Actions workflow (.github/workflows/ml-retrain.yml) for ML retraining
-# 2. External cron service (cron-job.org, etc.) calling the scraper endpoints
-# 3. Separate Cloudflare Worker with Cron Triggers for scraping
+# There is no cron trigger and no monitoring Worker. Scheduled work runs in
+# GitHub Actions (scrape.yml, track_1g.yml, track_permits.yml, monitor.yml and
+# the other workflows in .github/workflows/); Pages Functions only serve
+# requests.
 
 # The submissions store: the `submissions` table the handler creates lazily
 # (schema.sql is a reference copy).

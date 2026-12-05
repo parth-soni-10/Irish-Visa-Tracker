@@ -78,7 +78,7 @@ const CORRECTIONS_LINK = { href: '/corrections', label: 'Correction ledger' };
 const RETIRED_FILES = new Set([
   'all-pages.html', 'after-approval.html', 'after-refusal.html',
   'new-delhi-or-dublin.html', 'vfs-reference-vs-application-number.html',
-  'agent-widget.html', 'data-study.html', 'press.html', 'whats-new.html',
+  'agent-widget.html', 'press.html', 'whats-new.html',
 ]);
 
 export const PAGES = [
@@ -96,6 +96,8 @@ export const PAGES = [
   { file: 'dublin-visa-decisions.html', route: '/dublin-visa-decisions', current: '/', skip: 'content' },
   { file: 'about.html', route: '/about', current: '/about', skip: 'content' },
   { file: 'data.html', route: '/data', current: null, skip: 'content' },
+  // The study serves on its own URL; the /data#study anchor is the merged copy.
+  { file: 'data-study.html', route: '/data-study', current: null, skip: 'content' },
   { file: 'embed.html', route: '/embed', current: null, skip: 'content' },
   { file: 'reports.html', route: '/reports', current: '/reports', skip: 'content' },
   { file: 'when-are-visa-decisions-published.html', route: '/when-are-visa-decisions-published', current: '/when-are-visa-decisions-published', skip: 'content' },

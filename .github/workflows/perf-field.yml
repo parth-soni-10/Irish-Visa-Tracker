@@ -4,6 +4,10 @@ name: Field Core Web Vitals
 # This job reads Cloudflare Web Analytics RUM for the deployed origin and fails
 # when a device or path is outside Google's Good band at p75 or p95.
 #
+# The trailing-week gate is followed by a report-only window that starts at the
+# deployed /build-info.json build, so a red run names whether the live build or
+# an earlier one owns the failing rows.
+#
 # It reads CLOUDFLARE_ANALYTICS_TOKEN (Account -> Account Analytics -> Read,
 # plus Account -> Account Settings -> Read for the Web Analytics site list) and
 # CLOUDFLARE_ACCOUNT_ID. CLOUDFLARE_API_TOKEN is the Pages/D1 deploy token and
@@ -86,6 +90,22 @@ jobs:
           echo "Gating the trailing week since $since${until:+ until $until}"
           node tools/cloudflare-analytics.mjs --since="$since" ${until:+--until="$until"} --by=all --gate --write-field --markdown | tee field-report.txt
 
+      - name: Report the window since the last production deploy
+        # The trailing week spans whichever build is live and the one before it,
+        # so a red run cannot name the build at fault. The deployed
+        # /build-info.json dates the build that is actually live and this window
+        # starts there. It never gates: too few sessions since a deploy is
+        # unmeasured, not a regression.
+        if: always() && steps.creds.outputs.available == 'true'
+        continue-on-error: true
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_ANALYTICS_TOKEN || secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID || vars.CLOUDFLARE_ACCOUNT_ID }}
+          WEEKLY_GATE: ${{ steps.field.outcome == 'failure' && 'failed' || 'passed' }}
+        run: |
+          node tools/cloudflare-analytics.mjs --deploy-window --by=all --write-field --markdown --weekly="$WEEKLY_GATE" > field-deploy.txt 2>&1 || true
+          cat field-deploy.txt
+
       - name: Record the 28-day trend
         # The deploy window answers "did this build regress?"; the month is the
         # trend a single deploy cannot show. It never gates.
@@ -101,7 +121,7 @@ jobs:
         if: always() && steps.creds.outputs.available == 'true'
         run: |
           {
-            echo "### Field Core Web Vitals (current deploy p75 + p95)"
+            echo "### Field Core Web Vitals (trailing week, p75 + p95)"
             echo ""
             echo '```'
             cat field-report.txt 2>/dev/null || echo 'No report was produced.'
@@ -114,6 +134,14 @@ jobs:
               cat field-trend.txt
               echo '```'
             fi
+            if [ -s field-deploy.txt ]; then
+              echo ""
+              echo "### Since the last production deploy (not gated)"
+              echo ""
+              echo '```'
+              cat field-deploy.txt
+              echo '```'
+            fi
           } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Upload the field snapshot
@@ -124,6 +152,7 @@ jobs:
           path: |
             perf/field-*.json
             field-report.txt
+            field-deploy.txt
           if-no-files-found: warn
 
       - name: Fail on a regression
