@@ -104,8 +104,6 @@ export const LEGACY_REDIRECTS = new Map([
   ["/vfs-reference-vs-application-number.html", "/help#vfs-reference-vs-application-number"],
   ["/agent-widget", "/embed#agent-widget"],
   ["/agent-widget.html", "/embed#agent-widget"],
-  ["/data-study", "/data#study"],
-  ["/data-study.html", "/data#study"],
   ["/press", "/about#press"],
   ["/press.html", "/about#press"],
   ["/whats-new", "/about#whats-new"],
