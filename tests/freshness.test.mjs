@@ -226,7 +226,7 @@ test("citation pages use the oldest office check, not the newest build date", as
     first === last
       ? `offices last successfully checked ${longDate(first)}`
       : `offices last successfully checked ${longDate(first)} to ${longDate(last)}`;
-  for (const file of ["data.html", "data-study.html", "press.html"]) {
+  for (const file of ["data.html", "about.html"]) {
     const html = await readPage(file);
     assert.ok(html.includes(copy), `${file} should cite the office check date(s)`);
     if (first !== last) {

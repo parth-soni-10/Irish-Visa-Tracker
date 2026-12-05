@@ -79,6 +79,8 @@ test("search results distinguish tracker observations from official report rows 
   assert.equal(trackerResult.freshness_status, 'official');
   assert.equal(trackerResult.official_data_through, newDelhi.official_data_through);
   assert.equal(trackerResult.source_file, null);
+  assert.equal(trackerResult.checksum, null);
+  assert.equal(trackerResult.date_confidence, 'observed');
   assert.ok(trackerResult.source_url);
   assert.equal(trackerResult.last_success_label, newDelhi.last_success_label);
   // Search must mirror the freshness the site publishes for the office, not
@@ -101,6 +103,9 @@ test("search results distinguish tracker observations from official report rows 
   assert.equal(officialResult.source_label, 'Official report');
   assert.equal(officialResult.report_date, newDelhi.official_data_through);
   assert.equal(officialResult.source_file, official.source_file);
+  assert.equal(officialResult.checksum, official.checksum);
+  assert.equal(officialResult.date_confidence, 'official');
+  assert.equal(officialPayload.offices['new-delhi'].checksum, official.checksum);
   assert.equal(officialResult.last_success_label, newDelhi.last_success_label);
 })();
   await (async () => {

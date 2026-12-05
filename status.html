@@ -98,7 +98,6 @@
           <div class="sitebar-more-panel">
             <a href="/status" aria-current="page">Data status</a>
             <a href="/monthly-report">Monthly report</a>
-            <a href="/data-study">Data study</a>
             <a href="/reports">Report archive</a>
             <a href="/when-are-visa-decisions-published">Publication schedule</a>
             <a href="/refusal-reasons">Refusal reasons</a>
@@ -111,7 +110,6 @@
             <a href="/contact">Contact</a>
             <a href="/privacy">Privacy</a>
             <a href="/terms">Terms</a>
-            <a href="/agent-widget">Agent widget</a>
             <a href="/seasonal">Seasonal guides</a>
           </div>
         </details>
@@ -153,7 +151,6 @@
           <p class="sitebar-mobile-title">More</p>
           <a href="/status" aria-current="page">Data status</a>
           <a href="/monthly-report">Monthly report</a>
-          <a href="/data-study">Data study</a>
           <a href="/reports">Report archive</a>
           <a href="/when-are-visa-decisions-published">Publication schedule</a>
           <a href="/refusal-reasons">Refusal reasons</a>
@@ -166,7 +163,6 @@
           <a href="/contact">Contact</a>
           <a href="/privacy">Privacy</a>
           <a href="/terms">Terms</a>
-          <a href="/agent-widget">Agent widget</a>
           <a href="/seasonal">Seasonal guides</a>
           <p class="sitebar-mobile-title">Preferences</p>
           <div class="sitebar-pref-row">
@@ -216,7 +212,7 @@
 
     <section id="office-coverage">
       <h2>Is each office current?</h2>
-      <p class="small-note">For each office: what its latest official file means for a search, when that report was published, and when the tracker last read it successfully. Open <strong>Provenance and counts</strong> for the last attempt, official data-through date, decision count, approved share and observation lag. Times follow your time-zone preference; local time is the default and UTC is available in Preferences. Beijing and Dublin publish live snapshots, not dated reports. <strong>Table generated</strong> <time id="latest-reports-generated" datetime="2026-12-04T22:09:46.367Z" data-iv-time="2026-12-04T22:09:46.367Z" data-iv-time-format="full">4 Dec 2026, 22:09 UTC</time>; the manifest remains the machine-readable source.</p>
+      <p class="small-note">For each office: what its latest official file means for a search, when that report was published, and when the tracker last read it successfully. Open <strong>Provenance and counts</strong> for the last attempt, official data-through date, decision count, approved share and observation lag. Times follow your time-zone preference; local time is the default and UTC is available in Preferences. Beijing and Dublin publish live snapshots, not dated reports. <strong>Table generated</strong> <time id="latest-reports-generated" datetime="2026-12-05T00:11:49.715Z" data-iv-time="2026-12-05T00:11:49.715Z" data-iv-time-format="full">5 Dec 2026, 00:11 UTC</time>; the manifest remains the machine-readable source.</p>
       <div class="compare-table-wrap" role="region" aria-label="Office coverage and search impact" tabindex="0">
         <table class="compare-table status-table">
           <caption>Current office coverage, latest official report, last successful check and provenance</caption>
@@ -237,6 +233,71 @@
             <tr data-freshness-slug="dublin" data-freshness-view="status"><td><a href="/dublin-visa-decisions"><strong>Dublin</strong></a> <button type="button" class="small-note" data-office-alerts="dublin" aria-label="Get updates: Dublin publication updates on Telegram" hidden>Get updates</button><br><span class="status-pill is-error" data-freshness-status title="The Dublin source was unavailable at the last check (last successful check 30 Nov 2026, 10:19 UTC); the latest official report shown is 30 November 2026.">Source unavailable</span></td><td data-label="What this means for your search"><span data-freshness-impact>The Dublin source was unavailable at the last check. The latest official report is 30 November 2026. A decision published after that may not appear in a search yet.</span><br><span class="small-note" data-freshness-age>4 days old at last build · Due since 1 Dec 2026</span></td><td data-label="Latest official report"><time datetime="2026-11-30">30 November 2026</time></td><td data-label="Last office file check"><time datetime="2026-11-30T10:19:32.968Z" data-iv-time="2026-11-30T10:19:32.968Z" data-iv-time-format="full">30 Nov 2026, 10:19 UTC</time></td><td data-label="Details"><details><summary>Provenance and counts</summary><dl class="status-details"><dt>Official data through</dt><dd>30 November 2026</dd><dt>Last office file check</dt><dd><time datetime="2026-11-30T10:19:32.968Z" data-iv-time="2026-11-30T10:19:32.968Z" data-iv-time-format="full">30 Nov 2026, 10:19 UTC</time></dd><dt>Last attempt</dt><dd><time datetime="2026-12-04T15:15:32.774Z" data-iv-time="2026-12-04T15:15:32.774Z" data-iv-time-format="full">4 Dec 2026, 15:15 UTC</time></dd><dt>Decisions in report</dt><dd>4,848</dd><dt>Approved share</dt><dd>61.6%</dd><dt>Searchable in tracker</dt><dd>30 November 2026 (latest snapshot only)</dd><dt>Observation lag</dt><dd>Median 0 days (range 0–0; 18 reports)</dd></dl></details></td></tr></tbody>
         </table>
       </div>
+    </section>
+
+    <section id="quality">
+      <h2>How complete and how fresh is each archive?</h2>
+      <p class="small-note">The coverage table answers whether the latest file is current. This table answers how much history the archive holds, how long the tracker took to observe each report, and whether a published outcome was later corrected. Counts come from <a href="/data/reports/index.json">the report archive</a> and <a href="/data/freshness.json">freshness.json</a>.</p>
+      <!-- quality-scorecard:start --><div class="compare-table-wrap" role="region" aria-label="Data quality by office" tabindex="0">
+    <table class="compare-table status-table">
+      <caption>Archive coverage, observation lag, corrections and health by office</caption>
+      <thead><tr><th scope="col">Office</th><th scope="col">Archived reports</th><th scope="col">Newest report</th><th scope="col">Observation lag</th><th scope="col">Corrected outcomes</th><th scope="col">Health</th></tr></thead>
+      <tbody><tr>
+      <th scope="row"><a href="/new-delhi-visa-decisions">New Delhi</a></th>
+      <td>17</td>
+      <td><time datetime="2026-12-03">2026-12-03</time></td>
+      <td>Median 2 days <span class="small-note">(1-5 days; 17 reports)</span></td>
+      <td>1</td>
+      <td>Report overdue</td>
+    </tr>
+<tr>
+      <th scope="row"><a href="/beijing-visa-decisions">Beijing</a></th>
+      <td>3</td>
+      <td><time datetime="2026-12-01">2026-12-01</time></td>
+      <td>Median 9 days <span class="small-note">(1-17 days; 3 reports)</span></td>
+      <td>2</td>
+      <td>Live snapshot</td>
+    </tr>
+<tr>
+      <th scope="row"><a href="/abu-dhabi-visa-decisions">Abu Dhabi</a></th>
+      <td>13</td>
+      <td><time datetime="2026-12-04">2026-12-04</time></td>
+      <td>Median 6 days <span class="small-note">(0-10 days; 5 reports)</span></td>
+      <td>0</td>
+      <td>Official</td>
+    </tr>
+<tr>
+      <th scope="row"><a href="/abuja-visa-decisions">Abuja</a></th>
+      <td>29</td>
+      <td><time datetime="2026-11-21">2026-11-21</time></td>
+      <td>Median 26 days <span class="small-note">(10-67 days; 4 reports)</span></td>
+      <td>0</td>
+      <td>Report overdue</td>
+    </tr>
+<tr>
+      <th scope="row"><a href="/ankara-visa-decisions">Ankara</a></th>
+      <td>4</td>
+      <td><time datetime="2026-11-29">2026-11-29</time></td>
+      <td>Median 9 days <span class="small-note">(2-15 days; 4 reports)</span></td>
+      <td>0</td>
+      <td>Official</td>
+    </tr>
+<tr>
+      <th scope="row"><a href="/dublin-visa-decisions">Dublin</a></th>
+      <td>3</td>
+      <td><time datetime="2026-11-30">2026-11-30</time></td>
+      <td>Median 0 days <span class="small-note">(0 days; 18 reports)</span></td>
+      <td>0</td>
+      <td>Source unavailable</td>
+    </tr></tbody>
+    </table>
+  </div><!-- quality-scorecard:end -->
+    </section>
+
+    <section id="source-fallbacks">
+      <h2>How each office source was read</h2>
+      <p class="small-note">The tracker prefers the live official source. When it is unreachable it can fall back to an Internet Archive capture, and for some offices to the browser path. The last source-contract probe records which path was used, if any.</p>
+      <!-- source-fallbacks:start --><p class="small-note">No office needed an archive or browser fallback in the last source-contract probe. A fallback is recorded here when the live source is unreachable and the tracker reads a stored copy instead.</p><!-- source-fallbacks:end -->
     </section>
 
     <section id="data-streams">
@@ -560,11 +621,8 @@
           <li><a href="/data">Open data</a></li>
           <li><a href="/about#method">Method &amp; sources</a></li>
           <li><a href="/monthly-report">Monthly report</a></li>
-          <li><a href="/data-study">Data study</a></li>
           <li><a href="/reports">Report archive</a></li>
           <li><a href="/when-are-visa-decisions-published">Publication schedule</a></li>
-          <li><a href="/press">Press &amp; citation</a></li>
-          <li><a href="/whats-new">What’s new</a></li>
           <li><a href="/embed">Embed badge</a></li>
         </ul>
       </div>
@@ -592,7 +650,7 @@
       </div>
     </div>
     <div class="sitebar-footer-bottom">
-      <p class="sitebar-footer-index"><strong>All pages index:</strong> <a href="/all-pages">every office, report and guide</a> &middot; <a href="/sitemap.xml">XML sitemap</a></p>
+      <p class="sitebar-footer-index"><strong>Sitemap:</strong> <a href="/sitemap.xml">every office, report and guide</a></p>
       <p>&copy; 2026 Parth Soni &middot; Dublin, Ireland</p>
     </div>
   </footer>

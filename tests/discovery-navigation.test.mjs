@@ -22,9 +22,8 @@ test("office pages expose a visible breadcrumb and a related-pages path (+2 more
   for (const slug of OFFICES) {
     const html = await page(`${slug}-visa-decisions.html`);
     assert.match(html, /<nav class="breadcrumbs" aria-label="Breadcrumb">/, `${slug}: no visible breadcrumb`);
-    assert.ok(html.includes('href="/all-pages#visa-offices"'), `${slug}: no office-hub breadcrumb link`);
-    assert.ok(html.includes('aria-current="page"'), `${slug}: breadcrumb has no current page`);
-    assert.ok(html.includes('aria-label="Related pages"'), `${slug}: no related-pages landmark`);
+    assert.ok(html.includes('href="/"'), `${slug}: no home breadcrumb link`);    assert.ok(html.includes('aria-current="page"'), `${slug}: breadcrumb has no current page`);
+    assert.ok(!html.includes('aria-label="Related pages"'), `${slug}: duplicated related-pages block`);
     assert.ok(html.includes(`href="/reports/${slug}"`), `${slug}: related pages do not link the report archive`);
     assert.ok(html.includes('"@type": "BreadcrumbList"'), `${slug}: missing BreadcrumbList schema`);
   }

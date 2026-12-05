@@ -33,6 +33,8 @@ export const GENERATED_REGIONS = Object.freeze([
   { name: 'freshness history', pattern: /<!-- freshness-history:start -->[\s\S]*?<!-- freshness-history:end -->/i },
   { name: 'freshness footer', pattern: /<!-- freshness-footer:start -->[\s\S]*?<!-- freshness-footer:end -->/i },
   { name: 'reliability streams', pattern: /<!-- reliability-streams:start -->[\s\S]*?<!-- reliability-streams:end -->/i },
+  { name: 'quality scorecard', pattern: /<!-- quality-scorecard:start -->[\s\S]*?<!-- quality-scorecard:end -->/i, optional: true },
+  { name: 'source fallbacks', pattern: /<!-- source-fallbacks:start -->[\s\S]*?<!-- source-fallbacks:end -->/i, optional: true },
 ]);
 
 // The build stamps a new time on every run; that alone must not dirty the repo.
@@ -49,7 +51,13 @@ export function syncStatusPage({ dist = DIST, target = ROOT_STATUS } = {}) {
   for (const region of GENERATED_REGIONS) {
     const source = built.match(region.pattern);
     const existing = next.match(region.pattern);
-    if (!source || !existing) return { synced: false, reason: `missing-${region.name}` };
+    // A template from an older build may not carry a newly added region yet;
+    // skip it instead of failing the whole sync. The original regions stay
+    // required so a broken template is still reported.
+    if (!source || !existing) {
+      if (region.optional) continue;
+      return { synced: false, reason: `missing-${region.name}` };
+    }
     if (source[0] === existing[0]) continue;
     changed.push(region.name);
     // A string replacement would expand `$&`-style patterns inside the table.

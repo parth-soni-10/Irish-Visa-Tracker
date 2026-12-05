@@ -926,10 +926,13 @@ function todayPage(data) {
   const changeRows = fresh.map((office) => {
     const { latest, previous } = changeBySlug.get(office.slug) || {};
     if (!latest) {
-      return `<tr>\n            <th scope="row"><a href="/${esc(office.slug)}-visa-decisions">${esc(todayOfficeAnchor(office))}</a></th>\n            <td data-label="Latest file">—</td>\n            <td data-label="Previous file">—</td>\n            <td data-label="Decisions">—</td>\n            <td data-label="Approved">—</td>\n            <td data-label="Refused">—</td>\n          </tr>`;
+      return `<tr>\n            <th scope="row"><a href="/${esc(office.slug)}-visa-decisions">${esc(todayOfficeAnchor(office))}</a></th>\n            <td data-label="Latest file">-</td>\n            <td data-label="Previous file">-</td>\n            <td data-label="Decisions">-</td>\n            <td data-label="Approved">-</td>\n            <td data-label="Refused">-</td>\n            <td data-label="Added">-</td>\n            <td data-label="Removed">-</td>\n            <td data-label="Corrected">-</td>\n          </tr>`;
     }
     const latestDate = String(latest.report_date || '').slice(0, 10);
-    return `<tr>\n            <th scope="row"><a href="/${esc(office.slug)}-visa-decisions">${esc(todayOfficeAnchor(office))}</a></th>\n            <td data-label="Latest file"><time datetime="${latestDate}">${esc(longDate(latestDate))}</time></td>\n            <td data-label="Previous file">${previous ? `<time datetime="${String(previous.report_date || '').slice(0, 10)}">${esc(longDate(previous.report_date))}</time>` : 'No earlier distinct file'}</td>\n            <td data-label="Decisions">${changeCell(latest, previous, 'decisions')}</td>\n            <td data-label="Approved">${changeCell(latest, previous, 'approved')}</td>\n            <td data-label="Refused">${changeCell(latest, previous, 'refused')}</td>\n          </tr>`;
+    const added = latest.added == null ? '-' : signed(Number(latest.added) || 0);
+    const removed = latest.removed == null ? '-' : signed(-Math.abs(Number(latest.removed) || 0));
+    const corrected = Array.isArray(latest.changed) ? num(latest.changed.length) : '0';
+    return `<tr>\n            <th scope="row"><a href="/${esc(office.slug)}-visa-decisions">${esc(todayOfficeAnchor(office))}</a></th>\n            <td data-label="Latest file"><time datetime="${latestDate}">${esc(longDate(latestDate))}</time></td>\n            <td data-label="Previous file">${previous ? `<time datetime="${String(previous.report_date || '').slice(0, 10)}">${esc(longDate(previous.report_date))}</time>` : 'No earlier distinct file'}</td>\n            <td data-label="Decisions">${changeCell(latest, previous, 'decisions')}</td>\n            <td data-label="Approved">${changeCell(latest, previous, 'approved')}</td>\n            <td data-label="Refused">${changeCell(latest, previous, 'refused')}</td>\n            <td data-label="Added">${added}</td>\n            <td data-label="Removed">${removed}</td>\n            <td data-label="Corrected">${corrected}</td>\n          </tr>`;
   }).join('\n');
   const noNewToday = fresh
     .map((office) => ({ office, latest: (changeBySlug.get(office.slug) || {}).latest }))
@@ -1043,7 +1046,7 @@ function todayPage(data) {
       <div class="table-wrap" role="region" aria-label="Change since each office's previous official report" tabindex="0">
         <table class="office-table stack-table">
           <caption>Latest distinct file from each office compared with the one before it, as of ${esc(longDate(today))}</caption>
-          <thead><tr><th scope="col">Office</th><th scope="col">Latest file</th><th scope="col">Previous file</th><th scope="col">Decisions</th><th scope="col">Approved</th><th scope="col">Refused</th></tr></thead>
+          <thead><tr><th scope="col">Office</th><th scope="col">Latest file</th><th scope="col">Previous file</th><th scope="col">Decisions</th><th scope="col">Approved</th><th scope="col">Refused</th><th scope="col">Added</th><th scope="col">Removed</th><th scope="col">Corrected</th></tr></thead>
           <tbody>
 ${changeRows}
           </tbody>
@@ -1427,7 +1430,7 @@ function dataPage(data) {
           </tbody>
         </table>
       </div>
-      <p class="small-note">Every archive entry carries its own <code>checksum</code>, <code>source_file</code> and <code>fetched_at</code> in <a href="/data/reports/index.json"><code>reports/index.json</code></a>, so a row can be traced to the official artifact that produced it.</p>
+      <p class="small-note">Every archive entry carries its own <code>checksum</code>, <code>source_file</code> and <code>fetched_at</code> in <a href="/data/reports/index.json"><code>reports/index.json</code></a>, so a row can be traced to the official artifact that produced it. Visa type and nationality are deliberately absent: no office decision file prints them per application, so the tracker never infers a category from an application number.</p>
     </section>
 
     <section>

@@ -15,6 +15,8 @@ import { splitCssForFirstPaint } from './css-split.mjs';
 import { buildInsightPages } from './insight-pages.mjs';
 import { buildGrowthPages } from './growth-pages.mjs';
 import { buildMonthlyPages } from './monthly-pages.mjs';
+import { mergePages } from './merge-pages.mjs';
+import { injectStatusQuality } from './status-quality.mjs';
 import { buildSocialCards } from './social-cards.mjs';
 import { buildLastmodMap, updateSitemap } from './sitemap-lastmod.mjs';
 import { splitSitemap } from './sitemap-index.mjs';
@@ -1924,6 +1926,8 @@ async function main() {
   injectLiveSummary();
   injectOfficePages();
   injectOfficeFreshness();
+  const statusQuality = injectStatusQuality({ assetsRootDir, distDir });
+  console.log(`Status quality blocks: ${statusQuality.written ? 'injected' : `skipped (${statusQuality.reason})`}.`);
   injectLatestReports();
   // The committed source status page feeds local tests and diffs; keep its
   // injected report rows on the same data as the deployed copy.
@@ -1963,6 +1967,12 @@ async function main() {
   const monthly = await buildMonthlyPages({ assetsRootDir, distDir });
   console.log(`Monthly report: ${monthly.pages} pages, latest ${monthly.latestMonth}, ${monthly.months.length} archived month(s).`);
 
+  // Fold the retired duplicate pages into their surviving surface and remove
+  // them from the deployed tree and sitemap.
+  const consolidated = mergePages(distDir);
+  console.log(`Page consolidation: ${consolidated.merged} section(s) merged, ` +
+    `${consolidated.removed} retired file(s) removed, ${consolidated.sitemapRemoved} sitemap URL(s) pruned.`);
+
   // The shared cover used to be inserted by site-chrome.js after paint, so
   // every later element moved. Build the same wrapper into the HTML instead.
   const covers = wrapPageCoversInDir(distDir);
@@ -1998,12 +2008,12 @@ async function main() {
   /** Inject hreflang tags for top source countries. */
 function injectHreflang({ distDir }) {
   const HREFLANG_MAP = {
-    'en-IN': ['/new-delhi-visa-decisions', '/refusal-reasons/new-delhi', '/wait-times'],
-    'en-CN': ['/beijing-visa-decisions', '/refusal-reasons/beijing', '/wait-times'],
-    'en-AE': ['/abu-dhabi-visa-decisions', '/refusal-reasons/abu-dhabi', '/wait-times'],
-    'en-NG': ['/abuja-visa-decisions', '/refusal-reasons/abuja', '/wait-times'],
-    'en-TR': ['/ankara-visa-decisions', '/refusal-reasons/ankara', '/wait-times'],
-    'en-PK': ['/dublin-visa-decisions', '/refusal-reasons/dublin', '/wait-times'],
+    'en-IN': ['/new-delhi-visa-decisions', '/refusal-reasons#new-delhi', '/wait-times'],
+    'en-CN': ['/beijing-visa-decisions', '/refusal-reasons#beijing', '/wait-times'],
+    'en-AE': ['/abu-dhabi-visa-decisions', '/refusal-reasons#abu-dhabi', '/wait-times'],
+    'en-NG': ['/abuja-visa-decisions', '/refusal-reasons#abuja', '/wait-times'],
+    'en-TR': ['/ankara-visa-decisions', '/refusal-reasons#ankara', '/wait-times'],
+    'en-PK': ['/dublin-visa-decisions', '/refusal-reasons#dublin', '/wait-times'],
     'x-default': ['/'],
   };
   const pages = [

@@ -225,8 +225,8 @@ test("daily summaries is scoped to New Delhi and links the cross-office view (+2
     assert.ok(html.includes(text), `${id} heading is missing`);
   }
   assert.match(html, /<strong>Last reviewed:<\/strong> <time datetime="2026-11-24">24 November 2026<\/time>/);
-  assert.match(html, /href="\/after-approval">after approval<\/a>/);
-  assert.match(html, /href="\/after-refusal">after a refusal<\/a>/);
+  assert.match(html, /href="\/approved-or-refused#after-approval">after approval<\/a>/);
+  assert.match(html, /href="\/approved-or-refused#after-refusal">after a refusal<\/a>/);
   assert.match(html, /href="\/find-my-office">find my office<\/a>/);
   assert.match(html, /href="\/irish-visa-decisions-today">cross-office file dates<\/a>/);
 

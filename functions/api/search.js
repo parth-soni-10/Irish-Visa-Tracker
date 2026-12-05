@@ -142,6 +142,8 @@ function decorateResult(row, office) {
   row.source_url = office.source_url || '';
   row.source_file = isTracker ? null : (office.source_file || null);
   row.source_name = office.source_name || '';
+  row.checksum = isTracker ? null : (office.checksum || null);
+  row.date_confidence = isTracker ? 'observed' : row.source === 'official' ? 'official' : 'unverified';
   row.official_report_date = office.report_date || null;
   row.observed_date = isTracker ? row.date : null;
   row.observed_at = isTracker ? row.date : (office.last_success_at || null);
@@ -169,11 +171,20 @@ async function loadIndexedDecisions(request, env) {
   if (!index || !Array.isArray(index.offices) || !Array.isArray(index.rows) || !index.rows.length) {
     return null;
   }
-  const [manifest, freshness] = await Promise.all([
+  const [manifest, freshness, reports] = await Promise.all([
     loadJson(env, request, '/data/data_manifest.json'),
-    loadJson(env, request, '/data/freshness.json')
+    loadJson(env, request, '/data/freshness.json'),
+    loadJson(env, request, '/data/reports/index.json')
   ]);
   if (!manifest || !Array.isArray(manifest.offices)) return null;
+
+  const checksumBySlug = Object.create(null);
+  for (const [slug, list] of Object.entries((reports && reports.offices) || {})) {
+    const latest = (Array.isArray(list) ? list : [])
+      .slice()
+      .sort((a, b) => String(b && b.report_date).localeCompare(String(a && a.report_date)))[0];
+    if (latest && latest.checksum) checksumBySlug[slug] = latest.checksum;
+  }
 
   const freshBySlug = Object.create(null);
   for (const office of (freshness && freshness.offices) || []) {
@@ -189,6 +200,7 @@ async function loadIndexedDecisions(request, env) {
       source_url: entry.source_url || '',
       source_file: entry.source_file || '',
       source_name: entry.source_name || '',
+      checksum: checksumBySlug[entry.slug] || null,
       report_date: entry.report_date || fresh.report_date || null,
       official_data_through: fresh.official_data_through || entry.report_date || null,
       observed_data_through: fresh.observed_data_through || null,
@@ -282,6 +294,7 @@ async function loadAllDecisions(request, env) {
       source_url: data.source_url || '',
       source_file: data.source_file || '',
       source_name: data.source_name || '',
+      checksum: data.checksum || null,
       report_date: reportDate,
       official_data_through: fresh.official_data_through || reportDate,
       observed_data_through: fresh.observed_data_through || null,
@@ -457,6 +470,32 @@ async function searchPost(context) {
       return invalid(`Unknown sort "${String(sort).slice(0, 24)}".`, { sort_options: SORT_OPTIONS });
     }
     
+    // A single application number is identical for every visitor and changes
+    // only when a new file is deployed. Cache that exact lookup at the edge for
+    // 60 seconds instead of rescanning the corpus for each visitor.
+    const numberLookup = hasQuery
+      && /^\d{6,}$/.test(String(query).trim())
+      && Object.keys(filters).length === 0
+      && limit <= 10
+      && offset === 0;
+    const edgeCache = typeof caches !== 'undefined' && caches.default ? caches.default : null;
+    const cacheKey = numberLookup && edgeCache
+      ? new Request(`https://search-cache.invalid/number/${encodeURIComponent(String(query).trim())}?limit=${limit}&sort=${encodeURIComponent(sort)}`, { method: 'GET' })
+      : null;
+    if (cacheKey) {
+      const hit = await edgeCache.match(cacheKey);
+      if (hit) {
+        return new Response(await hit.text(), {
+          status: 200,
+          headers: {
+            'Content-Type': 'application/json',
+            'Cache-Control': 'public, max-age=60, s-maxage=60',
+            'X-Search-Cache': 'HIT',
+          },
+        });
+      }
+    }
+
     // Load all decisions and their office-level provenance
     const loaded = await loadAllDecisions(request, env);
     const allDecisions = loaded.decisions;
@@ -512,7 +551,7 @@ async function searchPost(context) {
     const paginated = results.slice(offset, offset + limit)
       .map((row) => decorateResult(publicResult(row), offices[row.embassy] || {}));
     
-    return new Response(JSON.stringify({
+    const payload = {
       success: true,
       results: paginated,
       offices,
@@ -526,14 +565,27 @@ async function searchPost(context) {
       mode,
       filters,
       sort
-    }), { 
-      headers: { 
-        'Content-Type': 'application/json',
-        'Cache-Control': 'no-store, no-cache, must-revalidate, max-age=0',
-        'Pragma': 'no-cache',
-        'Expires': '0'
-      } 
-    });
+    };
+    const headers = cacheKey
+      ? {
+          'Content-Type': 'application/json',
+          'Cache-Control': 'public, max-age=60, s-maxage=60',
+          'X-Search-Cache': 'MISS'
+        }
+      : {
+          'Content-Type': 'application/json',
+          'Cache-Control': 'no-store, no-cache, must-revalidate, max-age=0',
+          'Pragma': 'no-cache',
+          'Expires': '0'
+        };
+    const response = new Response(JSON.stringify(payload), { headers });
+    if (cacheKey) {
+      const stored = new Response(JSON.stringify(payload), {
+        headers: { 'Content-Type': 'application/json', 'Cache-Control': 'public, max-age=60, s-maxage=60' }
+      });
+      await edgeCache.put(cacheKey, stored).catch(() => {});
+    }
+    return response;
     
   } catch (error) {
     console.error('Search error:', error);
@@ -761,7 +813,8 @@ export async function onRequestGet(context) {
         'report_date', 'official_report_date', 'observed_date', 'observed_at',
         'last_success_at', 'last_success_label', 'stale', 'office_status', 'office_status_label',
         'freshness_status', 'freshness_status_label', 'office_attention', 'office_warning',
-        'source_name', 'official_data_through', 'observed_data_through'
+        'source_name', 'official_data_through', 'observed_data_through',
+        'checksum', 'date_confidence'
       ],
       endpoints: {
         search: 'POST /api/search'

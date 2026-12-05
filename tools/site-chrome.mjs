@@ -53,7 +53,6 @@ const OFFICE_LINKS = [
 const MORE_LINKS = [
   { href: '/status', label: 'Data status' },
   { href: '/monthly-report', label: 'Monthly report' },
-  { href: '/data-study', label: 'Data study' },
   { href: '/reports', label: 'Report archive' },
   { href: '/when-are-visa-decisions-published', label: 'Publication schedule' },
   { href: '/refusal-reasons', label: 'Refusal reasons' },
@@ -66,13 +65,21 @@ const MORE_LINKS = [
   { href: '/contact', label: 'Contact' },
   { href: '/privacy', label: 'Privacy' },
   { href: '/terms', label: 'Terms' },
-  { href: '/agent-widget', label: 'Agent widget' },
   { href: '/seasonal', label: 'Seasonal guides' },
 ];
 
 // Pages that offer the corrections ledger in the More panel. The link is
 // deliberately scoped: it belongs with the reporting surfaces, not every page.
 const CORRECTIONS_LINK = { href: '/corrections', label: 'Correction ledger' };
+
+// Pages merged into a surviving surface at build time (tools/merge-pages.mjs).
+// They are still written as content fragments, so the chrome check must not
+// treat them as live pages.
+const RETIRED_FILES = new Set([
+  'all-pages.html', 'after-approval.html', 'after-refusal.html',
+  'new-delhi-or-dublin.html', 'vfs-reference-vs-application-number.html',
+  'agent-widget.html', 'data-study.html', 'press.html', 'whats-new.html',
+]);
 
 export const PAGES = [
   { file: 'index.html', route: '/', current: '/', skip: 'tracker' },
@@ -89,9 +96,7 @@ export const PAGES = [
   { file: 'dublin-visa-decisions.html', route: '/dublin-visa-decisions', current: '/', skip: 'content' },
   { file: 'about.html', route: '/about', current: '/about', skip: 'content' },
   { file: 'data.html', route: '/data', current: null, skip: 'content' },
-  { file: 'data-study.html', route: '/data-study', current: '/data-study', skip: 'content' },
   { file: 'embed.html', route: '/embed', current: null, skip: 'content' },
-  { file: 'press.html', route: '/press', current: null, skip: 'content' },
   { file: 'reports.html', route: '/reports', current: '/reports', skip: 'content' },
   { file: 'when-are-visa-decisions-published.html', route: '/when-are-visa-decisions-published', current: '/when-are-visa-decisions-published', skip: 'content' },
   { file: 'contact.html', route: '/contact', current: '/contact', skip: 'content', corrections: true },
@@ -118,30 +123,13 @@ export const PAGES = [
   { file: 'terms.html', route: '/terms', current: '/terms', skip: 'content' },
   { file: 'visa-processing-times.html', route: '/visa-processing-times', current: '/visa-processing-times', skip: 'content' },
   { file: 'refusal-reasons.html', route: '/refusal-reasons', current: '/refusal-reasons', skip: 'content' },
-  { file: 'refusal-reasons/new-delhi.html', route: '/refusal-reasons/new-delhi', current: '/refusal-reasons', skip: 'content' },
-  { file: 'refusal-reasons/beijing.html', route: '/refusal-reasons/beijing', current: '/refusal-reasons', skip: 'content' },
-  { file: 'refusal-reasons/abu-dhabi.html', route: '/refusal-reasons/abu-dhabi', current: '/refusal-reasons', skip: 'content' },
-  { file: 'refusal-reasons/abuja.html', route: '/refusal-reasons/abuja', current: '/refusal-reasons', skip: 'content' },
-  { file: 'refusal-reasons/ankara.html', route: '/refusal-reasons/ankara', current: '/refusal-reasons', skip: 'content' },
-  { file: 'refusal-reasons/dublin.html', route: '/refusal-reasons/dublin', current: '/refusal-reasons', skip: 'content' },
   { file: 'wait-times.html', route: '/wait-times', current: '/wait-times', skip: 'content' },
-  { file: 'agent-widget.html', route: '/agent-widget', current: '/agent-widget', skip: 'content' },
   { file: 'seasonal.html', route: '/seasonal', current: '/seasonal', skip: 'content' },
-  { file: 'seasonal/january-intake.html', route: '/seasonal/january-intake', current: '/seasonal', skip: 'content' },
-  { file: 'seasonal/summer-work-permits.html', route: '/seasonal/summer-work-permits', current: '/seasonal', skip: 'content' },
-  { file: 'seasonal/autumn-intake.html', route: '/seasonal/autumn-intake', current: '/seasonal', skip: 'content' },
-  { file: 'seasonal/holiday-season.html', route: '/seasonal/holiday-season', current: '/seasonal', skip: 'content' },
-  { file: 'all-pages.html', route: '/all-pages', current: null, skip: 'content' },
-  { file: 'whats-new.html', route: '/whats-new', current: null, skip: 'content' },
-  { file: 'after-approval.html', route: '/after-approval', current: null, skip: 'content' },
-  { file: 'after-refusal.html', route: '/after-refusal', current: null, skip: 'content' },
   { file: 'missing-decision.html', route: '/missing-decision', current: null, skip: 'content' },
   { file: 'find-my-office.html', route: '/find-my-office', current: null, skip: 'content' },
   { file: 'bulk-tools.html', route: '/bulk-tools', current: null, skip: 'content' },
   { file: 'how-to-read-irish-visa-decision-list.html', route: '/how-to-read-irish-visa-decision-list', current: null, skip: 'content' },
   { file: 'approved-or-refused.html', route: '/approved-or-refused', current: null, skip: 'content' },
-  { file: 'new-delhi-or-dublin.html', route: '/new-delhi-or-dublin', current: null, skip: 'content' },
-  { file: 'vfs-reference-vs-application-number.html', route: '/vfs-reference-vs-application-number', current: null, skip: 'content' },
   { file: 'methodology.html', route: '/methodology', current: '/about', skip: 'content' },
   { file: 'decisions.html', route: '/decisions', current: '/decisions', skip: 'content' },
   { file: 'irish-visa-decision-dates-2026.html', route: '/irish-visa-decision-dates-2026', current: '/decisions', skip: 'content' },
@@ -284,11 +272,8 @@ function footerLines() {
     '        <li><a href="/data">Open data</a></li>',
     '        <li><a href="/about#method">Method &amp; sources</a></li>',
     '        <li><a href="/monthly-report">Monthly report</a></li>',
-    '        <li><a href="/data-study">Data study</a></li>',
     '        <li><a href="/reports">Report archive</a></li>',
     '        <li><a href="/when-are-visa-decisions-published">Publication schedule</a></li>',
-    '        <li><a href="/press">Press &amp; citation</a></li>',
-    '        <li><a href="/whats-new">What’s new</a></li>',
     '        <li><a href="/embed">Embed badge</a></li>',
     '      </ul>',
     '    </div>',
@@ -316,7 +301,7 @@ function footerLines() {
     '    </div>',
     '  </div>',
     '  <div class="sitebar-footer-bottom">',
-    '    <p class="sitebar-footer-index"><strong>All pages index:</strong> <a href="/all-pages">every office, report and guide</a> &middot; <a href="/sitemap.xml">XML sitemap</a></p>',
+    '    <p class="sitebar-footer-index"><strong>Sitemap:</strong> <a href="/sitemap.xml">every office, report and guide</a></p>',
     '    <p>&copy; 2026 Parth Soni &middot; Dublin, Ireland</p>',
     '  </div>',
     '</footer>',
@@ -430,6 +415,7 @@ function main() {
     .filter((name) => name.endsWith('.html'))
     .sort();
   for (const name of pagesOnDisk) {
+    if (RETIRED_FILES.has(name)) continue;
     if (!PAGES.some((page) => page.file === name)) failures.push(`${name}: not registered in tools/site-chrome.mjs`);
   }
 
