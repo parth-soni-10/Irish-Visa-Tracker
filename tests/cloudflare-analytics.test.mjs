@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { clsElementRows, gateFailures, isAuthorizationError, metricStatusFor, readErrorOutcome } from '../tools/cloudflare-analytics.mjs';
+import { clsElementRows, fieldSnapshotName, gateFailures, isAuthorizationError, metricStatusFor, readErrorOutcome } from '../tools/cloudflare-analytics.mjs';
 
 const good = {
   samples: 100,
@@ -94,4 +94,12 @@ test('the CLS element table names the culprit element, device and quantiles', ()
   assert.deepEqual(rows[1], { element: 'unknown', device: 'unknown', samples: 2, cls: null, cls_p95: null, cls_p99: null });
   assert.deepEqual(clsElementRows(), []);
   assert.deepEqual(clsElementRows(null), []);
+});
+
+test('the field snapshot name is portable for Windows and artifact uploads', () => {
+  assert.equal(fieldSnapshotName('2026-12-03'), 'field-2026-12-03.json');
+  const fromTimestamp = fieldSnapshotName('2026-12-05T20:44:45.854Z');
+  assert.equal(fromTimestamp, 'field-2026-12-05T20-44-45.854Z.json');
+  assert.equal(fromTimestamp.includes(':'), false);
+  assert.equal(fieldSnapshotName(undefined), 'field-window.json');
 });
