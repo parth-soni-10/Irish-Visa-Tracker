@@ -378,6 +378,7 @@ async function main() {
       source_fallbacks: sourceFallbacks,
       content_changes: changes,
       offices: Object.keys(current).length,
+      baseline_accepted: Boolean(baseline.offices && Object.values(baseline.offices).every((office) => office.sha256)),
     });
     process.exitCode = 1;
     return;
