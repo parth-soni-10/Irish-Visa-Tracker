@@ -153,7 +153,7 @@ function render(report) {
   lines.push('| --- | --- | --- |');
   report.tab_order.forEach((stop, index) => {
     if (!stop) return;
-    lines.push(`| ${index + 1} | ${stop.tag}${stop.id ? '#' + stop.id : ''} ${stop.className || ''} | ${(stop.text || '').replace(/\|/g, '\\|')} |`);
+    lines.push(`| ${index + 1} | ${stop.tag}${stop.id ? '#' + stop.id : ''} ${stop.className || ''} | ${String(stop.text || '').replace(/\r?\n/g, ' ').replace(/\|/g, '&#124;')} |`);
   });
   lines.push('');
   lines.push('## Human sign-off (still required)');
