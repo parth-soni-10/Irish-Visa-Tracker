@@ -41,8 +41,7 @@ the [contact form](https://irishvisaupdatetracker.pages.dev/contact).
 
 - Search covers the report windows listed on the page; a very recent decision
   may not appear yet.
-- Telegram alerts need one office and a linked bot. Browser notifications are
-  per device and need notification permission.
+- Telegram alerts need one office and a linked bot.
 - A watch is stored in this browser unless it is linked to Telegram.
 
 ## Support

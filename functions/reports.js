@@ -161,7 +161,6 @@ async function funnelSummary(env, month) {
       ['alert views', 'alert_cta_view'],
       ['Telegram opens', 'alert_telegram_opened'],
       ['watches', 'watchlist_added'],
-      ['push subs', 'push_subscribed'],
     ].map(([label, event]) => [label, pair(event)]).filter(([, value]) => value);
     if (!parts.length) return null;
     return { month, text: parts.map(([label, value]) => `${label} ${value}`).join(', ') };
@@ -171,6 +170,7 @@ async function funnelSummary(env, month) {
 }
 
 async function previewResponse(request, env) {
+  if (!authorized(request, env)) return json({ error: 'Unauthorized' }, 401);
   const url = new URL(request.url);
   const data = await loadReportData(env, request);
   const month = url.searchParams.get('month') || (data.latestDate ? data.latestDate.slice(0, 7) : '');

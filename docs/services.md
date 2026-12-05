@@ -9,8 +9,8 @@ never stored in this repository and must not be pasted into chat or committed.
 - Production origin: `https://irishvisaupdatetracker.pages.dev`
 - D1 binding: `DB`
 - Existing production secrets (names only): `APP_BASE_URL`,
-  `SCRAPER_CRON_SECRET`, `TELEGRAM_BOT_TOKEN`, `TELEGRAM_WEBHOOK_SECRET`,
-  `VAPID_PRIVATE_KEY`, `VAPID_PUBLIC_KEY`, `VAPID_SUBJECT`. Channel settings:
+  `SCRAPER_CRON_SECRET`, `TELEGRAM_BOT_TOKEN`, `TELEGRAM_WEBHOOK_SECRET`.
+  Channel settings:
   `TELEGRAM_CHANNEL_ID` (monthly digest and official-file announcements),
   `TELEGRAM_CHANNEL_URL`.
   Optional custom-domain cutover setting: `PAGES_DEV_REDIRECT_ORIGIN` (the new
@@ -111,8 +111,7 @@ D1 also stores the operational counters and the activation funnel:
   `alert_cta_view`, `alert_telegram_click`, `alert_telegram_opened`,
   `alert_prompt_view`, `alert_telegram_link_confirmed`, `alert_telegram_linked`,
   `alert_first_delivery`, `alert_delivery_failed`, `search_no_result`,
-  `push_permission_granted`, `push_permission_denied`, `push_subscribed`,
-  `push_subscription_failed`, watchlist, activation and PWA events), with
+  watchlist, activation and PWA events), with
   optional `device` and `office` dimensions. Client
   events also carry a random `session_id` held only in page memory, so distinct
   page sessions can be counted without a cookie or persistent identifier. `search_started` is once per page session;
@@ -225,7 +224,6 @@ while the other offices still commit.
 | `TELEGRAM_BOT_USERNAME` | Optional | The worker calls `getMe` to resolve the bot handle; `/api/config` publishes it for office deep links |
 | `TELEGRAM_CHANNEL_ID` | Optional | `/api/telegram/broadcast` skips without posting to a public channel |
 | `TELEGRAM_CHANNEL_URL` | Optional | The Data status page does not show a public channel link |
-| `VAPID_PUBLIC_KEY` / `VAPID_PRIVATE_KEY` / `VAPID_SUBJECT` | Configured | Browser push reports disabled |
 
 ## VFS appointment handoff
 
@@ -296,8 +294,8 @@ changed; weekly digests include an explicit no-change summary.
 `/digest <number>` returns one to digest mode, and `/remove <number>` stops one
 application without affecting the rest of the chat. The digest is
 Telegram-only: applications saved only in the browser watchlist are local and
-are never uploaded, so they are delivered by browser push rather than the
-digest. No email address or phone number is collected, so there is no domain
+are never uploaded, so link the number to the bot to receive it in the digest.
+No email address or phone number is collected, so there is no domain
 verification, opt-in review or per-message fee.
 
 For a public low-noise channel, add the bot as a channel administrator and set
@@ -338,6 +336,8 @@ channel is a configuration gap, not a failed delivery.
 `GET /api/digest/preview?month=YYYY-MM` returns the same text (add
 `&format=text` for the message alone), so the wording can be checked before a
 month is announced.
+
+Both digest endpoints require `X-Cron-Secret`; without it they return `401`.
 
 ## Monitoring
 

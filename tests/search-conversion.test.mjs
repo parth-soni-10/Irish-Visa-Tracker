@@ -53,14 +53,6 @@ test("funnel events carry device and office dimensions (+2 more)", async () => {
   assert.match(script, /payload\.office = selectedOffice/);
 })();
   await (async () => {
-  const push = await read('scripts/index-push.js');
-  assert.match(push, /push_permission_granted/);
-  assert.match(push, /push_permission_denied/);
-  assert.match(push, /push_subscribed/);
-  assert.match(push, /push_subscription_failed/);
-  assert.match(push, /window\.__IVT_TRACK__/);
-})();
-  await (async () => {
   const script = await read('scripts/index.js');
   assert.match(script, /window\.__IVT_TELEGRAM_POLL__ = pollTelegramLink/);
   assert.match(script, /openAlertForResult\(number, office, 'lookup_empty', btn\)/);

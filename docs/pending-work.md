@@ -17,7 +17,7 @@ becomes a tracked issue; this is a record of the gaps, not a backlog promise.
 | --- | --- | --- |
 | SheetJS risk sign-off | **Signed 2026-12-05.** Accepted with the parser isolated in `tools/xlsx-parse-worker.mjs`; the risk record is at `docs/security/xlsx-risk.md`. | No action; review 2027-03-04 or when a fixed release appears. |
 | Community timelines vs wait times | **Decided 2026-12-05:** `/wait-times` is the only live community surface. The 1G/visa timeline forms are retired, `/api/community-submissions` is gone, and `/data/community_timelines.json` is a frozen read-only archive with one row. | No action; do not reopen the timeline sync. |
-| Browser push | **Decided 2026-12-05:** keep it as a best-effort beta, with Telegram as the supported alert channel. The UI is not promoted, and a real-device delivery test remains the gate for calling it supported. | Remove the UI/route if a real-device test fails before 2027-03-31. |
+| Browser push | **Removed 2026-12-05:** the unproven push path (route, client script, subscriptions and VAPID settings) was deleted. Telegram is the only alert channel. | No action. |
 | Custom domain | **Decided 5 December 2026:** stay on `pages.dev` until 28 November 2027; no domain is bought. The code side of a cutover stays ready, and the decision is reviewed on 28 May and 28 November 2027. | Reopen only if the office pages become indexed, an earned link arrives, a sponsor covers the domain, or Search Console shows a host-trust problem. |
 
 ## External last mile

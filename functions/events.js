@@ -23,10 +23,6 @@ export const CLIENT_EVENTS = new Set([
   'search_result_not_useful',
   'bulk_check',
   'pwa_install_click',
-  'push_permission_granted',
-  'push_permission_denied',
-  'push_subscribed',
-  'push_subscription_failed',
   'alert_prompt_view',
   'alert_telegram_link_confirmed',
   'official_source_click'

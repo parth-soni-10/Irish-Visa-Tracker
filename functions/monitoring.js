@@ -99,7 +99,7 @@ export function withRequestId(response, requestId, request) {
     const path = new URL(request.url).pathname;
     const cacheControl = headers.get('Cache-Control') || '';
     // API responses are personalized or dynamic; only an explicitly public
-    // response (the VAPID key/config) may keep its cache policy.
+    // response (the public config) may keep its cache policy.
     if (path.startsWith('/api/') && !cacheControl.startsWith('public')) {
       headers.set('Cache-Control', 'no-store');
     }

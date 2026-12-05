@@ -69,79 +69,6 @@ function isPermanentTelegramFailure(message) {
     .test(String(message || ''));
 }
 
-async function runPushAlerts(env, report, dryRun) {
-  const { isPushConfigured, ensurePushSchema, sendDecisionPush } = await import('./push.js');
-  if (!isPushConfigured(env)) {
-    return emptyCounters();
-  }
-
-  await ensurePushSchema(env);
-  let rows = [];
-  try {
-    rows = await readRowsPaged(async (offset) => {
-      const result = await env.DB.prepare(`
-        SELECT application_number,
-               COALESCE(embassy_slug, embassy) AS embassy,
-               MAX(last_alert_sent) AS last_alert_sent,
-               MAX(first_alert_sent) AS first_alert_sent
-        FROM push_subscriptions
-        WHERE application_number IS NOT NULL AND application_number <> ''
-        GROUP BY application_number, COALESCE(embassy_slug, embassy)
-        ORDER BY application_number, embassy
-        LIMIT ? OFFSET ?
-      `).bind(PAGE_SIZE, offset).all();
-      return result.results || [];
-    });
-  } catch (error) {
-    console.warn('Push alert query failed:', error.message);
-    return { ...emptyCounters(), failed: 1 };
-  }
-
-  let matched = 0;
-  let sent = 0;
-  let skipped = 0;
-  let failed = 0;
-  let wouldSend = 0;
-
-  for (const row of rows) {
-    const decision = findDecision(report.rows, row.application_number, row.embassy);
-    if (!decision) {
-      skipped += 1;
-      continue;
-    }
-    matched += 1;
-    if (!shouldSend(row.last_alert_sent, decision.date)) {
-      skipped += 1;
-      continue;
-    }
-    if (dryRun) {
-      wouldSend += 1;
-      continue;
-    }
-
-    const result = await sendDecisionPush(env, row.application_number, decision.decision, row.embassy);
-    if (result.sent > 0) {
-      sent += 1;
-      if (!row.first_alert_sent) {
-        await recordConversionEvent(env, 'alert_first_delivery', {
-          source: 'push',
-          office: row.embassy
-        });
-      }
-      await env.DB.prepare(`
-        UPDATE push_subscriptions
-        SET last_alert_sent = ?, first_alert_sent = COALESCE(first_alert_sent, ?)
-        WHERE application_number = ? AND (embassy_slug = ? OR embassy = ?)
-      `).bind(decision.date, decision.date, row.application_number, row.embassy, row.embassy).run().catch(() => {});
-    } else {
-      failed += 1;
-      if (result.failed > 0 || result.error) await recordDeliveryFailure(env, 'push', row.embassy);
-    }
-  }
-
-  return { checked: rows.length, matched, sent, skipped, failed, would_send: wouldSend };
-}
-
 async function telegramRows(env) {
   return readRowsPaged(async (offset) => {
     const result = await env.DB.prepare(`
@@ -443,30 +370,25 @@ export async function handleAlertsRun(request, env) {
     return json({ error: 'Database not configured' }, 503);
   }
 
-  const { isPushConfigured } = await import('./push.js');
-  const pushConfigured = isPushConfigured(env);
   const telegramConfigured = isTelegramConfigured(env);
-  if (!pushConfigured && !telegramConfigured) {
+  if (!telegramConfigured) {
     return json({ error: 'No alert delivery channel is configured' }, 503);
   }
 
   const dryRun = new URL(request.url).searchParams.get('dry_run') === '1';
   try {
     const report = await loadReportData(env, request);
-    const push = await runPushAlerts(env, report, dryRun);
     const telegram = await runTelegramAlerts(env, report, dryRun);
     const offices = await runOfficeAlerts(env, report, dryRun);
     const digests = await runTelegramDigests(env, report, dryRun);
     return json({
-      ok: push.failed === 0 && telegram.failed === 0 && offices.failed === 0 && digests.failed === 0,
-      checked: push.checked + telegram.checked + offices.checked + digests.checked,
-      matched: push.matched + telegram.matched + offices.matched + digests.matched,
-      sent: push.sent + telegram.sent + offices.sent + digests.sent,
-      skipped: push.skipped + telegram.skipped + offices.skipped + digests.skipped,
-      failed: push.failed + telegram.failed + offices.failed + digests.failed,
-      would_send: push.would_send + telegram.would_send + offices.would_send + digests.would_send,
-      push_checked: push.checked,
-      push_sent: push.sent,
+      ok: telegram.failed === 0 && offices.failed === 0 && digests.failed === 0,
+      checked: telegram.checked + offices.checked + digests.checked,
+      matched: telegram.matched + offices.matched + digests.matched,
+      sent: telegram.sent + offices.sent + digests.sent,
+      skipped: telegram.skipped + offices.skipped + digests.skipped,
+      failed: telegram.failed + offices.failed + digests.failed,
+      would_send: telegram.would_send + offices.would_send + digests.would_send,
       telegram_checked: telegram.checked,
       telegram_sent: telegram.sent,
       office_checked: offices.checked,

@@ -32,4 +32,4 @@ come before new surfaces.
 
 - Individual eligibility or immigration advice.
 - Scraping or publishing personal data.
-- Email or SMS alerts; Telegram and browser push are the supported channels.
+- Email or SMS alerts; Telegram is the supported alert channel.

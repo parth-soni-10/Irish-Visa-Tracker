@@ -53,7 +53,6 @@ const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 // Read-only feed for the nightly community sync. Deliberately narrow: only the
 // three timeline form names are ever returned, never `suggestions`, which holds
 // a visitor's name and free text.
-const PUSH_PATHS = new Set(["/api/push/subscribe", "/api/push/unsubscribe"]);
 const TELEGRAM_PATHS = new Set(["/api/telegram/start", "/api/telegram/webhook"]);
 const TELEGRAM_LINK_STATUS_PATH = "/api/telegram/link/status";
   const PREDICT_PATH = "/api/predict";
@@ -518,8 +517,8 @@ async function handleRequest(request, env, ctx) {
   // the handler; no personal data is accepted or stored.
   if (pathname === WAIT_TIMES_PATH || pathname === WAIT_TIMES_JSON_PATH) return handleWaitTimes(request, env);
 
-  // Public browser configuration. Only publishable values belong here; the
-  // VAPID private key and every mail secret stay server-side.
+  // Public browser configuration. Only publishable values belong here; every
+  // secret stays server-side.
   if (pathname === CONFIG_PATH && (request.method === 'GET' || request.method === 'HEAD')) {
     const channel = String(env.TELEGRAM_CHANNEL_URL || '').trim();
     // A configured handle wins; otherwise resolve it once per isolate through
@@ -529,7 +528,6 @@ async function handleRequest(request, env, ctx) {
       ? configuredBot
       : await (await import('./telegram.js')).telegramBotUsername(env);
     return json({
-      vapid_public_key: env.VAPID_PUBLIC_KEY || '',
       brand_name: env.BRAND_NAME || 'Irish Visa Decision Tracker',
       brand_color: env.BRAND_COLOR || '#047857',
       support_email: env.SUPPORT_EMAIL || '',
@@ -662,18 +660,6 @@ async function handleRequest(request, env, ctx) {
     return handler({ request, env });
   }
 
-  // Web Push subscription routes
-  if (PUSH_PATHS.has(pathname)) {
-    if (pathname === "/api/push/subscribe" && request.method === "POST") {
-      const { handlePushSubscribe } = await import("./push.js");
-      return handlePushSubscribe(request, env);
-    }
-    if (pathname === "/api/push/unsubscribe" && (request.method === "GET" || request.method === "HEAD")) {
-      const { handlePushUnsubscribe } = await import("./push.js");
-      return handlePushUnsubscribe(request, env);
-    }
-    return new Response("Method not allowed", { status: 405 });
-  }
   // Telegram decision alerts (anonymous subscriptions linked through the bot)
   if (pathname === TELEGRAM_LINK_STATUS_PATH) {
     const { handleTelegramLinkStatus } = await import("./telegram.js");
