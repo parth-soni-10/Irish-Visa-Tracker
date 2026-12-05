@@ -117,7 +117,7 @@ All are public, read-only and same-origin:
 
 There are no accounts, sign-in screens or private workspaces, and no keyed developer API. A
 watchlist is a `visa-watchlist` entry in the visitor's own browser, not a server-side account.
-Telegram and browser-push alerts are anonymous, per-application subscriptions. The site never
+Telegram alerts are anonymous, per-application subscriptions. The site never
 exposes private case data. To answer "what happened to application X", use the published decision
 files or the tracker search; a published row is a convenience layer over the official source, not
 an official confirmation.

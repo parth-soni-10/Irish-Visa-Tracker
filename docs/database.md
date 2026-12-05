@@ -82,7 +82,10 @@ settings that were its only writer; Telegram is the only alert channel. Nothing
 under `functions/` reads or writes the table. Like migration 5 it uses
 `DROP TABLE IF EXISTS`, so it is a no-op where an operator already pruned the
 table, and migration 1's frozen text still creates it on a fresh database. The
-2026-12-05 export retained it, so the drop is recoverable from that backup.
+2026-12-05 16:46 export still contains the table, but rows written after that
+export are not in it. Migration 8 applies lazily on the first `ensureSchema`
+request after deploy, so the rollback path is D1 Time Travel to a bookmark taken
+before that request; record the deploy time or a bookmark when old rows matter.
 
 It is migration 5, not 4, because a live database already holds a ledger row for
 id 4 (`admin-audit`, applied 2026-12-04) that this file does not declare. The
