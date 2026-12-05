@@ -714,7 +714,7 @@ function afterApprovalPage(data) {
   });
 }
 
-function afterRefusalPage(data) {
+export function afterRefusalPage(data) {
   const asOf = data.asOf || EDITORIAL_DATE;
   const body = `    <p class="page-kicker">After a refusal</p>
     <h1>Refused: appeal, review or reapply for an Irish visa</h1>
@@ -756,7 +756,9 @@ function afterRefusalPage(data) {
       <ul class="study-list">
         <li><a href="https://www.irishimmigration.ie/appeal-a-negative-decision/" rel="noopener">ISD: appeal a negative decision</a> — who can appeal, how to submit and what happens next.</li>
         <li><a href="https://www.irishimmigration.ie/visa-decisions/" rel="noopener">ISD visa decisions</a> — processing and decision information.</li>
-        <li><a href="https://www.irishimmigration.ie/visa-offices/" rel="noopener">ISD visa offices</a> — the office that handles your country or application.</li>
+        <li><a href="https://www.irishimmigration.ie/visa-offices/" rel="noopener">ISD visa offices</a> - the office that handles your country or application.</li>
+        <li><a href="https://www.ombudsman.ie/" rel="noopener">Office of the Ombudsman</a> - if you believe a public body handled an application unfairly. The Ombudsman does not decide visa appeals and cannot overturn a refusal.</li>
+        <li><a href="https://www.irishimmigration.ie/" rel="noopener">ISD contact routes</a> - the official way to ask about a decision or a delay; use the office that issued the decision.</li>
         <li><a href="/visa-processing-times">Tracker processing times</a> — current published queues, with caveats.</li>
       </ul>
       <p class="small-note">This page is general information, not immigration or legal advice. Appeal deadlines and rights are set by the official decision and the applicable rules; confirm them with the issuing office.</p>
