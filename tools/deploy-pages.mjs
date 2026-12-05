@@ -2056,8 +2056,10 @@ function injectHreflang({ distDir }) {
         hreflangTags.push(`<link rel="alternate" hreflang="${lang}" href="${SITE_ORIGIN}${route}">`);
       }
     }
-    // Always include x-default
-    hreflangTags.push(`<link rel="alternate" hreflang="x-default" href="${SITE_ORIGIN}/">`);
+    // Always include x-default once, even when the route already matched it.
+    if (!hreflangTags.some((tag) => tag.includes('hreflang="x-default"'))) {
+      hreflangTags.push(`<link rel="alternate" hreflang="x-default" href="${SITE_ORIGIN}/">`);
+    }
     const hreflangBlock = hreflangTags.join('\n  ');
     // Insert after <meta name="viewport"> or before </head>
     if (html.includes('<meta name="viewport"')) {

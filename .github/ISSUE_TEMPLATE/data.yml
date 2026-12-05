@@ -1,0 +1,51 @@
+name: Data correction
+description: A decision row is missing, wrong, or belongs to another office.
+title: '[data] '
+labels: ['data']
+body:
+  - type: markdown
+    attributes:
+      value: |
+        A number absent from a file is not necessarily a refusal. Include the official
+        source so the row can be checked against the archive.
+  - type: dropdown
+    id: office
+    attributes:
+      label: Office
+      options:
+        - New Delhi
+        - Beijing
+        - Dublin
+        - Abu Dhabi
+        - Abuja
+        - Ankara
+    validations:
+      required: true
+  - type: input
+    id: report_date
+    attributes:
+      label: Report date
+      placeholder: YYYY-MM-DD
+    validations:
+      required: true
+  - type: input
+    id: application
+    attributes:
+      label: Application number
+      description: 6-12 digits. Do not include a VFS reference or passport number.
+      placeholder: '12345678'
+    validations:
+      required: true
+  - type: input
+    id: source
+    attributes:
+      label: Official source URL
+      placeholder: https://www.ireland.ie/...
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: What is wrong?
+    validations:
+      required: true
