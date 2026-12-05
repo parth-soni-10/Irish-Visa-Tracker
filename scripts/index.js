@@ -2243,6 +2243,10 @@
 
             async function switchTab(tabId, opts) {
                 if (!document.getElementById('tab-body')) return;
+                // The served tab is already on screen: only a real switch may
+                // start the fade (see the data-static-tab rule in styles/index.css).
+                var servedTab = document.getElementById('tab-body').getAttribute('data-static-tab');
+                if (servedTab && tabId !== servedTab) document.getElementById('tab-body').removeAttribute('data-static-tab');
                 activeTab = tabId;
                 if (tabId === 'history' || tabId === 'tools') activeView = resolveTabView(tabId, activeView);
                 if (!(opts && opts.noUrl)) syncUrl('push');

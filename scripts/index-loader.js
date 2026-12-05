@@ -46,6 +46,51 @@
     document.body.appendChild(script);
   }
 
-  if (document.readyState === 'complete') load();
-  else window.addEventListener('load', load, { once: true });
+  // The served HTML ships the core bundle as an inert data block
+  // (type="text/plain"), so the browser does not request it before the first
+  // paint. Every request that completes before the largest contentful paint is
+  // render-blocking work on a slow device, which is why /visa measured a
+  // simulated LCP of ~2.7 s even though its shell paints in under 600 ms.
+  // Swap the real script in as soon as the first contentful paint happened.
+  function startCore() {
+    var inert = document.querySelector('script[data-bundle-late]');
+    if (!inert) return;
+    var script = document.createElement('script');
+    script.src = inert.getAttribute('src');
+    script.defer = true;
+    inert.parentNode.replaceChild(script, inert);
+  }
+
+  // Run once the first paint is on screen. A hidden tab or a blocked observer
+  // must not leave the tracker without its runtime, so a timer is the floor.
+  function afterFirstPaint(callback) {
+    var done = false;
+    function run() {
+      if (done) return;
+      done = true;
+      callback();
+    }
+    try {
+      if (window.PerformanceObserver) {
+        var observer = new PerformanceObserver(function (list) {
+          var entries = list.getEntries();
+          for (var i = 0; i < entries.length; i++) {
+            if (entries[i].name === 'first-contentful-paint') {
+              observer.disconnect();
+              window.requestAnimationFrame(run);
+              return;
+            }
+          }
+        });
+        observer.observe({ type: 'paint', buffered: true });
+      }
+    } catch (error) { /* fall through to the timer */ }
+    window.setTimeout(run, 1200);
+  }
+
+  afterFirstPaint(function () {
+    startCore();
+    if (document.readyState === 'complete') load();
+    else window.addEventListener('load', load, { once: true });
+  });
 })();
