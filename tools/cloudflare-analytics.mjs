@@ -841,6 +841,23 @@ export function isAuthorizationError(message) {
   return /not authorized|unauthori[sz]ed|authentication|permission|forbidden|HTTP 40[13]|10000/i.test(String(message || ''));
 }
 
+// A credential problem is a broken gate, not a pass. A token that is present
+// but cannot read the dataset used to skip the gate with exit 0, so an expired
+// or under-scoped secret looked exactly like a healthy deploy. It now fails the
+// read, and the message names the scope instead of calling it unmeasured.
+export function readErrorOutcome(error) {
+  const message = String((error && error.message) || error || '');
+  const auth = isAuthorizationError(message);
+  return {
+    auth,
+    skipped: false,
+    exitCode: 1,
+    summary: auth
+      ? 'The token is present but cannot read Account Analytics for this account; a credential error fails the gate.'
+      : 'The Cloudflare analytics query failed.',
+  };
+}
+
 async function main() {
   const args = process.argv.slice(2);
   if (args.includes('--help') || args.includes('-h')) {
@@ -908,15 +925,13 @@ async function main() {
       process.exitCode = 1;
     }
   } catch (error) {
-    if (args.includes('--gate') && isAuthorizationError(error.message)) {
-      console.error(`Field gate skipped: ${error.message}`);
-      console.error('The token is present but does not have Account Analytics: Read for this account.');
-      console.error('Fix CLOUDFLARE_API_TOKEN or leave the field gate unmeasured; a credential error is not a performance regression.');
-      return;
+    const outcome = readErrorOutcome(error);
+    console.error(`Cloudflare analytics query failed for ${target}: ${(error && error.message) || error}`);
+    console.error(outcome.summary);
+    if (outcome.auth) {
+      console.error('Check that CLOUDFLARE_API_TOKEN has Account -> Account Analytics -> Read and that CLOUDFLARE_ACCOUNT_ID is the right account.');
     }
-    console.error(`Cloudflare analytics query failed for ${target}: ${error.message}`);
-    console.error('Check that the token has Account -> Account Analytics -> Read and that CLOUDFLARE_ACCOUNT_ID is the right account.');
-    process.exitCode = 1;
+    process.exitCode = outcome.exitCode;
   }
 }
 

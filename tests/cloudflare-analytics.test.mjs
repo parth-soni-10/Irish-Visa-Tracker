@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { clsElementRows, gateFailures, isAuthorizationError, metricStatusFor } from '../tools/cloudflare-analytics.mjs';
+import { clsElementRows, gateFailures, isAuthorizationError, metricStatusFor, readErrorOutcome } from '../tools/cloudflare-analytics.mjs';
 
 const good = {
   samples: 100,
@@ -54,10 +54,23 @@ test('the gated run fails when no path has enough sessions to judge', () => {
 });
 
 
-test('an authorization error is a skip, not a gate failure', () => {
+test('an authorization error fails the read instead of reading as Good', () => {
   assert.equal(isAuthorizationError('not authorized for that account'), true);
   assert.equal(isAuthorizationError('HTTP 403'), true);
   assert.equal(isAuthorizationError('network timeout'), false);
+
+  // A present token that cannot read the dataset must fail the run: a skipped
+  // or exit-0 read is indistinguishable from a deploy that passed the gate.
+  const unauthorized = readErrorOutcome(new Error('not authorized for that account'));
+  assert.equal(unauthorized.auth, true);
+  assert.equal(unauthorized.skipped, false);
+  assert.equal(unauthorized.exitCode, 1);
+  assert.match(unauthorized.summary, /credential error fails the gate/);
+  assert.equal(readErrorOutcome(new Error('HTTP 403')).exitCode, 1);
+
+  const network = readErrorOutcome(new Error('network timeout'));
+  assert.equal(network.auth, false);
+  assert.equal(network.exitCode, 1);
 });
 
 test('the CLS element table names the culprit element, device and quantiles', () => {
