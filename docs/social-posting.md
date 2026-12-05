@@ -16,7 +16,7 @@ are absent; it reports a skip.
 
 ## Cadence
 
-The `Social posts` workflow runs daily at 10:00 UTC. The tool records
+The `Announcements` workflow (`social` job) runs daily at 10:00 UTC. The tool records
 `office|report_date` in `.cache/social-post-state.json` after a successful post,
 so the same file is not announced twice. The cache restores that state between
 runs.

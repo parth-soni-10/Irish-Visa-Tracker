@@ -1,0 +1,110 @@
+name: Announcements
+
+# The two outbound announcement jobs. The digest is monthly and also retries
+# after a completed scrape; the social draft is daily and only posts when the
+# latest office file changed. They share a file, not a schedule: each job is
+# guarded by the cron that belongs to it.
+on:
+  workflow_dispatch:
+    inputs:
+      month:
+        description: 'Digest report month (YYYY-MM); empty sends the previous month'
+        required: false
+        default: ''
+      send:
+        description: 'Social: post for real (requires BLUESKY_* or MASTODON_* secrets)'
+        required: false
+        default: 'false'
+        type: choice
+        options: ['false', 'true']
+  schedule:
+    # Digest: first of the month at 09:00 UTC (14:30 IST), after the latest
+    # weekly data, with a next-day retry that the month guard makes a no-op.
+    - cron: '0 9 1 * *'
+    - cron: '0 9 2 * *'
+    # Social: after the morning publication window.
+    - cron: '0 10 * * *'
+  workflow_run:
+    workflows: ["Scrape Visa Decisions"]
+    types: [completed]
+
+permissions:
+  contents: read
+
+jobs:
+  digest:
+    name: Send the monthly report
+    # Every trigger except the social cron, including the scrape retry.
+    if: github.event_name != 'schedule' || github.event.schedule != '0 10 * * *'
+    # A queued fallback must not overlap the monthly run and claim the same month.
+    concurrency:
+      group: monthly-digest
+      cancel-in-progress: false
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Trigger digest delivery
+        env:
+          CRON_SECRET: ${{ secrets.SCRAPER_CRON_SECRET }}
+          APP_BASE_URL: ${{ vars.APP_BASE_URL || 'https://irishvisaupdatetracker.pages.dev' }}
+          INPUT_MONTH: ${{ github.event.inputs.month }}
+        run: |
+          if [ -z "$CRON_SECRET" ]; then
+            echo "::error::SCRAPER_CRON_SECRET is not configured; digest delivery cannot run."
+            exit 1
+          fi
+          MONTH="${INPUT_MONTH:-$(date -u -d "$(date -u +%Y-%m-01) -1 day" +%Y-%m)}"
+          echo "Sending digest for $MONTH"
+          response=$(curl --fail-with-body --silent --show-error \
+            --retry 3 --retry-delay 15 --max-time 120 \
+            -X POST \
+            -H "Content-Type: application/json" \
+            -H "X-Cron-Secret: $CRON_SECRET" \
+            -d "{\"month\":\"$MONTH\"}" \
+            "$APP_BASE_URL/api/digest/send")
+          echo "$response"
+          # HTTP 200 can still carry per-recipient failures; make those red.
+          printf '%s' "$response" | jq -e '.success == true' > /dev/null || {
+            echo "::error::Digest delivery reported failed sends"
+            exit 1
+          }
+
+  social:
+    name: Social post
+    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'schedule' && github.event.schedule == '0 10 * * *')
+    concurrency:
+      group: social-posts
+      cancel-in-progress: true
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out repo
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up Node
+        uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
+        with:
+          node-version: '22'
+
+      - name: Restore the last posted file
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+        with:
+          path: .cache/social-post-state.json
+          key: social-state-${{ github.run_id }}
+          restore-keys: |
+            social-state-
+
+      - name: Build or send the post
+        env:
+          BLUESKY_IDENTIFIER: ${{ secrets.BLUESKY_IDENTIFIER }}
+          BLUESKY_APP_PASSWORD: ${{ secrets.BLUESKY_APP_PASSWORD }}
+          BLUESKY_SERVICE: ${{ vars.BLUESKY_SERVICE || 'https://bsky.social' }}
+          MASTODON_INSTANCE: ${{ vars.MASTODON_INSTANCE }}
+          MASTODON_TOKEN: ${{ secrets.MASTODON_TOKEN }}
+          SOCIAL_STATE_PATH: .cache/social-post-state.json
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ "${{ inputs.send }}" = "true" ]; then
+            node tools/social-post.mjs --send
+          else
+            node tools/social-post.mjs
+          fi

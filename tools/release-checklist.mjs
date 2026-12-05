@@ -18,7 +18,7 @@ const requiredFiles = [
   '.github/workflows/scrape.yml',
   '.github/workflows/monitor.yml',
   '.github/workflows/alerts.yml',
-  '.github/workflows/digest.yml',
+  '.github/workflows/announcements.yml',
   'data/data_manifest.json',
   'data/reports/index.json',
   'data/freshness.json',
