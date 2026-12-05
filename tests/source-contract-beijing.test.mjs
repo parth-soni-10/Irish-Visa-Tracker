@@ -14,7 +14,6 @@ const read = (file) => JSON.parse(fs.readFileSync(path.join(root, file), 'utf8')
 
 const contracts = read('data/source-contracts.json');
 const manifest = read('data/data_manifest.json');
-const status = read('data/source-contract-status.json');
 
 test('Beijing keeps the accepted ODS source contract', () => {
   const contract = contracts.offices?.beijing;
@@ -31,9 +30,6 @@ test('the served Beijing manifest still resolves to the ODS file', () => {
   assert.equal(new URL(beijing.source_file).host, new URL(contracts.offices.beijing.file_url).host);
 });
 
-test('the last source-contract probe is a successful accepted baseline', () => {
-  assert.equal(status.outcome, 'success');
-  assert.equal(status.baseline_accepted, true);
-  assert.deepEqual(status.violations, []);
-  assert.deepEqual(status.baseline_missing, []);
-});
+// The probe status rule (a success carries no violations, a recorded
+// contract_violation may be published but must stay failed) lives in
+// tests/source-contract-all-offices.test.mjs.

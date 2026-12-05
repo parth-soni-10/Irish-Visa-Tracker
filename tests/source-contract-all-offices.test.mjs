@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { test } from 'node:test';
+import { statusProblems } from '../tools/source-contract-status.mjs';
+import { STREAMS, streamStatus } from '../tools/reliability.mjs';
 
 // The Beijing guard used to be the only office with a contract test. A source
 // contract is only useful if every office is held to it, so this generalises
@@ -103,14 +105,55 @@ test('a reviewed acceptance is a queue, but a served type that leads it is not',
   assert.equal(awaitingScrape('beijing', { offices: {} }, { fetched_at: '2026-12-06T06:30:00.000Z' }), false);
 });
 
-test('the source-contract probe accepted the baseline for all six offices', () => {
-  const violations = Array.isArray(status.violations) ? status.violations : [];
-  const why = violations.length
-    ? ` The last probe recorded: ${violations.join('; ')}. Review the official source, then accept it `
-      + 'with CONTRACT_REVIEWER and CONTRACT_REVIEW_REASON set (docs/runbooks/source-contracts.md).'
-    : ' Run node tools/source-contract-probe.mjs and accept the baseline after review.';
-  assert.equal(status.outcome, 'success', `the source-contract status is "${status.outcome}".${why}`);
-  assert.equal(status.baseline_accepted, true, `the probe baseline is not accepted.${why}`);
-  assert.deepEqual(status.violations, [], `the probe recorded violations.${why}`);
-  assert.deepEqual(status.baseline_missing, [], `these offices have no accepted baseline.${why}`);
+const SOURCE_CONTRACT_STREAM = STREAMS.find((stream) => stream.id === 'source-contract');
+
+// The probe publishes its status through the data PR even when it records a
+// violation, so a violation has to be able to land on main. It may only land as
+// a coherent record, and the reliability view must keep calling it a failure.
+function contractHealth(status) {
+  return streamStatus(SOURCE_CONTRACT_STREAM, { meta: status }).status;
+}
+
+const STATUS_HINT = 'The probe writes data/source-contract-status.json even when it records '
+  + 'a violation, and the source-contract workflow publishes it. A success carries no '
+  + 'violations; a contract_violation names them and stays failed in the reliability '
+  + 'view. Review the official source, then accept it with CONTRACT_REVIEWER and '
+  + 'CONTRACT_REVIEW_REASON (docs/runbooks/source-contracts.md).';
+
+test('the published source-contract status is coherent and a violation is never healthy', () => {
+  const problems = statusProblems(status);
+  const detail = problems.length ? ` The status file says: ${problems.join('; ')}.` : '';
+  assert.deepEqual(problems, [], STATUS_HINT + detail);
+
+  if (status.outcome === 'contract_violation') {
+    assert.equal(contractHealth(status), 'failed',
+      'a recorded contract_violation must stay a failure in the reliability view. ' + STATUS_HINT);
+  } else {
+    assert.notEqual(contractHealth(status), 'failed',
+      'a successful probe must not be classified as a failure. ' + STATUS_HINT);
+  }
+});
+
+test('the status rule allows a recorded violation and refuses an incoherent record', () => {
+  const violation = {
+    outcome: 'contract_violation',
+    violations: ['beijing: row count 1200 -> 400'],
+    baseline_missing: [],
+    baseline_accepted: true,
+  };
+  assert.deepEqual(statusProblems(violation), [], 'a coherent violation must be publishable');
+  assert.equal(contractHealth(violation), 'failed', 'a violation is never healthy');
+
+  // A missing baseline is publishable too, but only as this violation, never as a success.
+  const blind = { ...violation, violations: ['beijing: no accepted contract baseline'], baseline_missing: ['beijing'], baseline_accepted: false };
+  assert.deepEqual(statusProblems(blind), [], 'a missing baseline must be publishable as a violation');
+
+  assert.ok(statusProblems({ ...violation, violations: [] }).length > 0,
+    'a contract_violation must name its violations');
+  assert.ok(statusProblems({ ...violation, baseline_accepted: false }).length > 0,
+    'baseline_accepted must agree with baseline_missing');
+  assert.ok(statusProblems({ ...violation, outcome: 'success' }).length > 0,
+    'a status carrying violations cannot claim success');
+  assert.ok(statusProblems({ outcome: 'unknown', violations: [], baseline_missing: [] }).length > 0,
+    'an unknown outcome is not publishable');
 });
