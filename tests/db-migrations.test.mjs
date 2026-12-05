@@ -61,7 +61,7 @@ test('every migration is applied once and recorded', async () => {
   assert.equal(db.statements.length - before, 2, 'a no-op run only creates and reads the ledger');
 });
 
-test('migration 5 drops the retired admin tables once and only with IF EXISTS', async () => {
+test('the drop migrations use IF EXISTS and run only once each', async () => {
   resetSchemaCache();
   const db = fakeDb();
   await runMigrations(db);
@@ -71,11 +71,13 @@ test('migration 5 drops the retired admin tables once and only with IF EXISTS', 
     'DROP TABLE IF EXISTS api_metrics',
     'DROP TABLE IF EXISTS admin_audit',
     'DROP TABLE IF EXISTS admin_tokens',
+    'DROP TABLE IF EXISTS push_subscriptions',
   ]);
   assert.ok(drops.every((sql) => /IF EXISTS/i.test(sql)), 'a drop must survive a missing table');
-  assert.ok(db.applied.some((row) => row.id === 5), 'the drop is recorded in the ledger');
+  assert.ok(db.applied.some((row) => row.id === 5), 'migration 5 is recorded in the ledger');
+  assert.ok(db.applied.some((row) => row.id === 8), 'migration 8 is recorded in the ledger');
 
-  // The ledger makes it a one-time change: a later request must not re-run it.
+  // The ledger makes each drop a one-time change: a later request must not re-run it.
   const before = db.statements.length;
   await runMigrations(db);
   assert.equal(db.statements.length - before, 2, 'a no-op run only creates and reads the ledger');
@@ -103,6 +105,8 @@ test('applied migrations keep the checksums production recorded', () => {
     5: '1489c554',
     6: 'eaf9b302',
     7: 'c59df667',
+    // 8 (drop-push-subscriptions) is new: pin its checksum once production has
+    // applied it, not before.
   };
   for (const migration of SCHEMA_MIGRATIONS) {
     if (!applied[migration.id]) continue;

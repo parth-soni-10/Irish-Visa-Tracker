@@ -1,6 +1,6 @@
 {
-  "note": "Shape of the live D1 database, recorded from the d1-export 2026-12-05 16:46 (after migration 7 reached production) export. A fresh runMigrations() must produce exactly this.",
-  "captured_from": "d1-export 2026-12-05 16:46 (after migration 7 reached production) (ledger 1,2,3,4,5,6,7; 18 tables)",
+  "note": "Shape of the live D1 database, recorded from the d1-export 2026-12-05 16:46 (after migration 7 reached production), with push_subscriptions removed by migration 8. A fresh runMigrations() must produce exactly this.",
+  "captured_from": "d1-export 2026-12-05 16:46 (ledger 1,2,3,4,5,6,7; 18 tables), minus push_subscriptions, which migration 8 drops (ledger 1,2,3,4,5,6,7,8; 17 tables)",
   "tables": {
     "client_errors": {
       "columns": [
@@ -417,115 +417,6 @@
           "origin": "c",
           "columns": [
             "source_submission_id"
-          ]
-        }
-      ]
-    },
-    "push_subscriptions": {
-      "columns": [
-        {
-          "name": "application_number",
-          "type": "TEXT",
-          "notnull": 0,
-          "dflt": null,
-          "pk": 0
-        },
-        {
-          "name": "auth",
-          "type": "TEXT",
-          "notnull": 1,
-          "dflt": null,
-          "pk": 0
-        },
-        {
-          "name": "created_at",
-          "type": "TEXT",
-          "notnull": 1,
-          "dflt": "datetime('now')",
-          "pk": 0
-        },
-        {
-          "name": "email",
-          "type": "TEXT",
-          "notnull": 0,
-          "dflt": null,
-          "pk": 0
-        },
-        {
-          "name": "embassy",
-          "type": "TEXT",
-          "notnull": 0,
-          "dflt": null,
-          "pk": 0
-        },
-        {
-          "name": "embassy_slug",
-          "type": "TEXT",
-          "notnull": 0,
-          "dflt": null,
-          "pk": 0
-        },
-        {
-          "name": "endpoint",
-          "type": "TEXT",
-          "notnull": 1,
-          "dflt": null,
-          "pk": 0
-        },
-        {
-          "name": "first_alert_sent",
-          "type": "TEXT",
-          "notnull": 0,
-          "dflt": null,
-          "pk": 0
-        },
-        {
-          "name": "id",
-          "type": "INTEGER",
-          "notnull": 0,
-          "dflt": null,
-          "pk": 1
-        },
-        {
-          "name": "last_alert_sent",
-          "type": "TEXT",
-          "notnull": 0,
-          "dflt": null,
-          "pk": 0
-        },
-        {
-          "name": "p256dh",
-          "type": "TEXT",
-          "notnull": 1,
-          "dflt": null,
-          "pk": 0
-        },
-        {
-          "name": "user_id",
-          "type": "TEXT",
-          "notnull": 0,
-          "dflt": null,
-          "pk": 0
-        }
-      ],
-      "indexes": [
-        {
-          "name": "idx_push_app_embassy",
-          "unique": 0,
-          "origin": "c",
-          "columns": [
-            "application_number",
-            "embassy"
-          ]
-        },
-        {
-          "name": "idx_push_endpoint_app_office",
-          "unique": 1,
-          "origin": "c",
-          "columns": [
-            "endpoint",
-            "application_number",
-            "embassy_slug"
           ]
         }
       ]
@@ -1151,11 +1042,6 @@
       ]
     }
   },
-  "legacy_columns": {
-    "push_subscriptions": [
-      "email",
-      "user_id"
-    ]
-  },
-  "legacy_note": "Columns that exist in production but that no current code writes. They predate the migrations; a fresh database must not invent them, and a later migration can drop them. Any other difference fails the test."
+  "legacy_columns": {},
+  "legacy_note": "Columns that exist in production but that no current code writes. The only such columns were push_subscriptions.email and user_id; migration 8 drops that table, so none remain. Any other difference fails the test."
 }

@@ -45,6 +45,10 @@ export const LEGACY_TABLES = Object.freeze([
   'api_metrics',
   'admin_audit',
   'admin_tokens',
+  // Created and written only by the retired browser-push endpoint. Migration 8
+  // drops it; it stays listed so an inventory of an older export still
+  // classifies it.
+  'push_subscriptions',
 ]);
 
 function readText(file) {

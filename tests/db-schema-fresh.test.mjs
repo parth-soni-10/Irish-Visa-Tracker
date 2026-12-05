@@ -11,7 +11,7 @@ import {
 } from '../functions/db-schema.js';
 import { activeTables, inventory } from '../tools/schema-inventory.mjs';
 
-const DROPPED = ['api_metrics', 'admin_tokens', 'admin_audit'];
+const DROPPED = ['api_metrics', 'admin_tokens', 'admin_audit', 'push_subscriptions'];
 const KEPT = [
   'submissions', 'wait_times', 'client_errors', 'schema_migrations',
   // Migration 6: created by the request handlers before, so a fresh database
@@ -71,7 +71,7 @@ test('a real database finishes with the dropped tables gone', async () => {
     .prepare('SELECT id FROM schema_migrations ORDER BY id')
     .all()
     .map((row) => row.id);
-  assert.deepEqual(ledger, [1, 2, 3, 5, 6, 7]);
+  assert.deepEqual(ledger, [1, 2, 3, 5, 6, 7, 8]);
 });
 
 test('migration 6 creates the telegram and feedback tables with their later columns', async () => {
@@ -192,7 +192,7 @@ test('an older database without the later columns gets them from migration 6', a
     'an ALTER must not disturb existing rows',
   );
   const ids = db.raw.prepare('SELECT id FROM schema_migrations ORDER BY id').all().map((row) => row.id);
-  assert.deepEqual(ids, [1, 2, 3, 5, 6, 7]);
+  assert.deepEqual(ids, [1, 2, 3, 5, 6, 7, 8]);
 });
 
 test('migration 7 creates the digest and announcement tables the handlers used to create', async () => {
@@ -218,11 +218,59 @@ test('migration 7 creates the digest and announcement tables the handlers used t
   assert.deepEqual(column('digest_broadcasts', 'month').pk, 1);
   assert.deepEqual(column('telegram_official_announcements', 'entry_id').pk, 1);
 });
+test('migration 8 drops push_subscriptions and both of its indexes', async () => {
+  // A database that predates the drop still has the table (created by the
+  // frozen migration-1 text) and its two indexes. Running the migrations must
+  // remove all three and record the drop, rather than leaving the table behind
+  // the way an edited migration 1 would.
+  resetSchemaCache();
+  const db = sqliteD1();
+  db.raw.exec(`
+    CREATE TABLE schema_migrations (
+      id INTEGER PRIMARY KEY,
+      name TEXT NOT NULL,
+      checksum TEXT NOT NULL,
+      applied_at TEXT NOT NULL DEFAULT (datetime('now'))
+    );
+    CREATE TABLE push_subscriptions (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      endpoint TEXT NOT NULL,
+      p256dh TEXT NOT NULL,
+      auth TEXT NOT NULL,
+      application_number TEXT,
+      embassy TEXT,
+      embassy_slug TEXT,
+      last_alert_sent TEXT,
+      first_alert_sent TEXT,
+      created_at TEXT NOT NULL DEFAULT (datetime('now'))
+    );
+    CREATE UNIQUE INDEX idx_push_endpoint_app_office
+      ON push_subscriptions(endpoint, application_number, embassy_slug);
+    CREATE INDEX idx_push_app_embassy
+      ON push_subscriptions(application_number, embassy);
+  `);
+  const seed = db.raw.prepare('INSERT INTO schema_migrations (id, name, checksum) VALUES (?, ?, ?)');
+  for (const migration of SCHEMA_MIGRATIONS.filter((entry) => entry.id < 8)) {
+    seed.run(migration.id, migration.name, migrationChecksum(migration));
+  }
+
+  await runMigrations(db);
+
+  const objects = db.raw
+    .prepare("SELECT name FROM sqlite_master WHERE name = 'push_subscriptions' OR name LIKE 'idx_push%'")
+    .all()
+    .map((row) => row.name);
+  assert.deepEqual(objects, [], 'the table and both indexes must be gone');
+  const ids = db.raw.prepare('SELECT id FROM schema_migrations ORDER BY id').all().map((row) => row.id);
+  assert.deepEqual(ids, [1, 2, 3, 5, 6, 7, 8]);
+});
+
 test('a fresh database matches the recorded production schema exactly', async () => {
   // The request's success criterion, as a CI invariant: the live D1 shape was
-  // recorded as a fixture, and a database built only from the migrations must
-  // reproduce it. This catches a renamed column, a changed default, a missing
-  // index or a table that only exists after some endpoint is hit.
+  // recorded as a fixture (minus the retired push table that migration 8 drops),
+  // and a database built only from the migrations must reproduce it. This
+  // catches a renamed column, a changed default, a missing index or a table that
+  // only exists after some endpoint is hit.
   resetSchemaCache();
   const db = sqliteD1();
   await runMigrations(db);
@@ -302,9 +350,11 @@ test('a migration that fails for a real reason is not swallowed', () => {
   );
 });
 
-test('a pre-drop production snapshot still classifies the three as removable', () => {
+test('a pre-drop production snapshot classifies every dropped table as removable', () => {
+  // A dropped table stays in the inventory's legacy list, so an export taken
+  // before the drop is classified instead of surfacing as unknown.
   const result = inventory({ snapshotTables: ['submissions', ...DROPPED] });
-  assert.deepEqual(result.removable, ['admin_audit', 'admin_tokens', 'api_metrics']);
-  assert.deepEqual(result.unknown, [], 'the three must be classified, not unknown');
+  assert.deepEqual(result.removable, ['admin_audit', 'admin_tokens', 'api_metrics', 'push_subscriptions']);
+  assert.deepEqual(result.unknown, [], 'dropped tables must be classified, not unknown');
   assert.equal(result.references.length, 0);
 });
