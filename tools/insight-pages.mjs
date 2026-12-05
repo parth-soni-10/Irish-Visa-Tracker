@@ -719,7 +719,7 @@ function studyPage(data) {
           </tbody>
         </table>
       </div>
-      <p class="small-note">A high or low rate is a property of the published rows. It is not an approval probability and does not control for visa category, nationality or application date, because those fields are not in the public files. The 95% interval is a Wilson score interval for the published share: it shows how much the rate could move from sampling alone, not a range for any applicant.</p>
+      <p class="small-note">A high or low rate is a property of the published rows. It is not an approval probability and does not control for visa category, nationality or application date, because those fields are not in the public files. The 95% interval is a Wilson score interval for the published share: it shows how much the rate could move from sampling alone, not a range for any applicant. A small weekly report can move several points on a handful of decisions, so compare the interval rather than the headline rate.</p>
     </section>
 
     <section>

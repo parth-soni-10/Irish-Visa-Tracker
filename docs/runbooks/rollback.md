@@ -51,3 +51,11 @@ node tools/check-route-404.mjs
 Open or update an `incident` issue with: the failing deploy, the rollback
 deployment, the data bookmark (if used), the smoke output, and the follow-up
 fix. Keep the issue open until the fix is deployed and the monitor is green.
+
+## Recovery time target
+
+- Detect: on the failed deploy smoke, or by the next six-hour monitor run.
+- Decide to roll back: within 15 minutes of confirmation.
+- Roll back and verify: within 20 minutes of the decision.
+- Record the incident and the follow-up: within 24 hours.
+
