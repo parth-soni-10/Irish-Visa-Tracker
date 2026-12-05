@@ -12,7 +12,9 @@ const PINNED = /^[^@\s]+@[0-9a-f]{40}$/;
 
 test('every workflow parses and every action stays pinned', () => {
   const files = fs.readdirSync(DIR).filter((name) => /\.ya?ml$/i.test(name));
-  assert.ok(files.length > 20);
+  // A floor, not a target: consolidation reduces the number deliberately, but
+  // a bad path or an empty directory must still fail loudly.
+  assert.ok(files.length >= 12, `only ${files.length} workflow file(s) found`);
   for (const file of files) {
     const text = fs.readFileSync(path.join(DIR, file), 'utf8');
     let config;
