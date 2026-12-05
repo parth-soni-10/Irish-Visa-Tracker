@@ -17,7 +17,6 @@ const script = fs.readFileSync(new URL('tools/publish-data-pr.sh', root), 'utf8'
 
 const DATA_WORKFLOWS = [
   'scrape.yml',
-  'timelines.yml',
   'track_1g.yml',
   'track_permits.yml',
   'source-contract.yml',
