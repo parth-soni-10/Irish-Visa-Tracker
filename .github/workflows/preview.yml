@@ -175,15 +175,18 @@ jobs:
         run: |
           set -euo pipefail
           if [ -z "${CLOUDFLARE_API_TOKEN:-}" ] || [ -z "${CLOUDFLARE_ACCOUNT_ID:-}" ]; then
-            echo "::error::PR preview needs CLOUDFLARE_API_TOKEN (Pages:Edit) and CLOUDFLARE_ACCOUNT_ID as a repository secret or variable."
-            exit 1
+            echo "::warning::PR preview skipped: Cloudflare credentials are not available to this PR (for example a Dependabot PR). The build passed."
+            echo "deployed=false" >> "$GITHUB_OUTPUT"
+            exit 0
           fi
+          echo "deployed=true" >> "$GITHUB_OUTPUT"
           "$RUNNER_TEMP/wrangler/node_modules/.bin/wrangler" pages deploy pages-dist \
             --project-name=irishvisaupdatetracker \
             --branch="$PREVIEW_BRANCH" \
             --commit-dirty=true
 
       - name: Wait for the preview origin
+        if: steps.deploy.outputs.deployed == 'true'
         run: |
           set -euo pipefail
           for attempt in $(seq 1 18); do
@@ -197,6 +200,7 @@ jobs:
           exit 1
 
       - name: Upsert the preview link on the pull request
+        if: steps.deploy.outputs.deployed == 'true'
         uses: actions/github-script@f28e40c7f34bde8b3046d885e986cb6290c5673b # v7
         with:
           github-token: ${{ github.token }}
