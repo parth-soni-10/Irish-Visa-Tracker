@@ -54,22 +54,22 @@ changes meanwhile preserves its last accepted entry.
 ## When a scrape changes the file type
 
 An office can start publishing a different official file - an ODS list replaced
-by a PDF, or the reverse. The scrape commits the new observation, but
-`data/source-contracts.json` still describes the accepted old shape, so
-`tests/source-contract-all-offices.test.mjs` fails because the served
-`source_file` and the accepted `file_extension` disagree.
+by a PDF, or the reverse. The scraper picks its parser from the file type, so it
+will not parse one that the accepted contract does not cover: it keeps that
+office's last accepted snapshot, records the transition on the office, and the
+run stays red for review. The other offices still publish, so one office's
+transition no longer holds the day's data in an unmergeable PR.
 
-That is the review gate working, not a data bug, and it stays red until a human
-accepts the change. The daily probe records the transition and opens an issue but
-never accepts it on its own. The scrape's `Check the accepted source contracts`
-step fails with that explanation before the full suite runs.
-
-Review the new official file, then:
+That is the review gate working, not a data bug, and no office file needs
+editing. Review the new official file, then accept it:
 
 ```bash
 CONTRACT_REVIEWER="name" CONTRACT_REVIEW_REASON="official page reviewed" \
   node tools/source-contract-probe.mjs --accept --office <slug>
 ```
 
-The observation is still published: the publish step runs on `always()`, so a
-contract transition does not throw away the day's data.
+The next scrape ingests the new type and the manifest catches up. Until that
+scrape runs the manifest keeps serving the last accepted file, and
+`tests/source-contract-all-offices.test.mjs` allows exactly that: a contract
+reviewed after that office's last fetch is a queue. A manifest that leads the
+accepted contract - a file type already served without review - still fails.
