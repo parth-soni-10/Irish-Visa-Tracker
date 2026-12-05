@@ -78,8 +78,7 @@ jobs:
           set -euo pipefail
           "$RUNNER_TEMP/wrangler/node_modules/.bin/wrangler" pages functions build \
             --outdir "$RUNNER_TEMP/preview-functions" \
-            --compatibility-date 2026-10-01 \
-            --compatibility-flags nodejs_compat
+            --compatibility-date 2026-10-01
           test -f "$RUNNER_TEMP/preview-functions/index.js"
           mv "$RUNNER_TEMP/preview-functions/index.js" .pages-dist/_worker.js
 
@@ -159,7 +158,6 @@ jobs:
           name = "irishvisaupdatetracker"
           pages_build_output_dir = "pages-dist"
           compatibility_date = "2026-10-01"
-          compatibility_flags = ["nodejs_compat"]
 
           [[d1_databases]]
           binding = "DB"
