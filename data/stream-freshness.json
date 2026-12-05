@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-05T01:56:41.396Z",
+  "generated_at": "2026-12-05T00:10:57.396Z",
   "as_of": "2026-12-05",
   "streams": [
     {
@@ -49,29 +49,6 @@
       "workflow": "track_permits.yml",
       "runbook": "docs/runbooks/work-permits.md",
       "data_file": "work_permits.json",
-      "known_gaps": []
-    },
-    {
-      "id": "community-timelines",
-      "name": "Community timelines",
-      "status": "failed",
-      "status_tone": "error",
-      "cadence_days": 1,
-      "expected_runs_per_day": 1,
-      "last_success_at": "2026-11-08T15:10:00.000Z",
-      "last_verified_at": "2026-11-08T15:10:00.000Z",
-      "last_attempt_at": "2026-12-05T01:56:41.396Z",
-      "next_due_at": "2026-11-09T15:10:00.000Z",
-      "age_days": 27,
-      "stale": true,
-      "failure_reason": "sync_timelines step failed; see run log",
-      "last_outcome": "failure",
-      "last_reason": "sync_timelines step failed; see run log",
-      "last_actor": "parth-soni-10",
-      "source": "community submissions",
-      "workflow": "timelines.yml",
-      "runbook": "docs/runbooks/community-timelines.md",
-      "data_file": "community_timelines.json",
       "known_gaps": []
     },
     {
