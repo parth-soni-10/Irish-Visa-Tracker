@@ -45,6 +45,15 @@ node tools/scrape-embassies.mjs --office dublin \
   --captured-at 2026-12-02T10:30:00Z
 ```
 
+The decisions table is paginated in the browser at ten rows, but the page's own
+HTML carries the whole table (4,848 rows on 30 November 2026), so a
+"Webpage, HTML only" save is complete while a copy of the rendered page is not.
+The ingest refuses a saved page whose decision rows are under half the stored
+snapshot and says so, rather than publishing a ten-decision Dublin report. If
+that message appears, re-save with Ctrl+S instead of copying the rendered page. If
+ISD really did publish a much smaller table, confirm that in the browser and add
+`--allow-smaller-capture` to the command below.
+
 The ingest makes no network request. It parses the saved bytes with the same
 Dublin parser, required markers and minimum row count as a live read, archives
 the file and its SHA-256 under `data/source-artifacts`, and records
@@ -70,6 +79,11 @@ rather than the page, use the manual corrections ledger instead, and never
 hand-edit `data/embassy-dublin.json`.
 
 ## Recovery
+
+Replay needs a retained source artifact, and Dublin has none yet: the office has
+not fetched successfully since artifact retention began on 2026-12-01, so the
+index holds artifacts for the other five offices only. The command below starts
+reporting once an accepted capture (live, archive or saved page) is archived.
 
 ```bash
 node tools/replay-archive.mjs --office dublin

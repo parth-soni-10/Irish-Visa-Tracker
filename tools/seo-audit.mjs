@@ -27,8 +27,8 @@ function walk(dir, out = []) {
 }
 
 const textOf = (html) => html
-  .replace(/<script[\s\S]*?<\/script>/gi, ' ')
-  .replace(/<style[\s\S]*?<\/style>/gi, ' ')
+  .replace(/<script\b[\s\S]*?<\/script[^>]*>/gi, ' ')
+  .replace(/<style\b[\s\S]*?<\/style[^>]*>/gi, ' ')
   .replace(/<[^>]+>/g, ' ')
   .replace(/\s+/g, ' ')
   .trim();
