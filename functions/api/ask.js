@@ -153,12 +153,23 @@ function json(body, status = 200, extra = {}) {
   });
 }
 
+const OFFICE_LABELS = {
+  'new-delhi': 'New Delhi',
+  beijing: 'Beijing',
+  dublin: 'Dublin',
+  'abu-dhabi': 'Abu Dhabi',
+  abuja: 'Abuja',
+  ankara: 'Ankara',
+};
+
 function labelForFilters(filters) {
-  const parts = [];
-  if (filters.embassy) parts.push(filters.embassy.replace(/-/g, ' '));
-  if (filters.decision) parts.push(filters.decision.toLowerCase());
-  if (filters.date_from) parts.push(filters.date_from === filters.date_to ? `on ${filters.date_from}` : `from ${filters.date_from} to ${filters.date_to}`);
-  return parts.length ? parts.join(' ') : 'across all offices';
+  const parts = [filters.embassy ? (OFFICE_LABELS[filters.embassy] || filters.embassy) : 'all offices'];
+  if (filters.date_from) {
+    parts.push(filters.date_from === filters.date_to
+      ? `on ${filters.date_from}`
+      : `from ${filters.date_from} to ${filters.date_to}`);
+  }
+  return parts.join(' ');
 }
 
 export async function onRequestPost(context = {}) {
@@ -241,9 +252,9 @@ export async function onRequestPost(context = {}) {
       });
     }
 
-    const decisionLabel = filters.decision ? ` ${filters.decision.toLowerCase()}` : '';
+    const decisionLabel = filters.decision ? filters.decision.toLowerCase() + ' ' : '';
     const answer = results.length
-      ? `Found ${results.length}${decisionLabel} decision${results.length === 1 ? '' : 's'} ${labelForFilters(filters)}. ` +
+      ? `Found ${results.length} ${decisionLabel}decision${results.length === 1 ? '' : 's'} for ${labelForFilters(filters)}. ` +
         `They come from ${citations.length} official file${citations.length === 1 ? '' : 's'}; each row below carries its source and checksum.`
       : `No published decision matched ${labelForFilters(filters)}. The office may not have published a file for that period, or the rows may be in a newer file.`;
 
