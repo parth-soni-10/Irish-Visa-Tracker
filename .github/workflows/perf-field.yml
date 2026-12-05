@@ -4,11 +4,15 @@ name: Field Core Web Vitals
 # This job reads Cloudflare Web Analytics RUM for the deployed origin and fails
 # when a device or path is outside Google's Good band at p75 or p95.
 #
-# It needs CLOUDFLARE_API_TOKEN (Account -> Account Analytics -> Read) and
-# CLOUDFLARE_ACCOUNT_ID, supplied as repository secrets or variables.
+# It reads CLOUDFLARE_ANALYTICS_TOKEN (Account -> Account Analytics -> Read,
+# plus Account -> Account Settings -> Read for the Web Analytics site list) and
+# CLOUDFLARE_ACCOUNT_ID. CLOUDFLARE_API_TOKEN is the Pages/D1 deploy token and
+# carries no analytics scope, so it is only a fallback for a repository that
+# keeps one token: never overwrite it with an analytics-only value, or the
+# production deploy fails.
 #
-# Without them the job says so in the run summary and skips instead of failing
-# on every schedule; a gate nobody can satisfy is not a gate.
+# Without a token the job says so in the run summary and skips instead of
+# failing on every schedule; a gate nobody can satisfy is not a gate.
 
 on:
   schedule:
@@ -45,7 +49,7 @@ jobs:
       - name: Check Cloudflare credentials
         id: creds
         env:
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_ANALYTICS_TOKEN || secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID || vars.CLOUDFLARE_ACCOUNT_ID }}
         run: |
           if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then
@@ -53,7 +57,7 @@ jobs:
             {
               echo "### Field Core Web Vitals skipped"
               echo ""
-              echo "Set CLOUDFLARE_API_TOKEN (Account Analytics: Read) and CLOUDFLARE_ACCOUNT_ID as a repository secret or variable, then re-run this job."
+              echo "Set CLOUDFLARE_ANALYTICS_TOKEN (Account Analytics: Read) and CLOUDFLARE_ACCOUNT_ID as a repository secret or variable, then re-run this job."
               echo "Until then only the lab budgets in lighthouserc.cjs are checked."
             } >> "$GITHUB_STEP_SUMMARY"
           else
@@ -65,7 +69,7 @@ jobs:
         if: steps.creds.outputs.available == 'true'
         continue-on-error: true
         env:
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_ANALYTICS_TOKEN || secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID || vars.CLOUDFLARE_ACCOUNT_ID }}
         run: |
           set -o pipefail
@@ -88,7 +92,7 @@ jobs:
         if: always() && steps.creds.outputs.available == 'true'
         continue-on-error: true
         env:
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_ANALYTICS_TOKEN || secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID || vars.CLOUDFLARE_ACCOUNT_ID }}
         run: |
           node tools/cloudflare-analytics.mjs --days=28 --by=all --write-field --markdown > field-trend.txt 2>&1 || true

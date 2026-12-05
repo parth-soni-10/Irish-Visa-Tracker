@@ -60,11 +60,16 @@ Traffic figures for the deployed origin come from Cloudflare Web Analytics
   **Account → Account Settings → Read** (required by the Web Analytics site
   API: without it `/rum/site_info/list` returns `10000 Authentication error`).
   Account-scoped to this account only, no other permissions.
-- It lives only in the local, gitignored `.dev.vars`
-  (`CLOUDFLARE_API_TOKEN`, plus the non-secret `CLOUDFLARE_ACCOUNT_ID`). It is
-  never a Pages secret, a GitHub secret or a site asset. The CI deploy token is
-  a separate credential with Pages/D1 edit permissions; do not reuse this
-  analytics-only token for uploads or retention.
+- Locally it lives in the gitignored `.dev.vars` (`CLOUDFLARE_API_TOKEN`,
+  plus the non-secret `CLOUDFLARE_ACCOUNT_ID`); it is never a Pages secret or
+  a site asset. In CI the weekly field gate reads **`CLOUDFLARE_ANALYTICS_TOKEN`**
+  and `.github/workflows/perf-field.yml` falls back to `CLOUDFLARE_API_TOKEN`
+  only for a repository that keeps one token. Never overwrite
+  `CLOUDFLARE_API_TOKEN` (Account -> Cloudflare Pages -> Edit, used by the
+  production deploy and D1 retention) with an analytics-only value: that token
+  has no analytics scope, which is why the gate failed with
+  `9106 Authentication failed` until the secret was split. Do not reuse the
+  analytics token for uploads or retention either.
 - The GraphQL endpoint accepts API tokens only; the Wrangler OAuth login used
   for `wrangler pages deploy` is rejected there.
 
