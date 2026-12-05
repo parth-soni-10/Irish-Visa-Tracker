@@ -52,6 +52,14 @@ function sqliteD1() {
   };
 }
 
+/** Record migrations as applied, so runMigrations starts at the ids not listed. */
+function seedLedger(db, ids) {
+  const insert = db.raw.prepare('INSERT INTO schema_migrations (id, name, checksum) VALUES (?, ?, ?)');
+  for (const migration of SCHEMA_MIGRATIONS.filter((entry) => ids.includes(entry.id))) {
+    insert.run(migration.id, migration.name, migrationChecksum(migration));
+  }
+}
+
 test('a real database finishes with the dropped tables gone', async () => {
   resetSchemaCache();
   const db = sqliteD1();
@@ -171,11 +179,7 @@ test('an older database without the later columns gets them from migration 6', a
     INSERT INTO telegram_subscriptions (chat_id, application_number, embassy)
       VALUES ('42', '12345678', 'new-delhi');
   `);
-  for (const migration of SCHEMA_MIGRATIONS.filter((entry) => ![6, 7].includes(entry.id))) {
-    db.raw
-      .prepare('INSERT INTO schema_migrations (id, name, checksum) VALUES (?, ?, ?)')
-      .run(migration.id, migration.name, migrationChecksum(migration));
-  }
+  seedLedger(db, [1, 2, 3, 5]);
 
   await runMigrations(db);
 
@@ -237,10 +241,7 @@ test('migration 8 drops push_subscriptions and both of its indexes', async () =>
       applied_at TEXT NOT NULL DEFAULT (datetime('now'))
     );
   `);
-  const seed = db.raw.prepare('INSERT INTO schema_migrations (id, name, checksum) VALUES (?, ?, ?)');
-  for (const migration of SCHEMA_MIGRATIONS.filter((entry) => entry.id < 8)) {
-    seed.run(migration.id, migration.name, migrationChecksum(migration));
-  }
+  seedLedger(db, [1, 2, 3, 5, 6, 7]);
   db.raw.prepare('INSERT INTO push_subscriptions (endpoint, p256dh, auth) VALUES (?, ?, ?)')
     .run('https://push.example/1', 'key', 'secret');
 
@@ -257,8 +258,8 @@ test('migration 8 drops push_subscriptions and both of its indexes', async () =>
 
 test('a fresh database matches the expected post-migration-8 schema', async () => {
   // The request's success criterion, as a CI invariant: the fixture records the
-  // shape production has after migration 8 - the 2026-12-05 export minus the
-  // retired push table - and a database built only from the migrations must
+  // shape production should have after migration 8 - the 2026-12-05 export minus
+  // the retired push table - and a database built only from the migrations must
   // reproduce it. This catches a renamed column, a changed default, a missing
   // index or a table that only exists after some endpoint is hit. A post-deploy
   // export is the observation; the fixture is the expectation it checks.

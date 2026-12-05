@@ -84,8 +84,9 @@ under `functions/` reads or writes the table. Like migration 5 it uses
 table, and migration 1's frozen text still creates it on a fresh database. The
 2026-12-05 16:46 export still contains the table, but rows written after that
 export are not in it. Migration 8 applies lazily on the first `ensureSchema`
-request after deploy, so the rollback path is D1 Time Travel to a bookmark taken
-before that request; record the deploy time or a bookmark when old rows matter.
+request after deploy, so the rollback path is D1 Time Travel to a timestamp
+before that request (Time Travel derives a bookmark from a timestamp); record
+the deploy time when old rows matter.
 
 It is migration 5, not 4, because a live database already holds a ledger row for
 id 4 (`admin-audit`, applied 2026-12-04) that this file does not declare. The
