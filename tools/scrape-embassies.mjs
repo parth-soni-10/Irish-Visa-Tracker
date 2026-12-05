@@ -39,6 +39,7 @@ import { decisionChecksum } from './embassy-checksum.mjs';
 import { mergeDecisionHistory } from './decision-history.mjs';
 import { annotateSourceArtifact, archiveSourceArtifact } from './source-artifacts.mjs';
 
+import { isBlockedSourceNote } from './blocked-source.mjs';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const DATA = path.join(ROOT, 'data');
 const REPORTS = path.join(DATA, 'reports');
@@ -1336,6 +1337,21 @@ export async function ingestIrpQueue(context = {}) {
   console.log(`irp-queue   ${String(categories.length).padStart(6)} categories  as of ${file.as_of}`);
 }
 
+/**
+ * Record a failed refresh for one office.
+ *
+ * The record describes the data still published, so the previous `as_of`,
+ * `fetched_at` and `report_date` stay untouched: stamping today's date here
+ * made Dublin claim data as of the failed attempt while its snapshot was a
+ * week old, the only office in the manifest where the two disagreed.
+ */
+export function markOfficeFailed({ manifestBySlug, slug, config, error }) {
+  const note = String((error && error.message) || error);
+  const previous = manifestBySlug.get(slug) || { slug, name: config.name, source_url: config.page };
+  manifestBySlug.set(slug, { ...previous, status: 'error', note });
+  return { blocked: isBlockedSourceNote(note), note };
+}
+
 async function main() {
   ensureDir(DATA);
   ensureDir(REPORTS);
@@ -1347,19 +1363,13 @@ async function main() {
     try {
       await ingestOffice(slug, config);
     } catch (error) {
-      const previous = manifestBySlug.get(slug) || { slug, name: config.name, source_url: config.page };
-      manifestBySlug.set(slug, {
-        ...previous,
-        status: 'error',
-        note: String(error.message || error),
-        as_of: todayISO(),
-      });
-      console.error(`${slug}: ${error.message}`);
-      // Keep writing the other offices, but make the run fail at the end so a
-      // stale office is not silently green. The workflow marks this step
-      // continue-on-error so the invariant/commit steps still run.
-      console.log(`::warning::${slug} could not be refreshed: ${error.message}`);
-      hadError = true;
+      const { blocked, note } = markOfficeFailed({ manifestBySlug, slug, config, error });
+      console.error(`${slug}: ${note}`);
+      // Keep writing the other offices. A source that blocked us is a gap the
+      // manifest and the status page already show; only a real ingest failure
+      // makes the run exit non-zero. The gate re-checks the data either way.
+      console.log(`::warning::${slug} could not be refreshed: ${note}`);
+      if (!blocked) hadError = true;
       if (!only) continue;
     }
   }
