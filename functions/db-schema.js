@@ -299,6 +299,28 @@ export const SCHEMA_MIGRATIONS = Object.freeze([
       { sql: 'ALTER TABLE telegram_preferences ADD COLUMN digest_started_at TEXT', ignoreDuplicate: true },
     ],
   },
+  {
+    id: 7,
+    name: 'digest-and-announcement-tables',
+    // The monthly digest and the official-file broadcast each created their
+    // own single-row table on first use, so a fresh database only had them
+    // after that endpoint had been hit at least once. Nothing under
+    // functions/ runs DDL now: the ledger is the only writer of schema.
+    statements: [
+      {
+        sql: `CREATE TABLE IF NOT EXISTS digest_broadcasts (
+  month TEXT PRIMARY KEY,
+  sent_at TEXT NOT NULL DEFAULT (datetime('now'))
+)`,
+      },
+      {
+        sql: `CREATE TABLE IF NOT EXISTS telegram_official_announcements (
+  entry_id TEXT PRIMARY KEY,
+  announced_at TEXT NOT NULL DEFAULT (datetime('now'))
+)`,
+      },
+    ],
+  },
 ]);
 
 /** Small deterministic checksum: enough to detect a silently edited migration. */

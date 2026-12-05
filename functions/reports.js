@@ -10,6 +10,7 @@
 import { loadReportData, buildMonthlyReport, buildWeeklyChanges, buildCorrectionLedger } from './report-data.js';
 import { MAX_JSON_BODY_BYTES, readJsonBody } from './_json-body.js';
 import { isTelegramConfigured, sendTelegramChannel } from './telegram.js';
+import { ensureSchema } from './db-schema.js';
 
 const MONTH_RE = /^\d{4}-(0[1-9]|1[0-2])$/;
 
@@ -77,14 +78,11 @@ function buildDigestMessage(report, changes, base, funnel) {
   return lines.join('\n').slice(0, 3900);
 }
 
-const DIGEST_BROADCASTS = `CREATE TABLE IF NOT EXISTS digest_broadcasts (
-  month TEXT PRIMARY KEY,
-  sent_at TEXT NOT NULL DEFAULT (datetime('now'))
-)`;
-
 /** One announcement per calendar month, however often the workflow runs. */
 async function digestAlreadySent(env, month) {
-  await env.DB.prepare(DIGEST_BROADCASTS).run();
+  // digest_broadcasts is migration 7: a handler may not run DDL. ensureSchema
+  // is cached per isolate, so this is one ledger read after the first call.
+  await ensureSchema(env.DB);
   const row = await env.DB
     .prepare('SELECT month FROM digest_broadcasts WHERE month = ?')
     .bind(month)

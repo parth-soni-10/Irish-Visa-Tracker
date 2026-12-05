@@ -1,6 +1,6 @@
 {
-  "note": "Shape of the live D1 database, recorded from the 2026-12-05 export. A fresh runMigrations() must produce exactly this.",
-  "captured_from": "d1-export 2026-12-05 (ledger 1-6)",
+  "note": "Shape of the live D1 database: the 2026-12-05 production export plus migration 7's two tables. A fresh runMigrations() must produce exactly this.",
+  "captured_from": "d1-export 2026-12-05 16:37 (ledger 1-6, 16 tables) + migration 7 (digest-and-announcement-tables), which production applies on its first request after the deploy",
   "tables": {
     "client_errors": {
       "columns": [
@@ -120,6 +120,34 @@
           "columns": [
             "session_id",
             "created_at"
+          ]
+        }
+      ]
+    },
+    "digest_broadcasts": {
+      "columns": [
+        {
+          "name": "month",
+          "type": "TEXT",
+          "notnull": 0,
+          "dflt": null,
+          "pk": 1
+        },
+        {
+          "name": "sent_at",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt": "datetime('now')",
+          "pk": 0
+        }
+      ],
+      "indexes": [
+        {
+          "name": "sqlite_autoindex_digest_broadcasts_1",
+          "unique": 1,
+          "origin": "pk",
+          "columns": [
+            "month"
           ]
         }
       ]
@@ -679,6 +707,34 @@
           "origin": "pk",
           "columns": [
             "token"
+          ]
+        }
+      ]
+    },
+    "telegram_official_announcements": {
+      "columns": [
+        {
+          "name": "announced_at",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt": "datetime('now')",
+          "pk": 0
+        },
+        {
+          "name": "entry_id",
+          "type": "TEXT",
+          "notnull": 0,
+          "dflt": null,
+          "pk": 1
+        }
+      ],
+      "indexes": [
+        {
+          "name": "sqlite_autoindex_telegram_official_announcements_1",
+          "unique": 1,
+          "origin": "pk",
+          "columns": [
+            "entry_id"
           ]
         }
       ]

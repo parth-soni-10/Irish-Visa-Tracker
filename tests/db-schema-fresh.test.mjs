@@ -18,6 +18,9 @@ const KEPT = [
   // only had them after the matching endpoint was hit.
   'telegram_subscriptions', 'telegram_links', 'telegram_preferences',
   'office_subscriptions', 'feedback_notify_chats',
+  // Migration 7: the same story for the digest and the official-file
+  // broadcast. No handler runs DDL any more.
+  'digest_broadcasts', 'telegram_official_announcements',
 ];
 
 /** Minimal D1-shaped adapter so runMigrations executes real SQLite statements. */
@@ -68,7 +71,7 @@ test('a real database finishes with the dropped tables gone', async () => {
     .prepare('SELECT id FROM schema_migrations ORDER BY id')
     .all()
     .map((row) => row.id);
-  assert.deepEqual(ledger, [1, 2, 3, 5, 6]);
+  assert.deepEqual(ledger, [1, 2, 3, 5, 6, 7]);
 });
 
 test('migration 6 creates the telegram and feedback tables with their later columns', async () => {
@@ -167,7 +170,7 @@ test('an older database without the later columns gets them from migration 6', a
     INSERT INTO telegram_subscriptions (chat_id, application_number, embassy)
       VALUES ('42', '12345678', 'new-delhi');
   `);
-  for (const migration of SCHEMA_MIGRATIONS.filter((entry) => entry.id !== 6)) {
+  for (const migration of SCHEMA_MIGRATIONS.filter((entry) => ![6, 7].includes(entry.id))) {
     db.raw
       .prepare('INSERT INTO schema_migrations (id, name, checksum) VALUES (?, ?, ?)')
       .run(migration.id, migration.name, migrationChecksum(migration));
@@ -189,9 +192,32 @@ test('an older database without the later columns gets them from migration 6', a
     'an ALTER must not disturb existing rows',
   );
   const ids = db.raw.prepare('SELECT id FROM schema_migrations ORDER BY id').all().map((row) => row.id);
-  assert.deepEqual(ids, [1, 2, 3, 5, 6]);
+  assert.deepEqual(ids, [1, 2, 3, 5, 6, 7]);
 });
 
+test('migration 7 creates the digest and announcement tables the handlers used to create', async () => {
+  resetSchemaCache();
+  const db = sqliteD1();
+  await runMigrations(db);
+
+  const columns = (table) => db.raw.prepare(`PRAGMA table_info(${table})`).all().map((row) => row.name).sort();
+  assert.deepEqual(columns('digest_broadcasts'), ['month', 'sent_at']);
+  assert.deepEqual(columns('telegram_official_announcements'), ['announced_at', 'entry_id']);
+
+  const column = (table, name) => db.raw
+    .prepare(`PRAGMA table_info(${table})`)
+    .all()
+    .find((row) => row.name === name);
+  assert.equal(column('digest_broadcasts', 'sent_at').dflt_value, "datetime('now')");
+  assert.equal(column('telegram_official_announcements', 'announced_at').dflt_value, "datetime('now')");
+  assert.equal(column('digest_broadcasts', 'sent_at').notnull, 1);
+  assert.equal(column('telegram_official_announcements', 'announced_at').notnull, 1);
+
+  // Both are keyed on their single identity column, so a repeated digest month
+  // or a re-announced file is rejected by the database itself.
+  assert.deepEqual(column('digest_broadcasts', 'month').pk, 1);
+  assert.deepEqual(column('telegram_official_announcements', 'entry_id').pk, 1);
+});
 test('a fresh database matches the recorded production schema exactly', async () => {
   // The request's success criterion, as a CI invariant: the live D1 shape was
   // recorded as a fixture, and a database built only from the migrations must
@@ -244,15 +270,11 @@ test('a fresh database matches the recorded production schema exactly', async ()
   }
 });
 
-test('only the handlers with an unmigrated table still run DDL', () => {
-  // A CREATE TABLE in a handler is how a fresh database drifted from production
-  // before migration 6. These two are the only exceptions, and each is here
-  // for a stated reason; anything else that starts creating tables fails.
-  const allowed = new Map([
-    ['reports.js', 'digest_broadcasts is created on first digest and is not in production'],
-    ['telegram-broadcast.js', 'telegram_official_announcements is created on first broadcast and is not in production'],
-  ]);
-
+test('no Function runs DDL: every table comes from a migration', () => {
+  // A CREATE TABLE in a handler is how a fresh database drifted from
+  // production before migration 6. The last two (digest_broadcasts and
+  // telegram_official_announcements) moved into migration 7, so the ledger in
+  // db-schema.js is now the only place that declares schema.
   const walk = (dir) => fs.readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
     if (entry.isDirectory()) return walk(new URL(`${entry.name}/`, dir));
     return entry.name.endsWith('.js') ? [new URL(entry.name, dir)] : [];
@@ -261,7 +283,6 @@ test('only the handlers with an unmigrated table still run DDL', () => {
   for (const file of walk(new URL('../functions/', import.meta.url))) {
     if (file.pathname.endsWith('/db-schema.js')) continue;
     const name = file.pathname.split('/').pop();
-    if (allowed.has(name)) continue;
     const source = fs.readFileSync(file, 'utf8');
     assert.doesNotMatch(source, /CREATE\s+(TABLE|INDEX)/i, `${name} must not create tables`);
   }
