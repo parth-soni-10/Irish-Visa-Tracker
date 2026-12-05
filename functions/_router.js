@@ -55,7 +55,7 @@ const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 // three timeline form names are ever returned, never `suggestions`, which holds
 // a visitor's name and free text.
 const SUBMISSIONS_PATH = "/api/community-submissions";
-const MAX_TIMELINE_ROWS = 5000;
+const MAX_TIMELINE_ROWS = 200;
 const PUSH_PATHS = new Set(["/api/push/subscribe", "/api/push/unsubscribe"]);
 const TELEGRAM_PATHS = new Set(["/api/telegram/start", "/api/telegram/webhook"]);
 const TELEGRAM_LINK_STATUS_PATH = "/api/telegram/link/status";
@@ -405,7 +405,7 @@ async function serveTimelineSubmissions(env) {
     await ensureSchema(db);
     const { results } = await db
       .prepare(`SELECT form, fields, created_at FROM submissions `
-               + `WHERE form IN (${placeholders}) ORDER BY id LIMIT ?`)
+               + `WHERE form IN (${placeholders}) ORDER BY id DESC LIMIT ?`)
       .bind(...TIMELINE_FORMS, MAX_TIMELINE_ROWS)
       .all();
     return json({ submissions: results || [] });
