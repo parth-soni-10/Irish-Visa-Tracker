@@ -37,6 +37,24 @@ probe must leave evidence.
 - `unaccepted_baseline`: the probe has no hash/rows to compare. This is blind,
   not healthy.
 
+## Publishing a recorded violation
+
+A recorded violation must be able to land, so the suite accepts it as a record
+rather than requiring a green probe. `source-contract.yml` writes the status file
+even when the probe fails and publishes it through the protected data PR; the tests
+then enforce coherence (tools/source-contract-status.mjs):
+
+- `success` carries no `violations`, no `baseline_missing`, and an accepted baseline.
+- `contract_violation` must name at least one violation. `baseline_accepted` must
+  agree with `baseline_missing`, so a missing baseline is published as a violation,
+  never as a success.
+
+Publishing is not a pass. tools/reliability.mjs reads this file as the source-contract
+stream meta and reports the stream as `failed` while the outcome is
+`contract_violation`, so the tracker never looks healthy with a violation on record.
+Review the official source, then accept it; `--accept` writes `success` and clears
+the failure.
+
 ## Recovery
 
 ```bash
