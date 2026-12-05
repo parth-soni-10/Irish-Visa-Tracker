@@ -102,6 +102,7 @@ test('applied migrations keep the checksums production recorded', () => {
     // Recorded by the production ledger when these applied on 2026-12-05.
     5: '1489c554',
     6: 'eaf9b302',
+    7: 'c59df667',
   };
   for (const migration of SCHEMA_MIGRATIONS) {
     if (!applied[migration.id]) continue;

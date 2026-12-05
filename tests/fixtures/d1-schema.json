@@ -1,6 +1,6 @@
 {
-  "note": "Shape of the live D1 database: the 2026-12-05 production export plus migration 7's two tables. A fresh runMigrations() must produce exactly this.",
-  "captured_from": "d1-export 2026-12-05 16:37 (ledger 1-6, 16 tables) + migration 7 (digest-and-announcement-tables), which production applies on its first request after the deploy",
+  "note": "Shape of the live D1 database, recorded from the d1-export 2026-12-05 16:46 (after migration 7 reached production) export. A fresh runMigrations() must produce exactly this.",
+  "captured_from": "d1-export 2026-12-05 16:46 (after migration 7 reached production) (ledger 1,2,3,4,5,6,7; 18 tables)",
   "tables": {
     "client_errors": {
       "columns": [
