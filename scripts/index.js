@@ -4458,7 +4458,6 @@
                     '<li><a href="/">All trackers</a></li>' +
                     '<li><span aria-current="page">' + current + '</span></li></ol></nav>';
             }
-            const BREADCRUMB_HTML = trackerBreadcrumb('Visa decisions');
 
             function setTracker(id, opts) {
                 activeTracker = id;
@@ -5360,30 +5359,10 @@ async function renderLandingPage() {
                 // and form are the first paint. Hydrate it; never replace it.
                 var hasStaticShell = root.getAttribute('data-tracker-shell') === 'visa';
                 if (!hasStaticShell) {
-                    var shellHtml =
-                    BREADCRUMB_HTML +
-                    '<div class="page-title-block visa-page-title">' +
-                    '<h1>Visa decisions</h1>' +
-                    '<p class="page-task">Search published decisions from six Irish offices by application number.</p>' +
-                    '<p class="page-meta">' + visaPageMetaHTML() + '</p>' +
-                    '</div>' +
-                    '<div id="site-freshness-banner" class="site-freshness is-checking" role="status"><p class="site-freshness-current">Checking office report freshness…</p></div>' +
-                    '<nav class="navpills" aria-label="Visa tracker sections">' + TABS.map(function(tab) {
-                        return '<button type="button" class="navpill" data-tab="' + tab.id + '">' +
-                            tab.label + '</button>';
-                    }).join('') + '</nav>' +
-                    '<div class="navpills-mobile">' +
-                    '<label for="tracker-section">Section</label>' +
-                    '<select id="tracker-section" aria-label="Visa tracker section">' +
-                    TABS.map(function(tab) {
-                        return '<option value="' + tab.id + '">' + tab.label + '</option>';
-                    }).join('') + '</select></div>' +
-                    '<div id="tab-body"></div>' +
-                    '<button class="scroll-top-btn" id="scroll-top-btn" title="Back to top" aria-label="Back to top">↑</button>';
-
-                    var shellRange = document.createRange();
-                    shellRange.selectNodeContents(root);
-                    root.replaceChildren(shellRange.createContextualFragment(shellHtml));
+                    // The served /visa document carries the static shell. A legacy
+                    // SPA entry navigates there instead of rebuilding it in script.
+                    window.location.replace('/visa' + (activeTab && activeTab !== 'search' ? '?tab=' + activeTab : ''));
+                    return;
                 }
 
                 TABS.forEach(function(tab) {
