@@ -50,3 +50,26 @@ A contract change does not publish rows. Run the affected office scrape after
 the contract is accepted, then the invariant gate. If an office is blocked,
 wait until its page is readable before reviewing that office; accepting other
 changes meanwhile preserves its last accepted entry.
+
+## When a scrape changes the file type
+
+An office can start publishing a different official file - an ODS list replaced
+by a PDF, or the reverse. The scrape commits the new observation, but
+`data/source-contracts.json` still describes the accepted old shape, so
+`tests/source-contract-all-offices.test.mjs` fails because the served
+`source_file` and the accepted `file_extension` disagree.
+
+That is the review gate working, not a data bug, and it stays red until a human
+accepts the change. The daily probe records the transition and opens an issue but
+never accepts it on its own. The scrape's `Check the accepted source contracts`
+step fails with that explanation before the full suite runs.
+
+Review the new official file, then:
+
+```bash
+CONTRACT_REVIEWER="name" CONTRACT_REVIEW_REASON="official page reviewed" \
+  node tools/source-contract-probe.mjs --accept --office <slug>
+```
+
+The observation is still published: the publish step runs on `always()`, so a
+contract transition does not throw away the day's data.
