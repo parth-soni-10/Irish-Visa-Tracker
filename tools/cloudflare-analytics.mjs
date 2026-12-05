@@ -16,6 +16,7 @@
  *   node tools/cloudflare-analytics.mjs --days=7 --host=irishvisatracker.com
  *   node tools/cloudflare-analytics.mjs --since=2026-11-29 --by=all --gate
  *   node tools/cloudflare-analytics.mjs --days=28 --by=path,element,interaction
+ *   node tools/cloudflare-analytics.mjs --deploy-window --weekly=failed
  *
  * `--since` measures one deploy instead of a window that spans several, a
  * percentile over fewer than MIN_SESSIONS sessions is reported as insufficient
@@ -48,6 +49,9 @@ const USAGE = [
   '  --site-tag=tag          label the site tag in output',
   '  --by=path,element,interaction,cls,device   breakdown tables',
   '  --gate                  exit 1 when p75 or p95 is not Good per device/path',
+  '  --deploy-window         report the window the live build owns; never gates',
+  '  --weekly=passed|failed  the trailing-week gate outcome, to attribute a red run',
+  '  --origin=https://...    where /build-info.json is read (default: the site origin)',
   '  --write-field           write perf/field-<until>.json',
   '  --markdown              print a perf/BASELINE.md table row per device',
   '  --json                  print the whole report as JSON',
@@ -67,6 +71,72 @@ const THRESHOLDS = {
 };
 const GATED_METRICS = ['lcp_ms', 'inp_ms', 'cls'];
 const GATED_PERCENTILES = ['p75', 'p95'];
+// Web Analytics publishes final rows 2-3 days behind now, so a window that
+// ends today is unmeasured. The weekly gate and the deploy window stop at the
+// same lag.
+export const RUM_LAG_DAYS = 2;
+
+const utcDay = (value) => new Date(value).toISOString().slice(0, 10);
+
+/**
+ * The window the build now in production is responsible for. `builtAt` is the
+ * `built_at` of the deployed /build-info.json, so the window starts at the
+ * build that is actually live instead of the commit the workflow runs on.
+ * Returns null when the marker has no usable build time.
+ */
+export function deployWindow({ builtAt, commit = '', today = new Date(), lagDays = RUM_LAG_DAYS } = {}) {
+  if (!builtAt) return null;
+  const built = new Date(builtAt);
+  if (Number.isNaN(built.getTime())) return null;
+  const since = utcDay(built);
+  const horizon = new Date(today.getTime() - lagDays * 86400000).toISOString().slice(0, 10);
+  // Never hand back an inverted window: a build younger than the lag has a
+  // finished-data horizon before its own deploy date and nothing to judge yet.
+  const until = horizon > since ? horizon : since;
+  const readyOn = new Date(built.getTime() + lagDays * 86400000).toISOString().slice(0, 10);
+  return {
+    since,
+    until,
+    readyOn,
+    commit: String(commit || ''),
+    // `since` is inclusive and `until` is where final data stops, so the window
+    // is only judgeable once the horizon is past the deploy date.
+    finalized: horizon > since,
+  };
+}
+
+/**
+ * Which build owns a red trailing-week gate. `measured` is false when no device
+ * row in the deploy window reaches MIN_SESSIONS, so the build is neither blamed
+ * nor cleared.
+ */
+export function deployAttribution({ weeklyFailed, deployFailures = [], measured = false, since = '', commit = '' } = {}) {
+  const build = commit
+    ? `the build deployed ${since} (${String(commit).slice(0, 7)})`
+    : `the build deployed ${since}`;
+  if (!weeklyFailed) {
+    return {
+      verdict: 'green',
+      text: `The gated window passed, so no build is at fault; ${build} is reported above for the next comparison.`,
+    };
+  }
+  if (!measured) {
+    return {
+      verdict: 'not measured',
+      text: `The gated window is red, but ${build} has fewer than ${MIN_SESSIONS} sessions of final RUM data, so this build is neither named nor cleared.`,
+    };
+  }
+  if (deployFailures.length) {
+    return {
+      verdict: 'current build',
+      text: `The current build is responsible: ${deployFailures.length} gated row(s) fail inside its own window (${since} onward), not only in the trailing week.`,
+    };
+  }
+  return {
+    verdict: 'earlier build',
+    text: `The current build is not responsible: every gated row in its own window (${since} onward) is Good, so the red trailing-week rows come from an earlier build or from sessions before ${since}.`,
+  };
+}
 
 /** good | needs-improvement | poor | insufficient | unknown. */
 export function metricStatus(metric, value, samples) {
@@ -733,14 +803,14 @@ export async function buildReport(token, accountId, host, days, options = {}) {
 // one, which reddened a run whose gate had passed. A --since-only window ends
 // at an ISO timestamp, so the name uses dashes and the report keeps the exact
 // window in its body.
-export function fieldSnapshotName(until) {
-  return `field-${String(until || 'window').replace(/:/g, '-')}.json`;
+export function fieldSnapshotName(until, label = '') {
+  return `field${label ? `-${label}` : ''}-${String(until || 'window').replace(/:/g, '-')}.json`;
 }
 
-function writeFieldSnapshot(report) {
+function writeFieldSnapshot(report, label = '') {
   const directory = path.join(ROOT, 'perf');
   fs.mkdirSync(directory, { recursive: true });
-  const file = path.join(directory, fieldSnapshotName(report.window.until));
+  const file = path.join(directory, fieldSnapshotName(report.window.until, label));
   fs.writeFileSync(file, JSON.stringify(report, null, 2) + '\n');
   return file;
 }
@@ -767,9 +837,61 @@ function verdictOf(row) {
   return 'good';
 }
 
+/**
+ * Report-only window for the build that is live. It never sets a failing exit
+ * code: a build with fewer than MIN_SESSIONS sessions is unmeasured, not a
+ * regression, and the trailing-week gate stays the only gate.
+ */
+async function runDeployWindow(token, accountId, host, args, options) {
+  const origin = readArgument(args, 'origin', '') || `https://${host}`;
+  let marker = null;
+  try {
+    const response = await fetch(`${origin}/build-info.json`, {
+      headers: { accept: 'application/json' },
+      signal: AbortSignal.timeout(15000),
+    });
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    marker = await response.json();
+  } catch (error) {
+    console.log(`Deploy window: unavailable — could not read ${origin}/build-info.json (${(error && error.message) || error}).`);
+    console.log('The trailing-week gate is unaffected; without a deploy date no build is named or cleared.');
+    return;
+  }
+  const window = deployWindow({ builtAt: marker && marker.built_at, commit: marker && marker.commit });
+  if (!window) {
+    console.log(`Deploy window: unavailable — ${origin}/build-info.json has no usable built_at.`);
+    console.log('The trailing-week gate is unaffected; without a deploy date no build is named or cleared.');
+    return;
+  }
+  const weeklyFailed = readArgument(args, 'weekly', '') === 'failed';
+  console.log(`Deployed build: ${window.commit ? window.commit.slice(0, 7) : '(commit unknown)'} built ${marker.built_at}`);
+  if (!window.finalized) {
+    console.log(`Deploy window: not final yet — the build was deployed ${window.since} and Web Analytics final data runs 2-3 days behind.`);
+    console.log(`The earliest window that can judge this build starts ${window.readyOn}; re-run on or after that date.`);
+    console.log(`\nAttribution: ${deployAttribution({ weeklyFailed, measured: false, since: window.since, commit: window.commit }).text}`);
+    return;
+  }
+  const report = await runReport(token, accountId, host, 7, false, {
+    ...options,
+    since: window.since,
+    until: window.until,
+    gate: false,
+    snapshotLabel: 'deploy',
+  });
+  const measured = report.webVitals.some((row) => row.samples >= MIN_SESSIONS);
+  const attribution = deployAttribution({
+    weeklyFailed,
+    measured,
+    deployFailures: report.gate.failures,
+    since: window.since,
+    commit: window.commit,
+  });
+  console.log(`\nAttribution: ${attribution.text}`);
+}
+
 async function runReport(token, accountId, host, days, asJson, options = {}) {
   const report = await buildReport(token, accountId, host, days, options);
-  const fieldFile = options.writeField ? writeFieldSnapshot(report) : null;
+  const fieldFile = options.writeField ? writeFieldSnapshot(report, options.snapshotLabel) : null;
   if (asJson) {
     console.log(JSON.stringify(report, null, 2));
     if (fieldFile) console.error(`Field snapshot: ${path.relative(ROOT, fieldFile)}`);
@@ -779,7 +901,7 @@ async function runReport(token, accountId, host, days, asJson, options = {}) {
   const { since, until } = report.window;
   const totalPageviews = report.totals.pageviews;
 
-  console.log(`Cloudflare Web Analytics: ${host}, ${since} to ${until} (${days} day(s))`);
+  console.log(`Cloudflare Web Analytics: ${host}, ${since} to ${until} (${report.window.days} day(s))`);
   console.log(`Totals: ${report.totals.pageviews.toLocaleString('en-IE')} pageviews, ${report.totals.visits.toLocaleString('en-IE')} visits`);
   if (traffic) {
     const share = (part, whole) => (whole ? `${((part / whole) * 100).toFixed(1)}%` : '0.0%');
@@ -846,14 +968,24 @@ async function runReport(token, accountId, host, days, asJson, options = {}) {
     console.log('\nINP interaction: unavailable for this dataset.');
   }
 
-  if (gate.failures.length) {
-    console.log(`\nField gate: FAIL — ${gate.failures.length} device/path metric-percentile pair(s) outside the Good band.`);
-    for (const failure of gate.failures) {
+  const printFailures = (failures) => {
+    for (const failure of failures) {
       const where = failure.scope === 'path' ? `${failure.path} (${failure.device})` : failure.device;
       console.log(`  ${where} ${failure.metric} ${failure.percentile} = ${failure.value} (${failure.status}, n=${failure.samples})`);
     }
-  } else {
-    console.log(`\nField gate: PASS — every device and path with at least ${MIN_SESSIONS} sessions is Good at p75 and p95.`);
+  };
+  if (options.gate) {
+    if (gate.failures.length) {
+      console.log(`\nField gate: FAIL — ${gate.failures.length} device/path metric-percentile pair(s) outside the Good band.`);
+      printFailures(gate.failures);
+    } else {
+      console.log(`\nField gate: PASS — every device and path with at least ${MIN_SESSIONS} sessions is Good at p75 and p95.`);
+    }
+  } else if (gate.failures.length) {
+    // A report-only window must not borrow the gate's FAIL/PASS words: the
+    // trailing-week window is the only gate.
+    console.log(`\n${gate.failures.length} device/path metric-percentile pair(s) are outside the Good band in this window (not gated).`);
+    printFailures(gate.failures);
   }
   if (options.markdown) {
     console.log('\nperf/BASELINE.md rows');
@@ -944,6 +1076,10 @@ async function main() {
   };
 
   try {
+    if (args.includes('--deploy-window')) {
+      await runDeployWindow(token, resolvedAccount, host, args, options);
+      return;
+    }
     const report = await runReport(token, resolvedAccount, host, days, args.includes('--json'), options);
     if (args.includes('--gate') && !report.daily.length) {
       console.error('\nField gate skipped: no RUM rows in the selected window.');
