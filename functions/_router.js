@@ -83,7 +83,7 @@ const MAX_BODY = 16 * 1024;
 const NOT_FOUND_PATHS = new Set(["/404", "/404/", "/404.html"]);
 // Pages that moved or were retired. The Pages Function owns these paths, so
 // the redirect must live here rather than only in a static _redirects file.
-const LEGACY_REDIRECTS = new Map([
+export const LEGACY_REDIRECTS = new Map([
   ["/comparison", "/about#method"],
   ["/comparison.html", "/about#method"],
   ["/vac-transit", "/help#vac"],
