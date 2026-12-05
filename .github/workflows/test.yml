@@ -48,9 +48,8 @@ jobs:
         # 76.3% on 2026-12-04, so the job fails below 74% rather than letting
         # scraper and tracker coverage drift down unnoticed.
         run: >
-          python -m pytest test_scraper.py test_track_1g.py test_permits.py
-          test_timelines.py -q
-          --cov=scraper --cov=track_1g --cov=track_permits --cov=sync_timelines
+          python -m pytest test_scraper.py test_track_1g.py test_permits.py -q
+          --cov=scraper --cov=track_1g --cov=track_permits
           --cov-fail-under=74 --cov-report=term
 
       - name: Set up Node

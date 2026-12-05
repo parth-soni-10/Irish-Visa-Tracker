@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-04T20:14:19.810Z",
+  "generated_at": "2026-12-05T10:09:42.323Z",
   "offices": [
     {
       "office": "new-delhi",
@@ -72,7 +72,7 @@
     {
       "stream": "stamp-1g",
       "due_at": "2026-12-05T17:06:15.000Z",
-      "status": "ok",
+      "status": "skipped",
       "detection_at": null,
       "detection_hours": null,
       "first_success_at": null,
@@ -89,12 +89,12 @@
     },
     {
       "stream": "community-timelines",
-      "due_at": "2026-12-04T20:13:47.371Z",
-      "status": "ok",
-      "detection_at": null,
-      "detection_hours": null,
-      "first_success_at": null,
-      "ingest_hours": null
+      "due_at": "2026-11-09T15:10:00.000Z",
+      "status": "failed",
+      "detection_at": "2026-12-01T11:09:33.000Z",
+      "detection_hours": 524,
+      "first_success_at": "2026-12-01T11:09:33.000Z",
+      "ingest_hours": 524
     },
     {
       "stream": "source-contract",
@@ -115,6 +115,6 @@
   },
   "summary": {
     "overdue_offices": 2,
-    "stalled_streams": 0
+    "stalled_streams": 2
   }
 }

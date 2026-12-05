@@ -84,7 +84,7 @@ Actions:
 | Readiness, per-office freshness, stream contracts, Stamp 1G | `monitor.yml` → `tools/monitor.mjs` | every six hours |
 | Search coverage | `monitor.yml` → `tools/coverage-dashboard.mjs` + `coverage-alert.mjs` | weekly |
 | Decision alerts | `alerts.yml` → `POST /api/alerts/run` | hourly, separate |
-| Data jobs and the retention purge | `scrape.yml`, `track_1g.yml`, `track_permits.yml`, `timelines.yml` | their own schedules |
+| Data jobs and the retention purge | `scrape.yml`, `track_1g.yml`, `track_permits.yml` | their own schedules |
 | Failed monitor run | `monitor.yml` notify job | on failure |
 | Failed data workflow | `cron-failure-alerts.yml` | on failure |
 
