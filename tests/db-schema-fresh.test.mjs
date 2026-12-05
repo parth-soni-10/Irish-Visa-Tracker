@@ -59,6 +59,20 @@ test('a real database finishes with the dropped tables gone', async () => {
   assert.deepEqual(ledger, [1, 2, 3, 5]);
 });
 
+test('a migration that fails for a real reason is not swallowed', () => {
+  assert.throws(
+    () => activeTables({
+      migrations: [{
+        id: 99,
+        name: 'broken',
+        statements: [{ sql: 'ALTER TABLE missing_table ADD COLUMN x TEXT', ignoreDuplicate: true }],
+      }],
+    }),
+    /no such table/i,
+    'ignoreDuplicate must not hide a genuine failure',
+  );
+});
+
 test('a pre-drop production snapshot still classifies the three as removable', () => {
   const result = inventory({ snapshotTables: ['submissions', ...DROPPED] });
   assert.deepEqual(result.removable, ['admin_audit', 'admin_tokens', 'api_metrics']);

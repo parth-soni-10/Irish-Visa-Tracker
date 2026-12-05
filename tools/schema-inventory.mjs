@@ -7,7 +7,7 @@
  * to D1 and never emits DDL for execution. Give it a table list exported from a
  * backup and it separates:
  *
- *   active      created by executing schema.sql and the migrations
+ *   active      created by executing the migrations in functions/db-schema.js
  *   legacy      present in the snapshot, not created by current code
  *   referenced  legacy name still mentioned in live Functions code (must be 0)
  *   removable   legacy, unreferenced, and therefore a candidate after backup
@@ -22,7 +22,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { DatabaseSync } from 'node:sqlite';
 
-import { SCHEMA_MIGRATIONS, splitStatements } from '../functions/db-schema.js';
+import { SCHEMA_MIGRATIONS, isDuplicateColumnError, splitStatements } from '../functions/db-schema.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -55,26 +55,29 @@ function readText(file) {
   }
 }
 
-/** Tables the current code leaves in place, taken by executing schema.sql and
- *  every migration against in-memory SQLite. Parsing the source text was only
- *  ever an approximation: it counted a table the frozen migration-1 text creates
- *  as active even when a later migration drops it, and it could be fooled by a
- *  comment or a schema-qualified name. Running the statements cannot. */
-export function activeTables(root = ROOT) {
+/** Tables the current code leaves in place, taken by executing the migrations
+ *  that production actually runs. schema.sql is a readable reference and is not
+ *  applied at runtime, so a table only it declares is not active. Parsing the
+ *  source text was only ever an approximation: it counted a table the frozen
+ *  migration-1 text creates as active even when a later migration drops it, and
+ *  a comment or a schema-qualified name could fool it. */
+export function activeTables({ migrations = SCHEMA_MIGRATIONS } = {}) {
   const db = new DatabaseSync(':memory:');
-  const apply = (sql, ignoreDuplicate = false) => {
-    for (const statement of splitStatements(sql)) {
-      try {
-        db.prepare(statement).run();
-      } catch (error) {
-        if (!ignoreDuplicate) throw error;
-      }
-    }
-  };
-  apply(readText(path.join(root, 'schema.sql')));
-  for (const migration of SCHEMA_MIGRATIONS) {
+  for (const migration of migrations) {
     for (const statement of migration.statements || []) {
-      apply(statement.sql, Boolean(statement.ignoreDuplicate));
+      for (const sql of splitStatements(statement.sql)) {
+        try {
+          db.prepare(sql).run();
+        } catch (error) {
+          // Ignore a statement only when running it again is the whole reason
+          // it failed. Swallowing every error would let a broken migration
+          // produce a clean-looking table list - the one thing this tool, which
+          // gates an irreversible drop, must never do.
+          if (statement.ignoreDuplicate && isDuplicateColumnError(error)) continue;
+          db.close();
+          throw error;
+        }
+      }
     }
   }
   const names = db
@@ -82,8 +85,7 @@ export function activeTables(root = ROOT) {
     .all()
     .map((row) => row.name);
   db.close();
-  names.push('schema_migrations');
-  return [...new Set(names)].sort();
+  return [...new Set([...names, 'schema_migrations'])].sort();
 }
 
 
@@ -118,7 +120,7 @@ export function legacyReferences(root = ROOT) {
 }
 
 export function inventory({ root = ROOT, snapshotTables = null } = {}) {
-  const active = new Set(activeTables(root));
+  const active = new Set(activeTables());
   const references = legacyReferences(root);
   const referenced = new Set(references.map((hit) => hit.table));
   const snapshot = Array.isArray(snapshotTables) ? [...new Set(snapshotTables.map(String))] : null;
