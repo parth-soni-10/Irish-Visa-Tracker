@@ -98,7 +98,10 @@ function authorized(request, env) {
   const provided = request.headers.get('X-Cron-Secret') ||
     new URL(request.url).searchParams.get('secret') ||
     '';
-  return Boolean(env.SCRAPER_CRON_SECRET && provided === env.SCRAPER_CRON_SECRET);
+  // A deployment may only carry the alerts secret; the alert and broadcast
+  // handlers accept either, so the digest must too or it locks itself out.
+  const expected = env.ALERTS_CRON_SECRET || env.SCRAPER_CRON_SECRET;
+  return Boolean(expected && provided === expected);
 }
 
 async function monthlyResponse(request, env) {

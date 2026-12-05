@@ -7,10 +7,12 @@
  *
  *   node tools/smoke-deploy.mjs
  *   SMOKE_BASE_URL=http://127.0.0.1:8788 node tools/smoke-deploy.mjs
+ *   SMOKE_CRON_SECRET=... node tools/smoke-deploy.mjs
  */
 
 const BASE = String(process.env.SMOKE_BASE_URL || 'https://irishvisaupdatetracker.pages.dev').replace(/\/+$/, '');
 const EXPECT_COMMIT = String(process.env.SMOKE_EXPECT_COMMIT || '').trim();
+const CRON_SECRET = String(process.env.SMOKE_CRON_SECRET || '').trim();
 let failures = 0;
 let requestNumber = 0;
 
@@ -220,8 +222,17 @@ check('search API is never cached', /no-store/i.test(search.cacheControl), searc
 const report = await get('/api/reports/monthly?month=' + encodeURIComponent(MONTH));
 check('monthly report API serves', report.status === 200 && report.json && report.json.success === true, 'HTTP ' + report.status);
 
-const preview = await get('/api/digest/preview?month=' + encodeURIComponent(MONTH));
-check('digest preview API serves', preview.status === 200 && preview.json && preview.json.success === true, 'HTTP ' + preview.status);
+// The digest endpoints are cron-only. The preview must refuse a request
+// without the secret and serve the message when the deploy workflow has it.
+const previewPath = '/api/digest/preview?month=' + encodeURIComponent(MONTH);
+const previewLocked = await get(previewPath);
+check('digest preview API requires the cron secret', previewLocked.status === 401, 'HTTP ' + previewLocked.status);
+if (CRON_SECRET) {
+  const preview = await get(previewPath, { headers: { 'X-Cron-Secret': CRON_SECRET } });
+  check('digest preview API serves', preview.status === 200 && preview.json && preview.json.success === true, 'HTTP ' + preview.status);
+} else {
+  console.log('SKIP  digest preview body (SMOKE_CRON_SECRET is not set)');
+}
 
 const data = await get('/data/data_manifest.json');
 check('data manifest serves', data.status === 200 && data.json && Array.isArray(data.json.offices), 'HTTP ' + data.status);
