@@ -3073,7 +3073,7 @@
                 };
             }
 
-            function lookupResultCardHTML(row, metas) {
+            function lookupResultCardHTML(row, metas, alsoIn) {
                 var office = row.embassy || 'new-delhi';
                 var number = normalizeIRL(row.irl || row.number) || String(row.irl || row.number || '');
                 var meta = lookupOfficeMeta(office, metas);
@@ -3117,6 +3117,11 @@
                         ? '<p class="lookup-result-verdict-note">This decision was recorded by the tracker after the latest official file' +
                             (provenance.officialDate ? ' (' + escapeHtml(provenance.officialDate) + ')' : '') +
                             ', so that file does not list it yet. It is not a refusal, an appeal or an error.</p>'
+                        : '') +
+                    ((alsoIn && alsoIn.length)
+                        ? '<p class="lookup-result-also">Also listed in ' + alsoIn.map(function(other) {
+                            return '<a href="/' + escapeHtml(other.embassy) + '-visa-decisions">' + escapeHtml(officeName(other.embassy)) + '</a>';
+                        }).join(', ') + '. The latest row is shown; check the office named on your receipt.</p>'
                         : '') +
                     '<dl class="lookup-result-facts">' +
                     '<div class="lookup-result-fact"><dt>Office</dt><dd><a href="/' + escapeHtml(office) +
@@ -3534,8 +3539,19 @@
                 paintLookupCount(total + (total === 1 ? ' match' : ' matches') +
                     (rows.length < total ? ' \u00b7 first ' + rows.length : ''));
                 if (status) status.textContent = fallback ? 'Fallback index \u00b7 fewer records than the live search.' : '';
+                var groupedResults = [];
+                var groupedByNumber = {};
+                rows.forEach(function(row) {
+                    var groupKey = normalizeIRL(row.number) || String(row.number || '');
+                    if (!groupedByNumber[groupKey]) {
+                        groupedByNumber[groupKey] = { primary: row, also: [] };
+                        groupedResults.push(groupedByNumber[groupKey]);
+                    } else {
+                        groupedByNumber[groupKey].also.push(row);
+                    }
+                });
                 box.innerHTML = fallbackNote + safetyNoticeHTML() + '<div class="home-lookup-result-list">' +
-                    rows.map(function(row) { return lookupResultCardHTML(row, metas); }).join('') + '</div>' +
+                    groupedResults.map(function(group) { return lookupResultCardHTML(group.primary, metas, group.also); }).join('') + '</div>' +
                     pwaInstallPromptHTML('post_search') +
                     '<p class="home-lookup-foot">Decision and report dates come from the office\'s published report. Always confirm details with the official source and your decision letter.</p>';
                 trackAlertCtaView(term, 'lookup_result', homeSearchOffice);
@@ -3815,13 +3831,16 @@
                 }
                 var seq = ++homeLookupSeq;
                 var scope = homeSearchOffice === 'all' ? 'all six offices' : officeName(homeSearchOffice);
-                if (status) status.textContent = 'Searching ' + scope + '\u2026';
+                var progressScope = homeSearchOffice === 'all'
+                    ? 'New Delhi, Beijing, Abu Dhabi, Abuja, Ankara and Dublin'
+                    : officeName(homeSearchOffice);
+                if (status) status.textContent = 'Checking ' + progressScope + '\u2026';
                 paintLookupCount('');
                 // Reserve the results panel before the answer lands; see the
                 // is-active rule in index.css (field CLS charged this lookup).
                 box.classList.add('is-active');
                 box.innerHTML = '<div class="home-lookup-loading" role="status">' + searchIcon() +
-                    '<span>Searching ' + escapeHtml(scope) + '\u2026</span></div>';
+                    '<span>Checking ' + escapeHtml(progressScope) + '\u2026</span></div>';
                 var filters = homeSearchOffice === 'all' ? {} : { embassy: homeSearchOffice };
                 var apiLookup = fetch('/api/search', {
                     method: 'POST',

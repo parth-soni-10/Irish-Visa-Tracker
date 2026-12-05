@@ -301,6 +301,17 @@ function ack(request) {
 }
 
 /** Returns the name of the first invalid field, or null when the payload is acceptable. */
+const SPAM_PATTERN = /\b(viagra|casino|crypto|payday loan|seo services|backlinks?|porn)\b/i;
+/** A cheap content check beside the honeypot and the per-IP budget. */
+function looksLikeSpam(fields) {
+  const text = [fields.name, fields.message, fields.suggestion, fields.details]
+    .filter(Boolean)
+    .join(' ');
+  const links = (text.match(/https?:\/\//gi) || []).length;
+  if (links > 3) return true;
+  return SPAM_PATTERN.test(text);
+}
+
 function invalidField(formName, fields) {
   if (formName === "suggestions") {
     if (!fields.name || fields.name.length > 200) return "name";
@@ -759,6 +770,9 @@ async function handleRequest(request, env, ctx) {
 
     const invalid = invalidField(formName, fields);
     if (invalid) return json({ error: `Invalid ${invalid}` }, 400);
+
+    // Content spam gets the same quiet ack as the honeypot and records nothing.
+    if (looksLikeSpam(fields)) return ack(request);
 
     // Only the two forms a person writes by hand are rate limited. Timeline
     // rows are structured, public by design and synced nightly, so a budget

@@ -47,6 +47,9 @@ export function auditSeo(distDir = path.join(ROOT, '.pages-dist')) {
     const robots = (html.match(/<meta[^>]+name="robots"[^>]+content="([^"]*)"/i) || [])[1] || '';
     const hreflang = [...html.matchAll(/<link[^>]+hreflang="([^"]+)"/gi)].map((match) => match[1]);
     const images = [...html.matchAll(/<img\b[^>]*>/gi)].map((match) => match[0]);
+    const reviewed = (html.match(/Last reviewed:[^<]*<time[^>]+datetime="([^"]+)"/i) || [])[1] || '';
+    const genericAnchors = [...html.matchAll(/<a\b[^>]*>([^<]{0,30})<\/a>/gi)]
+      .filter((match) => /^(here|read more|click here|learn more|more)$/i.test(match[1].trim())).length;
     return {
       file: path.relative(distDir, file).split(path.sep).join('/'),
       route,
@@ -56,6 +59,8 @@ export function auditSeo(distDir = path.join(ROOT, '.pages-dist')) {
       noindex: /noindex/i.test(robots),
       hreflang,
       images,
+      reviewed,
+      genericAnchors,
       textLength: textOf(html).length,
     };
   });
@@ -95,6 +100,11 @@ export function auditSeo(distDir = path.join(ROOT, '.pages-dist')) {
       const unique = new Set(page.hreflang);
       if (unique.size !== page.hreflang.length) failures.push(`${page.file}: duplicate hreflang value`);
       if (!unique.has('x-default')) warnings.push(`${page.file}: hreflang has no x-default`);
+    }
+    if (page.genericAnchors) warnings.push(`${page.file}: ${page.genericAnchors} generic anchor(s)`);
+    if (page.reviewed) {
+      const ageDays = (Date.now() - Date.parse(page.reviewed)) / 86400000;
+      if (Number.isFinite(ageDays) && ageDays > 365) warnings.push(`${page.file}: last reviewed ${Math.round(ageDays)} days ago`);
     }
     if (page.textLength < 400) warnings.push(`${page.file}: thin page (${page.textLength} chars)`);
   }
