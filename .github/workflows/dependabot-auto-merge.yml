@@ -1,12 +1,10 @@
-name: Dependabot auto-merge
+name: Dependabot branch refresh
 
-# Dependabot opens its PRs from a fork, so a `pull_request` run gets a
-# read-only token and cannot arm auto-merge. `pull_request_target` runs from the
-# base branch with the repository token; this workflow only reads the PR number
-# and calls the API, and never checks out or executes PR code.
+# This repository does not allow `pull_request_target` runs; every such run
+# failed at startup. Auto-merge is therefore manual. This workflow only keeps
+# the other Dependabot branches up to date after a merge, which is what branch
+# protection needs before they can be merged.
 on:
-  pull_request_target:
-    types: [opened, reopened, ready_for_review, synchronize]
   push:
     branches: [main]
 
@@ -15,19 +13,6 @@ permissions:
   pull-requests: write
 
 jobs:
-  arm:
-    # The required `test` and `chrome` checks are the review: auto-merge waits
-    # for them, so a bump lands only after the gate every other PR passes.
-    if: github.event_name == 'pull_request_target' && github.event.pull_request.user.login == 'dependabot[bot]'
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    steps:
-      - name: Arm squash auto-merge
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          PR_NUMBER: ${{ github.event.pull_request.number }}
-        run: gh pr merge "$PR_NUMBER" --repo "$GITHUB_REPOSITORY" --squash --auto
-
   refresh:
     # A merge to main leaves every other Dependabot PR behind, and branch
     # protection requires an up-to-date branch, so without this update nothing

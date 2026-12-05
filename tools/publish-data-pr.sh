@@ -50,6 +50,16 @@ if git diff --staged --quiet; then
   exit 0
 fi
 
+# Another data run may have published the same rows while this job was
+# scraping. Compare the staged tree with main before opening a PR; a branch
+# that is already contained in main would be closed as superseded and the
+# merge step would fail for no data reason.
+if git fetch origin main --quiet 2>/dev/null && git diff --cached --quiet origin/main -- .; then
+  echo "No data changes relative to main; a newer publish already landed."
+  echo "committed=false" >> "${GITHUB_OUTPUT:-/dev/null}"
+  exit 0
+fi
+
 pr_number=""
 publish_complete=false
 cleanup() {
@@ -128,6 +138,17 @@ approve_and_watch "$run_id"
 behind_retries=0
 merge_attempts=0
 while true; do
+  pr_state="$(gh pr view "$pr_number" --repo "$GITHUB_REPOSITORY" \
+    --json state --jq '.state // ""')"
+  if [[ "$pr_state" == "CLOSED" ]]; then
+    echo "::warning::PR #$pr_number was closed before merge; a newer data publish superseded it." >&2
+    publish_complete=true
+    break
+  fi
+  if [[ "$pr_state" == "MERGED" ]]; then
+    publish_complete=true
+    break
+  fi
   merge_state="$(gh pr view "$pr_number" --repo "$GITHUB_REPOSITORY" \
     --json mergeStateStatus --jq '.mergeStateStatus // ""')"
   if [[ "$merge_state" == "BEHIND" ]]; then
