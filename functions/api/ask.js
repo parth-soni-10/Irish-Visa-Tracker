@@ -190,7 +190,9 @@ export async function onRequestPost(context = {}) {
 
     const { filters, query, interpretation } = interpretQuestion(question);
     const loaded = await __searchInternals.loadAllDecisions(request, env, filters);
-    if (!loaded) return json({ error: 'Search data unavailable' }, 503);
+    if (!loaded || !Object.keys(loaded.offices || {}).length) {
+      return json({ error: 'Search data unavailable' }, 503);
+    }
 
     let rows;
     if (query) {

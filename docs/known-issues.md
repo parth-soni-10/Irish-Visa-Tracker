@@ -3,6 +3,15 @@
 These are deliberate limits, not a bug list. A specific correction belongs on
 the [contact form](https://irishvisaupdatetracker.pages.dev/contact).
 
+## Measurement
+
+- **Cross-region API latency is sampled, not continuous.** `/api/search`
+  returns the serving colo in `CF-Ray`; `node tools/latency-probe.mjs --samples
+  60 --write` records p50/p95/p99 per observed colo. A single runner only sees
+  the colo nearest to it, so a true regional comparison needs the probe run
+  from more than one network. The weekly field gate covers page vitals, not the
+  POST search path.
+
 ## Source availability
 
 - **Dublin** publishes an HTML page. It is sometimes behind a Cloudflare
