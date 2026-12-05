@@ -61,6 +61,26 @@ test('every migration is applied once and recorded', async () => {
   assert.equal(db.statements.length - before, 2, 'a no-op run only creates and reads the ledger');
 });
 
+test('migration 4 drops the retired admin tables once and only with IF EXISTS', async () => {
+  resetSchemaCache();
+  const db = fakeDb();
+  await runMigrations(db);
+
+  const drops = db.statements.filter((sql) => /^DROP TABLE/i.test(sql));
+  assert.deepEqual(drops, [
+    'DROP TABLE IF EXISTS api_metrics',
+    'DROP TABLE IF EXISTS admin_audit',
+    'DROP TABLE IF EXISTS admin_tokens',
+  ]);
+  assert.ok(drops.every((sql) => /IF EXISTS/i.test(sql)), 'a drop must survive a missing table');
+  assert.ok(db.applied.some((row) => row.id === 4), 'the drop is recorded in the ledger');
+
+  // The ledger makes it a one-time change: a later request must not re-run it.
+  const before = db.statements.length;
+  await runMigrations(db);
+  assert.equal(db.statements.length - before, 2, 'a no-op run only creates and reads the ledger');
+});
+
 test('an applied migration that was edited fails closed', async () => {
   resetSchemaCache();
   const db = fakeDb();
