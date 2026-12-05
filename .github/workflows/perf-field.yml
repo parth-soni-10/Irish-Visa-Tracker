@@ -69,17 +69,18 @@ jobs:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID || vars.CLOUDFLARE_ACCOUNT_ID }}
         run: |
           set -o pipefail
-          # Gate the build that is live now, not a window that mixes it with the
-          # previous one: a regression on a fresh deploy would otherwise hide
-          # behind a week of old samples. Pages deploys the checked-out main
-          # commit, so its committer date is the deploy boundary, and a manual
-          # `since` still wins.
+          # Web Analytics reports final data with a 2-3 day lag. A same-day
+          # "current deploy" window is empty and cannot gate anything, so the
+          # default is the trailing week ending two days ago. A manual since
+          # still wins and an explicit until is honoured.
           since="${{ inputs.since }}"
+          until=""
           if [ -z "$since" ]; then
-            since=$(git log -1 --format=%cs)
+            since=$(date -u -d '7 days ago' +%F)
+            until=$(date -u -d '2 days ago' +%F)
           fi
-          echo "Gating the current deploy since $since"
-          node tools/cloudflare-analytics.mjs --since="$since" --by=all --gate --write-field --markdown | tee field-report.txt
+          echo "Gating the trailing week since $since${until:+ until $until}"
+          node tools/cloudflare-analytics.mjs --since="$since" ${until:+--until="$until"} --by=all --gate --write-field --markdown | tee field-report.txt
 
       - name: Record the 28-day trend
         # The deploy window answers "did this build regress?"; the month is the
