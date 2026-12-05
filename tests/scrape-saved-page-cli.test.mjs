@@ -156,12 +156,16 @@ test('--allow-smaller-capture accepts a table that really did collapse', () => {
   }
 });
 
-test('--allow-smaller-capture without a saved page is rejected', () => {
+test('--allow-smaller-capture is accepted for a live read', () => {
+  // The shrink guard covers every HTML snapshot, not just a saved page, so the
+  // override has to be usable on a live run too. An unknown office fails before
+  // any request, which is enough to prove the flag passes argument validation.
   const state = fixture();
   try {
-    const result = run(state, ['--office', 'dublin', '--allow-smaller-capture']);
+    const result = run(state, ['--office', 'nowhere', '--allow-smaller-capture']);
     assert.equal(result.status, 1);
-    assert.match(result.stderr, /only applies with --saved-page/);
+    assert.match(result.stderr, /Unknown office/);
+    assert.doesNotMatch(result.stderr, /only applies with --saved-page/);
   } finally {
     fs.rmSync(state.dir, { recursive: true, force: true });
   }
