@@ -4462,22 +4462,6 @@
             // would flash the success card before the label was ever readable.
             const MIN_SUBMIT_MS = 800;
 
-            // 1G page timeline form (separate from the embassy-visa one).
-
-            // 1G timeline submissions (item 6): applied -> decided dates,
-            // synced nightly into data/community_timelines.json. The embassy
-            // visa form now lives on /contact#share-timeline.
-            const TIMELINES_1G_FORM_HTML =
-                '<input type="hidden" name="form-name" value="timelines-1g" />' +
-                '<h3 class="readme-title" style="margin-top:0;">Share your 1G timeline</h3>' +
-                '<p class="note2">Stamp 1G renewals only - when did you apply, and when was it decided? Published anonymously in aggregate.</p>' +
-                '<input type="hidden" name="tracker" value="1g" />' +
-                '<p><label>Applied on <input type="date" id="time-applied-1g" name="applied" /></label></p>' +
-                '<p><label>Decided on <input type="date" id="time-decided-1g" name="decided" /></label></p>' +
-                '<p><label>Outcome <select id="time-outcome-1g" name="outcome" aria-label="Outcome" data-glide data-glide-size="sm" data-glide-menu-width="150"><option value="granted">Granted</option><option value="refused">Refused</option></select></label></p>' +
-                '<button class="btn" type="submit" id="time-submit-1g">Share Timeline</button>' +
-                '<div class="note" id="time-status-1g" aria-live="polite"></div>';
-
             const ALERT_FORM_HTML =
                 '<h3 class="readme-title" style="margin-top:0;">Get Decision Alerts on Telegram</h3>' +
                 '<p class="note2">Enter your application number and visa office. We will message you on Telegram when a decision is published. No email address is collected.</p>' +
@@ -5673,7 +5657,6 @@ async function renderLandingPage() {
                 ALERT_FORM_HTML: ALERT_FORM_HTML,
                 breadcrumbHTML: trackerBreadcrumb,
                 MIN_SUBMIT_MS: MIN_SUBMIT_MS,
-                TIMELINES_1G_FORM_HTML: TIMELINES_1G_FORM_HTML,
                 OFFICE_ARCHIVE_PREFIX: OFFICE_ARCHIVE_PREFIX,
                 WATCH_LIMIT: WATCH_LIMIT,
                 WATCH_OFFICES: WATCH_OFFICES,

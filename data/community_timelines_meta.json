@@ -3,5 +3,7 @@
   "last_success_at": null,
   "last_attempt_at": null,
   "rows": 1,
-  "source": "community submissions"
+  "source": "community submissions",
+  "status": "frozen",
+  "note": "The nightly timeline sync is retired. /wait-times is the live community surface; this file is a read-only archive."
 }
