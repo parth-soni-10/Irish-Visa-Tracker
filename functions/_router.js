@@ -7,9 +7,9 @@
  * route beside it, which is also why nothing here has to think about a path pattern.
  *
  * This replaces Netlify Forms. The page's forms (`suggestions`, `corrections`,
- * `timelines-visa`, `timelines-1g`) already POST urlencoded bodies to their own
- * path with a `form-name` field - Netlify used to intercept those posts and
- * record them. Nothing in the page changes: the same bodies arrive here.
+ * `feedback`) already POST urlencoded bodies to their own path with a
+ * `form-name` field - Netlify used to intercept those posts and record them.
+ * The same bodies arrive here.
  *
  * Behaviour, at parity with what the page's script expects:
  *   * The page's own AJAX submit only checks `res.ok`, then shows its success
@@ -41,7 +41,7 @@ import {
   notFoundMarkdown,
 } from "./_agent-docs.js";
 
-const FORM_NAMES = new Set(["suggestions", "corrections", "feedback", "timelines-visa", "timelines-1g", "timelines"]);
+const FORM_NAMES = new Set(["suggestions", "corrections", "feedback"]);
 // A visitor correcting a typo submits twice, not thirty times. The budget is
 // per form and per client IP, counted in the durable rate-limit table.
 const FORM_SUBMISSIONS_PER_HOUR = 3;
@@ -342,24 +342,6 @@ function invalidField(formName, fields) {
     if (!FEEDBACK_TOPICS.has(fields.topic)) return "topic";
     if (!fields.message || fields.message.length > 5000) return "message";
     if (fields.email && (fields.email.length > 200 || !EMAIL_PATTERN.test(fields.email))) return "email";
-  }
-  if (formName === "timelines-visa" || formName === "timelines-1g" || formName === "timelines") {
-    // The current forms submit dates, outcome and tracker. `visa_type` and
-    // `embassy` belonged to the old combined form; accept them when present
-    // for legacy posts, but do not require them for the split forms.
-    if (fields.visa_type && fields.visa_type.length > 100) return "visa_type";
-    if (fields.embassy && fields.embassy.length > 100) return "embassy";
-    if (!["granted", "refused"].includes(fields.outcome)) return "outcome";
-    const expectedTracker = formName === "timelines-visa" ? "visa"
-      : formName === "timelines-1g" ? "1g" : "";
-    if (expectedTracker ? fields.tracker !== expectedTracker
-      : !["visa", "1g"].includes(fields.tracker)) return "tracker";
-    if (!isISODate(fields.applied)) return "applied";
-    if (!isISODate(fields.decided)) return "decided";
-    const today = new Date().toISOString().slice(0, 10);
-    if (fields.applied < "2020-01-01" || fields.decided < fields.applied || fields.decided > today) {
-      return "decided";
-    }
   }
   return null;
 }

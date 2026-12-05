@@ -957,72 +957,10 @@ async function startTelegramAlerts() {
 
   // ---- renderG1TimelineForm ----
 function renderG1TimelineForm() {
-                return '<form class="card" id="time-form-1g" name="timelines-1g" novalidate style="max-width:100%;">' +
-                    ctx.TIMELINES_1G_FORM_HTML +
-                '</form>';
-            }
-
-  // ---- submitTimeline ----
-async function submitTimeline() {
-                // The embassy-visa timeline form now lives on /contact. This
-                // function remains for the separate Stamp 1G form.
-                const appliedEl = document.getElementById('time-applied-1g');
-                const decidedEl = document.getElementById('time-decided-1g');
-                const outcomeEl = document.getElementById('time-outcome-1g');
-                const status = document.getElementById('time-status-1g');
-                const btn = document.getElementById('time-submit-1g');
-                const formId = 'time-form-1g';
-                if (!appliedEl || !decidedEl || !outcomeEl || !status || !btn) return;
-
-                const applied = appliedEl.value, decided = decidedEl.value;
-                const today = new Date().toISOString().slice(0, 10);
-                if (!applied || !decided) {
-                    status.textContent = 'Please fill in both dates.';
-                    (applied ? decidedEl : appliedEl).focus();
-                    return;
-                }
-                if (applied > decided || decided > today || applied < '2020-01-01') {
-                    status.textContent = 'Those dates don\u2019t look right - applied must come first and decided can\u2019t be in the future.';
-                    return;
-                }
-                btn.disabled = true;
-                status.textContent = 'Submitting\u2026';
-                const startedAt = Date.now();
-                try {
-                    const body = new URLSearchParams({
-                        'form-name': 'timelines-1g',
-                        'bot-field': '',
-                        tracker: '1g',
-                        applied: applied,
-                        decided: decided,
-                        outcome: outcomeEl.value
-                    });
-                    const res = await fetch(window.location.pathname, {
-                        method: 'POST',
-                        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-                        body: body.toString()
-                    });
-                    if (!res.ok) throw new Error('HTTP ' + res.status);
-                    const remaining = ctx.MIN_SUBMIT_MS - (Date.now() - startedAt);
-                    if (remaining > 0) await new Promise(r => setTimeout(r, remaining));
-                    const form = document.getElementById(formId);
-                    if (form) form.innerHTML =
-                        '<div class="sugg-success" role="status">' +
-                        '<div class="sugg-success-title">Thanks - timeline shared!</div>' +
-                        '<div class="sugg-success-text">It appears in the community stats after the nightly sync.</div>' +
-                        '<button class="btn" type="button" id="time-again-1g">Share another</button></div>';
-                    const again = document.getElementById('time-again-1g');
-                    if (again) again.addEventListener('click', function() {
-                        const f = document.getElementById(formId);
-                        if (!f) return;
-                        f.innerHTML = ctx.TIMELINES_1G_FORM_HTML;
-                        f.addEventListener('submit', function(e) { e.preventDefault(); submitTimeline(); });
-                    });
-                } catch (err) {
-                    status.textContent = 'Could not submit. Try again.';
-                } finally {
-                    btn.disabled = false;
-                }
+                return '<div class="card" id="g1-timeline-closed">' +
+                    '<h3 class="readme-title">Community wait times</h3>' +
+                    '<p class="note2">The Stamp 1G timeline form has closed. Live community data now lives on <a href="/wait-times">wait times</a>; corrections and questions go through <a href="/contact">contact</a>.</p>' +
+                '</div>';
             }
 
   // ---- g1Categories ----
@@ -1537,14 +1475,7 @@ async function renderG1Page() {
                 ctx.paintCommunityBox('1g');
                 // 1G timeline form (separate from the embassy-visa one).
                 var g1TimelineForm = document.getElementById('g1-timeline-form');
-                if (g1TimelineForm) {
-                    g1TimelineForm.innerHTML = renderG1TimelineForm();
-                    var timeForm1g = document.getElementById('time-form-1g');
-                    if (timeForm1g) timeForm1g.addEventListener('submit', function(e) {
-                        e.preventDefault();
-                        submitTimeline();
-                    });
-                }
+                if (g1TimelineForm) g1TimelineForm.innerHTML = renderG1TimelineForm();
                 ctx.showHero();
             }
 
@@ -1663,7 +1594,6 @@ async function renderPermitsPage() {
     renderAlertsLayout: renderAlertsLayout,
     startTelegramAlerts: startTelegramAlerts,
     renderG1TimelineForm: renderG1TimelineForm,
-    submitTimeline: submitTimeline,
     g1Categories: g1Categories,
     g1RowsFor: g1RowsFor,
     g1StoredCategory: g1StoredCategory,
