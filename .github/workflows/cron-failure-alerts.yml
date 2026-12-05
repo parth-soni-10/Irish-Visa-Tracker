@@ -61,3 +61,27 @@ jobs:
           WORKFLOW_EVENT: ${{ github.event.workflow_run.event }}
           WORKFLOW_RUN_URL: ${{ github.event.workflow_run.html_url }}
         run: node tools/record-failure-issue.mjs
+
+  # Opening an issue is only half the loop. Without this, a workflow that
+  # recovers leaves its issue open for good, and the open list stops describing
+  # current problems. The same workflow_run event reports success here.
+  resolve:
+    name: Close the issue on recovery
+    if: ${{ github.event.workflow_run.conclusion == 'success' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+
+      - name: Set up Node
+        uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
+        with:
+          node-version: '22'
+
+      - name: Close the failure issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          WORKFLOW_NAME: ${{ github.event.workflow_run.name }}
+          WORKFLOW_RUN_URL: ${{ github.event.workflow_run.html_url }}
+        run: node tools/close-failure-issue.mjs
