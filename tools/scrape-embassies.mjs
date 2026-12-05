@@ -26,6 +26,7 @@
  * Usage:
  *   node tools/scrape-embassies.mjs
  *   node tools/scrape-embassies.mjs --office dublin
+ *   node tools/scrape-embassies.mjs --office dublin --saved-page ./page.html --captured-at 2026-12-09T10:30:00Z
  */
 
 import fs from 'fs';
@@ -129,7 +130,13 @@ const SAVE_PAGE_NOW_URL = 'https://web.archive.org/save/';
 const SAVE_PAGE_NOW_TIMEOUT_MS = 120000;
 
 const args = process.argv.slice(2);
-const only = args.includes('--office') ? args[args.indexOf('--office') + 1] : null;
+function argValue(name) {
+  const index = args.indexOf(name);
+  return index === -1 ? null : args[index + 1] || null;
+}
+const only = argValue('--office');
+const savedPagePath = argValue('--saved-page');
+const capturedAtArg = argValue('--captured-at');
 
 function todayISO() {
   return new Date().toISOString().slice(0, 10);
@@ -156,6 +163,38 @@ function writeJSON(file, value) {
   if (existing === next) return false;
   fs.writeFileSync(file, next);
   return true;
+}
+
+/**
+ * Validate a human-saved copy of an HTML office page.
+ *
+ * The live hosts challenge automated clients, so the tracker never pretends to
+ * read them. A maintainer can save the official page from a normal browser
+ * session and hand the file over; the rows still go through the normal parser,
+ * markers, minimum row count and monotonic checks.
+ */
+export function resolveSavedPage({ slug, file, capturedAt, offices = OFFICES, now = Date.now() } = {}) {
+  if (!slug) throw new Error('--saved-page needs --office <slug>: a saved page belongs to one office.');
+  const config = offices[slug];
+  if (!config) throw new Error(`Unknown office: ${slug}`);
+  if (config.kind !== 'html') {
+    throw new Error(`--saved-page only applies to HTML-table offices; ${slug} publishes a document.`);
+  }
+  if (!file) throw new Error('--saved-page needs the path to the saved HTML file.');
+  let stat;
+  try {
+    stat = fs.statSync(file);
+  } catch {
+    throw new Error(`Saved page not found: ${file}`);
+  }
+  if (!stat.isFile() || stat.size === 0) throw new Error(`Saved page is empty: ${file}`);
+  if (!capturedAt) {
+    throw new Error('--saved-page needs --captured-at <ISO timestamp>: when the page was saved.');
+  }
+  const at = Date.parse(capturedAt);
+  if (!Number.isFinite(at)) throw new Error(`--captured-at is not a valid timestamp: ${capturedAt}`);
+  if (at > now + 5 * 60 * 1000) throw new Error(`--captured-at is in the future: ${capturedAt}`);
+  return { slug, config, capturedAt: new Date(at).toISOString() };
 }
 
 async function fetchText(url, referer = 'https://www.ireland.ie/') {
@@ -911,29 +950,45 @@ export async function ingestOffice(slug, config, context = {}) {
   const previous = readJSON(path.join(dataDir, `embassy-${slug}.json`), { decisions: [] });
   const fetchArchived = context.fetchArchivedPage || fetchArchivedPage;
   const requestSavePageNow = context.savePageNow || savePageNow;
-  let fetchedAt = new Date().toISOString();
+  const savedPage = context.savedPage || null;
+  let fetchedAt = savedPage ? savedPage.capturedAt : new Date().toISOString();
   let pageResponse;
   let archiveNote = null;
-  try {
-    pageResponse = await fetchPage(noCacheUrl(config.page));
-  } catch (error) {
-    // Cloudflare now challenges every plain request to irishimmigration.ie.
-    // Both the Dublin table and the IRP queue also exist in the Internet
-    // Archive, so use the newest usable capture instead - but never one older
-    // than the snapshot already stored, or the site would move backwards while
-    // the live page stays blocked.
-    if (config.kind !== 'html') throw error;
-    const recovered = await recoverBlockedPage({
-      url: config.page,
-      liveError: error,
-      previous,
-      fetchArchived,
-      savePageNow: requestSavePageNow,
-    });
-    fetchedAt = recovered.capturedAt;
-    archiveNote = recovered.note;
-    pageResponse = { text: async () => recovered.html };
-    console.warn(`${slug}: ${archiveNote}`);
+  if (savedPage) {
+    // A saved copy makes no request at all, but it still must not rewind the
+    // snapshot: an older page or an earlier same-day save is refused.
+    const storedDay = String(previous.report_date || '').slice(0, 10);
+    const storedAt = String(previous.fetched_at || '');
+    const day = fetchedAt.slice(0, 10);
+    if (storedDay && day < storedDay) {
+      throw new Error(`saved page: capture ${fetchedAt} precedes stored ${previous.report_date}`);
+    }
+    if (storedDay && day === storedDay && storedAt && fetchedAt <= storedAt) {
+      throw new Error(`saved page: capture ${fetchedAt} is not later than the stored check ${storedAt}`);
+    }
+    pageResponse = { text: async () => savedPage.html };
+  } else {
+    try {
+      pageResponse = await fetchPage(noCacheUrl(config.page));
+    } catch (error) {
+      // Cloudflare now challenges every plain request to irishimmigration.ie.
+      // Both the Dublin table and the IRP queue also exist in the Internet
+      // Archive, so use the newest usable capture instead - but never one older
+      // than the snapshot already stored, or the site would move backwards while
+      // the live page stays blocked.
+      if (config.kind !== 'html') throw error;
+      const recovered = await recoverBlockedPage({
+        url: config.page,
+        liveError: error,
+        previous,
+        fetchArchived,
+        savePageNow: requestSavePageNow,
+      });
+      fetchedAt = recovered.capturedAt;
+      archiveNote = recovered.note;
+      pageResponse = { text: async () => recovered.html };
+      console.warn(`${slug}: ${archiveNote}`);
+    }
   }
   const html = await pageResponse.text();
   const $ = cheerio.load(html);
@@ -969,6 +1024,9 @@ export async function ingestOffice(slug, config, context = {}) {
     reportDate = fetchedAt.slice(0, 10);
     sourceFile = config.page;
     if (archiveNote) note = archiveNote;
+    if (savedPage) {
+      note = `Human-saved copy of ${config.page}, captured ${fetchedAt}; no live request was made.`;
+    }
     if (!decisions.length) throw new Error('Dublin decision table empty');
     const storedQueue = readJSON(path.join(dataDir, 'dublin_queues.json'), {});
     const sameQueue = JSON.stringify(storedQueue.categories) === JSON.stringify(parsed.queue)
@@ -1201,7 +1259,7 @@ export async function ingestOffice(slug, config, context = {}) {
     && JSON.stringify(previous.decisions) === JSON.stringify(fileRows));
   const stableFetchedAt = sameRows && previous.fetched_at ? previous.fetched_at : fetchedAt;
   const stableAsOf = sameRows && previous.as_of ? previous.as_of : fetchedAt.slice(0, 10);
-  const stableNote = sameRows && previous.data_status === status ? previous.note : note;
+  const stableNote = sameRows && previous.data_status === status && !savedPage ? previous.note : note;
 
   const officeFile = {
     office: slug,
@@ -1215,6 +1273,7 @@ export async function ingestOffice(slug, config, context = {}) {
     data_status: status,
     date_basis: config.kind === 'html' ? 'fetched' : 'report_period_end',
     note: stableNote,
+    ...(savedPage ? { capture_mode: 'saved-page' } : {}),
     source_sha256: artifactEntry ? artifactEntry.sha256 : null,
     ocr_metrics: ocrMetrics,
     checksum: officeChecksum,
@@ -1259,6 +1318,7 @@ export async function ingestOffice(slug, config, context = {}) {
     fetched_at: stableFetchedAt,
     status,
     note: stableNote,
+    ...(savedPage ? { capture_mode: 'saved-page' } : {}),
     decisions: rows.length,
     archive_decisions: fileRows.length,
     historical_decisions: Math.max(0, fileRows.length - rows.length),
@@ -1356,12 +1416,22 @@ async function main() {
   ensureDir(DATA);
   ensureDir(REPORTS);
 
+  if (capturedAtArg && !savedPagePath) {
+    throw new Error('--captured-at only applies with --saved-page.');
+  }
+  const capture = savedPagePath
+    ? resolveSavedPage({ slug: only, file: savedPagePath, capturedAt: capturedAtArg })
+    : null;
+  const savedHtml = capture ? fs.readFileSync(savedPagePath, 'utf8') : null;
+
   const targets = only ? [[only, OFFICES[only]]] : Object.entries(OFFICES);
   let hadError = false;
   for (const [slug, config] of targets) {
     if (!config) throw new Error(`Unknown office: ${slug}`);
     try {
-      await ingestOffice(slug, config);
+      await ingestOffice(slug, config, capture
+        ? { savedPage: { html: savedHtml, capturedAt: capture.capturedAt } }
+        : undefined);
     } catch (error) {
       const { blocked, note } = markOfficeFailed({ manifestBySlug, slug, config, error });
       console.error(`${slug}: ${note}`);

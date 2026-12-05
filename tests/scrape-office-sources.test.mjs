@@ -8,6 +8,7 @@ import {
   fetchArchivedPage,
   ingestIrpQueue,
   ingestOffice,
+  resolveSavedPage,
   savePageNow,
   validateOfficeSource,
 } from '../tools/scrape-embassies.mjs';
@@ -695,4 +696,159 @@ test('Save Page Now reports a refusal with its status and Retry-After', async ()
     assert.doesNotMatch(error.message, /<script|noisy/);
     return true;
   });
+});
+
+
+test('a human-saved Dublin page refreshes the snapshot without any request', async () => {
+  const state = setup();
+  fs.writeFileSync(
+    path.join(state.dataDir, 'embassy-dublin.json'),
+    JSON.stringify({
+      decisions: [
+        { date: '2026-11-22', number: '11111111', decision: 'Approved', embassy: 'dublin', date_basis: 'fetched' }
+      ],
+      report_date: '2026-11-22',
+      fetched_at: '2026-11-22T15:00:00.000Z',
+      data_status: 'official'
+    })
+  );
+  const ctx = {
+    ...context(state, '', {}),
+    fetchPage: async () => {
+      throw new Error('a saved page must not make a live request');
+    },
+    fetchArchivedPage: async () => {
+      throw new Error('a saved page must not consult the archive');
+    },
+    savePageNow: async () => {
+      throw new Error('a saved page must not submit a capture');
+    },
+    savedPage: { html: DUBLIN_HTML, capturedAt: '2026-12-09T10:30:00.000Z' }
+  };
+
+  try {
+    const summary = await ingestOffice('dublin', DUBLIN, ctx);
+
+    assert.equal(summary.status, 'official');
+    assert.equal(summary.report_date, '2026-12-09', 'the saved page is dated by its capture time');
+    assert.equal(summary.capture_mode, 'saved-page');
+    assert.match(summary.note, /Human-saved copy/);
+    assert.match(summary.note, /2026-12-09T10:30:00\.000Z/);
+    assert.match(summary.note, /no live request was made/);
+    assert.equal(summary.decisions, 2);
+
+    const stored = JSON.parse(fs.readFileSync(path.join(state.dataDir, 'embassy-dublin.json'), 'utf8'));
+    assert.equal(stored.report_date, '2026-12-09');
+    assert.equal(stored.fetched_at, '2026-12-09T10:30:00.000Z');
+    assert.equal(stored.capture_mode, 'saved-page');
+    assert.ok(stored.source_sha256, 'the exact saved bytes are archived by checksum');
+    // The 22 November row survives the merge; the new rows carry the capture date.
+    assert.equal(stored.decisions.length, 3);
+    assert.equal(stored.decisions.filter((row) => row.date === '2026-12-09').length, 2);
+  } finally {
+    fs.rmSync(state.dir, { recursive: true, force: true });
+  }
+});
+
+test('a saved page cannot rewind the snapshot', async () => {
+  const state = setup();
+  fs.writeFileSync(
+    path.join(state.dataDir, 'embassy-dublin.json'),
+    JSON.stringify({
+      decisions: [],
+      report_date: '2026-11-30',
+      fetched_at: '2026-11-30T10:19:00.000Z'
+    })
+  );
+
+  try {
+    await assert.rejects(
+      ingestOffice('dublin', DUBLIN, {
+        ...context(state, '', {}),
+        savedPage: { html: DUBLIN_HTML, capturedAt: '2026-11-25T10:00:00.000Z' }
+      }),
+      /saved page: capture .* precedes stored 2026-11-30/
+    );
+    const stored = JSON.parse(fs.readFileSync(path.join(state.dataDir, 'embassy-dublin.json'), 'utf8'));
+    assert.equal(stored.report_date, '2026-11-30', 'the refused capture leaves the snapshot untouched');
+    assert.equal(stored.decisions.length, 0);
+  } finally {
+    fs.rmSync(state.dir, { recursive: true, force: true });
+  }
+});
+
+test('a same-day saved page must be later than the stored check', async () => {
+  const state = setup();
+  fs.writeFileSync(
+    path.join(state.dataDir, 'embassy-dublin.json'),
+    JSON.stringify({
+      decisions: [],
+      report_date: '2026-12-09',
+      fetched_at: '2026-12-09T12:00:00.000Z'
+    })
+  );
+
+  try {
+    await assert.rejects(
+      ingestOffice('dublin', DUBLIN, {
+        ...context(state, '', {}),
+        savedPage: { html: DUBLIN_HTML, capturedAt: '2026-12-09T10:00:00.000Z' }
+      }),
+      /not later than the stored check/
+    );
+  } finally {
+    fs.rmSync(state.dir, { recursive: true, force: true });
+  }
+});
+
+test('saved-page arguments require one HTML office, a file and a real capture time', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'irish-visa-saved-page-'));
+  const file = path.join(dir, 'visa-decisions.html');
+  fs.writeFileSync(file, DUBLIN_HTML);
+  const offices = { dublin: DUBLIN, beijing: BEIJING };
+
+  try {
+    const resolved = resolveSavedPage({
+      slug: 'dublin',
+      file,
+      capturedAt: '2026-12-09T10:30:00Z',
+      offices,
+      now: Date.parse('2026-12-10T00:00:00Z')
+    });
+    assert.equal(resolved.slug, 'dublin');
+    assert.equal(resolved.capturedAt, '2026-12-09T10:30:00.000Z');
+
+    assert.throws(
+      () => resolveSavedPage({ file, capturedAt: '2026-12-09T10:30:00Z', offices }),
+      /needs --office/
+    );
+    assert.throws(
+      () => resolveSavedPage({ slug: 'beijing', file, capturedAt: '2026-12-09T10:30:00Z', offices }),
+      /HTML-table offices/
+    );
+    assert.throws(
+      () => resolveSavedPage({ slug: 'dublin', file, offices }),
+      /needs --captured-at/
+    );
+    assert.throws(
+      () => resolveSavedPage({ slug: 'dublin', file, capturedAt: 'not-a-date', offices }),
+      /not a valid timestamp/
+    );
+    assert.throws(
+      () => resolveSavedPage({
+        slug: 'dublin',
+        file,
+        capturedAt: '2026-12-11T00:00:00Z',
+        offices,
+        now: Date.parse('2026-12-10T00:00:00Z')
+      }),
+      /in the future/
+    );
+    assert.throws(
+      () => resolveSavedPage({ slug: 'dublin', file: path.join(dir, 'missing.html'), capturedAt: '2026-12-09T10:30:00Z', offices }),
+      /not found/
+    );
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
 });
