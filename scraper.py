@@ -38,8 +38,9 @@ A gap alert runs on business days: if no genuinely new file has appeared for
 GAP_ALERT_BUSINESS_DAYS consecutive business days, the run fails loudly. This
 turns a silent site change/outage (which otherwise just writes "no file" rows
 forever) into a visible GitHub Actions failure. An explicit upstream block
-(403/404/429/503) is the exception: it is recorded as a gap, alerts, and lets
-the rest of the pipeline publish the previous snapshot.
+(403/404/429/503, or a host that never answers) is the exception: it is
+recorded as a gap, alerts, and lets the rest of the pipeline publish the
+previous snapshot.
 
 Flags (env vars, all optional):
   ENABLE_NO_UPLOAD_PLACEHOLDER "true" (default) or "false" - turns ALL of the
@@ -95,9 +96,10 @@ GAP_ALERT_BUSINESS_DAYS = _env_int("GAP_ALERT_BUSINESS_DAYS", 3)
 class SourceBlockedError(RuntimeError):
     """The official source refused or lost its page or decision file.
 
-    A 403/404/429/503 from the CDN is an upstream availability problem, not a
-    parser change. It becomes a recorded gap so the other offices and the build
-    still run; the gap alert still records and notifies repeated blocks.
+    A 403/404/429/503 from the CDN, or a connection that never completes, is
+    an upstream availability problem, not a parser change. It becomes a
+    recorded gap so the other offices and the build still run; the gap alert
+    still records and notifies repeated blocks.
     """
 
 
@@ -158,12 +160,26 @@ def now_ist() -> datetime:
 DECISION_FILE_EXTENSIONS = ("ods", "xlsx")
 
 
+def _get_or_blocked(url, **kwargs):
+    """GET whose transport failure is upstream unavailability, not a bug.
+
+    A DNS failure, refused connection or timeout means the office could not
+    be read, exactly like a 403: record the gap and publish the previous
+    snapshot. Only the HTTP status decided this before, so an unreachable
+    host failed the workflow the same way a parser change would.
+    """
+    try:
+        return requests.get(url, **kwargs)
+    except requests.RequestException as e:
+        raise SourceBlockedError(f"Source unreachable - {e}") from e
+
+
 def find_decisions_link():
     # The page sits behind a CDN that can serve a copy hours old. A unique
     # query string forces an origin fetch so a lagging edge can never hand a
     # run an older decision file than the one already on record.
-    resp = requests.get(PAGE_URL, headers=BROWSER_HEADERS,
-                        params={"_cb": int(time.time())}, timeout=30)
+    resp = _get_or_blocked(PAGE_URL, headers=BROWSER_HEADERS,
+                           params={"_cb": int(time.time())}, timeout=30)
     print(f"Page fetch status: {resp.status_code} | length: {len(resp.text)}")
     if resp.status_code != 200:
         if resp.status_code in (403, 404, 429, 503):
@@ -340,7 +356,7 @@ def _annotate_source_artifact(office, sha, report_date=None, source_checksum=Non
 
 def download_and_parse_decisions(file_url: str):
     filename = file_url.split("/")[-1].split("?")[0]
-    resp = requests.get(file_url, headers=BROWSER_HEADERS, timeout=60)
+    resp = _get_or_blocked(file_url, headers=BROWSER_HEADERS, timeout=60)
     print(f"Decision-file fetch status: {resp.status_code} | bytes: {len(resp.content)}")
     if resp.status_code != 200:
         if resp.status_code in (403, 404, 429, 503):
@@ -1148,7 +1164,7 @@ def _run(existing_rows):
                 # markup change that isn't there (embassy late upload, 2026-10-08).
                 if source_blocked:
                     diagnosis = (
-                        "The upstream source blocked or withheld the decision file "
+                        "The upstream source blocked, dropped or withheld the decision file "
                         "this run. The previous snapshot is still published; if the "
                         "block persists, check the source and archive fallback."
                     )
