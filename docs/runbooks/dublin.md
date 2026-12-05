@@ -50,9 +50,21 @@ Dublin parser, required markers and minimum row count as a live read, archives
 the file and its SHA-256 under `data/source-artifacts`, records `capture_mode:
 "saved-page"` plus a note naming the capture time, and refuses a capture older
 than the stored snapshot (or an earlier same-day save), so a stale download
-cannot rewind the site. A saved copy is for the official page as published; if
-you only have totals rather than the page, use the manual corrections ledger
-instead, and never hand-edit `data/embassy-dublin.json`.
+cannot rewind the site. Re-running the same command, or feeding an older
+download, is a no-op that exits successfully and leaves the snapshot and its
+timestamps alone; it does not mark Dublin unavailable.
+
+The ingest only writes data files. Rebuild the public pages and check the
+invariants before publishing, as in Recovery:
+
+```bash
+npm run rebuild:pages
+node tools/verify-data-invariants.mjs
+```
+
+A saved copy is for the official page as published; if you only have totals
+rather than the page, use the manual corrections ledger instead, and never
+hand-edit `data/embassy-dublin.json`.
 
 ## Recovery
 

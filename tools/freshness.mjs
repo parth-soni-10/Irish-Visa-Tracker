@@ -324,6 +324,7 @@ export function loadFreshness(assetsRoot = ROOT) {
       status_tone: statusTone,
       attention: Boolean(statusTone),
       note: office.note || '',
+      capture_mode: office.capture_mode || null,
       snapshot,
       stale,
       age_days: age,

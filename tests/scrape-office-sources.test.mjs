@@ -750,52 +750,57 @@ test('a human-saved Dublin page refreshes the snapshot without any request', asy
   }
 });
 
-test('a saved page cannot rewind the snapshot', async () => {
+test('a saved page older than the snapshot is a no-op', async () => {
   const state = setup();
+  const file = path.join(state.dataDir, 'embassy-dublin.json');
   fs.writeFileSync(
-    path.join(state.dataDir, 'embassy-dublin.json'),
+    file,
     JSON.stringify({
       decisions: [],
       report_date: '2026-11-30',
-      fetched_at: '2026-11-30T10:19:00.000Z'
+      fetched_at: '2026-11-30T10:19:00.000Z',
+      data_status: 'official'
     })
   );
+  const before = fs.readFileSync(file, 'utf8');
 
   try {
-    await assert.rejects(
-      ingestOffice('dublin', DUBLIN, {
-        ...context(state, '', {}),
-        savedPage: { html: DUBLIN_HTML, capturedAt: '2026-11-25T10:00:00.000Z' }
-      }),
-      /saved page: capture .* precedes stored 2026-11-30/
-    );
-    const stored = JSON.parse(fs.readFileSync(path.join(state.dataDir, 'embassy-dublin.json'), 'utf8'));
-    assert.equal(stored.report_date, '2026-11-30', 'the refused capture leaves the snapshot untouched');
-    assert.equal(stored.decisions.length, 0);
+    const summary = await ingestOffice('dublin', DUBLIN, {
+      ...context(state, '', {}),
+      savedPage: { html: DUBLIN_HTML, capturedAt: '2026-11-25T10:00:00.000Z' }
+    });
+
+    assert.notEqual(summary.status, 'error', 'a stale download is not an outage');
+    assert.equal(summary.report_date, '2026-11-30');
+    assert.equal(fs.readFileSync(file, 'utf8'), before, 'the snapshot is byte-identical');
   } finally {
     fs.rmSync(state.dir, { recursive: true, force: true });
   }
 });
 
-test('a same-day saved page must be later than the stored check', async () => {
+test('a same-day saved page earlier than the stored check is a no-op', async () => {
   const state = setup();
+  const file = path.join(state.dataDir, 'embassy-dublin.json');
   fs.writeFileSync(
-    path.join(state.dataDir, 'embassy-dublin.json'),
+    file,
     JSON.stringify({
       decisions: [],
       report_date: '2026-12-09',
-      fetched_at: '2026-12-09T12:00:00.000Z'
+      fetched_at: '2026-12-09T12:00:00.000Z',
+      data_status: 'official'
     })
   );
+  const before = fs.readFileSync(file, 'utf8');
 
   try {
-    await assert.rejects(
-      ingestOffice('dublin', DUBLIN, {
-        ...context(state, '', {}),
-        savedPage: { html: DUBLIN_HTML, capturedAt: '2026-12-09T10:00:00.000Z' }
-      }),
-      /not later than the stored check/
-    );
+    const summary = await ingestOffice('dublin', DUBLIN, {
+      ...context(state, '', {}),
+      savedPage: { html: DUBLIN_HTML, capturedAt: '2026-12-09T10:00:00.000Z' }
+    });
+
+    assert.notEqual(summary.status, 'error');
+    assert.equal(summary.fetched_at, '2026-12-09T12:00:00.000Z');
+    assert.equal(fs.readFileSync(file, 'utf8'), before, 'the snapshot is byte-identical');
   } finally {
     fs.rmSync(state.dir, { recursive: true, force: true });
   }
@@ -850,5 +855,74 @@ test('saved-page arguments require one HTML office, a file and a real capture ti
     );
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+
+test('re-ingesting the same saved page is a no-op, not an outage', async () => {
+  const state = setup();
+  const snapshot = {
+    decisions: [
+      { date: '2026-12-05', number: '12345678', decision: 'Approved', embassy: 'dublin', date_basis: 'fetched' },
+      { date: '2026-12-05', number: '87654321', decision: 'Refused', embassy: 'dublin', date_basis: 'fetched' }
+    ],
+    report_date: '2026-12-05',
+    fetched_at: '2026-12-05T10:30:00.000Z',
+    data_status: 'official',
+    capture_mode: 'saved-page',
+    note: 'Human-saved copy, captured 2026-12-05T10:30:00.000Z; no live request was made.'
+  };
+  const file = path.join(state.dataDir, 'embassy-dublin.json');
+  fs.writeFileSync(file, JSON.stringify(snapshot));
+  const before = fs.readFileSync(file, 'utf8');
+
+  try {
+    const summary = await ingestOffice('dublin', DUBLIN, {
+      ...context(state, '', {}),
+      fetchPage: async () => {
+        throw new Error('a no-op must not make a live request');
+      },
+      savedPage: { html: DUBLIN_HTML, capturedAt: '2026-12-05T10:30:00.000Z' }
+    });
+
+    assert.notEqual(summary.status, 'error', 'a retry must not mark Dublin unavailable');
+    assert.equal(summary.report_date, '2026-12-05');
+    assert.equal(fs.readFileSync(file, 'utf8'), before, 'the snapshot is byte-identical');
+  } finally {
+    fs.rmSync(state.dir, { recursive: true, force: true });
+  }
+});
+
+test('a later same-day saved copy advances the recorded check time', async () => {
+  const state = setup();
+  fs.writeFileSync(
+    path.join(state.dataDir, 'embassy-dublin.json'),
+    JSON.stringify({
+      decisions: [
+        { date: '2026-12-05', number: '12345678', decision: 'Approved', embassy: 'dublin', date_basis: 'fetched' },
+        { date: '2026-12-05', number: '87654321', decision: 'Refused', embassy: 'dublin', date_basis: 'fetched' }
+      ],
+      report_date: '2026-12-05',
+      fetched_at: '2026-12-05T10:30:00.000Z',
+      data_status: 'official'
+    })
+  );
+
+  try {
+    const summary = await ingestOffice('dublin', DUBLIN, {
+      ...context(state, '', {}),
+      savedPage: { html: DUBLIN_HTML, capturedAt: '2026-12-05T12:00:00.000Z' }
+    });
+
+    assert.equal(summary.fetched_at, '2026-12-05T12:00:00.000Z');
+    assert.match(summary.note, /2026-12-05T12:00:00\.000Z/);
+    const stored = JSON.parse(fs.readFileSync(path.join(state.dataDir, 'embassy-dublin.json'), 'utf8'));
+    assert.equal(stored.fetched_at, '2026-12-05T12:00:00.000Z', 'the note and the file agree');
+    assert.equal(stored.report_date, '2026-12-05');
+    const entries = state.reportIndex.offices.dublin;
+    assert.equal(entries[0].capture_mode, 'saved-page');
+    assert.equal(entries[0].fetched_at, '2026-12-05T12:00:00.000Z');
+  } finally {
+    fs.rmSync(state.dir, { recursive: true, force: true });
   }
 });
