@@ -1,8 +1,8 @@
 # D1 schema and legacy tables
 
 The live schema is created by ordered migrations in `functions/db-schema.js`,
-which is the only source of truth. `schema.sql` is a legacy reference for the
-`submissions` table only and is not applied at runtime; do not read it as the
+which is the only source of truth. `schema.sql` is a legacy reference (the `submissions` table plus an unused
+`dispatch_heartbeats`) and is not applied at runtime; do not read it as the
 current schema. Every applied migration is recorded
 in `schema_migrations` (id, name, checksum, applied_at); editing an applied
 migration fails closed, so a change is always a new entry.

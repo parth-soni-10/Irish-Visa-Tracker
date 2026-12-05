@@ -192,6 +192,83 @@ test('an older database without the later columns gets them from migration 6', a
   assert.deepEqual(ids, [1, 2, 3, 5, 6]);
 });
 
+test('a fresh database matches the recorded production schema exactly', async () => {
+  // The request's success criterion, as a CI invariant: the live D1 shape was
+  // recorded as a fixture, and a database built only from the migrations must
+  // reproduce it. This catches a renamed column, a changed default, a missing
+  // index or a table that only exists after some endpoint is hit.
+  resetSchemaCache();
+  const db = sqliteD1();
+  await runMigrations(db);
+
+  const fixture = JSON.parse(fs.readFileSync(new URL('./fixtures/d1-schema.json', import.meta.url), 'utf8'));
+  const shapeOf = (raw) => {
+    const tables = raw
+      .prepare("SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%' ORDER BY name")
+      .all()
+      .map((row) => row.name);
+    const shape = {};
+    for (const table of tables) {
+      shape[table] = {
+        columns: raw.prepare(`PRAGMA table_info("${table}")`).all()
+          .map((row) => ({ name: row.name, type: row.type, notnull: row.notnull ? 1 : 0, dflt: row.dflt_value, pk: row.pk }))
+          .sort((a, b) => a.name.localeCompare(b.name)),
+        indexes: raw.prepare(`PRAGMA index_list("${table}")`).all()
+          .map((index) => ({
+            name: index.name,
+            unique: index.unique ? 1 : 0,
+            origin: index.origin,
+            columns: raw.prepare(`PRAGMA index_info("${index.name}")`).all().map((row) => row.name),
+          }))
+          .sort((a, b) => a.name.localeCompare(b.name)),
+      };
+    }
+    return shape;
+  };
+
+  // Production carries columns that predate the migrations and that no code
+  // writes. The fixture names them, so they are visible and a stale entry here
+  // fails: a fresh database must not invent them.
+  for (const [table, names] of Object.entries(fixture.legacy_columns || {})) {
+    const recorded = fixture.tables[table].columns.map((column) => column.name);
+    for (const name of names) {
+      assert.ok(recorded.includes(name), `${table}.${name} is listed as legacy but production no longer has it`);
+    }
+    fixture.tables[table].columns = fixture.tables[table].columns.filter((column) => !names.includes(column.name));
+  }
+
+  const fresh = shapeOf(db.raw);
+  assert.deepEqual(Object.keys(fresh), Object.keys(fixture.tables), 'the fresh database has the same tables as production');
+  for (const table of Object.keys(fixture.tables)) {
+    assert.deepEqual(fresh[table], fixture.tables[table], `${table} must match production`);
+  }
+});
+
+test('only the handlers with an unmigrated table still run DDL', () => {
+  // A CREATE TABLE in a handler is how a fresh database drifted from production
+  // before migration 6. These three are the only exceptions, and each is here
+  // for a stated reason; anything else that starts creating tables fails.
+  const allowed = new Map([
+    ['reports.js', 'digest_broadcasts is created on first digest and is not in production'],
+    ['telegram-broadcast.js', 'telegram_official_announcements is created on first broadcast and is not in production'],
+    ['rate-limit.js', 'rate_limits belongs to migration 1; this stays as the degraded-path safety net'],
+  ]);
+
+  const walk = (dir) => fs.readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
+    const full = new URL(entry.name, dir);
+    if (entry.isDirectory()) return walk(new URL(`${entry.name}/`, dir));
+    return entry.name.endsWith('.js') ? [full] : [];
+  });
+
+  for (const file of walk(new URL('../functions/', import.meta.url))) {
+    if (file.pathname.endsWith('/db-schema.js')) continue;
+    const name = file.pathname.split('/').pop();
+    if (allowed.has(name)) continue;
+    const source = fs.readFileSync(file, 'utf8');
+    assert.doesNotMatch(source, /CREATE\s+(TABLE|INDEX)/i, `${name} must not create tables`);
+  }
+});
+
 test('the request handlers no longer run their own DDL', () => {
   // A CREATE TABLE in a handler is how a fresh database drifted from
   // production: the table appeared only after that endpoint was first hit.
