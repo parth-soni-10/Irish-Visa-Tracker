@@ -248,7 +248,7 @@ function renderWatchlistLayout() {
                 return '<div class="watch-card">' +
                     '<h3 class="watch-h3">Watch an application</h3>' +
                     '<p class="note2">Checking several applications for a group or client? Use the <a href="/bulk-tools">bulk check</a> to paste up to 100 numbers and export a dated CSV.</p>' +
-                    '<p class="note2" style="margin:0 0 12px;">Saved on this device only; no account is needed. After saving, choose browser notifications for this device or Telegram alerts through the bot.</p>' +
+                    '<p class="note2" style="margin:0 0 12px;">Saved on this device only; no account is needed. Telegram alerts require linking the bot from the Alerts tab.</p>' +
                     '<form id="watch-add-form" novalidate>' +
                     '<div class="watch-field"><label for="watch-app-number">Application number</label>' +
                     '<input type="text" id="watch-app-number" name="application_number" required inputmode="numeric" ' +
@@ -271,7 +271,6 @@ function renderWatchlistLayout() {
                     '<div class="note2" id="watch-data-note"></div>' +
                     '<div class="watch-change-summary" id="watch-change-summary" role="status" aria-live="polite" hidden></div>' +
                     '<div id="watch-local-rows"></div>' +
-                    '<p class="note2" style="margin-bottom:0;">Browser notifications are per application and stay on this device. Telegram alerts require linking the bot from the Alerts tab.</p>' +
                     '</div>' +
                     '<div class="watch-card">' +
                     '<h3 class="watch-h3">Back up this list</h3>' +
@@ -445,8 +444,6 @@ function paintWatchlist() {
                         (rowMeta.last_success_at ? ctx.lookupFormatDate(rowMeta.last_success_at) : '') ||
                         (rowMeta.fetched_at ? ctx.lookupFormatDate(rowMeta.fetched_at) : '') ||
                         '\u2014';
-                    var pushLabel = item.push ? 'Push on' : 'Enable push';
-                    var pushTitle = item.push ? 'Browser notifications are enabled' : 'Enable browser notifications';
                     html += '<tr data-office="' + ctx.escapeHtml(item.office) +
                         '" data-watch-number="' + ctx.escapeHtml(item.number) + '">' +
                         '<td class="mono">' + ctx.escapeHtml(item.number) + '</td>' +
@@ -457,13 +454,7 @@ function paintWatchlist() {
                         '<td><a href="' + ctx.escapeHtml(reportSource) + '">' +
                         (allOffices ? 'All reports' : reportDate ? ctx.escapeHtml(ctx.lookupFormatDate(reportDate)) : 'Report index') + '</a></td>' +
                         '<td>' + ctx.escapeHtml(lastChecked) + '</td>' +
-                        '<td>' + (allOffices
-                            ? '<span class="note2">Pick one office to enable push</span>'
-                            : '<button type="button" class="export-btn tu-btn" data-watch-push="' +
-                                ctx.escapeHtml(item.number) + '" data-watch-office="' + ctx.escapeHtml(item.office) +
-                                '" aria-pressed="' + (item.push ? 'true' : 'false') + '" title="' + pushTitle +
-                                '" aria-label="' + pushLabel + ': ' + pushTitle + ' for ' + ctx.escapeHtml(item.number) + '">' + pushLabel + '</button>') +
-                        ' <button type="button" class="export-btn tu-btn" data-watch-remove="' + ctx.escapeHtml(item.number) +
+                        '<td><button type="button" class="export-btn tu-btn" data-watch-remove="' + ctx.escapeHtml(item.number) +
                         '" data-watch-office="' + ctx.escapeHtml(item.office) +
                         '" title="Remove">Remove</button></td>' +
                         '</tr>';
@@ -485,26 +476,6 @@ function paintWatchlist() {
                 }
                 box.innerHTML = html + '</tbody></table></div>';
                 box.onclick = function(e) {
-                    var pushBtn = e.target && e.target.closest ? e.target.closest('[data-watch-push]') : null;
-                    if (pushBtn) {
-                        var app = pushBtn.getAttribute('data-watch-push');
-                        var office = pushBtn.getAttribute('data-watch-office');
-                        if (typeof window.enablePushNotifications !== 'function') {
-                            if (status) status.textContent = 'Browser notifications are not available.';
-                            return;
-                        }
-                        pushBtn.disabled = true;
-                        if (status) status.textContent = 'Requesting notification permission\u2026';
-                        window.enablePushNotifications(app, office).then(function(result) {
-                            var saved = result.ok ? ctx.updateWatchItemPush(app, office, true) : false;
-                            paintWatchlist();
-                            if (status) status.textContent = result.ok
-                                ? (saved ? 'Browser notifications enabled for ' + app + '.'
-                                    : 'Browser notifications enabled, but the setting could not be saved in this browser.')
-                                : (result.error || 'Could not enable notifications.');
-                        }).finally(function() { pushBtn.disabled = false; });
-                        return;
-                    }
                     var removeBtn = e.target && e.target.closest ? e.target.closest('[data-watch-remove]') : null;
                     if (!removeBtn) return;
                     var removal = ctx.removeWatchItem(
@@ -768,55 +739,9 @@ function paintPastRows() {
                 ctx.renderRowsProgressive(tbody, shown);
             }
 
-  // ---- alertsPushListHTML ----
-function alertsPushListHTML(list) {
-                if (!list.length) {
-                    return '<p class="note2 alerts-push-empty">No applications saved in this browser yet. ' +
-                        '<a href="/visa?tab=search">Find and save one</a> to enable push.</p>';
-                }
-                return '<div class="alerts-push-items">' + list.map(function(item) {
-                    if (item.office === 'all') {
-                        return '<div class="alerts-push-item"><div><strong class="mono">' + ctx.escapeHtml(item.number) + '</strong>' +
-                            '<span class="note2">All six offices \u2014 save it with one office to enable push</span></div></div>';
-                    }
-                    var office = ctx.WATCH_OFFICE_NAMES[item.office] || item.office;
-                    var label = item.push ? 'Push on' : 'Enable push';
-                    return '<div class="alerts-push-item">' +
-                        '<div><strong class="mono">' + ctx.escapeHtml(item.number) + '</strong>' +
-                        '<span class="note2">' + ctx.escapeHtml(office) + '</span></div>' +
-                        '<button type="button" class="export-btn tu-btn" data-alerts-push="' +
-                        ctx.escapeHtml(item.number) + '" data-alerts-push-office="' + ctx.escapeHtml(item.office) +
-                        '" aria-pressed="' + (item.push ? 'true' : 'false') + '">' + label + '</button>' +
-                        '</div>';
-                }).join('') + '</div>';
-            }
-
   // ---- paintAlertsPush ----
 function paintAlertsPush() {
-                var box = document.getElementById('alerts-push-list');
-                if (!box) return;
-                box.innerHTML = alertsPushListHTML(ctx.getWatchlist());
-                paintDeliveryStatus();
                 paintOfficeWatchLinks();
-                var refresh = document.querySelector('[data-delivery-refresh]');
-                if (refresh) refresh.onclick = paintDeliveryStatus;
-            }
-
-  // ---- paintDeliveryStatus ----
-function paintDeliveryStatus() {
-                var push = document.querySelector('[data-delivery-push]');
-                var saved = document.querySelector('[data-delivery-saved]');
-                if (saved) saved.textContent = String((ctx.getWatchlist() || []).length);
-                if (!push) return;
-                if (!('Notification' in window)) {
-                    push.textContent = 'Not supported in this browser';
-                    return;
-                }
-                push.textContent = Notification.permission === 'granted'
-                    ? 'Allowed'
-                    : Notification.permission === 'denied'
-                        ? 'Blocked in this browser'
-                        : 'Not enabled yet';
             }
 
   // ---- paintOfficeWatchLinks ----
@@ -849,8 +774,6 @@ function paintOfficeWatchLinks() {
 function renderAlertsLayout() {
                 return ctx.safetyNoticeHTML() +
                     '<div class="alerts-channel-grid" role="note">' +
-                    '<section><h3>Browser notifications</h3><p>Work on this device and this browser only. ' +
-                    'Save an application first, then enable notifications for it below or in <a href="/visa?tab=saved">My applications</a>.</p></section>' +
                     '<section><h3>Telegram alerts</h3><p>Require linking this tracker to the Telegram bot. ' +
                     'Once linked, the bot can send each decision immediately or include it in a daily or weekly digest.</p>' +
                     '<p class="note2"><a data-telegram-direct href="#" hidden>Open the Telegram bot on this phone</a></p></section>' +
@@ -864,17 +787,6 @@ function renderAlertsLayout() {
                     '<span class="sample-alert-verdict">Approved &middot; 4 December 2026</span>' +
                     '<span class="note2">Open the tracker for the official file.</span>' +
                     '</div></section>' +
-                    '<section class="card alerts-delivery" aria-labelledby="alerts-delivery-title">' +
-                    '<h3 class="readme-title" id="alerts-delivery-title" style="margin-top:0;">Delivery status on this device</h3>' +
-                    '<ul class="alerts-delivery-list">' +
-                    '<li>Browser notifications: <strong data-delivery-push>Checking\u2026</strong></li>' +
-                    '<li>Saved applications: <strong data-delivery-saved>\u2026</strong></li>' +
-                    '<li>Telegram: <span data-delivery-telegram>Manage it in the bot with /digest status.</span></li>' +
-                    '</ul>' +
-                    '<button type="button" class="export-btn tu-btn" data-delivery-refresh>Refresh status</button>' +
-                    '<details class="alerts-recover"><summary>Notifications are blocked?</summary><p>Open the browser site settings (the lock or tune icon in the address bar), allow notifications for this site, then reload and try again. Browser notifications are per device; Telegram alerts do not need this permission.</p></details>' +
-                    '<p class="note2" style="margin-bottom:0;">Delivery history is kept by your browser and Telegram, not by the tracker.</p>' +
-                    '</section>' +
                     '<section class="card alerts-offices" aria-labelledby="alerts-offices-title">' +
                     '<h3 class="readme-title" id="alerts-offices-title" style="margin-top:0;">Watch an office</h3>' +
                     '<p class="note2">Get one Telegram message when an office publishes a new decisions file. No application number is needed.</p>' +
@@ -884,8 +796,8 @@ function renderAlertsLayout() {
                     }).join('') +
                     '</div></section>' +
                     '<details class="alerts-digest-help"><summary>Telegram digest commands</summary>' +
-                    '<p>The daily and weekly digest groups applications linked to the Telegram bot. Applications saved only ' +
-                    'in this browser are never uploaded, so use browser notifications for those. After linking, send ' +
+                    '<p>The daily and weekly digest groups applications linked to the Telegram bot. Link a saved number in the bot ' +
+                    'to receive those alerts. After linking, send ' +
                     '<code>/digest weekly</code> in the bot for one grouped summary, or <code>/digest daily</code> for a ' +
                     'digest only when something changes. Add your preferred hour and IANA timezone, for example ' +
                     '<code>/digest daily 8 Europe/Dublin</code>, then use <code>/digest status</code> or ' +
@@ -895,13 +807,6 @@ function renderAlertsLayout() {
                         '<form class="card alerts-card" id="alert-form" name="telegram-alerts" novalidate style="max-width:100%;">' +
                             ctx.ALERT_FORM_HTML +
                         '</form>' +
-                        '<section class="card alerts-card alerts-push-card" id="alerts-push-card" aria-labelledby="alerts-push-title">' +
-                            '<h3 class="readme-title" id="alerts-push-title" style="margin-top:0;">Your alert subscriptions</h3>' +
-                            '<p class="note2">These are applications saved on this device. Browser notifications arrive through this browser; Telegram subscriptions are managed inside the bot.</p>' +
-                            '<div id="alerts-push-list"></div>' +
-                            '<div class="note" id="alerts-push-status" role="status" aria-live="polite"></div>' +
-                            '<p class="note2" style="margin-bottom:0;"><a href="/visa?tab=saved">Manage saved applications and backups</a></p>' +
-                        '</section>' +
                     '</div>' +
                     '<p class="note2 alerts-help">Need to report a correction, send feedback or share your timeline? Those forms now live on <a href="/contact#feedback">Contact &amp; feedback</a>.</p>';
             }
@@ -1589,7 +1494,6 @@ async function renderPermitsPage() {
     wireWatchBackup: wireWatchBackup,
     renderPastLayout: renderPastLayout,
     paintPastRows: paintPastRows,
-    alertsPushListHTML: alertsPushListHTML,
     paintAlertsPush: paintAlertsPush,
     renderAlertsLayout: renderAlertsLayout,
     startTelegramAlerts: startTelegramAlerts,

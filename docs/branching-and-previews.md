@@ -112,9 +112,9 @@ binding as production. Writes are blocked centrally, not endpoint by endpoint:
 
 1. `functions/_middleware.js` rejects unsafe preview requests before routing:
    only `GET`, `HEAD`, `OPTIONS` and the read-only POST APIs `/api/search`,
-   `/api/predict` and `/api/checklist` are allowed. Admin paths and the
-   GET-based `/api/push/unsubscribe` are blocked outright. This prevents a
-   preview from reaching Telegram, push, alert, digest, scraper or retention
+   `/api/predict` and `/api/checklist` are allowed. Admin paths are blocked
+   outright. This prevents a
+   preview from reaching Telegram, alert, digest, scraper or retention
    handlers even when the D1 binding is read-only.
 2. `functions/db-guard.js` treats any `CF_PAGES_BRANCH` other than `main` as a
    preview and exposes only read SQL (`SELECT`, read-only CTEs and safe

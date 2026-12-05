@@ -179,7 +179,10 @@
                         return window.crypto.randomUUID();
                     }
                 } catch (error) { /* fall through */ }
-                return 's' + Date.now().toString(36) + Math.random().toString(36).slice(2, 12);
+                return 's' + Date.now().toString(36) +
+                    ((window.performance && typeof window.performance.now === 'function')
+                        ? window.performance.now().toString(36).replace('.', '')
+                        : '');
             })();
 
             // A stable 50/50 bucket for copy experiments. It is derived from the
@@ -1912,54 +1915,6 @@
                     e.preventDefault();
                     startTelegramAlerts();
                 });
-                var alertsPushList = document.getElementById('alerts-push-list');
-                if (alertsPushList) alertsPushList.onclick = function(e) {
-                    var pushBtn = e.target && e.target.closest ? e.target.closest('[data-alerts-push]') : null;
-                    if (!pushBtn) return;
-                    var app = pushBtn.getAttribute('data-alerts-push');
-                    var office = pushBtn.getAttribute('data-alerts-push-office');
-                    var status = document.getElementById('alerts-push-status');
-                    var enabled = pushBtn.getAttribute('aria-pressed') === 'true';
-                    if (!app || !office) return;
-                    if (typeof window.enablePushNotifications !== 'function') {
-                        if (status) status.textContent = 'Browser notifications are not available.';
-                        return;
-                    }
-                    if (enabled && typeof window.disablePushNotifications !== 'function') {
-                        if (status) status.textContent = 'Browser notifications cannot be turned off here.';
-                        return;
-                    }
-                    pushBtn.disabled = true;
-                    if (status) {
-                        status.textContent = enabled ? 'Updating browser notifications\u2026' : 'Requesting notification permission\u2026';
-                        status.style.color = 'var(--ink)';
-                    }
-                    var action = enabled
-                        ? window.disablePushNotifications(app, office)
-                        : window.enablePushNotifications(app, office);
-                    Promise.resolve(action).then(function(result) {
-                        var saved = !!(result && result.ok) && updateWatchItemPush(app, office, !enabled);
-                        paintAlertsPush();
-                        if (!status) return;
-                        if (result && result.ok) {
-                            status.textContent = enabled
-                                ? 'Browser notifications turned off for ' + app + '.'
-                                : (saved ? 'Browser notifications enabled for ' + app + '.'
-                                    : 'Browser notifications enabled, but the setting could not be saved in this browser.');
-                            status.style.color = 'var(--green)';
-                        } else {
-                            status.textContent = (result && result.error) || 'Could not update browser notifications.';
-                            status.style.color = 'var(--red)';
-                        }
-                    }).catch(function() {
-                        if (status) {
-                            status.textContent = 'Could not update browser notifications.';
-                            status.style.color = 'var(--red)';
-                        }
-                    }).finally(function() {
-                        pushBtn.disabled = false;
-                    });
-                };
                 // Recent-search chips re-run the search they were saved from.
                 var recentRow = document.getElementById('recent-searches');
                 if (recentRow) recentRow.onclick = function(e) {
@@ -4503,7 +4458,6 @@
                     '<li><a href="/">All trackers</a></li>' +
                     '<li><span aria-current="page">' + current + '</span></li></ol></nav>';
             }
-            const BREADCRUMB_HTML = trackerBreadcrumb('Visa decisions');
 
             function setTracker(id, opts) {
                 activeTracker = id;
@@ -4783,68 +4737,25 @@
                 return found && saveWatchlist(list);
             }
             function watchNotifyChooserHTML(number, office) {
-                var item = getWatchlist().filter(function(entry) {
-                    return entry.number === number && entry.office === office;
-                })[0];
-                var pushOn = Boolean(item && item.push);
                 var lead = abVariant() === 'a'
-                    ? '<strong>Saved on this device only.</strong> Choose how to hear about a decision:'
+                    ? '<strong>Saved on this device only.</strong> Get a Telegram message when this number is decided:'
                     : '<strong>Saved.</strong> Get a message when this number is decided:';
                 return '<div class="watch-notify-next" data-watch-notify data-watch-notify-number="' +
                     escapeHtml(number) + '" data-watch-notify-office="' + escapeHtml(office) + '">' +
                     '<p class="watch-notify-lead">' + lead + '</p>' +
                     '<div class="watch-notify-actions">' +
-                    '<button type="button" class="btn secondary" data-watch-notify-push="' + escapeHtml(number) +
-                    '" data-watch-notify-push-office="' + escapeHtml(office) + '" aria-pressed="' +
-                    (pushOn ? 'true' : 'false') + '"' + (pushOn ? ' disabled' : '') + '>' +
-                    (pushOn ? 'Browser notifications on' : 'Enable browser notifications') + '</button>' +
                     '<button type="button" class="btn secondary" data-watch-notify-telegram="' +
                     escapeHtml(number) + '" data-watch-notify-telegram-office="' + escapeHtml(office) + '">' +
                     'Use Telegram alerts</button></div>' +
-                    '<p class="watch-notify-note">Browser notifications work in this browser on this device. ' +
-                    'Telegram alerts require linking the bot and are sent to your Telegram account.</p>' +
+                    '<p class="watch-notify-note">Telegram alerts require linking the bot and are sent to your Telegram account.</p>' +
                     '<div class="watch-notify-status" data-watch-notify-status role="status" aria-live="polite"></div></div>' +
                     pwaInstallPromptHTML('watchlist_saved');
             }
-            function handleWatchNotifyPush(btn) {
-                var app = btn.getAttribute('data-watch-notify-push') || '';
-                var office = btn.getAttribute('data-watch-notify-push-office') || '';
-                var wrap = btn.closest('[data-watch-notify]');
-                var status = wrap && wrap.querySelector('[data-watch-notify-status]');
-                if (!app || WATCH_OFFICES.indexOf(office) === -1) return;
-                if (typeof window.enablePushNotifications !== 'function') {
-                    if (status) status.textContent = 'Browser notifications are not available in this browser.';
-                    return;
-                }
-                btn.disabled = true;
-                if (status) status.textContent = 'Requesting notification permission\u2026';
-                Promise.resolve(window.enablePushNotifications(app, office)).then(function(result) {
-                    if (!result || !result.ok) {
-                        if (status) status.textContent = (result && result.error) || 'Could not enable browser notifications.';
-                        btn.disabled = false;
-                        return;
-                    }
-                    var stored = updateWatchItemPush(app, office, true);
-                    btn.textContent = 'Browser notifications on';
-                    btn.setAttribute('aria-pressed', 'true');
-                    btn.disabled = true;
-                    if (status) {
-                        status.textContent = stored
-                            ? 'Browser notifications are on for this device.'
-                            : 'Browser notifications are on, but this browser could not remember the setting.';
-                    }
-                }).catch(function() {
-                    btn.disabled = false;
-                    if (status) status.textContent = 'Could not enable browser notifications.';
-                });
-            }
             function disableWatchPush(item) {
-                if (!item || typeof window.disablePushNotifications !== 'function') return;
-                window.disablePushNotifications(item.number, item.office).then(function(result) {
-                    if (result.ok) return;
-                    var status = document.getElementById('watch-local-status');
-                    if (status) status.textContent = 'Removed locally; browser alerts could not be updated.';
-                }).catch(function() { /* local removal already succeeded */ });
+                if (!item) return;
+                // Browser push is retired; clear the old flag if an older
+                // watchlist still carries it.
+                updateWatchItemPush(item.number, item.office, false);
             }
             function migrateWatchlist() {
                 try {
@@ -5447,26 +5358,12 @@ async function renderLandingPage() {
                 // /visa ships this shell in the served HTML so the search copy
                 // and form are the first paint. Hydrate it; never replace it.
                 var hasStaticShell = root.getAttribute('data-tracker-shell') === 'visa';
-                if (!hasStaticShell) root.innerHTML =
-                    BREADCRUMB_HTML +
-                    '<div class="page-title-block visa-page-title">' +
-                    '<h1>Visa decisions</h1>' +
-                    '<p class="page-task">Search published decisions from six Irish offices by application number.</p>' +
-                    '<p class="page-meta">' + visaPageMetaHTML() + '</p>' +
-                    '</div>' +
-                    '<div id="site-freshness-banner" class="site-freshness is-checking" role="status"><p class="site-freshness-current">Checking office report freshness…</p></div>' +
-                    '<nav class="navpills" aria-label="Visa tracker sections">' + TABS.map(function(tab) {
-                        return '<button type="button" class="navpill" data-tab="' + tab.id + '">' +
-                            tab.label + '</button>';
-                    }).join('') + '</nav>' +
-                    '<div class="navpills-mobile">' +
-                    '<label for="tracker-section">Section</label>' +
-                    '<select id="tracker-section" aria-label="Visa tracker section">' +
-                    TABS.map(function(tab) {
-                        return '<option value="' + tab.id + '">' + tab.label + '</option>';
-                    }).join('') + '</select></div>' +
-                    '<div id="tab-body"></div>' +
-                    '<button class="scroll-top-btn" id="scroll-top-btn" title="Back to top" aria-label="Back to top">↑</button>';
+                if (!hasStaticShell) {
+                    // The served /visa document carries the static shell. A legacy
+                    // SPA entry navigates there instead of rebuilding it in script.
+                    window.location.href = '/visa';
+                    return;
+                }
 
                 TABS.forEach(function(tab) {
                     var pill = root.querySelector('.navpill[data-tab="' + tab.id + '"]');
@@ -5603,12 +5500,6 @@ async function renderLandingPage() {
             document.addEventListener('click', function(e) {
                 var target = e.target && e.target.closest ? e.target : null;
                 if (!target) return;
-                var push = target.closest('[data-watch-notify-push]');
-                if (push) {
-                    e.preventDefault();
-                    handleWatchNotifyPush(push);
-                    return;
-                }
                 var install = target.closest('[data-pwa-install]');
                 if (install) {
                     e.preventDefault();

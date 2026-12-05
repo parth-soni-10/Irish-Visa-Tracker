@@ -119,7 +119,7 @@ export function computeProductMetrics(rows) {
   };
 }
 
-const WATCHED_EVENTS = ['search_started', 'application_search', 'search_no_result', 'alert_prompt_view', 'watchlist_added', 'push_subscribed'];
+const WATCHED_EVENTS = ['search_started', 'application_search', 'search_no_result', 'alert_prompt_view', 'watchlist_added'];
 
 export function weekOverWeek(current, previous, { minBaseline = 10, dropPct = 25 } = {}) {
   const now = current && current.counts ? current.counts : {};

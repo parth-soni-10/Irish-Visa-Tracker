@@ -98,7 +98,10 @@ function authorized(request, env) {
   const provided = request.headers.get('X-Cron-Secret') ||
     new URL(request.url).searchParams.get('secret') ||
     '';
-  return Boolean(env.SCRAPER_CRON_SECRET && provided === env.SCRAPER_CRON_SECRET);
+  // A deployment may only carry the alerts secret; the alert and broadcast
+  // handlers accept either, so the digest must too or it locks itself out.
+  const expected = env.ALERTS_CRON_SECRET || env.SCRAPER_CRON_SECRET;
+  return Boolean(expected && provided === expected);
 }
 
 async function monthlyResponse(request, env) {
@@ -161,7 +164,6 @@ async function funnelSummary(env, month) {
       ['alert views', 'alert_cta_view'],
       ['Telegram opens', 'alert_telegram_opened'],
       ['watches', 'watchlist_added'],
-      ['push subs', 'push_subscribed'],
     ].map(([label, event]) => [label, pair(event)]).filter(([, value]) => value);
     if (!parts.length) return null;
     return { month, text: parts.map(([label, value]) => `${label} ${value}`).join(', ') };
@@ -171,6 +173,7 @@ async function funnelSummary(env, month) {
 }
 
 async function previewResponse(request, env) {
+  if (!authorized(request, env)) return json({ error: 'Unauthorized' }, 401);
   const url = new URL(request.url);
   const data = await loadReportData(env, request);
   const month = url.searchParams.get('month') || (data.latestDate ? data.latestDate.slice(0, 7) : '');

@@ -9,7 +9,7 @@ are `application/json; charset=utf-8`; personalized or dynamic responses are
 | Method | Path | Returns |
 | --- | --- | --- |
 | GET | `/api/health` | status, build commit and data freshness summary |
-| GET | `/api/config` | public channel URLs and the VAPID public key |
+| GET | `/api/config` | public channel URLs and brand settings |
 | GET | `/api/search` | search modes, filters, sort options, provenance fields |
 
 ## Search

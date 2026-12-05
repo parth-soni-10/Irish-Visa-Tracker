@@ -526,6 +526,7 @@ jobs:
         env:
           SMOKE_BASE_URL: ${{ vars.APP_BASE_URL || 'https://irishvisaupdatetracker.pages.dev' }}
           SMOKE_EXPECT_COMMIT: ${{ github.sha }}
+          SMOKE_CRON_SECRET: ${{ secrets.SCRAPER_CRON_SECRET }}
         run: node tools/smoke-deploy.mjs
 
       # An independent canary for the rollback decision: the served build, a

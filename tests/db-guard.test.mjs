@@ -126,10 +126,8 @@ test('preview rejects mutating HTTP routes before handlers run', async () => {
   const env = { CF_PAGES_BRANCH: 'pr-123', DB: db };
   for (const [method, path] of [
     ['POST', '/api/telegram/start'],
-    ['POST', '/api/push/subscribe'],
     ['POST', '/api/events'],
-    ['POST', '/api/predict/feedback'],
-    ['GET', '/api/push/unsubscribe']
+    ['POST', '/api/predict/feedback']
   ]) {
     let reached = false;
     const response = await installGuard({

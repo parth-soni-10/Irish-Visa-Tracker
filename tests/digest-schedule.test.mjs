@@ -29,6 +29,12 @@ function stubDB({ announced = [] } = {}) {
   };
 }
 
+function previewRequest(secret) {
+  const options = { method: 'GET' };
+  if (secret !== undefined) options.headers = { 'X-Cron-Secret': secret };
+  return new Request('https://tracker.test/api/digest/preview?month=2026-10', options);
+}
+
 function sendRequest(secret) {
   return new Request('https://tracker.test/api/digest/send', {
     method: 'POST',
@@ -36,6 +42,24 @@ function sendRequest(secret) {
     body: JSON.stringify({ month: '2026-10' })
   });
 }
+
+test("digest preview rejects a missing or wrong cron secret", async () => {
+  await (async () => {
+  const response = await handleReports(previewRequest(), {
+    DB: stubDB(),
+    SCRAPER_CRON_SECRET: 'right'
+  });
+  assert.equal(response.status, 401);
+  assert.equal((await response.json()).error, 'Unauthorized');
+})();
+  await (async () => {
+  const response = await handleReports(previewRequest('wrong'), {
+    DB: stubDB(),
+    SCRAPER_CRON_SECRET: 'right'
+  });
+  assert.equal(response.status, 401);
+})();
+});
 
 test("digest rejects a wrong cron secret (+2 more)", async () => {
   await (async () => {
@@ -68,5 +92,26 @@ test("digest rejects a wrong cron secret (+2 more)", async () => {
   assert.equal(body.success, true);
   assert.equal(body.sent, 0);
   assert.equal(body.skipped, 'already_sent_this_month');
+})();
+});
+
+test("digest accepts the alerts cron secret when the scraper secret is unset", async () => {
+  await (async () => {
+  const response = await handleReports(previewRequest('alerts-only'), {
+    DB: stubDB(),
+    ALERTS_CRON_SECRET: 'alerts-only'
+  });
+  assert.equal(response.status, 200);
+  assert.equal((await response.json()).success, true);
+})();
+  await (async () => {
+  const response = await handleReports(sendRequest('alerts-only'), {
+    DB: stubDB(),
+    ALERTS_CRON_SECRET: 'alerts-only'
+  });
+  assert.equal(response.status, 200);
+  const body = await response.json();
+  assert.equal(body.success, true);
+  assert.equal(body.skipped, 'telegram_channel_not_configured');
 })();
 });
