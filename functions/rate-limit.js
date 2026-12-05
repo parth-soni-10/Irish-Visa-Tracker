@@ -3,21 +3,12 @@
  *
  * The old limiter kept an array per IP in module memory, so each edge isolate
  * enforced its own budget and a caller could spread requests across isolates.
- * This version uses D1 as the shared counter. The in-memory path remains only
- * as a degraded fallback when the binding is unavailable or the table cannot
- * be created; it is never the primary store in production.
+ * This version uses D1 as the shared counter; the table belongs to migration 1.
+ * The in-memory path remains only as a degraded fallback when the binding is
+ * unavailable or the query fails (a preview deployment, or a cold database
+ * before the first migration); it is never the primary store in production.
  */
 
-const TABLE = `CREATE TABLE IF NOT EXISTS rate_limits (
-  bucket TEXT NOT NULL,
-  subject TEXT NOT NULL,
-  window_start INTEGER NOT NULL,
-  count INTEGER NOT NULL DEFAULT 0,
-  updated_at TEXT NOT NULL DEFAULT (datetime('now')),
-  PRIMARY KEY (bucket, subject, window_start)
-)`;
-
-let schemaPromise = null;
 const memory = new Map();
 
 function memoryLimit(bucket, subject, windowStart, limit) {
@@ -31,19 +22,6 @@ function memoryLimit(bucket, subject, windowStart, limit) {
     }
   }
   return { allowed: count <= limit, count, limit, durable: false };
-}
-
-async function ensureRateLimitTable(env) {
-  if (!env.DB) return false;
-  if (!schemaPromise) {
-    schemaPromise = env.DB.prepare(TABLE).run()
-      .then(() => true)
-      .catch((error) => {
-        console.warn('Durable rate-limit table unavailable:', error.message);
-        return false;
-      });
-  }
-  return schemaPromise;
 }
 
 export function getClientIp(request) {
@@ -67,34 +45,33 @@ export async function checkRateLimit(env, options = {}) {
 
   if (env && env.DB) {
     try {
-      if (await ensureRateLimitTable(env)) {
-        const row = await env.DB.prepare(`
-          INSERT INTO rate_limits (bucket, subject, window_start, count)
-          VALUES (?, ?, ?, 1)
-          ON CONFLICT(bucket, subject, window_start)
-          DO UPDATE SET count = count + 1, updated_at = datetime('now')
-          RETURNING count
-        `).bind(bucket, subject, windowStart).first();
-        const count = Number(row && row.count) || 1;
-        // Best-effort cleanup keeps the table bounded without putting a delete
-        // on every request path. Two windows are enough for a retry decision.
-        if (count === 1 && Math.random() < 0.02) {
-          env.DB.prepare('DELETE FROM rate_limits WHERE window_start < ?')
-            .bind(windowStart - windowMs * 2).run().catch(() => {});
-        }
-        return {
-          allowed: count <= limit,
-          count,
-          limit,
-          retryAfter: Math.max(1, Math.ceil((windowStart + windowMs - Date.now()) / 1000)),
-          durable: true
-        };
+      const row = await env.DB.prepare(`
+        INSERT INTO rate_limits (bucket, subject, window_start, count)
+        VALUES (?, ?, ?, 1)
+        ON CONFLICT(bucket, subject, window_start)
+        DO UPDATE SET count = count + 1, updated_at = datetime('now')
+        RETURNING count
+      `).bind(bucket, subject, windowStart).first();
+      const count = Number(row && row.count) || 1;
+      // Best-effort cleanup keeps the table bounded without putting a delete on
+      // every request path. Two windows are enough for a retry decision.
+      if (count === 1 && Math.random() < 0.02) {
+        env.DB.prepare('DELETE FROM rate_limits WHERE window_start < ?')
+          .bind(windowStart - windowMs * 2).run().catch(() => {});
       }
+      return {
+        allowed: count <= limit,
+        count,
+        limit,
+        retryAfter: Math.max(1, Math.ceil((windowStart + windowMs - Date.now()) / 1000)),
+        durable: true
+      };
     } catch (error) {
+      // A preview binding, or a database that has not run migration 1 yet. The
+      // caller still gets a limit, just not a shared one.
       console.warn('Durable rate limit failed, using local fallback:', error.message);
     }
   }
-
   const result = memoryLimit(bucket, subject, windowStart, limit);
   return {
     ...result,

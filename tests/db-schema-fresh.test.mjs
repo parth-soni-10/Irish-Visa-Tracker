@@ -246,12 +246,11 @@ test('a fresh database matches the recorded production schema exactly', async ()
 
 test('only the handlers with an unmigrated table still run DDL', () => {
   // A CREATE TABLE in a handler is how a fresh database drifted from production
-  // before migration 6. These three are the only exceptions, and each is here
+  // before migration 6. These two are the only exceptions, and each is here
   // for a stated reason; anything else that starts creating tables fails.
   const allowed = new Map([
     ['reports.js', 'digest_broadcasts is created on first digest and is not in production'],
     ['telegram-broadcast.js', 'telegram_official_announcements is created on first broadcast and is not in production'],
-    ['rate-limit.js', 'rate_limits belongs to migration 1; this stays as the degraded-path safety net'],
   ]);
 
   const walk = (dir) => fs.readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
