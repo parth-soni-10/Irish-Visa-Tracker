@@ -639,7 +639,7 @@ function related(office) {
     .join(' · ');
   // The footer already carries the site-wide links, so this stays a compact
   // office cross-link rather than a second copy of the whole navigation.
-  return `<nav class="page-nav office-crosslinks" aria-label="Other visa offices"><strong>Other offices:</strong> ${links}</nav>`;
+  return `<nav class="page-nav office-crosslinks" aria-label="Other visa offices and latest decisions"><strong>Other offices:</strong> ${links} · <a href="/irish-visa-decisions-today">Irish visa decisions today</a></nav>`;
 }
 
 function officeSearch(office) {

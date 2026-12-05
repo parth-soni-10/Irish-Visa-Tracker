@@ -68,5 +68,6 @@ test('office pages no longer repeat the related-pages block', () => {
     const html = page(`${slug}-visa-decisions.html`);
     assert.ok(!html.includes('aria-label="Related pages"'), `${slug} still has a related-pages block`);
     assert.ok(html.includes(`/reports/${slug}`), `${slug} lost its report archive link`);
+    assert.ok(html.includes('href="/irish-visa-decisions-today"'), `${slug} lost its today link`);
   }
 });
