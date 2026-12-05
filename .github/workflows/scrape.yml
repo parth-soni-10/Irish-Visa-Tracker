@@ -78,8 +78,9 @@ jobs:
 
       - name: Ingest official office decisions
         id: ingest
-        # A stale office must not stop the other offices from being committed;
-        # the final gate below turns the failed outcome red.
+        # A stale office must not stop the other offices from being committed.
+        # A source that blocked us is recorded as a gap and exits 0; any other
+        # failure exits 1 and the final gate turns the run red.
         continue-on-error: true
         run: node tools/scrape-embassies.mjs
         env:
@@ -187,12 +188,14 @@ jobs:
             echo "::error::Run scraper failed before ingestion; fix the scraper failure above."
             exit 1
           fi
-          if [ "${{ steps.ingest.outcome }}" != "success" ]; then
-            if node tools/verify-data-invariants.mjs --require-official --allow-blocked-sources $page_args; then
-              echo "::warning::At least one source was blocked upstream; kept its previous snapshot and recorded the gap."
-              exit 0
-            fi
-            echo "::error::At least one office ingest failed and could not be attributed to an upstream block; see the ingest step."
-            exit 1
+          # Classify from the data, not from the ingest step's exit code: a
+          # source that blocked us is allowed, a real ingest failure is not.
+          if node tools/verify-data-invariants.mjs --require-official $page_args; then
+            exit 0
           fi
-          node tools/verify-data-invariants.mjs --require-official $page_args
+          if node tools/verify-data-invariants.mjs --require-official --allow-blocked-sources $page_args; then
+            echo "::warning::At least one source was blocked upstream; kept its previous snapshot and recorded the gap."
+            exit 0
+          fi
+          echo "::error::At least one office ingest failed and could not be attributed to an upstream block; see the ingest step."
+          exit 1
