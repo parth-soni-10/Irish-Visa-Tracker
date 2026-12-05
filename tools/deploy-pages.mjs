@@ -384,7 +384,12 @@ function bundleIndexAssets() {
       scriptFiles.push(file);
       if (scriptInserted) return '';
       scriptInserted = true;
-      return '<script src="/scripts/index-bundle.js" defer></script>';
+      // Inert data block, not an executable script: a parser-visible script is
+      // fetched before the first paint, and everything that completes before
+      // the largest contentful paint is render-blocking work on a slow device.
+      // index-loader.js swaps the real script in after the first contentful
+      // paint; the URL stays in the document so asset versioning still sees it.
+      return '<script src="/scripts/index-bundle.js" type="text/plain" data-bundle-late></script>';
     });
     if (!wroteJs && scriptFiles.length) {
       fs.writeFileSync(
