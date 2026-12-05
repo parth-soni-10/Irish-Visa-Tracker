@@ -14,12 +14,6 @@
 import { ensureTelegramSchema, isTelegramConfigured, sendTelegramChannel } from './telegram.js';
 import { buildOfficialFeed } from './official-feed.js';
 
-const CHANNEL_SCHEMA = `
-CREATE TABLE IF NOT EXISTS telegram_official_announcements (
-  entry_id TEXT PRIMARY KEY,
-  announced_at TEXT NOT NULL DEFAULT (datetime('now'))
-);
-`;
 const DEFAULT_BASE = 'https://irishvisaupdatetracker.pages.dev';
 const BATCH_SIZE = 8;
 
@@ -35,13 +29,6 @@ function suppliedSecret(request) {
   return request.headers.get('X-Cron-Secret') || url.searchParams.get('secret') || '';
 }
 
-async function ensureAnnouncementSchema(env) {
-  await ensureTelegramSchema(env);
-  const statements = CHANNEL_SCHEMA.split(';').map((statement) => statement.trim()).filter(Boolean);
-  for (const statement of statements) {
-    await env.DB.prepare(statement).run();
-  }
-}
 
 async function loadJson(env, request, path) {
   const url = new URL(path, request.url);
@@ -130,7 +117,7 @@ export async function handleTelegramBroadcast(request, env) {
       baseUrl,
       channelUrl: env.TELEGRAM_CHANNEL_URL
     });
-    await ensureAnnouncementSchema(env);
+    await ensureTelegramSchema(env);
 
     const existing = (await env.DB.prepare('SELECT entry_id FROM telegram_official_announcements').all()).results || [];
     const announced = new Set(existing.map((row) => String(row.entry_id)));
