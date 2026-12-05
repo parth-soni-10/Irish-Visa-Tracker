@@ -15,6 +15,7 @@
  * spend a D1 write on a cleanup that only the schedule can bound.
  */
 
+import { ensureSchema } from './db-schema.js';
 import { checkRateLimit } from './rate-limit.js';
 import { sendTelegram } from './telegram.js';
 
@@ -71,19 +72,15 @@ export function feedbackMessage({ formName, fields = {}, rowId = null, at = new 
   return lines.join('\n');
 }
 
-const CREATE_NOTIFY_TABLE = `CREATE TABLE IF NOT EXISTS feedback_notify_chats (
-  chat_id TEXT PRIMARY KEY,
-  added_at TEXT NOT NULL DEFAULT (datetime('now'))
-)`;
 
-// The bot's schema also declares this table, but a deployment that has never
-// received a webhook update has not run it yet, and the form handler must not
-// depend on the operator having talked to the bot first.
+// The table is migration 6 now, but a deployment that has never received a bot
+// update has not run that migration yet, so the form handler must not depend on
+// the operator having talked to the bot first.
 let notifyTableReady = false;
 
 async function notifyChats(env) {
   if (!notifyTableReady) {
-    await env.DB.prepare(CREATE_NOTIFY_TABLE).run().catch(() => {});
+    await ensureSchema(env.DB);
     notifyTableReady = true;
   }
   const rows = await env.DB.prepare('SELECT chat_id FROM feedback_notify_chats').all();

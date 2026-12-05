@@ -43,7 +43,8 @@ Created by migration 1: `submissions`, `wait_times`, `push_subscriptions`,
 `embassy_config`, `visa_type_rules`, `vac_transit_rules`, `rate_limits`,
 `conversion_events`, `prediction_feedback`, `client_errors`. Migrations 2 and 3 add
 the funnel columns and the community-timeline link to `prediction_feedback`.
-`schema_migrations` is created by the runner.
+Migration 6 creates the Telegram and feedback tables. `schema_migrations` is
+created by the runner.
 
 Migration 1's text is frozen, so it still creates `admin_tokens` and `api_metrics`;
 migration 5 drops them again. A fresh database passes through the same
@@ -56,6 +57,17 @@ export (`sha256 7ab4444e…4d732f`), which restored cleanly with 19 tables and
 held 1,695 `api_metrics` rows, 1 `admin_tokens` row and 30 `admin_audit` rows.
 The statements use `IF EXISTS`, so the migration is a no-op on a database where
 they were already dropped.
+
+Migration 6 (`telegram-and-feedback-tables`) creates `telegram_subscriptions`
+(with `idx_telegram_active`), `telegram_links`, `telegram_preferences`,
+`office_subscriptions` and `feedback_notify_chats`, and adds the columns that
+later features introduced. These five used to be created by the handlers
+themselves (`functions/telegram.js` and `functions/feedback-notify.js` ran their
+own `CREATE TABLE IF NOT EXISTS`), so production had them while a fresh database
+only got them after the matching endpoint was first hit. The creates are no-ops
+on a database that already has the tables, and the duplicate-column errors the
+`ALTER`s raise there are ignored. Neither handler runs DDL any more; a test
+asserts that.
 
 It is migration 5, not 4, because a live database already holds a ledger row for
 id 4 (`admin-audit`, applied 2026-12-04) that this file does not declare. The
