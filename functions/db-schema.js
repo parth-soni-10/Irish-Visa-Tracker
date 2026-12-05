@@ -324,12 +324,9 @@ export const SCHEMA_MIGRATIONS = Object.freeze([
   {
     id: 8,
     name: 'drop-push-subscriptions',
-    // Browser push was retired in #189, which deleted the route, the client
-    // script and the VAPID settings that were its only writer. The table is the
-    // last piece of it: nothing under functions/ reads or writes it, but the
-    // frozen migration-1 text still creates it on a fresh database and the
-    // 2026-12-05 export still carried it. DROP ... IF EXISTS keeps the change a
-    // no-op where an operator already pruned the table.
+    // Browser push was retired in #189; this table was its last piece and no
+    // Function reads or writes it. DROP ... IF EXISTS makes the change a no-op
+    // where an operator already pruned it. Details: docs/database.md.
     statements: [
       { sql: 'DROP TABLE IF EXISTS push_subscriptions' },
     ],
