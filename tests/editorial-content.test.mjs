@@ -35,6 +35,12 @@ test('the refusal guide links the Ombudsman and the official contact route', () 
   assert.match(page, /ombudsman\.ie/);
   assert.match(page, /does not decide visa appeals/i);
   assert.match(page, /ISD contact routes/);
+  // The page is generated; test the generator too, or a rebuild silently
+  // overwrites the hand-edited output and the scrape job fails.
+  const generator = read('tools/growth-pages.mjs');
+  assert.match(generator, /ombudsman\.ie/);
+  assert.match(generator, /does not decide visa appeals/i);
+  assert.match(generator, /ISD contact routes/);
 });
 
 test('the publication-schedule page carries the three-date diagram', () => {

@@ -28,7 +28,6 @@ a signature, not another implementation.
 | Item | Artifact | What is left |
 | --- | --- | --- |
 | Manual a11y pass | `docs/a11y/manual-2026-12-05.md`, `docs/runbooks/manual-a11y.md` | **Automated evidence done 2026-12-05:** skip-link and result-focus pass, 200% zoom and forced-colour screenshots captured. Sign the human checklist (screen reader, zoom, high contrast, reduced motion). |
-| Legal review | `docs/legal-review-packet.md`, `docs/legal-review/cover-email.md` | Cover email is ready; send it with the packet and record the reviewer, date and required wording changes. |
 | DOI deposit | `tools/doi-readiness.mjs`, `.cache/zenodo/2026-12-04/` | Bundle staged with 16 files, `SHA256SUMS` and a `.tar.gz`; upload it to Zenodo, then set `doi`/`doiUrl` in `data/dataset-identity.json`. |
 | Pre-2026 history | `tools/backfill-pre2026.mjs`, `docs/pre-2026-backfill.md` | Supply a real checksummed pre-2026 archive; the tool writes `data/history/pre-2026.json`. |
 | Admin token cleanup | `docs/security/token-rotation.md`, `tools/token-audit.mjs` | **Local name removed 2026-12-05.** Deleted the value from the secret store if it was stored there; no route accepts it. |
@@ -60,3 +59,6 @@ a signature, not another implementation.
   behaviour change; left alone to keep the diff reviewable.
 - `__searchInternals` and `percentile()` are exported for tests and the bench
   only, not for production callers.
+- **Legal review of the disclaimers is not pursued** (maintainer decision,
+  5 December 2026). The packet remains at `docs/legal-review-packet.md` as
+  background; the site keeps its independent/unofficial and not-advice wording.

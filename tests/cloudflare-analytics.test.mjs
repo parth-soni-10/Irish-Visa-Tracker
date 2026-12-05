@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { gateFailures, metricStatusFor } from '../tools/cloudflare-analytics.mjs';
+import { gateFailures, isAuthorizationError, metricStatusFor } from '../tools/cloudflare-analytics.mjs';
 
 const good = {
   samples: 100,
@@ -51,4 +51,11 @@ test('the gated run fails when no path has enough sessions to judge', () => {
   assert.equal(failures[0].status, 'unknown');
   assert.match(failures[0].path, /enough sessions/);
   assert.deepEqual(gateFailures([good], [good], { requirePaths: true }), []);
+});
+
+
+test('an authorization error is a skip, not a gate failure', () => {
+  assert.equal(isAuthorizationError('not authorized for that account'), true);
+  assert.equal(isAuthorizationError('HTTP 403'), true);
+  assert.equal(isAuthorizationError('network timeout'), false);
 });
