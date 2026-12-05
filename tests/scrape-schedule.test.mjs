@@ -93,10 +93,10 @@ test('one shared script is the only retention purge caller', () => {
 
   // Two callers, one implementation: the daily scrape step and the manual
   // re-run both shell out to the script, and neither reimplements the purge.
-  assert.deepEqual(callers.sort(), ['retention.yml', 'scrape.yml']);
+  assert.deepEqual(callers.sort(), ['manual-ops.yml', 'scrape.yml']);
   assert.deepEqual(direct, [], 'workflows run the script instead of calling the endpoint');
-  const manual = fs.readFileSync(new URL('retention.yml', dir), 'utf8');
-  assert.doesNotMatch(manual, /^\s*schedule:/m, 'retention.yml stays manual-only');
+  const manual = fs.readFileSync(new URL('manual-ops.yml', dir), 'utf8');
+  assert.doesNotMatch(manual, /^\s*schedule:/m, 'the manual purge stays manual-only');
   assert.match(manual, /group:\s*data-writer-/, 'manual retention serializes its own write');
   assert.doesNotMatch(manual, /group:\s*main-data-writer/, 'manual retention must not share the cross-workflow lock');
   assert.match(manual, /cancel-in-progress:\s*false/, 'a queued purge must not cancel the scrape it is waiting behind');

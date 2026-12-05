@@ -68,8 +68,8 @@ the file". The first call seeds the existing history instead of backfilling the
 channel, and an unconfigured bot is a skip rather than a failed alert run.
 
 The daily **Scrape Visa Decisions** workflow runs `tools/retention-purge.sh`
-after the data commit, and the manual **Funnel and form retention** workflow
-re-runs it. The script runs `tools/d1-retention.mjs`, which needs
+after the data commit, and the manual **Manual operations** workflow (`purge`
+job) re-runs it. The script runs `tools/d1-retention.mjs`, which needs
 `CLOUDFLARE_API_TOKEN` (D1: Edit) and `CLOUDFLARE_ACCOUNT_ID` and queries D1
 directly. The response reports both the expired rows `found` and the rows
 `deleted`, and a count or delete failure, or a table with more expired rows

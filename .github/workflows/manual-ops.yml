@@ -1,0 +1,79 @@
+name: Manual operations
+
+# The two operator-only runs: the release gate and a manual retention purge.
+# Neither is scheduled; the daily purge still rides the scrape workflow.
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version or release label (for the release summary)'
+        required: false
+        default: ''
+
+permissions:
+  contents: read
+
+jobs:
+  checklist:
+    name: Release checklist
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up Node
+        uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
+        with:
+          node-version: '22'
+
+      - name: Install dependencies
+        run: npm ci --ignore-scripts
+
+      - name: Build static assets
+        run: npm run build
+
+      - name: Run the full Node suite
+        env:
+          SITE_HTML_BASE: .pages-dist
+        run: npm run test:coverage
+
+      - name: Check release markers
+        run: node tools/release-checklist.mjs
+
+      - name: Write the release summary
+        run: |
+          {
+            echo "### Release checklist"
+            echo ""
+            echo "- Label: ${{ github.event.inputs.version || '(none)' }}"
+            echo "- Commit: ${{ github.sha }}"
+            echo "- Build: .pages-dist"
+            echo "- Tests: full suite with coverage"
+            echo "- Deploy: run the Tests workflow on main, then smoke-deploy"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  purge:
+    name: Retention purge
+    concurrency:
+      # Serialize this job's own runs; the daily purge in the scrape job has
+      # its own group. A queued purge must not cancel an active run.
+      group: data-writer-${{ github.workflow }}
+      cancel-in-progress: false
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out repo
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Purge expired feedback rows, conversion events and rate-limit counters
+        env:
+          APP_BASE_URL: ${{ vars.APP_BASE_URL || 'https://irishvisaupdatetracker.pages.dev' }}
+          RETENTION_SECRET: ${{ secrets.ALERTS_CRON_SECRET || secrets.SCRAPER_CRON_SECRET }}
+          RETENTION_DAYS: ${{ vars.RETENTION_DAYS }}
+          RATE_LIMIT_RETENTION_HOURS: ${{ vars.RATE_LIMIT_RETENTION_HOURS }}
+          API_METRICS_RETENTION_DAYS: ${{ vars.API_METRICS_RETENTION_DAYS }}
+          CLIENT_ERROR_RETENTION_DAYS: ${{ vars.CLIENT_ERROR_RETENTION_DAYS }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID || vars.CLOUDFLARE_ACCOUNT_ID }}
+        run: bash tools/retention-purge.sh

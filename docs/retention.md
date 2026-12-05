@@ -1,8 +1,8 @@
 # Data retention
 
 Retention is enforced by `tools/d1-retention.mjs`, which prunes D1 directly.
-The daily purge is part of the scrape workflow; `retention.yml` is a manual
-re-run.
+The daily purge is part of the scrape workflow; `manual-ops.yml` (the `purge`
+job) is a manual re-run.
 
 | Table | Data | Window | Setting | Why |
 | --- | --- | --- | --- | --- |
