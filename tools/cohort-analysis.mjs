@@ -14,6 +14,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { writeJSONIfChanged } from './write-json.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const OUT = path.join(ROOT, 'data', 'cohort-analysis.json');
@@ -92,7 +93,7 @@ export function buildCohortAnalysis({ root = ROOT } = {}) {
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const payload = buildCohortAnalysis();
   if (process.argv.includes('--write')) {
-    fs.writeFileSync(OUT, JSON.stringify(payload, null, 2) + '\n');
+    writeJSONIfChanged(OUT, payload);
   }
   console.log(
     `Cohorts: ${payload.total_samples} community report(s), ` +
