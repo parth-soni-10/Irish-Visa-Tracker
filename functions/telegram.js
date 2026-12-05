@@ -12,6 +12,7 @@
  * as soon as it is published.
  */
 
+import { ensureSchema } from './db-schema.js';
 import { loadReportData } from './report-data.js';
 import { recordConversionEvent } from './events.js';
 import { MAX_JSON_BODY_BYTES, readJsonBody } from './_json-body.js';
@@ -58,50 +59,6 @@ function json(body, status = 200) {
 // One getMe per worker isolate is enough; the username never changes.
 let cachedUsername = null;
 
-const SCHEMA = `
-CREATE TABLE IF NOT EXISTS telegram_subscriptions (
-  id INTEGER PRIMARY KEY AUTOINCREMENT,
-  chat_id TEXT NOT NULL,
-  application_number TEXT NOT NULL,
-  embassy TEXT NOT NULL,
-  active INTEGER NOT NULL DEFAULT 1,
-  immediate INTEGER NOT NULL DEFAULT 1,
-  last_alert_sent TEXT,
-  first_alert_sent TEXT,
-  created_at TEXT NOT NULL DEFAULT (datetime('now')),
-  UNIQUE(chat_id, application_number, embassy)
-);
-CREATE INDEX IF NOT EXISTS idx_telegram_active ON telegram_subscriptions(active);
-CREATE TABLE IF NOT EXISTS telegram_links (
-  token TEXT PRIMARY KEY,
-  application_number TEXT NOT NULL,
-  embassy TEXT NOT NULL,
-  expires_at TEXT NOT NULL,
-  linked_at TEXT,
-  created_at TEXT NOT NULL DEFAULT (datetime('now'))
-);
-CREATE TABLE IF NOT EXISTS office_subscriptions (
-  chat_id TEXT NOT NULL,
-  office TEXT NOT NULL,
-  last_report_date TEXT,
-  created_at TEXT NOT NULL DEFAULT (datetime('now')),
-  PRIMARY KEY (chat_id, office)
-);
-CREATE TABLE IF NOT EXISTS feedback_notify_chats (
-  chat_id TEXT PRIMARY KEY,
-  added_at TEXT NOT NULL DEFAULT (datetime('now'))
-);
-CREATE TABLE IF NOT EXISTS telegram_preferences (
-  chat_id TEXT PRIMARY KEY,
-  digest_frequency TEXT NOT NULL DEFAULT 'off',
-  last_digest_sent TEXT,
-  digest_started_at TEXT,
-  digest_hour INTEGER NOT NULL DEFAULT 9,
-  digest_timezone TEXT NOT NULL DEFAULT 'UTC',
-  updated_at TEXT NOT NULL DEFAULT (datetime('now'))
-);
-`;
-
 const HELP_TEXT = [
   'Irish Visa Decision Tracker',
   '',
@@ -130,34 +87,10 @@ export function isTelegramConfigured(env) {
 
 export async function ensureTelegramSchema(env) {
   if (!env || !env.DB) throw new Error('Database not configured');
-  const statements = SCHEMA.split(';').map((statement) => statement.trim()).filter(Boolean);
-  for (const statement of statements) {
-    await env.DB.prepare(statement).run();
-  }
-
-  // Existing deployments created these tables before digest mode and preferred
-  // delivery hours. Add each column once; D1/SQLite reports a duplicate-column
-  // error on rerun.
-  await addColumnIfMissing(env, 'telegram_subscriptions', 'immediate', 'INTEGER NOT NULL DEFAULT 1');
-  await addColumnIfMissing(env, 'telegram_subscriptions', 'first_alert_sent', 'TEXT');
-  await addColumnIfMissing(env, 'telegram_links', 'linked_at', 'TEXT');
-  await addColumnIfMissing(env, 'telegram_preferences', 'digest_hour', 'INTEGER NOT NULL DEFAULT 9');
-  await addColumnIfMissing(env, 'telegram_preferences', 'digest_timezone', "TEXT NOT NULL DEFAULT 'UTC'");
-  await addColumnIfMissing(env, 'telegram_preferences', 'digest_started_at', 'TEXT');
-}
-
-async function addColumnIfMissing(env, table, column, definition) {
-  try {
-    const info = await env.DB.prepare('PRAGMA table_info(' + table + ')').all();
-    const columns = Array.isArray(info && info.results) ? info.results : [];
-    if (!columns.some((entry) => String(entry.name || '').toLowerCase() === column.toLowerCase())) {
-      await env.DB.prepare('ALTER TABLE ' + table + ' ADD COLUMN ' + column + ' ' + definition).run();
-    }
-  } catch (error) {
-    if (!/duplicate|already exists/i.test(String(error && error.message || error))) {
-      throw error;
-    }
-  }
+  // The tables, the index and every later column are declared in migration 6.
+  // Running the ledger here keeps a deployment that has never received a bot
+  // update safe; ensureSchema caches the pass per isolate.
+  await ensureSchema(env.DB);
 }
 
 function cleanChatId(value) {
