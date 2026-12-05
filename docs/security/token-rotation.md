@@ -2,10 +2,11 @@
 
 ## Status (5 December 2026)
 
-`ADMIN_DASHBOARD_TOKEN` is still present in the local `.dev.vars` but no route,
-function or workflow reads it. It was used only by the removed admin dashboard
-and latency API; `/api/admin/latency` returns 404 and no source file references
-the token. It is therefore an unused name, not an active credential.
+`ADMIN_DASHBOARD_TOKEN` was removed from the local `.dev.vars` on 5 December
+2026. No route, function or workflow reads it. It was used only by the removed
+admin dashboard and latency API; `/api/admin/latency` returns 404 and no source
+file references the token. If the value was also stored in a secret store,
+delete it there; there is no replacement because the route no longer exists.
 
 `tools/token-audit.mjs` checks names only and never prints a value:
 
