@@ -164,6 +164,7 @@ export function buildLastmodMap(assetsRoot = ROOT) {
     '/refusal-reasons/ankara',
     '/refusal-reasons/dublin',
     '/wait-times',
+    '/my-case',
     '/agent-widget',
     '/seasonal',
     '/seasonal/january-intake',

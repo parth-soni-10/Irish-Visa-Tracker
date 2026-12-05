@@ -1827,3 +1827,93 @@ html[data-theme="dark"] .model-card .model-gate { color: #fbbf24; }
 
 /* The help-page number box, kept as a class so the CSP audit stays clean. */
 .page .help-ask-form { margin: 18px 0 10px; }
+
+/* My case: saved applications, search history, timeline and the appeal calculator. */
+.case-actions { display: flex; gap: 10px; flex-wrap: wrap; margin: 12px 0; }
+.case-list { display: grid; gap: 10px; margin-top: 12px; }
+.case-row {
+  display: grid;
+  grid-template-columns: 1.2fr 0.8fr 1.4fr;
+  gap: 10px;
+  align-items: center;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--r-control);
+  background: var(--surface);
+}
+.case-row > div:first-child { font-weight: 700; }
+.case-meta { color: var(--ink-soft); font-size: 13px; }
+.case-status { font-size: 13px; }
+.case-status.is-ok { color: var(--green); font-weight: 600; }
+.case-status.is-pending { color: var(--ink-soft); }
+.case-nick { color: var(--ink-soft); font-weight: 400; font-size: 13px; }
+.case-empty { color: var(--ink-soft); font-size: 14px; }
+.case-timeline { list-style: none; padding: 0; margin: 12px 0 0; border-left: 2px solid var(--border); }
+.case-timeline li { position: relative; padding: 6px 0 6px 18px; font-size: 14px; }
+.case-timeline li::before {
+  content: "";
+  position: absolute;
+  left: -6px;
+  top: 12px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--green);
+}
+.case-timeline time { font-variant-numeric: tabular-nums; color: var(--ink-soft); margin-right: 6px; }
+.case-chips { display: flex; gap: 8px; flex-wrap: wrap; margin: 10px 0 16px; }
+.case-chip {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  padding: 6px 12px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--ink);
+  text-decoration: none;
+  font-size: 14px;
+}
+.case-form {
+  margin: 12px 0 0;
+  padding: 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--r-container);
+  background: var(--raised);
+}
+.case-form label { display: flex; flex-direction: column; gap: 6px; font-size: 12px; font-weight: 700; color: var(--ink-soft); }
+.case-form input,
+.case-form select,
+.case-form textarea {
+  width: 100%;
+  min-width: 0;
+  min-height: 42px;
+  padding: 9px 11px;
+  border: 1px solid var(--border);
+  border-radius: var(--r-control);
+  background: var(--surface);
+  color: var(--ink);
+  font: 14px/1.4 var(--sans);
+}
+.case-form .btn { margin-top: 10px; }
+.case-check { flex-direction: row; align-items: center; gap: 8px; margin-top: 10px; font-weight: 500; }
+.case-check input { width: auto; min-height: 0; }
+.case-form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.case-saved-list { list-style: none; padding: 0; margin: 12px 0 0; display: grid; gap: 8px; }
+.case-saved-list li { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; padding: 8px 0; border-bottom: 1px solid var(--border); }
+.case-remove {
+  margin-left: auto;
+  min-height: 36px;
+  padding: 4px 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--r-control);
+  background: var(--surface);
+  color: var(--ink-soft);
+  font: 600 13px var(--sans);
+  cursor: pointer;
+}
+.case-callout { margin-top: 12px; font-size: 15px; }
+@media (max-width: 640px) {
+  .case-row { grid-template-columns: 1fr; gap: 4px; }
+  .case-form-grid { grid-template-columns: 1fr; }
+}

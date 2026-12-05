@@ -869,6 +869,7 @@ async function handleRequest(request, env, ctx) {
     { path: "/missing-decision", file: "missing-decision.html" },
     { path: "/find-my-office", file: "find-my-office.html" },
     { path: "/bulk-tools", file: "bulk-tools.html" },
+    { path: "/my-case", file: "my-case.html" },
     { path: "/decisions", file: "decisions.html" },
     { path: "/search-coverage", file: "search-coverage.html" },
   ];
