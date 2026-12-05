@@ -19,6 +19,7 @@ import { fileURLToPath } from 'node:url';
 
 import { decisionChecksum } from './embassy-checksum.mjs';
 import { writeJSONIfChanged } from './write-json.mjs';
+import { isBlockedSourceNote } from './blocked-source.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const DATA = path.join(ROOT, 'data');
@@ -283,7 +284,6 @@ function checkPages(errors, pagesDir, manifest) {
   }
 }
 
-const BLOCKED_SOURCE_NOTE = /HTTP 403|Cloudflare challenge|Just a moment|Internet Archive|Save Page Now/i;
 
 export function verifyDataInvariants({
   dataDir = DATA,
@@ -311,7 +311,7 @@ export function verifyDataInvariants({
       continue;
     }
     if (requireOfficial && manifestOffice.status !== 'official') {
-      const blocked = allowBlockedSources && BLOCKED_SOURCE_NOTE.test(String(manifestOffice.note || ''));
+      const blocked = allowBlockedSources && isBlockedSourceNote(manifestOffice.note);
       if (!blocked) push(errors, `${slug}: status is ${manifestOffice.status}`);
     }
     if (manifestOffice.report_date > today) {

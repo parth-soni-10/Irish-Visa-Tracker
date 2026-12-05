@@ -61,6 +61,58 @@ test('every migration is applied once and recorded', async () => {
   assert.equal(db.statements.length - before, 2, 'a no-op run only creates and reads the ledger');
 });
 
+test('migration 5 drops the retired admin tables once and only with IF EXISTS', async () => {
+  resetSchemaCache();
+  const db = fakeDb();
+  await runMigrations(db);
+
+  const drops = db.statements.filter((sql) => /^DROP TABLE/i.test(sql));
+  assert.deepEqual(drops, [
+    'DROP TABLE IF EXISTS api_metrics',
+    'DROP TABLE IF EXISTS admin_audit',
+    'DROP TABLE IF EXISTS admin_tokens',
+  ]);
+  assert.ok(drops.every((sql) => /IF EXISTS/i.test(sql)), 'a drop must survive a missing table');
+  assert.ok(db.applied.some((row) => row.id === 5), 'the drop is recorded in the ledger');
+
+  // The ledger makes it a one-time change: a later request must not re-run it.
+  const before = db.statements.length;
+  await runMigrations(db);
+  assert.equal(db.statements.length - before, 2, 'a no-op run only creates and reads the ledger');
+});
+
+test('migration ids are unique and ordered, so no id silently collides', () => {
+  // A live database can hold a ledger row for an id this file no longer
+  // declares (production kept `admin-audit` at id 4). Reusing that id makes the
+  // checksum guard throw on every request, so ids may only move forward.
+  const ids = SCHEMA_MIGRATIONS.map((migration) => migration.id);
+  assert.deepEqual(ids, [...new Set(ids)], 'duplicate ids would silently skip a migration');
+  assert.deepEqual(ids, [...ids].sort((a, b) => a - b), 'migrations apply in id order');
+});
+
+test('applied migrations keep the checksums production recorded', () => {
+  // Production's schema_migrations holds these values. Editing an applied
+  // migration changes its checksum and runMigrations then throws on every
+  // ensureSchema call - exactly what removing the admin tables from migration 1
+  // did to /api/wait-times and the submission form. Freeze them here instead.
+  const applied = {
+    1: '9b89d821',
+    2: '5e99ee6c',
+    3: 'fafe0c10',
+    // Recorded by the production ledger when these applied on 2026-12-05.
+    5: '1489c554',
+    6: 'eaf9b302',
+  };
+  for (const migration of SCHEMA_MIGRATIONS) {
+    if (!applied[migration.id]) continue;
+    assert.equal(
+      migrationChecksum(migration),
+      applied[migration.id],
+      `migration ${migration.id} (${migration.name}) changed after it was applied; add a new migration`,
+    );
+  }
+});
+
 test('an applied migration that was edited fails closed', async () => {
   resetSchemaCache();
   const db = fakeDb();

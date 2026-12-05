@@ -189,7 +189,12 @@ than the newest verified one.
 The same challenge blocks the Dublin decisions table and the IRP renewal queue
 in `tools/scrape-embassies.mjs`. Both read the newest archive capture when the
 live read fails, then ask Save Page Now for a best-effort fresh capture when
-that copy is missing or older than the stored snapshot.
+that copy is missing or older than the stored snapshot. When neither the live
+page nor a newer archive copy is available, a maintainer can save the official
+page from a normal browser and ingest it with `--saved-page` and
+`--captured-at`; that path makes no request, archives the exact bytes by
+SHA-256, records `capture_mode: "saved-page"` and applies the same parser and
+rewind guards as a live read (see `docs/runbooks/dublin.md`).
 Rows are dated by the capture, and a capture older than the stored report is
 refused, so a long block cannot rewind the site. A capture on the same report
 date is accepted only when its capture time is later than the stored check, so

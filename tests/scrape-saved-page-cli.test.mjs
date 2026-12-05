@@ -1,0 +1,191 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+/**
+ * Child-process coverage for the user-facing --saved-page contract. The
+ * ingest-level tests cannot see argument parsing or how main writes the
+ * manifest after a refusal, so these run the real tool against a scratch data
+ * directory via SCRAPE_DATA_DIR.
+ */
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const TOOL = path.join(ROOT, 'tools', 'scrape-embassies.mjs');
+const CAPTURED_AT = '2026-12-04T10:30:00Z';
+
+const PAGE =
+  '<html><body><table>' +
+  '<tr><td>Application Number</td><td>Application Decision</td></tr>' +
+  '<tr><td>90000001</td><td>Approved</td></tr>' +
+  '</table></body></html>';
+
+function fixture(html = PAGE, previousRows = 1) {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'irish-visa-saved-page-cli-'));
+  const data = path.join(dir, 'data');
+  fs.mkdirSync(path.join(data, 'reports'), { recursive: true });
+  const previousDecisions = Array.from({ length: previousRows }, (_, index) => ({
+    date: '2026-11-30',
+    number: String(11111111 + index),
+    decision: index % 2 === 0 ? 'Approved' : 'Refused',
+    embassy: 'dublin',
+    date_basis: 'fetched',
+  }));
+  fs.writeFileSync(
+    path.join(data, 'embassy-dublin.json'),
+    JSON.stringify({
+      decisions: previousDecisions,
+      report_date: '2026-11-30',
+      fetched_at: '2026-11-30T10:19:00.000Z',
+      data_status: 'official'
+    })
+  );
+  fs.writeFileSync(
+    path.join(data, 'data_manifest.json'),
+    JSON.stringify({
+      generated_at: '2026-11-30T10:19:00.000Z',
+      offices: [{
+        slug: 'dublin',
+        name: 'Dublin',
+        source_url: 'https://www.irishimmigration.ie/visa-decisions/',
+        report_date: '2026-11-30',
+        fetched_at: '2026-11-30T10:19:00.000Z',
+        status: 'official'
+      }]
+    })
+  );
+  fs.writeFileSync(path.join(data, 'reports', 'index.json'), JSON.stringify({ offices: {} }));
+  const file = path.join(dir, 'visa-decisions.html');
+  fs.writeFileSync(file, html);
+  return { dir, data, file };
+}
+
+function run(state, args) {
+  return spawnSync(process.execPath, [TOOL, ...args], {
+    cwd: ROOT,
+    env: { ...process.env, SCRAPE_DATA_DIR: state.data },
+    encoding: 'utf8'
+  });
+}
+
+const read = (state, name) =>
+  fs.readFileSync(path.join(state.data, name), 'utf8');
+
+test('--saved-page without an office fails before writing anything', () => {
+  const state = fixture();
+  try {
+    const before = read(state, 'data_manifest.json');
+    const result = run(state, ['--saved-page', state.file, '--captured-at', CAPTURED_AT]);
+
+    assert.equal(result.status, 1);
+    assert.match(result.stderr, /needs --office/);
+    assert.equal(read(state, 'data_manifest.json'), before);
+  } finally {
+    fs.rmSync(state.dir, { recursive: true, force: true });
+  }
+});
+
+test('a challenge page fails without marking Dublin unavailable', () => {
+  const state = fixture('<html><head><title>Just a moment...</title></head><body></body></html>');
+  try {
+    const manifestBefore = read(state, 'data_manifest.json');
+    const snapshotBefore = read(state, 'embassy-dublin.json');
+    const result = run(state, [
+      '--office', 'dublin',
+      '--saved-page', state.file,
+      '--captured-at', CAPTURED_AT
+    ]);
+
+    assert.equal(result.status, 1);
+    assert.equal(read(state, 'data_manifest.json'), manifestBefore, 'published health is untouched');
+    assert.equal(read(state, 'embassy-dublin.json'), snapshotBefore, 'the snapshot is untouched');
+  } finally {
+    fs.rmSync(state.dir, { recursive: true, force: true });
+  }
+});
+
+test('one page of a paginated table is refused instead of shrinking the report', () => {
+  // The live page paginates the decision table at ten rows, so a copy of the
+  // rendered page holds 10 of the 4,848 stored rows. Accepting it would publish
+  // 10 current decisions for Dublin and mark the block resolved; the archive
+  // keeps the old rows, so the total-fell invariant would not fire.
+  const state = fixture(PAGE, 120);
+  try {
+    const manifestBefore = read(state, 'data_manifest.json');
+    const snapshotBefore = read(state, 'embassy-dublin.json');
+    const result = run(state, [
+      '--office', 'dublin',
+      '--saved-page', state.file,
+      '--captured-at', CAPTURED_AT
+    ]);
+
+    assert.equal(result.status, 1);
+    assert.match(result.stderr, /one page of the paginated table/);
+    assert.match(result.stderr, /1 decision rows but the stored snapshot has 120/);
+    assert.equal(read(state, 'data_manifest.json'), manifestBefore, 'published health is untouched');
+    assert.equal(read(state, 'embassy-dublin.json'), snapshotBefore, 'the snapshot is untouched');
+    assert.equal(
+      fs.existsSync(path.join(state.data, 'source-artifacts', 'dublin')),
+      false,
+      'a refused capture is not archived for the replay check',
+    );
+  } finally {
+    fs.rmSync(state.dir, { recursive: true, force: true });
+  }
+});
+
+test('--allow-smaller-capture accepts a table that really did collapse', () => {
+  const state = fixture(PAGE, 120);
+  try {
+    const result = run(state, [
+      '--office', 'dublin',
+      '--saved-page', state.file,
+      '--captured-at', CAPTURED_AT,
+      '--allow-smaller-capture'
+    ]);
+
+    assert.equal(result.status, 0, result.stderr);
+    const office = JSON.parse(read(state, 'data_manifest.json')).offices[0];
+    assert.equal(office.report_date, '2026-12-04');
+    assert.equal(office.decisions, 1);
+  } finally {
+    fs.rmSync(state.dir, { recursive: true, force: true });
+  }
+});
+
+test('--allow-smaller-capture without a saved page is rejected', () => {
+  const state = fixture();
+  try {
+    const result = run(state, ['--office', 'dublin', '--allow-smaller-capture']);
+    assert.equal(result.status, 1);
+    assert.match(result.stderr, /only applies with --saved-page/);
+  } finally {
+    fs.rmSync(state.dir, { recursive: true, force: true });
+  }
+});
+
+test('a retry of the same saved page exits 0 and leaves the snapshot byte-identical', () => {
+  const state = fixture();
+  try {
+    const args = ['--office', 'dublin', '--saved-page', state.file, '--captured-at', CAPTURED_AT];
+    const first = run(state, args);
+    assert.equal(first.status, 0, first.stderr);
+
+    const snapshot = read(state, 'embassy-dublin.json');
+    const manifest = JSON.parse(read(state, 'data_manifest.json'));
+    assert.equal(manifest.offices.length, 1, 'a single-office run keeps the office in the manifest');
+    assert.equal(manifest.offices[0].status, 'official');
+    assert.equal(manifest.offices[0].capture_mode, 'saved-page');
+
+    const second = run(state, args);
+    assert.equal(second.status, 0, second.stderr);
+    assert.match(second.stderr, /keeping the snapshot/);
+    assert.equal(read(state, 'embassy-dublin.json'), snapshot);
+    assert.equal(JSON.parse(read(state, 'data_manifest.json')).offices[0].status, 'official');
+  } finally {
+    fs.rmSync(state.dir, { recursive: true, force: true });
+  }
+});

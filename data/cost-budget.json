@@ -1,0 +1,12 @@
+{
+  "note": "Monthly and daily budgets for the hosted surfaces. These are planning limits, not a billing statement; the review date records when they were checked against the provider's published free tier.",
+  "reviewed_on": "2026-12-05",
+  "warn_at": 0.8,
+  "limits": {
+    "pages_builds_per_month": 500,
+    "pages_concurrent_builds": 1,
+    "d1_rows_read_per_day": 5000000,
+    "d1_rows_written_per_day": 100000,
+    "workers_requests_per_day": 100000
+  }
+}

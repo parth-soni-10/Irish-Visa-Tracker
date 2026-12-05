@@ -45,7 +45,6 @@ const FORM_NAMES = new Set(["suggestions", "corrections", "feedback", "timelines
 // A visitor correcting a typo submits twice, not thirty times. The budget is
 // per form and per client IP, counted in the durable rate-limit table.
 const FORM_SUBMISSIONS_PER_HOUR = 3;
-const TIMELINE_FORMS = ["timelines-visa", "timelines-1g", "timelines"];
 const CORRECTION_OFFICES = new Set(["new-delhi", "beijing", "dublin", "abu-dhabi", "abuja", "ankara"]);
 const CORRECTION_ISSUES = new Set(["wrong_decision", "missing_row", "wrong_date", "wrong_office", "other"]);
 const FEEDBACK_TOPICS = new Set(["suggestion", "complaint"]);
@@ -54,8 +53,6 @@ const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 // Read-only feed for the nightly community sync. Deliberately narrow: only the
 // three timeline form names are ever returned, never `suggestions`, which holds
 // a visitor's name and free text.
-const SUBMISSIONS_PATH = "/api/community-submissions";
-const MAX_TIMELINE_ROWS = 5000;
 const PUSH_PATHS = new Set(["/api/push/subscribe", "/api/push/unsubscribe"]);
 const TELEGRAM_PATHS = new Set(["/api/telegram/start", "/api/telegram/webhook"]);
 const TELEGRAM_LINK_STATUS_PATH = "/api/telegram/link/status";
@@ -68,11 +65,13 @@ const OFFICIAL_FEED_PATHS = new Set(["/feed.xml", "/official-file-feed.json"]);
 const CHECKLIST_PATH = "/api/checklist";
 const VFS_APPOINTMENTS_PATH = "/api/vfs/appointments";
 const SEARCH_PATH = "/api/search";
+const ASK_PATH = "/api/ask";
 const ALERTS_PATH = "/api/alerts/run";
 
 const CONFIG_PATH = "/api/config";
 const EVENTS_PATH = "/api/events";
 const CLIENT_ERRORS_PATH = "/api/client-errors";
+const CSP_REPORT_PATH = "/api/csp-report";
 const REPORT_PATHS = new Set([
   "/api/reports/monthly", "/api/reports/changes", "/api/reports/corrections", "/api/digest/preview",
   "/api/digest/send"
@@ -82,7 +81,7 @@ const MAX_BODY = 16 * 1024;
 const NOT_FOUND_PATHS = new Set(["/404", "/404/", "/404.html"]);
 // Pages that moved or were retired. The Pages Function owns these paths, so
 // the redirect must live here rather than only in a static _redirects file.
-const LEGACY_REDIRECTS = new Map([
+export const LEGACY_REDIRECTS = new Map([
   ["/comparison", "/about#method"],
   ["/comparison.html", "/about#method"],
   ["/vac-transit", "/help#vac"],
@@ -94,6 +93,44 @@ const LEGACY_REDIRECTS = new Map([
   ["/feedback", "/contact#feedback"],
   ["/feedback.html", "/contact#feedback"],
   ["/community-timelines.html", "/wait-times"],
+  ["/all-pages", "/"],
+  ["/all-pages.html", "/"],
+  ["/after-approval", "/approved-or-refused#after-approval"],
+  ["/after-approval.html", "/approved-or-refused#after-approval"],
+  ["/after-refusal", "/approved-or-refused#after-refusal"],
+  ["/after-refusal.html", "/approved-or-refused#after-refusal"],
+  ["/new-delhi-or-dublin", "/help#new-delhi-or-dublin"],
+  ["/new-delhi-or-dublin.html", "/help#new-delhi-or-dublin"],
+  ["/vfs-reference-vs-application-number", "/help#vfs-reference-vs-application-number"],
+  ["/vfs-reference-vs-application-number.html", "/help#vfs-reference-vs-application-number"],
+  ["/agent-widget", "/embed#agent-widget"],
+  ["/agent-widget.html", "/embed#agent-widget"],
+  ["/data-study", "/data#study"],
+  ["/data-study.html", "/data#study"],
+  ["/press", "/about#press"],
+  ["/press.html", "/about#press"],
+  ["/whats-new", "/about#whats-new"],
+  ["/whats-new.html", "/about#whats-new"],
+  ["/refusal-reasons/new-delhi", "/refusal-reasons#new-delhi"],
+  ["/refusal-reasons/new-delhi.html", "/refusal-reasons#new-delhi"],
+  ["/refusal-reasons/beijing", "/refusal-reasons#beijing"],
+  ["/refusal-reasons/beijing.html", "/refusal-reasons#beijing"],
+  ["/refusal-reasons/abu-dhabi", "/refusal-reasons#abu-dhabi"],
+  ["/refusal-reasons/abu-dhabi.html", "/refusal-reasons#abu-dhabi"],
+  ["/refusal-reasons/abuja", "/refusal-reasons#abuja"],
+  ["/refusal-reasons/abuja.html", "/refusal-reasons#abuja"],
+  ["/refusal-reasons/ankara", "/refusal-reasons#ankara"],
+  ["/refusal-reasons/ankara.html", "/refusal-reasons#ankara"],
+  ["/refusal-reasons/dublin", "/refusal-reasons#dublin"],
+  ["/refusal-reasons/dublin.html", "/refusal-reasons#dublin"],
+  ["/seasonal/january-intake", "/seasonal#january-intake"],
+  ["/seasonal/january-intake.html", "/seasonal#january-intake"],
+  ["/seasonal/summer-work-permits", "/seasonal#summer-work-permits"],
+  ["/seasonal/summer-work-permits.html", "/seasonal#summer-work-permits"],
+  ["/seasonal/autumn-intake", "/seasonal#autumn-intake"],
+  ["/seasonal/autumn-intake.html", "/seasonal#autumn-intake"],
+  ["/seasonal/holiday-season", "/seasonal#holiday-season"],
+  ["/seasonal/holiday-season.html", "/seasonal#holiday-season"],
 ]);
 
 // The dashboard's data files are written by the GitHub Actions job
@@ -124,6 +161,14 @@ const IMMUTABLE_ROOTS = new Set([
 // These URLs control deployment and service-worker updates. They must never
 // be reused from an HTTP cache, even though /scripts/* is otherwise immutable.
 const NO_STORE_ASSETS = new Set(["/sw.js", "/scripts/index-sw.js"]);
+// The build writes brotli and gzip siblings for the three large search files.
+// Serving the precompressed bytes skips per-request compression and keeps the
+// transfer small; the plain file remains the fallback.
+const PRECOMPRESSED_DATA = new Set([
+  "/data/search_preview.json",
+  "/data/search_fallback.json",
+  "/data/search_index.json",
+]);
 
 function setNoStore(headers) {
   headers.set("Cache-Control", NO_STORE);
@@ -179,6 +224,24 @@ function setStaticCache(headers) {
 
 import { INLINE_STYLE_SHA256S } from './_csp-inline-style.js';
 
+/** The one CSP both the Pages Function and its tests read. */
+export function contentSecurityPolicy() {
+  return "default-src 'self'; " +
+    "script-src 'self' https://cdn.jsdelivr.net https://static.cloudflareinsights.com; " +
+    "script-src-attr 'none'; " +
+    "style-src 'self'; " +
+    "style-src-attr 'unsafe-inline'; " +
+    "style-src-elem 'self'" + INLINE_STYLE_SHA256S.map((hash) => ` '${hash}'`).join("") + "; " +
+    "font-src 'self' data:; " +
+    "img-src 'self' data: https:; " +
+    "connect-src 'self' https://fcm.googleapis.com https://cloudflareinsights.com; " +
+    "frame-ancestors 'none'; " +
+    "base-uri 'self'; " +
+    "form-action 'self' https://visa.vfsglobal.com; " +
+    "object-src 'none'; " +
+    "report-uri /api/csp-report;";
+}
+
 // Security headers
 function addSecurityHeaders(response) {
   const headers = new Headers(response.headers);
@@ -195,22 +258,7 @@ function addSecurityHeaders(response) {
   // content pages inline one identical stylesheet block and the homepage
   // inlines its own bundle; the build writes both hashes into
   // _csp-inline-style.js so exactly those blocks are allowed.
-  headers.set(
-    "Content-Security-Policy",
-    "default-src 'self'; " +
-    "script-src 'self' https://cdn.jsdelivr.net https://static.cloudflareinsights.com; " +
-    "script-src-attr 'none'; " +
-    "style-src 'self'; " +
-    "style-src-attr 'unsafe-inline'; " +
-    "style-src-elem 'self'" + INLINE_STYLE_SHA256S.map((hash) => ` '${hash}'`).join("") + "; " +
-    "font-src 'self' data:; " +
-    "img-src 'self' data: https:; " +
-    "connect-src 'self' https://fcm.googleapis.com https://cloudflareinsights.com; " +
-    "frame-ancestors 'none'; " +
-    "base-uri 'self'; " +
-    "form-action 'self' https://visa.vfsglobal.com; " +
-    "object-src 'none';"
-  );
+  headers.set("Content-Security-Policy", contentSecurityPolicy());
   return new Response(response.body, {
     status: response.status,
     statusText: response.statusText,
@@ -218,8 +266,31 @@ function addSecurityHeaders(response) {
   });
 }
 
-function mergeVary(headers) {
-  const existing = headers.get("Vary");
+export async function handleCspReport(request) {
+  const length = Number(request.headers.get("content-length") || 0);
+  if (length > 16 * 1024) return new Response(null, { status: 413 });
+  let payload = null;
+  try {
+    payload = await request.json();
+  } catch {
+    payload = null;
+  }
+  const entry = (payload && (payload["csp-report"] || (Array.isArray(payload) ? payload[0] : payload))) || {};
+  const documentPath = (() => {
+    try { return new URL(String(entry["document-uri"] || "")).pathname.slice(0, 200); } catch { return ""; }
+  })();
+  const blockedSource = String(entry["blocked-uri"] || "").slice(0, 120);
+  let blockedOrigin = blockedSource;
+  try { blockedOrigin = new URL(blockedSource).origin; } catch { /* keep the short source */ }
+  logEvent("warn", "csp_report", {
+    path: documentPath,
+    directive: String(entry["violated-directive"] || entry["effective-directive"] || "").slice(0, 80),
+    blocked_origin: blockedOrigin,
+  });
+  return new Response(null, { status: 204, headers: { "Cache-Control": "no-store" } });
+}
+
+function mergeVary(headers) {  const existing = headers.get("Vary");
   const varies = new Set(existing ? existing.split(",").map((v) => v.trim()) : []);
   varies.add("Accept");
   varies.add("Accept-Encoding");
@@ -236,6 +307,17 @@ function ack(request) {
 }
 
 /** Returns the name of the first invalid field, or null when the payload is acceptable. */
+const SPAM_PATTERN = /\b(viagra|casino|crypto|payday loan|seo services|backlinks?|porn)\b/i;
+/** A cheap content check beside the honeypot and the per-IP budget. */
+function looksLikeSpam(fields) {
+  const text = [fields.name, fields.message, fields.suggestion, fields.details]
+    .filter(Boolean)
+    .join(' ');
+  const links = (text.match(/https?:\/\//gi) || []).length;
+  if (links > 3) return true;
+  return SPAM_PATTERN.test(text);
+}
+
 function invalidField(formName, fields) {
   if (formName === "suggestions") {
     if (!fields.name || fields.name.length > 200) return "name";
@@ -322,23 +404,6 @@ const json = (body, status = 200) => {
 /** Serve the timeline rows the sync job reads. No credential: the same rows are
  *  committed to a public data file, so this exposes nothing the pipeline does
  *  not already publish. */
-async function serveTimelineSubmissions(env) {
-  const placeholders = TIMELINE_FORMS.map(() => "?").join(", ");
-  try {
-    const db = getDb(env);
-    await ensureSchema(db);
-    const { results } = await db
-      .prepare(`SELECT form, fields, created_at FROM submissions `
-               + `WHERE form IN (${placeholders}) ORDER BY id LIMIT ?`)
-      .bind(...TIMELINE_FORMS, MAX_TIMELINE_ROWS)
-      .all();
-    return json({ submissions: results || [] });
-  } catch (error) {
-    console.error("timeline submissions read failed:", error);
-    return json({ error: "Could not read submissions" }, 500);
-  }
-}
-
 /** Fetch a negotiated HTML document, falling back to its .html file if the
  *  assets layer does not resolve the clean URL itself. */
 async function fetchDocument(env, request, document) {
@@ -553,15 +618,11 @@ async function handleRequest(request, env, ctx) {
     return handleClientError(request, env);
   }
 
-  // Community timeline rows for the nightly sync job. Public and read-only,
-  // like the data files it replaces the need for a credential with.
-  if (pathname === SUBMISSIONS_PATH) {
-    if (request.method === "HEAD") {
-      const head = await serveTimelineSubmissions(env);
-      return new Response(null, { status: head.status, headers: head.headers });
-    }
-    if (request.method !== "GET") return new Response("Method not allowed", { status: 405 });
-    return serveTimelineSubmissions(env);
+  // CSP violation reports. Content is sanitized to a path and an origin; the
+  // report body is never stored or echoed.
+  if (pathname === CSP_REPORT_PATH) {
+    if (request.method !== "POST") return new Response("Method not allowed", { status: 405 });
+    return handleCspReport(request);
   }
 
   // Scheduled decision-alert runner. This is deliberately separate from the
@@ -608,6 +669,13 @@ async function handleRequest(request, env, ctx) {
   // Advanced Search
   if (pathname === SEARCH_PATH) {
     const { onRequest } = await import("./api/search.js");
+    const handler = onRequest[request.method] || onRequest.POST;
+    return handler({ request, env });
+  }
+
+  // Natural-language search with citations
+  if (pathname === ASK_PATH) {
+    const { onRequest } = await import("./api/ask.js");
     const handler = onRequest[request.method] || onRequest.POST;
     return handler({ request, env });
   }
@@ -687,6 +755,9 @@ async function handleRequest(request, env, ctx) {
 
     const invalid = invalidField(formName, fields);
     if (invalid) return json({ error: `Invalid ${invalid}` }, 400);
+
+    // Content spam gets the same quiet ack as the honeypot and records nothing.
+    if (looksLikeSpam(fields)) return ack(request);
 
     // Only the two forms a person writes by hand are rate limited. Timeline
     // rows are structured, public by design and synced nightly, so a budget
@@ -800,17 +871,13 @@ async function handleRequest(request, env, ctx) {
     // the browser still revalidates and Vary: Accept keeps Markdown separate.
     { path: "/status", file: "status.html", sharedCache: true },
     { path: "/data", file: "data.html" },
-    { path: "/data-study", file: "data-study.html" },
     { path: "/when-are-visa-decisions-published", file: "when-are-visa-decisions-published.html" },
-    { path: "/press", file: "press.html" },
     { path: "/embed", file: "embed.html" },
     { path: "/reports", file: "reports.html" },
-    { path: "/all-pages", file: "all-pages.html" },
-    { path: "/after-approval", file: "after-approval.html" },
-    { path: "/after-refusal", file: "after-refusal.html" },
     { path: "/missing-decision", file: "missing-decision.html" },
     { path: "/find-my-office", file: "find-my-office.html" },
     { path: "/bulk-tools", file: "bulk-tools.html" },
+    { path: "/my-case", file: "my-case.html" },
     { path: "/decisions", file: "decisions.html" },
     { path: "/search-coverage", file: "search-coverage.html" },
   ];
@@ -841,13 +908,35 @@ async function handleRequest(request, env, ctx) {
   // Serve data files (embassy JSON files) - with cache headers
   if (pathname.startsWith("/data/")) {
     const url = new URL(request.url);
-    url.pathname = pathname;
-    const response = await env.ASSETS.fetch(new Request(url, request));
+    // Prefer the build-time brotli/gzip sibling for the large search payloads.
+    // The sidecar is a real asset; if it is missing (an older deploy or a local
+    // run) fall through to the plain JSON.
+    let assetPath = pathname;
+    let encoding = "";
+    if (PRECOMPRESSED_DATA.has(pathname)) {
+      const accept = request.headers.get("Accept-Encoding") || "";
+      if (/\bbr\b/.test(accept)) {
+        assetPath = pathname + ".br";
+        encoding = "br";
+      } else if (/\bgzip\b/.test(accept)) {
+        assetPath = pathname + ".gz";
+        encoding = "gzip";
+      }
+    }
+    url.pathname = assetPath;
+    let response = await env.ASSETS.fetch(new Request(url, request));
+    if (!response.ok && encoding) {
+      // The sidecar was not deployed; serve the uncompressed original.
+      encoding = "";
+      url.pathname = pathname;
+      response = await env.ASSETS.fetch(new Request(url, request));
+    }
     if (response.ok) {
       const headers = new Headers(response.headers);
       // Data is mostly JSON, but generated study CSVs and chart SVGs also live
       // under /data/ and must keep the content type the assets layer assigned.
       if (pathname.endsWith(".json")) headers.set("Content-Type", "application/json; charset=utf-8");
+      if (encoding) headers.set("Content-Encoding", encoding);
       // Data changes with a deploy or scrape; always read the current files.
       setNoStore(headers);
       mergeVary(headers);

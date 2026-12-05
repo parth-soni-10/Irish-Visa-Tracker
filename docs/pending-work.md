@@ -1,6 +1,6 @@
 # Pending and blocked work
 
-Last updated: 2026-12-04. One row per item that is known to be unfinished, with
+Last updated: 2026-12-05. One row per item that is known to be unfinished, with
 what it is waiting on. An item leaves this file when it is done or when it
 becomes a tracked issue; this is a record of the gaps, not a backlog promise.
 
@@ -9,7 +9,7 @@ becomes a tracked issue; this is a record of the gaps, not a backlog promise.
 | Item | Why it is open | Next action |
 | --- | --- | --- |
 | D1 restore drill | Needs a D1-authorized credential. The drill has not been executed against a non-production database. | `npm run db:restore-drill` with a D1-capable token, record row counts, then write the result into `docs/runbooks/d1-restore.md`. |
-| Production schema inventory, then legacy removal | The local snapshot still contains `users`, `user_sessions`, `email_subscriptions`, `watchlists`, `saved_searches` and the employer tables that no current code creates. Production was never inspected, so nothing was dropped. | `npm run db:inventory` against production, take a backup, then remove dead code and tables in one reviewed change. |
+| Production schema inventory, then legacy removal | **Done (2026-12-05):** the inventory ran against the fresh export (`ledger 1-6`, 16 tables) and production holds none of `users`, `user_sessions`, `email_subscriptions`, `watchlists`, `saved_searches` or the employer tables. Migration 5 (`1489c554`) dropped the three dead admin tables after that export was taken and validated, and migration 6 (`eaf9b302`) moved the five handler-created Telegram and feedback tables into the schema. Nothing is left to drop: the only other tables the inventory flags are referenced by live code. | No action; `npm run db:inventory` stays in the monthly archive scrub. |
 
 ## Blocked on a decision
 
@@ -18,22 +18,41 @@ becomes a tracked issue; this is a record of the gaps, not a backlog promise.
 | SheetJS risk sign-off | A decision record exists at `docs/security/xlsx-risk.md`; it is accepted in scope but not signed, and the advisory has no fix. | Maintainer review before 2027-03-04. |
 | Community timelines vs wait times | Community timelines has 1 row with a null `generated_at`; local `wait_times` has 0 rows. Two contribution surfaces, neither with real data. | Keep one privacy-gated surface with a minimum-sample rule, or retire both. |
 | Browser push | One subscriber, one denied permission. Delivery has never been proven on a real device. | Test a real subscription end to end, or remove the UI and route. |
+| Custom domain | **Decided 5 December 2026:** stay on `pages.dev` until 28 November 2027; no domain is bought. The code side of a cutover stays ready, and the decision is reviewed on 28 May and 28 November 2027. | Reopen only if the office pages become indexed, an earned link arrives, a sponsor covers the domain, or Search Console shows a host-trust problem. |
+
+## External last mile
+
+The code and the artifacts are in place; these rows need a person, an account or
+a signature, not another implementation.
+
+| Item | Artifact | What is left |
+| --- | --- | --- |
+| Manual a11y pass | `docs/runbooks/manual-a11y.md`, `tools/a11y-manual-check.mjs` | Run the evidence script and sign the human checklist (screen reader, zoom, high contrast, reduced motion). |
+| Legal review | `docs/legal-review-packet.md` | Send the packet to a solicitor and record the reviewer, date and required wording changes. |
+| DOI deposit | `tools/doi-readiness.mjs`, `docs/data-citation.md` | Deposit the newest snapshot with Zenodo, then set `doi`/`doiUrl` in `data/dataset-identity.json`. |
+| Pre-2026 history | `tools/backfill-pre2026.mjs`, `docs/pre-2026-backfill.md` | Supply a real checksummed pre-2026 archive; the tool writes `data/history/pre-2026.json`. |
+| Admin token cleanup | `docs/security/token-rotation.md`, `tools/token-audit.mjs` | Remove the unused local name or delete the value from the secret store; no route accepts it. |
+| Wikidata / catalogs | `tools/wikidata-proposal.mjs`, `docs/wikidata.md` | Check notability and QIDs, disclose the conflict of interest, then add the item or use the DOI route. |
+| Bluesky / Mastodon | `tools/social-post.mjs`, `docs/social-posting.md` | Add the platform secrets; the daily workflow then posts one file once. |
+| Newsletter | `tools/newsletter.mjs`, `docs/newsletter/` | Publish or send the draft; there is deliberately no mailing list in the repository. |
+| Outreach | `data/outreach-targets.json`, `tools/outreach-status.mjs` | Send the low-volume messages and update each status; the tracker and packet are ready. |
 
 ## Waiting on time or a measurement
 
 | Item | Why it is open | Next action |
 | --- | --- | --- |
-| Search p95 after the hot-path change | The admin latency view is gone with the admin API, so there is no stored p95 series to re-read. A client-side check after the 2026-12-04 deploy measured p50 62 ms and p95 88 ms over 25 `/api/search` requests, including TLS. | Re-measure from a client after any later search change and record the number in this row. |
-| Python coverage floor | Done: measured 76.3% on Python 3.11 and the required job now fails below 74% for `scraper`, `track_1g`, `track_permits` and `sync_timelines`. | — |
+| Search p95 after the hot-path change | **Done (2026-12-05):** the admin latency view is gone with the admin API, so this is a client burst against the current deploy. 60 distinct numbers (cold cache) measured p50 135 ms, p95 610 ms, p99 760 ms, 0 errors; the field Core Web Vitals gate also passed. p95 is under the 1000 ms target, so no numeric prefix index is needed. | Re-measure after any later search change and record the number here. |
+| `/visa.html` LCP | **Measured 2026-12-05:** 2,718 ms against the 2,500 ms lab budget (FCP 1,099 ms, TBT 0). The LCP element is the static `#home-lookup-copy` paragraph, already in the served HTML; the LCP breakdown shows 16 ms TTFB and 465 ms element render delay, and the font-display and render-blocking insights are empty. The 2.5 s budget stands: the remaining delay is not a font, render-blocking CSS or a JS-built hero, so it needs a trace-level look rather than a budget change. | Re-run `npx lhci autorun` with only this URL after any change to the search shell. |
+| Python coverage floor | Done: measured 76.67% on Python 3.11 after the timeline-sync retirement, and the required job fails below 74% for `scraper`, `track_1g` and `track_permits`. | - |
 
 ## Known gaps without an owner yet
 
 | Item | Detail |
 | --- | --- |
-| Five office pages are unknown to Google | New Delhi, Beijing, Abu Dhabi, Abuja and Ankara return 200 and are listed in `sitemap-offices.xml`, but URL Inspection reports "URL is unknown to Google". Only the homepage and Dublin are indexed. The homepage has linked all five since #79, so the internal-link work is done and what remains is Google's crawl. Recorded in `docs/search-console.md`. |
+| Five office pages are unknown to Google | Checked 4 December 2026: `/`, `/data-study` and `/dublin-visa-decisions` are indexed; New Delhi, Beijing, Abu Dhabi, Abuja and Ankara still return "URL is unknown to Google". All five sitemaps are pending with 0 errors. All 170 sitemap URLs return 200 with self-canonicals, no `robots` meta and no `X-Robots-Tag: noindex`; the bot audit passes 66/66. The shared header lists all six offices as static links. The remaining gap is Google crawl demand and the unprocessed sitemap queue, not an on-page block. Recorded in `docs/search-console.md`. |
 | Stamp 1G (issue #5) | 4 December was read from the official table in a headed browser and recorded as five manual observations; 1 and 3 December are still reviewed gaps from the ledger and now carry explicit `estimate_from` provenance naming the 30 November / 2 December read they copy, so no day is blank and none is mistaken for a read. The method is written down in `docs/stamp-1g-method.md`. The origin returns HTTP 403 to every automated client, so the daily job cannot read it by itself. |
 | Archive capture of `irishimmigration.ie` | Save Page Now is authenticated in CI, but the archive is blocked by the same challenge: run 47185468466 recorded `error:no-request` with `HTTP status=403`. Authenticated SPN is therefore a real path for other sources, not a fix for this origin. |
-| `xlsx` dependency advisories | GHSA-4r6h-8v6p-xvw6 and GHSA-5pgg-2g8v-p4x9 remain in `npm audit` with no fix; Dependabot, CodeQL and Actions pinning were named in the plan but are not in place. |
+| `xlsx` dependency advisories | GHSA-4r6h-8v6p-xvw6 and GHSA-5pgg-2g8v-p4x9 remain in `npm audit` with no fix; the package stays until a replacement lands. Dependabot (`dependabot.yml`), CodeQL (`codeql.yml`) and Actions pinning are now in place: 93 of 94 `uses:` entries pin a commit SHA, the exception being `tibdex/github-app-token@2.1.0`. |
 
 ## Known, deliberately unchanged
 

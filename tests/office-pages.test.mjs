@@ -69,7 +69,6 @@ test("office pages carry unique crawl metadata and working schema (+2 more)", as
 })();
   await (async () => {
   const html = await read("new-delhi-visa-decisions.html");
-  assert.match(html, /href="\/daily-summaries">New Delhi decisions by date<\/a>/);
   assert.match(html, /Latest official-file day/);
   assert.match(
     html,

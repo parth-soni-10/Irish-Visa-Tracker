@@ -446,7 +446,7 @@ function schemaFor(office) {
       '@id': `${SITE}${office.route}#breadcrumb`,
       itemListElement: [
         { '@type': 'ListItem', position: 1, name: 'Tracker', item: `${SITE}/` },
-        { '@type': 'ListItem', position: 2, name: 'Visa offices', item: `${SITE}/all-pages#visa-offices` },
+        { '@type': 'ListItem', position: 2, name: 'Visa offices', item: `${SITE}/` },
         { '@type': 'ListItem', position: 3, name: `${office.name} visa decisions`, item: `${SITE}${office.route}` },
       ],
     },
@@ -518,8 +518,18 @@ function stats(office) {
       </div>`;
 }
 
+function officeChecksum(slug) {
+  try {
+    const data = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', `embassy-${slug}.json`), 'utf8'));
+    return String(data.checksum || '');
+  } catch {
+    return '';
+  }
+}
+
 function latestTable(office) {
   const f = office.fallback;
+  const checksum = officeChecksum(office.slug);
   return `<div class="table-wrap" role="region" aria-label="Latest ${office.name} official file" tabindex="0">
         <table class="office-table">
           <caption>Latest ${office.name} file</caption>
@@ -532,6 +542,7 @@ function latestTable(office) {
             ${office.extraTableRow || ''}
             <tr><th>Searchable history</th><td data-office="archive">${f.archive}</td></tr>
             <tr><th>Source file</th><td><a data-office="source-file" href="${office.sourceFile}" target="_blank" rel="noopener noreferrer"><span data-office="source-label">${office.sourceLabel}</span></a></td></tr>
+            ${checksum ? `<tr><th>Row checksum</th><td><code>${esc(checksum)}</code></td></tr>` : ''}
           </tbody>
         </table>
       </div>`;
@@ -626,10 +637,9 @@ function related(office) {
   const links = OFFICES.filter((item) => item.slug !== office.slug)
     .map((item) => `<a href="${item.route}">${anchorFor(item)}</a>`)
     .join(' · ');
-  // The daily page is New Delhi only, so the descriptive label is the same on
-  // every office page; "Daily summaries" stays in the global navigation.
-  const dailyLabel = 'New Delhi decisions by date';
-  return `<nav class="page-nav related-pages" aria-label="Related pages"><strong>Related pages:</strong> <a href="/reports/${office.slug}">${office.name} official reports</a> · <a href="/irish-visa-decisions-today">Irish visa decisions today</a> · ${links} · <a href="/decisions">Irish visa decisions by date</a> · <a href="/visa-processing-times">Processing times</a> · <a href="/daily-summaries">${dailyLabel}</a> · <a href="/data-study">Data study</a> · <a href="/monthly-report#story-package">Monthly story package</a> · <a href="/press">Press kit</a> · <a href="/vfs-tracking">VFS tracking</a> · <a href="/help">Help</a> · <a href="/all-pages">All pages</a></nav>`;
+  // The footer already carries the site-wide links, so this stays a compact
+  // office cross-link rather than a second copy of the whole navigation.
+  return `<nav class="page-nav office-crosslinks" aria-label="Other visa offices and latest decisions"><strong>Other offices:</strong> ${links} · <a href="/irish-visa-decisions-today">Irish visa decisions today</a></nav>`;
 }
 
 function officeSearch(office) {
@@ -703,7 +713,7 @@ ${schemaFor(office)}
   <main id="main-content" tabindex="-1" class="page">
     ${breadcrumbNav([
       { name: 'Home', href: '/' },
-      { name: 'Visa offices', href: '/all-pages#visa-offices' },
+      { name: 'Visa offices', href: '/' },
       { name: `${office.name} visa decisions` },
     ])}
     <p class="page-kicker">${office.kicker}</p>

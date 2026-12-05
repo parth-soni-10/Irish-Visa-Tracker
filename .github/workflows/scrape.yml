@@ -45,12 +45,12 @@ jobs:
       pull-requests: write # needed to open and merge the checked data PR
     steps:
       - name: Check out repo
-        uses: actions/checkout@v5
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
           token: ${{ secrets.DATA_WRITER_TOKEN || github.token }}
 
       - name: Set up Python
-        uses: actions/setup-python@v6
+        uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
         with:
           python-version: '3.11'
 
@@ -67,7 +67,7 @@ jobs:
         run: python scraper.py
 
       - name: Set up Node
-        uses: actions/setup-node@v5
+        uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
         with:
           # tests/push.test.mjs uses node:sqlite, which Node 20 does not ship.
           # Keep this in step with the version the Tests workflow uses.
@@ -78,8 +78,9 @@ jobs:
 
       - name: Ingest official office decisions
         id: ingest
-        # A stale office must not stop the other offices from being committed;
-        # the final gate below turns the failed outcome red.
+        # A stale office must not stop the other offices from being committed.
+        # A source that blocked us is recorded as a gap and exits 0; any other
+        # failure exits 1 and the final gate turns the run red.
         continue-on-error: true
         run: node tools/scrape-embassies.mjs
         env:
@@ -123,6 +124,14 @@ jobs:
       - name: Verify the full site build
         id: build
         run: npm run build
+
+      - name: Refresh README data facts
+        # The Node suite below reads the facts straight off this working tree,
+        # so this refresh is the step immediately before it: a stale block makes
+        # the gate red on every run that changed data. Keeping it adjacent means
+        # no later step can rewrite data/ between the write and the read. The
+        # publish script refreshes it once more before staging.
+        run: node tools/readme-facts.mjs --write
 
       - name: Run the full Node suite against the rebuilt data
         # The page-level tests compare generated HTML with data/. The root pages
@@ -181,12 +190,14 @@ jobs:
             echo "::error::Run scraper failed before ingestion; fix the scraper failure above."
             exit 1
           fi
-          if [ "${{ steps.ingest.outcome }}" != "success" ]; then
-            if node tools/verify-data-invariants.mjs --require-official --allow-blocked-sources $page_args; then
-              echo "::warning::At least one source was blocked upstream; kept its previous snapshot and recorded the gap."
-              exit 0
-            fi
-            echo "::error::At least one office ingest failed and could not be attributed to an upstream block; see the ingest step."
-            exit 1
+          # Classify from the data, not from the ingest step's exit code: a
+          # source that blocked us is allowed, a real ingest failure is not.
+          if node tools/verify-data-invariants.mjs --require-official $page_args; then
+            exit 0
           fi
-          node tools/verify-data-invariants.mjs --require-official $page_args
+          if node tools/verify-data-invariants.mjs --require-official --allow-blocked-sources $page_args; then
+            echo "::warning::At least one source was blocked upstream; kept its previous snapshot and recorded the gap."
+            exit 0
+          fi
+          echo "::error::At least one office ingest failed and could not be attributed to an upstream block; see the ingest step."
+          exit 1

@@ -61,6 +61,12 @@ any failed send, so a blocked Telegram chat or expired push endpoint reaches the
 shared alert path instead of only a log line. Permanent Telegram failures
 (blocked bot, missing chat, deactivated user) deactivate that subscription.
 
+The same workflow also calls `POST /api/telegram/broadcast` on each hourly run.
+That endpoint is idempotent and posts at most one channel message per office
+report, so the new-file cadence is "within an hour of the deploy that publishes
+the file". The first call seeds the existing history instead of backfilling the
+channel, and an unconfigured bot is a skip rather than a failed alert run.
+
 The daily **Scrape Visa Decisions** workflow runs `tools/retention-purge.sh`
 after the data commit, and the manual **Funnel and form retention** workflow
 re-runs it. The script runs `tools/d1-retention.mjs`, which needs
@@ -84,7 +90,7 @@ Actions:
 | Readiness, per-office freshness, stream contracts, Stamp 1G | `monitor.yml` → `tools/monitor.mjs` | every six hours |
 | Search coverage | `monitor.yml` → `tools/coverage-dashboard.mjs` + `coverage-alert.mjs` | weekly |
 | Decision alerts | `alerts.yml` → `POST /api/alerts/run` | hourly, separate |
-| Data jobs and the retention purge | `scrape.yml`, `track_1g.yml`, `track_permits.yml`, `timelines.yml` | their own schedules |
+| Data jobs and the retention purge | `scrape.yml`, `track_1g.yml`, `track_permits.yml` | their own schedules |
 | Failed monitor run | `monitor.yml` notify job | on failure |
 | Failed data workflow | `cron-failure-alerts.yml` | on failure |
 

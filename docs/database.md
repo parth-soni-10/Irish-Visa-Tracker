@@ -1,7 +1,9 @@
 # D1 schema and legacy tables
 
-The live schema is created by ordered migrations in `functions/db-schema.js`.
-`schema.sql` is the readable reference copy. Every applied migration is recorded
+The live schema is created by ordered migrations in `functions/db-schema.js`,
+which is the only source of truth. `schema.sql` is a legacy reference (the `submissions` table plus an unused
+`dispatch_heartbeats`) and is not applied at runtime; do not read it as the
+current schema. Every applied migration is recorded
 in `schema_migrations` (id, name, checksum, applied_at); editing an applied
 migration fails closed, so a change is always a new entry.
 
@@ -30,7 +32,9 @@ The order is:
 3. **Verify a restore first.** Follow `docs/runbooks/d1-restore.md`. A backup
    that has never been restored is a hope, not a backup.
 4. **Drop in a separate change**, after a second export, with the table list in
-   the commit message. Never combine a drop with a deploy.
+   the commit message. A drop belongs in its own migration entry in
+   `functions/db-schema.js` and nothing else, so the deploy that applies it
+   carries no other behaviour change.
 
 The local `.wrangler` snapshot is useful for schema shape and tests only. It
 contains seeded submissions; never copy its rows into production.
@@ -39,6 +43,43 @@ contains seeded submissions; never copy its rows into production.
 
 Created by migration 1: `submissions`, `wait_times`, `push_subscriptions`,
 `embassy_config`, `visa_type_rules`, `vac_transit_rules`, `rate_limits`,
-`conversion_events`, `prediction_feedback`, `client_errors`. Migrations 2 and 3 add the funnel columns and the
-community-timeline link to `prediction_feedback`. `schema_migrations` is created
-by the runner.
+`conversion_events`, `prediction_feedback`, `client_errors`. Migrations 2 and 3 add
+the funnel columns and the community-timeline link to `prediction_feedback`.
+Migration 6 creates the Telegram and feedback tables. `schema_migrations` is
+created by the runner.
+
+Migration 1's text is frozen, so it still creates `admin_tokens` and `api_metrics`;
+migration 5 drops them again. A fresh database passes through the same
+create-then-drop sequence as production, and ends without them.
+
+Migration 5 (`drop-unused-admin-tables`) removes `api_metrics`, `admin_audit`
+and `admin_tokens`. The retired admin API created them and was their only
+writer; no current Function references them. It shipped after the 2026-12-05
+export (`sha256 7ab4444e…4d732f`), which restored cleanly with 19 tables and
+held 1,695 `api_metrics` rows, 1 `admin_tokens` row and 30 `admin_audit` rows.
+The statements use `IF EXISTS`, so the migration is a no-op on a database where
+they were already dropped.
+
+Migration 6 (`telegram-and-feedback-tables`) creates `telegram_subscriptions`
+(with `idx_telegram_active`), `telegram_links`, `telegram_preferences`,
+`office_subscriptions` and `feedback_notify_chats`, and adds the columns that
+later features introduced. These five used to be created by the handlers
+themselves (`functions/telegram.js` and `functions/feedback-notify.js` ran their
+own `CREATE TABLE IF NOT EXISTS`), so production had them while a fresh database
+only got them after the matching endpoint was first hit. The creates are no-ops
+on a database that already has the tables, and the duplicate-column errors the
+`ALTER`s raise there are ignored. Neither handler runs DDL any more; a test
+asserts that.
+
+It is migration 5, not 4, because a live database already holds a ledger row for
+id 4 (`admin-audit`, applied 2026-12-04) that this file does not declare. The
+runner fails closed when an applied id reappears with a different checksum, so a
+new change always takes the next free id rather than filling a gap.
+
+Migration 1 is frozen. #94 deleted the `admin_tokens` and `api_metrics` blocks
+from its `SCHEMA` text instead of adding a migration, which changed the checksum
+production had recorded and made every `ensureSchema` call throw: `/api/wait-times`
+and the submission form returned 500 while `/api/health` and `/api/search` stayed
+healthy, because they never migrate. The literal is restored to the applied text
+(`9b89d821`), and `tests/db-migrations.test.mjs` now pins the checksums production
+recorded for migrations 1-3 so the same edit fails in CI.

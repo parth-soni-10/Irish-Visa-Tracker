@@ -17,7 +17,7 @@ on:
   workflow_dispatch:
     inputs:
       since:
-        description: 'Window start (YYYY-MM-DD). Empty = 28 days.'
+        description: 'Window start (YYYY-MM-DD). Empty = the current deploy.'
         required: false
         default: ''
 
@@ -35,10 +35,10 @@ jobs:
     timeout-minutes: 15
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v5
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
 
       - name: Setup Node.js
-        uses: actions/setup-node@v5
+        uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
         with:
           node-version: '22'
 
@@ -69,26 +69,51 @@ jobs:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID || vars.CLOUDFLARE_ACCOUNT_ID }}
         run: |
           set -o pipefail
-          args="--days=7 --by=all --gate --write-field --markdown"
-          if [ -n "${{ inputs.since }}" ]; then
-            args="--since=${{ inputs.since }} $args"
+          # Gate the build that is live now, not a window that mixes it with the
+          # previous one: a regression on a fresh deploy would otherwise hide
+          # behind a week of old samples. Pages deploys the checked-out main
+          # commit, so its committer date is the deploy boundary, and a manual
+          # `since` still wins.
+          since="${{ inputs.since }}"
+          if [ -z "$since" ]; then
+            since=$(git log -1 --format=%cs)
           fi
-          node tools/cloudflare-analytics.mjs $args | tee field-report.txt
+          echo "Gating the current deploy since $since"
+          node tools/cloudflare-analytics.mjs --since="$since" --by=all --gate --write-field --markdown | tee field-report.txt
+
+      - name: Record the 28-day trend
+        # The deploy window answers "did this build regress?"; the month is the
+        # trend a single deploy cannot show. It never gates.
+        if: always() && steps.creds.outputs.available == 'true'
+        continue-on-error: true
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID || vars.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          node tools/cloudflare-analytics.mjs --days=28 --by=all --write-field --markdown > field-trend.txt 2>&1 || true
 
       - name: Write the run summary
         if: always() && steps.creds.outputs.available == 'true'
         run: |
           {
-            echo "### Field Core Web Vitals (7-day p75 + p95)"
+            echo "### Field Core Web Vitals (current deploy p75 + p95)"
             echo ""
             echo '```'
             cat field-report.txt 2>/dev/null || echo 'No report was produced.'
             echo '```'
+            if [ -s field-trend.txt ]; then
+              echo ""
+              echo "### 28-day trend (not gated)"
+              echo ""
+              echo '```'
+              cat field-trend.txt
+              echo '```'
+            fi
           } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Upload the field snapshot
         if: always() && steps.creds.outputs.available == 'true'
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: field-web-vitals
           path: |

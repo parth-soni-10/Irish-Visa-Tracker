@@ -1,0 +1,36 @@
+{
+  "now": "2026-12-05T12:00:00Z",
+  "cases": [
+    {
+      "question": "approved decisions in New Delhi last month",
+      "expect": { "embassy": "new-delhi", "decision": "Approved" },
+      "hasDateRange": true
+    },
+    {
+      "question": "refused study applications in Beijing in November 2026",
+      "expect": { "embassy": "beijing", "decision": "Refused", "date_from": "2026-11-01", "date_to": "2026-11-30" }
+    },
+    {
+      "question": "show 48850812",
+      "expect": {},
+      "queryDigits": "48850812"
+    },
+    {
+      "question": "dublin decisions on 2026-11-30",
+      "expect": { "embassy": "dublin", "date_from": "2026-11-30", "date_to": "2026-11-30" }
+    },
+    {
+      "question": "what was approved in Abuja yesterday",
+      "expect": { "embassy": "abuja", "decision": "Approved", "date_from": "2026-12-04", "date_to": "2026-12-04" }
+    },
+    {
+      "question": "latest decisions",
+      "expect": {},
+      "interpretation": "latest decisions from every office"
+    },
+    {
+      "question": "visa decisions in Abu Dhabi this month",
+      "expect": { "embassy": "abu-dhabi", "date_from": "2026-12-01", "date_to": "2026-12-05" }
+    }
+  ]
+}

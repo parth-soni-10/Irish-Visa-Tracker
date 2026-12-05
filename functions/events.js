@@ -7,7 +7,7 @@
  * a shadow analytics profile.
  */
 
-const CLIENT_EVENTS = new Set([
+export const CLIENT_EVENTS = new Set([
   'homepage_view',
   'search_started',
   'alert_cta_view',
@@ -22,7 +22,6 @@ const CLIENT_EVENTS = new Set([
   'search_result_useful',
   'search_result_not_useful',
   'bulk_check',
-  'activation_step_completed',
   'pwa_install_click',
   'push_permission_granted',
   'push_permission_denied',
@@ -34,8 +33,8 @@ const CLIENT_EVENTS = new Set([
 ]);
 
 // These are written by the delivery path, never accepted from a browser.
-const SERVER_EVENTS = new Set(['alert_telegram_linked', 'alert_first_delivery', 'alert_delivery_failed']);
-const EVENTS = new Set([...CLIENT_EVENTS, ...SERVER_EVENTS]);
+export const SERVER_EVENTS = new Set(['alert_telegram_linked', 'alert_first_delivery', 'alert_delivery_failed']);
+export const EVENTS = new Set([...CLIENT_EVENTS, ...SERVER_EVENTS]);
 
 
 const DEVICES = new Set(['mobile', 'desktop', 'unknown']);

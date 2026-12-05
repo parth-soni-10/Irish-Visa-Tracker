@@ -24,7 +24,7 @@
   use Telegram or browser push.
 - Scheduled work: GitHub Actions, because Pages Functions do not support cron
   triggers. Alert and digest endpoints require `X-Cron-Secret`.
-- Data workflows (scrape, track_1g, track_permits, timelines) publish to `main`
+- Data workflows (scrape, track_1g, track_permits) publish to `main`
   via PRs opened by `tools/publish-data-pr.sh`. The PR goes through the two
   required Tests checks (test, chrome); the deeper accessibility, qa-sweep,
   e2e, lighthouse and webkit suites run nightly and on manual dispatch.
@@ -90,8 +90,9 @@ in `index.html` (filled by `injectStaticFreshness`) is the pattern to copy.
 
 See `docs/services.md` and `docs/monitoring.md` for variable names, current
 status and the safe secret procedure. Do not invent provider credentials.
-Telegram and push are the supported alert channels; email is used only for the
-monthly report digest. SMS/WhatsApp are not part of the product.
+Telegram and push are the supported alert channels; the monthly report is a
+Telegram channel post, so there is no email or SMS delivery. SMS/WhatsApp are
+not part of the product.
 
 ## Workflows
 
@@ -101,7 +102,7 @@ monthly report digest. SMS/WhatsApp are not part of the product.
 - `digest.yml`: monthly digest.
 - `ml-retrain.yml`: monthly XGBoost retraining, then regenerates
   `functions/api/model-trees.js` and commits the artifacts.
-- `timelines.yml`, `track_1g.yml`, `track_permits.yml`: community and queue data.
+- `track_1g.yml`, `track_permits.yml`: community and queue data.
 - `monitor.yml`: consolidated uptime/freshness and weekly coverage monitor with
   one failure notifier.
 - `perf-field.yml`: weekly Cloudflare field Core Web Vitals gate and snapshot.

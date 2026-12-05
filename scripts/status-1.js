@@ -162,6 +162,67 @@
         return parsed.toLocaleDateString('en-IE', { day: 'numeric', month: 'short', year: 'numeric' });
       }
 
+      function initDecisionWindow() {
+        var form = document.getElementById('decision-window-form');
+        if (!form) return;
+        var office = document.getElementById('decision-window-office');
+        var visa = document.getElementById('decision-window-visa');
+        var applied = document.getElementById('decision-window-applied');
+        var submit = document.getElementById('decision-window-submit');
+        var status = document.getElementById('decision-window-status');
+        var result = document.getElementById('decision-window-result');
+        var today = new Date().toISOString().slice(0, 10);
+        if (applied) applied.max = today;
+        form.addEventListener('submit', function (event) {
+          event.preventDefault();
+          if (!office || !visa || !applied || !status || !result || !submit) return;
+          if (!applied.value) {
+            status.textContent = 'Enter the date you applied.';
+            status.className = 'contact-form-status is-error';
+            return;
+          }
+          submit.disabled = true;
+          status.textContent = 'Estimating\u2026';
+          status.className = 'contact-form-status';
+          fetch('/api/predict', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+            body: JSON.stringify({
+              embassy: office.value,
+              visa_type: visa.value,
+              application_date: applied.value
+            })
+          }).then(function (response) {
+            return response.json().catch(function () { return {}; }).then(function (body) {
+              if (!response.ok) throw new Error(body.error || 'Could not estimate');
+              return body;
+            });
+          }).then(function (body) {
+            var prediction = body.prediction || {};
+            var days = Number(prediction.predicted_days) || 0;
+            var low = Math.max(1, days - 14);
+            var high = days + 14;
+            result.innerHTML =
+              '<p class="decision-window-headline">If the current baseline holds, expect a decision around ' +
+              '<strong>' + esc(prediction.estimated_decision_date || '') + '</strong> \u2014 about ' +
+              days + ' days after you applied.</p>' +
+              '<p>Planning range: <strong>' + low + '\u2013' + high + ' days</strong>. ' +
+              'This is an uncalibrated range around the transparent baseline (' +
+              esc(prediction.model_version || 'baseline') + '), not a confidence interval and not a promise.</p>' +
+              '<p class="small-note">' + esc(prediction.interval_note || '') + '</p>';
+            result.hidden = false;
+            status.textContent = '';
+            status.className = 'contact-form-status is-success';
+          }).catch(function (error) {
+            result.hidden = true;
+            status.textContent = error.message || 'Could not estimate.';
+            status.className = 'contact-form-status is-error';
+          }).finally(function () {
+            submit.disabled = false;
+          });
+        });
+      }
+
       function initModelCard() {
         var box = document.getElementById('model-card-summary');
         if (!box) return;
@@ -254,5 +315,6 @@
           });
         });
       }
+      initDecisionWindow();
       initModelCard();
     })();

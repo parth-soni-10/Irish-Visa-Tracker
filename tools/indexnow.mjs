@@ -171,9 +171,9 @@ export function eligibleDecisionDates(root = ROOT) {
 
 export function buildIndexNowUrls(root = ROOT, site = DEFAULT_SITE) {
   const urls = new Set([
-    '/', '/status', '/reports', '/monthly-report', '/data', '/data-study',
-    '/daily-summaries', '/press', '/embed', '/when-are-visa-decisions-published',
-    '/about', '/all-pages', '/decisions',
+    '/', '/status', '/reports', '/monthly-report', '/data',
+    '/daily-summaries', '/embed', '/when-are-visa-decisions-published',
+    '/about', '/decisions', '/refusal-reasons', '/seasonal', '/wait-times', '/contact',
   ]);
   const manifest = readJson(path.join(root, 'data', 'data_manifest.json'), { offices: [] });
   for (const office of Array.isArray(manifest.offices) ? manifest.offices : []) {
@@ -207,8 +207,6 @@ export function buildIndexNowUrls(root = ROOT, site = DEFAULT_SITE) {
 
   for (const date of eligibleDecisionDates(root)) urls.add(`/decisions/${date}`);
   for (const route of [
-    '/after-approval',
-    '/after-refusal',
     '/missing-decision',
     '/find-my-office',
     '/bulk-tools',

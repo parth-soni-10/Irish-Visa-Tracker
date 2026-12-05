@@ -719,7 +719,7 @@ function studyPage(data) {
           </tbody>
         </table>
       </div>
-      <p class="small-note">A high or low rate is a property of the published rows. It is not an approval probability and does not control for visa category, nationality or application date, because those fields are not in the public files. The 95% interval is a Wilson score interval for the published share: it shows how much the rate could move from sampling alone, not a range for any applicant.</p>
+      <p class="small-note">A high or low rate is a property of the published rows. It is not an approval probability and does not control for visa category, nationality or application date, because those fields are not in the public files. The 95% interval is a Wilson score interval for the published share: it shows how much the rate could move from sampling alone, not a range for any applicant. A small weekly report can move several points on a handful of decisions, so compare the interval rather than the headline rate.</p>
     </section>
 
     <section>
@@ -926,10 +926,13 @@ function todayPage(data) {
   const changeRows = fresh.map((office) => {
     const { latest, previous } = changeBySlug.get(office.slug) || {};
     if (!latest) {
-      return `<tr>\n            <th scope="row"><a href="/${esc(office.slug)}-visa-decisions">${esc(todayOfficeAnchor(office))}</a></th>\n            <td data-label="Latest file">—</td>\n            <td data-label="Previous file">—</td>\n            <td data-label="Decisions">—</td>\n            <td data-label="Approved">—</td>\n            <td data-label="Refused">—</td>\n          </tr>`;
+      return `<tr>\n            <th scope="row"><a href="/${esc(office.slug)}-visa-decisions">${esc(todayOfficeAnchor(office))}</a></th>\n            <td data-label="Latest file">-</td>\n            <td data-label="Previous file">-</td>\n            <td data-label="Decisions">-</td>\n            <td data-label="Approved">-</td>\n            <td data-label="Refused">-</td>\n            <td data-label="Added">-</td>\n            <td data-label="Removed">-</td>\n            <td data-label="Corrected">-</td>\n          </tr>`;
     }
     const latestDate = String(latest.report_date || '').slice(0, 10);
-    return `<tr>\n            <th scope="row"><a href="/${esc(office.slug)}-visa-decisions">${esc(todayOfficeAnchor(office))}</a></th>\n            <td data-label="Latest file"><time datetime="${latestDate}">${esc(longDate(latestDate))}</time></td>\n            <td data-label="Previous file">${previous ? `<time datetime="${String(previous.report_date || '').slice(0, 10)}">${esc(longDate(previous.report_date))}</time>` : 'No earlier distinct file'}</td>\n            <td data-label="Decisions">${changeCell(latest, previous, 'decisions')}</td>\n            <td data-label="Approved">${changeCell(latest, previous, 'approved')}</td>\n            <td data-label="Refused">${changeCell(latest, previous, 'refused')}</td>\n          </tr>`;
+    const added = latest.added == null ? '-' : signed(Number(latest.added) || 0);
+    const removed = latest.removed == null ? '-' : signed(-Math.abs(Number(latest.removed) || 0));
+    const corrected = Array.isArray(latest.changed) ? num(latest.changed.length) : '0';
+    return `<tr>\n            <th scope="row"><a href="/${esc(office.slug)}-visa-decisions">${esc(todayOfficeAnchor(office))}</a></th>\n            <td data-label="Latest file"><time datetime="${latestDate}">${esc(longDate(latestDate))}</time></td>\n            <td data-label="Previous file">${previous ? `<time datetime="${String(previous.report_date || '').slice(0, 10)}">${esc(longDate(previous.report_date))}</time>` : 'No earlier distinct file'}</td>\n            <td data-label="Decisions">${changeCell(latest, previous, 'decisions')}</td>\n            <td data-label="Approved">${changeCell(latest, previous, 'approved')}</td>\n            <td data-label="Refused">${changeCell(latest, previous, 'refused')}</td>\n            <td data-label="Added">${added}</td>\n            <td data-label="Removed">${removed}</td>\n            <td data-label="Corrected">${corrected}</td>\n          </tr>`;
   }).join('\n');
   const noNewToday = fresh
     .map((office) => ({ office, latest: (changeBySlug.get(office.slug) || {}).latest }))
@@ -1043,7 +1046,7 @@ function todayPage(data) {
       <div class="table-wrap" role="region" aria-label="Change since each office's previous official report" tabindex="0">
         <table class="office-table stack-table">
           <caption>Latest distinct file from each office compared with the one before it, as of ${esc(longDate(today))}</caption>
-          <thead><tr><th scope="col">Office</th><th scope="col">Latest file</th><th scope="col">Previous file</th><th scope="col">Decisions</th><th scope="col">Approved</th><th scope="col">Refused</th></tr></thead>
+          <thead><tr><th scope="col">Office</th><th scope="col">Latest file</th><th scope="col">Previous file</th><th scope="col">Decisions</th><th scope="col">Approved</th><th scope="col">Refused</th><th scope="col">Added</th><th scope="col">Removed</th><th scope="col">Corrected</th></tr></thead>
           <tbody>
 ${changeRows}
           </tbody>
@@ -1239,6 +1242,28 @@ function schedulePage(data) {
     <p class="callout"><strong>Expectations, not promises.</strong> A public holiday, a local closure, a broken file link or a late upload can move any date. The office's own page is always the authority. Where a window has passed without a new file, the table says “due since” and also shows the next expected window; missed windows are not rolled forward.</p>
 
     <section>
+      <h2>What a report date is, and what it is not</h2>
+      <figure class="date-diagram">
+        <svg viewBox="0 0 720 180" role="img" aria-labelledby="date-diagram-title date-diagram-desc">
+          <title id="date-diagram-title">Three different dates in one published file</title>
+          <desc id="date-diagram-desc">A decision date inside the file, the report date printed on the file, and the time the tracker observed it are separate.</desc>
+          <line x1="60" y1="100" x2="660" y2="100" stroke="#9ca3af" stroke-width="2" />
+          <circle cx="120" cy="100" r="8" fill="#059669" />
+          <circle cx="360" cy="100" r="8" fill="#0ea5e9" />
+          <circle cx="600" cy="100" r="8" fill="#f59e0b" />
+          <text x="120" y="70" text-anchor="middle" font-size="15" font-weight="700" fill="currentColor">Decision date</text>
+          <text x="120" y="132" text-anchor="middle" font-size="13" fill="currentColor">Inside the file</text>
+          <text x="360" y="70" text-anchor="middle" font-size="15" font-weight="700" fill="currentColor">Report date</text>
+          <text x="360" y="132" text-anchor="middle" font-size="13" fill="currentColor">Printed on the file</text>
+          <text x="600" y="70" text-anchor="middle" font-size="15" font-weight="700" fill="currentColor">Tracker observed</text>
+          <text x="600" y="132" text-anchor="middle" font-size="13" fill="currentColor">When the tracker read it</text>
+        </svg>
+        <figcaption>The decision date is when the office says it decided. The report date is the period the file covers. The observation time is when the tracker managed to read the file. They are usually days apart.</figcaption>
+      </figure>
+      <p>A report date is not the date you applied, and it is not the date your passport is ready. It is the date printed on the office's file, or the end of the period that file covers. The decision date on a row is when that decision was made. The tracker's observation time is when the file was first read and archived. A file published on Monday can contain decisions from the previous week, and a tracker observation can lag the report date by hours or days.</p>
+    </section>
+
+    <section>
       <h2>Expected next publication by office</h2>
       <div class="table-wrap" role="region" aria-label="Expected publication windows" tabindex="0">
         <table class="office-table stack-table">
@@ -1427,13 +1452,27 @@ function dataPage(data) {
           </tbody>
         </table>
       </div>
-      <p class="small-note">Every archive entry carries its own <code>checksum</code>, <code>source_file</code> and <code>fetched_at</code> in <a href="/data/reports/index.json"><code>reports/index.json</code></a>, so a row can be traced to the official artifact that produced it.</p>
+      <p class="small-note">Every archive entry carries its own <code>checksum</code>, <code>source_file</code> and <code>fetched_at</code> in <a href="/data/reports/index.json"><code>reports/index.json</code></a>, so a row can be traced to the official artifact that produced it. Visa type and nationality are deliberately absent: no office decision file prints them per application, so the tracker never infers a category from an application number.</p>
     </section>
 
     <section>
       <h2>Coverage and freshness</h2>
       <p>Coverage starts with the oldest report currently archived (${esc(longDate(earliest))}). The newest office publication is dated ${esc(longDate(asOf))}, but that is not a shared cutoff.${cutoffNote} The six offices publish on different schedules: New Delhi on business days, Abu Dhabi, Abuja and Ankara weekly, Dublin on Tuesdays and Beijing irregularly. A missing office report is a gap, not a zero. Read <a href="/data/data_manifest.json">the manifest</a> for every office's report date and <a href="/data/freshness.json">freshness.json</a> for its official data-through date and any trailing tracker observation.</p>
       <p>The data is refreshed by a scheduled scraper and committed to the public repository. GitHub Actions can run late; offices do not publish on weekends or public holidays. Read <code>lastRunAt</code> and <code>ok</code> in <a href="/data/visa_meta.json"><code>visa_meta.json</code></a> before describing the data as current.</p>
+    </section>
+
+    <section>
+      <h2>How quickly decisions arrive</h2>
+      <p>Community wait-time reports let us show the share of applications decided within 30, 60 and 90 days. Official decision files carry no application date, so this is community data, not an official duration. A group is shown only when it has at least 10 reports.</p>
+      <div class="table-wrap" role="region" aria-label="Share of applications decided within 30, 60 and 90 days" tabindex="0">
+        <table class="office-table stack-table" id="cohort-table">
+          <caption>Share of applications decided within 30, 60 and 90 days, by office</caption>
+          <thead><tr><th scope="col">Office</th><th scope="col">Reports</th><th scope="col">Within 30 days</th><th scope="col">Within 60 days</th><th scope="col">Within 90 days</th></tr></thead>
+          <tbody><tr><td colspan="5">Loading community cohorts&hellip;</td></tr></tbody>
+        </table>
+      </div>
+      <p class="small-note" id="cohort-note">A group with fewer than 10 reports is shown as insufficient data, never as zero.</p>
+      <script src="/scripts/cohort.js" defer></script>
     </section>
 
     <section>
@@ -1486,6 +1525,12 @@ function pressPage(data) {
       <div class="study-stat"><span class="status-kicker">Archived dated reports</span><strong>${num(archive.datedCount)}</strong><span>${esc(shortDate(archive.datedEarliest))} to ${esc(shortDate(archive.datedLatest))}</span></div>
       <div class="study-stat"><span class="status-kicker">Public files</span><strong>JSON</strong><span>No account, no paywall</span></div>
     </div>
+
+    <section>
+      <h2>Live chart: approval share by office</h2>
+      ${approvalChart(data)}
+      <p class="small-note">The chart is an SVG generated from the latest published file, so it moves with the data. A screenshot in an article can be checked against <a href="/data-study">the data study</a>. The tracker's compilation may be reused with attribution; the underlying decisions remain the offices' publications.</p>
+    </section>
 
     <section>
       <h2>What the tracker records</h2>
@@ -1641,6 +1686,13 @@ function embedPage(data) {
       <p class="small-note">Badges are rebuilt from the public manifest at deploy time. They are static snapshots, not a live feed; the current/check-status label is the quickest way to see whether the underlying office data is fresh.</p>
     </section>
 
+    <section id="partner-directory">
+      <h2>Partner directory</h2>
+      <p>Universities, advisers and community sites that embed the badge can opt in to this list. A listing is not an endorsement, and the tracker does not track the embed.</p>
+      <div id="partner-directory-list" class="partner-directory">Loading partner directory&hellip;</div>
+      <p class="small-note">To be listed, send the page where the badge appears through the <a href="/contact">contact form</a>. The list records the page, not a person or an email address.</p>
+    </section>
+
     <section>
       <h2>What the badge says</h2>
       <ul class="study-list">
@@ -1650,7 +1702,8 @@ function embedPage(data) {
         <li><strong>No personal data</strong> — application numbers never appear in the image or its URL.</li>
       </ul>
       <p class="page-nav"><a href="/data-study">Data study</a> &middot; <a href="/press">Press &amp; citation</a> &middot; <a href="/reports">Report archive</a></p>
-    </section>`;
+    </section>
+    <script src="/scripts/partner-directory.js" defer></script>`;
 
   return shell({
     route: '/embed',

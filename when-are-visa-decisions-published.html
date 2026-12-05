@@ -69,7 +69,6 @@
           <div class="sitebar-more-panel">
             <a href="/status">Data status</a>
             <a href="/monthly-report">Monthly report</a>
-            <a href="/data-study">Data study</a>
             <a href="/reports">Report archive</a>
             <a href="/when-are-visa-decisions-published" aria-current="page">Publication schedule</a>
             <a href="/refusal-reasons">Refusal reasons</a>
@@ -82,7 +81,6 @@
             <a href="/contact">Contact</a>
             <a href="/privacy">Privacy</a>
             <a href="/terms">Terms</a>
-            <a href="/agent-widget">Agent widget</a>
             <a href="/seasonal">Seasonal guides</a>
           </div>
         </details>
@@ -124,7 +122,6 @@
           <p class="sitebar-mobile-title">More</p>
           <a href="/status">Data status</a>
           <a href="/monthly-report">Monthly report</a>
-          <a href="/data-study">Data study</a>
           <a href="/reports">Report archive</a>
           <a href="/when-are-visa-decisions-published" aria-current="page">Publication schedule</a>
           <a href="/refusal-reasons">Refusal reasons</a>
@@ -137,7 +134,6 @@
           <a href="/contact">Contact</a>
           <a href="/privacy">Privacy</a>
           <a href="/terms">Terms</a>
-          <a href="/agent-widget">Agent widget</a>
           <a href="/seasonal">Seasonal guides</a>
           <p class="sitebar-mobile-title">Preferences</p>
           <div class="sitebar-pref-row">
@@ -172,6 +168,28 @@
     <p class="callout"><strong>Expectations, not promises.</strong> A public holiday, a local closure, a broken file link or a late upload can move any date. The office's own page is always the authority. Where a window has passed without a new file, the table says “due since” and also shows the next expected window; missed windows are not rolled forward.</p>
 
     <section>
+      <h2>What a report date is, and what it is not</h2>
+      <figure class="date-diagram">
+        <svg viewBox="0 0 720 180" role="img" aria-labelledby="date-diagram-title date-diagram-desc">
+          <title id="date-diagram-title">Three different dates in one published file</title>
+          <desc id="date-diagram-desc">A decision date inside the file, the report date printed on the file, and the time the tracker observed it are separate.</desc>
+          <line x1="60" y1="100" x2="660" y2="100" stroke="#9ca3af" stroke-width="2" />
+          <circle cx="120" cy="100" r="8" fill="#059669" />
+          <circle cx="360" cy="100" r="8" fill="#0ea5e9" />
+          <circle cx="600" cy="100" r="8" fill="#f59e0b" />
+          <text x="120" y="70" text-anchor="middle" font-size="15" font-weight="700" fill="currentColor">Decision date</text>
+          <text x="120" y="132" text-anchor="middle" font-size="13" fill="currentColor">Inside the file</text>
+          <text x="360" y="70" text-anchor="middle" font-size="15" font-weight="700" fill="currentColor">Report date</text>
+          <text x="360" y="132" text-anchor="middle" font-size="13" fill="currentColor">Printed on the file</text>
+          <text x="600" y="70" text-anchor="middle" font-size="15" font-weight="700" fill="currentColor">Tracker observed</text>
+          <text x="600" y="132" text-anchor="middle" font-size="13" fill="currentColor">When the tracker read it</text>
+        </svg>
+        <figcaption>The decision date is when the office says it decided. The report date is the period the file covers. The observation time is when the tracker managed to read the file. They are usually days apart.</figcaption>
+      </figure>
+      <p>A report date is not the date you applied, and it is not the date your passport is ready. It is the date printed on the office's file, or the end of the period that file covers. The decision date on a row is when that decision was made. The tracker's observation time is when the file was first read and archived. A file published on Monday can contain decisions from the previous week, and a tracker observation can lag the report date by hours or days.</p>
+    </section>
+
+    <section>
       <h2>Expected next publication by office</h2>
       <div class="table-wrap" role="region" aria-label="Expected publication windows" tabindex="0">
         <table class="office-table stack-table">
@@ -181,44 +199,44 @@
         <tr data-freshness-slug="new-delhi" data-freshness-view="schedule">
           <th scope="row"><a href="/new-delhi-visa-decisions">New Delhi</a></th>
           <td data-label="Usual pattern">Each weekday morning, usually by about 11:00 IST</td>
-          <td data-label="Latest report"><time datetime="2026-12-03">3 December 2026</time><br><span class="small-note" data-freshness-age>1 day old at last build</span></td>
-          <td data-label="Expected next file" data-freshness-expected><strong>Friday 4 December 2026</strong><br><span class="small-note">Expected, not guaranteed</span></td>
-          <td data-label="Check health" data-freshness-check><span class="status-pill">Official</span><br><span class="small-note">Last successful <time datetime="2026-12-04T08:46:21.767Z" data-iv-time="2026-12-04T08:46:21.767Z" data-iv-time-format="full">4 Dec 2026, 08:46 UTC</time></span><br><span class="small-note">Last attempt <time datetime="2026-12-04T15:15:32.774Z" data-iv-time="2026-12-04T15:15:32.774Z" data-iv-time-format="full">4 Dec 2026, 15:15 UTC</time></span><br><a class="small-note" href="/status#office-coverage">Office coverage</a></td>
+          <td data-label="Latest report"><time datetime="2026-12-03">3 December 2026</time><br><span class="small-note" data-freshness-age>2 days old at last build</span></td>
+          <td data-label="Expected next file" data-freshness-expected><strong>Due since Friday 4 December 2026 — not yet published</strong><br><span class="small-note">Next expected Monday 7 December 2026</span></td>
+          <td data-label="Check health" data-freshness-check><span class="status-pill is-warn">Report overdue</span><br><span class="small-note">Last successful <time datetime="2026-12-04T08:46:21.767Z" data-iv-time="2026-12-04T08:46:21.767Z" data-iv-time-format="full">4 Dec 2026, 08:46 UTC</time></span><br><span class="small-note">Last attempt <time datetime="2026-12-05T10:36:12.998Z" data-iv-time="2026-12-05T10:36:12.998Z" data-iv-time-format="full">5 Dec 2026, 10:36 UTC</time></span><br><a class="small-note" href="/status#office-coverage">Office coverage</a></td>
         </tr>
         <tr data-freshness-slug="beijing" data-freshness-view="schedule">
           <th scope="row"><a href="/beijing-visa-decisions">Beijing</a></th>
           <td data-label="Usual pattern">Irregular snapshots; no fixed publication schedule</td>
-          <td data-label="Latest report"><time datetime="2026-12-01">1 December 2026</time><br><span class="small-note" data-freshness-age>3 days old at last build</span></td>
+          <td data-label="Latest report"><time datetime="2026-12-01">1 December 2026</time><br><span class="small-note" data-freshness-age>4 days old at last build</span></td>
           <td data-label="Expected next file" data-freshness-expected>No fixed date</td>
-          <td data-label="Check health" data-freshness-check><span class="status-pill">Snapshot</span><br><span class="small-note">Last successful <time datetime="2026-12-02T08:48:37.150Z" data-iv-time="2026-12-02T08:48:37.150Z" data-iv-time-format="full">2 Dec 2026, 08:48 UTC</time></span><br><span class="small-note">Last attempt <time datetime="2026-12-04T15:15:32.774Z" data-iv-time="2026-12-04T15:15:32.774Z" data-iv-time-format="full">4 Dec 2026, 15:15 UTC</time></span><br><a class="small-note" href="/status#office-coverage">Office coverage</a></td>
+          <td data-label="Check health" data-freshness-check><span class="status-pill">Snapshot</span><br><span class="small-note">Last successful <time datetime="2026-12-02T08:48:37.150Z" data-iv-time="2026-12-02T08:48:37.150Z" data-iv-time-format="full">2 Dec 2026, 08:48 UTC</time></span><br><span class="small-note">Last attempt <time datetime="2026-12-05T10:36:12.998Z" data-iv-time="2026-12-05T10:36:12.998Z" data-iv-time-format="full">5 Dec 2026, 10:36 UTC</time></span><br><a class="small-note" href="/status#office-coverage">Office coverage</a></td>
         </tr>
         <tr data-freshness-slug="abu-dhabi" data-freshness-view="schedule">
           <th scope="row"><a href="/abu-dhabi-visa-decisions">Abu Dhabi</a></th>
           <td data-label="Usual pattern">Weekly report, usually with a Friday period end</td>
-          <td data-label="Latest report"><time datetime="2026-12-04">4 December 2026</time><br><span class="small-note" data-freshness-age>0 days old at last build</span></td>
+          <td data-label="Latest report"><time datetime="2026-12-04">4 December 2026</time><br><span class="small-note" data-freshness-age>1 day old at last build</span></td>
           <td data-label="Expected next file" data-freshness-expected><strong>Friday 11 December 2026</strong><br><span class="small-note">Expected, not guaranteed</span></td>
-          <td data-label="Check health" data-freshness-check><span class="status-pill">Official</span><br><span class="small-note">Last successful <time datetime="2026-12-04T15:14:57.508Z" data-iv-time="2026-12-04T15:14:57.508Z" data-iv-time-format="full">4 Dec 2026, 15:14 UTC</time></span><br><span class="small-note">Last attempt <time datetime="2026-12-04T15:15:32.774Z" data-iv-time="2026-12-04T15:15:32.774Z" data-iv-time-format="full">4 Dec 2026, 15:15 UTC</time></span><br><a class="small-note" href="/status#office-coverage">Office coverage</a></td>
+          <td data-label="Check health" data-freshness-check><span class="status-pill">Official</span><br><span class="small-note">Last successful <time datetime="2026-12-04T15:14:57.508Z" data-iv-time="2026-12-04T15:14:57.508Z" data-iv-time-format="full">4 Dec 2026, 15:14 UTC</time></span><br><span class="small-note">Last attempt <time datetime="2026-12-05T10:36:12.998Z" data-iv-time="2026-12-05T10:36:12.998Z" data-iv-time-format="full">5 Dec 2026, 10:36 UTC</time></span><br><a class="small-note" href="/status#office-coverage">Office coverage</a></td>
         </tr>
         <tr data-freshness-slug="abuja" data-freshness-view="schedule">
           <th scope="row"><a href="/abuja-visa-decisions">Abuja</a></th>
           <td data-label="Usual pattern">Weekly report; publication dates vary</td>
-          <td data-label="Latest report"><time datetime="2026-11-21">21 November 2026</time><br><span class="small-note" data-freshness-age>13 days old at last build</span></td>
-          <td data-label="Expected next file" data-freshness-expected><strong>Due since Saturday 28 November 2026 — not yet published</strong><br><span class="small-note">Next expected Saturday 5 December 2026</span></td>
-          <td data-label="Check health" data-freshness-check><span class="status-pill is-warn">Report overdue</span><br><span class="small-note">Last successful <time datetime="2026-12-01T23:41:28.454Z" data-iv-time="2026-12-01T23:41:28.454Z" data-iv-time-format="full">1 Dec 2026, 23:41 UTC</time></span><br><span class="small-note">Last attempt <time datetime="2026-12-04T15:15:32.774Z" data-iv-time="2026-12-04T15:15:32.774Z" data-iv-time-format="full">4 Dec 2026, 15:15 UTC</time></span><br><a class="small-note" href="/status#office-coverage">Office coverage</a></td>
+          <td data-label="Latest report"><time datetime="2026-11-21">21 November 2026</time><br><span class="small-note" data-freshness-age>14 days old at last build</span></td>
+          <td data-label="Expected next file" data-freshness-expected><strong>Due since Saturday 28 November 2026 — not yet published</strong><br><span class="small-note">Next expected Saturday 12 December 2026</span></td>
+          <td data-label="Check health" data-freshness-check><span class="status-pill is-warn">Report overdue</span><br><span class="small-note">Last successful <time datetime="2026-12-01T23:41:28.454Z" data-iv-time="2026-12-01T23:41:28.454Z" data-iv-time-format="full">1 Dec 2026, 23:41 UTC</time></span><br><span class="small-note">Last attempt <time datetime="2026-12-05T10:36:12.998Z" data-iv-time="2026-12-05T10:36:12.998Z" data-iv-time-format="full">5 Dec 2026, 10:36 UTC</time></span><br><a class="small-note" href="/status#office-coverage">Office coverage</a></td>
         </tr>
         <tr data-freshness-slug="ankara" data-freshness-view="schedule">
           <th scope="row"><a href="/ankara-visa-decisions">Ankara</a></th>
           <td data-label="Usual pattern">Weekly report, usually with a Sunday period end</td>
-          <td data-label="Latest report"><time datetime="2026-11-29">29 November 2026</time><br><span class="small-note" data-freshness-age>5 days old at last build</span></td>
+          <td data-label="Latest report"><time datetime="2026-11-29">29 November 2026</time><br><span class="small-note" data-freshness-age>6 days old at last build</span></td>
           <td data-label="Expected next file" data-freshness-expected><strong>Sunday 6 December 2026</strong><br><span class="small-note">Expected, not guaranteed</span></td>
-          <td data-label="Check health" data-freshness-check><span class="status-pill">Official</span><br><span class="small-note">Last successful <time datetime="2026-12-01T23:41:28.868Z" data-iv-time="2026-12-01T23:41:28.868Z" data-iv-time-format="full">1 Dec 2026, 23:41 UTC</time></span><br><span class="small-note">Last attempt <time datetime="2026-12-04T15:15:32.774Z" data-iv-time="2026-12-04T15:15:32.774Z" data-iv-time-format="full">4 Dec 2026, 15:15 UTC</time></span><br><a class="small-note" href="/status#office-coverage">Office coverage</a></td>
+          <td data-label="Check health" data-freshness-check><span class="status-pill">Official</span><br><span class="small-note">Last successful <time datetime="2026-12-01T23:41:28.868Z" data-iv-time="2026-12-01T23:41:28.868Z" data-iv-time-format="full">1 Dec 2026, 23:41 UTC</time></span><br><span class="small-note">Last attempt <time datetime="2026-12-05T10:36:12.998Z" data-iv-time="2026-12-05T10:36:12.998Z" data-iv-time-format="full">5 Dec 2026, 10:36 UTC</time></span><br><a class="small-note" href="/status#office-coverage">Office coverage</a></td>
         </tr>
         <tr data-freshness-slug="dublin" data-freshness-view="schedule">
           <th scope="row"><a href="/dublin-visa-decisions">Dublin</a></th>
           <td data-label="Usual pattern">Every Tuesday</td>
-          <td data-label="Latest report"><time datetime="2026-11-30">30 November 2026</time><br><span class="small-note" data-freshness-age>4 days old at last build</span></td>
+          <td data-label="Latest report"><time datetime="2026-11-30">30 November 2026</time><br><span class="small-note" data-freshness-age>5 days old at last build</span></td>
           <td data-label="Expected next file" data-freshness-expected><strong>Due since Tuesday 1 December 2026 — not yet published</strong><br><span class="small-note">Next expected Tuesday 8 December 2026</span></td>
-          <td data-label="Check health" data-freshness-check><span class="status-pill is-error">Source unavailable</span><br><span class="small-note">Last successful <time datetime="2026-11-30T10:19:32.968Z" data-iv-time="2026-11-30T10:19:32.968Z" data-iv-time-format="full">30 Nov 2026, 10:19 UTC</time></span><br><span class="small-note">Last attempt <time datetime="2026-12-04T15:15:32.774Z" data-iv-time="2026-12-04T15:15:32.774Z" data-iv-time-format="full">4 Dec 2026, 15:15 UTC</time></span><br><a class="small-note" href="/status#office-coverage">Office coverage</a></td>
+          <td data-label="Check health" data-freshness-check><span class="status-pill is-error">Source unavailable</span><br><span class="small-note">Last successful <time datetime="2026-11-30T10:19:32.968Z" data-iv-time="2026-11-30T10:19:32.968Z" data-iv-time-format="full">30 Nov 2026, 10:19 UTC</time></span><br><span class="small-note">Last attempt <time datetime="2026-12-05T10:36:12.998Z" data-iv-time="2026-12-05T10:36:12.998Z" data-iv-time-format="full">5 Dec 2026, 10:36 UTC</time></span><br><a class="small-note" href="/status#office-coverage">Office coverage</a></td>
         </tr>
           </tbody>
         </table>
@@ -377,11 +395,12 @@
         </tr>
           </tbody>
         </table>
+        <p class="table-cite">Source: the tracker's archived observations of the official office files. Cite: Parth Soni, <em>Irish Visa Decision Tracker</em>, https://irishvisaupdatetracker.pages.dev/data.</p>
       </div></section><section class="freshness-footer" data-freshness-footer aria-labelledby="freshness-footer-title">
       <h2 id="freshness-footer-title">Dates and provenance</h2>
       <p class="small-note"><strong>Latest office publications:</strong> 21 November 2026 to 4 December 2026 &middot;
         <strong>Last office file check:</strong> <time datetime="2026-12-04T15:14:57.508Z" data-iv-time="2026-12-04T15:14:57.508Z" data-iv-time-format="full">4 Dec 2026, 15:14 UTC</time> &middot;
-        <strong>Last attempt:</strong> <time datetime="2026-12-04T15:15:32.774Z" data-iv-time="2026-12-04T15:15:32.774Z" data-iv-time-format="full">4 Dec 2026, 15:15 UTC</time>.</p>
+        <strong>Last attempt:</strong> <time datetime="2026-12-05T10:36:12.998Z" data-iv-time="2026-12-05T10:36:12.998Z" data-iv-time-format="full">5 Dec 2026, 10:36 UTC</time>.</p>
       <div class="table-wrap" role="region" aria-label="Official publication and check provenance" tabindex="0">
         <table class="office-table stack-table">
           <caption>Each office keeps its report date, official data-through date and tracker observations separate</caption>
@@ -392,15 +411,15 @@
           <td data-label="Latest official report"><time datetime="2026-12-03">3 December 2026</time></td>
           <td data-label="Official data through"><time datetime="2026-12-03">3 December 2026</time><br><span class="small-note" data-observation="tracker">Tracker observed through 4 December 2026</span></td>
           <td data-label="Last office file check"><time datetime="2026-12-04T08:46:21.767Z" data-iv-time="2026-12-04T08:46:21.767Z" data-iv-time-format="full">4 Dec 2026, 08:46 UTC</time></td>
-          <td data-label="Last attempt"><time datetime="2026-12-04T15:15:32.774Z" data-iv-time="2026-12-04T15:15:32.774Z" data-iv-time-format="full">4 Dec 2026, 15:15 UTC</time></td>
-          <td data-label="Next expected">Expected 7 December 2026</td>
+          <td data-label="Last attempt"><time datetime="2026-12-05T10:36:12.998Z" data-iv-time="2026-12-05T10:36:12.998Z" data-iv-time-format="full">5 Dec 2026, 10:36 UTC</time></td>
+          <td data-label="Next expected">Due since 4 December 2026; next 7 December 2026</td>
         </tr>
         <tr>
           <th scope="row"><a href="/beijing-visa-decisions">Beijing</a></th>
           <td data-label="Latest official report"><time datetime="2026-12-01">1 December 2026</time></td>
           <td data-label="Official data through"><time datetime="2026-12-01">1 December 2026</time></td>
           <td data-label="Last office file check"><time datetime="2026-12-02T08:48:37.150Z" data-iv-time="2026-12-02T08:48:37.150Z" data-iv-time-format="full">2 Dec 2026, 08:48 UTC</time></td>
-          <td data-label="Last attempt"><time datetime="2026-12-04T15:15:32.774Z" data-iv-time="2026-12-04T15:15:32.774Z" data-iv-time-format="full">4 Dec 2026, 15:15 UTC</time></td>
+          <td data-label="Last attempt"><time datetime="2026-12-05T10:36:12.998Z" data-iv-time="2026-12-05T10:36:12.998Z" data-iv-time-format="full">5 Dec 2026, 10:36 UTC</time></td>
           <td data-label="Next expected">No fixed date</td>
         </tr>
         <tr>
@@ -408,7 +427,7 @@
           <td data-label="Latest official report"><time datetime="2026-12-04">4 December 2026</time></td>
           <td data-label="Official data through"><time datetime="2026-12-04">4 December 2026</time></td>
           <td data-label="Last office file check"><time datetime="2026-12-04T15:14:57.508Z" data-iv-time="2026-12-04T15:14:57.508Z" data-iv-time-format="full">4 Dec 2026, 15:14 UTC</time></td>
-          <td data-label="Last attempt"><time datetime="2026-12-04T15:15:32.774Z" data-iv-time="2026-12-04T15:15:32.774Z" data-iv-time-format="full">4 Dec 2026, 15:15 UTC</time></td>
+          <td data-label="Last attempt"><time datetime="2026-12-05T10:36:12.998Z" data-iv-time="2026-12-05T10:36:12.998Z" data-iv-time-format="full">5 Dec 2026, 10:36 UTC</time></td>
           <td data-label="Next expected">Expected 11 December 2026</td>
         </tr>
         <tr>
@@ -416,15 +435,15 @@
           <td data-label="Latest official report"><time datetime="2026-11-21">21 November 2026</time></td>
           <td data-label="Official data through"><time datetime="2026-11-21">21 November 2026</time></td>
           <td data-label="Last office file check"><time datetime="2026-12-01T23:41:28.454Z" data-iv-time="2026-12-01T23:41:28.454Z" data-iv-time-format="full">1 Dec 2026, 23:41 UTC</time></td>
-          <td data-label="Last attempt"><time datetime="2026-12-04T15:15:32.774Z" data-iv-time="2026-12-04T15:15:32.774Z" data-iv-time-format="full">4 Dec 2026, 15:15 UTC</time></td>
-          <td data-label="Next expected">Due since 28 November 2026; next 5 December 2026</td>
+          <td data-label="Last attempt"><time datetime="2026-12-05T10:36:12.998Z" data-iv-time="2026-12-05T10:36:12.998Z" data-iv-time-format="full">5 Dec 2026, 10:36 UTC</time></td>
+          <td data-label="Next expected">Due since 28 November 2026; next 12 December 2026</td>
         </tr>
         <tr>
           <th scope="row"><a href="/ankara-visa-decisions">Ankara</a></th>
           <td data-label="Latest official report"><time datetime="2026-11-29">29 November 2026</time></td>
           <td data-label="Official data through"><time datetime="2026-11-29">29 November 2026</time></td>
           <td data-label="Last office file check"><time datetime="2026-12-01T23:41:28.868Z" data-iv-time="2026-12-01T23:41:28.868Z" data-iv-time-format="full">1 Dec 2026, 23:41 UTC</time></td>
-          <td data-label="Last attempt"><time datetime="2026-12-04T15:15:32.774Z" data-iv-time="2026-12-04T15:15:32.774Z" data-iv-time-format="full">4 Dec 2026, 15:15 UTC</time></td>
+          <td data-label="Last attempt"><time datetime="2026-12-05T10:36:12.998Z" data-iv-time="2026-12-05T10:36:12.998Z" data-iv-time-format="full">5 Dec 2026, 10:36 UTC</time></td>
           <td data-label="Next expected">Expected 6 December 2026</td>
         </tr>
         <tr>
@@ -432,11 +451,12 @@
           <td data-label="Latest official report"><time datetime="2026-11-30">30 November 2026</time></td>
           <td data-label="Official data through"><time datetime="2026-11-30">30 November 2026</time></td>
           <td data-label="Last office file check"><time datetime="2026-11-30T10:19:32.968Z" data-iv-time="2026-11-30T10:19:32.968Z" data-iv-time-format="full">30 Nov 2026, 10:19 UTC</time></td>
-          <td data-label="Last attempt"><time datetime="2026-12-04T15:15:32.774Z" data-iv-time="2026-12-04T15:15:32.774Z" data-iv-time-format="full">4 Dec 2026, 15:15 UTC</time></td>
+          <td data-label="Last attempt"><time datetime="2026-12-05T10:36:12.998Z" data-iv-time="2026-12-05T10:36:12.998Z" data-iv-time-format="full">5 Dec 2026, 10:36 UTC</time></td>
           <td data-label="Next expected">Due since 1 December 2026; next 8 December 2026</td>
         </tr>
           </tbody>
         </table>
+        <p class="table-cite">Source: the official office decision files and the tracker's own checks. Cite: Parth Soni, <em>Irish Visa Decision Tracker</em>, https://irishvisaupdatetracker.pages.dev/data.</p>
       </div>
       <details class="freshness-glossary">
         <summary>What these dates mean</summary>
@@ -468,11 +488,8 @@
           <li><a href="/data">Open data</a></li>
           <li><a href="/about#method">Method &amp; sources</a></li>
           <li><a href="/monthly-report">Monthly report</a></li>
-          <li><a href="/data-study">Data study</a></li>
           <li><a href="/reports">Report archive</a></li>
           <li><a href="/when-are-visa-decisions-published">Publication schedule</a></li>
-          <li><a href="/press">Press &amp; citation</a></li>
-          <li><a href="/whats-new">What’s new</a></li>
           <li><a href="/embed">Embed badge</a></li>
         </ul>
       </div>
@@ -492,6 +509,7 @@
           <li><a href="/methodology">Methodology</a></li>
           <li><a href="/find-my-office">Find my office</a></li>
           <li><a href="/bulk-tools">Bulk check</a></li>
+          <li><a href="/my-case">My case</a></li>
           <li><a href="/contact">Contact</a></li>
           <li><a href="/privacy">Privacy</a></li>
           <li><a href="/terms">Terms</a></li>
@@ -500,7 +518,7 @@
       </div>
     </div>
     <div class="sitebar-footer-bottom">
-      <p class="sitebar-footer-index"><strong>All pages index:</strong> <a href="/all-pages">every office, report and guide</a> &middot; <a href="/sitemap.xml">XML sitemap</a></p>
+      <p class="sitebar-footer-index"><strong>Sitemap:</strong> <a href="/sitemap.xml">every office, report and guide</a></p>
       <p>&copy; 2026 Parth Soni &middot; Dublin, Ireland</p>
     </div>
   </footer>

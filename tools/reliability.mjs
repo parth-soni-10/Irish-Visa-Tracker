@@ -55,18 +55,6 @@ export const STREAMS = [
     kind: 'stamp',
   },
   {
-    id: 'community-timelines',
-    name: 'Community timelines',
-    data_file: 'community_timelines.json',
-    meta_file: 'community_timelines_meta.json',
-    cadence_days: 1,
-    expected_runs_per_day: 1,
-    source: 'community submissions',
-    workflow: 'timelines.yml',
-    runbook: 'docs/runbooks/community-timelines.md',
-    kind: 'sync',
-  },
-  {
     id: 'source-contract',
     name: 'Source contract probe',
     data_file: 'source-contracts.json',

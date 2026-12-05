@@ -1,0 +1,1105 @@
+{
+  "note": "Shape of the live D1 database, recorded from the 2026-12-05 export. A fresh runMigrations() must produce exactly this.",
+  "captured_from": "d1-export 2026-12-05 (ledger 1-6)",
+  "tables": {
+    "client_errors": {
+      "columns": [
+        {
+          "name": "created_at",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt": "datetime('now')",
+          "pk": 0
+        },
+        {
+          "name": "id",
+          "type": "INTEGER",
+          "notnull": 0,
+          "dflt": null,
+          "pk": 1
+        },
+        {
+          "name": "kind",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt": null,
+          "pk": 0
+        },
+        {
+          "name": "path",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt": null,
+          "pk": 0
+        }
+      ],
+      "indexes": [
+        {
+          "name": "idx_client_errors_created",
+          "unique": 0,
+          "origin": "c",
+          "columns": [
+            "created_at"
+          ]
+        }
+      ]
+    },
+    "conversion_events": {
+      "columns": [
+        {
+          "name": "application_number",
+          "type": "TEXT",
+          "notnull": 0,
+          "dflt": null,
+          "pk": 0
+        },
+        {
+          "name": "created_at",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt": "datetime('now')",
+          "pk": 0
+        },
+        {
+          "name": "device",
+          "type": "TEXT",
+          "notnull": 0,
+          "dflt": null,
+          "pk": 0
+        },
+        {
+          "name": "event",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt": null,
+          "pk": 0
+        },
+        {
+          "name": "id",
+          "type": "INTEGER",
+          "notnull": 0,
+          "dflt": null,
+          "pk": 1
+        },
+        {
+          "name": "office",
+          "type": "TEXT",
+          "notnull": 0,
+          "dflt": null,
+          "pk": 0
+        },
+        {
+          "name": "session_id",
+          "type": "TEXT",
+          "notnull": 0,
+          "dflt": null,
+          "pk": 0
+        },
+        {
+          "name": "source",
+          "type": "TEXT",
+          "notnull": 0,
+          "dflt": null,
+          "pk": 0
+        }
+      ],
+      "indexes": [
+        {
+          "name": "idx_conversion_events_event",
+          "unique": 0,
+          "origin": "c",
+          "columns": [
+            "event",
+            "created_at"
+          ]
+        },
+        {
+          "name": "idx_conversion_events_session",
+          "unique": 0,
+          "origin": "c",
+          "columns": [
+            "session_id",
+            "created_at"
+          ]
+        }
+      ]
+    },
+    "embassy_config": {
+      "columns": [
+        {
+          "name": "countries",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt": null,
+          "pk": 0
+        },
+        {
+          "name": "decision_cols",
+          "type": "TEXT",
+          "notnull": 0,
+          "dflt": null,
+          "pk": 0
+        },
+        {
+          "name": "enabled",
+          "type": "INTEGER",
+          "notnull": 1,
+          "dflt": "1",
+          "pk": 0
+        },
+        {
+          "name": "flag",
+          "type": "TEXT",
+          "notnull": 0,
+          "dflt": null,
+          "pk": 0
+        },
+        {
+          "name": "name",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt": null,
+          "pk": 0
+        },
+        {
+          "name": "parser",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt": null,
+          "pk": 0
+        },
+        {
+          "name": "schedule",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt": null,
+          "pk": 0
+        },
+        {
+          "name": "slug",
+          "type": "TEXT",
+          "notnull": 0,
+          "dflt": null,
+          "pk": 1
+        },
+        {
+          "name": "source",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt": null,
+          "pk": 0
+        },
+        {
+          "name": "updated_at",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt": "datetime('now')",
+          "pk": 0
+        },
+        {
+          "name": "url",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt": null,
+          "pk": 0
+        }
+      ],
+      "indexes": [
+        {
+          "name": "sqlite_autoindex_embassy_config_1",
+          "unique": 1,
+          "origin": "pk",
+          "columns": [
+            "slug"
+          ]
+        }
+      ]
+    },
+    "feedback_notify_chats": {
+      "columns": [
+        {
+          "name": "added_at",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt": "datetime('now')",
+          "pk": 0
+        },
+        {
+          "name": "chat_id",
+          "type": "TEXT",
+          "notnull": 0,
+          "dflt": null,
+          "pk": 1
+        }
+      ],
+      "indexes": [
+        {
+          "name": "sqlite_autoindex_feedback_notify_chats_1",
+          "unique": 1,
+          "origin": "pk",
+          "columns": [
+            "chat_id"
+          ]
+        }
+      ]
+    },
+    "office_subscriptions": {
+      "columns": [
+        {
+          "name": "chat_id",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt": null,
+          "pk": 1
+        },
+        {
+          "name": "created_at",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt": "datetime('now')",
+          "pk": 0
+        },
+        {
+          "name": "last_report_date",
+          "type": "TEXT",
+          "notnull": 0,
+          "dflt": null,
+          "pk": 0
+        },
+        {
+          "name": "office",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt": null,
+          "pk": 2
+        }
+      ],
+      "indexes": [
+        {
+          "name": "sqlite_autoindex_office_subscriptions_1",
+          "unique": 1,
+          "origin": "pk",
+          "columns": [
+            "chat_id",
+            "office"
+          ]
+        }
+      ]
+    },
+    "prediction_feedback": {
+      "columns": [
+        {
+          "name": "actual_days",
+          "type": "INTEGER",
+          "notnull": 1,
+          "dflt": null,
+          "pk": 0
+        },
+        {
+          "name": "application_date",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt": null,
+          "pk": 0
+        },
+        {
+          "name": "baseline_days",
+          "type": "INTEGER",
+          "notnull": 1,
+          "dflt": null,
+          "pk": 0
+        },
+        {
+          "name": "baseline_error",
+          "type": "INTEGER",
+          "notnull": 1,
+          "dflt": null,
+          "pk": 0
+        },
+        {
+          "name": "created_at",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt": "datetime('now')",
+          "pk": 0
+        },
+        {
+          "name": "decision_date",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt": null,
+          "pk": 0
+        },
+        {
+          "name": "id",
+          "type": "INTEGER",
+          "notnull": 0,
+          "dflt": null,
+          "pk": 1
+        },
+        {
+          "name": "model_version",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt": null,
+          "pk": 0
+        },
+        {
+          "name": "office",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt": null,
+          "pk": 0
+        },
+        {
+          "name": "source_submission_id",
+          "type": "INTEGER",
+          "notnull": 0,
+          "dflt": null,
+          "pk": 0
+        },
+        {
+          "name": "visa_type",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt": null,
+          "pk": 0
+        },
+        {
+          "name": "within_14_days",
+          "type": "INTEGER",
+          "notnull": 1,
+          "dflt": "0",
+          "pk": 0
+        }
+      ],
+      "indexes": [
+        {
+          "name": "idx_prediction_feedback_model",
+          "unique": 0,
+          "origin": "c",
+          "columns": [
+            "model_version",
+            "created_at"
+          ]
+        },
+        {
+          "name": "idx_prediction_feedback_source",
+          "unique": 1,
+          "origin": "c",
+          "columns": [
+            "source_submission_id"
+          ]
+        }
+      ]
+    },
+    "push_subscriptions": {
+      "columns": [
+        {
+          "name": "application_number",
+          "type": "TEXT",
+          "notnull": 0,
+          "dflt": null,
+          "pk": 0
+        },
+        {
+          "name": "auth",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt": null,
+          "pk": 0
+        },
+        {
+          "name": "created_at",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt": "datetime('now')",
+          "pk": 0
+        },
+        {
+          "name": "email",
+          "type": "TEXT",
+          "notnull": 0,
+          "dflt": null,
+          "pk": 0
+        },
+        {
+          "name": "embassy",
+          "type": "TEXT",
+          "notnull": 0,
+          "dflt": null,
+          "pk": 0
+        },
+        {
+          "name": "embassy_slug",
+          "type": "TEXT",
+          "notnull": 0,
+          "dflt": null,
+          "pk": 0
+        },
+        {
+          "name": "endpoint",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt": null,
+          "pk": 0
+        },
+        {
+          "name": "first_alert_sent",
+          "type": "TEXT",
+          "notnull": 0,
+          "dflt": null,
+          "pk": 0
+        },
+        {
+          "name": "id",
+          "type": "INTEGER",
+          "notnull": 0,
+          "dflt": null,
+          "pk": 1
+        },
+        {
+          "name": "last_alert_sent",
+          "type": "TEXT",
+          "notnull": 0,
+          "dflt": null,
+          "pk": 0
+        },
+        {
+          "name": "p256dh",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt": null,
+          "pk": 0
+        },
+        {
+          "name": "user_id",
+          "type": "TEXT",
+          "notnull": 0,
+          "dflt": null,
+          "pk": 0
+        }
+      ],
+      "indexes": [
+        {
+          "name": "idx_push_app_embassy",
+          "unique": 0,
+          "origin": "c",
+          "columns": [
+            "application_number",
+            "embassy"
+          ]
+        },
+        {
+          "name": "idx_push_endpoint_app_office",
+          "unique": 1,
+          "origin": "c",
+          "columns": [
+            "endpoint",
+            "application_number",
+            "embassy_slug"
+          ]
+        }
+      ]
+    },
+    "rate_limits": {
+      "columns": [
+        {
+          "name": "bucket",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt": null,
+          "pk": 1
+        },
+        {
+          "name": "count",
+          "type": "INTEGER",
+          "notnull": 1,
+          "dflt": "0",
+          "pk": 0
+        },
+        {
+          "name": "subject",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt": null,
+          "pk": 2
+        },
+        {
+          "name": "updated_at",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt": "datetime('now')",
+          "pk": 0
+        },
+        {
+          "name": "window_start",
+          "type": "INTEGER",
+          "notnull": 1,
+          "dflt": null,
+          "pk": 3
+        }
+      ],
+      "indexes": [
+        {
+          "name": "idx_rate_limits_window",
+          "unique": 0,
+          "origin": "c",
+          "columns": [
+            "window_start"
+          ]
+        },
+        {
+          "name": "sqlite_autoindex_rate_limits_1",
+          "unique": 1,
+          "origin": "pk",
+          "columns": [
+            "bucket",
+            "subject",
+            "window_start"
+          ]
+        }
+      ]
+    },
+    "schema_migrations": {
+      "columns": [
+        {
+          "name": "applied_at",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt": "datetime('now')",
+          "pk": 0
+        },
+        {
+          "name": "checksum",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt": null,
+          "pk": 0
+        },
+        {
+          "name": "id",
+          "type": "INTEGER",
+          "notnull": 0,
+          "dflt": null,
+          "pk": 1
+        },
+        {
+          "name": "name",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt": null,
+          "pk": 0
+        }
+      ],
+      "indexes": []
+    },
+    "submissions": {
+      "columns": [
+        {
+          "name": "created_at",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt": "datetime('now')",
+          "pk": 0
+        },
+        {
+          "name": "fields",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt": null,
+          "pk": 0
+        },
+        {
+          "name": "form",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt": null,
+          "pk": 0
+        },
+        {
+          "name": "id",
+          "type": "INTEGER",
+          "notnull": 0,
+          "dflt": null,
+          "pk": 1
+        }
+      ],
+      "indexes": []
+    },
+    "telegram_links": {
+      "columns": [
+        {
+          "name": "application_number",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt": null,
+          "pk": 0
+        },
+        {
+          "name": "created_at",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt": "datetime('now')",
+          "pk": 0
+        },
+        {
+          "name": "embassy",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt": null,
+          "pk": 0
+        },
+        {
+          "name": "expires_at",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt": null,
+          "pk": 0
+        },
+        {
+          "name": "linked_at",
+          "type": "TEXT",
+          "notnull": 0,
+          "dflt": null,
+          "pk": 0
+        },
+        {
+          "name": "token",
+          "type": "TEXT",
+          "notnull": 0,
+          "dflt": null,
+          "pk": 1
+        }
+      ],
+      "indexes": [
+        {
+          "name": "sqlite_autoindex_telegram_links_1",
+          "unique": 1,
+          "origin": "pk",
+          "columns": [
+            "token"
+          ]
+        }
+      ]
+    },
+    "telegram_preferences": {
+      "columns": [
+        {
+          "name": "chat_id",
+          "type": "TEXT",
+          "notnull": 0,
+          "dflt": null,
+          "pk": 1
+        },
+        {
+          "name": "digest_frequency",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt": "'off'",
+          "pk": 0
+        },
+        {
+          "name": "digest_hour",
+          "type": "INTEGER",
+          "notnull": 1,
+          "dflt": "9",
+          "pk": 0
+        },
+        {
+          "name": "digest_started_at",
+          "type": "TEXT",
+          "notnull": 0,
+          "dflt": null,
+          "pk": 0
+        },
+        {
+          "name": "digest_timezone",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt": "'UTC'",
+          "pk": 0
+        },
+        {
+          "name": "last_digest_sent",
+          "type": "TEXT",
+          "notnull": 0,
+          "dflt": null,
+          "pk": 0
+        },
+        {
+          "name": "updated_at",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt": "datetime('now')",
+          "pk": 0
+        }
+      ],
+      "indexes": [
+        {
+          "name": "sqlite_autoindex_telegram_preferences_1",
+          "unique": 1,
+          "origin": "pk",
+          "columns": [
+            "chat_id"
+          ]
+        }
+      ]
+    },
+    "telegram_subscriptions": {
+      "columns": [
+        {
+          "name": "active",
+          "type": "INTEGER",
+          "notnull": 1,
+          "dflt": "1",
+          "pk": 0
+        },
+        {
+          "name": "application_number",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt": null,
+          "pk": 0
+        },
+        {
+          "name": "chat_id",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt": null,
+          "pk": 0
+        },
+        {
+          "name": "created_at",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt": "datetime('now')",
+          "pk": 0
+        },
+        {
+          "name": "embassy",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt": null,
+          "pk": 0
+        },
+        {
+          "name": "first_alert_sent",
+          "type": "TEXT",
+          "notnull": 0,
+          "dflt": null,
+          "pk": 0
+        },
+        {
+          "name": "id",
+          "type": "INTEGER",
+          "notnull": 0,
+          "dflt": null,
+          "pk": 1
+        },
+        {
+          "name": "immediate",
+          "type": "INTEGER",
+          "notnull": 1,
+          "dflt": "1",
+          "pk": 0
+        },
+        {
+          "name": "last_alert_sent",
+          "type": "TEXT",
+          "notnull": 0,
+          "dflt": null,
+          "pk": 0
+        }
+      ],
+      "indexes": [
+        {
+          "name": "idx_telegram_active",
+          "unique": 0,
+          "origin": "c",
+          "columns": [
+            "active"
+          ]
+        },
+        {
+          "name": "sqlite_autoindex_telegram_subscriptions_1",
+          "unique": 1,
+          "origin": "u",
+          "columns": [
+            "chat_id",
+            "application_number",
+            "embassy"
+          ]
+        }
+      ]
+    },
+    "vac_transit_rules": {
+      "columns": [
+        {
+          "name": "embassy_slug",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt": null,
+          "pk": 0
+        },
+        {
+          "name": "fee",
+          "type": "TEXT",
+          "notnull": 0,
+          "dflt": null,
+          "pk": 0
+        },
+        {
+          "name": "id",
+          "type": "INTEGER",
+          "notnull": 0,
+          "dflt": null,
+          "pk": 1
+        },
+        {
+          "name": "processing_time",
+          "type": "TEXT",
+          "notnull": 0,
+          "dflt": null,
+          "pk": 0
+        },
+        {
+          "name": "required_docs",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt": null,
+          "pk": 0
+        },
+        {
+          "name": "transit_exempt_countries",
+          "type": "TEXT",
+          "notnull": 0,
+          "dflt": null,
+          "pk": 0
+        },
+        {
+          "name": "transit_visa_required",
+          "type": "INTEGER",
+          "notnull": 0,
+          "dflt": "0",
+          "pk": 0
+        },
+        {
+          "name": "updated_at",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt": "datetime('now')",
+          "pk": 0
+        },
+        {
+          "name": "vac_address",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt": null,
+          "pk": 0
+        },
+        {
+          "name": "vac_city",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt": null,
+          "pk": 0
+        },
+        {
+          "name": "vac_email",
+          "type": "TEXT",
+          "notnull": 0,
+          "dflt": null,
+          "pk": 0
+        },
+        {
+          "name": "vac_hours",
+          "type": "TEXT",
+          "notnull": 0,
+          "dflt": null,
+          "pk": 0
+        },
+        {
+          "name": "vac_phone",
+          "type": "TEXT",
+          "notnull": 0,
+          "dflt": null,
+          "pk": 0
+        }
+      ],
+      "indexes": [
+        {
+          "name": "idx_vac_embassy",
+          "unique": 0,
+          "origin": "c",
+          "columns": [
+            "embassy_slug"
+          ]
+        }
+      ]
+    },
+    "visa_type_rules": {
+      "columns": [
+        {
+          "name": "confidence",
+          "type": "REAL",
+          "notnull": 1,
+          "dflt": "0.5",
+          "pk": 0
+        },
+        {
+          "name": "created_at",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt": "datetime('now')",
+          "pk": 0
+        },
+        {
+          "name": "embassy_slug",
+          "type": "TEXT",
+          "notnull": 0,
+          "dflt": null,
+          "pk": 0
+        },
+        {
+          "name": "id",
+          "type": "INTEGER",
+          "notnull": 0,
+          "dflt": null,
+          "pk": 1
+        },
+        {
+          "name": "is_active",
+          "type": "INTEGER",
+          "notnull": 1,
+          "dflt": "1",
+          "pk": 0
+        },
+        {
+          "name": "max_app_num",
+          "type": "INTEGER",
+          "notnull": 1,
+          "dflt": null,
+          "pk": 0
+        },
+        {
+          "name": "min_app_num",
+          "type": "INTEGER",
+          "notnull": 1,
+          "dflt": null,
+          "pk": 0
+        },
+        {
+          "name": "subtype",
+          "type": "TEXT",
+          "notnull": 0,
+          "dflt": null,
+          "pk": 0
+        },
+        {
+          "name": "visa_type",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt": null,
+          "pk": 0
+        }
+      ],
+      "indexes": [
+        {
+          "name": "idx_visa_type_range",
+          "unique": 0,
+          "origin": "c",
+          "columns": [
+            "min_app_num",
+            "max_app_num"
+          ]
+        }
+      ]
+    },
+    "wait_times": {
+      "columns": [
+        {
+          "name": "applied_date",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt": null,
+          "pk": 0
+        },
+        {
+          "name": "days_waited",
+          "type": "INTEGER",
+          "notnull": 1,
+          "dflt": null,
+          "pk": 0
+        },
+        {
+          "name": "decided_date",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt": null,
+          "pk": 0
+        },
+        {
+          "name": "fields",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt": null,
+          "pk": 0
+        },
+        {
+          "name": "id",
+          "type": "INTEGER",
+          "notnull": 0,
+          "dflt": null,
+          "pk": 1
+        },
+        {
+          "name": "office",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt": null,
+          "pk": 0
+        },
+        {
+          "name": "outcome",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt": null,
+          "pk": 0
+        },
+        {
+          "name": "submitted_at",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt": null,
+          "pk": 0
+        },
+        {
+          "name": "visa_type",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt": null,
+          "pk": 0
+        }
+      ],
+      "indexes": [
+        {
+          "name": "idx_wait_times_filters",
+          "unique": 0,
+          "origin": "c",
+          "columns": [
+            "office",
+            "visa_type"
+          ]
+        }
+      ]
+    }
+  },
+  "legacy_columns": {
+    "push_subscriptions": [
+      "email",
+      "user_id"
+    ]
+  },
+  "legacy_note": "Columns that exist in production but that no current code writes. They predate the migrations; a fresh database must not invent them, and a later migration can drop them. Any other difference fails the test."
+}

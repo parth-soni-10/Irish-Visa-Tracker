@@ -7,7 +7,7 @@
  * to D1 and never emits DDL for execution. Give it a table list exported from a
  * backup and it separates:
  *
- *   active      created by functions/db-schema.js or schema.sql
+ *   active      created by executing the migrations in functions/db-schema.js
  *   legacy      present in the snapshot, not created by current code
  *   referenced  legacy name still mentioned in live Functions code (must be 0)
  *   removable   legacy, unreferenced, and therefore a candidate after backup
@@ -20,6 +20,9 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { DatabaseSync } from 'node:sqlite';
+
+import { SCHEMA_MIGRATIONS, isDuplicateColumnError, splitStatements } from '../functions/db-schema.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -37,6 +40,11 @@ export const LEGACY_TABLES = Object.freeze([
   'embassy_decisions',
   'api_logs',
   'error_logs',
+  // Created and written only by the retired admin API. Migration 5 drops them;
+  // they stay listed so an inventory of an older export still classifies them.
+  'api_metrics',
+  'admin_audit',
+  'admin_tokens',
 ]);
 
 function readText(file) {
@@ -47,27 +55,39 @@ function readText(file) {
   }
 }
 
-function tableNamesFrom(sql) {
-  const names = new Set();
-  const pattern = /CREATE\s+TABLE\s+(?:IF\s+NOT\s+EXISTS\s+)?["'`]?([a-z_][a-z0-9_]*)["'`]?/gi;
-  let match;
-  while ((match = pattern.exec(String(sql || '')))) names.add(match[1].toLowerCase());
-  return names;
-}
-
-export function activeTables(root = ROOT) {
-  const names = new Set();
-  for (const file of [path.join(root, 'schema.sql'), path.join(root, 'functions', 'db-schema.js')]) {
-    // Comments in schema.sql discuss `CREATE TABLE IF` on a wrapped line, which
-    // a raw regex reads as a table named "if". Strip comment lines first.
-    const sql = readText(file).replace(/^\s*--.*$/gm, '');
-    for (const name of tableNamesFrom(sql)) {
-      if (name !== 'if' && name !== 'not' && name !== 'exists') names.add(name);
+/** Tables the current code leaves in place, taken by executing the migrations
+ *  that production actually runs. schema.sql is a readable reference and is not
+ *  applied at runtime, so a table only it declares is not active. Parsing the
+ *  source text was only ever an approximation: it counted a table the frozen
+ *  migration-1 text creates as active even when a later migration drops it, and
+ *  a comment or a schema-qualified name could fool it. */
+export function activeTables({ migrations = SCHEMA_MIGRATIONS } = {}) {
+  const db = new DatabaseSync(':memory:');
+  for (const migration of migrations) {
+    for (const statement of migration.statements || []) {
+      for (const sql of splitStatements(statement.sql)) {
+        try {
+          db.prepare(sql).run();
+        } catch (error) {
+          // Ignore a statement only when running it again is the whole reason
+          // it failed. Swallowing every error would let a broken migration
+          // produce a clean-looking table list - the one thing this tool, which
+          // gates an irreversible drop, must never do.
+          if (statement.ignoreDuplicate && isDuplicateColumnError(error)) continue;
+          db.close();
+          throw error;
+        }
+      }
     }
   }
-  names.add('schema_migrations');
-  return [...names].sort();
+  const names = db
+    .prepare("SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%'")
+    .all()
+    .map((row) => row.name);
+  db.close();
+  return [...new Set([...names, 'schema_migrations'])].sort();
 }
+
 
 function walk(dir, files = []) {
   for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
@@ -100,7 +120,7 @@ export function legacyReferences(root = ROOT) {
 }
 
 export function inventory({ root = ROOT, snapshotTables = null } = {}) {
-  const active = new Set(activeTables(root));
+  const active = new Set(activeTables());
   const references = legacyReferences(root);
   const referenced = new Set(references.map((hit) => hit.table));
   const snapshot = Array.isArray(snapshotTables) ? [...new Set(snapshotTables.map(String))] : null;

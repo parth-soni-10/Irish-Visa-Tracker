@@ -5,6 +5,8 @@
  */
 
 import { MAX_JSON_BODY_BYTES, readJsonBody } from '../_json-body.js';
+import { logEvent } from '../monitoring.js';
+import { checkRateLimit, getClientIp } from '../rate-limit.js';
 
 // Shared cache for decisions data (module-level, survives across requests)
 let decisionsCache = null;
@@ -35,6 +37,17 @@ const FILTER_KEYS = [
 const MAX_QUERY_LENGTH = 200;
 const DEFAULT_LIMIT = 20;
 const MAX_LIMIT = 100;
+
+// A stable validator for an identical response body. The client can revalidate
+// with If-None-Match and get a 304 instead of the same JSON again.
+function etagFor(text) {
+  let hash = 2166136261;
+  for (let index = 0; index < text.length; index += 1) {
+    hash ^= text.charCodeAt(index);
+    hash = Math.imul(hash, 16777619);
+  }
+  return `"${(hash >>> 0).toString(16)}"`;
+}
 
 function normalizeDecision(value) {
   const v = String(value || '').trim().toLowerCase();
@@ -142,6 +155,8 @@ function decorateResult(row, office) {
   row.source_url = office.source_url || '';
   row.source_file = isTracker ? null : (office.source_file || null);
   row.source_name = office.source_name || '';
+  row.checksum = isTracker ? null : (office.checksum || null);
+  row.date_confidence = isTracker ? 'observed' : row.source === 'official' ? 'official' : 'unverified';
   row.official_report_date = office.report_date || null;
   row.observed_date = isTracker ? row.date : null;
   row.observed_at = isTracker ? row.date : (office.last_success_at || null);
@@ -163,17 +178,42 @@ function decorateResult(row, office) {
 // The compact index is built from the same office files at deploy time. It
 // keeps the fields a lookup needs (office, number, date, decision, report date
 // and source) so a cold isolate reads one small file instead of every archive.
+// A request that already names one office reads that office's shard, which is
+// a fraction of the combined file; everything else reads the full index.
 // If the index is missing, the full-file path below remains the fallback.
-async function loadIndexedDecisions(request, env) {
-  const index = await loadJson(env, request, '/data/search_index.json');
+async function loadIndexedDecisions(request, env, filters) {
+  const requested = filters && typeof filters.embassy === 'string' ? filters.embassy : '';
+  let index = null;
+  if (requested && OFFICE_SLUGS.includes(requested)) {
+    const shard = await loadJson(env, request, '/data/search_index/' + requested + '.json');
+    if (shard && shard.office === requested && Array.isArray(shard.rows) && shard.rows.length) {
+      // Shard rows drop the repeated office column; restore it as index 0 so
+      // the shared row loop below works unchanged.
+      index = {
+        offices: [requested],
+        sharded: true,
+        rows: shard.rows.map((row) => [0, row[0], row[1], row[2], row[3], row[4]]),
+      };
+    }
+  }
+  if (!index) index = await loadJson(env, request, '/data/search_index.json');
   if (!index || !Array.isArray(index.offices) || !Array.isArray(index.rows) || !index.rows.length) {
     return null;
   }
-  const [manifest, freshness] = await Promise.all([
+  const [manifest, freshness, reports] = await Promise.all([
     loadJson(env, request, '/data/data_manifest.json'),
-    loadJson(env, request, '/data/freshness.json')
+    loadJson(env, request, '/data/freshness.json'),
+    loadJson(env, request, '/data/reports/index.json')
   ]);
   if (!manifest || !Array.isArray(manifest.offices)) return null;
+
+  const checksumBySlug = Object.create(null);
+  for (const [slug, list] of Object.entries((reports && reports.offices) || {})) {
+    const latest = (Array.isArray(list) ? list : [])
+      .slice()
+      .sort((a, b) => String(b && b.report_date).localeCompare(String(a && a.report_date)))[0];
+    if (latest && latest.checksum) checksumBySlug[slug] = latest.checksum;
+  }
 
   const freshBySlug = Object.create(null);
   for (const office of (freshness && freshness.offices) || []) {
@@ -189,6 +229,7 @@ async function loadIndexedDecisions(request, env) {
       source_url: entry.source_url || '',
       source_file: entry.source_file || '',
       source_name: entry.source_name || '',
+      checksum: checksumBySlug[entry.slug] || null,
       report_date: entry.report_date || fresh.report_date || null,
       official_data_through: fresh.official_data_through || entry.report_date || null,
       observed_data_through: fresh.observed_data_through || null,
@@ -226,17 +267,22 @@ async function loadIndexedDecisions(request, env) {
   return { decisions, offices };
 }
 
-async function loadAllDecisions(request, env) {
+async function loadAllDecisions(request, env, filters) {
   const now = Date.now();
-  if (decisionsCache && (now - cacheTimestamp) < CACHE_TTL) {
+  const singleOffice = filters && typeof filters.embassy === 'string' && OFFICE_SLUGS.includes(filters.embassy);
+  // The shared cache holds the complete corpus. A single-office shard is small
+  // and request-specific, so it never overwrites that cache.
+  if (!singleOffice && decisionsCache && (now - cacheTimestamp) < CACHE_TTL) {
     return { decisions: decisionsCache, offices: officesCache };
   }
 
-  const indexed = await loadIndexedDecisions(request, env);
+  const indexed = await loadIndexedDecisions(request, env, filters);
   if (indexed) {
-    decisionsCache = indexed.decisions;
-    officesCache = indexed.offices;
-    cacheTimestamp = Date.now();
+    if (!indexed.sharded) {
+      decisionsCache = indexed.decisions;
+      officesCache = indexed.offices;
+      cacheTimestamp = Date.now();
+    }
     return indexed;
   }
 
@@ -282,6 +328,7 @@ async function loadAllDecisions(request, env) {
       source_url: data.source_url || '',
       source_file: data.source_file || '',
       source_name: data.source_name || '',
+      checksum: data.checksum || null,
       report_date: reportDate,
       official_data_through: fresh.official_data_through || reportDate,
       observed_data_through: fresh.observed_data_through || null,
@@ -348,6 +395,7 @@ async function loadAllDecisions(request, env) {
 // this module; the catch-all router never sees the request.
 async function searchPost(context) {
   const { request, env } = context;
+  const startedAt = Date.now();
   
   // A bad filter used to return an empty 200, which reads as "no such
   // decision" instead of "your filter was wrong". Say which value is wrong
@@ -360,6 +408,29 @@ async function searchPost(context) {
     status,
     headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' },
   });
+
+  // A public search endpoint is cheap to script and expensive to scan. This is
+  // a per-client budget, not a per-application restriction.
+  const rate = await checkRateLimit(env, {
+    bucket: 'search',
+    subject: getClientIp(request),
+    limit: 300,
+    windowSeconds: 60,
+  });
+  if (!rate.allowed) {
+    return new Response(JSON.stringify({
+      success: false,
+      error: 'Too many searches. Try again in a minute.',
+      retry_after: rate.retryAfter || 60,
+    }), {
+      status: 429,
+      headers: {
+        'Content-Type': 'application/json',
+        'Cache-Control': 'no-store',
+        'Retry-After': String(rate.retryAfter || 60),
+      },
+    });
+  }
 
   try {
     // The search path is read-only. ensureSchema() used to run a dozen DDL
@@ -457,8 +528,47 @@ async function searchPost(context) {
       return invalid(`Unknown sort "${String(sort).slice(0, 24)}".`, { sort_options: SORT_OPTIONS });
     }
     
+    // A single application number is identical for every visitor and changes
+    // only when a new file is deployed. Cache that exact lookup at the edge for
+    // 60 seconds instead of rescanning the corpus for each visitor.
+    const numberLookup = hasQuery
+      && /^\d{6,}$/.test(String(query).trim())
+      && Object.keys(filters).length === 0
+      && limit <= 10
+      && offset === 0;
+    const edgeCache = typeof caches !== 'undefined' && caches.default ? caches.default : null;
+    const cacheKey = numberLookup && edgeCache
+      ? new Request(`https://search-cache.invalid/number/${encodeURIComponent(String(query).trim())}?limit=${limit}&sort=${encodeURIComponent(sort)}`, { method: 'GET' })
+      : null;
+    if (cacheKey) {
+      const hit = await edgeCache.match(cacheKey);
+      if (hit) {
+        const hitText = await hit.text();
+        const hitEtag = etagFor(hitText);
+        if (request.headers.get('If-None-Match') === hitEtag) {
+          return new Response(null, {
+            status: 304,
+            headers: {
+              ETag: hitEtag,
+              'Cache-Control': 'public, max-age=60, s-maxage=60',
+              'X-Search-Cache': 'HIT',
+            },
+          });
+        }
+        return new Response(hitText, {
+          status: 200,
+          headers: {
+            'Content-Type': 'application/json',
+            'Cache-Control': 'public, max-age=60, s-maxage=60',
+            'X-Search-Cache': 'HIT',
+            ETag: hitEtag,
+          },
+        });
+      }
+    }
+
     // Load all decisions and their office-level provenance
-    const loaded = await loadAllDecisions(request, env);
+    const loaded = await loadAllDecisions(request, env, filters);
     const allDecisions = loaded.decisions;
     const offices = loaded.offices;
     
@@ -512,7 +622,23 @@ async function searchPost(context) {
     const paginated = results.slice(offset, offset + limit)
       .map((row) => decorateResult(publicResult(row), offices[row.embassy] || {}));
     
-    return new Response(JSON.stringify({
+    // Query-level latency, without the query text: shape and counts only, so
+    // the slowest search shapes can be found in Workers Logs.
+    const queryShape = !hasQuery && Object.keys(filters).length === 0
+      ? 'latest'
+      : /^\d{6,}$/.test(String(query || '').trim())
+        ? 'number'
+        : hasQuery ? 'text' : 'filters';
+    logEvent('info', 'search_query', {
+      shape: queryShape,
+      mode,
+      duration_ms: Date.now() - startedAt,
+      results: total,
+      limit,
+      offset,
+    });
+
+    const payload = {
       success: true,
       results: paginated,
       offices,
@@ -526,14 +652,33 @@ async function searchPost(context) {
       mode,
       filters,
       sort
-    }), { 
-      headers: { 
-        'Content-Type': 'application/json',
-        'Cache-Control': 'no-store, no-cache, must-revalidate, max-age=0',
-        'Pragma': 'no-cache',
-        'Expires': '0'
-      } 
-    });
+    };
+    const headers = cacheKey
+      ? {
+          'Content-Type': 'application/json',
+          'Cache-Control': 'public, max-age=60, s-maxage=60',
+          'X-Search-Cache': 'MISS'
+        }
+      : {
+          'Content-Type': 'application/json',
+          'Cache-Control': 'no-store, no-cache, must-revalidate, max-age=0',
+          'Pragma': 'no-cache',
+          'Expires': '0'
+        };
+    const bodyText = JSON.stringify(payload);
+    const etag = etagFor(bodyText);
+    headers.ETag = etag;
+    if (request.headers.get('If-None-Match') === etag) {
+      return new Response(null, { status: 304, headers });
+    }
+    const response = new Response(bodyText, { headers });
+    if (cacheKey) {
+      const stored = new Response(bodyText, {
+        headers: { 'Content-Type': 'application/json', 'Cache-Control': 'public, max-age=60, s-maxage=60', ETag: etag }
+      });
+      await edgeCache.put(cacheKey, stored).catch(() => {});
+    }
+    return response;
     
   } catch (error) {
     console.error('Search error:', error);
@@ -761,7 +906,8 @@ export async function onRequestGet(context) {
         'report_date', 'official_report_date', 'observed_date', 'observed_at',
         'last_success_at', 'last_success_label', 'stale', 'office_status', 'office_status_label',
         'freshness_status', 'freshness_status_label', 'office_attention', 'office_warning',
-        'source_name', 'official_data_through', 'observed_data_through'
+        'source_name', 'official_data_through', 'observed_data_through',
+        'checksum', 'date_confidence'
       ],
       endpoints: {
         search: 'POST /api/search'
@@ -781,6 +927,11 @@ export const __searchInternals = {
   loadAllDecisions,
   applySorting,
   decorateResult,
+  applyFilters,
+  fuzzySearch,
+  prepareDecision,
+  normalizeNumber,
+  officeSlugs: OFFICE_SLUGS,
   resetCache() {
     decisionsCache = null;
     officesCache = null;

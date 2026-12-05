@@ -194,6 +194,53 @@ function drawMonthCard(report) {
   return canvas.toBuffer('image/png');
 }
 
+// A distinct card for each major surface, so a shared /help or /data link does
+// not look like the homepage in Telegram, WhatsApp or a forum preview.
+export const SURFACES = [
+  { key: 'home', file: 'index.html', kicker: 'Independent tracker', title: 'Irish visa decisions', subtitle: 'Search one application number across six offices', badge: 'Updated after every official file', note: 'Approved, refused and the date the file reports' },
+  { key: 'search', file: 'visa.html', kicker: 'Application search', title: 'Check a visa decision', subtitle: 'One number, every published office file', badge: 'No account needed', note: 'Exact match first, then the closest numbers' },
+  { key: 'help', file: 'help.html', kicker: 'Help', title: 'Understand your result', subtitle: 'Numbers, dates and what a decision list cannot tell you', badge: 'Plain-English answers', note: 'Written for applicants, not lawyers' },
+  { key: 'data', file: 'data.html', kicker: 'Open data', title: 'The published decisions', subtitle: 'Counts, dates and the files behind them', badge: 'JSON and CSV', note: 'Official files, checksummed and dated' },
+  { key: 'status', file: 'status.html', kicker: 'Status', title: 'Is the data current?', subtitle: 'Freshness for all six offices', badge: 'Checked every six hours', note: 'A gap is shown as a gap, never as zero' },
+  { key: 'wait-times', file: 'wait-times.html', kicker: 'Community', title: 'How long decisions take', subtitle: 'Aggregate wait times from community reports', badge: 'Minimum 10 reports per group', note: 'No individual application is published' },
+  { key: 'bulk-tools', file: 'bulk-tools.html', kicker: 'Bulk tools', title: 'Check a list of numbers', subtitle: 'Paste up to 100 numbers and export a dated CSV', badge: 'Built for agents and groups', note: 'Nothing is stored on the server' },
+  { key: 'reports', file: 'reports.html', kicker: 'Reports', title: 'Every official report', subtitle: 'Browse the archive by office and date', badge: 'Archived with checksums', note: 'The original file is always linked' },
+  { key: 'decisions', file: 'decisions.html', kicker: 'By date', title: 'Decisions by date', subtitle: 'What each office published on a given day', badge: 'Newest first', note: 'Dates come from the official file' },
+  { key: 'find-my-office', file: 'find-my-office.html', kicker: 'Office finder', title: 'Which office handles it?', subtitle: 'Match your application to the right list', badge: 'Six offices', note: 'New Delhi, Beijing, Dublin, Abu Dhabi, Abuja, Ankara' },
+  { key: 'after-decision', file: 'approved-or-refused.html', kicker: 'After the decision', title: 'Approved or refused?', subtitle: 'What to do next, and what to check first', badge: 'Next steps', note: 'Not immigration advice' },
+  { key: 'refusal', file: 'refusal-reasons.html', kicker: 'Refusals', title: 'Read a refusal', subtitle: 'Common reasons and the appeal routes that exist', badge: 'By office', note: 'Appeal windows differ by office' },
+  { key: 'guide', file: 'how-to-read-irish-visa-decision-list.html', kicker: 'Guide', title: 'How to read a decision list', subtitle: 'What the rows mean and what they leave out', badge: 'Five-minute read', note: 'With worked examples' },
+  { key: 'stamp1g', file: 'stamp-1g-processing-dates.html', kicker: 'Stamp 1G', title: 'Stamp 1G processing', subtitle: 'The published dates, explained', badge: 'Graduate scheme', note: 'Based on official and community sources' },
+];
+
+export function drawSurfaceCard(surface) {
+  const createCanvas = getCanvasFactory();
+  if (!createCanvas) return null;
+  const canvas = createCanvas(WIDTH, HEIGHT);
+  const ctx = canvas.getContext('2d');
+  background(ctx);
+  brand(ctx, surface.kicker);
+
+  ctx.fillStyle = '#ffffff';
+  const size = fitFont(ctx, surface.title, 1010, 84);
+  ctx.font = `700 ${size}px "Segoe UI", Arial, sans-serif`;
+  ctx.fillText(surface.title, 72, 262);
+
+  ctx.fillStyle = '#a7f3d0';
+  ctx.font = '600 28px "Segoe UI", Arial, sans-serif';
+  ctx.fillText(surface.subtitle, 72, 320);
+
+  if (surface.badge) pill(ctx, surface.badge, 72, 400);
+
+  ctx.fillStyle = 'rgba(255,255,255,0.76)';
+  ctx.font = '500 24px "Segoe UI", Arial, sans-serif';
+  ctx.fillText(surface.note || '', 72, 520);
+
+  footer(ctx);
+  // Palette PNG keeps a simple text card well under the asset budget.
+  return canvas.toBuffer('image/png', { compressionLevel: 9, palette: true });
+}
+
 export async function buildSocialCards(options = {}) {
   const assetsRoot = path.resolve(options.assetsRootDir || ROOT);
   const outRoot = path.resolve(options.outDir || path.join(assetsRoot, 'assets', 'social'));
@@ -243,7 +290,21 @@ export async function buildSocialCards(options = {}) {
     fs.writeFileSync(target, png);
     count += 1;
   }
-  return { count, skipped, latestMonth, months: months.length, outRoot };
+  for (const surface of SURFACES) {
+    const target = path.join(outRoot, `surface-${surface.key}.png`);
+    if (!force && fs.existsSync(target)) {
+      count += 1;
+      continue;
+    }
+    const png = drawSurfaceCard(surface);
+    if (!png) {
+      skipped += 1;
+      continue;
+    }
+    fs.writeFileSync(target, png);
+    count += 1;
+  }
+  return { count, skipped, latestMonth, months: months.length, surfaces: SURFACES.length, outRoot };
 }
 
 const isMain = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);

@@ -67,15 +67,38 @@ export function findMissingLinks(body, required = []) {
   return required.filter((route) => !new RegExp(`href=["']${escapeRegExp(route)}(?:["'?#])`, 'i').test(String(body || '')));
 }
 
+/** `/all-pages` is a retired page that intentionally 301s to the homepage.
+ *  Googlebot should follow that redirect; it is not a crawl failure. */
+export function isExpectedRedirect(route, finalUrl, origin) {
+  if (route !== '/all-pages' || !origin) return false;
+  try {
+    const base = new URL(origin);
+    const url = new URL(finalUrl);
+    return url.origin === base.origin && url.pathname === '/' && !url.search && !url.hash;
+  } catch {
+    return false;
+  }
+}
+
+export const PRIORITY_ROUTES = [
+  '/irish-visa-decisions-today',
+  '/daily-summaries',
+  '/visa-processing-times',
+  '/stamp-1g-processing-dates',
+  '/monthly-report',
+  '/reports',
+];
+
 export function defaultAuditPaths(key = findIndexNowKey()) {
   const paths = [
     '/',
     '/sitemap.xml',
     '/sitemap-offices.xml',
+    '/sitemap-pages.xml',
     '/sitemap-reports.xml',
     '/sitemap-decisions.xml',
     '/robots.txt',
-    '/irish-visa-decisions-today',
+    ...PRIORITY_ROUTES,
     '/vfs-tracking',
     '/all-pages',
   ];
@@ -96,9 +119,17 @@ const CHALLENGE_PATTERN = /just a moment|cf-chl-|attention required|verify you a
  * Classify one response. Exported so the checks can be tested without making a
  * live request. `body` is the decoded response text.
  */
-export function assessBotResponse({ pathname, status, contentType, cfMitigated, body, key = '' }) {
+export function assessBotResponse({ pathname, status, contentType, cfMitigated, xRobotsTag = '', body, key = '' }) {
   const issues = [];
   const type = expectedType(pathname);
+  const robotsHeader = String(xRobotsTag || '');
+  const metaRobots = [...String(body || '').matchAll(/<meta\b[^>]*\bname=["']robots["'][^>]*>/gi)]
+    .map((match) => match[0])
+    .join(' ');
+  // /visa is intentionally noindex, follow: the canonical tracker is /.
+  if (pathname !== '/visa' && /noindex/i.test(`${robotsHeader} ${metaRobots}`)) {
+    issues.push('noindex directive');
+  }
   if (status !== 200) issues.push(`HTTP ${status}`);
   if (cfMitigated) issues.push(`Cloudflare challenge (${cfMitigated})`);
   if (CHALLENGE_PATTERN.test(body) && (status >= 400 || cfMitigated)) {
@@ -163,11 +194,13 @@ export async function auditSearchBots({
           status: response.status,
           contentType: headers.get('content-type') || '',
           cfMitigated: headers.get('cf-mitigated') || '',
+          xRobotsTag: headers.get('x-robots-tag') || '',
           body,
           key,
         });
         const redirected = Boolean(response.redirected && response.url && response.url !== url);
-        if (redirected) assessment.issues.push(`redirected to ${response.url}`);
+        const expectedRedirect = isExpectedRedirect(route, response.url, url);
+        if (redirected && !expectedRedirect) assessment.issues.push(`redirected to ${response.url}`);
         const required = /text\/html/i.test(headers.get('content-type') || '')
           ? requiredInternalLinks(route, routes)
           : [];
@@ -175,7 +208,7 @@ export async function auditSearchBots({
         for (const link of missingLinks) assessment.issues.push(`missing crawlable link to ${link}`);
         // assessBotResponse reports ok from the issues it saw; the redirect and
         // link checks add issues afterwards, so ok is decided here.
-        const ok = assessment.issues.length === 0 && !redirected;
+        const ok = assessment.issues.length === 0 && (!redirected || expectedRedirect);
         results.push({
           bot: bot.name,
           path: route,

@@ -14,7 +14,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import * as cheerio from 'cheerio';
-import XLSX from 'xlsx';
+import { readSheetRows } from './xlsx-isolate.mjs';
 
 import {
   fetchArchivedPage,
@@ -138,9 +138,7 @@ async function shapeFor({ office, config, pageResult, fileResult, fileUrl, pageU
       reportDate = lastLongDate(text);
     } else {
       rows = parseOds(fileResult.buffer);
-      const workbook = XLSX.read(fileResult.buffer, { type: 'buffer' });
-      const sheet = workbook.Sheets[workbook.SheetNames[0]];
-      const sheetRows = XLSX.utils.sheet_to_json(sheet, { header: 1, raw: false, defval: '' });
+      const sheetRows = readSheetRows(fileResult.buffer);
       text = sheetRows.map((row) => row.join(' ')).join('\n');
       reportDate = lastLongDate(text);
     }

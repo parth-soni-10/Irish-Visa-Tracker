@@ -153,37 +153,23 @@ export function auditDiscovery({ distDir = path.join(ROOT, '.pages-dist'), root 
     }
   }
 
-  const allPagesFile = path.join(distDir, 'all-pages.html');
-  if (!fs.existsSync(allPagesFile)) {
-    failures.push('missing all-pages.html (the plain crawl path)');
-  } else {
-    const allPages = read(allPagesFile);
-    const htmlLinks = [...allPages.matchAll(/href="(\/[^"#?]*)"/g)].map((match) => match[1]);
-    for (const href of new Set(htmlLinks)) {
-      const reportLink = href.match(/^\/reports\/([a-z0-9-]+)\/(\d{4}-\d{2}-\d{2})$/);
-      if (reportLink && !fs.existsSync(path.join(distDir, 'reports', reportLink[1], `${reportLink[2]}.html`))) {
-        failures.push(`all-pages links a missing report file: ${href}`);
-      }
-      const dateLink = href.match(/^\/decisions\/(\d{4}-\d{2}-\d{2})$/);
-      if (dateLink && !fs.existsSync(path.join(distDir, 'decisions', `${dateLink[1]}.html`))) {
-        failures.push(`all-pages links a missing date file: ${href}`);
-      }
+  // /all-pages was retired; the sitemap and the office pages are the crawl
+  // path now. Check the files those links promise actually exist.
+  for (const [slug, dates] of Object.entries(perOffice)) {
+    const officeFile = path.join(distDir, slug + '-visa-decisions.html');
+    if (!fs.existsSync(officeFile)) {
+      failures.push('missing office page: ' + slug + '-visa-decisions.html');
+      continue;
     }
-    for (const slug of Object.keys(reports.offices || {})) {
-      if (!allPages.includes(`/reports/${slug}`)) failures.push(`all-pages does not link /reports/${slug}`);
-      for (const date of perOffice[slug]) {
-        if (!allPages.includes(`/reports/${slug}/${date}`)) failures.push(`all-pages does not link /reports/${slug}/${date}`);
-      }
-      const officeFile = path.join(distDir, `${slug}-visa-decisions.html`);
-      if (!fs.existsSync(officeFile)) {
-        failures.push(`missing office page: ${slug}-visa-decisions.html`);
-      } else {
-        const office = read(officeFile);
-        if (!office.includes(`/reports/${slug}`)) failures.push(`${slug} office page does not link its report index`);
-        const latest = perOffice[slug][0];
-        if (latest && !office.includes(`/reports/${slug}/${latest}`)) {
-          failures.push(`${slug} office page does not link its latest report permalink (${latest})`);
-        }
+    const office = read(officeFile);
+    if (!office.includes('/reports/' + slug)) failures.push(slug + ' office page does not link its report index');
+    const latest = dates[0];
+    if (latest && !office.includes('/reports/' + slug + '/' + latest)) {
+      failures.push(slug + ' office page does not link its latest report permalink (' + latest + ')');
+    }
+    for (const date of dates) {
+      if (!fs.existsSync(path.join(distDir, 'reports', slug, date + '.html'))) {
+        failures.push('missing report permalink file: /reports/' + slug + '/' + date);
       }
     }
   }
@@ -214,7 +200,7 @@ export function auditDiscovery({ distDir = path.join(ROOT, '.pages-dist'), root 
     if (/rel=["']preload["'][^>]+font/i.test(index)) failures.push('homepage preloads a font again');
     if (/search_fallback\.json/i.test(index)) failures.push('homepage references search_fallback.json on first paint');
 
-    if (!index.includes('/all-pages')) failures.push('homepage does not link the all-pages hub');
+    if (!index.includes('/sitemap.xml')) failures.push('homepage does not link the sitemap');
   }
 
   const robots = path.join(distDir, 'robots.txt');

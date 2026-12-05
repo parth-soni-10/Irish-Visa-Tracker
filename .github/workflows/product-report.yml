@@ -1,0 +1,48 @@
+name: Monthly product report
+
+on:
+  schedule:
+    # Early in the month, after the first data publish of the new month.
+    - cron: '0 6 2 * *'
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+  pull-requests: write
+  actions: write
+
+concurrency:
+  group: product-report
+  cancel-in-progress: true
+
+jobs:
+  report:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out repo
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          fetch-depth: 0
+
+      - name: Set up Node
+        uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
+        with:
+          node-version: '22'
+
+      - name: Generate the report from committed data
+        run: node tools/product-report.mjs --write
+
+      - name: Generate the community update
+        run: node tools/community-update.mjs --write
+
+      - name: Generate the newsletter draft
+        run: node tools/newsletter.mjs --write
+
+      - name: Publish through the protected gate
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: >-
+          bash tools/publish-data-pr.sh
+          "docs: monthly product report, community update and newsletter $(date -u +%Y-%m)"
+          docs/reports docs/community docs/newsletter

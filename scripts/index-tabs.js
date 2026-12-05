@@ -796,6 +796,53 @@ function paintAlertsPush() {
                 var box = document.getElementById('alerts-push-list');
                 if (!box) return;
                 box.innerHTML = alertsPushListHTML(ctx.getWatchlist());
+                paintDeliveryStatus();
+                paintOfficeWatchLinks();
+                var refresh = document.querySelector('[data-delivery-refresh]');
+                if (refresh) refresh.onclick = paintDeliveryStatus;
+            }
+
+  // ---- paintDeliveryStatus ----
+function paintDeliveryStatus() {
+                var push = document.querySelector('[data-delivery-push]');
+                var saved = document.querySelector('[data-delivery-saved]');
+                if (saved) saved.textContent = String((ctx.getWatchlist() || []).length);
+                if (!push) return;
+                if (!('Notification' in window)) {
+                    push.textContent = 'Not supported in this browser';
+                    return;
+                }
+                push.textContent = Notification.permission === 'granted'
+                    ? 'Allowed'
+                    : Notification.permission === 'denied'
+                        ? 'Blocked in this browser'
+                        : 'Not enabled yet';
+            }
+
+  // ---- paintOfficeWatchLinks ----
+function paintOfficeWatchLinks() {
+                var links = document.querySelectorAll('#alerts-office-links [data-office-alerts]');
+                if (!links.length || !window.VisaConfig || !window.VisaConfig.load) return;
+                window.VisaConfig.load().then(function(config) {
+                    var bot = config && typeof config.telegram_bot_username === 'string'
+                        ? config.telegram_bot_username : '';
+                    if (!/^[A-Za-z0-9_]{3,64}$/.test(bot)) return;
+                    var direct = document.querySelector('[data-telegram-direct]');
+                    if (direct) {
+                        direct.href = 'https://t.me/' + bot;
+                        direct.hidden = false;
+                    }
+                    links.forEach(function(link) {
+                        if (link.dataset.wired === '1') return;
+                        link.dataset.wired = '1';
+                        link.addEventListener('click', function() {
+                            window.open('https://t.me/' + bot + '?start=office_' + link.getAttribute('data-office-alerts'), '_blank', 'noopener,noreferrer');
+                        });
+                        link.hidden = false;
+                    });
+                }).catch(function() {
+                    /* No configured bot: the office CTAs stay hidden. */
+                });
             }
 
   // ---- renderAlertsLayout ----
@@ -805,8 +852,37 @@ function renderAlertsLayout() {
                     '<section><h3>Browser notifications</h3><p>Work on this device and this browser only. ' +
                     'Save an application first, then enable notifications for it below or in <a href="/visa?tab=saved">My applications</a>.</p></section>' +
                     '<section><h3>Telegram alerts</h3><p>Require linking this tracker to the Telegram bot. ' +
-                    'Once linked, the bot can send each decision immediately or include it in a daily or weekly digest.</p></section>' +
+                    'Once linked, the bot can send each decision immediately or include it in a daily or weekly digest.</p>' +
+                    '<p class="note2"><a data-telegram-direct href="#" hidden>Open the Telegram bot on this phone</a></p></section>' +
                     '</div>' +
+                    '<section class="card alerts-sample" aria-labelledby="alerts-sample-title">' +
+                    '<h3 class="readme-title" id="alerts-sample-title" style="margin-top:0;">What an alert looks like</h3>' +
+                    '<p class="note2">This is an example, not a real application. An alert names the office, the application number you saved and the published outcome; it never includes your name or documents.</p>' +
+                    '<div class="sample-alert" role="img" aria-label="Example alert: New Delhi, application 12345678, Approved, 4 December 2026.">' +
+                    '<strong>Irish visa decision</strong>' +
+                    '<span>New Delhi &middot; application 12345678</span>' +
+                    '<span class="sample-alert-verdict">Approved &middot; 4 December 2026</span>' +
+                    '<span class="note2">Open the tracker for the official file.</span>' +
+                    '</div></section>' +
+                    '<section class="card alerts-delivery" aria-labelledby="alerts-delivery-title">' +
+                    '<h3 class="readme-title" id="alerts-delivery-title" style="margin-top:0;">Delivery status on this device</h3>' +
+                    '<ul class="alerts-delivery-list">' +
+                    '<li>Browser notifications: <strong data-delivery-push>Checking\u2026</strong></li>' +
+                    '<li>Saved applications: <strong data-delivery-saved>\u2026</strong></li>' +
+                    '<li>Telegram: <span data-delivery-telegram>Manage it in the bot with /digest status.</span></li>' +
+                    '</ul>' +
+                    '<button type="button" class="export-btn tu-btn" data-delivery-refresh>Refresh status</button>' +
+                    '<details class="alerts-recover"><summary>Notifications are blocked?</summary><p>Open the browser site settings (the lock or tune icon in the address bar), allow notifications for this site, then reload and try again. Browser notifications are per device; Telegram alerts do not need this permission.</p></details>' +
+                    '<p class="note2" style="margin-bottom:0;">Delivery history is kept by your browser and Telegram, not by the tracker.</p>' +
+                    '</section>' +
+                    '<section class="card alerts-offices" aria-labelledby="alerts-offices-title">' +
+                    '<h3 class="readme-title" id="alerts-offices-title" style="margin-top:0;">Watch an office</h3>' +
+                    '<p class="note2">Get one Telegram message when an office publishes a new decisions file. No application number is needed.</p>' +
+                    '<div class="alerts-office-links" id="alerts-office-links">' +
+                    ctx.WATCH_OFFICES.map(function(slug) {
+                        return '<button type="button" class="export-btn tu-btn" data-office-alerts="' + slug + '" hidden>' + ctx.WATCH_OFFICE_NAMES[slug] + '</button>';
+                    }).join('') +
+                    '</div></section>' +
                     '<details class="alerts-digest-help"><summary>Telegram digest commands</summary>' +
                     '<p>The daily and weekly digest groups applications linked to the Telegram bot. Applications saved only ' +
                     'in this browser are never uploaded, so use browser notifications for those. After linking, send ' +
@@ -1329,7 +1405,9 @@ function renderG1Layout(rows, cats, activeCat) {
                 var chart = '<div class="g1-chart"><h3>Lag over time</h3>' +
                     '<div class="g1-lag" id="g1-lag" data-ac-label="average lag"></div>' +
                     '<div class="note2">Weekly mean of the verified observations in <code>data/stamp_1g.json</code>.</div></div>';
-                var histRows = rows.slice().reverse().map(function(r) {
+                var historyLimit = 120;
+                var orderedHistory = rows.slice().reverse();
+                var histRows = orderedHistory.slice(0, historyLimit).map(function(r) {
                     // A carried-forward row has no fresh read behind it: say so,
                     // so the plateau is not read as a checked day.
                     var carried = '';
@@ -1343,8 +1421,12 @@ function renderG1Layout(rows, cats, activeCat) {
                     return '<tr><td class="mono">' + r.run_date + '</td><td class="mono">' + r.processing_date + carried +
                         '</td><td>' + r.lag_days + '</td><td>' + r.lag_weeks.toFixed(2) + '</td></tr>';
                 }).join('');
+                var histNote = orderedHistory.length > historyLimit
+                    ? '<p class="small-note">Showing the ' + historyLimit + ' most recent observations of ' + orderedHistory.length +
+                        '. The full series is in <a href="data/stamp_1g.json"><code>stamp_1g.json</code></a>.</p>'
+                    : '';
                 var hist = '<div class="table-wrap"><table class="results-table"><thead><tr><th>Observed</th><th>ISD processing date</th><th>Lag (days)</th><th>Lag (weeks)</th></tr></thead>' +
-                    '<tbody>' + histRows + '</tbody></table></div>';
+                    '<tbody>' + histRows + '</tbody></table></div>' + histNote;
                 var note = '<div class="readme"><h3 class="readme-title">How this tracker works</h3>' +
                     '<p>Every day, an automated job reads the ISD renewal page, finds each stamp category\u2019s processing date, and appends one row per category to ' +
                     '<a href="data/stamp_1g.json" target="_blank" rel="noopener"><code>data/stamp_1g.json</code></a> in this repo. The rate and ETA above are a straight-line fit through that history - not a promise.</p></div>';
@@ -1507,12 +1589,18 @@ function renderPermitsLayout(rows, cats, activeCat) {
                     '<div class="card"><div class="label"><i data-lucide="flag"></i>ETA to today</div><div class="value">' +
                     (proj.ok && proj.etaDate ? ctx.fmtG1Date(proj.etaDate) + ' <span style="font-size:13px;font-weight:600;">(in ~' + proj.etaDays + 'd)</span>' : (proj.ok ? 'Stalled' : '-')) + '</div></div>' +
                     '</div>';
-                var histRows = rows.slice().reverse().map(function(r) {
+                var historyLimit = 120;
+                var orderedHistory = rows.slice().reverse();
+                var histRows = orderedHistory.slice(0, historyLimit).map(function(r) {
                     return '<tr><td class="mono">' + r.run_date + '</td><td>' + ctx.escapeHtml(r.category || '') +
                         '</td><td class="mono">' + r.processing_date + '</td><td>' + r.lag_days + '</td></tr>';
                 }).join('');
+                var histNote = orderedHistory.length > historyLimit
+                    ? '<p class="small-note">Showing the ' + historyLimit + ' most recent observations of ' + orderedHistory.length +
+                        '. The full series is in <a href="data/work_permits.json"><code>work_permits.json</code></a>.</p>'
+                    : '';
                 var hist = '<div class="table-wrap"><table class="results-table"><thead><tr><th>Observed</th><th>Category</th><th>Permit date</th><th>Lag (days)</th></tr></thead>' +
-                    '<tbody>' + histRows + '</tbody></table></div>';
+                    '<tbody>' + histRows + '</tbody></table></div>' + histNote;
                 var note = '<div class="readme"><h3 class="readme-title">How this tracker works</h3>' +
                     '<p>Every day, an automated job reads DETE\u2019s current processing dates and appends one row per permit category to ' +
                     '<a href="data/work_permits.json" target="_blank" rel="noopener"><code>data/work_permits.json</code></a> in this repo.</p></div>';

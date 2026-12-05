@@ -15,17 +15,20 @@ CDN tarball is a packaging change this project has not taken.
 
 ## Where the parser runs
 
-Only three scheduled tools import it:
+Only one tool imports it, inside a child process:
 
-- `tools/parsers/ods-cumulative.js` — cumulative `.ods`/`.xlsx` office reports
-- `tools/scrape-embassies.mjs` — the scrape workflow's workbook reader
-- `tools/source-contract-probe.mjs` — the weekly source canary
+- `tools/xlsx-parse-worker.mjs` — the isolated workbook reader
 
-No Worker module imports `xlsx`. `tests/xlsx-isolation.test.mjs` fails if one
-appears under `functions/`, so the advisory cannot quietly reach a request
-handler. The browser bundle loads a pinned jsDelivr build of SheetJS to
-*write* a workbook from rows the page already parsed; it never parses a file
-in the browser.
+`tools/scrape-embassies.mjs` and `tools/source-contract-probe.mjs` hand the
+buffer to that worker (`tools/xlsx-isolate.mjs`) and receive a plain row grid,
+so a decompression bomb or a regex hang is bounded by the child's timeout and
+cannot take the ingestion run down.
+
+No Worker module imports `xlsx`. `tests/dependency-boundary.test.mjs` fails if
+one appears under `functions/`, `scripts/` or `shared/`, or if any tool other
+than the isolated worker imports it. The browser bundle loads a pinned jsDelivr
+build of SheetJS to *write* a workbook from rows the page already parsed; it
+never parses a file in the browser.
 
 ## Exposure
 

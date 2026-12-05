@@ -1,6 +1,6 @@
 {
   "note": "Verified editorial targets for low-volume, one-at-a-time outreach. A draft is not a sent email. Recheck the page still covers the topic before sending, update status here after sending, and never reuse one finding across targets.",
-  "checkedOn": "2026-11-25",
+  "checkedOn": "2026-12-05",
   "targets": [
     {
       "name": "College Tribune",
@@ -8,7 +8,8 @@
       "fit": "FOI piece on 2026 refusals at Galway, TU Dublin and MTU; office-level refusal share is the missing denominator.",
       "finding": "The tracker's latest New Delhi file (26 November) records 44,284 decisions and 6,994 refusals, a 15.8% refusal share. Dublin's 27 November snapshot records 4,848 decisions and 1,863 refusals, 38.4%. Neither file names a university, so the tracker can supply the office-level denominator but cannot attribute a refusal to a particular college.",
       "ask": "If the piece needs a published-decision denominator, the office pages and CSV are free to cite. I can also send a short chart comparing the two refusal shares.",
-      "status": "draft"
+      "status": "draft",
+      "kind": "media"
     },
     {
       "name": "RTÉ",
@@ -16,7 +17,8 @@
       "fit": "€8m loss story on the same refusal rise; per-office decision volume shows where it concentrates.",
       "finding": "The latest published files show New Delhi at 44,284 decisions and 6,994 refused, Beijing at 14,425 and 2,432 refused, and Dublin at 4,848 and 1,863 refused. These are not a single comparable period, and the files carry no course or institution field, so they can support the published-volume side of the story but not a per-college loss calculation.",
       "ask": "I can provide the dated report archive and a CSV cut for the offices you use. The method note explains why the three totals are not a like-for-like period.",
-      "status": "draft"
+      "status": "draft",
+      "kind": "media"
     },
     {
       "name": "ICOS",
@@ -24,7 +26,8 @@
       "fit": "Advice and policy body for international students; publishes on visa refusals and refunds.",
       "finding": "November 2026 to date has 1,815 dated decisions across the period-reporting offices, 74.5% approved. That is one more than the whole of October, with November still incomplete. It is published decision volume, not applications received, and the tracker keeps that distinction explicit.",
       "ask": "If your advice pages need a citable decision-volume source, the monthly report and CSV are free to use with attribution.",
-      "status": "draft"
+      "status": "draft",
+      "kind": "university"
     },
     {
       "name": "IUA",
@@ -32,7 +35,8 @@
       "fit": "Student-facing visa guidance with no decision-volume data.",
       "finding": "The tracker's office pages show the latest file date, decision count and approved/refused split for New Delhi, Beijing, Abu Dhabi, Abuja, Ankara and Dublin. The New Delhi page also links the official file, so a student can check a published number without treating the tracker as an official status service.",
       "ask": "A short 'where to check published decisions' link on the international-student page would give students a source that distinguishes a published file from an individual outcome.",
-      "status": "draft"
+      "status": "draft",
+      "kind": "university"
     },
     {
       "name": "Stampwise",
@@ -40,7 +44,8 @@
       "fit": "Publishes ISD queue positions by visa type; the tracker holds the decision side of the same queues.",
       "finding": "Stampwise publishes the queue side, the date reached; the tracker holds the decision side. The latest weekly files record 182 decisions for Abu Dhabi, 216 for Abuja and 217 for Ankara, while November to date has 1,815 dated decisions. A queue position and a published decision are different measures, and the method note says so.",
       "ask": "Would you be open to cross-referencing the decision file beside the queue guidance? I can send the exact monthly figures and the caveat for reuse.",
-      "status": "draft"
+      "status": "draft",
+      "kind": "community"
     },
     {
       "name": "The Mentors Circle",
@@ -48,7 +53,53 @@
       "fit": "Runs its own analysis of the New Delhi decision files; a peer, so ask for a methodology cross-reference, never a citation request.",
       "finding": "Your New Delhi analysis and the tracker both read the same cumulative file. The tracker's 26 November copy is 44,284 decisions, 6,994 refused, across 13 archived file dates from 5 to 26 November. Growth between files is publication output, not daily decisions. A methodology cross-reference would help readers compare the two readings.",
       "ask": "Would you compare method notes? I am not asking for a citation; I would value a check on whether our file-date treatment matches yours, and I will publish any correction.",
-      "status": "draft"
+      "status": "draft",
+      "kind": "community"
+    },
+    {
+      "name": "University College Dublin",
+      "url": "https://www.ucd.ie/",
+      "kind": "university",
+      "fit": "Large international cohort; the Global office answers visa questions but does not publish decision volume.",
+      "finding": "The tracker can give the New Delhi and Dublin office-level decision and refusal shares behind the pressure the Global office sees.",
+      "ask": "A link from the international-student visa page only if the office-level figures are useful to applicants.",
+      "status": "not_contacted"
+    },
+    {
+      "name": "Trinity College Dublin",
+      "url": "https://www.tcd.ie/",
+      "kind": "university",
+      "fit": "International student intake with a dedicated global office.",
+      "finding": "Office-level published decisions are a public denominator for the visa guidance the global office already gives.",
+      "ask": "Offer a short methodology note, not a link request.",
+      "status": "not_contacted"
+    },
+    {
+      "name": "University of Limerick",
+      "url": "https://www.ul.ie/",
+      "kind": "university",
+      "fit": "International office handles a large non-EU cohort.",
+      "finding": "The tracker separates official decision files from tracker observations, which the generic wait-time advice does not.",
+      "ask": "Offer the office pages as a student-facing reference.",
+      "status": "not_contacted"
+    },
+    {
+      "name": "Immigrant Council of Ireland",
+      "url": "https://www.immigrantcouncil.ie/",
+      "kind": "solicitor",
+      "fit": "Advice and advocacy body; does not decide applications.",
+      "finding": "A public record of decisions by office and date is useful context, but it is not legal advice and cannot substitute for a case review.",
+      "ask": "Ask whether the office-level data is useful to their information service; no link requested.",
+      "status": "not_contacted"
+    },
+    {
+      "name": "Law Society of Ireland",
+      "url": "https://www.lawsociety.ie/",
+      "kind": "solicitor",
+      "fit": "Find-a-solicitor directory for immigration practitioners.",
+      "finding": "Decision dates and counts are public; an individual case still needs a solicitor.",
+      "ask": "Ask how to make the data easy for member firms to cite, without a bulk mailing.",
+      "status": "not_contacted"
     }
   ]
 }

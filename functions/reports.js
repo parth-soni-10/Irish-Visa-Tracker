@@ -40,7 +40,7 @@ function displayDate(value) {
  * opens the report for plus the link. Telegram caps a message at 4096
  * characters, and the office list is trimmed well inside that ceiling.
  */
-function buildDigestMessage(report, changes, base) {
+function buildDigestMessage(report, changes, base, funnel) {
   const reportUrl = base + '/monthly-report?month=' + encodeURIComponent(report.month);
   const lines = [
     'Irish visa decisions — ' + report.label + ' monthly report',
@@ -69,6 +69,9 @@ function buildDigestMessage(report, changes, base) {
   if (changes && changes.headline) {
     lines.push('', 'What changed this week: ' + changes.headline);
     if (changes.window) lines.push('Window: ' + changes.window.start + ' to ' + changes.window.end);
+  }
+  if (funnel && funnel.text) {
+    lines.push('', 'Alert funnel (' + funnel.month + ', mobile/desktop): ' + funnel.text);
   }
   lines.push('', 'Full report: ' + reportUrl);
   return lines.join('\n').slice(0, 3900);
@@ -127,6 +130,48 @@ async function correctionsResponse(request, env) {
 }
 
 
+/**
+ * The alert funnel by device for the digest month. Device is the only cohort
+ * the events carry without any identifier; office/source are already in the
+ * event rows and are available to the dashboard. Returns null when the table is
+ * absent or the month has no events, so the digest never invents a zero.
+ */
+async function funnelSummary(env, month) {
+  if (!env || !env.DB || !MONTH_RE.test(month)) return null;
+  try {
+    const { results } = await env.DB.prepare(
+      `SELECT event, device, COUNT(*) AS n
+         FROM conversion_events
+        WHERE substr(created_at, 1, 7) = ?
+        GROUP BY event, device`
+    ).bind(month).all();
+    const counts = Object.create(null);
+    for (const row of results || []) {
+      const device = row.device === 'mobile' ? 'm' : row.device === 'desktop' ? 'd' : '?';
+      if (!counts[row.event]) counts[row.event] = { m: 0, d: 0, '?': 0 };
+      counts[row.event][device] += Number(row.n) || 0;
+    }
+    const pair = (event) => {
+      const value = counts[event];
+      if (!value) return null;
+      return `${value.m + value.d + value['?']} (${value.m}/${value.d})`;
+    };
+    const parts = [
+      ['searches', 'application_search'],
+      ['matches', 'search_match_office'],
+      ['no result', 'search_no_result'],
+      ['alert views', 'alert_cta_view'],
+      ['Telegram opens', 'alert_telegram_opened'],
+      ['watches', 'watchlist_added'],
+      ['push subs', 'push_subscribed'],
+    ].map(([label, event]) => [label, pair(event)]).filter(([, value]) => value);
+    if (!parts.length) return null;
+    return { month, text: parts.map(([label, value]) => `${label} ${value}`).join(', ') };
+  } catch {
+    return null;
+  }
+}
+
 async function previewResponse(request, env) {
   const url = new URL(request.url);
   const data = await loadReportData(env, request);
@@ -134,13 +179,14 @@ async function previewResponse(request, env) {
   if (!MONTH_RE.test(month)) return json({ error: 'month must be YYYY-MM' }, 400);
   const report = buildMonthlyReport(data.rows, month, data.officeList);
   const changes = buildWeeklyChanges(data.rows, data.latestDate, data.officeList, data.reports, 7);
-  const text = buildDigestMessage(report, changes, baseUrl(env));
+  const funnel = await funnelSummary(env, month);
+  const text = buildDigestMessage(report, changes, baseUrl(env), funnel);
   if (url.searchParams.get('format') === 'text') {
     return new Response(text, {
       headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store' }
     });
   }
-  return json({ success: true, month, text, report, changes });
+  return json({ success: true, month, text, report, changes, funnel });
 }
 
 async function sendResponse(request, env) {
@@ -156,7 +202,8 @@ async function sendResponse(request, env) {
   if (!MONTH_RE.test(month)) return json({ error: 'month must be YYYY-MM' }, 400);
   const report = buildMonthlyReport(data.rows, month, data.officeList);
   const changes = buildWeeklyChanges(data.rows, data.latestDate, data.officeList, data.reports, 7);
-  const text = buildDigestMessage(report, changes, baseUrl(env));
+  const funnel = await funnelSummary(env, month);
+  const text = buildDigestMessage(report, changes, baseUrl(env), funnel);
   const dryRun = body.dry_run === true || url.searchParams.get('dry_run') === '1';
   if (dryRun) return json({ success: true, dry_run: true, channel: 'telegram', month, text });
 

@@ -1,0 +1,21 @@
+# Gitleaks configuration.
+#
+# The default rules stay on. Test fixtures, documentation and generated test
+# output contain deliberately fake tokens and keys; they are not credentials.
+[extend]
+useDefault = true
+
+[allowlist]
+description = 'Fake credentials in tests and documentation'
+paths = [
+  '''tests/''',
+  '''docs/''',
+  '''test-results/''',
+  '''playwright-report/''',
+]
+regexes = [
+  '''test[-_]?token''',
+  '''test[-_]?secret''',
+  '''abc123''',
+  '''not-a-real''',
+]

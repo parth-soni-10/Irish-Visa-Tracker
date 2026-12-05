@@ -147,7 +147,23 @@ while true; do
     continue
   fi
 
-  if gh pr merge "$pr_number" --repo "$GITHUB_REPOSITORY" --squash --delete-branch; then
+  # Prefer the merge queue/auto-merge when the repository allows it; fall back
+  # to the direct merge so a data publish never depends on that setting.
+  merge_ok=false
+  if gh pr merge "$pr_number" --repo "$GITHUB_REPOSITORY" --squash --delete-branch --auto; then
+    for _ in $(seq 1 60); do
+      state="$(gh pr view "$pr_number" --repo "$GITHUB_REPOSITORY" --json state --jq '.state // ""')"
+      if [[ "$state" == "MERGED" ]]; then
+        merge_ok=true
+        break
+      fi
+      sleep 10
+    done
+  fi
+  if [[ "$merge_ok" != "true" ]] && gh pr merge "$pr_number" --repo "$GITHUB_REPOSITORY" --squash --delete-branch; then
+    merge_ok=true
+  fi
+  if [[ "$merge_ok" == "true" ]]; then
     break
   fi
   merge_attempts=$((merge_attempts + 1))

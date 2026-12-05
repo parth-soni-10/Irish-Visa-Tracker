@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Contact and corrections
+    url: https://irishvisaupdatetracker.pages.dev/contact
+    about: Send a correction, feedback or a privacy/takedown request through the site form.
+  - name: Data status
+    url: https://irishvisaupdatetracker.pages.dev/status
+    about: Check the current office coverage and freshness before reporting a missing file.

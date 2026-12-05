@@ -42,10 +42,10 @@ jobs:
     timeout-minutes: 10
     steps:
       - name: Check out repository
-        uses: actions/checkout@v5
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
 
       - name: Set up Node
-        uses: actions/setup-node@v5
+        uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
         with:
           node-version: '22'
 
@@ -58,6 +58,37 @@ jobs:
         env:
           MONITOR_BASE_URL: ${{ vars.APP_BASE_URL || 'https://irishvisaupdatetracker.pages.dev' }}
         run: node tools/search-probe.mjs
+
+      - name: Check canonical URLs for 404s
+        env:
+          MONITOR_BASE_URL: ${{ vars.APP_BASE_URL || 'https://irishvisaupdatetracker.pages.dev' }}
+        run: node tools/check-route-404.mjs
+
+      - name: Check the week-over-week funnel
+        # Skips when no event export exists; fails only on a measured 25% drop
+        # against a baseline of at least 10.
+        run: node tools/funnel-alert.mjs
+
+      - name: Check the cost budget
+        # Skips when no usage export exists; fails only when a budget is over.
+        run: node tools/cost-guard.mjs
+
+  contract-digest:
+    name: Weekly source-contract digest
+    if: github.event_name == 'workflow_dispatch' || github.event.schedule == '0 6 * * 1'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+
+      - name: Set up Node
+        uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
+        with:
+          node-version: '22'
+
+      - name: Write the digest
+        run: node tools/source-contract-digest.mjs
 
   coverage:
     name: Weekly search coverage
@@ -73,10 +104,10 @@ jobs:
       actions: write
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v5
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
 
       - name: Setup Node.js
-        uses: actions/setup-node@v5
+        uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
         with:
           node-version: '22'
 
@@ -104,7 +135,7 @@ jobs:
       # being published on the site. Only the JSON snapshot is committed.
       - name: Upload the coverage dashboard
         if: always() && steps.refresh.outcome == 'success'
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: search-coverage-dashboard
           path: ${{ runner.temp }}/search-coverage.html
@@ -150,10 +181,10 @@ jobs:
       issues: write
     steps:
       - name: Check out repository
-        uses: actions/checkout@v5
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
 
       - name: Set up Node
-        uses: actions/setup-node@v5
+        uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
         with:
           node-version: '22'
 

@@ -15,7 +15,12 @@ import { splitCssForFirstPaint } from './css-split.mjs';
 import { buildInsightPages } from './insight-pages.mjs';
 import { buildGrowthPages } from './growth-pages.mjs';
 import { buildMonthlyPages } from './monthly-pages.mjs';
+import { mergePages } from './merge-pages.mjs';
+import { injectTableCitations } from './table-citations.mjs';
+import { injectStatusQuality } from './status-quality.mjs';
+import { injectFeedLinks } from './feed-links.mjs';
 import { buildSocialCards } from './social-cards.mjs';
+import { injectSurfaceOg } from './surface-og.mjs';
 import { buildLastmodMap, updateSitemap } from './sitemap-lastmod.mjs';
 import { splitSitemap } from './sitemap-index.mjs';
 import { officeAnalysis, officeAnalysisHtml } from './office-analysis.mjs';
@@ -84,6 +89,7 @@ const assetsToCopy = [
   'missing-decision.html',
   'find-my-office.html',
   'bulk-tools.html',
+  'my-case.html',
   'how-to-read-irish-visa-decision-list.html',
   'approved-or-refused.html',
   'new-delhi-or-dublin.html',
@@ -125,6 +131,7 @@ const assetsToCopy = [
   'og-image.png',
   '5ba7cee4d0b7816bb7950443892c3b7d.txt',
   'robots.txt',
+  'security.txt',
   'sitemap.xml',
   'llms.txt',
   // JS modules
@@ -1617,6 +1624,9 @@ export function injectLatestReports(options = {}) {
       `<dt>Decisions in report</dt><dd>${decisions.toLocaleString('en-IE')}</dd>` +
       `<dt>Approved share</dt><dd>${rate}</dd>` +
       `<dt>Searchable in tracker</dt><dd>${escapeHtml(searchWindowText(office))}</dd>` +
+      (office.capture_mode === 'saved-page'
+        ? `<dt>Capture</dt><dd>Official page saved by a person; the tracker made no live request</dd>`
+        : '') +
       `<dt>Observation lag</dt><dd>${escapeHtml(lagText)}</dd></dl></details></td></tr>`;
   }).join('\n            ');
   let html = fs.readFileSync(pagePath, 'utf8').replace(
@@ -1924,6 +1934,8 @@ async function main() {
   injectLiveSummary();
   injectOfficePages();
   injectOfficeFreshness();
+  const statusQuality = injectStatusQuality({ assetsRootDir, distDir });
+  console.log(`Status quality blocks: ${statusQuality.written ? 'injected' : `skipped (${statusQuality.reason})`}.`);
   injectLatestReports();
   // The committed source status page feeds local tests and diffs; keep its
   // injected report rows on the same data as the deployed copy.
@@ -1963,6 +1975,18 @@ async function main() {
   const monthly = await buildMonthlyPages({ assetsRootDir, distDir });
   console.log(`Monthly report: ${monthly.pages} pages, latest ${monthly.latestMonth}, ${monthly.months.length} archived month(s).`);
 
+  // Fold the retired duplicate pages into their surviving surface and remove
+  // them from the deployed tree and sitemap.
+  const consolidated = mergePages(distDir);
+  console.log(`Page consolidation: ${consolidated.merged} section(s) merged, ` +
+    `${consolidated.removed} retired file(s) removed, ${consolidated.sitemapRemoved} sitemap URL(s) pruned.`);
+
+  const citations = injectTableCitations({ distDir });
+  console.log(`Table citations: ${citations.tables} table(s) in ${citations.files} file(s).`);
+
+  const feedLinks = injectFeedLinks(distDir);
+  console.log(`Feed links: ${feedLinks.changed} page(s) gained RSS/JSON discovery.`);
+
   // The shared cover used to be inserted by site-chrome.js after paint, so
   // every later element moved. Build the same wrapper into the HTML instead.
   const covers = wrapPageCoversInDir(distDir);
@@ -1974,6 +1998,9 @@ async function main() {
   });
   console.log(`Social cards: ${cards.count} PNG(s)` +
     (cards.skipped ? `, ${cards.skipped} skipped (canvas not installed)` : '') + '.');
+
+  const surfaceOg = injectSurfaceOg({ distDir });
+  console.log(`Surface OG images: ${surfaceOg.changed}/${surfaceOg.surfaces} page(s) updated.`);
 
   const lastmod = updateSitemap(
     path.resolve(distDir, 'sitemap.xml'),
@@ -1998,12 +2025,12 @@ async function main() {
   /** Inject hreflang tags for top source countries. */
 function injectHreflang({ distDir }) {
   const HREFLANG_MAP = {
-    'en-IN': ['/new-delhi-visa-decisions', '/refusal-reasons/new-delhi', '/wait-times'],
-    'en-CN': ['/beijing-visa-decisions', '/refusal-reasons/beijing', '/wait-times'],
-    'en-AE': ['/abu-dhabi-visa-decisions', '/refusal-reasons/abu-dhabi', '/wait-times'],
-    'en-NG': ['/abuja-visa-decisions', '/refusal-reasons/abuja', '/wait-times'],
-    'en-TR': ['/ankara-visa-decisions', '/refusal-reasons/ankara', '/wait-times'],
-    'en-PK': ['/dublin-visa-decisions', '/refusal-reasons/dublin', '/wait-times'],
+    'en-IN': ['/new-delhi-visa-decisions', '/refusal-reasons#new-delhi', '/wait-times'],
+    'en-CN': ['/beijing-visa-decisions', '/refusal-reasons#beijing', '/wait-times'],
+    'en-AE': ['/abu-dhabi-visa-decisions', '/refusal-reasons#abu-dhabi', '/wait-times'],
+    'en-NG': ['/abuja-visa-decisions', '/refusal-reasons#abuja', '/wait-times'],
+    'en-TR': ['/ankara-visa-decisions', '/refusal-reasons#ankara', '/wait-times'],
+    'en-PK': ['/dublin-visa-decisions', '/refusal-reasons#dublin', '/wait-times'],
     'x-default': ['/'],
   };
   const pages = [
@@ -2041,8 +2068,10 @@ function injectHreflang({ distDir }) {
         hreflangTags.push(`<link rel="alternate" hreflang="${lang}" href="${SITE_ORIGIN}${route}">`);
       }
     }
-    // Always include x-default
-    hreflangTags.push(`<link rel="alternate" hreflang="x-default" href="${SITE_ORIGIN}/">`);
+    // Always include x-default once, even when the route already matched it.
+    if (!hreflangTags.some((tag) => tag.includes('hreflang="x-default"'))) {
+      hreflangTags.push(`<link rel="alternate" hreflang="x-default" href="${SITE_ORIGIN}/">`);
+    }
     const hreflangBlock = hreflangTags.join('\n  ');
     // Insert after <meta name="viewport"> or before </head>
     if (html.includes('<meta name="viewport"')) {

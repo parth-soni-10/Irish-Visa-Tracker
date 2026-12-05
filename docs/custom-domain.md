@@ -1,13 +1,37 @@
 # Custom domain decision and cutover
 
-**Status: decision required by 5 December 2026.** The site still serves from
-`https://irishvisaupdatetracker.pages.dev`. The code side of the cutover is
-already in place; the remaining step is choosing, buying and attaching a domain.
+**Status: decided 5 December 2026 — stay on `pages.dev` until 28 November 2027.**
+The site continues to serve from `https://irishvisaupdatetracker.pages.dev`. The
+code side of a cutover remains ready, but no domain is bought and no origin
+changes. The decision is reviewed on 28 May 2027 and again on 28 November 2027.
+
+## Decision (5 December 2026)
+
+**Stay on `pages.dev` for now.** The recommendation above to move before earned
+links was not adopted because buying and attaching a domain needs a maintainer
+payment and a registrar account, and the five office pages are still unknown to
+Google. A move does not fix that crawl gap by itself. The cost of staying is the
+shared-host trust ceiling; the cost of moving after rankings exist is higher, so
+the review dates are firm.
+
+Reopen the decision if any of these changes:
+
+- The five office pages become indexed on `pages.dev`.
+- The site earns a link from a university, a solicitor or a newsroom.
+- A sponsor or grant covers the domain and the migration.
+- Search Console shows a sitemap or trust problem that a custom domain fixes.
+
+**4 December 2026 recheck:** all five sitemaps are still pending with zero
+errors, and 15 of the 18 sampled URLs are still unknown to Google. Googlebot
+crawled `/` on 2 December and `/data-study` on 4 December, but not the office
+pages. The shared header lists all six office links as static links; the
+shared-host/sitemap-fetch risk is unchanged.
 
 ## Recommendation
 
-**Move now, before the first earned links.** Only two URLs are indexed, the
-office pages have no ranking history to preserve, and the new domain can inherit
+**Move now, before the first earned links.** Only three sampled URLs are indexed
+(`/`, `/data-study` and `/dublin-visa-decisions`); the office pages have no
+ranking history to preserve, and the new domain can inherit
 the existing canonicals before outreach starts. The candidate is
 `irishvisadecisiontracker.ie` if it is available; a close `.com` is the fallback.
 Do not use a name that implies an official Government of Ireland service.
@@ -24,11 +48,13 @@ rankings exist.
 
 ## Why move
 
-The shared `pages.dev` host is the reason Search Console reports sitemap
-“couldn't fetch” conditions and treats the property as one of many on a shared
-host. A custom domain gives the site a stable, branded origin for canonicals,
-sitemaps, the press kit and outreach. It does not fix indexing by itself: the
-priority URLs must still be crawled.
+The shared `pages.dev` host can produce sitemap fetch and trust problems, and
+Search Console treats the property as one of many on a shared host. The
+current state is **Pending**, not “couldn't fetch”: all five sitemaps have 0
+errors, and Bing accepted the same host's sitemap. A custom domain gives the
+site a stable, branded origin for canonicals, sitemaps, the press kit and
+outreach. It does not fix indexing by itself: the priority URLs must still be
+crawled.
 
 ## Decision criteria
 

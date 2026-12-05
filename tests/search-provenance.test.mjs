@@ -79,6 +79,8 @@ test("search results distinguish tracker observations from official report rows 
   assert.equal(trackerResult.freshness_status, 'official');
   assert.equal(trackerResult.official_data_through, newDelhi.official_data_through);
   assert.equal(trackerResult.source_file, null);
+  assert.equal(trackerResult.checksum, null);
+  assert.equal(trackerResult.date_confidence, 'observed');
   assert.ok(trackerResult.source_url);
   assert.equal(trackerResult.last_success_label, newDelhi.last_success_label);
   // Search must mirror the freshness the site publishes for the office, not
@@ -101,6 +103,9 @@ test("search results distinguish tracker observations from official report rows 
   assert.equal(officialResult.source_label, 'Official report');
   assert.equal(officialResult.report_date, newDelhi.official_data_through);
   assert.equal(officialResult.source_file, official.source_file);
+  assert.equal(officialResult.checksum, official.checksum);
+  assert.equal(officialResult.date_confidence, 'official');
+  assert.equal(officialPayload.offices['new-delhi'].checksum, official.checksum);
   assert.equal(officialResult.last_success_label, newDelhi.last_success_label);
 })();
   await (async () => {
@@ -132,4 +137,28 @@ test("search results distinguish tracker observations from official report rows 
   assert.ok(office.official_data_through);
   assert.ok(office.observed_data_through);
 })();
+});
+
+test('a number lookup logs its query shape and duration without the number', async () => {
+  const preview = JSON.parse(await fs.readFile(path.join(ROOT, 'data', 'search_preview.json'), 'utf8'));
+  const row = (preview.rows || []).find((entry) => Array.isArray(entry) && /^\d{6,}$/.test(String(entry[1])));
+  assert.ok(row, 'the preview needs a numeric application row');
+  const number = String(row[1]);
+
+  const lines = [];
+  const original = console.log;
+  console.log = (line) => { lines.push(String(line)); };
+  try {
+    await search({ query: number, mode: 'fuzzy', limit: 5 });
+  } finally {
+    console.log = original;
+  }
+
+  const event = lines
+    .map((line) => { try { return JSON.parse(line); } catch { return null; } })
+    .find((entry) => entry && entry.event === 'search_query');
+  assert.ok(event, 'search_query log is missing');
+  assert.equal(event.shape, 'number');
+  assert.ok(Number.isFinite(event.duration_ms));
+  assert.ok(!JSON.stringify(event).includes(number), 'the metric must not contain the application number');
 });

@@ -86,8 +86,7 @@ test("homepage latest-report block links one dated permalink per office (+1 more
   }
   const footer = homepage.match(/<!-- site-footer:start -->[\s\S]*?<!-- site-footer:end -->/);
   assert.ok(footer, "shared footer is missing");
-  assert.match(footer[0], /All pages index:/);
-  assert.match(footer[0], /href="\/all-pages"/);
+  assert.match(footer[0], /Sitemap:/);
   assert.match(footer[0], /href="\/sitemap\.xml"/);
 })();
 });

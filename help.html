@@ -168,7 +168,6 @@
           <div class="sitebar-more-panel">
             <a href="/status">Data status</a>
             <a href="/monthly-report">Monthly report</a>
-            <a href="/data-study">Data study</a>
             <a href="/reports">Report archive</a>
             <a href="/when-are-visa-decisions-published">Publication schedule</a>
             <a href="/refusal-reasons">Refusal reasons</a>
@@ -181,7 +180,6 @@
             <a href="/contact">Contact</a>
             <a href="/privacy">Privacy</a>
             <a href="/terms">Terms</a>
-            <a href="/agent-widget">Agent widget</a>
             <a href="/seasonal">Seasonal guides</a>
           </div>
         </details>
@@ -223,7 +221,6 @@
           <p class="sitebar-mobile-title">More</p>
           <a href="/status">Data status</a>
           <a href="/monthly-report">Monthly report</a>
-          <a href="/data-study">Data study</a>
           <a href="/reports">Report archive</a>
           <a href="/when-are-visa-decisions-published">Publication schedule</a>
           <a href="/refusal-reasons">Refusal reasons</a>
@@ -236,7 +233,6 @@
           <a href="/contact">Contact</a>
           <a href="/privacy">Privacy</a>
           <a href="/terms">Terms</a>
-          <a href="/agent-widget">Agent widget</a>
           <a href="/seasonal">Seasonal guides</a>
           <p class="sitebar-mobile-title">Preferences</p>
           <div class="sitebar-pref-row">
@@ -273,6 +269,16 @@
       track an application, what the result means, why a number can be missing, and how alerts
       and office coverage work.
     </p>
+
+    <form class="home-lookup-form help-ask-form" action="/visa" method="get" role="search">
+      <input type="hidden" name="tab" value="search">
+      <label for="help-ask-number">Have an application number? Check it now</label>
+      <div class="searchbar">
+        <input id="help-ask-number" name="q" type="text" inputmode="numeric" autocomplete="off" maxlength="15" placeholder="8-digit application number" required>
+        <button class="btn" type="submit">Check</button>
+      </div>
+      <p class="small-note">The number goes to the same six-office search; it is not stored in the URL after the first lookup unless you share the result.</p>
+    </form>
 
     <section id="check-status">
       <h2>How do I check my Irish visa application status?</h2>
@@ -364,7 +370,7 @@
       </p>
       <p>
         Wait for the official decision letter and the return instructions from the centre. See
-        <a href="/after-approval">after approval</a> for the checks that follow.
+        <a href="/approved-or-refused#after-approval">after approval</a> for the checks that follow.
       </p>
     </section>
 
@@ -377,7 +383,7 @@
         official appeal route that applies.
       </p>
       <p>
-        See <a href="/after-refusal">after a refusal</a> for the documents and deadlines to check.
+        See <a href="/approved-or-refused#after-refusal">after a refusal</a> for the documents and deadlines to check.
         This is general information, not legal advice.
       </p>
     </section>
@@ -503,6 +509,32 @@
       </p>
     </section>
 
+    <section id="visa-types">
+      <h2>Visa types and what the files show</h2>
+      <p>The published decision files print an application number, a decision and a date. They do not print the visa type, so the tracker cannot tell you which category a row belongs to. The category on your receipt controls the documents and the office:</p>
+      <ul class="study-list">
+        <li><strong>Study:</strong> usually an offer letter, fee payment, English-language evidence and proof of funds. A study decision appears in the file only as approved or refused.</li>
+        <li><strong>Work:</strong> usually an employment permit (Critical Skills, General or another type), a contract and qualification evidence. The permit type matters more than the job title.</li>
+        <li><strong>Visit or short stay:</strong> usually an itinerary, accommodation, funds and evidence of ties. From 1 June 2026, short-stay refusals no longer carry a general appeal right except under the EU Free Movement Directive.</li>
+        <li><strong>Join family:</strong> usually relationship evidence and the sponsor's status. These applications can be transferred between offices; the receipt names the office that decided.</li>
+        <li><strong>Transit:</strong> usually an onward ticket and permission to enter the destination. It is a narrow category, not a short visit.</li>
+        <li><strong>Research:</strong> usually a host agreement, funding and a research plan.</li>
+      </ul>
+      <p>For the official document lists, use the <a href="/visa?tab=tools">document checklist</a> and the ISD guidance for your category.</p>
+    </section>
+
+    <section id="country-documents">
+      <h2>Country-specific documents</h2>
+      <p>Some requirements depend on nationality rather than visa type. The checklist generator applies the ones it can verify from public rules; the rest are on the office or ISD page. Common examples:</p>
+      <ul class="study-list">
+        <li><strong>TB test certificate:</strong> required for nationals of the countries on the ISD TB list, and for applicants who lived in one for a qualifying period.</li>
+        <li><strong>Police or character certificate:</strong> some categories and nationalities need one; the receipt or the office page says whether it applies.</li>
+        <li><strong>Legalisation or apostille:</strong> documents issued in some countries need it before they are accepted.</li>
+        <li><strong>Translations:</strong> documents not in English or Irish normally need a certified translation.</li>
+      </ul>
+      <p>Enter your nationality in the <a href="/visa?tab=tools">checklist</a> to see the conditional items. The tracker does not decide whether a document is sufficient, and a checklist is not a grant.</p>
+    </section>
+
     <section id="not-advice">
       <h2>Important limits</h2>
       <p>
@@ -517,6 +549,19 @@
         date and source URL. Recorded file differences are listed in the public
         <a href="/corrections">correction ledger</a>.
       </p>
+    </section>
+    <section id="glossary">
+      <h2>Glossary</h2>
+      <ul class="study-list">
+        <li><strong>Application number.</strong> The 6&ndash;12 digit number on a receipt, acknowledgement or decision email. It is not a VFS reference or a passport number.</li>
+        <li><strong>Decision list.</strong> The official file or page an office publishes with application numbers and outcomes.</li>
+        <li><strong>Report date.</strong> The date on the official file or the end of its reporting period; it is not always the date of an individual decision.</li>
+        <li><strong>Snapshot.</strong> A full current list published without a dated history, as Beijing and Dublin do.</li>
+        <li><strong>VFS.</strong> The visa application centre (<abbr title="Visa Facilitation Services">VFS</abbr>) that accepts documents and runs its own tracking reference.</li>
+        <li><strong>ISD.</strong> <abbr title="Immigration Service Delivery">ISD</abbr>, the Irish body that publishes Dublin decisions and processing dates.</li>
+        <li><strong>Stamp 1G.</strong> The post-study permission whose processing dates the tracker follows separately.</li>
+        <li><strong>Observation.</strong> A row the tracker saw after the latest official file; it is labelled as a tracker observation, not an official row.</li>
+      </ul>
     </section>
   </main>
 
@@ -537,11 +582,8 @@
           <li><a href="/data">Open data</a></li>
           <li><a href="/about#method">Method &amp; sources</a></li>
           <li><a href="/monthly-report">Monthly report</a></li>
-          <li><a href="/data-study">Data study</a></li>
           <li><a href="/reports">Report archive</a></li>
           <li><a href="/when-are-visa-decisions-published">Publication schedule</a></li>
-          <li><a href="/press">Press &amp; citation</a></li>
-          <li><a href="/whats-new">What’s new</a></li>
           <li><a href="/embed">Embed badge</a></li>
         </ul>
       </div>
@@ -561,6 +603,7 @@
           <li><a href="/methodology">Methodology</a></li>
           <li><a href="/find-my-office">Find my office</a></li>
           <li><a href="/bulk-tools">Bulk check</a></li>
+          <li><a href="/my-case">My case</a></li>
           <li><a href="/contact">Contact</a></li>
           <li><a href="/privacy">Privacy</a></li>
           <li><a href="/terms">Terms</a></li>
@@ -569,7 +612,7 @@
       </div>
     </div>
     <div class="sitebar-footer-bottom">
-      <p class="sitebar-footer-index"><strong>All pages index:</strong> <a href="/all-pages">every office, report and guide</a> &middot; <a href="/sitemap.xml">XML sitemap</a></p>
+      <p class="sitebar-footer-index"><strong>Sitemap:</strong> <a href="/sitemap.xml">every office, report and guide</a></p>
       <p>&copy; 2026 Parth Soni &middot; Dublin, Ireland</p>
     </div>
   </footer>

@@ -2,9 +2,12 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 
 import {
+  PRIORITY_ROUTES,
   assessBotResponse,
   auditSearchBots,
+  defaultAuditPaths,
   findMissingLinks,
+  isExpectedRedirect,
   officeRoutes,
   requiredInternalLinks,
 } from '../tools/audit-search-bots.mjs';
@@ -149,4 +152,75 @@ test("the audited office list comes from the manifest (+1 more)", async () => {
   assert.equal(report.results.length, 4);
   assert.deepEqual(seen.map((item) => item.userAgent), ['test-bingbot', 'test-bingbot', 'test-yandexbot', 'test-yandexbot']);
 })();
+});
+
+test("the default bot audit covers every sitemap family and the priority queue", () => {
+  const paths = defaultAuditPaths('');
+  for (const route of [
+    '/sitemap.xml',
+    '/sitemap-offices.xml',
+    '/sitemap-pages.xml',
+    '/sitemap-reports.xml',
+    '/sitemap-decisions.xml',
+  ]) {
+    assert.ok(paths.includes(route), `bot audit is missing ${route}`);
+  }
+  assert.deepEqual(PRIORITY_ROUTES, [
+    '/irish-visa-decisions-today',
+    '/daily-summaries',
+    '/visa-processing-times',
+    '/stamp-1g-processing-dates',
+    '/monthly-report',
+    '/reports',
+  ]);
+  for (const route of PRIORITY_ROUTES) {
+    assert.ok(paths.includes(route), `bot audit is missing ${route}`);
+  }
+});
+
+test("the intentional all-pages redirect is not a bot failure", async () => {
+  assert.equal(isExpectedRedirect('/all-pages', 'https://example.test/', 'https://example.test'), true);
+  assert.equal(isExpectedRedirect('/all-pages', 'https://evil.example/', 'https://example.test'), false);
+  assert.equal(isExpectedRedirect('/all-pages', 'https://example.test/elsewhere', 'https://example.test'), false);
+  assert.equal(isExpectedRedirect('/after-approval', 'https://example.test/', 'https://example.test'), false);
+
+  const report = await auditSearchBots({
+    base: 'https://example.test',
+    paths: ['/all-pages'],
+    bots: [{ name: 'Googlebot', userAgent: 'test-googlebot' }],
+    key: '',
+    fetchImpl: async () => {
+      const response = new Response('<html><body>Home</body></html>', {
+        status: 200,
+        headers: { 'content-type': 'text/html' },
+      });
+      Object.defineProperty(response, 'redirected', { value: true });
+      Object.defineProperty(response, 'url', { value: 'https://example.test/' });
+      return response;
+    },
+  });
+  assert.equal(report.failures.length, 0);
+});
+
+test("noindex responses fail the bot check unless the route is intentionally excluded", () => {
+  const base = {
+    pathname: '/new-delhi-visa-decisions',
+    status: 200,
+    contentType: 'text/html; charset=utf-8',
+    cfMitigated: '',
+    body: '<html><body>Decisions</body></html>',
+  };
+  const header = assessBotResponse({ ...base, xRobotsTag: 'noindex, follow' });
+  assert.equal(header.ok, false);
+  assert.ok(header.issues.some((issue) => issue.includes('noindex')));
+
+  const meta = assessBotResponse({
+    ...base,
+    body: '<html><head><meta name="robots" content="noindex, follow"></head><body>Decisions</body></html>',
+  });
+  assert.equal(meta.ok, false);
+  assert.ok(meta.issues.some((issue) => issue.includes('noindex')));
+
+  const visa = assessBotResponse({ ...base, pathname: '/visa', xRobotsTag: 'noindex, follow' });
+  assert.equal(visa.ok, true);
 });

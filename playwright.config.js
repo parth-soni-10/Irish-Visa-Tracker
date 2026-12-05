@@ -9,7 +9,7 @@ const port = new URL(baseURL).port || '8788';
 
 export default defineConfig({
   testDir: '.',
-  testMatch: ['e2e-tests.js', 'chrome-tests.js', 'mobile-flow-tests.js', 'mobile-layout-tests.js', 'print-tests.js'],
+  testMatch: ['e2e-tests.js', 'chrome-tests.js', 'mobile-flow-tests.js', 'mobile-layout-tests.js', 'print-tests.js', 'a11y-interaction-tests.js', 'micro-ux-tests.js'],
   // Local worktrees carry their own node_modules and Playwright copy. They are
   // not part of this checkout's test suite (CI has no .worktrees directory).
   testIgnore: ['**/.worktrees/**'],
@@ -73,7 +73,9 @@ export default defineConfig({
   webServer: {
     command: `npx wrangler@4.170.0 pages dev . --port ${port} --binding CF_PAGES_BRANCH=main`,
     url: baseURL + '/',
-    reuseExistingServer: !process.env.CI,
+    // The required chrome gate starts its own server on the target port and
+    // asks Playwright to reuse it; the nightly job may start one too.
+    reuseExistingServer: Boolean(process.env.E2E_BASE_URL) || !process.env.CI,
     timeout: 180000,
     stdout: 'pipe',
     stderr: 'pipe',
