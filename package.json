@@ -76,10 +76,10 @@
     "zod": "^3.24.1"
   },
   "devDependencies": {
-    "@axe-core/playwright": "^4.14.0",
+    "@axe-core/playwright": "^4.14.1",
     "@lhci/cli": "^0.16.1",
-    "@playwright/test": "^1.65.0",
-    "esbuild": "^0.25.0",
+    "@playwright/test": "^1.65.2",
+    "esbuild": "^0.28.2",
     "playwright": "^1.65.0",
     "typescript": "^5.7.2",
     "wrangler": "4.170.0"
