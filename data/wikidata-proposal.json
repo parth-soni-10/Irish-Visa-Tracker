@@ -1,0 +1,73 @@
+{
+  "generated_at": "2026-12-05T14:40:25.380Z",
+  "status": "proposal",
+  "note": "No Wikidata edit has been made. Confirm notability, every QID and the conflict-of-interest disclosure before adding the item.",
+  "item": {
+    "label": "Irish Visa Decision Tracker: published visa decisions by office",
+    "description": "Independent dataset of published Irish visa decisions by office",
+    "aliases": [
+      "Irish Visa Decision Tracker"
+    ]
+  },
+  "statements": [
+    {
+      "property": "P31",
+      "propertyLabel": "instance of",
+      "value": "Q1172284",
+      "valueLabel": "dataset",
+      "source": "https://www.wikidata.org/wiki/Q1172284"
+    },
+    {
+      "property": "P1476",
+      "propertyLabel": "title",
+      "value": "Irish Visa Decision Tracker: published visa decisions by office",
+      "source": "https://irishvisaupdatetracker.pages.dev/data-study"
+    },
+    {
+      "property": "P856",
+      "propertyLabel": "official website",
+      "value": "https://irishvisaupdatetracker.pages.dev/data-study",
+      "source": "https://irishvisaupdatetracker.pages.dev/data"
+    },
+    {
+      "property": "P17",
+      "propertyLabel": "country",
+      "value": "Q27",
+      "valueLabel": "Ireland",
+      "source": "https://www.wikidata.org/wiki/Q27"
+    },
+    {
+      "property": "P407",
+      "propertyLabel": "language of work or name",
+      "value": "Q1860",
+      "valueLabel": "English",
+      "source": "https://www.wikidata.org/wiki/Q1860"
+    },
+    {
+      "property": "P577",
+      "propertyLabel": "publication date",
+      "value": "2026-12-04",
+      "source": "https://irishvisaupdatetracker.pages.dev/data/data_manifest.json"
+    }
+  ],
+  "identifiers": {
+    "doi": null,
+    "doiUrl": null
+  },
+  "sources": [
+    "https://irishvisaupdatetracker.pages.dev/data",
+    "https://irishvisaupdatetracker.pages.dev/data-study",
+    "https://irishvisaupdatetracker.pages.dev/methodology",
+    "https://www.ireland.ie/en/india/newdelhi/services/visas/processing-times-and-decisions/",
+    "https://www.ireland.ie/en/china/beijing/services/visas/visa-decisions/",
+    "https://www.ireland.ie/en/uae/abudhabi/services/visas/weekly-decision-reports/",
+    "https://www.ireland.ie/en/nigeria/abuja/services/visas/weekly-decision-reports/",
+    "https://www.ireland.ie/en/turkiye/ankara/services/visas/weekly-decision-report/",
+    "https://www.irishimmigration.ie/visa-decisions/"
+  ],
+  "openQuestions": [
+    "Does the dataset meet Wikidata notability, or should it be used only as a reference/source?",
+    "Which licence item matches the data reuse terms (the code is MIT; the data is attributed reuse)?",
+    "Should the item be a dataset or a website?"
+  ]
+}

@@ -55,7 +55,15 @@
     "community:update": "node tools/community-update.mjs --write",
     "faq:intake": "node tools/faq-intake.mjs",
     "partners:check": "node tools/partner-embeds.mjs",
-    "cost:guard": "node tools/cost-guard.mjs"
+    "cost:guard": "node tools/cost-guard.mjs",
+    "audit:a11y:manual": "node tools/a11y-manual-check.mjs",
+    "history:pre2026": "node tools/backfill-pre2026.mjs",
+    "social:post": "node tools/social-post.mjs",
+    "wikidata:proposal": "node tools/wikidata-proposal.mjs --write",
+    "newsletter": "node tools/newsletter.mjs --write",
+    "outreach:status": "node tools/outreach-status.mjs --write",
+    "doi:readiness": "node tools/doi-readiness.mjs",
+    "tokens:audit": "node tools/token-audit.mjs"
   },
   "dependencies": {
     "canvas": "^3.2.3",

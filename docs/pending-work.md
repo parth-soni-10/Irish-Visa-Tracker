@@ -1,6 +1,6 @@
 # Pending and blocked work
 
-Last updated: 2026-12-04. One row per item that is known to be unfinished, with
+Last updated: 2026-12-05. One row per item that is known to be unfinished, with
 what it is waiting on. An item leaves this file when it is done or when it
 becomes a tracked issue; this is a record of the gaps, not a backlog promise.
 
@@ -18,7 +18,24 @@ becomes a tracked issue; this is a record of the gaps, not a backlog promise.
 | SheetJS risk sign-off | A decision record exists at `docs/security/xlsx-risk.md`; it is accepted in scope but not signed, and the advisory has no fix. | Maintainer review before 2027-03-04. |
 | Community timelines vs wait times | Community timelines has 1 row with a null `generated_at`; local `wait_times` has 0 rows. Two contribution surfaces, neither with real data. | Keep one privacy-gated surface with a minimum-sample rule, or retire both. |
 | Browser push | One subscriber, one denied permission. Delivery has never been proven on a real device. | Test a real subscription end to end, or remove the UI and route. |
-| Custom domain | `docs/custom-domain.md` recommends moving off the shared `pages.dev` host before links and rankings accumulate; the decision is due 5 December 2026. | Choose and buy a domain, attach it to the Pages project, set `SITE_ORIGIN` and `PAGES_DEV_REDIRECT_ORIGIN`, then submit the new sitemap and use Change of address. |
+| Custom domain | **Decided 5 December 2026:** stay on `pages.dev` until 28 November 2027; no domain is bought. The code side of a cutover stays ready, and the decision is reviewed on 28 May and 28 November 2027. | Reopen only if the office pages become indexed, an earned link arrives, a sponsor covers the domain, or Search Console shows a host-trust problem. |
+
+## External last mile
+
+The code and the artifacts are in place; these rows need a person, an account or
+a signature, not another implementation.
+
+| Item | Artifact | What is left |
+| --- | --- | --- |
+| Manual a11y pass | `docs/runbooks/manual-a11y.md`, `tools/a11y-manual-check.mjs` | Run the evidence script and sign the human checklist (screen reader, zoom, high contrast, reduced motion). |
+| Legal review | `docs/legal-review-packet.md` | Send the packet to a solicitor and record the reviewer, date and required wording changes. |
+| DOI deposit | `tools/doi-readiness.mjs`, `docs/data-citation.md` | Deposit the newest snapshot with Zenodo, then set `doi`/`doiUrl` in `data/dataset-identity.json`. |
+| Pre-2026 history | `tools/backfill-pre2026.mjs`, `docs/pre-2026-backfill.md` | Supply a real checksummed pre-2026 archive; the tool writes `data/history/pre-2026.json`. |
+| Admin token cleanup | `docs/security/token-rotation.md`, `tools/token-audit.mjs` | Remove the unused local name or delete the value from the secret store; no route accepts it. |
+| Wikidata / catalogs | `tools/wikidata-proposal.mjs`, `docs/wikidata.md` | Check notability and QIDs, disclose the conflict of interest, then add the item or use the DOI route. |
+| Bluesky / Mastodon | `tools/social-post.mjs`, `docs/social-posting.md` | Add the platform secrets; the daily workflow then posts one file once. |
+| Newsletter | `tools/newsletter.mjs`, `docs/newsletter/` | Publish or send the draft; there is deliberately no mailing list in the repository. |
+| Outreach | `data/outreach-targets.json`, `tools/outreach-status.mjs` | Send the low-volume messages and update each status; the tracker and packet are ready. |
 
 ## Waiting on time or a measurement
 
