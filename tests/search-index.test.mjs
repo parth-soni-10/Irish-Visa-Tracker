@@ -179,3 +179,56 @@ test("the search API advertises the office alias and accepts a well-formed range
   assert.equal(hit.source, 'tracker');
 })();
 });
+
+test('the index shards per office and a filtered lookup reads one shard', async () => {
+  const outFile = path.join(ROOT, '.cache', 'search-index-shard.json');
+  const shardDir = path.join(ROOT, '.cache', 'search-index-shards');
+  await fs.mkdir(path.dirname(outFile), { recursive: true });
+  try {
+    const result = buildSearchIndex({ outFile, shardDir });
+    assert.equal(result.shards, 6);
+    const manifest = JSON.parse(await fs.readFile(path.join(shardDir, 'manifest.json'), 'utf8'));
+    assert.equal(manifest.offices.length, 6);
+    const beijing = JSON.parse(await fs.readFile(path.join(shardDir, 'beijing.json'), 'utf8'));
+    assert.equal(beijing.office, 'beijing');
+    assert.ok(beijing.rows.length > 0);
+    // A shard row is [number, date, decision, reportDate, source].
+    assert.equal(beijing.rows[0].length, 5);
+
+    // Serve only the shard and the small companions. If the API read the
+    // combined index this request would find nothing.
+    const { __searchInternals } = await import('../functions/api/search.js');
+    __searchInternals.resetCache();
+    const env = {
+      DB: { prepare() { return { async run() {} }; } },
+      ASSETS: {
+        async fetch(request) {
+          const relative = decodeURIComponent(new URL(request.url).pathname.replace(/^\/+/, ''));
+          if (relative === 'data/search_index/beijing.json') {
+            return new Response(await fs.readFile(path.join(shardDir, 'beijing.json')), { status: 200 });
+          }
+          if (['data/data_manifest.json', 'data/freshness.json', 'data/reports/index.json'].includes(relative)) {
+            return new Response(await fs.readFile(path.join(ROOT, relative)), { status: 200 });
+          }
+          return new Response('missing', { status: 404 });
+        },
+      },
+    };
+    const number = String(beijing.rows[0][0]);
+    const response = await onRequestPost({
+      request: new Request('https://tracker.test/api/search', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ query: number, embassy: 'beijing', limit: 5 }),
+      }),
+      env,
+    });
+    assert.equal(response.status, 200);
+    const payload = await response.json();
+    assert.ok(payload.results.length > 0);
+    assert.ok(payload.results.every((row) => row.embassy === 'beijing'));
+  } finally {
+    await fs.rm(outFile, { force: true });
+    await fs.rm(shardDir, { recursive: true, force: true });
+  }
+});

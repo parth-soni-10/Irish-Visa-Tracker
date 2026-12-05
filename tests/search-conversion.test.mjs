@@ -66,7 +66,7 @@ test("funnel events carry device and office dimensions (+2 more)", async () => {
   assert.match(script, /openAlertForResult\(number, office, 'lookup_empty', btn\)/);
   assert.match(script, /openAlertForResult\(\s*telegram\.getAttribute\('data-watch-notify-telegram'\),/);
   assert.match(script, /alert_telegram_link_confirmed/);
-  assert.match(script, /trackConversion\('alert_prompt_view', 'watch_notify', office\)/);
+  assert.match(script, /trackConversion\('alert_prompt_view', 'watch_notify_' \+ abVariant\(\), office\)/);
 })();
 });
 

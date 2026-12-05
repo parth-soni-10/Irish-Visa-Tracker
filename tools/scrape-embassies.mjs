@@ -33,7 +33,7 @@ import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import * as cheerio from 'cheerio';
-import XLSX from 'xlsx';
+import { readSheetRows } from './xlsx-isolate.mjs';
 import { PDFParse } from 'pdf-parse';
 import { ocrPdfBuffer, parseOcrDecisionText } from './ankara-ocr.mjs';
 import { decisionChecksum } from './embassy-checksum.mjs';
@@ -716,9 +716,7 @@ async function probeNewestPdf($, pageUrl, firstLink, firstBuffer, fetchFile, slu
 }
 
 export function parseOds(buffer) {
-  const wb = XLSX.read(buffer, { type: 'buffer' });
-  const ws = wb.Sheets[wb.SheetNames[0]];
-  const rows = XLSX.utils.sheet_to_json(ws, { header: 1, raw: false, defval: '' });
+  const rows = readSheetRows(buffer);
   const headerIndex = rows.findIndex((row) =>
     row.some((cell) => /application\s*(number|no|id)/i.test(String(cell)))
   );
@@ -1126,8 +1124,7 @@ export async function ingestOffice(slug, config, context = {}) {
     if (spreadsheet) {
       decisions = parseOds(buffer);
       // Re-read the first rows for the period sentence (cheap, already in memory).
-      const wb = XLSX.read(buffer, { type: 'buffer' });
-      const rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header: 1, raw: false, defval: '' });
+      const rows = readSheetRows(buffer);
       const periodRow = rows.find((row) => row.some((cell) => /decisions?\s+for\s+period/i.test(String(cell))));
       const periodText2 = periodRow ? periodRow.join(' ') : '';
       reportDate = periodEnd(periodText2) || periodEnd(link.text) || fetchedAt.slice(0, 10);

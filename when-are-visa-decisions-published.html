@@ -168,6 +168,28 @@
     <p class="callout"><strong>Expectations, not promises.</strong> A public holiday, a local closure, a broken file link or a late upload can move any date. The office's own page is always the authority. Where a window has passed without a new file, the table says “due since” and also shows the next expected window; missed windows are not rolled forward.</p>
 
     <section>
+      <h2>What a report date is, and what it is not</h2>
+      <figure class="date-diagram">
+        <svg viewBox="0 0 720 180" role="img" aria-labelledby="date-diagram-title date-diagram-desc">
+          <title id="date-diagram-title">Three different dates in one published file</title>
+          <desc id="date-diagram-desc">A decision date inside the file, the report date printed on the file, and the time the tracker observed it are separate.</desc>
+          <line x1="60" y1="100" x2="660" y2="100" stroke="#9ca3af" stroke-width="2" />
+          <circle cx="120" cy="100" r="8" fill="#059669" />
+          <circle cx="360" cy="100" r="8" fill="#0ea5e9" />
+          <circle cx="600" cy="100" r="8" fill="#f59e0b" />
+          <text x="120" y="70" text-anchor="middle" font-size="15" font-weight="700" fill="currentColor">Decision date</text>
+          <text x="120" y="132" text-anchor="middle" font-size="13" fill="currentColor">Inside the file</text>
+          <text x="360" y="70" text-anchor="middle" font-size="15" font-weight="700" fill="currentColor">Report date</text>
+          <text x="360" y="132" text-anchor="middle" font-size="13" fill="currentColor">Printed on the file</text>
+          <text x="600" y="70" text-anchor="middle" font-size="15" font-weight="700" fill="currentColor">Tracker observed</text>
+          <text x="600" y="132" text-anchor="middle" font-size="13" fill="currentColor">When the tracker read it</text>
+        </svg>
+        <figcaption>The decision date is when the office says it decided. The report date is the period the file covers. The observation time is when the tracker managed to read the file. They are usually days apart.</figcaption>
+      </figure>
+      <p>A report date is not the date you applied, and it is not the date your passport is ready. It is the date printed on the office's file, or the end of the period that file covers. The decision date on a row is when that decision was made. The tracker's observation time is when the file was first read and archived. A file published on Monday can contain decisions from the previous week, and a tracker observation can lag the report date by hours or days.</p>
+    </section>
+
+    <section>
       <h2>Expected next publication by office</h2>
       <div class="table-wrap" role="region" aria-label="Expected publication windows" tabindex="0">
         <table class="office-table stack-table">
@@ -373,6 +395,7 @@
         </tr>
           </tbody>
         </table>
+        <p class="table-cite">Source: the tracker's archived observations of the official office files. Cite: Parth Soni, <em>Irish Visa Decision Tracker</em>, https://irishvisaupdatetracker.pages.dev/data.</p>
       </div></section><section class="freshness-footer" data-freshness-footer aria-labelledby="freshness-footer-title">
       <h2 id="freshness-footer-title">Dates and provenance</h2>
       <p class="small-note"><strong>Latest office publications:</strong> 21 November 2026 to 4 December 2026 &middot;
@@ -433,6 +456,7 @@
         </tr>
           </tbody>
         </table>
+        <p class="table-cite">Source: the official office decision files and the tracker's own checks. Cite: Parth Soni, <em>Irish Visa Decision Tracker</em>, https://irishvisaupdatetracker.pages.dev/data.</p>
       </div>
       <details class="freshness-glossary">
         <summary>What these dates mean</summary>
@@ -485,6 +509,7 @@
           <li><a href="/methodology">Methodology</a></li>
           <li><a href="/find-my-office">Find my office</a></li>
           <li><a href="/bulk-tools">Bulk check</a></li>
+          <li><a href="/my-case">My case</a></li>
           <li><a href="/contact">Contact</a></li>
           <li><a href="/privacy">Privacy</a></li>
           <li><a href="/terms">Terms</a></li>

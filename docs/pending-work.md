@@ -25,6 +25,7 @@ becomes a tracked issue; this is a record of the gaps, not a backlog promise.
 | Item | Why it is open | Next action |
 | --- | --- | --- |
 | Search p95 after the hot-path change | **Done (2026-12-05):** the admin latency view is gone with the admin API, so this is a client burst against the current deploy. 60 distinct numbers (cold cache) measured p50 135 ms, p95 610 ms, p99 760 ms, 0 errors; the field Core Web Vitals gate also passed. p95 is under the 1000 ms target, so no numeric prefix index is needed. | Re-measure after any later search change and record the number here. |
+| `/visa.html` LCP | **Measured 2026-12-05:** 2,718 ms against the 2,500 ms lab budget (FCP 1,099 ms, TBT 0). The LCP element is the static `#home-lookup-copy` paragraph, already in the served HTML; the LCP breakdown shows 16 ms TTFB and 465 ms element render delay, and the font-display and render-blocking insights are empty. The 2.5 s budget stands: the remaining delay is not a font, render-blocking CSS or a JS-built hero, so it needs a trace-level look rather than a budget change. | Re-run `npx lhci autorun` with only this URL after any change to the search shell. |
 | Python coverage floor | Done: measured 76.67% on Python 3.11 after the timeline-sync retirement, and the required job fails below 74% for `scraper`, `track_1g` and `track_permits`. | - |
 
 ## Known gaps without an owner yet

@@ -95,6 +95,12 @@ jobs:
           SITE_HTML_BASE: .pages-dist
         run: npm run test:coverage
 
+      - name: Type-check the documented tool surfaces
+        # jsconfig checkJs covers the MCP server, canary, latency probe and the
+        # other tools with a public contract. It is a scoped ratchet, not a
+        # whole-repository TypeScript migration.
+        run: npm run typecheck
+
       - name: Audit served HTML for inline assets
         # The deployed CSP has no unsafe-inline for scripts or <style> elements;
         # every executable byte must come from /scripts or /styles. This also
@@ -515,6 +521,16 @@ jobs:
           SMOKE_BASE_URL: ${{ vars.APP_BASE_URL || 'https://irishvisaupdatetracker.pages.dev' }}
           SMOKE_EXPECT_COMMIT: ${{ github.sha }}
         run: node tools/smoke-deploy.mjs
+
+      # An independent canary for the rollback decision: the served build, a
+      # page, the search advert, the manifest and one asset the page references.
+      # A deploy that uploaded HTML without its bundle or data fails here.
+      - name: Canary the deployed tree
+        if: steps.verify.outputs.superseded != 'true'
+        env:
+          CANARY_BASE_URL: ${{ vars.APP_BASE_URL || 'https://irishvisaupdatetracker.pages.dev' }}
+          CANARY_EXPECT_COMMIT: ${{ github.sha }}
+        run: node tools/deploy-canary.mjs
 
       - name: Announce new official files
         if: steps.verify.outputs.superseded != 'true'

@@ -63,6 +63,36 @@
     if (category === 'transit') return 'Transit rules depend on the route, the airline and whether you pass through border control. Check the official transit guidance.';
     return 'The category on your receipt controls the documents and the office. If it is unclear, use the office on the receipt.';
   }
+  function nextSteps(country, category) {
+    var steps = [];
+    if (country === 'india' || country === 'bangladesh' || country === 'nepal' || country === 'sri-lanka') {
+      steps.push('Use the VFS Global centre for your country; New Delhi handles the application, but the centre takes the biometrics and passport.');
+      steps.push('Check the ISD TB test list for your nationality before paying for a medical test.');
+    } else if (country === 'china' || country === 'hong-kong' || country === 'macau' || country === 'mongolia') {
+      steps.push('Beijing handles this coverage; documents issued locally may need a certified English translation before submission.');
+      steps.push('The receipt names the office that decides, which can differ from the nearest embassy.');
+    } else if (country === 'uae' || country === 'qatar' || country === 'bahrain' || country === 'kuwait' || country === 'oman') {
+      steps.push('Abu Dhabi covers residents in this region; bring proof of residence, not just nationality.');
+      steps.push('The office on the receipt is the authority if your application was transferred.');
+    } else if (country === 'nigeria' || country === 'ghana' || country === 'cote-divoire' || country === 'senegal') {
+      steps.push('Abuja handles this coverage; check the office page for local document legalisation and translation rules.');
+      steps.push('Do not book travel until the passport is back; a published decision is not the passport return.');
+    } else if (country === 'turkiye' || country === 'azerbaijan' || country === 'saudi-arabia') {
+      steps.push('Ankara handles this coverage; Saudi residents are listed under Ankara, but the receipt controls.');
+      steps.push('Check whether your documents need legalisation or a certified translation before the appointment.');
+    } else if (country === 'pakistan') {
+      steps.push('Pakistan applications can be transferred to Dublin; the receipt names the deciding office.');
+      steps.push('Use the office on the receipt for a query, not the nearest embassy.');
+    } else {
+      steps.push('Start with the office on your receipt; the tracker cannot see an individual file.');
+    }
+    if (category === 'study') steps.push('Prepare the offer letter and fee evidence, and use the document checklist for the conditional items.');
+    else if (category === 'work') steps.push('Match the permit type to the job before relying on any processing time.');
+    else if (category === 'family') steps.push('Assemble relationship evidence and the sponsor documents; transfers between offices are common.');
+    else if (category === 'visit') steps.push('Keep the itinerary and accommodation evidence consistent with the dates you enter.');
+    steps.push('Check the document checklist and the official office page before the appointment; a checklist is not a grant.');
+    return steps;
+  }
   function init() {
     var form = document.getElementById('office-finder');
     var out = document.getElementById('office-finder-result');
@@ -109,6 +139,9 @@
         } else if (country === 'saudi-arabia') {
           html += '<p class="small-note">Saudi Arabia is listed under Ankara for residents in the tracker’s coverage. The office on the receipt is the authority.</p>';
         }
+        html += '<div class="office-next-steps"><h3>Next steps</h3><ol>' +
+          nextSteps(country, category).map(function (step) { return '<li>' + esc(step) + '</li>'; }).join('') +
+          '</ol></div>';
         html += '<p class="small-note">This is a guide to the public coverage, not a prediction and not a status check. Do not use it to miss an appeal or document deadline.</p>' +
           '<p class="page-nav"><a href="' + esc(candidate ? candidate.route : '/irish-visa-decisions-today') + '">Open the office page</a>' +
           ' &middot; <a href="https://www.irishimmigration.ie/visa-offices/" rel="noopener">ISD visa offices</a>' +

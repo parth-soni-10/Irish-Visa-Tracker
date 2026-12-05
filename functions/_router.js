@@ -65,6 +65,7 @@ const OFFICIAL_FEED_PATHS = new Set(["/feed.xml", "/official-file-feed.json"]);
 const CHECKLIST_PATH = "/api/checklist";
 const VFS_APPOINTMENTS_PATH = "/api/vfs/appointments";
 const SEARCH_PATH = "/api/search";
+const ASK_PATH = "/api/ask";
 const ALERTS_PATH = "/api/alerts/run";
 
 const CONFIG_PATH = "/api/config";
@@ -160,6 +161,14 @@ const IMMUTABLE_ROOTS = new Set([
 // These URLs control deployment and service-worker updates. They must never
 // be reused from an HTTP cache, even though /scripts/* is otherwise immutable.
 const NO_STORE_ASSETS = new Set(["/sw.js", "/scripts/index-sw.js"]);
+// The build writes brotli and gzip siblings for the three large search files.
+// Serving the precompressed bytes skips per-request compression and keeps the
+// transfer small; the plain file remains the fallback.
+const PRECOMPRESSED_DATA = new Set([
+  "/data/search_preview.json",
+  "/data/search_fallback.json",
+  "/data/search_index.json",
+]);
 
 function setNoStore(headers) {
   headers.set("Cache-Control", NO_STORE);
@@ -664,6 +673,13 @@ async function handleRequest(request, env, ctx) {
     return handler({ request, env });
   }
 
+  // Natural-language search with citations
+  if (pathname === ASK_PATH) {
+    const { onRequest } = await import("./api/ask.js");
+    const handler = onRequest[request.method] || onRequest.POST;
+    return handler({ request, env });
+  }
+
   // Web Push subscription routes
   if (PUSH_PATHS.has(pathname)) {
     if (pathname === "/api/push/subscribe" && request.method === "POST") {
@@ -861,6 +877,7 @@ async function handleRequest(request, env, ctx) {
     { path: "/missing-decision", file: "missing-decision.html" },
     { path: "/find-my-office", file: "find-my-office.html" },
     { path: "/bulk-tools", file: "bulk-tools.html" },
+    { path: "/my-case", file: "my-case.html" },
     { path: "/decisions", file: "decisions.html" },
     { path: "/search-coverage", file: "search-coverage.html" },
   ];
@@ -891,13 +908,35 @@ async function handleRequest(request, env, ctx) {
   // Serve data files (embassy JSON files) - with cache headers
   if (pathname.startsWith("/data/")) {
     const url = new URL(request.url);
-    url.pathname = pathname;
-    const response = await env.ASSETS.fetch(new Request(url, request));
+    // Prefer the build-time brotli/gzip sibling for the large search payloads.
+    // The sidecar is a real asset; if it is missing (an older deploy or a local
+    // run) fall through to the plain JSON.
+    let assetPath = pathname;
+    let encoding = "";
+    if (PRECOMPRESSED_DATA.has(pathname)) {
+      const accept = request.headers.get("Accept-Encoding") || "";
+      if (/\bbr\b/.test(accept)) {
+        assetPath = pathname + ".br";
+        encoding = "br";
+      } else if (/\bgzip\b/.test(accept)) {
+        assetPath = pathname + ".gz";
+        encoding = "gzip";
+      }
+    }
+    url.pathname = assetPath;
+    let response = await env.ASSETS.fetch(new Request(url, request));
+    if (!response.ok && encoding) {
+      // The sidecar was not deployed; serve the uncompressed original.
+      encoding = "";
+      url.pathname = pathname;
+      response = await env.ASSETS.fetch(new Request(url, request));
+    }
     if (response.ok) {
       const headers = new Headers(response.headers);
       // Data is mostly JSON, but generated study CSVs and chart SVGs also live
       // under /data/ and must keep the content type the assets layer assigned.
       if (pathname.endsWith(".json")) headers.set("Content-Type", "application/json; charset=utf-8");
+      if (encoding) headers.set("Content-Encoding", encoding);
       // Data changes with a deploy or scrape; always read the current files.
       setNoStore(headers);
       mergeVary(headers);

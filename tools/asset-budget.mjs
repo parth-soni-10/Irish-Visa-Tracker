@@ -16,7 +16,10 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
 export const ASSET_BUDGETS = Object.freeze([
   { dir: 'fonts', maxKiB: 260 },
-  { dir: 'assets/social', maxKiB: 2560 },
+  // 18 office/month cards plus 14 surface cards (one per major route, item
+  // 171). Each PNG is ~100 KiB, so the directory sits near 3.3 MiB; 4 MiB
+  // leaves room for a new office or month without hiding a real jump.
+  { dir: 'assets/social', maxKiB: 4096 },
   { dir: 'styles', maxKiB: 750 },
   { dir: 'scripts', maxKiB: 900 },
   { dir: 'data', maxKiB: 32768 },

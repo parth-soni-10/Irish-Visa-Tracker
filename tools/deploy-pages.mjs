@@ -16,9 +16,11 @@ import { buildInsightPages } from './insight-pages.mjs';
 import { buildGrowthPages } from './growth-pages.mjs';
 import { buildMonthlyPages } from './monthly-pages.mjs';
 import { mergePages } from './merge-pages.mjs';
+import { injectTableCitations } from './table-citations.mjs';
 import { injectStatusQuality } from './status-quality.mjs';
 import { injectFeedLinks } from './feed-links.mjs';
 import { buildSocialCards } from './social-cards.mjs';
+import { injectSurfaceOg } from './surface-og.mjs';
 import { buildLastmodMap, updateSitemap } from './sitemap-lastmod.mjs';
 import { splitSitemap } from './sitemap-index.mjs';
 import { officeAnalysis, officeAnalysisHtml } from './office-analysis.mjs';
@@ -87,6 +89,7 @@ const assetsToCopy = [
   'missing-decision.html',
   'find-my-office.html',
   'bulk-tools.html',
+  'my-case.html',
   'how-to-read-irish-visa-decision-list.html',
   'approved-or-refused.html',
   'new-delhi-or-dublin.html',
@@ -1978,6 +1981,9 @@ async function main() {
   console.log(`Page consolidation: ${consolidated.merged} section(s) merged, ` +
     `${consolidated.removed} retired file(s) removed, ${consolidated.sitemapRemoved} sitemap URL(s) pruned.`);
 
+  const citations = injectTableCitations({ distDir });
+  console.log(`Table citations: ${citations.tables} table(s) in ${citations.files} file(s).`);
+
   const feedLinks = injectFeedLinks(distDir);
   console.log(`Feed links: ${feedLinks.changed} page(s) gained RSS/JSON discovery.`);
 
@@ -1992,6 +1998,9 @@ async function main() {
   });
   console.log(`Social cards: ${cards.count} PNG(s)` +
     (cards.skipped ? `, ${cards.skipped} skipped (canvas not installed)` : '') + '.');
+
+  const surfaceOg = injectSurfaceOg({ distDir });
+  console.log(`Surface OG images: ${surfaceOg.changed}/${surfaceOg.surfaces} page(s) updated.`);
 
   const lastmod = updateSitemap(
     path.resolve(distDir, 'sitemap.xml'),

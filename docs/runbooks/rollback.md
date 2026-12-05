@@ -7,6 +7,11 @@ official-file feeds, and a forward fix is not ready within the incident window.
 A data problem alone is not a deploy rollback: use the D1 bookmark or the
 correction ledger instead.
 
+The deploy job now ends with `node tools/deploy-canary.mjs`, which checks the
+served build marker, a page, the search advert, the manifest and one hashed
+asset the page references. A red canary (for example a 404 on the script bundle)
+means the uploaded tree is incomplete, so roll back rather than debug it live.
+
 ## 1. Confirm the last good deployment
 
 ```bash

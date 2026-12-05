@@ -2,7 +2,7 @@
   "name": "irish-visa-tracker",
   "type": "module",
   "scripts": {
-    "build": "node tools/site-chrome.mjs --check && node tools/verify-manual-corrections.mjs && node tools/reliability.mjs --write && node tools/build-search-index.mjs --write && node tools/deploy-pages.mjs && node tools/status-sync.mjs && node tools/verify-data-invariants.mjs --pages .pages-dist",
+    "build": "node tools/site-chrome.mjs --check && node tools/verify-manual-corrections.mjs && node tools/reliability.mjs --write && node tools/build-search-index.mjs --write && node tools/validate-data.mjs && node tools/deploy-pages.mjs && node tools/precompress-search.mjs && node tools/status-sync.mjs && node tools/verify-data-invariants.mjs --pages .pages-dist",
     "status:sync": "node tools/status-sync.mjs",
     "readme:facts": "node tools/readme-facts.mjs --write",
     "db:inventory": "node tools/schema-inventory.mjs",
@@ -19,7 +19,7 @@
     "test": "node --test tests/*.test.mjs",
     "test:coverage": "node --test --experimental-test-coverage --test-coverage-lines=79 --test-coverage-branches=63 --test-coverage-functions=79 tests/*.test.mjs",
     "smoke": "node tools/smoke-deploy.mjs",
-    "rebuild:pages": "node tools/freshness.mjs --write && node tools/reliability.mjs --write && node tools/anomaly-check.mjs --write && node tools/build-search-index.mjs --write && node tools/office-pages.mjs --write && node tools/insight-pages.mjs --write && node tools/growth-pages.mjs --write && node tools/daily-recent.mjs --write && node tools/monthly-pages.mjs --write && node tools/sitemap-lastmod.mjs --write",
+    "rebuild:pages": "node tools/freshness.mjs --write && node tools/reliability.mjs --write && node tools/anomaly-check.mjs --write && node tools/build-search-index.mjs --write && node tools/cohort-analysis.mjs --write && node tools/country-pages.mjs --write && node tools/verified-summaries.mjs --write && node tools/design-tokens.mjs --write && node tools/data-science.mjs --write && node tools/office-pages.mjs --write && node tools/insight-pages.mjs --write && node tools/growth-pages.mjs --write && node tools/daily-recent.mjs --write && node tools/monthly-pages.mjs --write && node tools/sitemap-lastmod.mjs --write",
     "monthly:pages": "node tools/monthly-pages.mjs --write",
     "social:cards": "node tools/social-cards.mjs --write",
     "analytics:cf": "node tools/cloudflare-analytics.mjs",
@@ -41,20 +41,31 @@
     "outreach:packet": "node tools/outreach-packet.mjs --write",
     "audit:office": "node tools/office-analysis.mjs",
     "seo:sitemaps": "node tools/sitemap-index.mjs",
+    "mcp": "node tools/mcp-server.mjs",
     "coverage:dashboard": "node tools/coverage-dashboard.mjs",
     "coverage:alert": "node tools/coverage-alert.mjs",
     "scorecard": "node tools/scorecard.mjs --write",
-    "fonts:subset": "node tools/subset-fonts.mjs"
+    "fonts:subset": "node tools/subset-fonts.mjs",
+    "typecheck": "tsc -p jsconfig.json",
+    "validate:data": "node tools/validate-data.mjs",
+    "check:repro": "node tools/build-repro.mjs",
+    "tokens": "node tools/design-tokens.mjs --write",
+    "metrics": "node tools/product-metrics.mjs",
+    "audit:build": "node tools/build-audit.mjs --write",
+    "community:update": "node tools/community-update.mjs --write",
+    "faq:intake": "node tools/faq-intake.mjs",
+    "partners:check": "node tools/partner-embeds.mjs",
+    "cost:guard": "node tools/cost-guard.mjs"
   },
   "dependencies": {
     "canvas": "^3.2.3",
     "cheerio": "^1.2.0",
     "pdf-parse": "^2.4.5",
     "pdf-poppler": "^0.2.3",
-    "pdfjs-dist": "^6.5.438",
     "tesseract.js": "^7.0.0",
     "web-push": "^4.0.0",
-    "xlsx": "^0.18.5"
+    "xlsx": "^0.18.5",
+    "zod": "^3.24.1"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.0",
@@ -62,6 +73,7 @@
     "@playwright/test": "^1.65.0",
     "esbuild": "^0.25.0",
     "playwright": "^1.65.0",
+    "typescript": "^5.7.2",
     "wrangler": "4.170.0"
   }
 }

@@ -33,10 +33,17 @@ test('xlsx stays out of the production runtime', () => {
   assert.deepEqual(offenders, [], 'xlsx is only allowed under tools/ (see docs/dependency-risk.md)');
 });
 
-test('the ingestion boundary is where the risk register says it is', () => {
-  const tools = ['tools/parsers/ods-cumulative.js', 'tools/scrape-embassies.mjs', 'tools/source-contract-probe.mjs'];
-  for (const file of tools) {
-    assert.ok(fs.existsSync(path.join(root, file)), `${file} is missing`);
-    assert.match(fs.readFileSync(path.join(root, file), 'utf8'), IMPORT, `${file} no longer imports xlsx`);
+test('xlsx parses only inside the isolated worker', () => {
+  // The scraper and the contract probe hand the buffer to a subprocess instead
+  // of importing the parser, so a hostile workbook cannot take the run down.
+  const tools = filesIn('tools');
+  const importers = tools.filter((file) =>
+    IMPORT.test(fs.readFileSync(path.join(root, file), 'utf8')))
+    .map((file) => file.split(path.sep).join('/'));
+  assert.deepEqual(importers, ['tools/xlsx-parse-worker.mjs'],
+    'xlsx must only be imported by the isolated worker');
+  for (const file of ['tools/scrape-embassies.mjs', 'tools/source-contract-probe.mjs']) {
+    assert.match(fs.readFileSync(path.join(root, file), 'utf8'), /xlsx-isolate\.mjs/,
+      `${file} must use the subprocess wrapper`);
   }
 });

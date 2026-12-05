@@ -212,7 +212,7 @@
 
     <section id="office-coverage">
       <h2>Is each office current?</h2>
-      <p class="small-note">For each office: what its latest official file means for a search, when that report was published, and when the tracker last read it successfully. Open <strong>Provenance and counts</strong> for the last attempt, official data-through date, decision count, approved share and observation lag. Times follow your time-zone preference; local time is the default and UTC is available in Preferences. Beijing and Dublin publish live snapshots, not dated reports. <strong>Table generated</strong> <time id="latest-reports-generated" datetime="2026-12-05T10:36:17.313Z" data-iv-time="2026-12-05T10:36:17.313Z" data-iv-time-format="full">5 Dec 2026, 10:36 UTC</time>; the manifest remains the machine-readable source.</p>
+      <p class="small-note">For each office: what its latest official file means for a search, when that report was published, and when the tracker last read it successfully. Open <strong>Provenance and counts</strong> for the last attempt, official data-through date, decision count, approved share and observation lag. Times follow your time-zone preference; local time is the default and UTC is available in Preferences. Beijing and Dublin publish live snapshots, not dated reports. <strong>Table generated</strong> <time id="latest-reports-generated" datetime="2026-12-05T13:35:14.646Z" data-iv-time="2026-12-05T13:35:14.646Z" data-iv-time-format="full">5 Dec 2026, 13:35 UTC</time>; the manifest remains the machine-readable source.</p>
       <div class="compare-table-wrap" role="region" aria-label="Office coverage and search impact" tabindex="0">
         <table class="compare-table status-table">
           <caption>Current office coverage, latest official report, last successful check and provenance</caption>
@@ -291,6 +291,7 @@
       <td>Source unavailable</td>
     </tr></tbody>
     </table>
+<p class="table-cite">Source: the official office decision files dated in the table. Cite: Parth Soni, <em>Irish Visa Decision Tracker</em>, https://irishvisaupdatetracker.pages.dev/data.</p>
   </div><!-- quality-scorecard:end -->
     </section>
 
@@ -324,6 +325,7 @@
       <td data-label="Next due"><span class="not-recorded">Not recorded</span><br><span class="small-note">every 1 day</span></td>
     </tr></tbody>
     </table>
+<p class="table-cite">Source: the official office decision files dated in the table. Cite: Parth Soni, <em>Irish Visa Decision Tracker</em>, https://irishvisaupdatetracker.pages.dev/data.</p>
   </div><!-- reliability-streams:end -->
     </section>
 
@@ -405,6 +407,7 @@
         </tr>
           </tbody>
         </table>
+        <p class="table-cite">Source: the tracker's archived observations of the official office files. Cite: Parth Soni, <em>Irish Visa Decision Tracker</em>, https://irishvisaupdatetracker.pages.dev/data.</p>
       </div><!-- freshness-history:end --></div>
     </section>
 
@@ -450,6 +453,42 @@
         This card is generated from <a href="/api/predict">GET /api/predict</a>; the feedback
         endpoint is <code>POST /api/predict/contact#feedback</code>.
       </p>
+      <form id="decision-window-form" class="model-feedback decision-window-form">
+        <h3>Estimate your decision window</h3>
+        <p>
+          Enter the office, visa type and the date you applied. The tracker returns the
+          transparent baseline (office wait plus visa and seasonal adjustments). It is a
+          planning range, not a calibrated prediction or a promise.
+        </p>
+        <div class="model-feedback-grid">
+          <label>Office
+            <select id="decision-window-office" required>
+              <option value="new-delhi">New Delhi</option>
+              <option value="beijing">Beijing</option>
+              <option value="dublin">Dublin</option>
+              <option value="abu-dhabi">Abu Dhabi</option>
+              <option value="abuja">Abuja</option>
+              <option value="ankara">Ankara</option>
+            </select>
+          </label>
+          <label>Visa type
+            <select id="decision-window-visa" required>
+              <option value="visit">Visit</option>
+              <option value="study">Study</option>
+              <option value="work">Work</option>
+              <option value="family">Family</option>
+              <option value="transit">Transit</option>
+              <option value="research">Research</option>
+            </select>
+          </label>
+          <label>Applied on
+            <input id="decision-window-applied" type="date" min="2020-01-01" required>
+          </label>
+        </div>
+        <button class="btn" type="submit" id="decision-window-submit">Estimate my window</button>
+        <p id="decision-window-status" class="contact-form-status" role="status" aria-live="polite"></p>
+        <div id="decision-window-result" class="model-card" hidden></div>
+      </form>
       <div id="model-card-summary" class="model-card" aria-live="polite">
         Loading the model card&hellip;
       </div>
@@ -492,6 +531,13 @@
         <button class="btn" type="submit" id="model-feedback-submit">Verify timeline dates</button>
         <p id="model-feedback-status" class="contact-form-status" role="status" aria-live="polite"></p>
       </form>
+    </section>
+
+    <section id="product-metrics">
+      <h2>Product metrics</h2>
+      <p>Counts from the privacy-light conversion events: the search funnel, no-result recovery, time to first result, abandonment and the alert-prompt A/B split. The events carry a device class, an office, a source and an in-memory page key, never an IP, cookie or free text.</p>
+      <div id="product-metrics-summary" class="model-card" aria-live="polite">Loading product metrics&hellip;</div>
+      <p class="small-note" id="product-metrics-note">A rate over fewer than 10 sessions is a direction, not a result.</p>
     </section>
 
     <section>
@@ -583,6 +629,7 @@
         </tr>
           </tbody>
         </table>
+        <p class="table-cite">Source: the official office decision files and the tracker's own checks. Cite: Parth Soni, <em>Irish Visa Decision Tracker</em>, https://irishvisaupdatetracker.pages.dev/data.</p>
       </div>
       <details class="freshness-glossary">
         <summary>What these dates mean</summary>
@@ -642,6 +689,7 @@
           <li><a href="/methodology">Methodology</a></li>
           <li><a href="/find-my-office">Find my office</a></li>
           <li><a href="/bulk-tools">Bulk check</a></li>
+          <li><a href="/my-case">My case</a></li>
           <li><a href="/contact">Contact</a></li>
           <li><a href="/privacy">Privacy</a></li>
           <li><a href="/terms">Terms</a></li>
@@ -661,6 +709,7 @@
   
   
   <script src="/scripts/public-channel.js" defer></script>
+  <script src="/scripts/product-metrics.js" defer></script>
   <script src="/scripts/status-1.js" defer></script>
 </body>
 </html>
