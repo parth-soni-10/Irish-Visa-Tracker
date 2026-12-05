@@ -192,7 +192,11 @@ export const SCHEMA_MIGRATIONS = Object.freeze([
     ],
   },
   {
-    id: 4,
+    // Id 4 is taken in a live database by a migration named `admin-audit`
+    // (applied 2026-12-04) that this file no longer declares. The ledger keeps
+    // it, so reusing id 4 fails closed on the checksum and every ensureSchema
+    // call throws. A new change therefore claims the next free id.
+    id: 5,
     name: 'drop-unused-admin-tables',
     // The retired admin API (removed with the dashboard) created these three and
     // was their only writer. Nothing under functions/ reads or writes them, but

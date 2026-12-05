@@ -45,10 +45,15 @@ Created by migration 1: `submissions`, `wait_times`, `push_subscriptions`,
 community-timeline link to `prediction_feedback`. `schema_migrations` is created
 by the runner.
 
-Migration 4 (`drop-unused-admin-tables`) removes `api_metrics`, `admin_audit`
+Migration 5 (`drop-unused-admin-tables`) removes `api_metrics`, `admin_audit`
 and `admin_tokens`. The retired admin API created them and was their only
 writer; no current Function references them. It shipped after the 2026-12-05
 export (`sha256 7ab4444e…4d732f`), which restored cleanly with 19 tables and
 held 1,695 `api_metrics` rows, 1 `admin_tokens` row and 30 `admin_audit` rows.
 The statements use `IF EXISTS`, so the migration is a no-op on a database where
 they were already dropped.
+
+It is migration 5, not 4, because a live database already holds a ledger row for
+id 4 (`admin-audit`, applied 2026-12-04) that this file does not declare. The
+runner fails closed when an applied id reappears with a different checksum, so a
+new change always takes the next free id rather than filling a gap.
