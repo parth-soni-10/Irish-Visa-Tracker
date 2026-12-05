@@ -1,0 +1,364 @@
+{
+  "generated_at": "2026-12-04T23:57:13.801Z",
+  "rule": "candidate = both official and <=30 days apart; review = both official and <=90 days apart; low = any other cross-office duplicate. Review only; never an automatic transfer.",
+  "count": 17,
+  "transfers": [
+    {
+      "number": "63218232",
+      "offices": [
+        "abuja",
+        "dublin"
+      ],
+      "decisions": [
+        {
+          "office": "dublin",
+          "date": "2026-11-30",
+          "decision": "Refused"
+        },
+        {
+          "office": "abuja",
+          "date": "2026-11-07",
+          "decision": "Refused"
+        }
+      ],
+      "date_span_days": 23,
+      "confidence": "candidate"
+    },
+    {
+      "number": "63218612",
+      "offices": [
+        "abuja",
+        "dublin"
+      ],
+      "decisions": [
+        {
+          "office": "dublin",
+          "date": "2026-11-30",
+          "decision": "Refused"
+        },
+        {
+          "office": "abuja",
+          "date": "2026-11-07",
+          "decision": "Refused"
+        }
+      ],
+      "date_span_days": 23,
+      "confidence": "candidate"
+    },
+    {
+      "number": "66056072",
+      "offices": [
+        "abuja",
+        "dublin"
+      ],
+      "decisions": [
+        {
+          "office": "dublin",
+          "date": "2026-11-30",
+          "decision": "Refused"
+        },
+        {
+          "office": "abuja",
+          "date": "2026-11-07",
+          "decision": "Refused"
+        }
+      ],
+      "date_span_days": 23,
+      "confidence": "candidate"
+    },
+    {
+      "number": "66561792",
+      "offices": [
+        "abuja",
+        "dublin"
+      ],
+      "decisions": [
+        {
+          "office": "dublin",
+          "date": "2026-11-30",
+          "decision": "Refused"
+        },
+        {
+          "office": "abuja",
+          "date": "2026-11-07",
+          "decision": "Refused"
+        }
+      ],
+      "date_span_days": 23,
+      "confidence": "candidate"
+    },
+    {
+      "number": "68751852",
+      "offices": [
+        "abuja",
+        "dublin"
+      ],
+      "decisions": [
+        {
+          "office": "dublin",
+          "date": "2026-11-30",
+          "decision": "Refused"
+        },
+        {
+          "office": "abuja",
+          "date": "2026-11-07",
+          "decision": "Refused"
+        }
+      ],
+      "date_span_days": 23,
+      "confidence": "candidate"
+    },
+    {
+      "number": "69982022",
+      "offices": [
+        "abuja",
+        "dublin"
+      ],
+      "decisions": [
+        {
+          "office": "dublin",
+          "date": "2026-11-30",
+          "decision": "Refused"
+        },
+        {
+          "office": "abuja",
+          "date": "2026-11-07",
+          "decision": "Refused"
+        }
+      ],
+      "date_span_days": 23,
+      "confidence": "candidate"
+    },
+    {
+      "number": "70369732",
+      "offices": [
+        "abuja",
+        "dublin"
+      ],
+      "decisions": [
+        {
+          "office": "dublin",
+          "date": "2026-11-30",
+          "decision": "Refused"
+        },
+        {
+          "office": "abuja",
+          "date": "2026-11-07",
+          "decision": "Refused"
+        }
+      ],
+      "date_span_days": 23,
+      "confidence": "candidate"
+    },
+    {
+      "number": "81936872",
+      "offices": [
+        "abuja",
+        "dublin"
+      ],
+      "decisions": [
+        {
+          "office": "dublin",
+          "date": "2026-11-30",
+          "decision": "Approved"
+        },
+        {
+          "office": "abuja",
+          "date": "2026-08-30",
+          "decision": "Refused"
+        }
+      ],
+      "date_span_days": 92,
+      "confidence": "low"
+    },
+    {
+      "number": "81937612",
+      "offices": [
+        "abuja",
+        "dublin"
+      ],
+      "decisions": [
+        {
+          "office": "dublin",
+          "date": "2026-11-30",
+          "decision": "Approved"
+        },
+        {
+          "office": "abuja",
+          "date": "2026-08-30",
+          "decision": "Refused"
+        }
+      ],
+      "date_span_days": 92,
+      "confidence": "low"
+    },
+    {
+      "number": "81937892",
+      "offices": [
+        "abuja",
+        "dublin"
+      ],
+      "decisions": [
+        {
+          "office": "dublin",
+          "date": "2026-11-30",
+          "decision": "Approved"
+        },
+        {
+          "office": "abuja",
+          "date": "2026-08-30",
+          "decision": "Refused"
+        }
+      ],
+      "date_span_days": 92,
+      "confidence": "low"
+    },
+    {
+      "number": "82768062",
+      "offices": [
+        "abuja",
+        "dublin"
+      ],
+      "decisions": [
+        {
+          "office": "dublin",
+          "date": "2026-11-30",
+          "decision": "Refused"
+        },
+        {
+          "office": "abuja",
+          "date": "2026-10-18",
+          "decision": "Refused"
+        }
+      ],
+      "date_span_days": 43,
+      "confidence": "review"
+    },
+    {
+      "number": "82768302",
+      "offices": [
+        "abuja",
+        "dublin"
+      ],
+      "decisions": [
+        {
+          "office": "dublin",
+          "date": "2026-11-30",
+          "decision": "Refused"
+        },
+        {
+          "office": "abuja",
+          "date": "2026-10-18",
+          "decision": "Refused"
+        }
+      ],
+      "date_span_days": 43,
+      "confidence": "review"
+    },
+    {
+      "number": "82768502",
+      "offices": [
+        "abuja",
+        "dublin"
+      ],
+      "decisions": [
+        {
+          "office": "dublin",
+          "date": "2026-11-30",
+          "decision": "Refused"
+        },
+        {
+          "office": "abuja",
+          "date": "2026-10-18",
+          "decision": "Refused"
+        }
+      ],
+      "date_span_days": 43,
+      "confidence": "review"
+    },
+    {
+      "number": "82768582",
+      "offices": [
+        "abuja",
+        "dublin"
+      ],
+      "decisions": [
+        {
+          "office": "dublin",
+          "date": "2026-11-30",
+          "decision": "Refused"
+        },
+        {
+          "office": "abuja",
+          "date": "2026-10-18",
+          "decision": "Refused"
+        }
+      ],
+      "date_span_days": 43,
+      "confidence": "review"
+    },
+    {
+      "number": "83186332",
+      "offices": [
+        "dublin",
+        "new-delhi"
+      ],
+      "decisions": [
+        {
+          "office": "new-delhi",
+          "date": "2026-12-03",
+          "decision": "Refused"
+        },
+        {
+          "office": "dublin",
+          "date": "2026-11-30",
+          "decision": "Refused"
+        }
+      ],
+      "date_span_days": 3,
+      "confidence": "candidate"
+    },
+    {
+      "number": "83220282",
+      "offices": [
+        "ankara",
+        "dublin"
+      ],
+      "decisions": [
+        {
+          "office": "dublin",
+          "date": "2026-11-30",
+          "decision": "Refused"
+        },
+        {
+          "office": "ankara",
+          "date": "2026-10-11",
+          "decision": "Refused"
+        }
+      ],
+      "date_span_days": 50,
+      "confidence": "review"
+    },
+    {
+      "number": "83706972",
+      "offices": [
+        "dublin",
+        "new-delhi"
+      ],
+      "decisions": [
+        {
+          "office": "new-delhi",
+          "date": "2026-12-03",
+          "decision": "Refused"
+        },
+        {
+          "office": "dublin",
+          "date": "2026-11-30",
+          "decision": "Refused"
+        }
+      ],
+      "date_span_days": 3,
+      "confidence": "candidate"
+    }
+  ]
+}

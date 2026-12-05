@@ -142,6 +142,8 @@ function decorateResult(row, office) {
   row.source_url = office.source_url || '';
   row.source_file = isTracker ? null : (office.source_file || null);
   row.source_name = office.source_name || '';
+  row.checksum = isTracker ? null : (office.checksum || null);
+  row.date_confidence = isTracker ? 'observed' : row.source === 'official' ? 'official' : 'unverified';
   row.official_report_date = office.report_date || null;
   row.observed_date = isTracker ? row.date : null;
   row.observed_at = isTracker ? row.date : (office.last_success_at || null);
@@ -169,11 +171,20 @@ async function loadIndexedDecisions(request, env) {
   if (!index || !Array.isArray(index.offices) || !Array.isArray(index.rows) || !index.rows.length) {
     return null;
   }
-  const [manifest, freshness] = await Promise.all([
+  const [manifest, freshness, reports] = await Promise.all([
     loadJson(env, request, '/data/data_manifest.json'),
-    loadJson(env, request, '/data/freshness.json')
+    loadJson(env, request, '/data/freshness.json'),
+    loadJson(env, request, '/data/reports/index.json')
   ]);
   if (!manifest || !Array.isArray(manifest.offices)) return null;
+
+  const checksumBySlug = Object.create(null);
+  for (const [slug, list] of Object.entries((reports && reports.offices) || {})) {
+    const latest = (Array.isArray(list) ? list : [])
+      .slice()
+      .sort((a, b) => String(b && b.report_date).localeCompare(String(a && a.report_date)))[0];
+    if (latest && latest.checksum) checksumBySlug[slug] = latest.checksum;
+  }
 
   const freshBySlug = Object.create(null);
   for (const office of (freshness && freshness.offices) || []) {
@@ -189,6 +200,7 @@ async function loadIndexedDecisions(request, env) {
       source_url: entry.source_url || '',
       source_file: entry.source_file || '',
       source_name: entry.source_name || '',
+      checksum: checksumBySlug[entry.slug] || null,
       report_date: entry.report_date || fresh.report_date || null,
       official_data_through: fresh.official_data_through || entry.report_date || null,
       observed_data_through: fresh.observed_data_through || null,
@@ -282,6 +294,7 @@ async function loadAllDecisions(request, env) {
       source_url: data.source_url || '',
       source_file: data.source_file || '',
       source_name: data.source_name || '',
+      checksum: data.checksum || null,
       report_date: reportDate,
       official_data_through: fresh.official_data_through || reportDate,
       observed_data_through: fresh.observed_data_through || null,
@@ -761,7 +774,8 @@ export async function onRequestGet(context) {
         'report_date', 'official_report_date', 'observed_date', 'observed_at',
         'last_success_at', 'last_success_label', 'stale', 'office_status', 'office_status_label',
         'freshness_status', 'freshness_status_label', 'office_attention', 'office_warning',
-        'source_name', 'official_data_through', 'observed_data_through'
+        'source_name', 'official_data_through', 'observed_data_through',
+        'checksum', 'date_confidence'
       ],
       endpoints: {
         search: 'POST /api/search'

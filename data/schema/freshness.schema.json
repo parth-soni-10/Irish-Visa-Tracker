@@ -1,0 +1,46 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "data/freshness.json",
+  "type": "object",
+  "required": [
+    "offices"
+  ],
+  "properties": {
+    "offices": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "slug",
+          "name",
+          "report_date",
+          "status"
+        ],
+        "properties": {
+          "slug": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "report_date": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          },
+          "status": {
+            "type": "string"
+          },
+          "observation_lag": {
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "overdue": {
+            "type": "boolean"
+          }
+        }
+      }
+    }
+  }
+}

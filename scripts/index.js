@@ -2996,6 +2996,7 @@
                         source === 'official' ? 'Official report' : 'Unverified report'),
                     sourceURL: row.source_url || (meta && meta.source_url) || OFFICE_SOURCE_URLS[row.embassy] || '',
                     sourceFile: isTracker ? '' : (row.source_file || (meta && meta.source_file) || ''),
+                    checksum: row.checksum || '',
                     sourceName: row.source_name || (meta && meta.source_name) || '',
                     officialDate: lookupFormatDate(officialDate),
                     reportDate: isTracker ? '' : lookupFormatDate(row.report_date || (meta && meta.report_date)),
@@ -3073,6 +3074,9 @@
                         : '<div class="lookup-result-fact"><dt>Report date</dt><dd>' +
                             (reportDate ? '<time datetime="' + escapeHtml(row.report_date || meta.report_date || '') + '">' + reportDate + '</time>' : 'Not listed') + '</dd></div>') +
                     '<div class="lookup-result-fact"><dt>Last office file check</dt><dd>' + checkState + checked + '</dd></div>' +
+                    (provenance.checksum
+                        ? '<div class="lookup-result-fact"><dt>Row checksum</dt><dd><code>' + escapeHtml(provenance.checksum) + '</code></dd></div>'
+                        : '') +
                     lookupNextReportFactHTML(meta) +
                     '</dl>' +
                     '<p class="lookup-result-source"><span class="lookup-result-source-label">' +
