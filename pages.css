@@ -1913,6 +1913,9 @@ html[data-theme="dark"] .model-card .model-gate { color: #fbbf24; }
   cursor: pointer;
 }
 .case-callout { margin-top: 12px; font-size: 15px; }
+/* A table copied out of the page still carries its source and citation. */
+.table-cite { margin: 8px 0 0; color: var(--ink-soft); font-size: 12px; line-height: 1.5; }
+
 @media (max-width: 640px) {
   .case-row { grid-template-columns: 1fr; gap: 4px; }
   .case-form-grid { grid-template-columns: 1fr; }

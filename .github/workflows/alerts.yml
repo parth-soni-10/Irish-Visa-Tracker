@@ -41,3 +41,27 @@ jobs:
             echo "::error::Alert runner reported delivery failures"
             exit 1
           }
+
+      # New-file cadence: the endpoint is idempotent and posts at most one
+      # message per office report, so running it with the hourly alert check
+      # announces a file within an hour of the deploy that publishes it. The
+      # first run seeds the existing history instead of backfilling the channel.
+      - name: Announce new official files in the channel
+        env:
+          ALERT_SECRET: ${{ secrets.ALERTS_CRON_SECRET || secrets.SCRAPER_CRON_SECRET }}
+          APP_BASE_URL: ${{ vars.APP_BASE_URL || 'https://irishvisaupdatetracker.pages.dev' }}
+        run: |
+          if [ -z "$ALERT_SECRET" ]; then
+            echo "::warning::TELEGRAM channel announcement skipped: no cron secret."
+            exit 0
+          fi
+          response=$(curl --fail-with-body --silent --show-error \
+            --retry 3 --retry-delay 10 --max-time 60 \
+            -X POST \
+            -H "X-Cron-Secret: $ALERT_SECRET" \
+            "$APP_BASE_URL/api/telegram/broadcast" || true)
+          printf '%s\n' "$response"
+          # An unconfigured bot is a skip, not a failed alert run.
+          printf '%s' "$response" | jq -e '.ok == true or .configured == false or .skipped == true' > /dev/null 2>&1 || {
+            echo "::warning::Channel announcement did not report success; the next hourly run retries."
+          }

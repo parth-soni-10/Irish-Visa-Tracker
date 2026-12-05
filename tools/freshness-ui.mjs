@@ -6,6 +6,7 @@
  */
 
 import { longDate, timeHTML } from './freshness.mjs';
+import { SITE_ORIGIN } from './site-config.mjs';
 
 const HTML_ESCAPES = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' };
 const esc = (value) => String(value == null ? '' : value).replace(/[&<>"]/g, (character) => HTML_ESCAPES[character]);
@@ -77,6 +78,7 @@ export function freshnessFooterHTML(freshness, { includeTable = true, includeGlo
             ${rows}
           </tbody>
         </table>
+        <p class="table-cite">Source: the official office decision files and the tracker's own checks. Cite: Parth Soni, <em>Irish Visa Decision Tracker</em>, ${SITE_ORIGIN}/data.</p>
       </div>` : ''}
       ${includeGlossary ? `<details class="freshness-glossary">
         <summary>What these dates mean</summary>
@@ -120,5 +122,6 @@ export function freshnessHistoryHTML(freshness) {
             ${rows}
           </tbody>
         </table>
+        <p class="table-cite">Source: the tracker's archived observations of the official office files. Cite: Parth Soni, <em>Irish Visa Decision Tracker</em>, ${SITE_ORIGIN}/data.</p>
       </div>`;
 }

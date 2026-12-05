@@ -16,6 +16,7 @@ import { buildInsightPages } from './insight-pages.mjs';
 import { buildGrowthPages } from './growth-pages.mjs';
 import { buildMonthlyPages } from './monthly-pages.mjs';
 import { mergePages } from './merge-pages.mjs';
+import { injectTableCitations } from './table-citations.mjs';
 import { injectStatusQuality } from './status-quality.mjs';
 import { injectFeedLinks } from './feed-links.mjs';
 import { buildSocialCards } from './social-cards.mjs';
@@ -1976,6 +1977,9 @@ async function main() {
   const consolidated = mergePages(distDir);
   console.log(`Page consolidation: ${consolidated.merged} section(s) merged, ` +
     `${consolidated.removed} retired file(s) removed, ${consolidated.sitemapRemoved} sitemap URL(s) pruned.`);
+
+  const citations = injectTableCitations({ distDir });
+  console.log(`Table citations: ${citations.tables} table(s) in ${citations.files} file(s).`);
 
   const feedLinks = injectFeedLinks(distDir);
   console.log(`Feed links: ${feedLinks.changed} page(s) gained RSS/JSON discovery.`);
