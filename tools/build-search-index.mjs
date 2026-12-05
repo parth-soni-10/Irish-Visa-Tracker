@@ -55,7 +55,7 @@ function isoDate(value) {
   return /^\d{4}-\d{2}-\d{2}$/.test(raw) ? raw : '';
 }
 
-export function buildSearchIndex({ root = ROOT, outFile = OUT } = {}) {
+export function buildSearchIndex({ root = ROOT, outFile = OUT, shardDir = null } = {}) {
   const dataDir = path.join(root, 'data');
   const manifest = readJson(path.join(dataDir, 'data_manifest.json'), {}) || {};
   const officeList = (Array.isArray(manifest.offices) ? manifest.offices : [])
@@ -130,11 +130,49 @@ export function buildSearchIndex({ root = ROOT, outFile = OUT } = {}) {
     rows,
   };
   fs.writeFileSync(outFile, JSON.stringify(payload) + '\n');
+
+  // Shard the index per office. A search that already names one office can read
+  // that small shard instead of parsing every archive, and a new file only
+  // changes the shard it belongs to. The combined file stays the complete
+  // fallback for an all-office or multi-filter query.
+  let shardCount = 0;
+  const targetShardDir = shardDir ||
+    (path.resolve(outFile) === path.resolve(OUT) ? path.join(ROOT, 'data', 'search_index') : null);
+  if (targetShardDir) {
+    const dir = targetShardDir;
+    fs.mkdirSync(dir, { recursive: true });
+    const manifest = { generated_at: payload.generated_at, offices: [] };
+    for (const [slugIndex, slug] of officeList.entries()) {
+      const shardRows = rows
+        .filter((row) => row[0] === slugIndex)
+        .map((row) => [row[1], row[2], row[3], row[4], row[5]]);
+      const shard = { office: slug, generated_at: payload.generated_at, rows: shardRows };
+      const text = JSON.stringify(shard) + '\n';
+      fs.writeFileSync(path.join(dir, slug + '.json'), text);
+      manifest.offices.push({
+        slug,
+        file: slug + '.json',
+        rows: shardRows.length,
+        bytes: Buffer.byteLength(text),
+      });
+    }
+    fs.writeFileSync(path.join(dir, 'manifest.json'), JSON.stringify(manifest) + '\n');
+    // A retired office must not leave a stale shard behind.
+    for (const entry of fs.readdirSync(dir)) {
+      if (entry === 'manifest.json') continue;
+      if (!officeList.includes(entry.replace(/\.json$/, ''))) {
+        fs.rmSync(path.join(dir, entry), { force: true });
+      }
+    }
+    shardCount = manifest.offices.length;
+  }
+
   return {
     path: outFile,
     bytes: fs.statSync(outFile).size,
     rows: payload.rows.length,
     offices: officeList.length,
+    shards: shardCount,
   };
 }
 
@@ -144,4 +182,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
     `Search index: ${result.rows} rows, ${result.offices} offices, ` +
     `${(result.bytes / 1024).toFixed(0)} KB -> ${path.relative(ROOT, result.path)}`
   );
+  if (result.shards) {
+    console.log(`Search shards: ${result.shards} office file(s) -> data/search_index/`);
+  }
 }

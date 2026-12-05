@@ -2,7 +2,7 @@
   "name": "irish-visa-tracker",
   "type": "module",
   "scripts": {
-    "build": "node tools/site-chrome.mjs --check && node tools/verify-manual-corrections.mjs && node tools/reliability.mjs --write && node tools/build-search-index.mjs --write && node tools/deploy-pages.mjs && node tools/status-sync.mjs && node tools/verify-data-invariants.mjs --pages .pages-dist",
+    "build": "node tools/site-chrome.mjs --check && node tools/verify-manual-corrections.mjs && node tools/reliability.mjs --write && node tools/build-search-index.mjs --write && node tools/deploy-pages.mjs && node tools/precompress-search.mjs && node tools/status-sync.mjs && node tools/verify-data-invariants.mjs --pages .pages-dist",
     "status:sync": "node tools/status-sync.mjs",
     "readme:facts": "node tools/readme-facts.mjs --write",
     "db:inventory": "node tools/schema-inventory.mjs",

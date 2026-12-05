@@ -167,9 +167,25 @@ function decorateResult(row, office) {
 // The compact index is built from the same office files at deploy time. It
 // keeps the fields a lookup needs (office, number, date, decision, report date
 // and source) so a cold isolate reads one small file instead of every archive.
+// A request that already names one office reads that office's shard, which is
+// a fraction of the combined file; everything else reads the full index.
 // If the index is missing, the full-file path below remains the fallback.
-async function loadIndexedDecisions(request, env) {
-  const index = await loadJson(env, request, '/data/search_index.json');
+async function loadIndexedDecisions(request, env, filters) {
+  const requested = filters && typeof filters.embassy === 'string' ? filters.embassy : '';
+  let index = null;
+  if (requested && OFFICE_SLUGS.includes(requested)) {
+    const shard = await loadJson(env, request, '/data/search_index/' + requested + '.json');
+    if (shard && shard.office === requested && Array.isArray(shard.rows) && shard.rows.length) {
+      // Shard rows drop the repeated office column; restore it as index 0 so
+      // the shared row loop below works unchanged.
+      index = {
+        offices: [requested],
+        sharded: true,
+        rows: shard.rows.map((row) => [0, row[0], row[1], row[2], row[3], row[4]]),
+      };
+    }
+  }
+  if (!index) index = await loadJson(env, request, '/data/search_index.json');
   if (!index || !Array.isArray(index.offices) || !Array.isArray(index.rows) || !index.rows.length) {
     return null;
   }
@@ -240,17 +256,22 @@ async function loadIndexedDecisions(request, env) {
   return { decisions, offices };
 }
 
-async function loadAllDecisions(request, env) {
+async function loadAllDecisions(request, env, filters) {
   const now = Date.now();
-  if (decisionsCache && (now - cacheTimestamp) < CACHE_TTL) {
+  const singleOffice = filters && typeof filters.embassy === 'string' && OFFICE_SLUGS.includes(filters.embassy);
+  // The shared cache holds the complete corpus. A single-office shard is small
+  // and request-specific, so it never overwrites that cache.
+  if (!singleOffice && decisionsCache && (now - cacheTimestamp) < CACHE_TTL) {
     return { decisions: decisionsCache, offices: officesCache };
   }
 
-  const indexed = await loadIndexedDecisions(request, env);
+  const indexed = await loadIndexedDecisions(request, env, filters);
   if (indexed) {
-    decisionsCache = indexed.decisions;
-    officesCache = indexed.offices;
-    cacheTimestamp = Date.now();
+    if (!indexed.sharded) {
+      decisionsCache = indexed.decisions;
+      officesCache = indexed.offices;
+      cacheTimestamp = Date.now();
+    }
     return indexed;
   }
 
@@ -523,7 +544,7 @@ async function searchPost(context) {
     }
 
     // Load all decisions and their office-level provenance
-    const loaded = await loadAllDecisions(request, env);
+    const loaded = await loadAllDecisions(request, env, filters);
     const allDecisions = loaded.decisions;
     const offices = loaded.offices;
     
