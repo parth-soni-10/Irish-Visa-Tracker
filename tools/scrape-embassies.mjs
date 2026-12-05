@@ -140,6 +140,7 @@ function argValue(name) {
 const only = argValue('--office');
 const savedPagePath = argValue('--saved-page');
 const capturedAtArg = argValue('--captured-at');
+const allowSmallerCapture = args.includes('--allow-smaller-capture');
 
 function todayISO() {
   return new Date().toISOString().slice(0, 10);
@@ -1051,6 +1052,27 @@ export async function ingestOffice(slug, config, context = {}) {
 
   if (config.kind === 'html') {
     sourceFile = config.page;
+    const parsed = parseDublin(html);
+    decisions = parsed.decisions;
+    // A browser save can be a single page of a paginated table: the site
+    // renders ten rows at a time, so a copy of the rendered page carries only
+    // that page. Accepting it would publish ten current decisions against a
+    // stored 4,848 and mark a blocked office healthy, and the invariants would
+    // not see it because the archive keeps every stored row. Parse before
+    // archiving so a refusal leaves no artifact to replay later.
+    if (savedPage && !context.allowSmallerCapture) {
+      const stored = Array.isArray(previous.decisions) ? previous.decisions.length : 0;
+      const captured = new Set(decisions.map((row) => String(row.number))).size;
+      if (stored >= 50 && captured < stored * 0.5) {
+        throw new Error(
+          `the saved page has ${captured} decision rows but the stored snapshot has ${stored}; ` +
+          'this looks like one page of the paginated table. Save the page with Ctrl+S ' +
+          '("Webpage, HTML only") so the whole table is in the file, and check the row count ' +
+          'before ingesting. If the published table really did collapse, confirm that in the ' +
+          'browser and re-run with --allow-smaller-capture'
+        );
+      }
+    }
     artifactEntry = archiveSourceArtifact({
       dataDir,
       office: slug,
@@ -1061,8 +1083,6 @@ export async function ingestOffice(slug, config, context = {}) {
         ? pageResponse.headers.get('content-type') || 'text/html'
         : 'text/html',
     });
-    const parsed = parseDublin(html);
-    decisions = parsed.decisions;
     // The Dublin table is a live snapshot; ISD updates it weekly but the page
     // does not expose a report date, so record when we fetched it (or, for an
     // archive capture, when the archive saw it).
@@ -1478,6 +1498,9 @@ async function main() {
   if (capturedAtArg && !savedPagePath) {
     throw new Error('--captured-at only applies with --saved-page.');
   }
+  if (allowSmallerCapture && !savedPagePath) {
+    throw new Error('--allow-smaller-capture only applies with --saved-page.');
+  }
   const capture = savedPagePath
     ? resolveSavedPage({ slug: only, file: savedPagePath, capturedAt: capturedAtArg })
     : null;
@@ -1489,7 +1512,7 @@ async function main() {
     if (!config) throw new Error(`Unknown office: ${slug}`);
     try {
       await ingestOffice(slug, config, capture
-        ? { savedPage: { html: savedHtml, capturedAt: capture.capturedAt } }
+        ? { savedPage: { html: savedHtml, capturedAt: capture.capturedAt }, allowSmallerCapture }
         : undefined);
     } catch (error) {
       if (capture) {
