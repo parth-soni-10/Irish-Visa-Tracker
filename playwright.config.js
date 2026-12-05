@@ -73,7 +73,9 @@ export default defineConfig({
   webServer: {
     command: `npx wrangler@4.170.0 pages dev . --port ${port} --binding CF_PAGES_BRANCH=main`,
     url: baseURL + '/',
-    reuseExistingServer: !process.env.CI,
+    // The required chrome gate starts its own server on the target port and
+    // asks Playwright to reuse it; the nightly job may start one too.
+    reuseExistingServer: Boolean(process.env.E2E_BASE_URL) || !process.env.CI,
     timeout: 180000,
     stdout: 'pipe',
     stderr: 'pipe',
