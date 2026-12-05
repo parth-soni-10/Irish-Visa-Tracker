@@ -59,7 +59,7 @@ jobs:
 
       - name: Install Node dependencies
         # The test files import the Worker modules, which import runtime
-        # packages (web-push, cheerio, xlsx). Without this step the suite died
+        # packages (cheerio, xlsx, canvas, pdf-parse, tesseract.js, zod). Without this step the suite died
         # on ERR_MODULE_NOT_FOUND rather than on a real assertion.
         run: npm ci --ignore-scripts
 

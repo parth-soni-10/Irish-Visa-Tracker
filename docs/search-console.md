@@ -635,7 +635,7 @@ Why the pages are not the block, checked the same day:
   and the visible office strip.
 - Every `/decisions/<date>` page links all six office pages.
 - Each office page cross-links the other five with office-qualified anchors.
-- `/data` (the target of the indexed `/data-study` redirect) links all six.
+- `/data` and `/data-study` each link all six.
 - `robots.txt` allows them and serves no `noindex`.
 - IndexNow is running on every production deploy; the 5 December deploy
   reported `no new or changed URLs (141 checked)`, so the office URLs are

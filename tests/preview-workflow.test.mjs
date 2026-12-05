@@ -84,13 +84,12 @@ test('a PR without Cloudflare credentials skips the preview instead of failing',
 test('preview compiles Functions into the credential-isolated deploy artifact', () => {
   assert.match(preview, /pages functions build/);
   assert.match(preview, /--outdir "\$RUNNER_TEMP\/preview-functions"/);
-  assert.match(preview, /--compatibility-flags nodejs_compat/);
+  assert.doesNotMatch(preview, /nodejs_compat/);
   assert.match(preview, /mv "\$RUNNER_TEMP\/preview-functions\/index\.js" \.pages-dist\/_worker\.js/);
   assert.ok(
     preview.indexOf('pages functions build') > preview.indexOf('csp-inline-styles.mjs'),
     'the Functions bundle must be compiled after the CSP style hashes are aligned'
   );
-  assert.match(preview, /compatibility_flags = \["nodejs_compat"\]/);
   assert.match(preview, /database_name = "irish-visa-tracker-submissions"/);
 });
 
@@ -141,7 +140,7 @@ test('the trusted preview config mirrors wrangler.toml runtime and D1 settings',
   assert.equal(tomlValue(trusted, 'pages_build_output_dir'), 'pages-dist');
   assert.equal(tomlValue(wranglerToml, 'pages_build_output_dir'), '.pages-dist');
   assert.match(preview, new RegExp(`--compatibility-date ${tomlValue(wranglerToml, 'compatibility_date')}`));
-  assert.match(preview, /--compatibility-flags nodejs_compat/);
+  assert.doesNotMatch(preview, /nodejs_compat/);
 });
 
 function jobBlock(job) {

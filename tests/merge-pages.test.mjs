@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
@@ -15,7 +15,7 @@ const page = (file) => readFileSync(path.join(DIST, file), 'utf8');
 const retired = [
   'all-pages.html', 'after-approval.html', 'after-refusal.html',
   'new-delhi-or-dublin.html', 'vfs-reference-vs-application-number.html',
-  'agent-widget.html', 'data-study.html', 'press.html', 'whats-new.html',
+  'agent-widget.html', 'press.html', 'whats-new.html',
   'refusal-reasons/new-delhi.html', 'refusal-reasons/beijing.html',
   'refusal-reasons/abu-dhabi.html', 'refusal-reasons/abuja.html',
   'refusal-reasons/ankara.html', 'refusal-reasons/dublin.html',
@@ -48,6 +48,24 @@ test('each surviving page carries the merged sections', () => {
   }
 });
 
+test('the data study serves on its own URL and keeps the /data#study anchor', () => {
+  const html = page('data-study.html');
+  assert.match(html, /<link rel="canonical" href="https:\/\/irishvisaupdatetracker\.pages\.dev\/data-study">/);
+  assert.match(html, /<h1[^>]*>Irish visa approval rates by office<\/h1>/);
+  // A 301 here put the redirect hop inside the page's field LCP.
+  const router = readFileSync(path.resolve(ROOT, 'functions/_router.js'), 'utf8');
+  assert.ok(!router.includes('"/data-study"'), '/data-study still has a router redirect');
+  assert.ok(!router.includes('"/data-study.html"'), '/data-study.html still has a router redirect');
+  const redirects = readFileSync(path.resolve(ROOT, '_redirects'), 'utf8');
+  assert.doesNotMatch(redirects, /^\/data-study(?:\.html)? \/data#study/m);
+  const sitemaps = readdirSync(DIST)
+    .filter((name) => /^sitemap.*\.xml$/.test(name))
+    .map((name) => page(name))
+    .join('\n');
+  assert.ok(sitemaps.includes('/data-study</loc>'), 'the sitemaps lost /data-study');
+  assert.ok(page('data.html').includes('id="study"'), 'data.html lost the #study anchor');
+});
+
 test('the sitemap and router no longer advertise the retired URLs', () => {
   const sitemap = page('sitemap.xml');
   for (const route of ['/all-pages', '/after-approval', '/data-study', '/press',
@@ -56,7 +74,7 @@ test('the sitemap and router no longer advertise the retired URLs', () => {
       `${route} is still in the sitemap`);
   }
   const router = readFileSync(path.resolve(ROOT, 'functions/_router.js'), 'utf8');
-  for (const route of ['/all-pages', '/after-approval', '/data-study', '/press', '/agent-widget']) {
+  for (const route of ['/all-pages', '/after-approval', '/press', '/agent-widget']) {
     assert.ok(router.includes(`["${route}", `), `${route} has no router redirect`);
   }
   const redirects = readFileSync(path.resolve(ROOT, '_redirects'), 'utf8');

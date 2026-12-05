@@ -44,4 +44,6 @@ A 99.5% monthly target leaves about **3h 36m** of error budget in a 30-day month
   monitor.
 - `tools/latency-alert.mjs` for the deploy-window latency gate.
 - `tools/source-contract-digest.mjs` for the weekly contract review.
-- `.github/workflows/perf-field.yml` for the field Core Web Vitals gate.
+- `.github/workflows/perf-field.yml` for the field Core Web Vitals gate. It also
+  reports the window since the deployed build, read from `/build-info.json`,
+  without gating it, so a red week names the build the failing rows belong to.

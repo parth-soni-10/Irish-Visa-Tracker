@@ -6,7 +6,9 @@
  * the sitemap. This step appends each source body as a section of the target,
  * demotes its headings so the page keeps one h1, strips the redundant page
  * navigation, deletes the retired file from the deployed tree and removes its
- * URL from the sitemap.
+ * URL from the sitemap. A source marked `keepSource` is merged for its anchor
+ * but stays deployed: the study keeps a page of its own while `/data#study`
+ * still lands on the merged section.
  *
  *   node tools/merge-pages.mjs --dist .pages-dist
  */
@@ -47,9 +49,13 @@ export const MERGES = [
     ids: ['january-intake', 'summer-work-permits', 'autumn-intake', 'holiday-season'],
   },
   {
+    // The study keeps its own URL (citations point at it and a 200 drops the
+    // redirect hop from its field LCP), but /data#study must still land on the
+    // analysis, so the body is merged and the source page kept.
     target: 'data.html',
     sources: ['data-study.html'],
     ids: ['study'],
+    keepSource: true,
   },
   {
     target: 'about.html',
@@ -67,7 +73,6 @@ export const RETIRED = new Set([
   '/new-delhi-or-dublin',
   '/vfs-reference-vs-application-number',
   '/agent-widget',
-  '/data-study',
   '/press',
   '/whats-new',
   '/refusal-reasons/new-delhi',
@@ -88,7 +93,6 @@ const LINK_MAP = [
   ['/new-delhi-or-dublin', '/help#new-delhi-or-dublin'],
   ['/vfs-reference-vs-application-number', '/help#vfs-reference-vs-application-number'],
   ['/agent-widget', '/embed#agent-widget'],
-  ['/data-study', '/data#study'],
   ['/press', '/about#press'],
   ['/whats-new', '/about#whats-new'],
   ['/refusal-reasons/new-delhi', '/refusal-reasons#new-delhi'],
@@ -171,7 +175,7 @@ export function mergePages(distDir = path.join(ROOT, '.pages-dist')) {
   let merged = 0;
   let removed = 0;
 
-  for (const { target, sources, ids } of MERGES) {
+  for (const { target, sources, ids, keepSource } of MERGES) {
     const targetFile = path.join(distDir, target);
     if (!fs.existsSync(targetFile)) continue;
     let html = read(targetFile);
@@ -182,8 +186,10 @@ export function mergePages(distDir = path.join(ROOT, '.pages-dist')) {
       const fragment = demoteHeadings(stripPageNav(mainInner(read(sourceFile)))).trim();
       if (!fragment) return;
       sections.push(`    <section id="${ids[index]}" class="merged-section">\n${fragment}\n    </section>`);
-      fs.rmSync(sourceFile, { force: true });
-      removed += 1;
+      if (!keepSource) {
+        fs.rmSync(sourceFile, { force: true });
+        removed += 1;
+      }
     });
     if (sections.length) {
       html = html.replace(/<\/main>/, `${sections.join('\n')}\n  </main>`);

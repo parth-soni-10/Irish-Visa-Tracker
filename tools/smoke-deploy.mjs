@@ -237,6 +237,13 @@ check('data manifest is never cached', /no-store/i.test(data.cacheControl), data
 const openData = await get('/data');
 check('open data landing page serves', openData.status === 200 && /Reuse and citation/i.test(openData.text) && /"@type": "Dataset"/.test(openData.text), 'HTTP ' + openData.status);
 
+// The study is the URL the citations point at. It used to 301 to /data#study,
+// which put the redirect hop inside its field LCP.
+const studyPage = await get('/data-study', { redirect: 'manual' });
+check('data study serves at its own URL without a redirect',
+  studyPage.status === 200 && /Irish visa approval rates by office/i.test(studyPage.text),
+  'HTTP ' + studyPage.status + (studyPage.location ? ' -> ' + studyPage.location : ''));
+
 check('monthly report serves static figures', monthly.status === 200 && /id="summary-cards"/.test(monthly.text) && !/Loading the official files/.test(monthly.text), 'HTTP ' + monthly.status);
 
 const archive = await get('/monthly-report/2026-10');

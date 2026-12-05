@@ -483,6 +483,13 @@ Judge the deploy on a clean **7-day** p75/p95 window, not the 28-day mixed view:
 node tools/cloudflare-analytics.mjs --since=<deploy-date> --by=all --gate --write-field --markdown
 ```
 
+`perf-field.yml` now finds that date itself: after the trailing-week gate it
+reads the deployed `/build-info.json` marker, reports the window that starts at
+the live build (`--deploy-window`) and prints one attribution line — *current
+build*, *earlier build* or *not measured*. The deploy window never gates,
+because a build younger than the two-day Web Analytics lag has no final rows;
+the weekly window stays the only gate.
+
 The 29 Nov–1 Dec baseline above is the comparison. No deploy, field re-pull or
 CSS A/B has been run from this change set.
 
