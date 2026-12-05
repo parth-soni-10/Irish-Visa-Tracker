@@ -992,3 +992,97 @@ test('a no-op still registers the office in the manifest', async () => {
     fs.rmSync(state.dir, { recursive: true, force: true });
   }
 });
+
+test('a live Dublin read of one table page is refused instead of shrinking the snapshot', async () => {
+  const state = setup();
+  const file = path.join(state.dataDir, 'embassy-dublin.json');
+  const previous = Array.from({ length: 120 }, (_, index) => ({
+    date: '2026-11-22',
+    number: String(40000000 + index),
+    decision: index % 2 === 0 ? 'Approved' : 'Refused',
+    embassy: 'dublin',
+    date_basis: 'fetched'
+  }));
+  fs.writeFileSync(file, JSON.stringify({
+    decisions: previous,
+    report_date: '2026-11-22',
+    fetched_at: '2026-11-22T15:00:00.000Z',
+    data_status: 'official'
+  }));
+  const before = fs.readFileSync(file, 'utf8');
+  const livePage =
+    '<html><body><table>' +
+    '<tr><td>Application Number</td><td>Application Decision</td></tr>' +
+    previous.slice(0, 10).map((row) => `<tr><td>${row.number}</td><td>${row.decision}</td></tr>`).join('') +
+    '</table></body></html>';
+
+  try {
+    await assert.rejects(
+      () => ingestOffice('dublin', DUBLIN, context(state, livePage, {})),
+      /one page of the paginated table/
+    );
+    assert.equal(fs.readFileSync(file, 'utf8'), before, 'a refused live read leaves the snapshot untouched');
+    assert.equal(
+      fs.existsSync(path.join(state.dataDir, 'source-artifacts', 'dublin')),
+      false,
+      'a refused live read is not archived for the replay check'
+    );
+  } finally {
+    fs.rmSync(state.dir, { recursive: true, force: true });
+  }
+});
+
+test('a full-size archive recovery of 4,841 rows is accepted, not refused as a shrink', async () => {
+  // The live page was blocked and the archive carries the whole table, but the
+  // published copy lost a few rows since the stored snapshot (4,848). A guard
+  // that refused any shrink would throw a legitimate recovery away.
+  const state = setup();
+  const file = path.join(state.dataDir, 'embassy-dublin.json');
+  const numbers = (count) => Array.from({ length: count }, (_, index) => String(40000000 + index));
+  const stored = numbers(4848).map((number, index) => ({
+    date: '2026-11-22',
+    number,
+    decision: index % 2 === 0 ? 'Approved' : 'Refused',
+    embassy: 'dublin',
+    date_basis: 'fetched'
+  }));
+  fs.writeFileSync(file, JSON.stringify({
+    decisions: stored,
+    report_date: '2026-11-22',
+    fetched_at: '2026-11-22T15:00:00.000Z',
+    data_status: 'official'
+  }));
+  const html =
+    '<html><body><table>' +
+    '<tr><td>Application Number</td><td>Application Decision</td></tr>' +
+    numbers(4841)
+      .map((number, index) => `<tr><td>${number}</td><td>${index % 2 === 0 ? 'Approved' : 'Refused'}</td></tr>`)
+      .join('') +
+    '</table></body></html>';
+  const ctx = {
+    ...context(state, '', {}),
+    fetchPage: async () => {
+      throw new Error('HTTP 403 for https://example.test/dublin/visa-decisions/');
+    },
+    fetchArchivedPage: async () => ({ html, capturedAt: '2026-12-04T10:30:00.000Z' })
+  };
+
+  try {
+    const summary = await ingestOffice('dublin', DUBLIN, ctx);
+
+    assert.equal(summary.status, 'official', 'a recovery this close to the stored size is not a shrink');
+    assert.equal(summary.decisions, 4841);
+    assert.equal(summary.report_date, '2026-12-04');
+    assert.match(summary.note, /Internet Archive capture from 2026-12-04/);
+
+    const storedFile = JSON.parse(fs.readFileSync(file, 'utf8'));
+    assert.equal(storedFile.decisions.length, 4848, 'the seven rows that left the table stay in the archive');
+    assert.equal(
+      storedFile.decisions.filter((row) => row.date === '2026-12-04').length,
+      4841,
+      'every captured row is recorded under the capture date'
+    );
+  } finally {
+    fs.rmSync(state.dir, { recursive: true, force: true });
+  }
+});
