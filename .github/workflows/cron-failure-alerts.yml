@@ -12,7 +12,7 @@ on:
     workflows:
       - Scrape Visa Decisions
       - Decision Alerts
-      - Funnel and form retention
+      - Manual operations
       - Send Monthly Digest
       - Monthly operations
       - Track Stamp 1G Processing Date
