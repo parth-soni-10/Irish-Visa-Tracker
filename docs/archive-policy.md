@@ -34,9 +34,10 @@ only if the project is willing to make LFS a required developer dependency.
   size and SHA-256, reports orphan files, enforces the retention cap, and
   copies the latest artifact per office to a temporary directory for a restore
   test. It does not write unless `--apply` is passed.
-- `.github/workflows/archive-scrub.yml` runs the check monthly. A corrupted
-  artifact, a missing file, or an unrestorable latest artifact fails the job.
-- `.github/workflows/replay-archive.yml` replays every retained artifact weekly
+- `.github/workflows/source-health.yml` runs the checksum/retention/restore
+  check monthly (the `scrub` job). A corrupted artifact, a missing file, or an
+  unrestorable latest artifact fails the job.
+- The same workflow replays every retained artifact weekly (the `replay` job)
   and records `parser_version`, `replay_checksum` and `replay_status` in
   `data/source-artifacts/index.json`.
 

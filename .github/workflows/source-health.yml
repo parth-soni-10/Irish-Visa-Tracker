@@ -1,0 +1,176 @@
+name: Source health
+
+# One workflow for the four scheduled source-integrity jobs: the daily contract
+# probe, the weekly live/archive/browser canary, the weekly archive replay, and
+# the monthly checksum/retention scrub. Each keeps its own schedule through the
+# `github.event.schedule` guard, so a failure names the job without waking the
+# other three.
+on:
+  workflow_dispatch: {}
+  schedule:
+    - cron: '30 7 * * *'   # source contract probe (daily)
+    - cron: '35 4 * * 2'   # source fallback canary (Tuesday)
+    - cron: '20 5 * * 1'   # archive replay (Monday)
+    - cron: '40 5 1 * *'   # archive integrity scrub (monthly)
+
+permissions:
+  contents: read
+
+concurrency:
+  group: source-health
+  cancel-in-progress: false
+
+jobs:
+  probe:
+    name: Source contract probe
+    if: github.event_name == 'workflow_dispatch' || github.event.schedule == '30 7 * * *'
+    concurrency:
+      group: data-writer-${{ github.workflow }}
+      cancel-in-progress: false
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write
+      issues: write
+      pull-requests: write
+      actions: write
+    steps:
+      - name: Check out repo
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Install OCR dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y poppler-utils tesseract-ocr tesseract-ocr-eng
+
+      - name: Set up Node
+        uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
+        with:
+          node-version: '22'
+
+      - name: Install dependencies
+        run: npm ci --ignore-scripts
+
+      - name: Probe source contracts
+        id: probe
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+        run: node tools/source-contract-probe.mjs
+
+      - name: Publish contract status through the protected gate
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: >-
+          bash tools/publish-data-pr.sh
+          "contracts: record $(date -u +%F) probe result"
+          data/source-contract-status.json data/source-contracts.json
+
+  canary:
+    name: Source fallback canary
+    if: github.event_name == 'workflow_dispatch' || github.event.schedule == '35 4 * * 2'
+    concurrency:
+      group: data-writer-${{ github.workflow }}
+      cancel-in-progress: false
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: write
+      pull-requests: write
+      actions: write
+    steps:
+      - name: Check out repo
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up Node
+        uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
+        with:
+          node-version: '22'
+
+      - name: Install dependencies
+        run: npm ci --ignore-scripts
+
+      - name: Install Chromium for the browser fallback
+        run: npx playwright install --with-deps chromium
+
+      - name: Probe live, archive and browser paths
+        run: node tools/source-canary.mjs --browser
+
+      - name: Publish canary evidence through the protected gate
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: >-
+          bash tools/publish-data-pr.sh
+          "canary: record source fallback $(date -u +%F)"
+          data/source-canary.json
+
+  replay:
+    name: Replay retained source archive
+    if: github.event_name == 'workflow_dispatch' || github.event.schedule == '20 5 * * 1'
+    concurrency:
+      group: data-writer-${{ github.workflow }}
+      cancel-in-progress: false
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write
+      pull-requests: write
+      actions: write
+    steps:
+      - name: Check out repo
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up Node
+        uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
+        with:
+          node-version: '22'
+
+      - name: Install OCR dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y poppler-utils tesseract-ocr tesseract-ocr-eng
+
+      - name: Install dependencies
+        run: npm ci --ignore-scripts
+
+      - name: Replay every retained artifact
+        run: node tools/replay-archive.mjs --write
+
+      - name: Publish replay evidence through the protected gate
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: >-
+          bash tools/publish-data-pr.sh
+          "archive: replay retained sources $(date -u +%F)"
+          data/source-artifacts/index.json
+
+  scrub:
+    name: Archive integrity scrub
+    if: github.event_name == 'workflow_dispatch' || github.event.schedule == '40 5 1 * *'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out repo
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up Node
+        uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
+        with:
+          node-version: '22'
+
+      - name: Verify checksums, retention and restore
+        run: node tools/archive-maintenance.mjs --restore
+
+      - name: D1 Time Travel preflight
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID || vars.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then
+            echo "D1 Time Travel drill skipped: Cloudflare credentials are not configured."
+            exit 0
+          fi
+          node tools/d1-restore-drill.mjs --counts

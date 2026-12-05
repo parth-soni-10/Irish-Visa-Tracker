@@ -40,7 +40,7 @@ probe must leave evidence.
 ## Publishing a recorded violation
 
 A recorded violation must be able to land, so the suite accepts it as a record
-rather than requiring a green probe. `source-contract.yml` writes the status file
+rather than requiring a green probe. `source-health.yml` writes the status file
 even when the probe fails and publishes it through the protected data PR; the tests
 then enforce coherence (tools/source-contract-status.mjs):
 

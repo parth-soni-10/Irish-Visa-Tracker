@@ -17,10 +17,7 @@ on:
       - Monthly operations
       - Track Stamp 1G Processing Date
       - Track Employment Permit Dates
-      - Replay retained source archive
-      - Archive integrity scrub
-      - Source fallback canary
-      - Source contract probe
+      - Source health
       # The field CWV gate has no notifier of its own, so a weekly failure
       # would otherwise reach only the account that last edited the file.
       - Field Core Web Vitals
