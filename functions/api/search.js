@@ -5,6 +5,7 @@
  */
 
 import { MAX_JSON_BODY_BYTES, readJsonBody } from '../_json-body.js';
+import { logEvent } from '../monitoring.js';
 
 // Shared cache for decisions data (module-level, survives across requests)
 let decisionsCache = null;
@@ -361,6 +362,7 @@ async function loadAllDecisions(request, env) {
 // this module; the catch-all router never sees the request.
 async function searchPost(context) {
   const { request, env } = context;
+  const startedAt = Date.now();
   
   // A bad filter used to return an empty 200, which reads as "no such
   // decision" instead of "your filter was wrong". Say which value is wrong
@@ -551,6 +553,22 @@ async function searchPost(context) {
     const paginated = results.slice(offset, offset + limit)
       .map((row) => decorateResult(publicResult(row), offices[row.embassy] || {}));
     
+    // Query-level latency, without the query text: shape and counts only, so
+    // the slowest search shapes can be found in Workers Logs.
+    const queryShape = !hasQuery && Object.keys(filters).length === 0
+      ? 'latest'
+      : /^\d{6,}$/.test(String(query || '').trim())
+        ? 'number'
+        : hasQuery ? 'text' : 'filters';
+    logEvent('info', 'search_query', {
+      shape: queryShape,
+      mode,
+      duration_ms: Date.now() - startedAt,
+      results: total,
+      limit,
+      offset,
+    });
+
     const payload = {
       success: true,
       results: paginated,

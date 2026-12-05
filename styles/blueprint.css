@@ -1268,6 +1268,11 @@ textarea:focus-visible {
 .status-pill.is-warn {
   border-color: color-mix(in oklab, var(--bp-pending) 45%, transparent);
   background: var(--bp-pending-soft);
+  /* The pending hue is too light for small pill text on the soft background. */
+  color: oklch(38% 0.11 70);
+}
+html[data-theme="dark"] .freshness-chip.is-warn,
+html[data-theme="dark"] .status-pill.is-warn {
   color: var(--bp-pending);
 }
 .freshness-chip.is-error,

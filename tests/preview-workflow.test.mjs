@@ -53,7 +53,7 @@ test('preview builds its own tree and deploys the PR branch alias', () => {
   assert.match(preview, /--project-name=irishvisaupdatetracker/);
   assert.match(preview, /--branch="\$PREVIEW_BRANCH"/);
   assert.doesNotMatch(preview, /--branch=main/);
-  assert.match(preview, /actions\/upload-artifact@v4/);
+  assert.match(preview, /actions\/upload-artifact@[0-9a-f]{40} # v4/);
 });
 
 test('preview build has no Cloudflare secret and deploy has no PR checkout', () => {
@@ -61,13 +61,13 @@ test('preview build has no Cloudflare secret and deploy has no PR checkout', () 
   assert.match(preview, /^  build:/m);
   assert.match(preview, /^  deploy:/m);
   assert.match(preview, /needs:\s*build/);
-  assert.match(buildPart, /actions\/checkout@v5/);
-  assert.match(buildPart, /actions\/upload-artifact@v4/);
+  assert.match(buildPart, /actions\/checkout@[0-9a-f]{40} # v5/);
+  assert.match(buildPart, /actions\/upload-artifact@[0-9a-f]{40} # v4/);
   assert.match(buildPart, /path:\s*pages-dist/);
   assert.match(buildPart, /mv \.pages-dist pages-dist/);
   assert.match(buildPart, /test -f pages-dist\/_worker\.js/);
   assert.doesNotMatch(buildPart, /CLOUDFLARE_API_TOKEN|CLOUDFLARE_ACCOUNT_ID/);
-  assert.match(deployPart, /actions\/download-artifact@v4/);
+  assert.match(deployPart, /actions\/download-artifact@[0-9a-f]{40} # v4/);
   assert.doesNotMatch(deployPart, /actions\/checkout/);
   assert.doesNotMatch(deployPart, /npm ci|npm run build/);
   assert.match(deployPart, /find pages-dist -type l/);

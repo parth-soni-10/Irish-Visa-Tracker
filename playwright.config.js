@@ -9,7 +9,7 @@ const port = new URL(baseURL).port || '8788';
 
 export default defineConfig({
   testDir: '.',
-  testMatch: ['e2e-tests.js', 'chrome-tests.js', 'mobile-flow-tests.js', 'mobile-layout-tests.js', 'print-tests.js'],
+  testMatch: ['e2e-tests.js', 'chrome-tests.js', 'mobile-flow-tests.js', 'mobile-layout-tests.js', 'print-tests.js', 'a11y-interaction-tests.js'],
   // Local worktrees carry their own node_modules and Playwright copy. They are
   // not part of this checkout's test suite (CI has no .worktrees directory).
   testIgnore: ['**/.worktrees/**'],

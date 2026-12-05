@@ -26,7 +26,7 @@ jobs:
       PREVIEW_BRANCH: pr-${{ github.event.pull_request.number }}
     steps:
       - name: Check out repository
-        uses: actions/checkout@v5
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
           # Build the exact PR head named in the sticky comment. The default
           # pull_request checkout is a synthetic merge commit, which would make
@@ -37,7 +37,7 @@ jobs:
           persist-credentials: false
 
       - name: Set up Node
-        uses: actions/setup-node@v5
+        uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
         with:
           node-version: '22'
 
@@ -97,7 +97,7 @@ jobs:
       - name: Upload the preview tree
         # This job has no Cloudflare secret. The deploy job receives only this
         # artifact; it never checks out or executes PR code.
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: preview-dist
           path: pages-dist
@@ -118,7 +118,7 @@ jobs:
       - name: Download the preview tree
         # No checkout and no PR commands in this job. The artifact is data; the
         # only executable installed below is trusted, pinned Wrangler.
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
         with:
           name: preview-dist
           path: pages-dist
@@ -134,7 +134,7 @@ jobs:
           test -f pages-dist/index.html
 
       - name: Set up Node
-        uses: actions/setup-node@v5
+        uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
         with:
           node-version: '22'
 
@@ -197,7 +197,7 @@ jobs:
           exit 1
 
       - name: Upsert the preview link on the pull request
-        uses: actions/github-script@v7
+        uses: actions/github-script@f28e40c7f34bde8b3046d885e986cb6290c5673b # v7
         with:
           github-token: ${{ github.token }}
           script: |

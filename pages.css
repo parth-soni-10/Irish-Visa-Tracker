@@ -476,6 +476,21 @@ button.small-note {
 }
 .page .contact-form-status.is-success { color: var(--green-deep); font-weight: 650; }
 .page .contact-form-status.is-error { color: #b42318; font-weight: 650; }
+.page .contact-error-summary {
+  margin: 0 0 14px;
+  padding: 10px 12px;
+  border: 1px solid #b42318;
+  border-radius: 8px;
+  background: #fef3f2;
+  color: #7a271a;
+  font-weight: 650;
+}
+.page .contact-error-summary:focus { outline: 3px solid #b42318; outline-offset: 2px; }
+html[data-theme="dark"] .page .contact-error-summary {
+  background: #2a1215;
+  color: #fecaca;
+  border-color: #f87171;
+}
 .page .contact-honeypot {
   position: absolute;
   left: -9999px;

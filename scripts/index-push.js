@@ -43,7 +43,7 @@
             var permission = Notification.permission === 'granted' ? 'granted' : await Notification.requestPermission();
             if (permission !== 'granted') {
               trackEvent('push_permission_denied');
-              return { ok: false, error: 'Notification permission was not granted.' };
+              return { ok: false, error: 'Notifications are blocked for this site. Open the browser site settings (the lock icon in the address bar), allow notifications for this site, then try again.' };
             }
             trackEvent('push_permission_granted');
             var key = await getVapidKey();
