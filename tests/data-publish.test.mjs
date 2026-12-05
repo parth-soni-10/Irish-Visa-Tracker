@@ -19,9 +19,7 @@ const DATA_WORKFLOWS = [
   'scrape.yml',
   'track_1g.yml',
   'track_permits.yml',
-  'source-contract.yml',
-  'source-canary.yml',
-  'replay-archive.yml',
+  'source-health.yml',
   'monitor.yml',
 ];
 

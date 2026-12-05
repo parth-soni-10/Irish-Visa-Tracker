@@ -62,7 +62,7 @@ export const STREAMS = [
     cadence_days: 1,
     expected_runs_per_day: 1,
     source: 'official office pages',
-    workflow: 'source-contract.yml',
+    workflow: 'source-health.yml',
     runbook: 'docs/runbooks/source-contracts.md',
     kind: 'sync',
   },

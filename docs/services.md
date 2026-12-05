@@ -391,8 +391,8 @@ Pages Functions do not support Cloudflare cron triggers, so every scheduled
 job is a GitHub Actions workflow: `scrape.yml` (ingestion and the only retention
 purge), `monitor.yml` (readiness, freshness, streams and 1G every six hours;
 funnel and latency daily; coverage weekly), `alerts.yml` (hourly), `track_1g.yml`,
-`track_permits.yml`, `source-contract.yml`, `digest.yml`, `perf-field.yml`,
-`replay-archive.yml`, `archive-scrub.yml`, `source-canary.yml`,
+`track_permits.yml`, `source-health.yml` (daily contract probe, weekly canary
+and archive replay, monthly archive scrub), `digest.yml`, `perf-field.yml`,
 `monthly-ops.yml` (D1 export, advisory report, SBOM, changelog and the monthly
 product report) and `cron-failure-alerts.yml`. There is no monitor Worker and
 no cron trigger on the Cloudflare account, so adding scheduled work means

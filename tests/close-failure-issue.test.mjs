@@ -40,7 +40,7 @@ test('a success with no recorded failure closes nothing', () => {
     return '[]';
   };
 
-  assert.deepEqual(closeFailureIssue({ workflow: 'Replay retained source archive', runner }),
+  assert.deepEqual(closeFailureIssue({ workflow: 'Source health', runner }),
     { closed: false, number: null });
   assert.equal(calls.length, 1);
 });
