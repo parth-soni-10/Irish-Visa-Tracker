@@ -67,6 +67,19 @@ export function findMissingLinks(body, required = []) {
   return required.filter((route) => !new RegExp(`href=["']${escapeRegExp(route)}(?:["'?#])`, 'i').test(String(body || '')));
 }
 
+/** `/all-pages` is a retired page that intentionally 301s to the homepage.
+ *  Googlebot should follow that redirect; it is not a crawl failure. */
+export function isExpectedRedirect(route, finalUrl, origin) {
+  if (route !== '/all-pages' || !origin) return false;
+  try {
+    const base = new URL(origin);
+    const url = new URL(finalUrl);
+    return url.origin === base.origin && url.pathname === '/' && !url.search && !url.hash;
+  } catch {
+    return false;
+  }
+}
+
 export const PRIORITY_ROUTES = [
   '/irish-visa-decisions-today',
   '/daily-summaries',
@@ -186,7 +199,8 @@ export async function auditSearchBots({
           key,
         });
         const redirected = Boolean(response.redirected && response.url && response.url !== url);
-        if (redirected) assessment.issues.push(`redirected to ${response.url}`);
+        const expectedRedirect = isExpectedRedirect(route, response.url, url);
+        if (redirected && !expectedRedirect) assessment.issues.push(`redirected to ${response.url}`);
         const required = /text\/html/i.test(headers.get('content-type') || '')
           ? requiredInternalLinks(route, routes)
           : [];
@@ -194,7 +208,7 @@ export async function auditSearchBots({
         for (const link of missingLinks) assessment.issues.push(`missing crawlable link to ${link}`);
         // assessBotResponse reports ok from the issues it saw; the redirect and
         // link checks add issues afterwards, so ok is decided here.
-        const ok = assessment.issues.length === 0 && !redirected;
+        const ok = assessment.issues.length === 0 && (!redirected || expectedRedirect);
         results.push({
           bot: bot.name,
           path: route,
