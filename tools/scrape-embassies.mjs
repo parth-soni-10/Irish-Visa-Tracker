@@ -956,15 +956,33 @@ export async function ingestOffice(slug, config, context = {}) {
   let archiveNote = null;
   if (savedPage) {
     // A saved copy makes no request at all, but it still must not rewind the
-    // snapshot: an older page or an earlier same-day save is refused.
+    // snapshot. Re-running the same command, or feeding an older download, is
+    // an expected no-op: returning normally keeps the office healthy instead
+    // of turning a stale input into a "source unavailable" outage.
     const storedDay = String(previous.report_date || '').slice(0, 10);
     const storedAt = String(previous.fetched_at || '');
     const day = fetchedAt.slice(0, 10);
-    if (storedDay && day < storedDay) {
-      throw new Error(`saved page: capture ${fetchedAt} precedes stored ${previous.report_date}`);
-    }
-    if (storedDay && day === storedDay && storedAt && fetchedAt <= storedAt) {
-      throw new Error(`saved page: capture ${fetchedAt} is not later than the stored check ${storedAt}`);
+    const notNewer = Boolean(storedDay) && (
+      day < storedDay || (day === storedDay && storedAt && fetchedAt <= storedAt)
+    );
+    if (notNewer) {
+      console.warn(
+        `${slug}: saved page capture ${fetchedAt} is not newer than the stored check ` +
+          `${storedAt || previous.report_date}; keeping the snapshot.`
+      );
+      return manifestBySlugState.get(slug) || {
+        slug,
+        name: config.name,
+        source_url: config.page,
+        report_date: previous.report_date || null,
+        fetched_at: previous.fetched_at || null,
+        status: previous.data_status || 'official',
+        note: previous.note || null,
+        capture_mode: previous.capture_mode,
+        decisions: Array.isArray(previous.decisions)
+          ? previous.decisions.filter((row) => row && row.date === previous.report_date).length
+          : 0,
+      };
     }
     pageResponse = { text: async () => savedPage.html };
   } else {
@@ -1257,8 +1275,14 @@ export async function ingestOffice(slug, config, context = {}) {
     && Array.isArray(previous.decisions)
     && previous.decisions.length === fileRows.length
     && JSON.stringify(previous.decisions) === JSON.stringify(fileRows));
-  const stableFetchedAt = sameRows && previous.fetched_at ? previous.fetched_at : fetchedAt;
-  const stableAsOf = sameRows && previous.as_of ? previous.as_of : fetchedAt.slice(0, 10);
+  // A saved copy records when the person captured it, even when the rows did
+  // not move: otherwise the note would name a time the file does not carry.
+  const stableFetchedAt = sameRows && previous.fetched_at && !savedPage
+    ? previous.fetched_at
+    : fetchedAt;
+  const stableAsOf = sameRows && previous.as_of && !savedPage
+    ? previous.as_of
+    : fetchedAt.slice(0, 10);
   const stableNote = sameRows && previous.data_status === status && !savedPage ? previous.note : note;
 
   const officeFile = {
@@ -1295,11 +1319,16 @@ export async function ingestOffice(slug, config, context = {}) {
     added: diff.added,
     removed: diff.removed,
     changed: diff.changed.slice(0, 200),
+    ...(savedPage ? { capture_mode: 'saved-page' } : {}),
   };
   const existingEntry = entries.findIndex((candidate) => candidate.report_date === reportDate);
   if (existingEntry >= 0) {
     const previousEntry = entries[existingEntry];
-    if (previousEntry.checksum !== reportChecksum || previousEntry.decisions !== rows.length) {
+    const provenanceMoved = savedPage && (
+      previousEntry.capture_mode !== 'saved-page' ||
+      previousEntry.fetched_at !== stableFetchedAt
+    );
+    if (previousEntry.checksum !== reportChecksum || previousEntry.decisions !== rows.length || provenanceMoved) {
       entries[existingEntry] = entry;
     }
   } else {
