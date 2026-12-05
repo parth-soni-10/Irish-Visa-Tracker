@@ -4,6 +4,7 @@ import { test } from 'node:test';
 import { DatabaseSync } from 'node:sqlite';
 
 import {
+  SCHEMA,
   SCHEMA_MIGRATIONS,
   migrationChecksum,
   resetSchemaCache,
@@ -218,13 +219,16 @@ test('migration 7 creates the digest and announcement tables the handlers used t
   assert.deepEqual(column('digest_broadcasts', 'month').pk, 1);
   assert.deepEqual(column('telegram_official_announcements', 'entry_id').pk, 1);
 });
+
 test('migration 8 drops push_subscriptions and both of its indexes', async () => {
-  // A database that predates the drop still has the table (created by the
-  // frozen migration-1 text) and its two indexes. Running the migrations must
-  // remove all three and record the drop, rather than leaving the table behind
-  // the way an edited migration 1 would.
+  // A database that predates the drop still has the table and its two indexes,
+  // created by the frozen migration-1 text. Running the migrations must remove
+  // all three and record the drop, rather than leaving the table behind the way
+  // an edited migration 1 would. The base schema is executed from the exported
+  // text, not copied here, so this test cannot drift from the real definition.
   resetSchemaCache();
   const db = sqliteD1();
+  db.raw.exec(SCHEMA);
   db.raw.exec(`
     CREATE TABLE schema_migrations (
       id INTEGER PRIMARY KEY,
@@ -232,27 +236,13 @@ test('migration 8 drops push_subscriptions and both of its indexes', async () =>
       checksum TEXT NOT NULL,
       applied_at TEXT NOT NULL DEFAULT (datetime('now'))
     );
-    CREATE TABLE push_subscriptions (
-      id INTEGER PRIMARY KEY AUTOINCREMENT,
-      endpoint TEXT NOT NULL,
-      p256dh TEXT NOT NULL,
-      auth TEXT NOT NULL,
-      application_number TEXT,
-      embassy TEXT,
-      embassy_slug TEXT,
-      last_alert_sent TEXT,
-      first_alert_sent TEXT,
-      created_at TEXT NOT NULL DEFAULT (datetime('now'))
-    );
-    CREATE UNIQUE INDEX idx_push_endpoint_app_office
-      ON push_subscriptions(endpoint, application_number, embassy_slug);
-    CREATE INDEX idx_push_app_embassy
-      ON push_subscriptions(application_number, embassy);
   `);
   const seed = db.raw.prepare('INSERT INTO schema_migrations (id, name, checksum) VALUES (?, ?, ?)');
   for (const migration of SCHEMA_MIGRATIONS.filter((entry) => entry.id < 8)) {
     seed.run(migration.id, migration.name, migrationChecksum(migration));
   }
+  db.raw.prepare('INSERT INTO push_subscriptions (endpoint, p256dh, auth) VALUES (?, ?, ?)')
+    .run('https://push.example/1', 'key', 'secret');
 
   await runMigrations(db);
 
@@ -260,17 +250,18 @@ test('migration 8 drops push_subscriptions and both of its indexes', async () =>
     .prepare("SELECT name FROM sqlite_master WHERE name = 'push_subscriptions' OR name LIKE 'idx_push%'")
     .all()
     .map((row) => row.name);
-  assert.deepEqual(objects, [], 'the table and both indexes must be gone');
+  assert.deepEqual(objects, [], 'the table, its row and both indexes must be gone');
   const ids = db.raw.prepare('SELECT id FROM schema_migrations ORDER BY id').all().map((row) => row.id);
   assert.deepEqual(ids, [1, 2, 3, 5, 6, 7, 8]);
 });
 
-test('a fresh database matches the recorded production schema exactly', async () => {
-  // The request's success criterion, as a CI invariant: the live D1 shape was
-  // recorded as a fixture (minus the retired push table that migration 8 drops),
-  // and a database built only from the migrations must reproduce it. This
-  // catches a renamed column, a changed default, a missing index or a table that
-  // only exists after some endpoint is hit.
+test('a fresh database matches the expected post-migration-8 schema', async () => {
+  // The request's success criterion, as a CI invariant: the fixture records the
+  // shape production has after migration 8 - the 2026-12-05 export minus the
+  // retired push table - and a database built only from the migrations must
+  // reproduce it. This catches a renamed column, a changed default, a missing
+  // index or a table that only exists after some endpoint is hit. A post-deploy
+  // export is the observation; the fixture is the expectation it checks.
   resetSchemaCache();
   const db = sqliteD1();
   await runMigrations(db);
@@ -300,21 +291,10 @@ test('a fresh database matches the recorded production schema exactly', async ()
     return shape;
   };
 
-  // Production carries columns that predate the migrations and that no code
-  // writes. The fixture names them, so they are visible and a stale entry here
-  // fails: a fresh database must not invent them.
-  for (const [table, names] of Object.entries(fixture.legacy_columns || {})) {
-    const recorded = fixture.tables[table].columns.map((column) => column.name);
-    for (const name of names) {
-      assert.ok(recorded.includes(name), `${table}.${name} is listed as legacy but production no longer has it`);
-    }
-    fixture.tables[table].columns = fixture.tables[table].columns.filter((column) => !names.includes(column.name));
-  }
-
   const fresh = shapeOf(db.raw);
-  assert.deepEqual(Object.keys(fresh), Object.keys(fixture.tables), 'the fresh database has the same tables as production');
+  assert.deepEqual(Object.keys(fresh), Object.keys(fixture.tables), 'the fresh database has the same tables as the fixture');
   for (const table of Object.keys(fixture.tables)) {
-    assert.deepEqual(fresh[table], fixture.tables[table], `${table} must match production`);
+    assert.deepEqual(fresh[table], fixture.tables[table], `${table} must match the fixture`);
   }
 });
 
