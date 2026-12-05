@@ -12,6 +12,10 @@ strict about generated files, optional credentials or moving action versions.
 | Scrape `Run the full Node suite` | The scrape job runs `npm run rebuild:pages`, which regenerated `after-refusal.html` from `growth-pages.mjs` and dropped the Ombudsman links that had been added only to the generated HTML. | The links were added to the generator, and the test now checks the generator as well as the output. The PR gate also runs `rebuild:pages` before `npm run build` and the tests. |
 | Field Core Web Vitals | The Cloudflare token was present but not authorized for the account (`not authorized for that account`), and the gate treated that as a metric regression. | `--gate` now skips on an authorization/permission error with a clear warning. A credential problem is not a performance regression. |
 | `Dependabot auto-merge` startup | Every `pull_request_target` run failed at startup in this repository; only the `push` refresh job ran. | The `pull_request_target` trigger and arm job were removed. The workflow is now `Dependabot branch refresh` on `push`; merges are manual. |
+| Preview deploy on an external error | A Cloudflare error or a missing secret turned an optional preview red. | A missing secret skips; a failed upload now warns and leaves `deployed=false`, so the preview job does not red the PR. The build still fails on a real build error. |
+| Dependabot branch refresh | A GitHub API rate limit could red a data merge on `main`. | The refresh job is `continue-on-error`; the next push retries. |
+| Transient search probe | A single network error or 5xx from `/api/search` failed the monitor. | The probe retries three times and reports the successful attempt's latency; a consistent failure still fails. |
+| Workflow config drift | A bad trigger or unpinned action only appeared as a startup failure after merge. | `tests/workflow-syntax.test.mjs` parses every workflow, requires a SHA pin for every action, and rejects `pull_request_target`. |
 | Field gate empty window | The workflow used the commit date (same day) as `--since`; Web Analytics reports final data 2-3 days late, so the window had zero rows and the gate treated `unknown` as a failure. | The default is now the trailing week ending two days ago; a window with no rows is reported as unmeasured and skipped. |
 | Field p95 CLS/INP | The trailing week has real `needs-improvement` values: mobile CLS p95 0.132-0.237 and INP p95 216 ms. | This is a real metric signal, not a CI bug. Fix layout shifts and interaction latency; do not weaken the p95 gate. |
 | Scrape `README data facts` | The workflow rebuilt data but refreshed the README only inside the publish script, after the test gate. | The README facts are refreshed before the test gate. |
@@ -44,6 +48,12 @@ strict about generated files, optional credentials or moving action versions.
   build and the suite.
 - Dependabot PRs are merged manually. The branch-refresh workflow only updates
   branches that fell behind; `pull_request_target` is not available here.
+- Optional surfaces (the PR preview, the branch refresh) warn and pass when
+  their external dependency fails; the production build and tests still fail.
+- A transient network probe retries before it reports a failure; a consistent
+  failure is still a failure.
+- `tests/workflow-syntax.test.mjs` is the guard against a startup failure: it
+  parses every workflow, requires a SHA pin and rejects `pull_request_target`.
 
 ## Remaining external causes
 

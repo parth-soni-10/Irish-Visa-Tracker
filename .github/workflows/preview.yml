@@ -179,11 +179,15 @@ jobs:
             echo "deployed=false" >> "$GITHUB_OUTPUT"
             exit 0
           fi
-          echo "deployed=true" >> "$GITHUB_OUTPUT"
-          "$RUNNER_TEMP/wrangler/node_modules/.bin/wrangler" pages deploy pages-dist \
+          if ! "$RUNNER_TEMP/wrangler/node_modules/.bin/wrangler" pages deploy pages-dist \
             --project-name=irishvisaupdatetracker \
             --branch="$PREVIEW_BRANCH" \
-            --commit-dirty=true
+            --commit-dirty=true; then
+            echo "::warning::Preview deploy failed; the build passed and production is unaffected."
+            echo "deployed=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          echo "deployed=true" >> "$GITHUB_OUTPUT"
 
       - name: Wait for the preview origin
         if: steps.deploy.outputs.deployed == 'true'
