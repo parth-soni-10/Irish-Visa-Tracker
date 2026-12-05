@@ -197,7 +197,8 @@ class MainPlaceholderTests(unittest.TestCase):
 
     @staticmethod
     def run_main(now, existing_rows, filename="20260811_NDVO_Visa_Decisions.ods",
-                 new_irls=(), fail_scrape=False, blocked_scrape=False, holiday=None,
+                 new_irls=(), fail_scrape=False, blocked_scrape=False,
+                 blocked_page=False, holiday=None,
                  closure_dates=None, saved_closures=None):
         """Run main() with everything mocked except the decision logic.
         Returns (push, set_ph, clear_ph, exit_code, meta, save)."""
@@ -223,8 +224,12 @@ class MainPlaceholderTests(unittest.TestCase):
              patch("scraper.saved_closure_dates",
                    return_value=set(saved_closures or ())), \
              patch("scraper.find_decisions_link",
-                   side_effect=RuntimeError("site down") if fail_scrape
-                   else lambda: "https://example.org/decisions.ods"), \
+                   side_effect=(scraper.SourceBlockedError("Source unreachable - timeout")
+                                if blocked_page
+                                else RuntimeError("site down") if fail_scrape
+                                else None),
+                   return_value=(None if (blocked_page or fail_scrape)
+                                 else "https://example.org/decisions.ods")), \
              patch("scraper.download_and_parse_decisions",
                    side_effect=scraper.SourceBlockedError("HTTP 404") if blocked_scrape else None,
                    return_value=None if blocked_scrape else (filename, df)), \
@@ -335,6 +340,30 @@ class MainPlaceholderTests(unittest.TestCase):
         self.assertIsNone(exited)
         upd_meta.assert_called_once()
         push.assert_not_called()
+
+    def test_unreachable_page_is_a_blocked_source(self):
+        # A DNS or connection failure is upstream availability, not a parser
+        # change: it must record a gap and let the pipeline publish, exactly
+        # like a 403 does.
+        with patch("scraper.requests.get",
+                   side_effect=scraper.requests.exceptions.ConnectionError("dns")):
+            with self.assertRaises(scraper.SourceBlockedError):
+                scraper.find_decisions_link()
+
+    def test_timed_out_decision_file_is_a_blocked_source(self):
+        with patch("scraper.requests.get",
+                   side_effect=scraper.requests.exceptions.Timeout("60s")):
+            with self.assertRaises(scraper.SourceBlockedError):
+                scraper.download_and_parse_decisions("https://example.org/d.ods")
+
+    def test_unreachable_source_does_not_exit_non_zero(self):
+        now = ist("2026-08-18")
+        existing = [["2026-08-11", "IRL100", "Granted"]]
+        push, set_ph, clear_ph, exited, upd_meta, save = self.run_main(
+            now, existing, blocked_page=True)
+        self.assertIsNone(exited)
+        push.assert_not_called()
+        upd_meta.assert_called_once()
 
     def test_blocked_page_status_raises_source_blocked(self):
         response = Mock(status_code=403, content=b"", text="", headers={})
