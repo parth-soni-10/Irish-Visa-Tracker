@@ -42,7 +42,10 @@ import { annotateSourceArtifact, archiveSourceArtifact } from './source-artifact
 
 import { isBlockedSourceNote } from './blocked-source.mjs';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const DATA = path.join(ROOT, 'data');
+// Drills and tests point the tool at a scratch copy; production runs use data/.
+const DATA = process.env.SCRAPE_DATA_DIR
+  ? path.resolve(process.env.SCRAPE_DATA_DIR)
+  : path.join(ROOT, 'data');
 const REPORTS = path.join(DATA, 'reports');
 const UA =
   'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 ' +
