@@ -93,7 +93,10 @@ export function deployWindow({ builtAt, commit = '', today = new Date(), lagDays
   // Never hand back an inverted window: a build younger than the lag has a
   // finished-data horizon before its own deploy date and nothing to judge yet.
   const until = horizon > since ? horizon : since;
-  const readyOn = new Date(built.getTime() + lagDays * 86400000).toISOString().slice(0, 10);
+  // The gate ends its window at today - lagDays, so the deploy day only has
+  // final rows once the horizon is past it: the first judgeable day is
+  // deploy + lagDays + 1, not deploy + lagDays.
+  const readyOn = new Date(built.getTime() + (lagDays + 1) * 86400000).toISOString().slice(0, 10);
   return {
     since,
     until,

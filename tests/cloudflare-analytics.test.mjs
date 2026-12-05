@@ -138,7 +138,9 @@ test('the deploy window starts at the live build and stops at the RUM lag', () =
   assert.deepEqual(onDeployDay, {
     since: '2026-12-05',
     until: '2026-12-05',
-    readyOn: '2026-12-07',
+    // The gate stops at today - 2 days, so 7 December (deploy + 2) still has an
+    // empty window and 8 December is the first day that can judge the build.
+    readyOn: '2026-12-08',
     commit: '92d145edd43370065797ae501e916af667d103a6',
     finalized: false,
   });
@@ -147,8 +149,16 @@ test('the deploy window starts at the live build and stops at the RUM lag', () =
   const finalized = deployWindow({ builtAt: '2026-12-05T22:48:38.820Z', today: new Date('2026-12-08T06:17:00Z') });
   assert.equal(finalized.since, '2026-12-05');
   assert.equal(finalized.until, '2026-12-06');
-  assert.equal(finalized.readyOn, '2026-12-07');
+  assert.equal(finalized.readyOn, '2026-12-08');
   assert.equal(finalized.finalized, true);
+
+  // The date the report names is the first one whose window is not empty.
+  const onReadyDay = deployWindow({
+    builtAt: '2026-12-05T22:48:38.820Z',
+    today: new Date(`${onDeployDay.readyOn}T06:17:00Z`),
+  });
+  assert.equal(onReadyDay.finalized, true);
+  assert.equal(onReadyDay.until, '2026-12-06');
 
   assert.equal(deployWindow({ builtAt: '' }), null);
   assert.equal(deployWindow({ builtAt: 'not-a-date' }), null);
