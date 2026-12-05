@@ -49,6 +49,9 @@ function freshnessSummary() {
   };
 }
 
+/**
+ * @param {{office?: string, limit?: number}} [options]
+ */
 function reportSummary({ office, limit = 6 } = {}) {
   const index = readJson(path.join('reports', 'index.json'), { offices: {} });
   const offices = index.offices || {};
@@ -71,6 +74,9 @@ function reportSummary({ office, limit = 6 } = {}) {
   return { offices: out };
 }
 
+/**
+ * @param {{number?: string, office?: string, decision?: string, date_from?: string, date_to?: string, limit?: number}} [options]
+ */
 function searchDecisions({ number, office, decision, date_from, date_to, limit = 10 } = {}) {
   const index = readJson('search_index.json', { offices: [], rows: [] });
   const wanted = String(number || '').replace(/\D/g, '');

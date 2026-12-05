@@ -1,0 +1,1231 @@
+{
+  "generated_at": "2026-12-05T13:06:55.719Z",
+  "files": [
+    {
+      "file": "pages.css",
+      "definitions": 42,
+      "unique": 17
+    },
+    {
+      "file": "site-chrome.css",
+      "definitions": 17,
+      "unique": 9
+    },
+    {
+      "file": "styles/blueprint.css",
+      "definitions": 111,
+      "unique": 57
+    },
+    {
+      "file": "styles/index.css",
+      "definitions": 91,
+      "unique": 30
+    },
+    {
+      "file": "styles/bulk.css",
+      "definitions": 0,
+      "unique": 0
+    }
+  ],
+  "total": 77,
+  "tokens": {
+    "--ac-accent": [
+      {
+        "file": "styles/index.css",
+        "value": "#0284c7"
+      }
+    ],
+    "--ac-area": [
+      {
+        "file": "styles/index.css",
+        "value": "rgba(2, 132, 199, .12)"
+      }
+    ],
+    "--ac-grid": [
+      {
+        "file": "styles/index.css",
+        "value": "var(--border)"
+      }
+    ],
+    "--ac-height": [
+      {
+        "file": "styles/index.css",
+        "value": "200px"
+      }
+    ],
+    "--ac-ink": [
+      {
+        "file": "styles/index.css",
+        "value": "var(--ink-muted)"
+      }
+    ],
+    "--ac-tip-bg": [
+      {
+        "file": "styles/index.css",
+        "value": "var(--surface)"
+      }
+    ],
+    "--ac-tip-ink": [
+      {
+        "file": "styles/index.css",
+        "value": "var(--ink)"
+      }
+    ],
+    "--amber": [
+      {
+        "file": "styles/index.css",
+        "value": "#d97706"
+      },
+      {
+        "file": "styles/index.css",
+        "value": "#fbbf24"
+      },
+      {
+        "file": "styles/index.css",
+        "value": "#b45309"
+      },
+      {
+        "file": "styles/index.css",
+        "value": "#fbbf24"
+      }
+    ],
+    "--amber-soft": [
+      {
+        "file": "styles/index.css",
+        "value": "#fef3c7"
+      },
+      {
+        "file": "styles/index.css",
+        "value": "rgba(251, 191, 36, 0.15)"
+      },
+      {
+        "file": "styles/index.css",
+        "value": "#fffaeb"
+      },
+      {
+        "file": "styles/index.css",
+        "value": "rgba(251, 191, 36, .12)"
+      }
+    ],
+    "--amber-text": [
+      {
+        "file": "styles/index.css",
+        "value": "#92400e"
+      },
+      {
+        "file": "styles/index.css",
+        "value": "#fbbf24"
+      },
+      {
+        "file": "styles/index.css",
+        "value": "#92400e"
+      },
+      {
+        "file": "styles/index.css",
+        "value": "#fbbf24"
+      }
+    ],
+    "--border": [
+      {
+        "file": "pages.css",
+        "value": "#e5e5e5"
+      },
+      {
+        "file": "pages.css",
+        "value": "#2a2a2a"
+      },
+      {
+        "file": "pages.css",
+        "value": "#2a2a2a"
+      },
+      {
+        "file": "styles/blueprint.css",
+        "value": "var(--bp-rule)"
+      },
+      {
+        "file": "styles/blueprint.css",
+        "value": "var(--bp-rule)"
+      },
+      {
+        "file": "styles/blueprint.css",
+        "value": "var(--bp-rule)"
+      },
+      {
+        "file": "styles/index.css",
+        "value": "#e2e8f0"
+      },
+      {
+        "file": "styles/index.css",
+        "value": "#1e2c47"
+      },
+      {
+        "file": "styles/index.css",
+        "value": "#e5e5e5"
+      },
+      {
+        "file": "styles/index.css",
+        "value": "#2a2a2a"
+      }
+    ],
+    "--border-strong": [
+      {
+        "file": "pages.css",
+        "value": "#d4d4d4"
+      },
+      {
+        "file": "pages.css",
+        "value": "#3a3a3a"
+      },
+      {
+        "file": "pages.css",
+        "value": "#404040"
+      },
+      {
+        "file": "styles/blueprint.css",
+        "value": "var(--bp-rule-2)"
+      },
+      {
+        "file": "styles/blueprint.css",
+        "value": "var(--bp-rule-2)"
+      },
+      {
+        "file": "styles/blueprint.css",
+        "value": "var(--bp-rule-2)"
+      },
+      {
+        "file": "styles/index.css",
+        "value": "#cbd5e1"
+      },
+      {
+        "file": "styles/index.css",
+        "value": "#d4d4d4"
+      },
+      {
+        "file": "styles/index.css",
+        "value": "#404040"
+      }
+    ],
+    "--bp-accent": [
+      {
+        "file": "styles/blueprint.css",
+        "value": "oklch(35% 0.105 256)"
+      },
+      {
+        "file": "styles/blueprint.css",
+        "value": "oklch(84% 0.09 245)"
+      }
+    ],
+    "--bp-accent-2": [
+      {
+        "file": "styles/blueprint.css",
+        "value": "oklch(27% 0.105 256)"
+      },
+      {
+        "file": "styles/blueprint.css",
+        "value": "oklch(91% 0.05 245)"
+      }
+    ],
+    "--bp-approved": [
+      {
+        "file": "styles/blueprint.css",
+        "value": "oklch(44% 0.13 150)"
+      },
+      {
+        "file": "styles/blueprint.css",
+        "value": "oklch(76% 0.14 150)"
+      }
+    ],
+    "--bp-approved-soft": [
+      {
+        "file": "styles/blueprint.css",
+        "value": "oklch(94% 0.035 150)"
+      },
+      {
+        "file": "styles/blueprint.css",
+        "value": "oklch(25% 0.06 150)"
+      }
+    ],
+    "--bp-container": [
+      {
+        "file": "styles/blueprint.css",
+        "value": "1240px"
+      }
+    ],
+    "--bp-cover": [
+      {
+        "file": "styles/blueprint.css",
+        "value": "oklch(28.5% 0.105 256)"
+      },
+      {
+        "file": "styles/blueprint.css",
+        "value": "oklch(14% 0.05 256)"
+      }
+    ],
+    "--bp-cover-2": [
+      {
+        "file": "styles/blueprint.css",
+        "value": "oklch(23.5% 0.105 256)"
+      },
+      {
+        "file": "styles/blueprint.css",
+        "value": "oklch(11% 0.04 256)"
+      }
+    ],
+    "--bp-cover-ink": [
+      {
+        "file": "styles/blueprint.css",
+        "value": "oklch(98% 0.005 240)"
+      },
+      {
+        "file": "styles/blueprint.css",
+        "value": "oklch(97% 0.01 240)"
+      }
+    ],
+    "--bp-cover-muted": [
+      {
+        "file": "styles/blueprint.css",
+        "value": "oklch(81% 0.035 246)"
+      },
+      {
+        "file": "styles/blueprint.css",
+        "value": "oklch(80% 0.035 246)"
+      }
+    ],
+    "--bp-cover-pad": [
+      {
+        "file": "styles/blueprint.css",
+        "value": "clamp(24px, 4vw, 38px)"
+      }
+    ],
+    "--bp-cover-rule": [
+      {
+        "file": "styles/blueprint.css",
+        "value": "oklch(90% 0.025 245 / 0.32)"
+      },
+      {
+        "file": "styles/blueprint.css",
+        "value": "oklch(90% 0.025 245 / 0.28)"
+      }
+    ],
+    "--bp-cover-rule-2": [
+      {
+        "file": "styles/blueprint.css",
+        "value": "oklch(90% 0.025 245 / 0.58)"
+      },
+      {
+        "file": "styles/blueprint.css",
+        "value": "oklch(90% 0.025 245 / 0.5)"
+      }
+    ],
+    "--bp-font-body": [
+      {
+        "file": "styles/blueprint.css",
+        "value": "'IBM Plex Sans', 'IBM Plex Sans Fallback', ui-sans-serif, sans-serif"
+      }
+    ],
+    "--bp-font-display": [
+      {
+        "file": "styles/blueprint.css",
+        "value": "'Chakra Petch', 'Chakra Petch Fallback', ui-sans-serif, sans-serif"
+      }
+    ],
+    "--bp-font-mono": [
+      {
+        "file": "styles/blueprint.css",
+        "value": "'IBM Plex Mono', ui-monospace, monospace"
+      }
+    ],
+    "--bp-form": [
+      {
+        "file": "styles/blueprint.css",
+        "value": "oklch(98% 0.005 240)"
+      },
+      {
+        "file": "styles/blueprint.css",
+        "value": "oklch(18% 0.035 256)"
+      }
+    ],
+    "--bp-form-rule": [
+      {
+        "file": "styles/blueprint.css",
+        "value": "oklch(84% 0.024 244)"
+      },
+      {
+        "file": "styles/blueprint.css",
+        "value": "oklch(36% 0.05 254)"
+      }
+    ],
+    "--bp-gutter": [
+      {
+        "file": "styles/blueprint.css",
+        "value": "32px"
+      }
+    ],
+    "--bp-ink": [
+      {
+        "file": "styles/blueprint.css",
+        "value": "oklch(30% 0.095 256)"
+      },
+      {
+        "file": "styles/blueprint.css",
+        "value": "oklch(95% 0.01 240)"
+      }
+    ],
+    "--bp-ink-soft": [
+      {
+        "file": "styles/blueprint.css",
+        "value": "oklch(36% 0.08 255)"
+      },
+      {
+        "file": "styles/blueprint.css",
+        "value": "oklch(85% 0.025 245)"
+      }
+    ],
+    "--bp-muted": [
+      {
+        "file": "styles/blueprint.css",
+        "value": "oklch(51% 0.07 255)"
+      },
+      {
+        "file": "styles/blueprint.css",
+        "value": "oklch(72% 0.04 248)"
+      }
+    ],
+    "--bp-paper": [
+      {
+        "file": "styles/blueprint.css",
+        "value": "oklch(97.4% 0.006 240)"
+      },
+      {
+        "file": "styles/blueprint.css",
+        "value": "oklch(18% 0.035 256)"
+      }
+    ],
+    "--bp-paper-2": [
+      {
+        "file": "styles/blueprint.css",
+        "value": "oklch(94.5% 0.012 242)"
+      },
+      {
+        "file": "styles/blueprint.css",
+        "value": "oklch(22% 0.04 256)"
+      }
+    ],
+    "--bp-paper-3": [
+      {
+        "file": "styles/blueprint.css",
+        "value": "oklch(90.5% 0.02 244)"
+      },
+      {
+        "file": "styles/blueprint.css",
+        "value": "oklch(26% 0.05 254)"
+      }
+    ],
+    "--bp-pending": [
+      {
+        "file": "styles/blueprint.css",
+        "value": "oklch(54% 0.13 75)"
+      },
+      {
+        "file": "styles/blueprint.css",
+        "value": "oklch(78% 0.14 80)"
+      }
+    ],
+    "--bp-pending-soft": [
+      {
+        "file": "styles/blueprint.css",
+        "value": "oklch(96% 0.045 85)"
+      },
+      {
+        "file": "styles/blueprint.css",
+        "value": "oklch(25% 0.05 80)"
+      }
+    ],
+    "--bp-reading": [
+      {
+        "file": "styles/blueprint.css",
+        "value": "860px"
+      }
+    ],
+    "--bp-refused": [
+      {
+        "file": "styles/blueprint.css",
+        "value": "oklch(49% 0.17 27)"
+      },
+      {
+        "file": "styles/blueprint.css",
+        "value": "oklch(72% 0.17 27)"
+      }
+    ],
+    "--bp-refused-soft": [
+      {
+        "file": "styles/blueprint.css",
+        "value": "oklch(95% 0.035 27)"
+      },
+      {
+        "file": "styles/blueprint.css",
+        "value": "oklch(25% 0.06 27)"
+      }
+    ],
+    "--bp-rule": [
+      {
+        "file": "styles/blueprint.css",
+        "value": "oklch(84% 0.024 244)"
+      },
+      {
+        "file": "styles/blueprint.css",
+        "value": "oklch(36% 0.05 254)"
+      }
+    ],
+    "--bp-rule-2": [
+      {
+        "file": "styles/blueprint.css",
+        "value": "oklch(68% 0.045 250)"
+      },
+      {
+        "file": "styles/blueprint.css",
+        "value": "oklch(58% 0.07 250)"
+      }
+    ],
+    "--bp-section-gap": [
+      {
+        "file": "styles/blueprint.css",
+        "value": "56px"
+      }
+    ],
+    "--bp-wash": [
+      {
+        "file": "styles/blueprint.css",
+        "value": "oklch(93.3% 0.026 247)"
+      },
+      {
+        "file": "styles/blueprint.css",
+        "value": "oklch(23% 0.05 254)"
+      }
+    ],
+    "--green": [
+      {
+        "file": "pages.css",
+        "value": "#0f7a43"
+      },
+      {
+        "file": "pages.css",
+        "value": "#4ade80"
+      },
+      {
+        "file": "pages.css",
+        "value": "#4ade80"
+      },
+      {
+        "file": "styles/blueprint.css",
+        "value": "var(--bp-accent)"
+      },
+      {
+        "file": "styles/blueprint.css",
+        "value": "var(--bp-accent)"
+      },
+      {
+        "file": "styles/blueprint.css",
+        "value": "var(--bp-accent)"
+      },
+      {
+        "file": "styles/index.css",
+        "value": "#047857"
+      },
+      {
+        "file": "styles/index.css",
+        "value": "#34d399"
+      },
+      {
+        "file": "styles/index.css",
+        "value": "#0f7a43"
+      },
+      {
+        "file": "styles/index.css",
+        "value": "#4ade80"
+      }
+    ],
+    "--green-deep": [
+      {
+        "file": "pages.css",
+        "value": "#0b6336"
+      },
+      {
+        "file": "pages.css",
+        "value": "#86efac"
+      },
+      {
+        "file": "pages.css",
+        "value": "#86efac"
+      },
+      {
+        "file": "styles/blueprint.css",
+        "value": "var(--bp-accent-2)"
+      },
+      {
+        "file": "styles/blueprint.css",
+        "value": "var(--bp-accent-2)"
+      },
+      {
+        "file": "styles/blueprint.css",
+        "value": "var(--bp-accent-2)"
+      },
+      {
+        "file": "styles/index.css",
+        "value": "#047857"
+      },
+      {
+        "file": "styles/index.css",
+        "value": "#10b981"
+      },
+      {
+        "file": "styles/index.css",
+        "value": "#0b6336"
+      },
+      {
+        "file": "styles/index.css",
+        "value": "#86efac"
+      }
+    ],
+    "--green-deeper": [
+      {
+        "file": "pages.css",
+        "value": "#0a5c32"
+      },
+      {
+        "file": "pages.css",
+        "value": "#bbf7d0"
+      },
+      {
+        "file": "pages.css",
+        "value": "#bbf7d0"
+      },
+      {
+        "file": "styles/blueprint.css",
+        "value": "var(--bp-cover-2)"
+      },
+      {
+        "file": "styles/blueprint.css",
+        "value": "var(--bp-cover-ink)"
+      },
+      {
+        "file": "styles/blueprint.css",
+        "value": "var(--bp-cover-2)"
+      },
+      {
+        "file": "styles/index.css",
+        "value": "#065f46"
+      },
+      {
+        "file": "styles/index.css",
+        "value": "#059669"
+      },
+      {
+        "file": "styles/index.css",
+        "value": "#0a5c32"
+      },
+      {
+        "file": "styles/index.css",
+        "value": "#bbf7d0"
+      }
+    ],
+    "--green-light": [
+      {
+        "file": "styles/blueprint.css",
+        "value": "var(--bp-accent)"
+      },
+      {
+        "file": "styles/blueprint.css",
+        "value": "var(--bp-accent)"
+      },
+      {
+        "file": "styles/blueprint.css",
+        "value": "var(--bp-accent)"
+      },
+      {
+        "file": "styles/index.css",
+        "value": "#10b981"
+      },
+      {
+        "file": "styles/index.css",
+        "value": "#6ee7b7"
+      },
+      {
+        "file": "styles/index.css",
+        "value": "#27a35c"
+      },
+      {
+        "file": "styles/index.css",
+        "value": "#4ade80"
+      }
+    ],
+    "--green-soft": [
+      {
+        "file": "pages.css",
+        "value": "#eef8f1"
+      },
+      {
+        "file": "pages.css",
+        "value": "rgba(74, 222, 128, 0.12)"
+      },
+      {
+        "file": "pages.css",
+        "value": "#132a1d"
+      },
+      {
+        "file": "styles/blueprint.css",
+        "value": "var(--bp-wash)"
+      },
+      {
+        "file": "styles/blueprint.css",
+        "value": "var(--bp-wash)"
+      },
+      {
+        "file": "styles/blueprint.css",
+        "value": "var(--bp-wash)"
+      },
+      {
+        "file": "styles/index.css",
+        "value": "#dcfce7"
+      },
+      {
+        "file": "styles/index.css",
+        "value": "rgba(52, 211, 153, 0.15)"
+      },
+      {
+        "file": "styles/index.css",
+        "value": "#eef8f1"
+      },
+      {
+        "file": "styles/index.css",
+        "value": "rgba(74, 222, 128, .12)"
+      }
+    ],
+    "--green-text": [
+      {
+        "file": "styles/blueprint.css",
+        "value": "var(--bp-accent-2)"
+      },
+      {
+        "file": "styles/blueprint.css",
+        "value": "var(--bp-accent-2)"
+      },
+      {
+        "file": "styles/blueprint.css",
+        "value": "var(--bp-accent-2)"
+      },
+      {
+        "file": "styles/index.css",
+        "value": "#166534"
+      },
+      {
+        "file": "styles/index.css",
+        "value": "#6ee7b7"
+      },
+      {
+        "file": "styles/index.css",
+        "value": "#0b6336"
+      },
+      {
+        "file": "styles/index.css",
+        "value": "#4ade80"
+      }
+    ],
+    "--hover": [
+      {
+        "file": "pages.css",
+        "value": "#f5f5f5"
+      },
+      {
+        "file": "pages.css",
+        "value": "#1c1c1c"
+      },
+      {
+        "file": "pages.css",
+        "value": "#1c1c1c"
+      },
+      {
+        "file": "styles/blueprint.css",
+        "value": "var(--bp-wash)"
+      },
+      {
+        "file": "styles/blueprint.css",
+        "value": "var(--bp-wash)"
+      }
+    ],
+    "--ink": [
+      {
+        "file": "pages.css",
+        "value": "#171717"
+      },
+      {
+        "file": "pages.css",
+        "value": "#ededed"
+      },
+      {
+        "file": "pages.css",
+        "value": "#ededed"
+      },
+      {
+        "file": "styles/blueprint.css",
+        "value": "var(--bp-ink)"
+      },
+      {
+        "file": "styles/blueprint.css",
+        "value": "var(--bp-ink)"
+      },
+      {
+        "file": "styles/blueprint.css",
+        "value": "var(--bp-ink)"
+      },
+      {
+        "file": "styles/index.css",
+        "value": "#333333"
+      },
+      {
+        "file": "styles/index.css",
+        "value": "#e6edf5"
+      },
+      {
+        "file": "styles/index.css",
+        "value": "#171717"
+      },
+      {
+        "file": "styles/index.css",
+        "value": "#ededed"
+      }
+    ],
+    "--ink-muted": [
+      {
+        "file": "pages.css",
+        "value": "#737373"
+      },
+      {
+        "file": "pages.css",
+        "value": "#969696"
+      },
+      {
+        "file": "pages.css",
+        "value": "#8f8f8f"
+      },
+      {
+        "file": "styles/blueprint.css",
+        "value": "var(--bp-muted)"
+      },
+      {
+        "file": "styles/blueprint.css",
+        "value": "var(--bp-muted)"
+      },
+      {
+        "file": "styles/blueprint.css",
+        "value": "var(--bp-muted)"
+      },
+      {
+        "file": "styles/index.css",
+        "value": "#5b6572"
+      },
+      {
+        "file": "styles/index.css",
+        "value": "#8b98ab"
+      },
+      {
+        "file": "styles/index.css",
+        "value": "#737373"
+      },
+      {
+        "file": "styles/index.css",
+        "value": "#8f8f8f"
+      }
+    ],
+    "--ink-soft": [
+      {
+        "file": "pages.css",
+        "value": "#525252"
+      },
+      {
+        "file": "pages.css",
+        "value": "#b4b4b4"
+      },
+      {
+        "file": "pages.css",
+        "value": "#a3a3a3"
+      },
+      {
+        "file": "styles/blueprint.css",
+        "value": "var(--bp-ink-soft)"
+      },
+      {
+        "file": "styles/blueprint.css",
+        "value": "var(--bp-ink-soft)"
+      },
+      {
+        "file": "styles/blueprint.css",
+        "value": "var(--bp-ink-soft)"
+      },
+      {
+        "file": "styles/index.css",
+        "value": "#5b6572"
+      },
+      {
+        "file": "styles/index.css",
+        "value": "#a8b4c4"
+      },
+      {
+        "file": "styles/index.css",
+        "value": "#525252"
+      },
+      {
+        "file": "styles/index.css",
+        "value": "#a3a3a3"
+      }
+    ],
+    "--mono": [
+      {
+        "file": "pages.css",
+        "value": "ui-monospace, 'SF Mono', Consolas, Menlo, monospace"
+      },
+      {
+        "file": "styles/blueprint.css",
+        "value": "var(--bp-font-mono)"
+      }
+    ],
+    "--muted": [
+      {
+        "file": "styles/blueprint.css",
+        "value": "var(--bp-muted)"
+      }
+    ],
+    "--r-container": [
+      {
+        "file": "pages.css",
+        "value": "8px"
+      },
+      {
+        "file": "styles/blueprint.css",
+        "value": "0px"
+      },
+      {
+        "file": "styles/blueprint.css",
+        "value": "0px"
+      },
+      {
+        "file": "styles/index.css",
+        "value": "14px"
+      },
+      {
+        "file": "styles/index.css",
+        "value": "8px"
+      }
+    ],
+    "--r-control": [
+      {
+        "file": "pages.css",
+        "value": "6px"
+      },
+      {
+        "file": "styles/blueprint.css",
+        "value": "0px"
+      },
+      {
+        "file": "styles/blueprint.css",
+        "value": "0px"
+      },
+      {
+        "file": "styles/index.css",
+        "value": "6px"
+      },
+      {
+        "file": "styles/index.css",
+        "value": "6px"
+      }
+    ],
+    "--r-inner-radius": [
+      {
+        "file": "styles/blueprint.css",
+        "value": "0px"
+      },
+      {
+        "file": "styles/blueprint.css",
+        "value": "0px"
+      },
+      {
+        "file": "styles/index.css",
+        "value": "4px"
+      }
+    ],
+    "--raised": [
+      {
+        "file": "pages.css",
+        "value": "#fafafa"
+      },
+      {
+        "file": "pages.css",
+        "value": "#141414"
+      },
+      {
+        "file": "pages.css",
+        "value": "#141414"
+      },
+      {
+        "file": "styles/blueprint.css",
+        "value": "var(--bp-paper-2)"
+      },
+      {
+        "file": "styles/blueprint.css",
+        "value": "var(--bp-paper-2)"
+      }
+    ],
+    "--red": [
+      {
+        "file": "styles/index.css",
+        "value": "#dc2626"
+      },
+      {
+        "file": "styles/index.css",
+        "value": "#f87171"
+      },
+      {
+        "file": "styles/index.css",
+        "value": "#b42318"
+      },
+      {
+        "file": "styles/index.css",
+        "value": "#f87171"
+      }
+    ],
+    "--red-soft": [
+      {
+        "file": "styles/index.css",
+        "value": "#fee2e2"
+      },
+      {
+        "file": "styles/index.css",
+        "value": "rgba(248, 113, 113, 0.15)"
+      },
+      {
+        "file": "styles/index.css",
+        "value": "#fef3f2"
+      },
+      {
+        "file": "styles/index.css",
+        "value": "rgba(248, 113, 113, .12)"
+      }
+    ],
+    "--red-text": [
+      {
+        "file": "styles/index.css",
+        "value": "#991b1b"
+      },
+      {
+        "file": "styles/index.css",
+        "value": "#f87171"
+      },
+      {
+        "file": "styles/index.css",
+        "value": "#b42318"
+      },
+      {
+        "file": "styles/index.css",
+        "value": "#f87171"
+      }
+    ],
+    "--sans": [
+      {
+        "file": "pages.css",
+        "value": "'Inter', 'Inter Fallback', -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif"
+      },
+      {
+        "file": "styles/blueprint.css",
+        "value": "var(--bp-font-body)"
+      }
+    ],
+    "--sc-accent": [
+      {
+        "file": "site-chrome.css",
+        "value": "#171717"
+      },
+      {
+        "file": "site-chrome.css",
+        "value": "#ededed"
+      },
+      {
+        "file": "styles/blueprint.css",
+        "value": "var(--bp-accent)"
+      }
+    ],
+    "--sc-border": [
+      {
+        "file": "site-chrome.css",
+        "value": "#e5e5e5"
+      },
+      {
+        "file": "site-chrome.css",
+        "value": "#2a2a2a"
+      }
+    ],
+    "--sc-hover": [
+      {
+        "file": "site-chrome.css",
+        "value": "#f5f5f5"
+      },
+      {
+        "file": "site-chrome.css",
+        "value": "#1c1c1c"
+      }
+    ],
+    "--sc-ink": [
+      {
+        "file": "site-chrome.css",
+        "value": "#171717"
+      },
+      {
+        "file": "site-chrome.css",
+        "value": "#ededed"
+      }
+    ],
+    "--sc-ink-soft": [
+      {
+        "file": "site-chrome.css",
+        "value": "#525252"
+      },
+      {
+        "file": "site-chrome.css",
+        "value": "#a3a3a3"
+      }
+    ],
+    "--sc-muted": [
+      {
+        "file": "site-chrome.css",
+        "value": "#737373"
+      },
+      {
+        "file": "site-chrome.css",
+        "value": "#8f8f8f"
+      }
+    ],
+    "--sc-raised": [
+      {
+        "file": "site-chrome.css",
+        "value": "#fafafa"
+      },
+      {
+        "file": "site-chrome.css",
+        "value": "#141414"
+      }
+    ],
+    "--sc-sans": [
+      {
+        "file": "site-chrome.css",
+        "value": "'Inter', 'Inter Fallback', -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif"
+      },
+      {
+        "file": "styles/blueprint.css",
+        "value": "var(--bp-font-body)"
+      }
+    ],
+    "--sc-surface": [
+      {
+        "file": "site-chrome.css",
+        "value": "#ffffff"
+      },
+      {
+        "file": "site-chrome.css",
+        "value": "#0a0a0a"
+      }
+    ],
+    "--surface": [
+      {
+        "file": "pages.css",
+        "value": "#ffffff"
+      },
+      {
+        "file": "pages.css",
+        "value": "#0a0a0a"
+      },
+      {
+        "file": "pages.css",
+        "value": "#0a0a0a"
+      },
+      {
+        "file": "styles/blueprint.css",
+        "value": "var(--bp-paper)"
+      },
+      {
+        "file": "styles/blueprint.css",
+        "value": "var(--bp-paper)"
+      },
+      {
+        "file": "styles/blueprint.css",
+        "value": "var(--bp-paper)"
+      },
+      {
+        "file": "styles/index.css",
+        "value": "#ffffff"
+      },
+      {
+        "file": "styles/index.css",
+        "value": "#0b1220"
+      },
+      {
+        "file": "styles/index.css",
+        "value": "#ffffff"
+      },
+      {
+        "file": "styles/index.css",
+        "value": "#0a0a0a"
+      }
+    ],
+    "--surface-hover": [
+      {
+        "file": "styles/blueprint.css",
+        "value": "var(--bp-wash)"
+      },
+      {
+        "file": "styles/index.css",
+        "value": "#f1f5f9"
+      },
+      {
+        "file": "styles/index.css",
+        "value": "#16233b"
+      },
+      {
+        "file": "styles/index.css",
+        "value": "#f5f5f5"
+      },
+      {
+        "file": "styles/index.css",
+        "value": "#1c1c1c"
+      }
+    ],
+    "--surface-raised": [
+      {
+        "file": "pages.css",
+        "value": "var(--raised)"
+      },
+      {
+        "file": "pages.css",
+        "value": "var(--raised)"
+      },
+      {
+        "file": "styles/blueprint.css",
+        "value": "var(--bp-paper-2)"
+      },
+      {
+        "file": "styles/index.css",
+        "value": "#f8fafc"
+      },
+      {
+        "file": "styles/index.css",
+        "value": "#101a2e"
+      },
+      {
+        "file": "styles/index.css",
+        "value": "#fafafa"
+      },
+      {
+        "file": "styles/index.css",
+        "value": "#141414"
+      }
+    ]
+  }
+}

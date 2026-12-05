@@ -95,6 +95,12 @@ jobs:
           SITE_HTML_BASE: .pages-dist
         run: npm run test:coverage
 
+      - name: Type-check the documented tool surfaces
+        # jsconfig checkJs covers the MCP server, canary, latency probe and the
+        # other tools with a public contract. It is a scoped ratchet, not a
+        # whole-repository TypeScript migration.
+        run: npm run typecheck
+
       - name: Audit served HTML for inline assets
         # The deployed CSP has no unsafe-inline for scripts or <style> elements;
         # every executable byte must come from /scripts or /styles. This also

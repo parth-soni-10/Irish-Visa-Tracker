@@ -10,6 +10,7 @@
  */
 
 import { MAX_JSON_BODY_BYTES, readJsonBody } from '../_json-body.js';
+import { askBodySchema, validate } from '../_schemas.js';
 import { __searchInternals } from './search.js';
 import { checkRateLimit, getClientIp } from '../rate-limit.js';
 import { logEvent } from '../monitoring.js';
@@ -184,9 +185,12 @@ export async function onRequestPost(context = {}) {
     if (!body || typeof body !== 'object' || Array.isArray(body)) {
       return json({ error: 'Body must be a JSON object' }, 400);
     }
-    const question = String(body.question || '').slice(0, 300).trim();
-    if (!question) return json({ error: 'question is required' }, 400);
-    const limit = Math.min(20, Math.max(1, Number(body.limit) || 10));
+    const checked = validate(askBodySchema, body);
+    if (!checked.ok) {
+      return json({ error: 'Invalid question body', details: checked.details }, 400);
+    }
+    const { question } = checked.data;
+    const limit = Math.min(20, Math.max(1, Number(checked.data.limit) || 10));
 
     const { filters, query, interpretation } = interpretQuestion(question);
     const loaded = await __searchInternals.loadAllDecisions(request, env, filters);
