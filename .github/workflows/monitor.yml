@@ -69,6 +69,10 @@ jobs:
         # against a baseline of at least 10.
         run: node tools/funnel-alert.mjs
 
+      - name: Check the cost budget
+        # Skips when no usage export exists; fails only when a budget is over.
+        run: node tools/cost-guard.mjs
+
   contract-digest:
     name: Weekly source-contract digest
     if: github.event_name == 'workflow_dispatch' || github.event.schedule == '0 6 * * 1'

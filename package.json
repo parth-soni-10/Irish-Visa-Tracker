@@ -50,7 +50,12 @@
     "validate:data": "node tools/validate-data.mjs",
     "check:repro": "node tools/build-repro.mjs",
     "tokens": "node tools/design-tokens.mjs --write",
-    "metrics": "node tools/product-metrics.mjs"
+    "metrics": "node tools/product-metrics.mjs",
+    "audit:build": "node tools/build-audit.mjs --write",
+    "community:update": "node tools/community-update.mjs --write",
+    "faq:intake": "node tools/faq-intake.mjs",
+    "partners:check": "node tools/partner-embeds.mjs",
+    "cost:guard": "node tools/cost-guard.mjs"
   },
   "dependencies": {
     "canvas": "^3.2.3",

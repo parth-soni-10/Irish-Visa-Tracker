@@ -91,7 +91,7 @@ function monthCopy(report) {
 
 function targetSection(target, index) {
   const status = target.status === 'draft' ? 'draft — not sent' : target.status;
-  return `### ${index + 1}. ${target.name}
+  return `### ${index + 1}. ${target.name}${target.kind ? ` (${target.kind})` : ''}
 
 - **Page:** ${target.url}
 - **Why it fits:** ${target.fit}

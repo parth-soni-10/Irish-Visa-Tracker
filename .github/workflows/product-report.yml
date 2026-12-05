@@ -33,10 +33,13 @@ jobs:
       - name: Generate the report from committed data
         run: node tools/product-report.mjs --write
 
+      - name: Generate the community update
+        run: node tools/community-update.mjs --write
+
       - name: Publish through the protected gate
         env:
           GH_TOKEN: ${{ github.token }}
         run: >-
           bash tools/publish-data-pr.sh
-          "docs: monthly product report $(date -u +%Y-%m)"
-          docs/reports
+          "docs: monthly product report and community update $(date -u +%Y-%m)"
+          docs/reports docs/community

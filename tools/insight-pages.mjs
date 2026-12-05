@@ -1686,6 +1686,13 @@ function embedPage(data) {
       <p class="small-note">Badges are rebuilt from the public manifest at deploy time. They are static snapshots, not a live feed; the current/check-status label is the quickest way to see whether the underlying office data is fresh.</p>
     </section>
 
+    <section id="partner-directory">
+      <h2>Partner directory</h2>
+      <p>Universities, advisers and community sites that embed the badge can opt in to this list. A listing is not an endorsement, and the tracker does not track the embed.</p>
+      <div id="partner-directory-list" class="partner-directory">Loading partner directory&hellip;</div>
+      <p class="small-note">To be listed, send the page where the badge appears through the <a href="/contact">contact form</a>. The list records the page, not a person or an email address.</p>
+    </section>
+
     <section>
       <h2>What the badge says</h2>
       <ul class="study-list">
@@ -1695,7 +1702,8 @@ function embedPage(data) {
         <li><strong>No personal data</strong> — application numbers never appear in the image or its URL.</li>
       </ul>
       <p class="page-nav"><a href="/data-study">Data study</a> &middot; <a href="/press">Press &amp; citation</a> &middot; <a href="/reports">Report archive</a></p>
-    </section>`;
+    </section>
+    <script src="/scripts/partner-directory.js" defer></script>`;
 
   return shell({
     route: '/embed',
