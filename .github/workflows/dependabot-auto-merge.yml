@@ -1,0 +1,53 @@
+name: Dependabot auto-merge
+
+# Dependabot opens its PRs from a fork, so a `pull_request` run gets a
+# read-only token and cannot arm auto-merge. `pull_request_target` runs from the
+# base branch with the repository token; this workflow only reads the PR number
+# and calls the API, and never checks out or executes PR code.
+on:
+  pull_request_target:
+    types: [opened, reopened, ready_for_review, synchronize]
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  arm:
+    # The required `test` and `chrome` checks are the review: auto-merge waits
+    # for them, so a bump lands only after the gate every other PR passes.
+    if: github.event_name == 'pull_request_target' && github.event.pull_request.user.login == 'dependabot[bot]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Arm squash auto-merge
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: gh pr merge "$PR_NUMBER" --repo "$GITHUB_REPOSITORY" --squash --auto
+
+  refresh:
+    # A merge to main leaves every other Dependabot PR behind, and branch
+    # protection requires an up-to-date branch, so without this update nothing
+    # would ever be mergeable again.
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Update Dependabot branches that fell behind
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          gh pr list --repo "$GITHUB_REPOSITORY" --author app/dependabot --state open \
+            --json number,mergeStateStatus \
+            --jq '.[] | select(.mergeStateStatus == "BEHIND") | .number' |
+          while read -r pr_number; do
+            if [ -z "$pr_number" ]; then
+              continue
+            fi
+            gh pr update-branch "$pr_number" --repo "$GITHUB_REPOSITORY" ||
+              echo "could not update #$pr_number; leaving it for the next run"
+          done
