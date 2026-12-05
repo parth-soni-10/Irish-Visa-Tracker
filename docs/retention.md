@@ -12,8 +12,8 @@ job) is a manual re-run.
 | `client_errors` | Fixed failure kind + pathname | 30 days | `CLIENT_ERROR_RETENTION_DAYS` | Debugging window only. |
 
 Never deleted by this job: timeline submissions (they feed the public community
-aggregate), `prediction_feedback`, `wait_times`, `push_subscriptions`,
-`telegram_subscriptions` and the official decision files.
+aggregate), `prediction_feedback`, `wait_times`, `telegram_subscriptions` and
+the official decision files.
 
 ## Rules for a new table
 
