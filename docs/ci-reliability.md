@@ -11,6 +11,7 @@ strict about generated files, optional credentials or moving action versions.
 | Dependabot `PR preview` | Dependabot PRs do not receive repository secrets, so `CLOUDFLARE_API_TOKEN` was empty and the deploy step exited 1. | The preview warns and skips the upload when the token is absent; the wait and comment steps are gated on the deploy output. |
 | Scrape `Run the full Node suite` | The scrape job runs `npm run rebuild:pages`, which regenerated `after-refusal.html` from `growth-pages.mjs` and dropped the Ombudsman links that had been added only to the generated HTML. | The links were added to the generator, and the test now checks the generator as well as the output. The PR gate also runs `rebuild:pages` before `npm run build` and the tests. |
 | Field Core Web Vitals | The Cloudflare token was present but not authorized for the account (`not authorized for that account`), and the gate treated that as a metric regression. | `--gate` now skips on an authorization/permission error with a clear warning. A credential problem is not a performance regression. |
+| `Dependabot auto-merge` startup | Every `pull_request_target` run failed at startup in this repository; only the `push` refresh job ran. | The `pull_request_target` trigger and arm job were removed. The workflow is now `Dependabot branch refresh` on `push`; merges are manual. |
 | Scrape `README data facts` | The workflow rebuilt data but refreshed the README only inside the publish script, after the test gate. | The README facts are refreshed before the test gate. |
 | Data PR schema drift | The schema fixture was older than the current export. | Re-recorded the fixture in #163 and added the migration-7 declaration in #162. |
 
@@ -39,8 +40,8 @@ strict about generated files, optional credentials or moving action versions.
 - A test may require a SHA pin, but not a specific major-version comment.
 - The PR gate and the scrape job both run `npm run rebuild:pages` before the
   build and the suite.
-- Dependabot auto-merge is armed (#159); rebase a PR after a main change rather
-  than merging a stale branch.
+- Dependabot PRs are merged manually. The branch-refresh workflow only updates
+  branches that fell behind; `pull_request_target` is not available here.
 
 ## Remaining external causes
 
