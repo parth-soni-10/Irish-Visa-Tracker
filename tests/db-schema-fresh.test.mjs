@@ -3,7 +3,12 @@ import fs from 'node:fs';
 import { test } from 'node:test';
 import { DatabaseSync } from 'node:sqlite';
 
-import { resetSchemaCache, runMigrations } from '../functions/db-schema.js';
+import {
+  SCHEMA_MIGRATIONS,
+  migrationChecksum,
+  resetSchemaCache,
+  runMigrations,
+} from '../functions/db-schema.js';
 import { activeTables, inventory } from '../tools/schema-inventory.mjs';
 
 const DROPPED = ['api_metrics', 'admin_tokens', 'admin_audit'];
@@ -93,10 +98,98 @@ test('migration 6 creates the telegram and feedback tables with their later colu
   ]);
   assert.deepEqual(columns('feedback_notify_chats'), ['added_at', 'chat_id']);
 
+  // Defaults decide what a row looks like when a handler omits the column, so
+  // they are part of the contract, not a formatting detail.
+  const defaults = (table) => Object.fromEntries(
+    db.raw.prepare(`PRAGMA table_info(${table})`).all().map((row) => [row.name, row.dflt_value]),
+  );
+  assert.equal(defaults('telegram_preferences').digest_hour, '9');
+  assert.equal(defaults('telegram_preferences').digest_timezone, "'UTC'");
+  assert.equal(defaults('telegram_preferences').digest_frequency, "'off'");
+  assert.equal(defaults('telegram_subscriptions').active, '1');
+  assert.equal(defaults('telegram_subscriptions').immediate, '1');
+
   const index = db.raw
     .prepare("SELECT name FROM sqlite_master WHERE type = 'index' AND name = 'idx_telegram_active'")
     .all();
   assert.equal(index.length, 1, 'the active-subscription index is part of the schema');
+});
+
+test('an older database without the later columns gets them from migration 6', async () => {
+  // Production got digests and immediate mode after these tables existed, so the
+  // migration's CREATE IF NOT EXISTS is a no-op there and the ALTERs are the
+  // only thing that adds the columns. Without this test a typo in one ALTER, or
+  // a dropped ignoreDuplicate, would only show up in production.
+  resetSchemaCache();
+  const db = sqliteD1();
+  db.raw.exec(`
+    CREATE TABLE telegram_subscriptions (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      chat_id TEXT NOT NULL,
+      application_number TEXT NOT NULL,
+      embassy TEXT NOT NULL,
+      active INTEGER NOT NULL DEFAULT 1,
+      last_alert_sent TEXT,
+      created_at TEXT NOT NULL DEFAULT (datetime('now')),
+      UNIQUE(chat_id, application_number, embassy)
+    );
+    CREATE INDEX idx_telegram_active ON telegram_subscriptions(active);
+    CREATE TABLE telegram_links (
+      token TEXT PRIMARY KEY,
+      application_number TEXT NOT NULL,
+      embassy TEXT NOT NULL,
+      expires_at TEXT NOT NULL,
+      created_at TEXT NOT NULL DEFAULT (datetime('now'))
+    );
+    CREATE TABLE telegram_preferences (
+      chat_id TEXT PRIMARY KEY,
+      digest_frequency TEXT NOT NULL DEFAULT 'off',
+      last_digest_sent TEXT,
+      updated_at TEXT NOT NULL DEFAULT (datetime('now'))
+    );
+    CREATE TABLE office_subscriptions (
+      chat_id TEXT NOT NULL,
+      office TEXT NOT NULL,
+      last_report_date TEXT,
+      created_at TEXT NOT NULL DEFAULT (datetime('now')),
+      PRIMARY KEY (chat_id, office)
+    );
+    CREATE TABLE feedback_notify_chats (
+      chat_id TEXT PRIMARY KEY,
+      added_at TEXT NOT NULL DEFAULT (datetime('now'))
+    );
+    CREATE TABLE schema_migrations (
+      id INTEGER PRIMARY KEY,
+      name TEXT NOT NULL,
+      checksum TEXT NOT NULL,
+      applied_at TEXT NOT NULL DEFAULT (datetime('now'))
+    );
+    INSERT INTO telegram_subscriptions (chat_id, application_number, embassy)
+      VALUES ('42', '12345678', 'new-delhi');
+  `);
+  for (const migration of SCHEMA_MIGRATIONS.filter((entry) => entry.id !== 6)) {
+    db.raw
+      .prepare('INSERT INTO schema_migrations (id, name, checksum) VALUES (?, ?, ?)')
+      .run(migration.id, migration.name, migrationChecksum(migration));
+  }
+
+  await runMigrations(db);
+
+  const columns = (table) => db.raw.prepare(`PRAGMA table_info(${table})`).all().map((row) => row.name);
+  assert.ok(columns('telegram_subscriptions').includes('immediate'));
+  assert.ok(columns('telegram_subscriptions').includes('first_alert_sent'));
+  assert.ok(columns('telegram_links').includes('linked_at'));
+  assert.deepEqual(
+    columns('telegram_preferences').filter((name) => name.startsWith('digest_')).sort(),
+    ['digest_frequency', 'digest_hour', 'digest_started_at', 'digest_timezone'],
+  );
+  assert.equal(
+    db.raw.prepare('SELECT COUNT(*) AS n FROM telegram_subscriptions').get().n,
+    1,
+    'an ALTER must not disturb existing rows',
+  );
+  const ids = db.raw.prepare('SELECT id FROM schema_migrations ORDER BY id').all().map((row) => row.id);
+  assert.deepEqual(ids, [1, 2, 3, 5, 6]);
 });
 
 test('the request handlers no longer run their own DDL', () => {

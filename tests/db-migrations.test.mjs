@@ -95,7 +95,14 @@ test('applied migrations keep the checksums production recorded', () => {
   // migration changes its checksum and runMigrations then throws on every
   // ensureSchema call - exactly what removing the admin tables from migration 1
   // did to /api/wait-times and the submission form. Freeze them here instead.
-  const applied = { 1: '9b89d821', 2: '5e99ee6c', 3: 'fafe0c10' };
+  const applied = {
+    1: '9b89d821',
+    2: '5e99ee6c',
+    3: 'fafe0c10',
+    // Recorded by the production ledger when these applied on 2026-12-05.
+    5: '1489c554',
+    6: 'eaf9b302',
+  };
   for (const migration of SCHEMA_MIGRATIONS) {
     if (!applied[migration.id]) continue;
     assert.equal(
