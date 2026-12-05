@@ -9,7 +9,7 @@ becomes a tracked issue; this is a record of the gaps, not a backlog promise.
 | Item | Why it is open | Next action |
 | --- | --- | --- |
 | D1 restore drill | Needs a D1-authorized credential. The drill has not been executed against a non-production database. | `npm run db:restore-drill` with a D1-capable token, record row counts, then write the result into `docs/runbooks/d1-restore.md`. |
-| Production schema inventory, then legacy removal | The local snapshot still contains `users`, `user_sessions`, `email_subscriptions`, `watchlists`, `saved_searches` and the employer tables that no current code creates. Production was never inspected, so nothing was dropped. | `npm run db:inventory` against production, take a backup, then remove dead code and tables in one reviewed change. |
+| Production schema inventory, then legacy removal | **Done (2026-12-05):** the inventory ran against the fresh export (`ledger 1-6`, 16 tables) and production holds none of `users`, `user_sessions`, `email_subscriptions`, `watchlists`, `saved_searches` or the employer tables. Migration 5 (`1489c554`) dropped the three dead admin tables after that export was taken and validated, and migration 6 (`eaf9b302`) moved the five handler-created Telegram and feedback tables into the schema. Nothing is left to drop: the only other tables the inventory flags are referenced by live code. | No action; `npm run db:inventory` stays in the monthly archive scrub. |
 
 ## Blocked on a decision
 
@@ -52,7 +52,7 @@ a signature, not another implementation.
 | Five office pages are unknown to Google | Checked 4 December 2026: `/`, `/data-study` and `/dublin-visa-decisions` are indexed; New Delhi, Beijing, Abu Dhabi, Abuja and Ankara still return "URL is unknown to Google". All five sitemaps are pending with 0 errors. All 170 sitemap URLs return 200 with self-canonicals, no `robots` meta and no `X-Robots-Tag: noindex`; the bot audit passes 66/66. The shared header lists all six offices as static links. The remaining gap is Google crawl demand and the unprocessed sitemap queue, not an on-page block. Recorded in `docs/search-console.md`. |
 | Stamp 1G (issue #5) | 4 December was read from the official table in a headed browser and recorded as five manual observations; 1 and 3 December are still reviewed gaps from the ledger and now carry explicit `estimate_from` provenance naming the 30 November / 2 December read they copy, so no day is blank and none is mistaken for a read. The method is written down in `docs/stamp-1g-method.md`. The origin returns HTTP 403 to every automated client, so the daily job cannot read it by itself. |
 | Archive capture of `irishimmigration.ie` | Save Page Now is authenticated in CI, but the archive is blocked by the same challenge: run 47185468466 recorded `error:no-request` with `HTTP status=403`. Authenticated SPN is therefore a real path for other sources, not a fix for this origin. |
-| `xlsx` dependency advisories | GHSA-4r6h-8v6p-xvw6 and GHSA-5pgg-2g8v-p4x9 remain in `npm audit` with no fix; Dependabot, CodeQL and Actions pinning were named in the plan but are not in place. |
+| `xlsx` dependency advisories | GHSA-4r6h-8v6p-xvw6 and GHSA-5pgg-2g8v-p4x9 remain in `npm audit` with no fix; the package stays until a replacement lands. Dependabot (`dependabot.yml`), CodeQL (`codeql.yml`) and Actions pinning are now in place: 93 of 94 `uses:` entries pin a commit SHA, the exception being `tibdex/github-app-token@2.1.0`. |
 
 ## Known, deliberately unchanged
 
