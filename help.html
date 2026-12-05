@@ -270,6 +270,16 @@
       and office coverage work.
     </p>
 
+    <form class="home-lookup-form" action="/visa" method="get" role="search" style="margin: 18px 0 10px;">
+      <input type="hidden" name="tab" value="search">
+      <label for="help-ask-number">Have an application number? Check it now</label>
+      <div class="searchbar">
+        <input id="help-ask-number" name="q" type="text" inputmode="numeric" autocomplete="off" maxlength="15" placeholder="8-digit application number" required>
+        <button class="btn" type="submit">Check</button>
+      </div>
+      <p class="small-note">The number goes to the same six-office search; it is not stored in the URL after the first lookup unless you share the result.</p>
+    </form>
+
     <section id="check-status">
       <h2>How do I check my Irish visa application status?</h2>
       <p>
@@ -521,8 +531,8 @@
         <li><strong>Decision list.</strong> The official file or page an office publishes with application numbers and outcomes.</li>
         <li><strong>Report date.</strong> The date on the official file or the end of its reporting period; it is not always the date of an individual decision.</li>
         <li><strong>Snapshot.</strong> A full current list published without a dated history, as Beijing and Dublin do.</li>
-        <li><strong>VFS.</strong> The visa application centre that accepts documents and runs its own tracking reference.</li>
-        <li><strong>ISD.</strong> Immigration Service Delivery, the Irish body that publishes Dublin decisions and processing dates.</li>
+        <li><strong>VFS.</strong> The visa application centre (<abbr title="Visa Facilitation Services">VFS</abbr>) that accepts documents and runs its own tracking reference.</li>
+        <li><strong>ISD.</strong> <abbr title="Immigration Service Delivery">ISD</abbr>, the Irish body that publishes Dublin decisions and processing dates.</li>
         <li><strong>Stamp 1G.</strong> The post-study permission whose processing dates the tracker follows separately.</li>
         <li><strong>Observation.</strong> A row the tracker saw after the latest official file; it is labelled as a tracker observation, not an official row.</li>
       </ul>

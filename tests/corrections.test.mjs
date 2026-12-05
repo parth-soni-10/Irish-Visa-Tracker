@@ -112,6 +112,15 @@ test("ledger keeps office, report date, source URL and changed rows (+2 more)", 
   );
   assert.equal(ledger.entries[0].source_url, ledger.entries[0].source_file);
   assert.deepEqual(ledger.entries[0].changed, REPORT.changed);
+  assert.match(ledger.entries[0].entry_hash, /^fnv1a-[0-9a-f]{8}$/);
+  const again = buildCorrectionLedger({ offices: { 'new-delhi': [REPORT] } }, {
+    manifest: { offices: [{ slug: 'new-delhi', name: 'New Delhi' }] },
+  });
+  assert.equal(again.entries[0].entry_hash, ledger.entries[0].entry_hash, 'the entry hash must be deterministic');
+  const tampered = buildCorrectionLedger({ offices: { 'new-delhi': [{ ...REPORT, added: 999 }] } }, {
+    manifest: { offices: [{ slug: 'new-delhi', name: 'New Delhi' }] },
+  });
+  assert.notEqual(tampered.entries[0].entry_hash, ledger.entries[0].entry_hash, 'a changed count must change the hash');
 })();
   await (async () => {
   const ledger = buildCorrectionLedger({
