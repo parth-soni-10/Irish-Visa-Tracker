@@ -59,14 +59,6 @@ test('a real database finishes with the dropped tables gone', async () => {
   assert.deepEqual(ledger, [1, 2, 3, 5]);
 });
 
-test('the active table set ignores a table a later migration drops', () => {
-  const active = activeTables();
-  for (const name of DROPPED) {
-    assert.ok(!active.includes(name), `${name} is dropped, so it is not active`);
-  }
-  assert.ok(active.includes('submissions'));
-});
-
 test('a pre-drop production snapshot still classifies the three as removable', () => {
   const result = inventory({ snapshotTables: ['submissions', ...DROPPED] });
   assert.deepEqual(result.removable, ['admin_audit', 'admin_tokens', 'api_metrics']);

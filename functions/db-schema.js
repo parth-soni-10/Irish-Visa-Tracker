@@ -255,8 +255,10 @@ async function isDuplicate(error) {
 
 /**
  * Apply every pending migration exactly once and record it. The ledger is the
- * source of truth: a fresh database and the existing production snapshot both
- * end at the same schema_migrations rows. Re-running is a no-op.
+ * source of truth. A fresh database and production converge on the migrations
+ * declared here, but a database can also hold a ledger row for an id this file
+ * no longer declares (production kept `admin-audit` at id 4), so compare the
+ * declared ids rather than the row count. Re-running is a no-op.
  */
 export async function runMigrations(db) {
   if (!db) throw new Error('D1 binding missing');

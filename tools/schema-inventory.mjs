@@ -7,7 +7,7 @@
  * to D1 and never emits DDL for execution. Give it a table list exported from a
  * backup and it separates:
  *
- *   active      created by functions/db-schema.js or schema.sql
+ *   active      created by executing schema.sql and the migrations
  *   legacy      present in the snapshot, not created by current code
  *   referenced  legacy name still mentioned in live Functions code (must be 0)
  *   removable   legacy, unreferenced, and therefore a candidate after backup
@@ -20,6 +20,9 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { DatabaseSync } from 'node:sqlite';
+
+import { SCHEMA_MIGRATIONS, splitStatements } from '../functions/db-schema.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -52,32 +55,35 @@ function readText(file) {
   }
 }
 
-/** Tables the current code leaves in place: apply CREATE and DROP statements in
- *  the order they run, so a table created by the frozen migration-1 text and
- *  dropped by a later migration is not reported as active. */
-export function tableLifecycle(sql) {
-  const text = String(sql || '').replace(/^\s*--.*$/gm, '');
-  const pattern = /\b(CREATE|DROP)\s+TABLE\s+(?:IF\s+(?:NOT\s+)?EXISTS\s+)?["'`]?([a-z_][a-z0-9_]*)["'`]?/gi;
-  const names = new Set();
-  let match;
-  while ((match = pattern.exec(text))) {
-    const name = match[2].toLowerCase();
-    if (name === 'if' || name === 'not' || name === 'exists') continue;
-    if (match[1].toUpperCase() === 'DROP') names.delete(name);
-    else names.add(name);
-  }
-  return names;
-}
-
+/** Tables the current code leaves in place, taken by executing schema.sql and
+ *  every migration against in-memory SQLite. Parsing the source text was only
+ *  ever an approximation: it counted a table the frozen migration-1 text creates
+ *  as active even when a later migration drops it, and it could be fooled by a
+ *  comment or a schema-qualified name. Running the statements cannot. */
 export function activeTables(root = ROOT) {
-  // schema.sql is the readable reference, db-schema.js carries the migrations;
-  // read them in that order so a later DROP still wins.
-  const sql = ['schema.sql', 'functions/db-schema.js']
-    .map((name) => readText(path.join(root, name)))
-    .join('\n');
-  const names = tableLifecycle(sql);
-  names.add('schema_migrations');
-  return [...names].sort();
+  const db = new DatabaseSync(':memory:');
+  const apply = (sql, ignoreDuplicate = false) => {
+    for (const statement of splitStatements(sql)) {
+      try {
+        db.prepare(statement).run();
+      } catch (error) {
+        if (!ignoreDuplicate) throw error;
+      }
+    }
+  };
+  apply(readText(path.join(root, 'schema.sql')));
+  for (const migration of SCHEMA_MIGRATIONS) {
+    for (const statement of migration.statements || []) {
+      apply(statement.sql, Boolean(statement.ignoreDuplicate));
+    }
+  }
+  const names = db
+    .prepare("SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%'")
+    .all()
+    .map((row) => row.name);
+  db.close();
+  names.push('schema_migrations');
+  return [...new Set(names)].sort();
 }
 
 
