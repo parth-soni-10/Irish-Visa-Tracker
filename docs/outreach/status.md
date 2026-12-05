@@ -4,8 +4,8 @@ Checked: 2026-12-05. Targets: 11.
 
 ## By status
 
-- draft: 6
-- not_contacted: 5
+- draft: 7
+- not_contacted: 4
 
 ## By track
 
@@ -16,7 +16,6 @@ Checked: 2026-12-05. Targets: 11.
 
 ## Not contacted yet
 
-- University College Dublin
 - Trinity College Dublin
 - University of Limerick
 - Immigrant Council of Ireland

@@ -1054,22 +1054,28 @@ export async function ingestOffice(slug, config, context = {}) {
     sourceFile = config.page;
     const parsed = parseDublin(html);
     decisions = parsed.decisions;
-    // A browser save can be a single page of a paginated table: the site
-    // renders ten rows at a time, so a copy of the rendered page carries only
-    // that page. Accepting it would publish ten current decisions against a
-    // stored 4,848 and mark a blocked office healthy, and the invariants would
-    // not see it because the archive keeps every stored row. Parse before
-    // archiving so a refusal leaves no artifact to replay later.
-    if (savedPage && !context.allowSmallerCapture) {
-      const stored = Array.isArray(previous.decisions) ? previous.decisions.length : 0;
-      const captured = new Set(decisions.map((row) => String(row.number))).size;
-      if (stored >= 50 && captured < stored * 0.5) {
+    // The site renders the decision table ten rows at a time, so any HTML copy
+    // of it - a browser save, an archive capture, or a live read of a page that
+    // rendered only its first page - can carry one page instead of the table.
+    // Accepting it would publish ten current decisions against a stored 4,848
+    // and mark a blocked office healthy, and the invariants would not see it
+    // because the archive keeps every stored row. Parse before archiving so a
+    // refusal leaves no artifact to replay later. The bar is half the stored
+    // rows, so a genuine recovery that lost a handful of rows still lands.
+    const storedRows = Array.isArray(previous.decisions) ? previous.decisions.length : 0;
+    if (!context.allowSmallerCapture) {
+      const capturedRows = new Set(decisions.map((row) => String(row.number))).size;
+      if (storedRows >= 50 && capturedRows < storedRows * 0.5) {
+        const source = savedPage ? 'saved page' : archiveNote ? 'archive capture' : 'live page';
         throw new Error(
-          `the saved page has ${captured} decision rows but the stored snapshot has ${stored}; ` +
-          'this looks like one page of the paginated table. Save the page with Ctrl+S ' +
-          '("Webpage, HTML only") so the whole table is in the file, and check the row count ' +
-          'before ingesting. If the published table really did collapse, confirm that in the ' +
-          'browser and re-run with --allow-smaller-capture'
+          `the ${source} has ${capturedRows} decision rows but the stored snapshot has ${storedRows}; ` +
+          'this looks like one page of the paginated table. ' +
+          (savedPage
+            ? 'Save the page with Ctrl+S ("Webpage, HTML only") so the whole table is in the file, ' +
+              'and check the row count before ingesting. '
+            : 'Check the row count in a browser before ingesting. ') +
+          'If the published table really did collapse, confirm that in the browser and re-run ' +
+          'with --allow-smaller-capture'
         );
       }
     }
@@ -1498,9 +1504,9 @@ async function main() {
   if (capturedAtArg && !savedPagePath) {
     throw new Error('--captured-at only applies with --saved-page.');
   }
-  if (allowSmallerCapture && !savedPagePath) {
-    throw new Error('--allow-smaller-capture only applies with --saved-page.');
-  }
+  // --allow-smaller-capture is not tied to --saved-page: the shrink guard covers
+  // a live read and an archive capture too, so a real collapse needs the same
+  // explicit override on those paths.
   const capture = savedPagePath
     ? resolveSavedPage({ slug: only, file: savedPagePath, capturedAt: capturedAtArg })
     : null;
@@ -1513,7 +1519,7 @@ async function main() {
     try {
       await ingestOffice(slug, config, capture
         ? { savedPage: { html: savedHtml, capturedAt: capture.capturedAt }, allowSmallerCapture }
-        : undefined);
+        : { allowSmallerCapture });
     } catch (error) {
       if (capture) {
         // A bad saved file is an operator error, not a source outage: fail the

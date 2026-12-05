@@ -9,7 +9,7 @@ becomes a tracked issue; this is a record of the gaps, not a backlog promise.
 | Item | Why it is open | Next action |
 | --- | --- | --- |
 | D1 restore drill | Needs a D1-authorized credential. The drill has not been executed against a non-production database. | `npm run db:restore-drill` with a D1-capable token, record row counts, then write the result into `docs/runbooks/d1-restore.md`. |
-| Production schema inventory, then legacy removal | **Done (2026-12-05):** the inventory ran against the fresh export (`ledger 1-6`, 16 tables) and production holds none of `users`, `user_sessions`, `email_subscriptions`, `watchlists`, `saved_searches` or the employer tables. Migration 5 (`1489c554`) dropped the three dead admin tables after that export was taken and validated, and migration 6 (`eaf9b302`) moved the five handler-created Telegram and feedback tables into the schema.  Migration 7 (`c59df667`, `digest-and-announcement-tables`) moved the last two handler-created tables (`digest_broadcasts`, `telegram_official_announcements`) into the ledger, so no Function under `functions/` runs DDL any more and the test that allowed those two exceptions now fails on any `CREATE TABLE` there. The schema fixture was re-recorded from the 2026-12-05 production export (ledger 1-6, 16 tables) plus migration 7, and re-checked against the export taken after the migration reached production. | No action; `npm run db:inventory` stays in the monthly archive scrub. |
+| Production schema inventory, then legacy removal | **Done (2026-12-05):** the inventory ran against the fresh export (`ledger 1-6`, 16 tables) and production holds none of `users`, `user_sessions`, `email_subscriptions`, `watchlists`, `saved_searches` or the employer tables. Migration 5 (`1489c554`) dropped the three dead admin tables after that export was taken and validated, and migration 6 (`eaf9b302`) moved the five handler-created Telegram and feedback tables into the schema.  Migration 7 (`c59df667`, `digest-and-announcement-tables`) moved the last two handler-created tables (`digest_broadcasts`, `telegram_official_announcements`) into the ledger, so no Function under `functions/` runs DDL any more and the test that allowed those two exceptions now fails on any `CREATE TABLE` there. The schema fixture was re-recorded from the 2026-12-05 16:46 post-migration production export (ledger 1-7, 18 tables) and matches it exactly; migration 7 recorded `c59df667` in the production ledger. | No action; `npm run db:inventory` stays in the monthly archive scrub. |
 
 ## Blocked on a decision
 
@@ -27,15 +27,14 @@ a signature, not another implementation.
 
 | Item | Artifact | What is left |
 | --- | --- | --- |
-| Manual a11y pass | `docs/runbooks/manual-a11y.md`, `tools/a11y-manual-check.mjs` | Run the evidence script and sign the human checklist (screen reader, zoom, high contrast, reduced motion). |
-| Legal review | `docs/legal-review-packet.md` | Send the packet to a solicitor and record the reviewer, date and required wording changes. |
-| DOI deposit | `tools/doi-readiness.mjs`, `docs/data-citation.md` | Deposit the newest snapshot with Zenodo, then set `doi`/`doiUrl` in `data/dataset-identity.json`. |
+| Manual a11y pass | `docs/a11y/manual-2026-12-05.md`, `docs/runbooks/manual-a11y.md` | **Automated evidence done 2026-12-05:** skip-link and result-focus pass, 200% zoom and forced-colour screenshots captured. Sign the human checklist (screen reader, zoom, high contrast, reduced motion). |
+| DOI deposit | `tools/doi-readiness.mjs`, `.cache/zenodo/2026-12-04/` | Bundle staged with 16 files, `SHA256SUMS` and a `.tar.gz`; upload it to Zenodo, then set `doi`/`doiUrl` in `data/dataset-identity.json`. |
 | Pre-2026 history | `tools/backfill-pre2026.mjs`, `docs/pre-2026-backfill.md` | Supply a real checksummed pre-2026 archive; the tool writes `data/history/pre-2026.json`. |
-| Admin token cleanup | `docs/security/token-rotation.md`, `tools/token-audit.mjs` | Remove the unused local name or delete the value from the secret store; no route accepts it. |
+| Admin token cleanup | `docs/security/token-rotation.md`, `tools/token-audit.mjs` | **Local name removed 2026-12-05.** Deleted the value from the secret store if it was stored there; no route accepts it. |
 | Wikidata / catalogs | `tools/wikidata-proposal.mjs`, `docs/wikidata.md` | Check notability and QIDs, disclose the conflict of interest, then add the item or use the DOI route. |
 | Bluesky / Mastodon | `tools/social-post.mjs`, `docs/social-posting.md` | Add the platform secrets; the daily workflow then posts one file once. |
-| Newsletter | `tools/newsletter.mjs`, `docs/newsletter/` | Publish or send the draft; there is deliberately no mailing list in the repository. |
-| Outreach | `data/outreach-targets.json`, `tools/outreach-status.mjs` | Send the low-volume messages and update each status; the tracker and packet are ready. |
+| Newsletter | `tools/newsletter.mjs`, `docs/newsletter/2026-12.md` | Draft committed; publish or send it through the chosen channel. |
+| Outreach | `docs/outreach/drafts-2026-12-05.md`, `tools/outreach-status.mjs` | Drafts are ready for ICOS, IUA and University College Dublin; send them and update each status. |
 
 ## Waiting on time or a measurement
 
@@ -60,3 +59,6 @@ a signature, not another implementation.
   behaviour change; left alone to keep the diff reviewable.
 - `__searchInternals` and `percentile()` are exported for tests and the bench
   only, not for production callers.
+- **Legal review of the disclaimers is not pursued** (maintainer decision,
+  5 December 2026). The packet remains at `docs/legal-review-packet.md` as
+  background; the site keeps its independent/unofficial and not-advice wording.
