@@ -70,3 +70,8 @@ design-audit/
 /update_landing.py
 /landing-page-update.js
 /orphan_landing.js
+
+# Scratch files and local test output
+*.err
+*.tmp.mjs
+/.wrangler/

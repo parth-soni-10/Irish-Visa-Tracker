@@ -6,6 +6,7 @@
 
 import { MAX_JSON_BODY_BYTES, readJsonBody } from '../_json-body.js';
 import { logEvent } from '../monitoring.js';
+import { checkRateLimit, getClientIp } from '../rate-limit.js';
 
 // Shared cache for decisions data (module-level, survives across requests)
 let decisionsCache = null;
@@ -375,6 +376,29 @@ async function searchPost(context) {
     status,
     headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' },
   });
+
+  // A public search endpoint is cheap to script and expensive to scan. This is
+  // a per-client budget, not a per-application restriction.
+  const rate = await checkRateLimit(env, {
+    bucket: 'search',
+    subject: getClientIp(request),
+    limit: 300,
+    windowSeconds: 60,
+  });
+  if (!rate.allowed) {
+    return new Response(JSON.stringify({
+      success: false,
+      error: 'Too many searches. Try again in a minute.',
+      retry_after: rate.retryAfter || 60,
+    }), {
+      status: 429,
+      headers: {
+        'Content-Type': 'application/json',
+        'Cache-Control': 'no-store',
+        'Retry-After': String(rate.retryAfter || 60),
+      },
+    });
+  }
 
   try {
     // The search path is read-only. ensureSchema() used to run a dozen DDL

@@ -17,6 +17,7 @@ import { buildGrowthPages } from './growth-pages.mjs';
 import { buildMonthlyPages } from './monthly-pages.mjs';
 import { mergePages } from './merge-pages.mjs';
 import { injectStatusQuality } from './status-quality.mjs';
+import { injectFeedLinks } from './feed-links.mjs';
 import { buildSocialCards } from './social-cards.mjs';
 import { buildLastmodMap, updateSitemap } from './sitemap-lastmod.mjs';
 import { splitSitemap } from './sitemap-index.mjs';
@@ -1972,6 +1973,9 @@ async function main() {
   const consolidated = mergePages(distDir);
   console.log(`Page consolidation: ${consolidated.merged} section(s) merged, ` +
     `${consolidated.removed} retired file(s) removed, ${consolidated.sitemapRemoved} sitemap URL(s) pruned.`);
+
+  const feedLinks = injectFeedLinks(distDir);
+  console.log(`Feed links: ${feedLinks.changed} page(s) gained RSS/JSON discovery.`);
 
   // The shared cover used to be inserted by site-chrome.js after paint, so
   // every later element moved. Build the same wrapper into the HTML instead.

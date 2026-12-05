@@ -1,0 +1,52 @@
+name: Release checklist
+
+# Manual release gate: build, full suite, then the non-test release markers.
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version or release label (for the summary)'
+        required: false
+        default: ''
+
+permissions:
+  contents: read
+
+jobs:
+  checklist:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+
+      - name: Set up Node
+        uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
+        with:
+          node-version: '22'
+
+      - name: Install dependencies
+        run: npm ci --ignore-scripts
+
+      - name: Build static assets
+        run: npm run build
+
+      - name: Run the full Node suite
+        env:
+          SITE_HTML_BASE: .pages-dist
+        run: npm run test:coverage
+
+      - name: Check release markers
+        run: node tools/release-checklist.mjs
+
+      - name: Write the release summary
+        run: |
+          {
+            echo "### Release checklist"
+            echo ""
+            echo "- Label: ${{ github.event.inputs.version || '(none)' }}"
+            echo "- Commit: ${{ github.sha }}"
+            echo "- Build: .pages-dist"
+            echo "- Tests: full suite with coverage"
+            echo "- Deploy: run the Tests workflow on main, then smoke-deploy"
+          } >> "$GITHUB_STEP_SUMMARY"

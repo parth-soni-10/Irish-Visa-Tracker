@@ -409,7 +409,8 @@ jobs:
             for i in $(seq 1 90); do
               if curl -fsS http://127.0.0.1:8795/ > /dev/null; then
                 node tools/check-links.mjs --base http://127.0.0.1:8795 &&
-                node tools/check-chrome-layout.mjs --base http://127.0.0.1:8795
+                node tools/check-chrome-layout.mjs --base http://127.0.0.1:8795 &&
+                E2E_BASE_URL=http://127.0.0.1:8795 npx playwright test a11y-interaction-tests.js --project=chromium --grep "axe" --workers=1
                 kill $server_pid 2>/dev/null || true
                 exit $?
               fi
