@@ -191,6 +191,20 @@ export const SCHEMA_MIGRATIONS = Object.freeze([
       { sql: 'CREATE UNIQUE INDEX IF NOT EXISTS idx_prediction_feedback_source ON prediction_feedback(source_submission_id)' },
     ],
   },
+  {
+    id: 4,
+    name: 'drop-unused-admin-tables',
+    // The retired admin API (removed with the dashboard) created these three and
+    // was their only writer. Nothing under functions/ reads or writes them, but
+    // the production export of 2026-12-05 still carried them: 1,695 api_metrics
+    // rows, one bootstrap admin token and 30 audit rows. DROP ... IF EXISTS keeps
+    // the migration safe on a database where an operator already pruned them.
+    statements: [
+      { sql: 'DROP TABLE IF EXISTS api_metrics' },
+      { sql: 'DROP TABLE IF EXISTS admin_audit' },
+      { sql: 'DROP TABLE IF EXISTS admin_tokens' },
+    ],
+  },
 ]);
 
 /** Small deterministic checksum: enough to detect a silently edited migration. */

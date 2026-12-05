@@ -30,7 +30,9 @@ The order is:
 3. **Verify a restore first.** Follow `docs/runbooks/d1-restore.md`. A backup
    that has never been restored is a hope, not a backup.
 4. **Drop in a separate change**, after a second export, with the table list in
-   the commit message. Never combine a drop with a deploy.
+   the commit message. A drop belongs in its own migration entry in
+   `functions/db-schema.js` and nothing else, so the deploy that applies it
+   carries no other behaviour change.
 
 The local `.wrangler` snapshot is useful for schema shape and tests only. It
 contains seeded submissions; never copy its rows into production.
@@ -42,3 +44,11 @@ Created by migration 1: `submissions`, `wait_times`, `push_subscriptions`,
 `conversion_events`, `prediction_feedback`, `client_errors`. Migrations 2 and 3 add the funnel columns and the
 community-timeline link to `prediction_feedback`. `schema_migrations` is created
 by the runner.
+
+Migration 4 (`drop-unused-admin-tables`) removes `api_metrics`, `admin_audit`
+and `admin_tokens`. The retired admin API created them and was their only
+writer; no current Function references them. It shipped after the 2026-12-05
+export (`sha256 7ab4444e…4d732f`), which restored cleanly with 19 tables and
+held 1,695 `api_metrics` rows, 1 `admin_tokens` row and 30 `admin_audit` rows.
+The statements use `IF EXISTS`, so the migration is a no-op on a database where
+they were already dropped.

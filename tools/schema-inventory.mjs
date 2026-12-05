@@ -37,6 +37,11 @@ export const LEGACY_TABLES = Object.freeze([
   'embassy_decisions',
   'api_logs',
   'error_logs',
+  // Created and written only by the retired admin API. Migration 4 drops them;
+  // they stay listed so an inventory of an older export still classifies them.
+  'api_metrics',
+  'admin_audit',
+  'admin_tokens',
 ]);
 
 function readText(file) {
