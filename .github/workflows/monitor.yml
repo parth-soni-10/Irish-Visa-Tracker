@@ -64,6 +64,11 @@ jobs:
           MONITOR_BASE_URL: ${{ vars.APP_BASE_URL || 'https://irishvisaupdatetracker.pages.dev' }}
         run: node tools/check-route-404.mjs
 
+      - name: Check the week-over-week funnel
+        # Skips when no event export exists; fails only on a measured 25% drop
+        # against a baseline of at least 10.
+        run: node tools/funnel-alert.mjs
+
   contract-digest:
     name: Weekly source-contract digest
     if: github.event_name == 'workflow_dispatch' || github.event.schedule == '0 6 * * 1'

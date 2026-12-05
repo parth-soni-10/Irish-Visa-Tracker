@@ -182,8 +182,20 @@
                 return 's' + Date.now().toString(36) + Math.random().toString(36).slice(2, 12);
             })();
 
-            function trackConversion(event, source, office) {
-                var payload = {
+            // A stable 50/50 bucket for copy experiments. It is derived from the
+            // in-memory page-session key, so a visitor sees one variant for the
+            // visit and there is no persistent assignment or cookie.
+            function abVariant() {
+                var id = String(pageSessionId || '');
+                var hash = 2166136261;
+                for (var index = 0; index < id.length; index += 1) {
+                    hash ^= id.charCodeAt(index);
+                    hash = Math.imul(hash, 16777619);
+                }
+                return (hash >>> 0) % 2 === 0 ? 'a' : 'b';
+            }
+
+            function trackConversion(event, source, office) {                var payload = {
                     event: event,
                     source: source || 'web',
                     session_id: pageSessionId,
@@ -3471,7 +3483,7 @@
                         status.classList.remove('is-error');
                     }
                     if (added === 'added') trackConversion('watchlist_added', 'lookup_empty');
-                    trackConversion('alert_prompt_view', 'lookup_empty', office);
+                    trackConversion('alert_prompt_view', 'lookup_empty_' + abVariant(), office);
                 } else if (status) {
                     status.textContent = added === 'limit'
                         ? 'Your watchlist is full (10 applications). Remove one before adding another.'
@@ -3770,7 +3782,7 @@
                         if (status) {
                             status.innerHTML = watchNotifyChooserHTML(number, office);
                             status.classList.remove('is-error');
-                            trackConversion('alert_prompt_view', 'watch_notify', office);
+                            trackConversion('alert_prompt_view', 'watch_notify_' + abVariant(), office);
                         }
                     } else if (status) {
                         status.textContent = added === 'limit'
@@ -4787,9 +4799,12 @@
                     return entry.number === number && entry.office === office;
                 })[0];
                 var pushOn = Boolean(item && item.push);
+                var lead = abVariant() === 'a'
+                    ? '<strong>Saved on this device only.</strong> Choose how to hear about a decision:'
+                    : '<strong>Saved.</strong> Get a message when this number is decided:';
                 return '<div class="watch-notify-next" data-watch-notify data-watch-notify-number="' +
                     escapeHtml(number) + '" data-watch-notify-office="' + escapeHtml(office) + '">' +
-                    '<p class="watch-notify-lead"><strong>Saved on this device only.</strong> Choose how to hear about a decision:</p>' +
+                    '<p class="watch-notify-lead">' + lead + '</p>' +
                     '<div class="watch-notify-actions">' +
                     '<button type="button" class="btn secondary" data-watch-notify-push="' + escapeHtml(number) +
                     '" data-watch-notify-push-office="' + escapeHtml(office) + '" aria-pressed="' +
