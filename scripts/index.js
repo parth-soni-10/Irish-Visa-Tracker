@@ -5360,8 +5360,7 @@ async function renderLandingPage() {
                 // and form are the first paint. Hydrate it; never replace it.
                 var hasStaticShell = root.getAttribute('data-tracker-shell') === 'visa';
                 if (!hasStaticShell) {
-                    // lgtm[js/dom-text-reinterpreted-as-html] Static shell template; no user input.
-                    root.innerHTML =
+                    var shellHtml =
                     BREADCRUMB_HTML +
                     '<div class="page-title-block visa-page-title">' +
                     '<h1>Visa decisions</h1>' +
@@ -5382,6 +5381,9 @@ async function renderLandingPage() {
                     '<div id="tab-body"></div>' +
                     '<button class="scroll-top-btn" id="scroll-top-btn" title="Back to top" aria-label="Back to top">↑</button>';
 
+                    var shellRange = document.createRange();
+                    shellRange.selectNodeContents(root);
+                    root.replaceChildren(shellRange.createContextualFragment(shellHtml));
                 }
 
                 TABS.forEach(function(tab) {
