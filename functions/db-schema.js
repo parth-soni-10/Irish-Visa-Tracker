@@ -229,6 +229,76 @@ export const SCHEMA_MIGRATIONS = Object.freeze([
       { sql: 'DROP TABLE IF EXISTS admin_tokens' },
     ],
   },
+  {
+    id: 6,
+    name: 'telegram-and-feedback-tables',
+    // The Telegram and feedback handlers used to run their own
+    // CREATE TABLE IF NOT EXISTS, so a fresh database had these five tables only
+    // after the matching endpoint was first hit - while production already had
+    // them. They are schema now. The columns added by later features ship here
+    // too, because CREATE IF NOT EXISTS does nothing to an existing table.
+    statements: [
+      {
+        sql: `CREATE TABLE IF NOT EXISTS telegram_subscriptions (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  chat_id TEXT NOT NULL,
+  application_number TEXT NOT NULL,
+  embassy TEXT NOT NULL,
+  active INTEGER NOT NULL DEFAULT 1,
+  immediate INTEGER NOT NULL DEFAULT 1,
+  last_alert_sent TEXT,
+  first_alert_sent TEXT,
+  created_at TEXT NOT NULL DEFAULT (datetime('now')),
+  UNIQUE(chat_id, application_number, embassy)
+)`,
+      },
+      { sql: 'CREATE INDEX IF NOT EXISTS idx_telegram_active ON telegram_subscriptions(active)' },
+      {
+        sql: `CREATE TABLE IF NOT EXISTS telegram_links (
+  token TEXT PRIMARY KEY,
+  application_number TEXT NOT NULL,
+  embassy TEXT NOT NULL,
+  expires_at TEXT NOT NULL,
+  linked_at TEXT,
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+)`,
+      },
+      {
+        sql: `CREATE TABLE IF NOT EXISTS office_subscriptions (
+  chat_id TEXT NOT NULL,
+  office TEXT NOT NULL,
+  last_report_date TEXT,
+  created_at TEXT NOT NULL DEFAULT (datetime('now')),
+  PRIMARY KEY (chat_id, office)
+)`,
+      },
+      {
+        sql: `CREATE TABLE IF NOT EXISTS feedback_notify_chats (
+  chat_id TEXT PRIMARY KEY,
+  added_at TEXT NOT NULL DEFAULT (datetime('now'))
+)`,
+      },
+      {
+        sql: `CREATE TABLE IF NOT EXISTS telegram_preferences (
+  chat_id TEXT PRIMARY KEY,
+  digest_frequency TEXT NOT NULL DEFAULT 'off',
+  last_digest_sent TEXT,
+  digest_started_at TEXT,
+  digest_hour INTEGER NOT NULL DEFAULT 9,
+  digest_timezone TEXT NOT NULL DEFAULT 'UTC',
+  updated_at TEXT NOT NULL DEFAULT (datetime('now'))
+)`,
+      },
+      // A database that predates digest mode and preferred delivery hours has
+      // the tables without these columns; SQLite has no ADD COLUMN IF NOT EXISTS.
+      { sql: 'ALTER TABLE telegram_subscriptions ADD COLUMN immediate INTEGER NOT NULL DEFAULT 1', ignoreDuplicate: true },
+      { sql: 'ALTER TABLE telegram_subscriptions ADD COLUMN first_alert_sent TEXT', ignoreDuplicate: true },
+      { sql: 'ALTER TABLE telegram_links ADD COLUMN linked_at TEXT', ignoreDuplicate: true },
+      { sql: 'ALTER TABLE telegram_preferences ADD COLUMN digest_hour INTEGER NOT NULL DEFAULT 9', ignoreDuplicate: true },
+      { sql: "ALTER TABLE telegram_preferences ADD COLUMN digest_timezone TEXT NOT NULL DEFAULT 'UTC'", ignoreDuplicate: true },
+      { sql: 'ALTER TABLE telegram_preferences ADD COLUMN digest_started_at TEXT', ignoreDuplicate: true },
+    ],
+  },
 ]);
 
 /** Small deterministic checksum: enough to detect a silently edited migration. */
@@ -249,14 +319,17 @@ export function resetSchemaCache() {
   schemaPromise = null;
 }
 
-async function isDuplicate(error) {
+/** True when a migration statement failed only because it was already applied. */
+export function isDuplicateColumnError(error) {
   return /duplicate column|already exists/i.test(String(error && error.message));
 }
 
 /**
  * Apply every pending migration exactly once and record it. The ledger is the
- * source of truth: a fresh database and the existing production snapshot both
- * end at the same schema_migrations rows. Re-running is a no-op.
+ * source of truth. A fresh database and production converge on the migrations
+ * declared here, but a database can also hold a ledger row for an id this file
+ * no longer declares (production kept `admin-audit` at id 4), so compare the
+ * declared ids rather than the row count. Re-running is a no-op.
  */
 export async function runMigrations(db) {
   if (!db) throw new Error('D1 binding missing');
@@ -304,7 +377,7 @@ export async function runMigrations(db) {
         try {
           await db.prepare(sql).run();
         } catch (error) {
-          if (statement.ignoreDuplicate && (await isDuplicate(error))) continue;
+          if (statement.ignoreDuplicate && isDuplicateColumnError(error)) continue;
           console.error(`Migration ${migration.id} statement ${index} failed:`, sql.substring(0, 300));
           console.error('Error:', error.message);
           throw error;

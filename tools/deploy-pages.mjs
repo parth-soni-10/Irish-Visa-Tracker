@@ -1624,6 +1624,9 @@ export function injectLatestReports(options = {}) {
       `<dt>Decisions in report</dt><dd>${decisions.toLocaleString('en-IE')}</dd>` +
       `<dt>Approved share</dt><dd>${rate}</dd>` +
       `<dt>Searchable in tracker</dt><dd>${escapeHtml(searchWindowText(office))}</dd>` +
+      (office.capture_mode === 'saved-page'
+        ? `<dt>Capture</dt><dd>Official page saved by a person; the tracker made no live request</dd>`
+        : '') +
       `<dt>Observation lag</dt><dd>${escapeHtml(lagText)}</dd></dl></details></td></tr>`;
   }).join('\n            ');
   let html = fs.readFileSync(pagePath, 'utf8').replace(

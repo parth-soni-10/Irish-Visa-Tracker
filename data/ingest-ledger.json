@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-05T10:36:13.051Z",
+  "generated_at": "2026-12-05T10:48:48.014Z",
   "attempts": [
     {
       "id": "473d30a4-9ae2-418e-97ca-6c388a640de9",
@@ -1995,6 +1995,21 @@
         "decisions": 4848,
         "archive_decisions": 4848
       }
+    },
+    {
+      "id": "1cf03e97-099a-4600-acad-c4703ad99384",
+      "stream": "work-permits",
+      "office": null,
+      "attempted_at": "2026-12-05T10:48:48.007Z",
+      "source_url": "https://enterprise.gov.ie/en/what-we-do/workplace-and-skills/employment-permits/processing-times/",
+      "artifact_sha256": null,
+      "parser_version": null,
+      "outcome": "success",
+      "reason": null,
+      "actor": "parth-soni-10",
+      "run_url": null,
+      "report_date": null,
+      "details": null
     }
   ]
 }

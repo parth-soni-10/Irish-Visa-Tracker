@@ -26,6 +26,7 @@
  * Usage:
  *   node tools/scrape-embassies.mjs
  *   node tools/scrape-embassies.mjs --office dublin
+ *   node tools/scrape-embassies.mjs --office dublin --saved-page ./page.html --captured-at 2026-12-02T10:30:00Z
  */
 
 import fs from 'fs';
@@ -39,8 +40,12 @@ import { decisionChecksum } from './embassy-checksum.mjs';
 import { mergeDecisionHistory } from './decision-history.mjs';
 import { annotateSourceArtifact, archiveSourceArtifact } from './source-artifacts.mjs';
 
+import { isBlockedSourceNote } from './blocked-source.mjs';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const DATA = path.join(ROOT, 'data');
+// Drills and tests point the tool at a scratch copy; production runs use data/.
+const DATA = process.env.SCRAPE_DATA_DIR
+  ? path.resolve(process.env.SCRAPE_DATA_DIR)
+  : path.join(ROOT, 'data');
 const REPORTS = path.join(DATA, 'reports');
 const UA =
   'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 ' +
@@ -128,7 +133,13 @@ const SAVE_PAGE_NOW_URL = 'https://web.archive.org/save/';
 const SAVE_PAGE_NOW_TIMEOUT_MS = 120000;
 
 const args = process.argv.slice(2);
-const only = args.includes('--office') ? args[args.indexOf('--office') + 1] : null;
+function argValue(name) {
+  const index = args.indexOf(name);
+  return index === -1 ? null : args[index + 1] || null;
+}
+const only = argValue('--office');
+const savedPagePath = argValue('--saved-page');
+const capturedAtArg = argValue('--captured-at');
 
 function todayISO() {
   return new Date().toISOString().slice(0, 10);
@@ -155,6 +166,38 @@ function writeJSON(file, value) {
   if (existing === next) return false;
   fs.writeFileSync(file, next);
   return true;
+}
+
+/**
+ * Validate a human-saved copy of an HTML office page.
+ *
+ * The live hosts challenge automated clients, so the tracker never pretends to
+ * read them. A maintainer can save the official page from a normal browser
+ * session and hand the file over; the rows still go through the normal parser,
+ * markers, minimum row count and monotonic checks.
+ */
+export function resolveSavedPage({ slug, file, capturedAt, offices = OFFICES, now = Date.now() } = {}) {
+  if (!slug) throw new Error('--saved-page needs --office <slug>: a saved page belongs to one office.');
+  const config = offices[slug];
+  if (!config) throw new Error(`Unknown office: ${slug}`);
+  if (config.kind !== 'html') {
+    throw new Error(`--saved-page only applies to HTML-table offices; ${slug} publishes a document.`);
+  }
+  if (!file) throw new Error('--saved-page needs the path to the saved HTML file.');
+  let stat;
+  try {
+    stat = fs.statSync(file);
+  } catch {
+    throw new Error(`Saved page not found: ${file}`);
+  }
+  if (!stat.isFile() || stat.size === 0) throw new Error(`Saved page is empty: ${file}`);
+  if (!capturedAt) {
+    throw new Error('--saved-page needs --captured-at <ISO timestamp>: when the page was saved.');
+  }
+  const at = Date.parse(capturedAt);
+  if (!Number.isFinite(at)) throw new Error(`--captured-at is not a valid timestamp: ${capturedAt}`);
+  if (at > now + 5 * 60 * 1000) throw new Error(`--captured-at is in the future: ${capturedAt}`);
+  return { slug, config, capturedAt: new Date(at).toISOString() };
 }
 
 async function fetchText(url, referer = 'https://www.ireland.ie/') {
@@ -511,6 +554,28 @@ function periodEnd(text) {
     if (isos.length) return isos[isos.length - 1];
   }
   return null;
+}
+
+/**
+ * Compare the incoming page with the rows stored for its report date.
+ *
+ * A saved page is a check as much as a report: ISD often republishes the same
+ * list, and re-dating 4,848 rows every time a maintainer saves the page would
+ * rewrite history without any new decision.
+ */
+function sameDecisionSet(previousRows, previousDate, incoming) {
+  if (!previousDate || !Array.isArray(previousRows) || !incoming.length) return false;
+  const before = new Map();
+  for (const row of previousRows) {
+    if (row && row.date === previousDate) before.set(String(row.number), validDecision(row.decision));
+  }
+  const after = new Map();
+  for (const row of incoming) after.set(String(row.number), validDecision(row.decision));
+  if (!before.size || before.size !== after.size) return false;
+  for (const [number, decision] of after) {
+    if (before.get(number) !== decision) return false;
+  }
+  return true;
 }
 
 function validDecision(value) {
@@ -908,29 +973,67 @@ export async function ingestOffice(slug, config, context = {}) {
   const previous = readJSON(path.join(dataDir, `embassy-${slug}.json`), { decisions: [] });
   const fetchArchived = context.fetchArchivedPage || fetchArchivedPage;
   const requestSavePageNow = context.savePageNow || savePageNow;
-  let fetchedAt = new Date().toISOString();
+  const savedPage = context.savedPage || null;
+  let fetchedAt = savedPage ? savedPage.capturedAt : new Date().toISOString();
   let pageResponse;
   let archiveNote = null;
-  try {
-    pageResponse = await fetchPage(noCacheUrl(config.page));
-  } catch (error) {
-    // Cloudflare now challenges every plain request to irishimmigration.ie.
-    // Both the Dublin table and the IRP queue also exist in the Internet
-    // Archive, so use the newest usable capture instead - but never one older
-    // than the snapshot already stored, or the site would move backwards while
-    // the live page stays blocked.
-    if (config.kind !== 'html') throw error;
-    const recovered = await recoverBlockedPage({
-      url: config.page,
-      liveError: error,
-      previous,
-      fetchArchived,
-      savePageNow: requestSavePageNow,
-    });
-    fetchedAt = recovered.capturedAt;
-    archiveNote = recovered.note;
-    pageResponse = { text: async () => recovered.html };
-    console.warn(`${slug}: ${archiveNote}`);
+  if (savedPage) {
+    // A saved copy makes no request at all, but it still must not rewind the
+    // snapshot. Re-running the same command, or feeding an older download, is
+    // an expected no-op: returning normally keeps the office healthy instead
+    // of turning a stale input into a "source unavailable" outage.
+    const storedDay = String(previous.report_date || '').slice(0, 10);
+    const storedAt = String(previous.fetched_at || '');
+    const day = fetchedAt.slice(0, 10);
+    const notNewer = Boolean(storedDay) && (
+      day < storedDay || (day === storedDay && storedAt && fetchedAt <= storedAt)
+    );
+    if (notNewer) {
+      console.warn(
+        `${slug}: saved page capture ${fetchedAt} is not newer than the stored check ` +
+          `${storedAt || previous.report_date}; keeping the snapshot.`
+      );
+      const summary = manifestBySlugState.get(slug) || {
+        slug,
+        name: config.name,
+        source_url: config.page,
+        report_date: previous.report_date || null,
+        fetched_at: previous.fetched_at || null,
+        status: previous.data_status || 'official',
+        note: previous.note || null,
+        capture_mode: previous.capture_mode,
+        decisions: Array.isArray(previous.decisions)
+          ? previous.decisions.filter((row) => row && row.date === previous.report_date).length
+          : 0,
+      };
+      // main assembles the manifest from this map; a no-op must not drop the
+      // office out of it.
+      manifestBySlugState.set(slug, summary);
+      return summary;
+    }
+    pageResponse = { text: async () => savedPage.html };
+  } else {
+    try {
+      pageResponse = await fetchPage(noCacheUrl(config.page));
+    } catch (error) {
+      // Cloudflare now challenges every plain request to irishimmigration.ie.
+      // Both the Dublin table and the IRP queue also exist in the Internet
+      // Archive, so use the newest usable capture instead - but never one older
+      // than the snapshot already stored, or the site would move backwards while
+      // the live page stays blocked.
+      if (config.kind !== 'html') throw error;
+      const recovered = await recoverBlockedPage({
+        url: config.page,
+        liveError: error,
+        previous,
+        fetchArchived,
+        savePageNow: requestSavePageNow,
+      });
+      fetchedAt = recovered.capturedAt;
+      archiveNote = recovered.note;
+      pageResponse = { text: async () => recovered.html };
+      console.warn(`${slug}: ${archiveNote}`);
+    }
   }
   const html = await pageResponse.text();
   const $ = cheerio.load(html);
@@ -964,8 +1067,16 @@ export async function ingestOffice(slug, config, context = {}) {
     // does not expose a report date, so record when we fetched it (or, for an
     // archive capture, when the archive saw it).
     reportDate = fetchedAt.slice(0, 10);
+    if (savedPage && sameDecisionSet(previous.decisions, previous.report_date, decisions)) {
+      // The list is unchanged, so this save is a check, not a new report: keep
+      // the stored report date and row dates and only advance the check time.
+      reportDate = previous.report_date;
+    }
     sourceFile = config.page;
     if (archiveNote) note = archiveNote;
+    if (savedPage) {
+      note = `Human-saved copy of ${config.page}, captured ${fetchedAt}; no live request was made.`;
+    }
     if (!decisions.length) throw new Error('Dublin decision table empty');
     const storedQueue = readJSON(path.join(dataDir, 'dublin_queues.json'), {});
     const sameQueue = JSON.stringify(storedQueue.categories) === JSON.stringify(parsed.queue)
@@ -1195,9 +1306,15 @@ export async function ingestOffice(slug, config, context = {}) {
     && Array.isArray(previous.decisions)
     && previous.decisions.length === fileRows.length
     && JSON.stringify(previous.decisions) === JSON.stringify(fileRows));
-  const stableFetchedAt = sameRows && previous.fetched_at ? previous.fetched_at : fetchedAt;
-  const stableAsOf = sameRows && previous.as_of ? previous.as_of : fetchedAt.slice(0, 10);
-  const stableNote = sameRows && previous.data_status === status ? previous.note : note;
+  // A saved copy records when the person captured it, even when the rows did
+  // not move: otherwise the note would name a time the file does not carry.
+  const stableFetchedAt = sameRows && previous.fetched_at && !savedPage
+    ? previous.fetched_at
+    : fetchedAt;
+  const stableAsOf = sameRows && previous.as_of && !savedPage
+    ? previous.as_of
+    : fetchedAt.slice(0, 10);
+  const stableNote = sameRows && previous.data_status === status && !savedPage ? previous.note : note;
 
   const officeFile = {
     office: slug,
@@ -1211,6 +1328,7 @@ export async function ingestOffice(slug, config, context = {}) {
     data_status: status,
     date_basis: config.kind === 'html' ? 'fetched' : 'report_period_end',
     note: stableNote,
+    ...(savedPage ? { capture_mode: 'saved-page' } : {}),
     source_sha256: artifactEntry ? artifactEntry.sha256 : null,
     ocr_metrics: ocrMetrics,
     checksum: officeChecksum,
@@ -1232,11 +1350,15 @@ export async function ingestOffice(slug, config, context = {}) {
     added: diff.added,
     removed: diff.removed,
     changed: diff.changed.slice(0, 200),
+    ...(savedPage ? { capture_mode: 'saved-page' } : {}),
   };
   const existingEntry = entries.findIndex((candidate) => candidate.report_date === reportDate);
   if (existingEntry >= 0) {
     const previousEntry = entries[existingEntry];
-    if (previousEntry.checksum !== reportChecksum || previousEntry.decisions !== rows.length) {
+    const provenanceMoved =
+      (previousEntry.capture_mode || null) !== (savedPage ? 'saved-page' : null) ||
+      previousEntry.fetched_at !== stableFetchedAt;
+    if (previousEntry.checksum !== reportChecksum || previousEntry.decisions !== rows.length || provenanceMoved) {
       entries[existingEntry] = entry;
     }
   } else {
@@ -1255,6 +1377,7 @@ export async function ingestOffice(slug, config, context = {}) {
     fetched_at: stableFetchedAt,
     status,
     note: stableNote,
+    ...(savedPage ? { capture_mode: 'saved-page' } : {}),
     decisions: rows.length,
     archive_decisions: fileRows.length,
     historical_decisions: Math.max(0, fileRows.length - rows.length),
@@ -1333,30 +1456,54 @@ export async function ingestIrpQueue(context = {}) {
   console.log(`irp-queue   ${String(categories.length).padStart(6)} categories  as of ${file.as_of}`);
 }
 
+/**
+ * Record a failed refresh for one office.
+ *
+ * The record describes the data still published, so the previous `as_of`,
+ * `fetched_at` and `report_date` stay untouched: stamping today's date here
+ * made Dublin claim data as of the failed attempt while its snapshot was a
+ * week old, the only office in the manifest where the two disagreed.
+ */
+export function markOfficeFailed({ manifestBySlug, slug, config, error }) {
+  const note = String((error && error.message) || error);
+  const previous = manifestBySlug.get(slug) || { slug, name: config.name, source_url: config.page };
+  manifestBySlug.set(slug, { ...previous, status: 'error', note });
+  return { blocked: isBlockedSourceNote(note), note };
+}
+
 async function main() {
   ensureDir(DATA);
   ensureDir(REPORTS);
+
+  if (capturedAtArg && !savedPagePath) {
+    throw new Error('--captured-at only applies with --saved-page.');
+  }
+  const capture = savedPagePath
+    ? resolveSavedPage({ slug: only, file: savedPagePath, capturedAt: capturedAtArg })
+    : null;
+  const savedHtml = capture ? fs.readFileSync(savedPagePath, 'utf8') : null;
 
   const targets = only ? [[only, OFFICES[only]]] : Object.entries(OFFICES);
   let hadError = false;
   for (const [slug, config] of targets) {
     if (!config) throw new Error(`Unknown office: ${slug}`);
     try {
-      await ingestOffice(slug, config);
+      await ingestOffice(slug, config, capture
+        ? { savedPage: { html: savedHtml, capturedAt: capture.capturedAt } }
+        : undefined);
     } catch (error) {
-      const previous = manifestBySlug.get(slug) || { slug, name: config.name, source_url: config.page };
-      manifestBySlug.set(slug, {
-        ...previous,
-        status: 'error',
-        note: String(error.message || error),
-        as_of: todayISO(),
-      });
-      console.error(`${slug}: ${error.message}`);
-      // Keep writing the other offices, but make the run fail at the end so a
-      // stale office is not silently green. The workflow marks this step
-      // continue-on-error so the invariant/commit steps still run.
-      console.log(`::warning::${slug} could not be refreshed: ${error.message}`);
-      hadError = true;
+      if (capture) {
+        // A bad saved file is an operator error, not a source outage: fail the
+        // command without rewriting the office's published health.
+        throw error;
+      }
+      const { blocked, note } = markOfficeFailed({ manifestBySlug, slug, config, error });
+      console.error(`${slug}: ${note}`);
+      // Keep writing the other offices. A source that blocked us is a gap the
+      // manifest and the status page already show; only a real ingest failure
+      // makes the run exit non-zero. The gate re-checks the data either way.
+      console.log(`::warning::${slug} could not be refreshed: ${note}`);
+      if (!blocked) hadError = true;
       if (!only) continue;
     }
   }
