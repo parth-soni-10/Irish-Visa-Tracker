@@ -23,7 +23,6 @@ const DATA_WORKFLOWS = [
   'source-canary.yml',
   'replay-archive.yml',
   'monitor.yml',
-  'ml-retrain.yml',
 ];
 
 test('every data writer publishes through the checked PR helper', () => {

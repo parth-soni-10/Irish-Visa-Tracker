@@ -41,15 +41,10 @@ export const MODEL_METADATA = {
   version: MODEL_VERSION,
   model_type: 'transparent-baseline',
   target: 'days_to_decision',
-  trained_on: '2026-11-09',
-  training_samples: 35839,
-  training_data: 'synthetic-illustrative',
-  training_metrics: {
-    mae: 4.32,
-    rmse: 5.13,
-    mape: 0.0877,
-    note: 'Synthetic holdout only. These are not real-outcome validation results and are not used for the public estimate.'
-  },
+  trained_on: null,
+  training_samples: 0,
+  training_data: 'none (synthetic prototype retired)',
+  training_metrics: null,
   metrics: null,
   validation: {
     status: 'not_validated',
@@ -57,7 +52,7 @@ export const MODEL_METADATA = {
     minimum_samples: MINIMUM_SAMPLES,
     real_outcome_samples: 0,
     model_beats_baseline: null,
-    backtesting: 'No real outcomes are connected yet, so the ML model cannot be shown to beat the baseline.',
+    backtesting: 'No model is shipped; the public estimate is the transparent baseline and cannot be shown to beat it.',
     calibration: 'No calibrated confidence interval is published. The API returns a baseline estimate with its components instead.'
   },
   baseline: {

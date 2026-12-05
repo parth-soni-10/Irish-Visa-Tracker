@@ -21,5 +21,5 @@ jupyter notebook docs/notebooks/data-science.ipynb
 ```
 
 The survival section stays `insufficient` until at least 10 community reports
-carry both an application date and a decision date. It is never filled from
-`data/training_data.json`, which is synthetic.
+carry both an application date and a decision date. No synthetic training set
+ships with the site.
