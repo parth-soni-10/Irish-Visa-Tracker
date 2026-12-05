@@ -1491,6 +1491,12 @@ function pressPage(data) {
     </div>
 
     <section>
+      <h2>Live chart: approval share by office</h2>
+      ${approvalChart(data)}
+      <p class="small-note">The chart is an SVG generated from the latest published file, so it moves with the data. A screenshot in an article can be checked against <a href="/data-study">the data study</a>. The tracker's compilation may be reused with attribution; the underlying decisions remain the offices' publications.</p>
+    </section>
+
+    <section>
       <h2>What the tracker records</h2>
       <p>For each office the tracker stores the published application number, decision and the date basis the office uses: a daily cumulative file for New Delhi, weekly report periods for Abu Dhabi, Abuja and Ankara, and dated snapshots for Beijing and Dublin. The latest-file totals are ${esc(archiveCounts)}.</p>
       <p>The files do not contain visa category, nationality, refusal reason or applicant demographics. Any statement about those would be unsupported by this data.</p>

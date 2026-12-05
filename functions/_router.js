@@ -73,6 +73,7 @@ const ALERTS_PATH = "/api/alerts/run";
 const CONFIG_PATH = "/api/config";
 const EVENTS_PATH = "/api/events";
 const CLIENT_ERRORS_PATH = "/api/client-errors";
+const CSP_REPORT_PATH = "/api/csp-report";
 const REPORT_PATHS = new Set([
   "/api/reports/monthly", "/api/reports/changes", "/api/reports/corrections", "/api/digest/preview",
   "/api/digest/send"
@@ -217,6 +218,24 @@ function setStaticCache(headers) {
 
 import { INLINE_STYLE_SHA256S } from './_csp-inline-style.js';
 
+/** The one CSP both the Pages Function and its tests read. */
+export function contentSecurityPolicy() {
+  return "default-src 'self'; " +
+    "script-src 'self' https://cdn.jsdelivr.net https://static.cloudflareinsights.com; " +
+    "script-src-attr 'none'; " +
+    "style-src 'self'; " +
+    "style-src-attr 'unsafe-inline'; " +
+    "style-src-elem 'self'" + INLINE_STYLE_SHA256S.map((hash) => ` '${hash}'`).join("") + "; " +
+    "font-src 'self' data:; " +
+    "img-src 'self' data: https:; " +
+    "connect-src 'self' https://fcm.googleapis.com https://cloudflareinsights.com; " +
+    "frame-ancestors 'none'; " +
+    "base-uri 'self'; " +
+    "form-action 'self' https://visa.vfsglobal.com; " +
+    "object-src 'none'; " +
+    "report-uri /api/csp-report;";
+}
+
 // Security headers
 function addSecurityHeaders(response) {
   const headers = new Headers(response.headers);
@@ -233,22 +252,7 @@ function addSecurityHeaders(response) {
   // content pages inline one identical stylesheet block and the homepage
   // inlines its own bundle; the build writes both hashes into
   // _csp-inline-style.js so exactly those blocks are allowed.
-  headers.set(
-    "Content-Security-Policy",
-    "default-src 'self'; " +
-    "script-src 'self' https://cdn.jsdelivr.net https://static.cloudflareinsights.com; " +
-    "script-src-attr 'none'; " +
-    "style-src 'self'; " +
-    "style-src-attr 'unsafe-inline'; " +
-    "style-src-elem 'self'" + INLINE_STYLE_SHA256S.map((hash) => ` '${hash}'`).join("") + "; " +
-    "font-src 'self' data:; " +
-    "img-src 'self' data: https:; " +
-    "connect-src 'self' https://fcm.googleapis.com https://cloudflareinsights.com; " +
-    "frame-ancestors 'none'; " +
-    "base-uri 'self'; " +
-    "form-action 'self' https://visa.vfsglobal.com; " +
-    "object-src 'none';"
-  );
+  headers.set("Content-Security-Policy", contentSecurityPolicy());
   return new Response(response.body, {
     status: response.status,
     statusText: response.statusText,
@@ -256,8 +260,31 @@ function addSecurityHeaders(response) {
   });
 }
 
-function mergeVary(headers) {
-  const existing = headers.get("Vary");
+export async function handleCspReport(request) {
+  const length = Number(request.headers.get("content-length") || 0);
+  if (length > 16 * 1024) return new Response(null, { status: 413 });
+  let payload = null;
+  try {
+    payload = await request.json();
+  } catch {
+    payload = null;
+  }
+  const entry = (payload && (payload["csp-report"] || (Array.isArray(payload) ? payload[0] : payload))) || {};
+  const documentPath = (() => {
+    try { return new URL(String(entry["document-uri"] || "")).pathname.slice(0, 200); } catch { return ""; }
+  })();
+  const blockedSource = String(entry["blocked-uri"] || "").slice(0, 120);
+  let blockedOrigin = blockedSource;
+  try { blockedOrigin = new URL(blockedSource).origin; } catch { /* keep the short source */ }
+  logEvent("warn", "csp_report", {
+    path: documentPath,
+    directive: String(entry["violated-directive"] || entry["effective-directive"] || "").slice(0, 80),
+    blocked_origin: blockedOrigin,
+  });
+  return new Response(null, { status: 204, headers: { "Cache-Control": "no-store" } });
+}
+
+function mergeVary(headers) {  const existing = headers.get("Vary");
   const varies = new Set(existing ? existing.split(",").map((v) => v.trim()) : []);
   varies.add("Accept");
   varies.add("Accept-Encoding");
@@ -589,6 +616,13 @@ async function handleRequest(request, env, ctx) {
   if (pathname === CLIENT_ERRORS_PATH) {
     const { handleClientError } = await import('./client-errors.js');
     return handleClientError(request, env);
+  }
+
+  // CSP violation reports. Content is sanitized to a path and an origin; the
+  // report body is never stored or echoed.
+  if (pathname === CSP_REPORT_PATH) {
+    if (request.method !== "POST") return new Response("Method not allowed", { status: 405 });
+    return handleCspReport(request);
   }
 
   // Community timeline rows for the nightly sync job. Public and read-only,
