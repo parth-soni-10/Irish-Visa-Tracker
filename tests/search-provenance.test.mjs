@@ -138,3 +138,27 @@ test("search results distinguish tracker observations from official report rows 
   assert.ok(office.observed_data_through);
 })();
 });
+
+test('a number lookup logs its query shape and duration without the number', async () => {
+  const preview = JSON.parse(await fs.readFile(path.join(ROOT, 'data', 'search_preview.json'), 'utf8'));
+  const row = (preview.rows || []).find((entry) => Array.isArray(entry) && /^\d{6,}$/.test(String(entry[1])));
+  assert.ok(row, 'the preview needs a numeric application row');
+  const number = String(row[1]);
+
+  const lines = [];
+  const original = console.log;
+  console.log = (line) => { lines.push(String(line)); };
+  try {
+    await search({ query: number, mode: 'fuzzy', limit: 5 });
+  } finally {
+    console.log = original;
+  }
+
+  const event = lines
+    .map((line) => { try { return JSON.parse(line); } catch { return null; } })
+    .find((entry) => entry && entry.event === 'search_query');
+  assert.ok(event, 'search_query log is missing');
+  assert.equal(event.shape, 'number');
+  assert.ok(Number.isFinite(event.duration_ms));
+  assert.ok(!JSON.stringify(event).includes(number), 'the metric must not contain the application number');
+});

@@ -16,6 +16,36 @@
     status.textContent = message;
     status.classList.toggle('is-success', kind === 'success');
     status.classList.toggle('is-error', kind === 'error');
+    var summary = ensureSummary(form);
+    if (kind === 'error') {
+      summary.textContent = message;
+      summary.hidden = false;
+      try { summary.focus({ preventScroll: false }); } catch (error) { summary.focus(); }
+    } else {
+      summary.hidden = true;
+    }
+  }
+
+  // A long form needs one announced error summary at the top, not only a
+  // coloured line under the last field.
+  function ensureSummary(form) {
+    var summary = form.querySelector('.contact-error-summary');
+    if (summary) return summary;
+    summary = document.createElement('div');
+    summary.className = 'contact-error-summary';
+    summary.setAttribute('role', 'alert');
+    summary.setAttribute('tabindex', '-1');
+    summary.hidden = true;
+    form.insertBefore(summary, form.firstChild);
+    return summary;
+  }
+
+  function fieldLabel(form, field) {
+    if (field.id) {
+      var label = form.querySelector('label[for="' + field.id + '"]');
+      if (label) return label.textContent.replace(/\s+/g, ' ').trim().replace(/:$/, '');
+    }
+    return field.getAttribute('name') || 'field';
   }
 
   function validateTimeline(form) {
@@ -57,6 +87,22 @@
   prefillCorrection();
 
   forms.forEach(function(form) {
+    ensureSummary(form);
+    var invalidTimer = null;
+    form.addEventListener('invalid', function() {
+      if (invalidTimer) return;
+      invalidTimer = window.setTimeout(function() {
+        invalidTimer = null;
+        var names = Array.prototype.filter.call(form.elements, function(field) {
+          return field.willValidate && field.validationMessage && !field.validity.valid;
+        }).map(function(field) { return fieldLabel(form, field); });
+        if (!names.length) return;
+        var summary = ensureSummary(form);
+        summary.textContent = 'Please fix: ' + names.join(', ') + '.';
+        summary.hidden = false;
+        try { summary.focus({ preventScroll: false }); } catch (error) { summary.focus(); }
+      }, 0);
+    }, true);
     form.addEventListener('submit', function(event) {
       event.preventDefault();
       if (form.dataset.submitting === '1') return;

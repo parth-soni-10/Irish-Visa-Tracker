@@ -1717,6 +1717,11 @@
                         shareLookupResult(shareBtn);
                         return;
                     }
+                    var safeShareBtn = target && target.closest('[data-lookup-share-safe]');
+                    if (safeShareBtn) {
+                        shareLookupSummary(safeShareBtn);
+                        return;
+                    }
                     var printBtn = target && target.closest('[data-lookup-print]');
                     if (printBtn) {
                         // The print stylesheet stamps the copy date (site-chrome.js).
@@ -1902,6 +1907,12 @@
                 // Recent-search chips re-run the search they were saved from.
                 var recentRow = document.getElementById('recent-searches');
                 if (recentRow) recentRow.onclick = function(e) {
+                    var clear = e.target && e.target.closest ? e.target.closest('[data-recent-clear]') : null;
+                    if (clear) {
+                        try { localStorage.removeItem('visa-recent-searches'); } catch (error) { /* private mode */ }
+                        refreshRecentChips();
+                        return;
+                    }
                     var chip = e.target && e.target.closest ? e.target.closest('.recent-chip') : null;
                     if (!chip) return;
                     homeSearchTerm = chip.getAttribute('data-q') || '';
@@ -2180,6 +2191,13 @@
                 if (tabId === 'history' || tabId === 'tools') activeView = resolveTabView(tabId, activeView);
                 if (!(opts && opts.noUrl)) syncUrl('push');
                 syncTabControls(tabId);
+                // Announce the new section to screen readers: the visual tab
+                // state alone is invisible to them.
+                var tabAnnouncer = document.getElementById('tab-announcer');
+                if (tabAnnouncer) {
+                    var announced = TABS.find(function (item) { return item.id === tabId; });
+                    tabAnnouncer.textContent = announced ? 'Showing ' + announced.label + ' tab.' : '';
+                }
                 // Hold the outgoing height while the new tab paints; paintTabBody
                 // updates the cache and the reservation when it is done.
                 reserveTabHeight(tabId);
@@ -3044,7 +3062,7 @@
                     '" data-lookup-number="' + escapeHtml(number) + '">' +
                     '<div class="lookup-result-head"><div>' +
                     '<p class="lookup-result-kicker">Published decision</p>' +
-                    '<h3 class="lookup-result-title">Application <span class="mono">' + escapeHtml(number) + '</span></h3>' +
+                    '<h3 class="lookup-result-title" tabindex="-1">Application <span class="mono">' + escapeHtml(number) + '</span></h3>' +
                     // The answer in one sentence, before the metadata table.
                     '<p class="lookup-result-verdict"><strong>' + escapeHtml(decision) + '</strong> \u2014 ' +
                     escapeHtml(officeName(office)) + (decisionDate ? ', ' + escapeHtml(decisionDate) : '') + '</p>' +
@@ -3093,6 +3111,7 @@
                     escapeHtml(number) + '" data-lookup-share-office="' + escapeHtml(office) +
                     '" aria-label="Share result for application ' + escapeHtml(number) + '" aria-describedby="' + privacyId +
                     '">Share result</button>' +
+                    '<button type="button" class="btn secondary lookup-result-btn" data-lookup-share-safe="1" aria-label="Share a summary without the application number">Share summary</button>' +
                     // Six equally weighted buttons used to compete here, so the
                     // two that answer "what now?" were lost among them.
                     '<details class="lookup-result-more">' +
@@ -3454,6 +3473,11 @@
                     if (status) status.textContent = '';
                     box.innerHTML = fallbackNote + homeLookupNoResultHTML(term, metas);
                     trackAlertCtaView(term, 'lookup_empty', homeSearchOffice);
+                    var noResultHeading = box.querySelector('.home-lookup-empty h3, .home-lookup-empty h2');
+                    if (noResultHeading) {
+                        noResultHeading.setAttribute('tabindex', '-1');
+                        try { noResultHeading.focus({ preventScroll: true }); } catch (e) { noResultHeading.focus(); }
+                    }
                     var noResultWatch = box.querySelector('[data-home-noresult-watch]');
                     if (noResultWatch) noResultWatchButtonState(noResultWatch, noResultWatch.getAttribute('data-home-noresult-watch'));
                     return;
@@ -3469,6 +3493,11 @@
                     pwaInstallPromptHTML('post_search') +
                     '<p class="home-lookup-foot">Decision and report dates come from the office\'s published report. Always confirm details with the official source and your decision letter.</p>';
                 trackAlertCtaView(term, 'lookup_result', homeSearchOffice);
+                var firstResultHeading = box.querySelector('.lookup-result-title');
+                if (firstResultHeading) {
+                    firstResultHeading.setAttribute('tabindex', '-1');
+                    try { firstResultHeading.focus({ preventScroll: true }); } catch (e) { firstResultHeading.focus(); }
+                }
             }
 
             function lookupSetWatchButton(btn, saved) {
@@ -3599,6 +3628,44 @@
                     return;
                 }
                 copyLink();
+            }
+
+            // A share that is safe to post publicly: no application number and
+            // no office in the URL, just the tracker entry point.
+            function shareLookupSummary(btn) {
+                var card = btn.closest ? btn.closest('.lookup-result-card') : null;
+                var status = card ? resultStatusEl(card) : null;
+                var url = new URL(location.origin + '/');
+                url.search = '?tracker=visa&tab=search';
+                url.hash = '';
+                var text = 'Irish visa decisions are published by six offices. Check your application number on the Irish Visa Decision Tracker:';
+                var setStatus = function(message) {
+                    if (!status) return;
+                    status.textContent = message;
+                    status.classList.remove('is-error');
+                };
+                var shareText = text + ' ' + url.href;
+                var copySummary = function() {
+                    if (navigator.clipboard && navigator.clipboard.writeText) {
+                        navigator.clipboard.writeText(shareText).then(function() {
+                            setStatus('Summary copied. It contains no application number.');
+                        }).catch(function() {
+                            window.prompt('Copy this summary (no application number):', shareText);
+                        });
+                    } else {
+                        window.prompt('Copy this summary (no application number):', shareText);
+                    }
+                };
+                if (navigator.share && window.matchMedia && window.matchMedia('(pointer: coarse)').matches) {
+                    navigator.share({ title: 'Irish Visa Decision Tracker', text: text, url: url.href })
+                        .then(function() { setStatus('Shared. The summary contains no application number.'); })
+                        .catch(function(error) {
+                            if (error && error.name === 'AbortError') return;
+                            copySummary();
+                        });
+                    return;
+                }
+                copySummary();
             }
 
             function handleLookupWatch(btn) {
@@ -4087,9 +4154,9 @@
             function recentSearchesHTML() {
                 const list = getRecentSearches();
                 if (!list.length) return '';
-                return '<div class="recent-row"><span class="recent-label">Recent:</span>' +
+                return '<div class="recent-row"><span class="recent-label">Recent on this device:</span>' +
                     list.map(t => '<button type="button" class="recent-chip" data-q="' + escapeHtml(t) + '">' + escapeHtml(t) + '</button>').join('') +
-                    '</div>';
+                    '<button type="button" class="recent-clear" data-recent-clear aria-label="Clear recent searches on this device">Clear</button></div>';
             }
             function refreshRecentChips() {
                 const el = document.getElementById('recent-searches');
