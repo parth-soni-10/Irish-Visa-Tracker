@@ -14,6 +14,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { writeFileIfChanged } from './write-json.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const OUT = path.join(ROOT, 'data', 'search_index.json');
@@ -129,7 +130,7 @@ export function buildSearchIndex({ root = ROOT, outFile = OUT, shardDir = null }
     offices: officeList,
     rows,
   };
-  fs.writeFileSync(outFile, JSON.stringify(payload) + '\n');
+  writeFileIfChanged(outFile, JSON.stringify(payload) + '\n');
 
   // Shard the index per office. A search that already names one office can read
   // that small shard instead of parsing every archive, and a new file only
@@ -148,7 +149,7 @@ export function buildSearchIndex({ root = ROOT, outFile = OUT, shardDir = null }
         .map((row) => [row[1], row[2], row[3], row[4], row[5]]);
       const shard = { office: slug, generated_at: payload.generated_at, rows: shardRows };
       const text = JSON.stringify(shard) + '\n';
-      fs.writeFileSync(path.join(dir, slug + '.json'), text);
+      writeFileIfChanged(path.join(dir, slug + '.json'), text);
       manifest.offices.push({
         slug,
         file: slug + '.json',
@@ -156,7 +157,7 @@ export function buildSearchIndex({ root = ROOT, outFile = OUT, shardDir = null }
         bytes: Buffer.byteLength(text),
       });
     }
-    fs.writeFileSync(path.join(dir, 'manifest.json'), JSON.stringify(manifest) + '\n');
+    writeFileIfChanged(path.join(dir, 'manifest.json'), JSON.stringify(manifest) + '\n');
     // A retired office must not leave a stale shard behind.
     for (const entry of fs.readdirSync(dir)) {
       if (entry === 'manifest.json') continue;

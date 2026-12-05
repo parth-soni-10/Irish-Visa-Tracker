@@ -13,6 +13,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { writeJSONIfChanged } from './write-json.mjs';
 
 import { buildMonthlyReport } from '../functions/report-data.js';
 import { loadMonthlyData } from './monthly-pages.mjs';
@@ -116,7 +117,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   buildVerifiedSummaries()
     .then((payload) => {
       if (process.argv.includes('--write')) {
-        fs.writeFileSync(OUT, JSON.stringify(payload, null, 2) + '\n');
+        writeJSONIfChanged(OUT, payload);
       }
       console.log(`Verified summaries: ${payload.offices.length} office(s), ${payload.overall.decisions} decision(s).`);
     })
