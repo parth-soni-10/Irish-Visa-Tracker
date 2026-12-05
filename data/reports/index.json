@@ -430,7 +430,7 @@
     "abuja": [
       {
         "report_date": "2026-11-21",
-        "fetched_at": "2026-12-01T11:07:31.898Z",
+        "fetched_at": "2026-12-01T23:41:28.454Z",
         "decisions": 216,
         "approved": 90,
         "refused": 126,
@@ -805,7 +805,7 @@
     "ankara": [
       {
         "report_date": "2026-11-29",
-        "fetched_at": "2026-12-01T11:07:34.089Z",
+        "fetched_at": "2026-12-01T23:41:28.868Z",
         "decisions": 174,
         "approved": 142,
         "refused": 32,
