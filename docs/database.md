@@ -41,9 +41,13 @@ contains seeded submissions; never copy its rows into production.
 
 Created by migration 1: `submissions`, `wait_times`, `push_subscriptions`,
 `embassy_config`, `visa_type_rules`, `vac_transit_rules`, `rate_limits`,
-`conversion_events`, `prediction_feedback`, `client_errors`. Migrations 2 and 3 add the funnel columns and the
-community-timeline link to `prediction_feedback`. `schema_migrations` is created
-by the runner.
+`conversion_events`, `prediction_feedback`, `client_errors`. Migrations 2 and 3 add
+the funnel columns and the community-timeline link to `prediction_feedback`.
+`schema_migrations` is created by the runner.
+
+Migration 1's text is frozen, so it still creates `admin_tokens` and `api_metrics`;
+migration 5 drops them again. A fresh database passes through the same
+create-then-drop sequence as production, and ends without them.
 
 Migration 5 (`drop-unused-admin-tables`) removes `api_metrics`, `admin_audit`
 and `admin_tokens`. The retired admin API created them and was their only
