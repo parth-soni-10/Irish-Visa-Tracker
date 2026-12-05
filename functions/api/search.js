@@ -470,6 +470,32 @@ async function searchPost(context) {
       return invalid(`Unknown sort "${String(sort).slice(0, 24)}".`, { sort_options: SORT_OPTIONS });
     }
     
+    // A single application number is identical for every visitor and changes
+    // only when a new file is deployed. Cache that exact lookup at the edge for
+    // 60 seconds instead of rescanning the corpus for each visitor.
+    const numberLookup = hasQuery
+      && /^\d{6,}$/.test(String(query).trim())
+      && Object.keys(filters).length === 0
+      && limit <= 10
+      && offset === 0;
+    const edgeCache = typeof caches !== 'undefined' && caches.default ? caches.default : null;
+    const cacheKey = numberLookup && edgeCache
+      ? new Request(`https://search-cache.invalid/number/${encodeURIComponent(String(query).trim())}?limit=${limit}&sort=${encodeURIComponent(sort)}`, { method: 'GET' })
+      : null;
+    if (cacheKey) {
+      const hit = await edgeCache.match(cacheKey);
+      if (hit) {
+        return new Response(await hit.text(), {
+          status: 200,
+          headers: {
+            'Content-Type': 'application/json',
+            'Cache-Control': 'public, max-age=60, s-maxage=60',
+            'X-Search-Cache': 'HIT',
+          },
+        });
+      }
+    }
+
     // Load all decisions and their office-level provenance
     const loaded = await loadAllDecisions(request, env);
     const allDecisions = loaded.decisions;
@@ -525,7 +551,7 @@ async function searchPost(context) {
     const paginated = results.slice(offset, offset + limit)
       .map((row) => decorateResult(publicResult(row), offices[row.embassy] || {}));
     
-    return new Response(JSON.stringify({
+    const payload = {
       success: true,
       results: paginated,
       offices,
@@ -539,14 +565,27 @@ async function searchPost(context) {
       mode,
       filters,
       sort
-    }), { 
-      headers: { 
-        'Content-Type': 'application/json',
-        'Cache-Control': 'no-store, no-cache, must-revalidate, max-age=0',
-        'Pragma': 'no-cache',
-        'Expires': '0'
-      } 
-    });
+    };
+    const headers = cacheKey
+      ? {
+          'Content-Type': 'application/json',
+          'Cache-Control': 'public, max-age=60, s-maxage=60',
+          'X-Search-Cache': 'MISS'
+        }
+      : {
+          'Content-Type': 'application/json',
+          'Cache-Control': 'no-store, no-cache, must-revalidate, max-age=0',
+          'Pragma': 'no-cache',
+          'Expires': '0'
+        };
+    const response = new Response(JSON.stringify(payload), { headers });
+    if (cacheKey) {
+      const stored = new Response(JSON.stringify(payload), {
+        headers: { 'Content-Type': 'application/json', 'Cache-Control': 'public, max-age=60, s-maxage=60' }
+      });
+      await edgeCache.put(cacheKey, stored).catch(() => {});
+    }
+    return response;
     
   } catch (error) {
     console.error('Search error:', error);

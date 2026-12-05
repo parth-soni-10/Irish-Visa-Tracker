@@ -220,9 +220,16 @@ test("registration forces an update check and reloads after a worker change (+1 
   assert.match(registration, /controllerchange/);
 })();
   await (async () => {
-  for (const name of ['functions/api/search.js', 'functions/reports.js', 'functions/vfs-appointments.js']) {
+  for (const name of ['functions/reports.js', 'functions/vfs-appointments.js']) {
     const source = await read(name);
     assert.doesNotMatch(source, /public,\s*max-age/, name);
   }
+  const search = await read('functions/api/search.js');
+  // The only public cache is the edge copy of a number-only lookup, keyed by
+  // the number and limited to 60 seconds. Every other search response stays
+  // no-store.
+  assert.match(search, /numberLookup/);
+  assert.match(search, /X-Search-Cache/);
+  assert.doesNotMatch(search, /public,\s*max-age=(?!60\b)/);
 })();
 });

@@ -1329,7 +1329,9 @@ function renderG1Layout(rows, cats, activeCat) {
                 var chart = '<div class="g1-chart"><h3>Lag over time</h3>' +
                     '<div class="g1-lag" id="g1-lag" data-ac-label="average lag"></div>' +
                     '<div class="note2">Weekly mean of the verified observations in <code>data/stamp_1g.json</code>.</div></div>';
-                var histRows = rows.slice().reverse().map(function(r) {
+                var historyLimit = 120;
+                var orderedHistory = rows.slice().reverse();
+                var histRows = orderedHistory.slice(0, historyLimit).map(function(r) {
                     // A carried-forward row has no fresh read behind it: say so,
                     // so the plateau is not read as a checked day.
                     var carried = '';
@@ -1343,8 +1345,12 @@ function renderG1Layout(rows, cats, activeCat) {
                     return '<tr><td class="mono">' + r.run_date + '</td><td class="mono">' + r.processing_date + carried +
                         '</td><td>' + r.lag_days + '</td><td>' + r.lag_weeks.toFixed(2) + '</td></tr>';
                 }).join('');
+                var histNote = orderedHistory.length > historyLimit
+                    ? '<p class="small-note">Showing the ' + historyLimit + ' most recent observations of ' + orderedHistory.length +
+                        '. The full series is in <a href="data/stamp_1g.json"><code>stamp_1g.json</code></a>.</p>'
+                    : '';
                 var hist = '<div class="table-wrap"><table class="results-table"><thead><tr><th>Observed</th><th>ISD processing date</th><th>Lag (days)</th><th>Lag (weeks)</th></tr></thead>' +
-                    '<tbody>' + histRows + '</tbody></table></div>';
+                    '<tbody>' + histRows + '</tbody></table></div>' + histNote;
                 var note = '<div class="readme"><h3 class="readme-title">How this tracker works</h3>' +
                     '<p>Every day, an automated job reads the ISD renewal page, finds each stamp category\u2019s processing date, and appends one row per category to ' +
                     '<a href="data/stamp_1g.json" target="_blank" rel="noopener"><code>data/stamp_1g.json</code></a> in this repo. The rate and ETA above are a straight-line fit through that history - not a promise.</p></div>';
@@ -1507,12 +1513,18 @@ function renderPermitsLayout(rows, cats, activeCat) {
                     '<div class="card"><div class="label"><i data-lucide="flag"></i>ETA to today</div><div class="value">' +
                     (proj.ok && proj.etaDate ? ctx.fmtG1Date(proj.etaDate) + ' <span style="font-size:13px;font-weight:600;">(in ~' + proj.etaDays + 'd)</span>' : (proj.ok ? 'Stalled' : '-')) + '</div></div>' +
                     '</div>';
-                var histRows = rows.slice().reverse().map(function(r) {
+                var historyLimit = 120;
+                var orderedHistory = rows.slice().reverse();
+                var histRows = orderedHistory.slice(0, historyLimit).map(function(r) {
                     return '<tr><td class="mono">' + r.run_date + '</td><td>' + ctx.escapeHtml(r.category || '') +
                         '</td><td class="mono">' + r.processing_date + '</td><td>' + r.lag_days + '</td></tr>';
                 }).join('');
+                var histNote = orderedHistory.length > historyLimit
+                    ? '<p class="small-note">Showing the ' + historyLimit + ' most recent observations of ' + orderedHistory.length +
+                        '. The full series is in <a href="data/work_permits.json"><code>work_permits.json</code></a>.</p>'
+                    : '';
                 var hist = '<div class="table-wrap"><table class="results-table"><thead><tr><th>Observed</th><th>Category</th><th>Permit date</th><th>Lag (days)</th></tr></thead>' +
-                    '<tbody>' + histRows + '</tbody></table></div>';
+                    '<tbody>' + histRows + '</tbody></table></div>' + histNote;
                 var note = '<div class="readme"><h3 class="readme-title">How this tracker works</h3>' +
                     '<p>Every day, an automated job reads DETE\u2019s current processing dates and appends one row per permit category to ' +
                     '<a href="data/work_permits.json" target="_blank" rel="noopener"><code>data/work_permits.json</code></a> in this repo.</p></div>';
