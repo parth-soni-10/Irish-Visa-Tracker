@@ -1,6 +1,6 @@
 {
-  "note": "Shape of the live D1 database, recorded from the d1-export 2026-12-05 16:46 (after migration 7 reached production), with push_subscriptions removed by migration 8. A fresh runMigrations() must produce exactly this.",
-  "captured_from": "d1-export 2026-12-05 16:46 (ledger 1,2,3,4,5,6,7; 18 tables), minus push_subscriptions, which migration 8 drops (ledger 1,2,3,4,5,6,7,8; 17 tables)",
+  "note": "Expected D1 shape after migration 8, derived from the d1-export 2026-12-05 16:46 (after migration 7 reached production) minus push_subscriptions, which migration 8 drops. A fresh runMigrations() must produce exactly this; a post-deploy export should confirm it.",
+  "captured_from": "d1-export 2026-12-05 16:46 (ledger 1,2,3,4,5,6,7; 18 tables), minus push_subscriptions (migration 8); expected ledger 1,2,3,4,5,6,7,8 with 17 tables",
   "tables": {
     "client_errors": {
       "columns": [
@@ -1041,7 +1041,5 @@
         }
       ]
     }
-  },
-  "legacy_columns": {},
-  "legacy_note": "Columns that exist in production but that no current code writes. The only such columns were push_subscriptions.email and user_id; migration 8 drops that table, so none remain. Any other difference fails the test."
+  }
 }

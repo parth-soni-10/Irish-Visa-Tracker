@@ -21,7 +21,7 @@
   short cache; generated decisions are committed by the scraper workflow.
 - Digest: the tracker sends no email. The monthly report is announced as one
   post in the Telegram channel (`TELEGRAM_CHANNEL_ID`); per-application alerts
-  use Telegram or browser push.
+  use Telegram.
 - Scheduled work: GitHub Actions, because Pages Functions do not support cron
   triggers. Alert and digest endpoints require `X-Cron-Secret`.
 - Data workflows (scrape, track_1g, track_permits) publish to `main`
@@ -93,8 +93,8 @@ in `index.html` (filled by `injectStaticFreshness`) is the pattern to copy.
 
 See `docs/services.md` and `docs/monitoring.md` for variable names, current
 status and the safe secret procedure. Do not invent provider credentials.
-Telegram and push are the supported alert channels; the monthly report is a
-Telegram channel post, so there is no email or SMS delivery. SMS/WhatsApp are
+Telegram is the supported alert channel; the monthly report is a Telegram
+channel post, so there is no email or SMS delivery. SMS/WhatsApp are
 not part of the product.
 
 ## Workflows

@@ -22,8 +22,8 @@ The Abuja **31 August–6 September 2026** report, long listed as missing, was r
 
 - Application lookup, daily summaries, monthly reports and historical trends.
 - VFS Global appointment handoff for the India/Ireland VACs. VFS shows the booking calendar only after sign-in; the tracker links to the official portal and never claims availability.
-- PWA install and push notifications; the service worker keeps no fetch cache, so a fresh deploy is shown on the next load.
-- A browser-local watchlist (no account) plus anonymous Telegram and browser-push alerts; the Telegram daily/weekly digest covers linked bot applications only, with a preferred local delivery hour and timezone plus `/digest status` and `/digest preview`.
+- PWA install; the service worker keeps no fetch cache, so a fresh deploy is shown on the next load.
+- A browser-local watchlist (no account) plus anonymous Telegram alerts; the Telegram daily/weekly digest covers linked bot applications only, with a preferred local delivery hour and timezone plus `/digest status` and `/digest preview`.
 - A first-run activation path on the New Delhi dashboard: a prominent Telegram
   call to action, a persisted three-step checklist, and privacy-light
   conversion events (`/api/events`) that record only a fixed event vocabulary
@@ -41,10 +41,9 @@ The app degrades explicitly when a service is absent. See [`docs/services.md`](d
 The important variables are:
 
 - `APP_BASE_URL`, `SCRAPER_CRON_SECRET`
-- `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT`
 - `TELEGRAM_BOT_TOKEN`, `TELEGRAM_WEBHOOK_SECRET`; optional `TELEGRAM_BOT_USERNAME`, `TELEGRAM_CHANNEL_ID`, `TELEGRAM_CHANNEL_URL`
 
-The tracker sends no email. The monthly report is announced as one post in the Telegram channel, and per-application alerts go to Telegram or browser push, so there is no address to collect, verify or unsubscribe.
+The tracker sends no email. The monthly report is announced as one post in the Telegram channel, and per-application alerts go to Telegram, so there is no address to collect, verify or unsubscribe.
 
 ## Development and verification
 
@@ -99,7 +98,7 @@ Sentry was removed. `GET /api/health` is a readiness probe for D1 and static ass
 
 ## Scope decision: mobile
 
-The native iOS/Android app is **deferred**. The supported mobile product is the installable PWA, which keeps one codebase, one deployment and the existing push/notification path. The detailed native plan in `IMPLEMENTATION_PLAN.md` is retained as a future option only.
+The native iOS/Android app is **deferred**. The supported mobile product is the installable PWA, which keeps one codebase, one deployment and the existing Telegram alert path. The detailed native plan in `IMPLEMENTATION_PLAN.md` is retained as a future option only.
 
 ## Notes
 
