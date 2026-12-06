@@ -41,15 +41,21 @@ Record the result in the same file:
 
 ## Sign-off
 
-At the bottom of the report, add:
+The evidence script writes the report with the outcome
+`Result: pending — automated evidence only`. That is **not** a pass: it only
+records the tab order, focus target, zoom and forced-colour evidence. After
+the human list above, replace the block at the bottom of
+`docs/a11y/manual-YYYY-MM-DD.md` and record exactly one outcome:
 
 ```text
 Reviewed by: <name>
-Date:
-Browser / screen reader:
+Date: <YYYY-MM-DD>
+Browser / screen reader: <browser and screen reader>
 Result: pass | pass with notes | fail
-Notes:
+Notes: <the follow-up issue, for pass with notes>
 ```
 
-A pass with notes must list the follow-up issue. Do not delete the report; it is
-the evidence that the pass happened.
+`pass` is only valid when every box above was checked by that person;
+`pass with notes` must name the follow-up issue. Re-running the evidence
+script keeps a recorded sign-off instead of overwriting it, so the outcome is
+not lost. Do not delete the report; it is the evidence that the pass happened.

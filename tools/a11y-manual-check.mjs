@@ -130,8 +130,11 @@ async function main() {
   }
 
   fs.mkdirSync(OUT_DIR, { recursive: true });
-  const markdown = render(report);
   const file = path.join(OUT_DIR, `manual-${report.generated_at.slice(0, 10)}.md`);
+  // A person may have signed this report already. Re-running the evidence
+  // script must not erase a recorded outcome, so an existing sign-off section
+  // is carried into the new render instead of the pending template.
+  const markdown = render(report, existingSignOff(file));
   fs.writeFileSync(file, markdown);
   console.log(`Manual a11y evidence: ${path.relative(ROOT, file)}`);
   const failed = report.checks.filter((check) => !check.pass);
@@ -141,7 +144,42 @@ async function main() {
   }
 }
 
-function render(report) {
+const PENDING_SIGN_OFF = [
+  "- [ ] Tab through search -> result -> save/alert -> status without a trap.",
+  "- [ ] Escape closes the mobile menu and returns focus to the opener.",
+  "- [ ] A screen reader announces the result count, the result heading and any error.",
+  "- [ ] 200% zoom and 320 px: no clipping, no horizontal page scroll, all controls reachable.",
+  "- [ ] Windows High Contrast: decision states are still distinguishable without colour.",
+  "- [ ] Reduced motion: tab switches and charts do not animate when the preference is set.",
+  "",
+  "A person must review the list above; the script only records the tab order,",
+  "focus target, zoom and forced-colour evidence. Until that review happens the",
+  "outcome below stays `pending — automated evidence only`, which is not a pass.",
+  "",
+  "```text",
+  "Reviewed by:",
+  "Date:",
+  "Browser / screen reader:",
+  "Result: pending — automated evidence only",
+  "Notes:",
+  "```",
+].join('\n');
+
+/** The signed section from an earlier run of the same day's report, if any. */
+function existingSignOff(file) {
+  try {
+    const text = fs.readFileSync(file, 'utf8');
+    const marker = text.indexOf('## Human sign-off');
+    if (marker === -1) return null;
+    const section = text.slice(marker);
+    if (!/Reviewed by:/.test(section)) return null;
+    return section.split('\n').slice(1).join('\n').trim() || null;
+  } catch {
+    return null;
+  }
+}
+
+function render(report, signOff) {
   const lines = [];
   lines.push(`# Manual accessibility pass — ${report.generated_at.slice(0, 10)}`);
   lines.push('');
@@ -164,19 +202,13 @@ function render(report) {
     lines.push(`| ${index + 1} | ${stop.tag}${stop.id ? '#' + stop.id : ''} ${stop.className || ''} | ${String(stop.text || '').replace(/\r?\n/g, ' ').replace(/\|/g, '&#124;')} |`);
   });
   lines.push('');
-  lines.push('## Human sign-off (still required)');
+  lines.push('## Screenshots');
   lines.push('');
-  lines.push('- [ ] Tab through search -> result -> save/alert -> status without a trap.');
-  lines.push('- [ ] Escape closes the mobile menu and returns focus to the opener.');
-  lines.push('- [ ] A screen reader announces the result count, the result heading and any error.');
-  lines.push('- [ ] 200% zoom and 320 px: no clipping, no horizontal page scroll, all controls reachable.');
-  lines.push('- [ ] Windows High Contrast: decision states are still distinguishable without colour.');
-  lines.push('- [ ] Reduced motion: tab switches and charts do not animate when the preference is set.');
-  lines.push('');
-  lines.push('Screenshots:');
   for (const shot of report.screenshots) lines.push(`- ${shot}`);
   lines.push('');
-  lines.push('A person must review the list above. The script only records the tab order, focus target, zoom and forced-colour evidence.');
+  lines.push('## Human sign-off');
+  lines.push('');
+  lines.push(signOff || PENDING_SIGN_OFF);
   return lines.join('\n');
 }
 
