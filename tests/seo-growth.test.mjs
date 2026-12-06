@@ -182,7 +182,7 @@ test("daily summaries is scoped to New Delhi and links the cross-office view (+2
   assert.match(html, /<h1>New Delhi Ireland visa decisions by date<\/h1>/);
   assert.match(html, /<meta name="description" content="Day-by-day approved and refused counts from the Embassy of Ireland in New Delhi/);
   assert.match(html, /<strong>New Delhi only\.<\/strong>/);
-  assert.match(html, /href="\/irish-visa-decisions-today">latest Irish visa decisions today<\/a>/);
+  assert.match(html, /href="\/irish-visa-decisions-today">newest files by office<\/a>/);
   assert.match(html, /href="\/irish-visa-decisions-today#changes">what changed since the previous report<\/a>/);
   assert.match(html, /<section id="recent-days">/);
   assert.match(html, /class="office-table stack-table"/);
@@ -231,7 +231,7 @@ test("daily summaries is scoped to New Delhi and links the cross-office view (+2
   assert.match(html, /href="\/approved-or-refused#after-approval">after approval<\/a>/);
   assert.match(html, /href="\/approved-or-refused#after-refusal">after a refusal<\/a>/);
   assert.match(html, /href="\/find-my-office">find my office<\/a>/);
-  assert.match(html, /href="\/irish-visa-decisions-today">cross-office file dates<\/a>/);
+  assert.match(html, /href="\/irish-visa-decisions-today">newest file from each office<\/a>/);
 
   const block = html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/);
   assert.ok(block, "Help JSON-LD is missing");

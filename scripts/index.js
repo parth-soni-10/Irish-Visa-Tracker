@@ -2592,7 +2592,7 @@
                     '</div>' +
                     '<nav class="home-task-strip" aria-label="Start here">' +
                     '<span class="home-task-strip-label">Start here</span>' +
-                    '<a href="/irish-visa-decisions-today">Today’s decisions</a>' +
+                    '<a href="/irish-visa-decisions-today">Newest files by office</a>' +
                     '<a href="/new-delhi-visa-decisions">New Delhi decisions</a>' +
                     '<a href="/help#check-status">Check application status</a>' +
                     '<a href="/reports">Official reports</a>' +

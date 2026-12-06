@@ -395,7 +395,7 @@ test("every archived report gets a source-linked permalink and no duplicate snap
   assert.match(reportsIndex, /Official sources/i);
   assert.match(reportsIndex, /Dates and provenance/);
   assert.match(reportsIndex, /href="\/new-delhi-visa-decisions">New Delhi visa decisions<\/a>/);
-  assert.match(reportsIndex, /href="\/irish-visa-decisions-today">Latest Irish visa decisions today<\/a>/);
+  assert.match(reportsIndex, /href="\/irish-visa-decisions-today">Newest files by office<\/a>/);
   assert.match(reportsIndex, /href="\/irish-visa-decisions-today#changes">What changed since the previous report<\/a>/);
 
   // The wide report tables stack on phones, so every value cell needs its
