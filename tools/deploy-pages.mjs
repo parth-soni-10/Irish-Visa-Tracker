@@ -1633,13 +1633,17 @@ export function injectLatestReports(options = {}) {
         : '') +
       `<dt>Observation lag</dt><dd>${escapeHtml(lagText)}</dd></dl></details></td></tr>`;
   }).join('\n            ');
-  let html = fs.readFileSync(pagePath, 'utf8').replace(
-    /(<tbody[^>]*data-latest-reports[^>]*>)[\s\S]*?(<\/tbody>)/i,
-    `$1${rows}$2`,
-  );
+  const page = fs.readFileSync(pagePath, 'utf8');
+  const tablePattern = /(<tbody[^>]*data-latest-reports[^>]*>)([\s\S]*?)(<\/tbody>)/i;
+  const table = page.match(tablePattern);
+  // Rebuilding identical rows does not generate a new table, so keep the stamp:
+  // a no-op build must leave the page byte-identical instead of dirtying it.
+  const previousStamp = (page.match(/<time[^>]*id="latest-reports-generated"[^>]*datetime="([^"]+)"/i) || [])[1] || '';
+  const unchanged = Boolean(table) && table[2] === rows;
+  let html = table ? page.replace(tablePattern, `$1${rows}$3`) : page;
   // The table is assembled now, not when the scraper last ran. Keep the build
   // time distinct from the manifest/pipeline timestamp.
-  const generatedAt = new Date().toISOString();
+  const generatedAt = unchanged && previousStamp ? previousStamp : new Date().toISOString();
   if (generatedAt) {
     html = html.replace(
       /<time[^>]*id="latest-reports-generated"[^>]*>[\s\S]*?<\/time>/i,

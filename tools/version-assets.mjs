@@ -43,13 +43,19 @@ function walkFiles(dir, out = []) {
   return out;
 }
 
+// Text assets are hashed as LF text. A Windows checkout carries CRLF and a CI
+// checkout carries LF, so hashing raw bytes made the asset version, the inlined
+// CSS and therefore functions/_csp-inline-style.js differ per platform on every
+// build. Line endings are not content.
+const TEXT_ASSETS = new Set(['.css', '.js', '.svg', '.json', '.txt', '.xml', '.html']);
+
 function hashableBuffer(file) {
   const buffer = fs.readFileSync(file);
   const ext = path.extname(file).toLowerCase();
-  if (ext !== '.css' && ext !== '.js') return buffer;
+  if (!TEXT_ASSETS.has(ext)) return buffer;
   // Make repeated runs idempotent: an existing ?v= is build metadata, not
   // source content.
-  return buffer.toString('utf8').replace(/\?v=[a-f0-9]{6,}/g, '');
+  return buffer.toString('utf8').replace(/\r\n/g, '\n').replace(/\?v=[a-f0-9]{6,}/g, '');
 }
 
 export function contentVersion(distDir) {

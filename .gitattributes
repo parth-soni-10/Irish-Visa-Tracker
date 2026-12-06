@@ -1,0 +1,26 @@
+# Normalise text to LF in the working tree. The build derives the static asset
+# version from file bytes, inlines CSS and publishes the CSP hash of that inlined
+# text, so a CRLF checkout produced different bytes from CI and dirtied the tree
+# on every `npm run build`.
+* text=auto eol=lf
+
+# Source artifacts are checksummed byte-for-byte and their names carry the
+# digest; never convert them.
+data/source-artifacts/** -text
+
+# Binary assets stay byte-identical.
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.webp binary
+*.gif binary
+*.ico binary
+*.woff binary
+*.woff2 binary
+*.ttf binary
+*.otf binary
+*.pdf binary
+*.zip binary
+*.gz binary
+*.br binary
+*.tar binary

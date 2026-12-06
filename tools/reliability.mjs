@@ -512,7 +512,10 @@ export function buildRunSlo(dataDir = DATA, now = Date.now()) {
     };
   });
   return {
-    generated_at: isoNow(now),
+    // Derived from the ledger's newest attempt rather than the clock: rebuilding
+    // the same ledger must not rewrite this file, and "generated at" means the
+    // state the summary covers.
+    generated_at: maxIso(attempts.map((attempt) => attempt.attempted_at)) || '',
     offices,
     streams,
     dispatch: dispatchSlo(dataDir, now),
