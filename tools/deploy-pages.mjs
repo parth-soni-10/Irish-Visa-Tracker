@@ -22,7 +22,7 @@ import { injectStatusQuality } from './status-quality.mjs';
 import { injectFeedLinks } from './feed-links.mjs';
 import { buildSocialCards } from './social-cards.mjs';
 import { injectSurfaceOg } from './surface-og.mjs';
-import { buildLastmodMap, updateSitemap } from './sitemap-lastmod.mjs';
+import { buildLastmodMap, formatLastmodResult, updateSitemap } from './sitemap-lastmod.mjs';
 import { splitSitemap } from './sitemap-index.mjs';
 import { officeAnalysis, officeAnalysisHtml } from './office-analysis.mjs';
 import { injectDailyRecent } from './daily-recent.mjs';
@@ -2015,7 +2015,7 @@ async function main() {
     buildLastmodMap(assetsRootDir),
     distDir,
   );
-  console.log(`Sitemap lastmod: ${lastmod.updated} URL(s), ${lastmod.removed} static URL(s) without lastmod.`);
+  console.log(formatLastmodResult(lastmod));
 
   const sitemapIndex = splitSitemap(distDir, { siteOrigin: SITE_ORIGIN });
   console.log(`Sitemap index: ${sitemapIndex.total} URL(s) — `

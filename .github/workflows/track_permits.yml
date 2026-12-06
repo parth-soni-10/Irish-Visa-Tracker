@@ -74,4 +74,4 @@ jobs:
         run: >-
           bash tools/publish-data-pr.sh
           "permits: record $(date -u +%F) processing dates"
-          data/work_permits.json data/stream-freshness.json data/ingest-ledger.json data/ingest-attempts.json
+          data/work_permits.json data/stream-freshness.json data/run-slo.json data/ingest-ledger.json data/ingest-attempts.json

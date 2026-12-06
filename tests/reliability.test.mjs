@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
+import { fileURLToPath } from 'node:url';
 
 import {
   appendIngestAttempt,
@@ -10,6 +11,7 @@ import {
   ledgerSummary,
   loadStreamFreshness,
   streamStatus,
+  writeRunSlo,
   writeStreamFreshness,
 } from '../tools/reliability.mjs';
 import { streamsHTML } from '../tools/reliability-ui.mjs';
@@ -20,6 +22,26 @@ function tempData() {
   fs.mkdirSync(path.join(dir, 'data'), { recursive: true });
   return path.join(dir, 'data');
 }
+
+test('recording an attempt rebuilds the run SLO deterministically from the ledger', () => {
+  const dir = tempData();
+  const source = fileURLToPath(new URL('../data/', import.meta.url));
+  for (const name of fs.readdirSync(source)) {
+    if (name.endsWith('.json')) fs.copyFileSync(path.join(source, name), path.join(dir, name));
+  }
+  const attemptedAt = '2026-12-06T12:00:00.000Z';
+  appendIngestAttempt({ stream: 'stamp-1g', outcome: 'success', attempted_at: attemptedAt }, { dataDir: dir });
+
+  const slo = writeRunSlo(dir);
+  const file = path.join(dir, 'run-slo.json');
+  const first = fs.readFileSync(file, 'utf8');
+  assert.equal(slo.generated_at, attemptedAt);
+
+  // A second build over the same ledger must not rewrite the file; this is the
+  // property the build-clean gate relies on.
+  writeRunSlo(dir);
+  assert.equal(fs.readFileSync(file, 'utf8'), first);
+});
 
 test('a recent verified stamp row is current', () => {
   const now = Date.parse('2026-12-01T20:00:00Z');

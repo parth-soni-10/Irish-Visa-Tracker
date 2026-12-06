@@ -191,12 +191,32 @@ export function buildLastmodMap(assetsRoot = ROOT) {
   return map;
 }
 
+/** Paths that `_redirects` answers with a 301 or 302. A sitemap must list the
+ *  target, not a URL that redirects, and the old `.html` file often still sits
+ *  next to the rule, so a file-existence check alone keeps re-adding retired
+ *  routes. Only exact rules count: a splat such as `/api/*` does not shadow a
+ *  page. */
+function redirectedPaths(root) {
+  const file = path.join(root, '_redirects');
+  const paths = new Set();
+  if (!fs.existsSync(file)) return paths;
+  for (const line of fs.readFileSync(file, 'utf8').split(/\r?\n/)) {
+    const match = line.match(/^\s*(\/[^\s*#]*)\s+\S+\s+(?:301|302)\s*$/);
+    if (!match) continue;
+    paths.add(match[1].replace(/\/+$/, '') || '/');
+  }
+  return paths;
+}
+
 /** A sitemap URL is only publishable when the build emitted the page it
- *  points at. Report indexes can repeat a date (the audit dedupes those), and
- *  the newest monthly report lives at /monthly-report instead of an archive
- *  page, so the lastmod map is a candidate list, not a page list. */
-function routeExists(pathname, root) {
+ *  points at, and when `_redirects` does not answer that same URL with a
+ *  redirect: a redirecting entry is a soft error, not a page. Report indexes
+ *  can repeat a date (the audit dedupes those), and the newest monthly report
+ *  lives at /monthly-report instead of an archive page, so the lastmod map is
+ *  a candidate list, not a page list. */
+function routeExists(pathname, root, redirects = new Set()) {
   const clean = decodeURIComponent(String(pathname || '/')).replace(/\/+$/, '') || '/';
+  if (redirects.has(clean)) return false;
   if (clean === '/') return fs.existsSync(path.join(root, 'index.html'));
   const rel = clean.slice(1);
   if (/\.[a-z0-9]+$/i.test(clean)) return fs.existsSync(path.join(root, rel));
@@ -204,11 +224,27 @@ function routeExists(pathname, root) {
     || fs.existsSync(path.join(root, rel, 'index.html'));
 }
 
+const UNCHANGED = { updated: 0, pruned: 0, withoutLastmod: 0, added: 0 };
+
+export function formatLastmodResult(result) {
+  return `Sitemap lastmod: ${result.updated} URL(s), ${result.pruned} pruned, `
+    + `${result.withoutLastmod} without lastmod, ${result.added} added.`;
+}
+
 export function updateSitemap(file, map, pageRoot = ROOT) {
-  if (!fs.existsSync(file)) return { updated: 0, removed: 0, added: 0 };
+  if (!fs.existsSync(file)) return { ...UNCHANGED };
   let xml = fs.readFileSync(file, 'utf8');
+  // After `splitSitemap` the deployed file is an index of four children. Its
+  // children own the URLs; appending urlset entries here would corrupt it, so
+  // a `--dist` run on an already-built tree is a no-op instead.
+  if (/<sitemapindex[\s>]/.test(xml)) return { ...UNCHANGED };
+  const redirects = redirectedPaths(pageRoot);
   let updated = 0;
-  let removed = 0;
+  // Two different events, two different counters: a route can leave the
+  // sitemap because it is not publishable, or stay without a lastmod. Mixing
+  // them made a 24-URL shrink read like "24 URLs have no lastmod".
+  let pruned = 0;
+  let withoutLastmod = 0;
   let added = 0;
 
   // Track which paths from the map are already in the sitemap
@@ -218,8 +254,8 @@ export function updateSitemap(file, map, pageRoot = ROOT) {
       try { return new URL(loc).pathname; } catch { return loc; }
     })();
     seenPaths.add(pathname);
-    if (!routeExists(pathname, pageRoot)) {
-      removed += 1;
+    if (!routeExists(pathname, pageRoot, redirects)) {
+      pruned += 1;
       return '';
     }
     const lastmod = map.get(pathname);
@@ -227,7 +263,7 @@ export function updateSitemap(file, map, pageRoot = ROOT) {
     if ( lastmod) {
       body = `${body.replace(/\s*$/, '')}\n    <lastmod>${lastmod}</lastmod>\n  `;
     } else {
-      removed += 1;
+      withoutLastmod += 1;
     }
     updated += 1;
     return `<url>\n    <loc>${loc}</loc>${body}</url>`;
@@ -236,7 +272,7 @@ export function updateSitemap(file, map, pageRoot = ROOT) {
   // Add missing URLs from the map that aren't in the sitemap
   const newUrls = [];
   for (const [pathname, lastmod] of map.entries()) {
-    if (!seenPaths.has(pathname) && routeExists(pathname, pageRoot)) {
+    if (!seenPaths.has(pathname) && routeExists(pathname, pageRoot, redirects)) {
       const loc = new URL(pathname, SITE_ORIGIN).toString();
       const lastmodTag = lastmod ? `\n    <lastmod>${lastmod}</lastmod>` : '';
       newUrls.push(`  <url>\n    <loc>${loc}</loc>${lastmodTag}\n  </url>`);
@@ -249,7 +285,7 @@ export function updateSitemap(file, map, pageRoot = ROOT) {
   }
 
   writeFileIfChanged(file, xml);
-  return { updated, removed, added };
+  return { updated, pruned, withoutLastmod, added };
 }
 
 const isMain = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
@@ -260,5 +296,5 @@ if (isMain) {
     : path.join(ROOT, 'sitemap.xml');
   const map = buildLastmodMap(ROOT);
   const result = updateSitemap(file, map, dist ? path.join(ROOT, '.pages-dist') : ROOT);
-  console.log(`Sitemap lastmod: ${result.updated} URL(s), ${result.removed} static URL(s) without lastmod.`);
+  console.log(formatLastmodResult(result));
 }
