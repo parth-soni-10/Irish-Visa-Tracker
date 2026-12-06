@@ -140,7 +140,9 @@ test('a carried day is current within the weekly 1G source cadence', () => {
     now: Date.parse('2026-12-03T00:17:00Z'),
   });
   assert.equal(status.status, 'ok');
-  assert.equal(status.last_success_at, '2026-12-03T01:44:16.000Z');
+  // The attempt ran after the last read, but it cannot stand in for one: the
+  // success clock is the verified row, not the attempt that wrote placeholders.
+  assert.equal(status.last_success_at, '2026-12-02T17:00:00.000Z');
   assert.equal(status.last_verified_at, '2026-12-02T17:00:00.000Z');
   assert.equal(status.failure_reason, '');
   assert.equal(staleStreams({ streams: [status] }, Date.parse('2026-12-03T00:17:00Z')).length, 0);
@@ -156,17 +158,29 @@ test('a carried day is current within the weekly 1G source cadence', () => {
 });
 
 test('carried-forward rows never prove the source was read', () => {
-  const status = streamStatus({
-    id: 'stamp-1g',
-    name: 'Stamp 1G',
-    cadence_days: 1,
-    kind: 'stamp',
-  }, {
-    rows: [{ run_date: '2026-12-01', run_time: '17:00:00', category: '1G', carried_forward: true }],
+  const stamp1g = { id: 'stamp-1g', name: 'Stamp 1G', cadence_days: 7, kind: 'stamp' };
+  const carriedOnly = [
+    { run_date: '2026-12-01', run_time: '17:00:00', category: '1G', carried_forward: true },
+  ];
+  const status = streamStatus(stamp1g, {
+    rows: carriedOnly,
     now: Date.parse('2026-12-01T20:00:00Z'),
   });
   assert.equal(status.status, 'unknown');
   assert.equal(status.last_success_at, '');
+
+  // A successful attempt only proves the job ran. ISD answers a blocked run
+  // with these placeholders, so the attempt must not turn the stream green.
+  const withSuccessAttempt = streamStatus(stamp1g, {
+    rows: carriedOnly,
+    attempt: { attempted_at: '2026-12-01T18:10:00.000Z', outcome: 'success' },
+    now: Date.parse('2026-12-01T20:00:00Z'),
+  });
+  assert.equal(withSuccessAttempt.last_verified_at, '');
+  assert.equal(withSuccessAttempt.last_success_at, '');
+  assert.notEqual(withSuccessAttempt.status, 'ok');
+  assert.equal(withSuccessAttempt.stale, true);
+  assert.equal(staleStreams({ streams: [withSuccessAttempt] }, Date.parse('2026-12-01T20:00:00Z')).length, 1);
 });
 
 test('a failed attempt newer than success is visible with its reason', () => {
