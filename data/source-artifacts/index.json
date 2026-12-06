@@ -10,7 +10,40 @@
       "report_date": "2026-11-30",
       "source_checksum": "cf96197d7c348895",
       "file": "source-artifacts/new-delhi/20261201T234057Z-27b2e79f132c6ede41983ef3d994c76015c5911b7c025206482641401618bc94.ods",
-      "first_seen_at": "2026-12-01T23:40:57Z"
+      "first_seen_at": "2026-12-01T23:40:57Z",
+      "replayed_at": "2026-12-06T11:53:19.076Z",
+      "parser_version": "replay-2026-12-01",
+      "replay_checksum": "cf96197d7c348895",
+      "replay_status": "mismatch",
+      "replay_diff": {
+        "missing": 0,
+        "extra": 44632,
+        "changed": 0,
+        "sample_missing": [],
+        "sample_extra": [
+          "48850812",
+          "48851162",
+          "48851552",
+          "50377291",
+          "53698062",
+          "53698372",
+          "55450002",
+          "55450682",
+          "55451012",
+          "56087301",
+          "56087861",
+          "60377682",
+          "60395562",
+          "61602492",
+          "61603892",
+          "62008542",
+          "63611852",
+          "63690452",
+          "63837932",
+          "64859912"
+        ],
+        "sample_changed": []
+      }
     },
     {
       "office": "beijing",
@@ -21,10 +54,42 @@
       "fetched_at": "2026-12-01T23:41:25.430Z",
       "report_date": "2026-11-22",
       "source_checksum": "83171c1b4f6a9eb5",
-      "parser_version": "scrape-embassies-2026-12-01",
+      "parser_version": "replay-2026-12-01",
       "schema_version": 1,
       "file": "source-artifacts/beijing/20261201T234125Z-f1b7240ebc593ffe5b1306cbc3aca2aed733d7922e3a8033aeb251a72fe19bf6.pdf",
-      "first_seen_at": "2026-12-01T23:41:25.430Z"
+      "first_seen_at": "2026-12-01T23:41:25.430Z",
+      "replayed_at": "2026-12-06T11:53:20.315Z",
+      "replay_checksum": "83171c1b4f6a9eb5",
+      "replay_status": "mismatch",
+      "replay_diff": {
+        "missing": 0,
+        "extra": 14425,
+        "changed": 0,
+        "sample_missing": [],
+        "sample_extra": [
+          "44078322",
+          "47351472",
+          "52110562",
+          "52190702",
+          "54120502",
+          "55420572",
+          "56681332",
+          "57039802",
+          "58245882",
+          "67462402",
+          "68101212",
+          "68891262",
+          "69181102",
+          "69720022",
+          "69826042",
+          "70132772",
+          "70361002",
+          "70431172",
+          "70477102",
+          "70478392"
+        ],
+        "sample_changed": []
+      }
     },
     {
       "office": "abu-dhabi",
@@ -35,10 +100,21 @@
       "fetched_at": "2026-12-01T23:41:28.192Z",
       "report_date": "2026-11-27",
       "source_checksum": "100e6e1dc1bfb8e4",
-      "parser_version": "scrape-embassies-2026-12-01",
+      "parser_version": "replay-2026-12-01",
       "schema_version": 1,
       "file": "source-artifacts/abu-dhabi/20261201T234128Z-ef845692ec5807a43d7f2571aec99ae3b539e1e56091433cfa04d8c48c223cf8.pdf",
-      "first_seen_at": "2026-12-01T23:41:28.192Z"
+      "first_seen_at": "2026-12-01T23:41:28.192Z",
+      "replayed_at": "2026-12-06T11:53:20.358Z",
+      "replay_checksum": "100e6e1dc1bfb8e4",
+      "replay_status": "match",
+      "replay_diff": {
+        "missing": 0,
+        "extra": 0,
+        "changed": 0,
+        "sample_missing": [],
+        "sample_extra": [],
+        "sample_changed": []
+      }
     },
     {
       "office": "abuja",
@@ -49,10 +125,21 @@
       "fetched_at": "2026-12-01T23:41:28.454Z",
       "report_date": "2026-11-21",
       "source_checksum": "60dfa42d389e682d",
-      "parser_version": "scrape-embassies-2026-12-01",
+      "parser_version": "replay-2026-12-01",
       "schema_version": 1,
       "file": "source-artifacts/abuja/20261201T234128Z-9a5b938374486ee4b80ff00cfb21a5d674fbdd90f67ae237c9a7463545b09b38.pdf",
-      "first_seen_at": "2026-12-01T23:41:28.454Z"
+      "first_seen_at": "2026-12-01T23:41:28.454Z",
+      "replayed_at": "2026-12-06T11:53:20.410Z",
+      "replay_checksum": "60dfa42d389e682d",
+      "replay_status": "match",
+      "replay_diff": {
+        "missing": 0,
+        "extra": 0,
+        "changed": 0,
+        "sample_missing": [],
+        "sample_extra": [],
+        "sample_changed": []
+      }
     },
     {
       "office": "ankara",
@@ -63,10 +150,21 @@
       "fetched_at": "2026-12-01T23:41:28.868Z",
       "report_date": "2026-11-29",
       "source_checksum": "19965b3872c62d14",
-      "parser_version": "scrape-embassies-2026-12-01",
+      "parser_version": "replay-2026-12-01",
       "schema_version": 1,
       "file": "source-artifacts/ankara/20261201T234128Z-e8be270b792efa3be146de8c0ed3775baa4019293a3bbacfd057eb753b8bcf7b.pdf",
-      "first_seen_at": "2026-12-01T23:41:28.868Z"
+      "first_seen_at": "2026-12-01T23:41:28.868Z",
+      "replayed_at": "2026-12-06T11:53:34.644Z",
+      "replay_checksum": "19965b3872c62d14",
+      "replay_status": "match",
+      "replay_diff": {
+        "missing": 0,
+        "extra": 0,
+        "changed": 0,
+        "sample_missing": [],
+        "sample_extra": [],
+        "sample_changed": []
+      }
     },
     {
       "office": "new-delhi",
@@ -78,7 +176,40 @@
       "report_date": "2026-12-01",
       "source_checksum": "2d113e25b739e5d5",
       "file": "source-artifacts/new-delhi/20261202T084814Z-e736a5f869a9f1a2004d5678a7f72bedbd1a1969b2cdcba066875be7c2bb9303.ods",
-      "first_seen_at": "2026-12-02T08:48:14Z"
+      "first_seen_at": "2026-12-02T08:48:14Z",
+      "replayed_at": "2026-12-06T11:53:35.920Z",
+      "parser_version": "replay-2026-12-01",
+      "replay_checksum": "2d113e25b739e5d5",
+      "replay_status": "mismatch",
+      "replay_diff": {
+        "missing": 0,
+        "extra": 44785,
+        "changed": 0,
+        "sample_missing": [],
+        "sample_extra": [
+          "48850812",
+          "48851162",
+          "48851552",
+          "50377291",
+          "53698062",
+          "53698372",
+          "55450002",
+          "55450682",
+          "55451012",
+          "56087301",
+          "56087861",
+          "60377682",
+          "60395562",
+          "61602492",
+          "61603892",
+          "62008542",
+          "63611852",
+          "63690452",
+          "63837932",
+          "64859912"
+        ],
+        "sample_changed": []
+      }
     },
     {
       "office": "beijing",
@@ -89,10 +220,21 @@
       "fetched_at": "2026-12-02T08:48:37.150Z",
       "report_date": "2026-12-01",
       "source_checksum": "d985cedd8bc27d48",
-      "parser_version": "scrape-embassies-2026-12-01",
+      "parser_version": "replay-2026-12-01",
       "schema_version": 1,
       "file": "source-artifacts/beijing/20261202T084837Z-dba4888510cabb3cf8b6bd50815eecc964e12ca3101de90189a6a56f387ad400.ods",
-      "first_seen_at": "2026-12-02T08:48:37.150Z"
+      "first_seen_at": "2026-12-02T08:48:37.150Z",
+      "replayed_at": "2026-12-06T11:53:36.554Z",
+      "replay_checksum": "d985cedd8bc27d48",
+      "replay_status": "match",
+      "replay_diff": {
+        "missing": 0,
+        "extra": 0,
+        "changed": 0,
+        "sample_missing": [],
+        "sample_extra": [],
+        "sample_changed": []
+      }
     },
     {
       "office": "new-delhi",
@@ -104,7 +246,40 @@
       "report_date": "2026-12-02",
       "source_checksum": "53c8d31b6d4a778a",
       "file": "source-artifacts/new-delhi/20261203T080317Z-5fd28ea149581f6d7755866636161555949ed089def7801e09a12d2c65521125.ods",
-      "first_seen_at": "2026-12-03T08:03:17Z"
+      "first_seen_at": "2026-12-03T08:03:17Z",
+      "replayed_at": "2026-12-06T11:53:37.861Z",
+      "parser_version": "replay-2026-12-01",
+      "replay_checksum": "53c8d31b6d4a778a",
+      "replay_status": "mismatch",
+      "replay_diff": {
+        "missing": 0,
+        "extra": 44973,
+        "changed": 0,
+        "sample_missing": [],
+        "sample_extra": [
+          "48850812",
+          "48851162",
+          "48851552",
+          "50377291",
+          "53698062",
+          "53698372",
+          "55450002",
+          "55450682",
+          "55451012",
+          "56087301",
+          "56087861",
+          "60377682",
+          "60395562",
+          "61602492",
+          "61603892",
+          "62008542",
+          "63611852",
+          "63690452",
+          "63837932",
+          "64859912"
+        ],
+        "sample_changed": []
+      }
     },
     {
       "office": "new-delhi",
@@ -116,7 +291,19 @@
       "report_date": "2026-12-03",
       "source_checksum": "4c30c273e25db95a",
       "file": "source-artifacts/new-delhi/20261204T084602Z-c7dd9fae262146cee5773a33e80877af01cf08ee8fae325dd6e6fed9fecaeeb9.ods",
-      "first_seen_at": "2026-12-04T08:46:02Z"
+      "first_seen_at": "2026-12-04T08:46:02Z",
+      "replayed_at": "2026-12-06T11:53:39.217Z",
+      "parser_version": "replay-2026-12-01",
+      "replay_checksum": "4c30c273e25db95a",
+      "replay_status": "match",
+      "replay_diff": {
+        "missing": 0,
+        "extra": 0,
+        "changed": 0,
+        "sample_missing": [],
+        "sample_extra": [],
+        "sample_changed": []
+      }
     },
     {
       "office": "abu-dhabi",
@@ -127,10 +314,21 @@
       "fetched_at": "2026-12-04T15:14:57.508Z",
       "report_date": "2026-12-04",
       "source_checksum": "b1ccebddb8591295",
-      "parser_version": "scrape-embassies-2026-12-01",
+      "parser_version": "replay-2026-12-01",
       "schema_version": 1,
       "file": "source-artifacts/abu-dhabi/20261204T151457Z-09151720f778e1b076fda166db0fad8d7dd1a05e73cefa40682c007ba09bea55.pdf",
-      "first_seen_at": "2026-12-04T15:14:57.508Z"
+      "first_seen_at": "2026-12-04T15:14:57.508Z",
+      "replayed_at": "2026-12-06T11:53:39.295Z",
+      "replay_checksum": "b1ccebddb8591295",
+      "replay_status": "match",
+      "replay_diff": {
+        "missing": 0,
+        "extra": 0,
+        "changed": 0,
+        "sample_missing": [],
+        "sample_extra": [],
+        "sample_changed": []
+      }
     }
   ]
 }
