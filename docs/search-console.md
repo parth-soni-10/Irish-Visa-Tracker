@@ -216,7 +216,7 @@ not repeat it as if it were new work.
   live current-month page.
 - **Crawl access:** `npm run audit:bots` passed 21/21 checks with Googlebot,
   Bingbot and YandexBot user agents: homepage, `robots.txt`, `sitemap.xml`,
-  today, VFS, all-pages and the IndexNow key all returned HTTP 200 with no
+  today, VFS, the sitemap and the IndexNow key all returned HTTP 200 with no
   `cf-mitigated` challenge. That is a point-in-time fetch check, not a
   Cloudflare firewall-event review. The homepage is deliberately
   `no-store, no-cache, must-revalidate, max-age=0`; the sitemap is
@@ -290,7 +290,7 @@ page. Record the request date beside each URL.
 
 1. `https://irishvisaupdatetracker.pages.dev/`
 2. `https://irishvisaupdatetracker.pages.dev/irish-visa-decisions-today`
-3. `https://irishvisaupdatetracker.pages.dev/all-pages`
+3. `https://irishvisaupdatetracker.pages.dev/sitemap.xml`
 4. `https://irishvisaupdatetracker.pages.dev/new-delhi-visa-decisions`
 
 **Batch B — the report family:**
@@ -345,7 +345,7 @@ npm run audit:bots -- --json
 
 It sends Googlebot, Bingbot and YandexBot user agents to the homepage, sitemap,
 robots.txt, all five sitemap files, today, daily summaries, processing times,
-Stamp 1G, monthly report, reports, VFS, all-pages and the IndexNow key. It fails
+Stamp 1G, monthly report, reports, VFS, the sitemap and the IndexNow key. It fails
 on a non-200 status, a `cf-mitigated` challenge, an HTML challenge page, a wrong
 content type, a malformed sitemap, a missing robots sitemap line or a key-body
 mismatch. A passing run proves the origin and Cloudflare edge are serving those

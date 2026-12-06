@@ -388,6 +388,8 @@ test("trust pages are real pages with the expected content (+2 more)", async () 
   const llms = await read("llms.txt");
   assert.match(llms, /## When to use this/);
   assert.match(llms, /Accept: text\/markdown/);
+  assert.doesNotMatch(llms, /\/after-approval\.md|\/after-refusal\.md/);
+  assert.match(llms, /\/approved-or-refused#after-approval/);
 })();
 });
 
@@ -397,5 +399,24 @@ test("every negotiated document maps to a Markdown alternate and an HTML file", 
     assert.ok(doc.alternate.endsWith(".md"), path);
     assert.ok(MARKDOWN_ALIASES.has(doc.alternate), path);
     assert.ok(doc.file.endsWith(".html"), path);
+  }
+});
+
+test("retired after-decision Markdown aliases redirect to the merged page", async () => {
+  assert.equal(DOCUMENTS.has("/after-approval"), false);
+  assert.equal(DOCUMENTS.has("/after-refusal"), false);
+  assert.equal(MARKDOWN_ALIASES.has("/after-approval.md"), false);
+  assert.equal(MARKDOWN_ALIASES.has("/after-refusal.md"), false);
+  for (const [path, target] of [
+    ["/after-approval.md", "/approved-or-refused#after-approval"],
+    ["/after-refusal.md", "/approved-or-refused#after-refusal"],
+  ]) {
+    const response = await call(path, "text/markdown");
+    assert.equal(response.status, 301, path);
+    assert.equal(
+      response.headers.get("Location"),
+      new URL(target, "https://irishvisaupdatetracker.pages.dev").href,
+      path,
+    );
   }
 });

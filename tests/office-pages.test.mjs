@@ -53,6 +53,8 @@ test("office pages carry unique crawl metadata and working schema (+2 more)", as
     assert.match(html, new RegExp(`<link rel="alternate" type="text/markdown" href="${page.route}\\.md"`), page.file);
     assert.match(html, new RegExp(`og:image" content="${SITE}/assets/social/office-${page.slug}\\.png"`), page.file);
     assert.match(html, /href="\/monthly-report\?utm_source=office_page/, page.file);
+    assert.doesNotMatch(html, /href="\/press"/, page.file);
+    assert.match(html, /href="\/about#press"/, page.file);
     assert.doesNotMatch(html, /by email/i, page.file);
     assert.match(html, /data-office="decisions"/);
     assert.match(html, /data-office="latest-date"/);

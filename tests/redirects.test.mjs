@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { test } from 'node:test';
 
-import { LEGACY_REDIRECTS } from '../functions/_router.js';
+import router, { LEGACY_REDIRECTS } from '../functions/_router.js';
 
 const pathOf = (value) => {
   try {
@@ -19,15 +19,35 @@ test('no legacy redirect points at another redirect', () => {
   }
 });
 
-test('no static redirect rule points at another redirect', () => {
+const staticRules = () => {
   const rules = new Map();
   for (const line of fs.readFileSync('_redirects', 'utf8').split(/\r?\n/)) {
     if (!line.trim() || line.trim().startsWith('#')) continue;
     const [from, to] = line.trim().split(/\s+/);
     if (from && to) rules.set(from, to);
   }
+  return rules;
+};
+
+test('no static redirect rule points at another redirect', () => {
+  const rules = staticRules();
   for (const [from, to] of rules) {
     const target = pathOf(to);
     assert.ok(!rules.has(target) || target === from, `${from} -> ${to} chains through ${target}`);
+  }
+});
+
+test('every legacy route and its .html form still answers with a 301', async () => {
+  const rules = staticRules();
+  for (const [from, to] of LEGACY_REDIRECTS) {
+    assert.equal(rules.get(from), to, `${from} is missing from _redirects`);
+    const response = await router.fetch(
+      new Request(`https://tracker.test${from}`, { headers: { Accept: 'text/html' } }),
+      {},
+      {},
+    );
+    assert.equal(response.status, 301, `${from} did not redirect`);
+    assert.equal(response.headers.get('Location'), new URL(to, 'https://tracker.test').href,
+      `${from} redirected to the wrong location`);
   }
 });

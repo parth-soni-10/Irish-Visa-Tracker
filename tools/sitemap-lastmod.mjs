@@ -128,7 +128,6 @@ export function buildLastmodMap(assetsRoot = ROOT) {
       '/data-study',
       '/status',
       '/monthly-report',
-      '/press',
       '/embed',
       '/when-are-visa-decisions-published',
       '/reports',
@@ -158,20 +157,9 @@ export function buildLastmodMap(assetsRoot = ROOT) {
   const editorialLatest = latest || '';
   const newPages = [
     '/refusal-reasons',
-    '/refusal-reasons/new-delhi',
-    '/refusal-reasons/beijing',
-    '/refusal-reasons/abu-dhabi',
-    '/refusal-reasons/abuja',
-    '/refusal-reasons/ankara',
-    '/refusal-reasons/dublin',
     '/wait-times',
     '/my-case',
-    '/agent-widget',
     '/seasonal',
-    '/seasonal/january-intake',
-    '/seasonal/summer-work-permits',
-    '/seasonal/autumn-intake',
-    '/seasonal/holiday-season',
   ];
   for (const route of newPages) {
     map.set(route, editorialLatest);

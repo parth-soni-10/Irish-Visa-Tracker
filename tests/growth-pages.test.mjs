@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
-import { mkdtemp, readFile, rm } from 'node:fs/promises';
+import { existsSync } from 'node:fs';
+import { copyFile, mkdir, mkdtemp, readFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { test } from 'node:test';
@@ -11,39 +12,40 @@ import { pageFamily, refreshCoverage, renderCoverageDashboard, summariseSearchIn
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
+test('writeSource emits retired bodies only under content/merged', async (t) => {
+  const temp = await mkdtemp(path.join(tmpdir(), 'iv-growth-source-'));
+  t.after(() => rm(temp, { recursive: true, force: true }));
+  await mkdir(path.join(temp, 'data', 'reports'), { recursive: true });
+  for (const file of ['data_manifest.json', 'freshness.json', 'visa_meta.json']) {
+    await copyFile(path.join(ROOT, 'data', file), path.join(temp, 'data', file));
+  }
+  await copyFile(path.join(ROOT, 'data', 'reports', 'index.json'), path.join(temp, 'data', 'reports', 'index.json'));
+
+  const retired = ['after-approval.html', 'after-refusal.html',
+    'new-delhi-or-dublin.html', 'vfs-reference-vs-application-number.html'];
+  buildGrowthPages({ assetsRootDir: temp, writeSource: true, only: retired });
+  for (const file of retired) {
+    assert.equal(existsSync(path.join(temp, file)), false, `${file} was written to the source root`);
+    assert.equal(existsSync(path.join(temp, 'content', 'merged', file)), true, `${file} was not written as a fragment`);
+  }
+});
+
+
 test("the growth hub has a plain link path and a quality-gated date archive (+2 more)", async (t) => {
   await (async (t) => {
   const dist = await mkdtemp(path.join(tmpdir(), 'iv-growth-'));
   t.after(() => rm(dist, { recursive: true, force: true }));
   const result = buildGrowthPages({ assetsRootDir: ROOT, outDir: dist });
-  assert.equal(result.pages.length, 13);
+  assert.equal(result.pages.length, 8);
   assert.ok(result.datePages >= 1);
-  const allPages = await readFile(path.join(dist, 'all-pages.html'), 'utf8');
-  assert.match(allPages, /All pages on the Irish Visa Decision Tracker/);
-  assert.match(allPages, /Six visa office pages/);
-  for (const slug of ['new-delhi', 'beijing', 'abu-dhabi', 'abuja', 'ankara', 'dublin']) {
-    assert.ok(allPages.includes(`href="/${slug}-visa-decisions"`), `all-pages links ${slug}`);
+  // The retired routes are merge sources only; the build must not recreate a
+  // standalone HTML file for any of them.
+  for (const file of ['all-pages.html', 'after-approval.html', 'after-refusal.html',
+    'new-delhi-or-dublin.html', 'vfs-reference-vs-application-number.html']) {
+    assert.equal(existsSync(path.join(dist, file)), false, `${file} was rebuilt as a page`);
   }
-  assert.match(allPages, /"@type": "CollectionPage"/);
-  // The hub's dateModified is the newest publication across the six offices,
-  // not a fixed date: pinning it made every data commit fail this test.
-  const reports = JSON.parse(await readFile(path.join(ROOT, "data", "reports", "index.json"), "utf8"));
-  const newest = Object.values(reports.offices || {})
-    .flat()
-    .map((entry) => String(entry && entry.report_date || "").slice(0, 10))
-    .filter((date) => /^\d{4}-\d{2}-\d{2}$/.test(date))
-    .sort()
-    .at(-1);
-  assert.match(allPages, new RegExp(`"dateModified": "${newest}"`));
-  assert.match(allPages, /"hasPart":/);
-  assert.match(allPages, /\/reports\/new-delhi/);
-  assert.match(allPages, /\/reports\/new-delhi\/2026-11-23/);
-  assert.match(allPages, /\/decisions\/2026-11-23/);
-  assert.match(allPages, /\/bulk-tools/);
-  assert.match(allPages, /\/after-refusal/);
-  assert.match(allPages, /\/find-my-office/);
-  assert.doesNotMatch(allPages, /\/search-coverage/);
-  assert.doesNotMatch(allPages, /\/reports\/dublin\/2026-11-22/);
+  assert.ok(result.fragments['after-approval.html']);
+  assert.ok(result.fragments['after-refusal.html']);
 
   const decision = await readFile(path.join(dist, 'decisions', '2026-11-23.html'), 'utf8');
   assert.match(decision, /Irish visa decisions published on 23 November 2026/);
@@ -54,11 +56,14 @@ test("the growth hub has a plain link path and a quality-gated date archive (+2 
   assert.match(decision, /Report a correction for this date/);
   assert.match(decision, /contact\?report_date=2026-11-23#report-error/);
   assert.doesNotMatch(decision, /<meta name="robots" content="noindex"/);
+  assert.doesNotMatch(decision, /href="\/all-pages"/);
 
   const index = await readFile(path.join(dist, 'decisions.html'), 'utf8');
   assert.match(index, /Weekdays only/);
   assert.match(index, /2026-11-23/);
   assert.doesNotMatch(index, /2026-11-22/);
+  assert.doesNotMatch(index, /href="\/all-pages"/);
+  assert.match(index, /href="\/">All pages<\/a>/);
 
   const datesArchive = await readFile(path.join(dist, 'irish-visa-decision-dates-2026.html'), 'utf8');
   assert.match(datesArchive, /Irish visa decision dates 2026/);
@@ -67,12 +72,11 @@ test("the growth hub has a plain link path and a quality-gated date archive (+2 
   assert.match(datesArchive, /November 2026/);
   assert.match(datesArchive, /\/decisions\/2026-11-23/);
   assert.match(datesArchive, /\/reports\/new-delhi\/2026-11-23/);
-  assert.match(allPages, /\/irish-visa-decision-dates-2026/);
 })(t);
   await (async (t) => {
   const dist = await mkdtemp(path.join(tmpdir(), 'iv-growth-trust-'));
   t.after(() => rm(dist, { recursive: true, force: true }));
-  buildGrowthPages({ assetsRootDir: ROOT, outDir: dist });
+  const { fragments } = buildGrowthPages({ assetsRootDir: ROOT, outDir: dist });
   const guide = await readFile(path.join(dist, 'how-to-read-irish-visa-decision-list.html'), 'utf8');
   assert.match(guide, /By <a href="\/about">Parth Soni<\/a>/);
   assert.match(guide, /Last reviewed: <time datetime="2026-11-28">28 November 2026<\/time>/);
@@ -81,7 +85,7 @@ test("the growth hub has a plain link path and a quality-gated date archive (+2 
   assert.match(guide, /href="\/approved-or-refused"/);
   assert.match(guide, /"@type": "FAQPage"/);
 
-  const transfer = await readFile(path.join(dist, 'new-delhi-or-dublin.html'), 'utf8');
+  const transfer = fragments['new-delhi-or-dublin.html'];
   assert.match(transfer, /EU Free Movement family applications/);
   assert.match(transfer, /Latest file/);
   assert.match(transfer, /href="https:\/\/www\.irishimmigration\.ie\/visa-decisions\/"/);
@@ -96,13 +100,13 @@ test("the growth hub has a plain link path and a quality-gated date archive (+2 
   await (async (t) => {
   const dist = await mkdtemp(path.join(tmpdir(), 'iv-growth-copy-'));
   t.after(() => rm(dist, { recursive: true, force: true }));
-  buildGrowthPages({ assetsRootDir: ROOT, outDir: dist });
-  const refusal = await readFile(path.join(dist, 'after-refusal.html'), 'utf8');
+  const { fragments } = buildGrowthPages({ assetsRootDir: ROOT, outDir: dist });
+  const refusal = fragments['after-refusal.html'];
   assert.match(refusal, /1 June 2026/);
   assert.match(refusal, /EU Free Movement Directive/);
   assert.match(refusal, /not legal advice/i);
   assert.match(refusal, /appeal-a-negative-decision/);
-  const approval = await readFile(path.join(dist, 'after-approval.html'), 'utf8');
+  const approval = fragments['after-approval.html'];
   assert.match(approval, /not the same as a residence permission/i);
   assert.match(approval, /passport/i);
   const bulk = await readFile(path.join(dist, 'bulk-tools.html'), 'utf8');

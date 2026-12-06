@@ -3,10 +3,11 @@
  * Operational growth pages that sit on top of the existing tracker data.
  *
  * The pages are deliberately plain HTML with a small amount of progressive
- * JavaScript: the all-pages hub is a crawl path, the date archive is gated to
- * weekdays with real published data, and the guides are source-linked so a
- * search visitor can move from a decision to the right next step without
- * creating thin pages or legal advice.
+ * JavaScript: the date archive is gated to weekdays with real published data,
+ * and the guides are source-linked so a search visitor can move from a
+ * decision to the right next step without creating thin pages or legal advice.
+ * Retired guides are emitted as merge fragments under content/merged, never as
+ * standalone routes.
  *
  *   node tools/growth-pages.mjs --write   # refresh checked-in source pages
  *   node tools/growth-pages.mjs           # build into .pages-dist
@@ -20,6 +21,7 @@ import { PAGES, spliceChrome } from './site-chrome.mjs';
 import { SITE_ORIGIN } from './site-config.mjs';
 import { reportSource } from './report-sources.mjs';
 import { breadcrumbNav } from './breadcrumbs.mjs';
+import { fragmentBody } from './merge-pages.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const SITE = SITE_ORIGIN;
@@ -65,16 +67,6 @@ const OFFICE_META = {
     source: 'https://www.irishimmigration.ie/visa-decisions/',
   },
 };
-const DATA_FILES = [
-  ['/data/search_preview.json', 'Homepage preview rows'],
-  ['/data/data_manifest.json', 'Latest file metadata for every office'],
-  ['/data/freshness.json', 'Check times and stale/overdue state'],
-  ['/data/reports/index.json', 'Official report archive metadata'],
-  ['/data/visa_decisions.json', 'New Delhi tracker observations'],
-  ['/data/stamp_1g.json', 'Stamp 1G queue observations'],
-  ['/data/work_permits.json', 'Employment-permit queue observations'],
-];
-
 const readJson = (file, fallback) => {
   try { return JSON.parse(fs.readFileSync(file, 'utf8')); } catch { return fallback; }
 };
@@ -109,11 +101,6 @@ const longDate = (value) => {
   const [year, month, day] = iso(value).split('-');
   const monthName = MONTHS[Number(month) - 1];
   return year && monthName && day ? `${Number(day)} ${monthName} ${year}` : '';
-};
-const shortDate = (value) => {
-  const [year, month, day] = iso(value).split('-');
-  const monthName = MONTHS[Number(month) - 1];
-  return year && monthName && day ? `${Number(day)} ${monthName.slice(0, 3)} ${year}` : '';
 };
 const httpUrl = (value) => {
   const raw = String(value || '').trim();
@@ -237,14 +224,6 @@ export function loadGrowthData(assetsRoot = ROOT) {
   return { manifest, reports, freshness, meta, bySlug, freshBySlug, reportEntries, generatedReportEntries, asOf, latestPublication };
 }
 
-function reportDatesFor(data, slug) {
-  const dates = new Set();
-  for (const item of data.generatedReportEntries) {
-    if (item.slug === slug) dates.add(item.date);
-  }
-  return [...dates].sort().reverse();
-}
-
 function buildDateArchives(data) {
   const grouped = new Map();
   for (const item of data.generatedReportEntries) {
@@ -264,154 +243,6 @@ function buildDateArchives(data) {
     return { date, reports, total, approved, refused };
   }).filter((archive) => archive.total >= 10)
     .sort((a, b) => b.date.localeCompare(a.date));
-}
-
-function allPagesPage(data, archives) {
-  const reportGroups = OFFICES.map((slug) => {
-    const office = data.bySlug.get(slug);
-    const dates = reportDatesFor(data, slug);
-    const links = dates.length
-      ? dates.map((date) => `<li><a href="/reports/${slug}/${date}">${esc(longDate(date))}</a></li>`).join('')
-      : '<li>No dated report in the archive yet.</li>';
-    return `<section>
-      <h2>${esc(office.name)}</h2>
-      <p><a href="${office.route}">${esc(office.name)} visa decisions</a> &middot;
-        <a href="/reports/${slug}">${esc(office.name)} report index</a> &middot;
-        <a href="${esc(office.source)}" rel="noopener">official source</a></p>
-      <p class="small-note">${esc(office.countries)}. ${num(dates.length)} dated report${dates.length === 1 ? '' : 's'} in the archive.</p>
-      <ul class="report-office-list">${links}</ul>
-    </section>`;
-  }).join('\n');
-
-  const dateLinks = archives.length
-    ? archives.map((archive) => `<li><a href="/decisions/${archive.date}">${esc(longDate(archive.date))}</a> <span class="small-note">${num(archive.total)} decisions</span></li>`).join('')
-    : '<li>No date page clears the minimum data threshold yet.</li>';
-
-  const officeLinks = OFFICES.map((slug) => {
-    const office = data.bySlug.get(slug);
-    return `<li><a href="${office.route}"><strong>${esc(office.name)} visa decisions</strong><span>${esc(office.countries)}</span></a></li>`;
-  }).join('\n        ');
-
-  const body = `    <p class="page-kicker">Site map</p>
-    <h1>All pages on the Irish Visa Decision Tracker</h1>
-    <p class="page-lede">This is a plain HTML index for readers and crawlers. Every office, official report, data page and guide has a direct link here, outside the collapsed navigation menu.</p>
-
-    <div class="study-grid">
-      <div class="study-stat"><span class="status-kicker">Offices</span><strong>6</strong><span>Independent published files</span></div>
-      <div class="study-stat"><span class="status-kicker">Archived reports</span><strong>${num(data.generatedReportEntries.length)}</strong><span>One link per published list</span></div>
-      <div class="study-stat"><span class="status-kicker">Date pages</span><strong>${num(archives.length)}</strong><span>Weekdays with at least 10 decisions</span></div>
-      <div class="study-stat"><span class="status-kicker">Latest publication</span><strong>${esc(shortDate(data.latestPublication))}</strong><span>Across the six offices</span></div>
-    </div>
-
-    <section>
-      <h2 id="visa-offices">Six visa office pages</h2>
-      <p>These are the primary landing pages for the six published decision files. Each one links to its office report archive, official source and application search.</p>
-      <ul class="office-directory-list">
-        ${officeLinks}
-      </ul>
-    </section>
-
-    <section>
-      <h2>Start here</h2>
-      <ul class="study-list">
-        <li><a href="/">Search the tracker</a> — check an application number across all six offices.</li>
-        <li><a href="/irish-visa-decisions-today">Latest Irish visa decisions today</a> — the newest file from each office, and <a href="/irish-visa-decisions-today#changes">what changed since the previous report</a>.</li>
-        <li><a href="/whats-new">What’s new</a> — monthly findings, recent product changes and a share kit.</li>
-        <li><a href="/find-my-office">Find my visa office</a> — country, category and application date.</li>
-        <li><a href="/how-to-read-irish-visa-decision-list">How to read an Irish visa decision list</a> — columns, dates and missing rows.</li>
-        <li><a href="/approved-or-refused">Approved or refused</a> — the next step for each outcome.</li>
-        <li><a href="/after-approval">After approval</a> and <a href="/after-refusal">after refusal</a> — what to check next.</li>
-        <li><a href="/missing-decision">Missing or changed office</a> — what a missing number does and does not mean.</li>
-        <li><a href="/new-delhi-or-dublin">New Delhi or Dublin?</a> — where transferred applications are published.</li>
-        <li><a href="/vfs-reference-vs-application-number">VFS reference vs application number</a> — which number to search.</li>
-        <li><a href="/bulk-tools">Bulk application check</a> — for agents and advisers checking several numbers.</li>
-      </ul>
-    </section>
-
-    <section>
-      <h2>Decisions and data</h2>
-      <ul class="study-list">
-        <li><a href="/daily-summaries">New Delhi daily counts</a> — every published day and its counts.</li>
-        <li><a href="/monthly-report">Monthly report</a> — dated decisions by month, with a publishable <a href="/monthly-report#story-package">story package</a>.</li>
-        <li><a href="/reports">Official report archive</a> — every report and snapshot check.</li>
-        <li><a href="/data">Open data</a> — JSON, CSV, definitions and citation terms.</li>
-        <li><a href="/data-study">Data study</a> — approval shares, volume and limits.</li>
-        <li><a href="/status">Data status</a> — last successful check and stale/overdue offices.</li>
-        <li><a href="/when-are-visa-decisions-published">Publication schedule</a> — expected, not guaranteed.</li>
-        <li><a href="/visa-processing-times">Processing times</a> — current queues, with caveats.</li>
-        <li><a href="/stamp-1g-processing-dates">Stamp 1G dates</a> and <a href="/employment-permit-processing-dates">employment permits</a>.</li>
-        <li><a href="/decisions">Decisions by date</a> — the quality-gated date archive.</li>
-        <li><a href="/irish-visa-decision-dates-2026">Irish visa decision dates 2026</a> — every quality-gated date page and dated report, grouped by month and office.</li>
-      </ul>
-    </section>
-
-    <section>
-      <h2>Every office</h2>
-      ${reportGroups}
-    </section>
-
-    <section>
-      <h2>Decisions by publication date</h2>
-      <p>These pages exist only for weekdays with at least 10 published decisions. Weekends and no-publication days are deliberately absent.</p>
-      <ul class="report-office-list">${dateLinks}</ul>
-    </section>
-
-    <section>
-      <h2>Guides and tools</h2>
-      <ul class="study-list">
-        <li><a href="/about">About the tracker</a> and <a href="/about#method">method and sources</a>.</li>
-        <li><a href="/help">Help and FAQ</a> — number formats, missing results and status checks.</li>
-        <li><a href="/vfs-tracking">VFS tracking</a> — what the VFS reference can and cannot tell you.</li>
-        <li><a href="/wait-times">Community wait times</a> — privacy-gated aggregates.</li>
-        <li><a href="/press">Press and citation kit</a> and <a href="/embed">embeddable latest-file badge</a>.</li>
-        <li><a href="/contact">Contact and corrections</a> and <a href="/corrections">correction ledger</a>.</li>
-        <li><a href="/methodology">Methodology and revision log</a> — sources, checks and dated changes.</li>
-        <li><a href="/privacy">Privacy</a> and <a href="/terms">terms</a>.</li>
-      </ul>
-    </section>
-
-    <section>
-      <h2>Open data files</h2>
-      <ul class="study-list">
-        ${DATA_FILES.map(([href, label]) => `<li><a href="${href}">${href}</a> — ${esc(label)}</li>`).join('\n        ')}
-      </ul>
-    </section>
-
-    <section>
-      <h2>Prediction guardrail</h2>
-      <p>The expected-date estimator is a separate prototype with a zero-sample gate. It is not part of the decision lookup, is not presented as advice, and must not be treated as an official processing time. The source-linked <a href="/visa-processing-times">processing-times page</a> is the place to check published queues.</p>
-    </section>
-
-    <section>
-      <h2>Crawl and indexing notes</h2>
-      <p>The canonical index is <a href="/sitemap.xml">/sitemap.xml</a>; <a href="/robots.txt">robots.txt</a> allows the whole public site. Report permalinks, monthly archives and date pages are also linked from their office pages and from this hub.</p>
-      <p>Requesting indexing is a signed-in Search Console action under <strong>URL Inspection</strong>. The Search Console API can inspect a URL but cannot press “Request indexing”; this site does not pretend otherwise. IndexNow submissions cover Bing and other participating engines and do not replace Google's sitemap or Search Console path.</p>
-    </section>`;
-
-  return shell({
-    route: '/all-pages',
-    title: 'All pages | Irish Visa Decision Tracker',
-    description: 'A plain HTML index of every office page, official report, data page and guide on the Irish Visa Decision Tracker.',
-    body,
-    jsonLd: {
-      '@context': 'https://schema.org',
-      '@type': 'CollectionPage',
-      url: `${SITE}/all-pages`,
-      name: 'All pages on the Irish Visa Decision Tracker',
-      description: 'Crawlable index of office pages, official reports, data pages and guides.',
-      inLanguage: 'en',
-      dateModified: data.latestPublication || EDITORIAL_DATE,
-      isPartOf: { '@id': `${SITE}/#website` },
-      hasPart: OFFICES.map((slug) => {
-        const office = data.bySlug.get(slug);
-        return {
-          '@type': 'WebPage',
-          name: `${office.name} visa decisions`,
-          url: `${SITE}${office.route}`,
-        };
-      }),
-    },
-  });
 }
 
 function archiveLead(archive, data) {
@@ -458,7 +289,7 @@ function decisionsIndexPage(data, archives) {
     <section>
       <h2>Why some dates are missing</h2>
       <p>A date page is only published for a weekday with at least 10 decisions in the archived reports. That prevents thousands of thin pages for weekends, bank holidays and days when an office did not publish. The absence of a date page is not a statement about any application.</p>
-      <p class="page-nav"><a href="/reports">Official report archive</a> &middot; <a href="/irish-visa-decision-dates-2026">Irish visa decision dates 2026</a> &middot; <a href="/daily-summaries">Ireland visa decisions by date</a> &middot; <a href="/how-to-read-irish-visa-decision-list">How to read the list</a> &middot; <a href="/methodology">Methodology</a> &middot; <a href="/all-pages">All pages</a></p>
+      <p class="page-nav"><a href="/reports">Official report archive</a> &middot; <a href="/irish-visa-decision-dates-2026">Irish visa decision dates 2026</a> &middot; <a href="/daily-summaries">Ireland visa decisions by date</a> &middot; <a href="/how-to-read-irish-visa-decision-list">How to read the list</a> &middot; <a href="/methodology">Methodology</a> &middot; <a href="/">All pages</a></p>
     </section>`;
   return shell({
     route: '/decisions',
@@ -544,7 +375,7 @@ function irishVisaDecisionDates2026Page(data, archives) {
         <li><strong>Decision date</strong> is the date attached to a published row when the office provides one. It can differ from the report date, especially for weekly reports.</li>
         <li><strong>A missing date</strong> means no report cleared the archive threshold or no file was published. It is not evidence that an application was refused.</li>
       </ul>
-      <p class="page-nav"><a href="/decisions">Browse by date</a> &middot; <a href="/reports">Official report archive</a> &middot; <a href="/irish-visa-decisions-today">Today’s decisions</a> &middot; <a href="/how-to-read-irish-visa-decision-list">How to read the list</a> &middot; <a href="/methodology">Methodology</a> &middot; <a href="/all-pages">All pages</a></p>
+      <p class="page-nav"><a href="/decisions">Browse by date</a> &middot; <a href="/reports">Official report archive</a> &middot; <a href="/irish-visa-decisions-today">Today’s decisions</a> &middot; <a href="/how-to-read-irish-visa-decision-list">How to read the list</a> &middot; <a href="/methodology">Methodology</a> &middot; <a href="/">All pages</a></p>
     </section>`;
   return shell({
     route: '/irish-visa-decision-dates-2026',
@@ -618,7 +449,7 @@ function dateArchivePage(data, archive, archives) {
         &middot; <a href="/decisions">All dates</a> &middot;
         ${older ? `<a href="/decisions/${older.date}">Older: ${esc(longDate(older.date))}</a>` : 'Older date: none'}
       </p>
-      <p class="page-nav"><a href="/reports">Official report archive</a> &middot; <a href="/all-pages">All pages</a></p>
+      <p class="page-nav"><a href="/reports">Official report archive</a> &middot; <a href="/">All pages</a></p>
     </section>`;
   return shell({
     route: `/decisions/${archive.date}`,
@@ -691,7 +522,7 @@ function afterApprovalPage(data) {
         <li><a href="/${data.offices ? '' : ''}status">Tracker data status</a> — last successful check for each office.</li>
       </ul>
       <p class="small-note">This page is general information, not immigration or legal advice. If your circumstances are complex, use a qualified adviser or the official office that issued the decision.</p>
-      <p class="page-nav"><a href="/approved-or-refused">Approved or refused: comparison</a> &middot; <a href="/after-refusal">After a refusal</a> &middot; <a href="/how-to-read-irish-visa-decision-list">How to read the list</a> &middot; <a href="/find-my-office">Find my office</a> &middot; <a href="/missing-decision">Missing number</a> &middot; <a href="/methodology">Methodology</a> &middot; <a href="/all-pages">All pages</a></p>
+      <p class="page-nav"><a href="/approved-or-refused">Approved or refused: comparison</a> &middot; <a href="/after-refusal">After a refusal</a> &middot; <a href="/how-to-read-irish-visa-decision-list">How to read the list</a> &middot; <a href="/find-my-office">Find my office</a> &middot; <a href="/missing-decision">Missing number</a> &middot; <a href="/methodology">Methodology</a> &middot; <a href="/">All pages</a></p>
     </section>`;
   return shell({
     route: '/after-approval',
@@ -762,7 +593,7 @@ export function afterRefusalPage(data) {
         <li><a href="/visa-processing-times">Tracker processing times</a> — current published queues, with caveats.</li>
       </ul>
       <p class="small-note">This page is general information, not immigration or legal advice. Appeal deadlines and rights are set by the official decision and the applicable rules; confirm them with the issuing office.</p>
-      <p class="page-nav"><a href="/approved-or-refused">Approved or refused: comparison</a> &middot; <a href="/after-approval">After approval</a> &middot; <a href="/how-to-read-irish-visa-decision-list">How to read the list</a> &middot; <a href="/missing-decision">Missing number</a> &middot; <a href="/find-my-office">Find my office</a> &middot; <a href="/methodology">Methodology</a> &middot; <a href="/all-pages">All pages</a></p>
+      <p class="page-nav"><a href="/approved-or-refused">Approved or refused: comparison</a> &middot; <a href="/after-approval">After approval</a> &middot; <a href="/how-to-read-irish-visa-decision-list">How to read the list</a> &middot; <a href="/missing-decision">Missing number</a> &middot; <a href="/find-my-office">Find my office</a> &middot; <a href="/methodology">Methodology</a> &middot; <a href="/">All pages</a></p>
     </section>`;
   return shell({
     route: '/after-refusal',
@@ -825,7 +656,7 @@ function missingDecisionPage(data) {
         <li><strong>Not an official status check.</strong> The tracker only reads published files; it cannot see a live application.</li>
         <li><strong>Not a reason to miss a deadline.</strong> Use the official office or your decision letter for anything time-sensitive.</li>
       </ul>
-      <p class="page-nav"><a href="/">Search all six offices</a> &middot; <a href="/find-my-office">Find my office</a> &middot; <a href="/new-delhi-or-dublin">New Delhi or Dublin?</a> &middot; <a href="/vfs-reference-vs-application-number">VFS reference vs application number</a> &middot; <a href="/how-to-read-irish-visa-decision-list">How to read the list</a> &middot; <a href="/help">Help</a> &middot; <a href="/all-pages">All pages</a></p>
+      <p class="page-nav"><a href="/">Search all six offices</a> &middot; <a href="/find-my-office">Find my office</a> &middot; <a href="/new-delhi-or-dublin">New Delhi or Dublin?</a> &middot; <a href="/vfs-reference-vs-application-number">VFS reference vs application number</a> &middot; <a href="/how-to-read-irish-visa-decision-list">How to read the list</a> &middot; <a href="/help">Help</a> &middot; <a href="/">All pages</a></p>
     </section>`;
   return shell({
     route: '/missing-decision',
@@ -911,7 +742,7 @@ function findMyOfficePage(data) {
       <ul class="study-list">
         <li><a href="https://www.irishimmigration.ie/visa-offices/" rel="noopener">ISD visa offices</a> — which office handles which countries.</li>
         <li><a href="https://www.irishimmigration.ie/visa-decisions/" rel="noopener">ISD visa decisions</a> — processing dates and decision information.</li>
-        <li><a href="/new-delhi-or-dublin">New Delhi or Dublin?</a> &middot; <a href="/how-to-read-irish-visa-decision-list">How to read a decision list</a> &middot; <a href="/methodology">Methodology</a> &middot; <a href="/all-pages">All tracker pages</a> — office pages, reports and data.</li>
+        <li><a href="/new-delhi-or-dublin">New Delhi or Dublin?</a> &middot; <a href="/how-to-read-irish-visa-decision-list">How to read a decision list</a> &middot; <a href="/methodology">Methodology</a> &middot; <a href="/">All tracker pages</a> — office pages, reports and data.</li>
       </ul>
     </section>`;
   return shell({
@@ -979,7 +810,7 @@ function bulkToolsPage() {
         <li><strong>Not a status service.</strong> “Not found” means the number is not in the files this page could read; it is not a refusal.</li>
         <li><strong>CSV export</strong> includes the decision date and source report date so an adviser can keep a dated record.</li>
       </ul>
-      <p class="page-nav"><a href="/">Tracker</a> &middot; <a href="/missing-decision">Missing number</a> &middot; <a href="/find-my-office">Find my office</a> &middot; <a href="/how-to-read-irish-visa-decision-list">How to read the list</a> &middot; <a href="/all-pages">All pages</a></p>
+      <p class="page-nav"><a href="/">Tracker</a> &middot; <a href="/missing-decision">Missing number</a> &middot; <a href="/find-my-office">Find my office</a> &middot; <a href="/how-to-read-irish-visa-decision-list">How to read the list</a> &middot; <a href="/">All pages</a></p>
     </section>
     <noscript><p class="callout">This tool needs JavaScript to read the public index and match numbers. The <a href="/">main tracker</a> and the <a href="/reports">report archive</a> still work without it.</p></noscript>`;
   return shell({
@@ -1059,7 +890,7 @@ function howToReadPage(data) {
         <li>Compare the application number and outcome with the official file linked beside the table.</li>
         <li>If the official file has the row but the tracker does not, <a href="/contact#report-error">report a correction</a> with the office, report date and source URL.</li>
       </ol>
-      <p class="page-nav"><a href="/">Search an application number</a> &middot; <a href="/reports">Official report archive</a> &middot; <a href="/approved-or-refused">Approved or refused: what next</a> &middot; <a href="/methodology">Methodology</a> &middot; <a href="/all-pages">All pages</a></p>
+      <p class="page-nav"><a href="/">Search an application number</a> &middot; <a href="/reports">Official report archive</a> &middot; <a href="/approved-or-refused">Approved or refused: what next</a> &middot; <a href="/methodology">Methodology</a> &middot; <a href="/">All pages</a></p>
     </section>
 
     <section>
@@ -1138,7 +969,7 @@ function approvedOrRefusedPage(data) {
         <li><a href="/after-refusal">Refused: appeal, review or reapply</a> — how to read the letter and find the right route.</li>
         <li><a href="/missing-decision">Number missing from the list</a> — why “not found” is not a refusal.</li>
       </ul>
-      <p class="page-nav"><a href="/how-to-read-irish-visa-decision-list">How to read the list</a> &middot; <a href="/reports">Official reports</a> &middot; <a href="/methodology">Methodology</a> &middot; <a href="/all-pages">All pages</a></p>
+      <p class="page-nav"><a href="/how-to-read-irish-visa-decision-list">How to read the list</a> &middot; <a href="/reports">Official reports</a> &middot; <a href="/methodology">Methodology</a> &middot; <a href="/">All pages</a></p>
     </section>`;
   const route = '/approved-or-refused';
   return shell({
@@ -1190,7 +1021,7 @@ function newDelhiOrDublinPage(data) {
         <li>Compare the number, outcome and report date with the official file linked from each report.</li>
         <li>Allow for publication lag. A transfer does not create a new application number or a guaranteed publication date.</li>
       </ol>
-      <p class="page-nav"><a href="/missing-decision">Missing-number guide</a> &middot; <a href="/find-my-office">Find my office</a> &middot; <a href="/vfs-reference-vs-application-number">VFS reference vs application number</a> &middot; <a href="/how-to-read-irish-visa-decision-list">How to read the list</a> &middot; <a href="/all-pages">All pages</a></p>
+      <p class="page-nav"><a href="/missing-decision">Missing-number guide</a> &middot; <a href="/find-my-office">Find my office</a> &middot; <a href="/vfs-reference-vs-application-number">VFS reference vs application number</a> &middot; <a href="/how-to-read-irish-visa-decision-list">How to read the list</a> &middot; <a href="/">All pages</a></p>
     </section>`;
   const route = '/new-delhi-or-dublin';
   return shell({
@@ -1240,7 +1071,7 @@ function vfsReferencePage() {
         <li>If the receipt only shows the VFS reference, contact the visa application centre that handled the application and ask which number the visa office uses.</li>
         <li>Once you have the application number, <a href="/visa?tab=search">search all six offices</a>.</li>
       </ol>
-      <p class="page-nav"><a href="/vfs-tracking">VFS tracking handoff</a> &middot; <a href="/help#find-number">Where to find the application number</a> &middot; <a href="/missing-decision">Number missing</a> &middot; <a href="/how-to-read-irish-visa-decision-list">How to read the list</a> &middot; <a href="/all-pages">All pages</a></p>
+      <p class="page-nav"><a href="/vfs-tracking">VFS tracking handoff</a> &middot; <a href="/help#find-number">Where to find the application number</a> &middot; <a href="/missing-decision">Number missing</a> &middot; <a href="/how-to-read-irish-visa-decision-list">How to read the list</a> &middot; <a href="/">All pages</a></p>
     </section>`;
   const route = '/vfs-reference-vs-application-number';
   return shell({
@@ -1315,7 +1146,7 @@ function methodologyPage(data) {
           <tbody>${revisionRows}</tbody>
         </table>
       </div>
-      <p class="page-nav"><a href="/about#method">About the project</a> &middot; <a href="/corrections">Correction ledger</a> &middot; <a href="/data">Open data</a> &middot; <a href="/how-to-read-irish-visa-decision-list">How to read the list</a> &middot; <a href="/all-pages">All pages</a></p>
+      <p class="page-nav"><a href="/about#method">About the project</a> &middot; <a href="/corrections">Correction ledger</a> &middot; <a href="/data">Open data</a> &middot; <a href="/how-to-read-irish-visa-decision-list">How to read the list</a> &middot; <a href="/">All pages</a></p>
     </section>`;
   const route = '/methodology';
   return shell({
@@ -1371,9 +1202,6 @@ export function buildGrowthPages(options = {}) {
   const data = loadGrowthData(assetsRoot);
   const archives = buildDateArchives(data);
   const pages = {
-    'all-pages.html': allPagesPage(data, archives),
-    'after-approval.html': afterApprovalPage(data),
-    'after-refusal.html': afterRefusalPage(data),
     'missing-decision.html': missingDecisionPage(data),
     'find-my-office.html': findMyOfficePage(data),
     'bulk-tools.html': bulkToolsPage(data),
@@ -1381,15 +1209,30 @@ export function buildGrowthPages(options = {}) {
     'irish-visa-decision-dates-2026.html': irishVisaDecisionDates2026Page(data, archives),
     'how-to-read-irish-visa-decision-list.html': howToReadPage(data),
     'approved-or-refused.html': approvedOrRefusedPage(data),
+    'methodology.html': methodologyPage(data),
+  };
+  // These retired routes are not standalone pages. Their bodies are merged
+  // into a surviving surface; keep the generated copies under content/ so a
+  // data refresh updates them without recreating a deployable HTML route.
+  const fragments = {
+    'after-approval.html': afterApprovalPage(data),
+    'after-refusal.html': afterRefusalPage(data),
     'new-delhi-or-dublin.html': newDelhiOrDublinPage(data),
     'vfs-reference-vs-application-number.html': vfsReferencePage(),
-    'methodology.html': methodologyPage(data),
   };
   const shouldWrite = (file) => !only || only.has(file) || only.has('all');
   for (const [file, html] of Object.entries(pages)) {
     if (!shouldWrite(file)) continue;
     fs.mkdirSync(path.dirname(path.join(outDir, file)), { recursive: true });
     fs.writeFileSync(path.join(outDir, file), html);
+  }
+  if (writeSource) {
+    for (const [file, html] of Object.entries(fragments)) {
+      if (!shouldWrite(file)) continue;
+      const fragmentFile = path.join(assetsRoot, 'content', 'merged', file);
+      fs.mkdirSync(path.dirname(fragmentFile), { recursive: true });
+      fs.writeFileSync(fragmentFile, `${fragmentBody(html)}\n`);
+    }
   }
 
   let datePages = 0;
@@ -1420,6 +1263,7 @@ export function buildGrowthPages(options = {}) {
   return {
     outDir,
     pages: Object.keys(pages).filter(shouldWrite),
+    fragments,
     datePages,
     archives: archives.length,
     sitemapAdded,

@@ -14,23 +14,43 @@
 
 # Duplicate pages folded into one surviving surface.
 /all-pages / 301
+/all-pages.html / 301
 /after-approval /approved-or-refused#after-approval 301
+/after-approval.html /approved-or-refused#after-approval 301
+/after-approval.md /approved-or-refused#after-approval 301
 /after-refusal /approved-or-refused#after-refusal 301
+/after-refusal.html /approved-or-refused#after-refusal 301
+/after-refusal.md /approved-or-refused#after-refusal 301
 /new-delhi-or-dublin /help#new-delhi-or-dublin 301
+/new-delhi-or-dublin.html /help#new-delhi-or-dublin 301
 /vfs-reference-vs-application-number /help#vfs-reference-vs-application-number 301
+/vfs-reference-vs-application-number.html /help#vfs-reference-vs-application-number 301
 /agent-widget /embed#agent-widget 301
+/agent-widget.html /embed#agent-widget 301
 /press /about#press 301
+/press.html /about#press 301
 /whats-new /about#whats-new 301
+/whats-new.html /about#whats-new 301
 /refusal-reasons/new-delhi /refusal-reasons#new-delhi 301
+/refusal-reasons/new-delhi.html /refusal-reasons#new-delhi 301
 /refusal-reasons/beijing /refusal-reasons#beijing 301
+/refusal-reasons/beijing.html /refusal-reasons#beijing 301
 /refusal-reasons/abu-dhabi /refusal-reasons#abu-dhabi 301
+/refusal-reasons/abu-dhabi.html /refusal-reasons#abu-dhabi 301
 /refusal-reasons/abuja /refusal-reasons#abuja 301
+/refusal-reasons/abuja.html /refusal-reasons#abuja 301
 /refusal-reasons/ankara /refusal-reasons#ankara 301
+/refusal-reasons/ankara.html /refusal-reasons#ankara 301
 /refusal-reasons/dublin /refusal-reasons#dublin 301
+/refusal-reasons/dublin.html /refusal-reasons#dublin 301
 /seasonal/january-intake /seasonal#january-intake 301
+/seasonal/january-intake.html /seasonal#january-intake 301
 /seasonal/summer-work-permits /seasonal#summer-work-permits 301
+/seasonal/summer-work-permits.html /seasonal#summer-work-permits 301
 /seasonal/autumn-intake /seasonal#autumn-intake 301
+/seasonal/autumn-intake.html /seasonal#autumn-intake 301
 /seasonal/holiday-season /seasonal#holiday-season 301
+/seasonal/holiday-season.html /seasonal#holiday-season 301
 /community-timelines /wait-times 301
 /community-timelines.html /wait-times 301
 

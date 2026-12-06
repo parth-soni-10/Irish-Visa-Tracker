@@ -245,9 +245,9 @@ function storyPackage(report, route = '/monthly-report') {
         <a class="button" href="/data/study/office-summary.csv">Office summary CSV</a>
         <a class="button" href="/data/study/monthly-volume.csv">Monthly volume CSV</a>
         <a class="button" href="/embed">Embeddable badge</a>
-        <a class="button" href="/press">Press and citation kit</a>
+        <a class="button" href="/about#press">Press and citation kit</a>
       </p>
-      <p class="note"><strong>Office pages:</strong> ${OFFICE_PAGES.map(([slug, label]) => `<a href="/${slug}-visa-decisions">${label}</a>`).join(' · ')}. <a href="/all-pages">All pages</a>.</p>
+      <p class="note"><strong>Office pages:</strong> ${OFFICE_PAGES.map(([slug, label]) => `<a href="/${slug}-visa-decisions">${label}</a>`).join(' · ')}. <a href="/">All pages</a>.</p>
       <p class="note">Check the figures against this page before publishing: the month is rebuilt from the latest official files, so a number quoted from an earlier copy can change. The sentence above is safe to reuse verbatim with attribution to the Irish Visa Decision Tracker.</p>
     </section>`;
 }

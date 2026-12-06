@@ -83,37 +83,20 @@ const assetsToCopy = [
   'privacy.html',
   'terms.html',
   'monthly-report.html',
-  'all-pages.html',
-  'whats-new.html',
-  'after-approval.html',
-  'after-refusal.html',
   'missing-decision.html',
   'find-my-office.html',
   'bulk-tools.html',
   'my-case.html',
   'how-to-read-irish-visa-decision-list.html',
   'approved-or-refused.html',
-  'new-delhi-or-dublin.html',
-  'vfs-reference-vs-application-number.html',
   'methodology.html',
   'decisions.html',
 
   'stamp-1g-processing-dates.html',
   'visa-processing-times.html',
   'refusal-reasons.html',
-  'refusal-reasons/new-delhi.html',
-  'refusal-reasons/beijing.html',
-  'refusal-reasons/abu-dhabi.html',
-  'refusal-reasons/abuja.html',
-  'refusal-reasons/ankara.html',
-  'refusal-reasons/dublin.html',
   'wait-times.html',
-  'agent-widget.html',
   'seasonal.html',
-  'seasonal/january-intake.html',
-  'seasonal/summer-work-permits.html',
-  'seasonal/autumn-intake.html',
-  'seasonal/holiday-season.html',
   '_headers',
   '_redirects',
   '_routes.json',
@@ -1987,9 +1970,11 @@ async function main() {
 
   // Fold the retired duplicate pages into their surviving surface and remove
   // them from the deployed tree and sitemap.
-  const consolidated = mergePages(distDir);
+  const consolidated = mergePages(distDir, {
+    fragments: { ...insights.fragments, ...growth.fragments },
+  });
   console.log(`Page consolidation: ${consolidated.merged} section(s) merged, ` +
-    `${consolidated.removed} retired file(s) removed, ${consolidated.sitemapRemoved} sitemap URL(s) pruned.`);
+    `${consolidated.removed} stale retired file(s) removed, ${consolidated.sitemapRemoved} sitemap URL(s) pruned.`);
 
   const citations = injectTableCitations({ distDir });
   console.log(`Table citations: ${citations.tables} table(s) in ${citations.files} file(s).`);
@@ -2059,12 +2044,7 @@ function injectHreflang({ distDir }) {
     'refusal-reasons-ankara.html',
     'refusal-reasons-dublin.html',
     'wait-times.html',
-    'agent-widget.html',
     'seasonal.html',
-    'seasonal/january-intake.html',
-    'seasonal/summer-work-permits.html',
-    'seasonal/autumn-intake.html',
-    'seasonal/holiday-season.html',
   ];
   for (const page of pages) {
     const pagePath = path.resolve(distDir, page);
