@@ -126,6 +126,49 @@ jobs:
       - name: Check for dead named exports
         run: node tools/check-dead-code.mjs
 
+  build-clean:
+    # The build is content-derived: a no-op build must leave the checkout
+    # byte-identical. It used to stamp the clock into status.html,
+    # data/run-slo.json and the CSP module, so every run produced a diff that
+    # only a reviewer would notice. Separate from `test` because that job runs
+    # `npm run rebuild:pages` first, and that regeneration legitimately rewrites
+    # date-stamped pages.
+    name: Build leaves the tree clean
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out repo
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up Node
+        uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
+        with:
+          node-version: '22'
+
+      - name: Install Node dependencies
+        run: npm ci --ignore-scripts
+
+      - name: Build static assets
+        env:
+          SITE_ORIGIN: ${{ vars.SITE_ORIGIN || vars.APP_BASE_URL || '' }}
+        run: npm run build
+
+      - name: Fail if the build changed tracked files
+        # Any entry is a regression: a timestamp, a line-ending difference, or a
+        # generator that started writing on every run. A stale committed output
+        # shows up here too, which is why the message names both fixes.
+        run: |
+          if [ -z "$(git status --porcelain)" ]; then
+            echo "Build left the tree clean."
+            exit 0
+          fi
+          echo "::error::npm run build changed tracked files, so the build is not deterministic. Run npm run build and commit the result; if only data/*.json freshness rows moved, refresh them with npm run rebuild:pages."
+          git status --short
+          echo
+          echo '--- diff (first 200 lines) ---'
+          git diff --unified=2 | head -200
+          exit 1
+
   accessibility:
     # Deep check, not a PR gate: run it nightly and on manual branch
     # dispatches. Its condition excludes pull_request, and branch protection
