@@ -876,10 +876,11 @@ outliers were checked and are not page cost:
   28,640 ms (n=3) report the identical value at p75, p95 and p99, the shape of
   one suspended or restored tab; the same `/help` page paints its LCP at
   1,092 ms in the lab.
-- `/data-study` mobile LCP 3,392 ms (n=16) is a 301 to `/data#study`, so its
-  LCP includes the redirect hop; `/data` itself is 1,684 ms at 6x CPU. Serving
-  `/data-study` as a 200 page instead of redirecting it would remove one round
-  trip and is noted here as a candidate, not done.
+- `/data-study` mobile LCP 3,392 ms (n=16) was sampled while the URL was a 301
+  to `/data#study`, so its LCP included the redirect hop. It now serves its own
+  200 page, so that sample predates the change: the next gate has to re-measure
+  the page rather than compare it with this number. `/data` itself is 1,684 ms
+  at 6x CPU.
 
 The Monday 8 December gate reads 1-6 December and may still see the 1-2
 December samples; the 15 December window is the first one entirely inside the

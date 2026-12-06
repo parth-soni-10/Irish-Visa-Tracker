@@ -6,9 +6,9 @@
  * the sitemap. This step appends each source body as a section of the target,
  * demotes its headings so the page keeps one h1, strips the redundant page
  * navigation, deletes the retired file from the deployed tree and removes its
- * URL from the sitemap. A source marked `keepSource` is merged for its anchor
- * but stays deployed: the study keeps a page of its own while `/data#study`
- * still lands on the merged section.
+ * URL from the sitemap. A source marked `pointer` is not merged: the target
+ * gets a short section that links to the source’s own 200 page, for content
+ * that already lives on a canonical URL.
  *
  *   node tools/merge-pages.mjs --dist .pages-dist
  */
@@ -49,13 +49,13 @@ export const MERGES = [
     ids: ['january-intake', 'summer-work-permits', 'autumn-intake', 'holiday-season'],
   },
   {
-    // The study keeps its own URL (citations point at it and a 200 drops the
-    // redirect hop from its field LCP), but /data#study must still land on the
-    // analysis, so the body is merged and the source page kept.
+    // The study has its own 200 page (citations point at it, and a 200 drops
+    // the redirect hop from its field LCP), so /data#study points at it rather
+    // than embedding a second copy of the body.
     target: 'data.html',
     sources: ['data-study.html'],
     ids: ['study'],
-    keepSource: true,
+    pointer: { href: '/data-study', heading: 'Data study', label: 'the data study page' },
   },
   {
     target: 'about.html',
@@ -135,6 +135,16 @@ function demoteHeadings(fragment) {
     .replace(/<h1(\s[^>]*)?>/g, '<h2$1>').replace(/<\/h1>/g, '</h2>');
 }
 
+/** A section that carries the anchor but only links to the real page. */
+function pointerSection(id, { href, heading, label }) {
+  return [
+    `    <section id="${id}" class="merged-section">`,
+    `      <h2>${heading}</h2>`,
+    `      <p>The full analysis, with its method and limits, is on <a href="${href}">${label}</a>.</p>`,
+    '    </section>',
+  ].join('\n');
+}
+
 function rewriteLinks(value) {
   let out = value;
   for (const [from, to] of LINK_MAP) {
@@ -175,7 +185,7 @@ export function mergePages(distDir = path.join(ROOT, '.pages-dist')) {
   let merged = 0;
   let removed = 0;
 
-  for (const { target, sources, ids, keepSource } of MERGES) {
+  for (const { target, sources, ids, pointer } of MERGES) {
     const targetFile = path.join(distDir, target);
     if (!fs.existsSync(targetFile)) continue;
     let html = read(targetFile);
@@ -183,13 +193,15 @@ export function mergePages(distDir = path.join(ROOT, '.pages-dist')) {
     sources.forEach((source, index) => {
       const sourceFile = path.join(distDir, source);
       if (!fs.existsSync(sourceFile)) return;
+      if (pointer) {
+        sections.push(pointerSection(ids[index], pointer));
+        return;
+      }
       const fragment = demoteHeadings(stripPageNav(mainInner(read(sourceFile)))).trim();
       if (!fragment) return;
       sections.push(`    <section id="${ids[index]}" class="merged-section">\n${fragment}\n    </section>`);
-      if (!keepSource) {
-        fs.rmSync(sourceFile, { force: true });
-        removed += 1;
-      }
+      fs.rmSync(sourceFile, { force: true });
+      removed += 1;
     });
     if (sections.length) {
       html = html.replace(/<\/main>/, `${sections.join('\n')}\n  </main>`);
