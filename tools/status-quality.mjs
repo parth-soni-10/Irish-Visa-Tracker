@@ -67,11 +67,11 @@ export function renderStatusQuality({ dataDir }) {
     const status = office.health_label || office.publication_status_label || office.status_label || 'Not recorded';
     return `<tr>
       <th scope="row"><a href="/${esc(office.slug)}-visa-decisions">${esc(office.name || office.slug)}</a></th>
-      <td>${count ? num(count) : '0'}</td>
-      <td>${newest}</td>
-      <td>${lagCell(office.observation_lag)}</td>
-      <td>${num(corrections)}</td>
-      <td>${esc(status)}</td>
+      <td data-label="Archived reports">${count ? num(count) : '0'}</td>
+      <td data-label="Newest report">${newest}</td>
+      <td data-label="Observation lag"><span>${lagCell(office.observation_lag)}</span></td>
+      <td data-label="Corrected outcomes">${num(corrections)}</td>
+      <td data-label="Health">${esc(status)}</td>
     </tr>`;
   }).join('\n');
 
