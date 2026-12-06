@@ -2,24 +2,31 @@
 /**
  * Are the committed generated artifacts what their generators produce?
  *
- * The repository commits the output of `npm run rebuild:pages` (office pages,
+ * The repository commits the output of the daily data pipeline (office pages,
  * insight pages, growth pages, report permalinks, decision date pages, monthly
- * reports and the derived data files) so the deployed tree can be served
- * straight from a checkout. That only works while the copies match the
- * generators: a generator change that is not regenerated leaves the committed
- * page describing the old site, and nothing fails, because the PR test job
- * regenerates before it tests.
+ * reports, the sitemap, the derived data files, the README facts and the build
+ * audit) so a checkout is servable without a build step. That only works while
+ * the copies match the generators. A generator change that is not regenerated
+ * leaves the committed page describing the old site, and nothing fails,
+ * because the PR test job regenerates before it tests.
  *
  * This runs the generation on a clean checkout and fails when a tracked file
- * would change. Two stamps are expected to move on every run and are compared
+ * would change. Two stamps legitimately move on every run and are compared
  * with their values masked:
  *
- *   data/anomalies.json            "generated_at"
+ *   data/anomalies.json              "generated_at"
  *   irish-visa-decisions-today.html  "Page built: <time> ... Dublin time"
  *
  * Everything else is content. A failure means the artifacts are stale; the fix
  * is `npm run rebuild:pages` (or `node tools/generated-in-step.mjs --write`)
  * and committing the result, never editing the artifact by hand.
+ *
+ * Not covered on purpose:
+ *   - assets/social/*.png: canvas renders with the host's fonts, so the bytes
+ *     are not portable; refresh them with `npm run social:cards`.
+ *   - docs/scorecards, docs/community, docs/newsletter, docs/outreach and
+ *     data/wikidata-proposal.json: point-in-time publications, regenerated on
+ *     their own cadence rather than tracking every data commit.
  *
  *   node tools/generated-in-step.mjs          # check; exit 1 when stale
  *   node tools/generated-in-step.mjs --write  # regenerate and leave it staged
@@ -31,7 +38,13 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const GENERATE = 'npm run rebuild:pages';
+
+/** Everything that must track the committed data and sources. */
+const STEPS = [
+  { name: 'pages', command: 'npm run rebuild:pages' },
+  { name: 'readme', command: 'node tools/readme-facts.mjs --write' },
+  { name: 'audit', command: 'node tools/build-audit.mjs --write' },
+];
 
 /** Stamps that legitimately move between two runs on the same data. */
 const VOLATILE = [
@@ -56,14 +69,15 @@ export function normalizeGenerated(input) {
 
 /** Files the generators own, used only to make the failure message actionable. */
 export function ownerOf(file) {
-  if (file === 'data/anomalies.json') return 'anomaly-check';
-  if (file === 'data/freshness.json') return 'freshness';
-  if (file === 'data/stream-freshness.json' || file === 'data/run-slo.json') return 'reliability';
+  if (file === 'README.md') return 'readme-facts';
+  if (file === 'data/build-audit.json') return 'build-audit';
   if (file.startsWith('data/')) return 'a data generator';
+  if (file === 'status.html') return 'status-sync';
   if (file.endsWith('-visa-decisions.html')) return 'office-pages';
   if (file.startsWith('monthly-report')) return 'monthly-pages';
-  if (file.startsWith('reports/') || file === 'reports.html') return 'insight-pages';
-  if (file.startsWith('badges/')) return 'insight-pages';
+  if (file.startsWith('reports/') || file === 'reports.html' || file.startsWith('badges/')) {
+    return 'insight-pages';
+  }
   return 'growth-pages';
 }
 
@@ -110,7 +124,9 @@ function sameAfterNormalizing(file) {
 
 function regenerate() {
   const started = Date.now();
-  execSync(GENERATE, { cwd: ROOT, stdio: 'pipe', encoding: 'utf8' });
+  for (const step of STEPS) {
+    execSync(step.command, { cwd: ROOT, stdio: 'pipe', encoding: 'utf8' });
+  }
   return Date.now() - started;
 }
 
@@ -192,4 +208,6 @@ function main() {
   process.exit(1);
 }
 
-main();
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  main();
+}
