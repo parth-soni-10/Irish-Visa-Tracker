@@ -6,6 +6,7 @@ import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 
 import { syncStatusPage } from '../tools/status-sync.mjs';
+import { checkedStamp } from '../tools/freshness.mjs';
 
 const ROOT = fileURLToPath(new URL('../', import.meta.url));
 
@@ -33,6 +34,24 @@ test('the committed root status page carries the same office values as freshness
   if (dublin.status === 'error') {
     assert.match(html, /Dublin[\s\S]*Source unavailable/);
   }
+});
+
+test('the built status page renders the streams from the data directory', () => {
+  // The stream block is filled from loadStreamFreshness, which reads a data
+  // directory. Pointed at the repository root it finds no rows, so every stream
+  // loses its verified read and Stamp 1G renders as "No successful check" while
+  // the monitor passes on the same data.
+  const built = path.join(ROOT, '.pages-dist', 'status.html');
+  assert.ok(fs.existsSync(built), 'run npm run build first');
+  const html = fs.readFileSync(built, 'utf8');
+  const block = (html.match(/<!-- reliability-streams:start -->([\s\S]*?)<!-- reliability-streams:end -->/) || [])[1];
+  assert.ok(block, 'the built page carries the streams block');
+  const freshness = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'stream-freshness.json'), 'utf8'));
+  const stamp1g = freshness.streams.find((stream) => stream.id === 'stamp-1g');
+  assert.ok(stamp1g && stamp1g.last_verified_at, 'precondition: the recorded stream has a verified read');
+  assert.doesNotMatch(block, /no successful observation on record/);
+  const label = checkedStamp(stamp1g.last_verified_at);
+  assert.ok(label && block.includes(label), `the block shows the recorded read (${label})`);
 });
 
 const TEMPLATE = [
