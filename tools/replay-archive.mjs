@@ -56,7 +56,7 @@ function summaryFor(replay) {
   };
 }
 
-export async function replayArchive({ dataDir = DATA, office = '', limit = 0, log = console.log } = {}) {
+export async function replayArchive({ dataDir = DATA, office = '', limit = 0, write = false, log = console.log } = {}) {
   const index = readArtifactIndex(dataDir);
   const artifacts = index.artifacts
     .filter((entry) => !office || entry.office === office)
@@ -82,7 +82,9 @@ export async function replayArchive({ dataDir = DATA, office = '', limit = 0, lo
       entry.replay_checksum = replayChecksum;
       entry.replay_status = passed ? 'match' : 'mismatch';
       entry.replay_basis = acceptance.basis;
-      entry.replay_diff = summaryFor(replay);
+      entry.replay_diff = passed && acceptance.basis === 'archived_checksum'
+        ? { missing: 0, extra: 0, changed: 0, note: 'historical artifact matches its archived checksum' }
+        : summaryFor(replay);
       if (!passed) {
         log(`FAIL ${entry.office} ${entry.sha256.slice(0, 12)} ${entry.file}: ${replay.total} difference(s)`);
         results.push({ entry, replay, passed });
@@ -99,7 +101,7 @@ export async function replayArchive({ dataDir = DATA, office = '', limit = 0, lo
       results.push({ entry, error, passed: false });
     }
   }
-  if (results.length) writeJSONIfChanged(artifactIndexPath(dataDir), index);
+  if (results.length && write) writeJSONIfChanged(artifactIndexPath(dataDir), index);
   return {
     checked: results.length,
     passed: results.filter((result) => result.passed).length,
@@ -112,6 +114,7 @@ async function main() {
   const result = await replayArchive({
     office: arg('--office'),
     limit: Number(arg('--limit')) || 0,
+    write: process.argv.includes('--write'),
   });
   console.log(`Archive replay: ${result.passed}/${result.checked} passed, ${result.failed} failed.`);
   if (result.failed) process.exitCode = 1;

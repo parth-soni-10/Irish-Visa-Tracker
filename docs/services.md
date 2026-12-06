@@ -188,7 +188,9 @@ human can also record the date shown on the page through the
 **Track Stamp 1G Processing Date** workflow's `processing_date` input. That
 writes a row with `manual: true`, `operator`, `note` and the entry time; it
 does not scrape, does not overwrite an automated row, and rejects a date older
-than the newest verified one.
+than the newest verified one. A reviewed read of an older day can set the
+workflow's `run_date` input (with evidence in `note`) so the missing day is
+filled rather than today getting another row.
 
 The same challenge blocks the Dublin decisions table and the IRP renewal queue
 in `tools/scrape-embassies.mjs`. Both read the newest archive capture when the

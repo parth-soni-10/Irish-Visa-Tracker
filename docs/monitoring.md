@@ -111,7 +111,14 @@ Processing Date** from the Actions tab, enter the page's processing date in
 true`, `operator` (the GitHub actor), `note` and the entry time. It is an
 observation, not a backfill: it does not invent rows, does not run a scrape,
 does not overwrite a real automated observation, and refuses a date older than
-the newest verified one. Leave `processing_date` empty for a normal scrape.
+the newest verified one.
+
+If a completed day is missing and a reviewed copy of that day's page exists
+(for example an Internet Archive capture), set `run_date` to that day as well
+as `processing_date`, and put the evidence in `note`; a backdated entry is
+rejected without one. The workflow records a successful manual attempt, writes
+the derived reliability files, and publishes the row through the normal data
+PR. Leave `processing_date` empty for a normal scrape.
 
 ## Consolidated monitor
 

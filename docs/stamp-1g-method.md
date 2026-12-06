@@ -62,7 +62,11 @@ python track_1g.py \
 commas. The rows share one `run_time`, operator, note and source URL.
 
 `--manual-processing-date` with `--manual-category` records a single category in
-the same way.
+the same way. Add `--manual-run-date YYYY-MM-DD` only when recording a reviewed
+read of an older day, such as an archived capture: the row keeps that run date,
+so it fills the missing day instead of creating a row for today. A backdated
+entry also requires `--manual-note` describing the evidence. The workflow
+exposes the same value as its `run_date` input.
 
 ## Row protection
 
@@ -74,6 +78,7 @@ The write paths refuse to damage an existing read:
 | Manual table over a carried-forward estimate | The estimate is replaced and its `estimate_from` metadata is dropped. |
 | Manual date older than the newest verified date for that category | Rejected; a manual read cannot rewind the series. |
 | Manual date in the future | Rejected. |
+| Manual run date in the past | Accepted only with a note naming the archived page or other evidence for that day. |
 | Real automated read over a placeholder | Replaces it and clears `carried_forward`, `estimate_from`, `note` and `source_url`. |
 | Automated or carried write over a real or manual row | Skipped. |
 | Labelling estimates | Only rows that are already `carried_forward` and have a verified read before them; run automatically on every blocked day. |

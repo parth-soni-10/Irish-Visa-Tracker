@@ -593,6 +593,44 @@ class ManualObservationTests(unittest.TestCase):
 
         save.assert_not_called()
 
+    def test_manual_observation_can_record_a_reviewed_past_run_date(self):
+        with patch.object(track_1g, "load_history", return_value=[]), \
+             patch.object(track_1g, "save_history") as save:
+            added = track_1g.record_manual_observation(
+                "2026-10-02", operator="Parth",
+                note="read the archived 5 December capture",
+                run_date="2026-12-05",
+                observed_at=datetime(2026, 12, 6, 9, 0))
+
+        self.assertEqual(added, 1)
+        row = save.call_args.args[0][0]
+        self.assertEqual(row["run_date"], "2026-12-05")
+        self.assertEqual(row["run_time"], "09:00:00")
+        self.assertEqual(row["lag_days"], 64)
+        self.assertTrue(row["manual"])
+
+    def test_manual_observation_requires_a_note_when_backdated(self):
+        with patch.object(track_1g, "load_history", return_value=[]), \
+             patch.object(track_1g, "save_history") as save:
+            with self.assertRaisesRegex(ValueError, "requires a note"):
+                track_1g.record_manual_observation(
+                    "2026-10-02", operator="Parth",
+                    run_date="2026-12-05",
+                    observed_at=datetime(2026, 12, 6, 9, 0))
+
+        save.assert_not_called()
+
+    def test_manual_observation_rejects_a_future_run_date(self):
+        with patch.object(track_1g, "load_history", return_value=[]), \
+             patch.object(track_1g, "save_history") as save:
+            with self.assertRaisesRegex(ValueError, "run date.*future"):
+                track_1g.record_manual_observation(
+                    "2026-10-02", operator="Parth", note="read the page",
+                    run_date="2026-12-07",
+                    observed_at=datetime(2026, 12, 6, 9, 0))
+
+        save.assert_not_called()
+
     def test_manual_observation_rejects_a_future_date(self):
         with patch.object(track_1g, "load_history", return_value=[]), \
              patch.object(track_1g, "save_history") as save:
