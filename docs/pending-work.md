@@ -24,7 +24,8 @@ becomes a tracked issue; this is a record of the gaps, not a backlog promise.
 ## External last mile
 
 The code and the artifacts are in place; these rows need a person, an account or
-a signature, not another implementation.
+a signature, not another implementation. The ordered checklist is
+`docs/runbooks/manual-closeout.md`.
 
 | Item | Artifact | What is left |
 | --- | --- | --- |
