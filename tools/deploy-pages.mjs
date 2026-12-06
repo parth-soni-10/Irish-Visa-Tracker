@@ -2015,7 +2015,7 @@ async function main() {
     buildLastmodMap(assetsRootDir),
     distDir,
   );
-  console.log(`Sitemap lastmod: ${lastmod.updated} URL(s), ${lastmod.removed} static URL(s) without lastmod.`);
+  console.log(`Sitemap lastmod: ${lastmod.updated} URL(s), ${lastmod.pruned} pruned, ${lastmod.withoutLastmod} without lastmod, ${lastmod.added} added.`);
 
   const sitemapIndex = splitSitemap(distDir, { siteOrigin: SITE_ORIGIN });
   console.log(`Sitemap index: ${sitemapIndex.total} URL(s) — `
