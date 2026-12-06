@@ -15,7 +15,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { appendIngestAttempt, writeStreamFreshness } from './reliability.mjs';
+import { appendIngestAttempt, writeRunSlo, writeStreamFreshness } from './reliability.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const DATA = path.join(ROOT, 'data');
@@ -105,7 +105,11 @@ function main() {
       })() : null,
     }))];
   }
+  // Both files are derived from the ledger. The site build regenerates them,
+  // so every workflow that publishes an attempt must write the same versions
+  // before staging or the build-clean gate will reject the PR.
   writeStreamFreshness();
+  writeRunSlo();
   for (const attempt of recorded) {
     console.log(`Recorded ${attempt.stream}${attempt.office ? `/${attempt.office}` : ''}: ${attempt.outcome}`);
   }
