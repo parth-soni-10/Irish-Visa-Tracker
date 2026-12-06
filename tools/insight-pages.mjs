@@ -1026,7 +1026,7 @@ ${crossOfficeDates.map((date) => `        <li><a href="/decisions/${date}">${esc
       </p>
     </section>
 
-    <p class="small-note"><strong>Cite this page:</strong> Irish Visa Decision Tracker, “Irish visa decisions today,” ${SITE}${page.route}. <a href="/about#press">Citation, reuse and data downloads</a>.</p>
+    <p class="small-note"><strong>Cite this page:</strong> Irish Visa Decision Tracker, “Irish visa decisions — newest file and what changed,” ${SITE}${page.route}. <a href="/about#press">Citation, reuse and data downloads</a>.</p>
 `;
 
   return shell({
@@ -1051,7 +1051,7 @@ ${crossOfficeDates.map((date) => `        <li><a href="/decisions/${date}">${esc
           '@type': 'BreadcrumbList',
           itemListElement: [
             { '@type': 'ListItem', position: 1, name: 'Tracker', item: `${SITE}/` },
-            { '@type': 'ListItem', position: 2, name: 'Irish visa decisions today', item: `${SITE}${page.route}` },
+            { '@type': 'ListItem', position: 2, name: 'Irish visa decisions — newest file and what changed', item: `${SITE}${page.route}` },
           ],
         },
         {
@@ -1734,7 +1734,7 @@ function reportsIndexPage(data) {
         </table>
       </div>
       <p class="small-note"><strong>Official sources:</strong> every row links the office’s source file or live source page where one is recorded. The archive records what each office published; a missing date is a publication gap, never a reconstructed report. Beijing and Dublin publish live snapshots: their dates are the day the tracker checked an unchanged list, not a new dated decision report. Independent and unofficial; not immigration advice.</p>
-      <nav class="page-nav related-pages" aria-label="Related pages"><strong>Related pages:</strong> <a href="/irish-visa-decisions-today">Latest Irish visa decisions today</a> &middot; <a href="/irish-visa-decisions-today#changes">What changed since the previous report</a> &middot; <a href="/data-study">Data study</a> &middot; <a href="/when-are-visa-decisions-published">Publication schedule</a> &middot; <a href="/about#press">Press &amp; citation</a> &middot; <a href="/status">Data status</a></nav>
+      <nav class="page-nav related-pages" aria-label="Related pages"><strong>Related pages:</strong> <a href="/irish-visa-decisions-today">Newest files by office</a> &middot; <a href="/irish-visa-decisions-today#changes">What changed since the previous report</a> &middot; <a href="/data-study">Data study</a> &middot; <a href="/when-are-visa-decisions-published">Publication schedule</a> &middot; <a href="/about#press">Press &amp; citation</a> &middot; <a href="/status">Data status</a></nav>
     </section>`;
 
   return shell({

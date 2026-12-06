@@ -73,6 +73,31 @@ test('the today page does not repeat the homepage snippet', () => {
   assert.equal(read(checkedIn, /<meta name="description" content="([^"]*)"/i), todayDescription);
 });
 
+test('every link to the change edition says what it shows', () => {
+  // The page was linked as "Irish visa decisions today" from every office page,
+  // the homepage and the reports. Its snippet now promises the newest file from
+  // each office and the change against the previous one, so the labels a
+  // crawler follows have to say the same thing - a "today" label also competes
+  // with the homepage for the query that page owns.
+  assert.ok(fs.existsSync('.pages-dist'), 'run npm run build first');
+  const offenders = [];
+  const walk = (dir) => {
+    for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+      const file = path.join(dir, entry.name);
+      if (entry.isDirectory()) {
+        walk(file);
+      } else if (entry.name.endsWith('.html')) {
+        const html = fs.readFileSync(file, 'utf8');
+        for (const match of html.matchAll(/<a [^>]*href="\/irish-visa-decisions-today[^"]*"[^>]*>([^<]*)</g)) {
+          if (/\btoday\b/i.test(match[1])) offenders.push(`${file}: ${match[1]}`);
+        }
+      }
+    }
+  };
+  walk('.pages-dist');
+  assert.deepEqual(offenders, []);
+});
+
 test('every hreflang annotation points at the page that carries it', () => {
   // An annotation that names another URL tells a crawler this page is a
   // duplicate of that URL, and Bing drops annotated URLs with no return link,

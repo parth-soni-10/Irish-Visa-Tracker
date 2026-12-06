@@ -369,7 +369,7 @@ function irishVisaDecisionDates2026Page(data, archives) {
         <li><strong>Decision date</strong> is the date attached to a published row when the office provides one. It can differ from the report date, especially for weekly reports.</li>
         <li><strong>A missing date</strong> means no report cleared the archive threshold or no file was published. It is not evidence that an application was refused.</li>
       </ul>
-      <p class="page-nav"><a href="/decisions">Browse by date</a> &middot; <a href="/reports">Official report archive</a> &middot; <a href="/irish-visa-decisions-today">Today’s decisions</a> &middot; <a href="/how-to-read-irish-visa-decision-list">How to read the list</a> &middot; <a href="/methodology">Methodology</a> &middot; <a href="/">All pages</a></p>
+      <p class="page-nav"><a href="/decisions">Browse by date</a> &middot; <a href="/reports">Official report archive</a> &middot; <a href="/irish-visa-decisions-today">Newest files by office</a> &middot; <a href="/how-to-read-irish-visa-decision-list">How to read the list</a> &middot; <a href="/methodology">Methodology</a> &middot; <a href="/">All pages</a></p>
     </section>`;
   return shell({
     route: '/irish-visa-decision-dates-2026',
