@@ -62,6 +62,15 @@ test('the today page does not repeat the homepage snippet', () => {
   assert.doesNotMatch(todayTitle, /\b\d{4}\b/, 'the title carries no build-time year');
   assert.notEqual(todayDescription, homeDescription);
   assert.doesNotMatch(todayDescription, /New Delhi: [\d,]+ decisions/);
+
+  // The checked-in copy is refreshed by `npm run rebuild:pages`, so a generator
+  // change leaves it serving the previous snippet until the next data run. Keep
+  // the two in step, and keep the dated title out of the copy in the repo.
+  const checkedIn = fs.readFileSync('irish-visa-decisions-today.html', 'utf8');
+  const checkedInTitle = read(checkedIn, /<title>([\s\S]*?)<\/title>/i);
+  assert.equal(checkedInTitle, todayTitle);
+  assert.doesNotMatch(checkedInTitle, /\b\d{4}\b/);
+  assert.equal(read(checkedIn, /<meta name="description" content="([^"]*)"/i), todayDescription);
 });
 
 test('every hreflang annotation points at the page that carries it', () => {
