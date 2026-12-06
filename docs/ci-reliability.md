@@ -22,7 +22,7 @@ strict about generated files, optional credentials or moving action versions.
 | Field p95 CLS/INP | The trailing week had real `needs-improvement` values: desktop CLS p95 0.103 and INP p95 1384 ms, all from the pre-2026-12-01 layout swap and interaction tail. | Fixed by the 2026-12-01 Core Web Vitals change. The 2026-12-01..12-05 window is Good on both devices (mobile INP p95 160 ms, desktop 104 ms; CLS p95 0.043 / 0.058). Do not weaken the p95 gate. A path with sessions but no interaction has no INP, so it is reported as `no interactions` and not gated. |
 | Scrape `README data facts` | The workflow rebuilt data but refreshed the README only inside the publish script, after the test gate. | The README facts are refreshed before the test gate. |
 | Data PR schema drift | The schema fixture was older than the current export. | Re-recorded the fixture in #163 and added the migration-7 declaration in #162. |
-| Stale committed artifacts | The `test` job regenerated `rebuild:pages` before testing, so it only ever exercised fresh output. 56 committed pages still linked the retired `/all-pages` and `/press` routes, and `data/anomalies.json` kept a repeated-payload finding whose prior Dublin report #240 had pruned. | `tools/generated-in-step.mjs` regenerates on a clean checkout, masks the two clock stamps (the today page's build time and `data/anomalies.json`'s `generated_at`) and fails on any other content difference, then restores the tree. CI runs it in the build-clean job. |
+| Stale committed artifacts | The `test` job regenerated `rebuild:pages` before testing, so it only ever exercised fresh output. 56 committed pages still linked the retired `/all-pages` and `/press` routes, and `data/anomalies.json` kept a repeated-payload finding whose prior Dublin report #240 had pruned. | `tools/generated-in-step.mjs` regenerates the data pipeline and the build on a clean checkout, pinned to the committed today page's build moment so a day rollover is not reported, masks only `data/anomalies.json`'s `generated_at`, and fails on any other content difference before restoring the tree. It runs in the required `test` job, so a stale artifact blocks the merge. |
 
 ## Why it happens repeatedly
 
@@ -49,9 +49,9 @@ strict about generated files, optional credentials or moving action versions.
 - A test may require a SHA pin, but not a specific major-version comment.
 - The PR gate and the scrape job both run `npm run rebuild:pages` before the
   build and the suite.
-- Committed pipeline output must pass `npm run check:generated`. Refresh a stale
-  file with `npm run rebuild:pages` (or `node tools/generated-in-step.mjs
-  --write`) and commit it; never edit a generated page by hand.
+- Committed pipeline and build output must pass `npm run check:generated`.
+  Refresh a stale file with `node tools/generated-in-step.mjs --write` (the
+  pipeline plus the build) and commit it; never edit a generated page by hand.
 - `assets/social/*.png` are refreshed with `npm run social:cards`. Canvas output
   depends on the host's fonts, so the cards are not byte-gated.
 - Dependabot PRs are merged manually. The branch-refresh workflow only updates
@@ -83,6 +83,12 @@ strict about generated files, optional credentials or moving action versions.
 | The shared header and footer in every page | `tools/site-chrome.mjs` | `site-chrome.mjs --check` in the build |
 | `assets/social/*.png` | `tools/social-cards.mjs` | manual `npm run social:cards`; the bytes depend on host fonts |
 | `data/search-coverage.json`, `docs/scorecards`, `docs/community`, `docs/newsletter`, `docs/outreach` | `scorecard`, `community-update`, `newsletter`, `outreach-drafts` | their own cadence, not every data commit |
+| `data/query-page-map.json` | `tools/query-page-map.mjs` | on demand (`npm run seo:query-map`) |
+| `data/product-metrics.json` | `tools/product-metrics.mjs` | on demand |
+| `data/reconciliations.json`, `data/ingest-baseline.json` | `tools/reconcile-source.mjs` | on demand |
+| `data/ocr-review-audit.json` | `tools/ocr-review.mjs` | on demand |
+| `data/office-transfers.json` | `tools/detect-transfers.mjs` | on demand |
+| `fonts/subset-manifest.json` | `tools/subset-fonts.mjs` | on demand |
 
 ## Remaining external causes
 

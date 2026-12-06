@@ -19,9 +19,9 @@
  *  - `data/anomalies.json`'s `generated_at` is masked; it is a run stamp, not
  *    content.
  *
- * A failure means the artifacts are stale. The fix is `npm run rebuild:pages`
- * (or `node tools/generated-in-step.mjs --write`) and committing the result,
- * never editing the artifact by hand.
+ * A failure means the artifacts are stale. `node tools/generated-in-step.mjs
+ * --write` regenerates everything (the data pipeline and the build) for a
+ * commit; never edit a generated artifact by hand.
  *
  * Not covered on purpose:
  *   - assets/social/*.png: canvas renders with the host's fonts, so the bytes
@@ -89,6 +89,8 @@ export function ownerOf(file) {
   if (file.startsWith('data/')) return 'a data generator';
   if (file === 'status.html') return 'status-sync';
   if (file.startsWith('functions/')) return 'deploy-pages';
+  if (file === 'daily-summaries.html') return 'daily-recent';
+  if (file === 'sitemap.xml') return 'sitemap-lastmod';
   if (file.endsWith('-visa-decisions.html')) return 'office-pages';
   if (file.startsWith('monthly-report')) return 'monthly-pages';
   if (
@@ -228,8 +230,8 @@ function main() {
   );
   for (const line of result.stale) console.error(`  ${line}`);
   console.error(
-    '\nFix: run `npm run rebuild:pages` (or `node tools/generated-in-step.mjs --write`),'
-      + ' then commit the regenerated files. Do not edit them by hand.',
+    '\nFix: `node tools/generated-in-step.mjs --write` runs `npm run rebuild:pages` and'
+      + ' `npm run build`; commit the result. Do not edit a generated file by hand.',
   );
   process.exitCode = 1;
 }
