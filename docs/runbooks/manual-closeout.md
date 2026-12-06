@@ -13,7 +13,9 @@ independent.
 - [ ] 200% browser zoom and 400% reflow at 320 px.
 - [ ] Forced colours and high contrast.
 - [ ] `prefers-reduced-motion` (the tab fade and hero motion stop).
-- [ ] Record the date and any finding in `docs/a11y/manual-2026-12-05.md`.
+- [ ] Record the date and any finding in `docs/a11y/manual-2026-12-05.md`, then
+      replace its `Result: pending — automated evidence only` line with `pass`,
+      `pass with notes` or `fail`.
 
 The automated gate (`npm run audit:a11y`, `chrome` workflow) already passes;
 this is the human sign-off the file asks for.
