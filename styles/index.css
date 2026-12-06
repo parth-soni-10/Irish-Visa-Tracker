@@ -3253,7 +3253,7 @@
     font-weight: 700;
     font-size: 13px;
 }
-#visa-dash .advanced-search .search-layout { padding: 0 14px 16px; }
+#visa-dash .advanced-search .search-layout { padding: 0 24px 20px; }
 #visa-dash .home-freshness {
     margin: 18px 0;
     border: 1px solid var(--border);
@@ -3820,7 +3820,7 @@
   background: transparent;
   box-shadow: none;
 }
-#visa-dash .advanced-search > summary { padding: 10px 0; font-size: 12.5px; color: var(--ink-muted); }
+#visa-dash .advanced-search > summary { padding: 10px 24px; font-size: 12.5px; color: var(--ink-muted); }
 
 /* Stat strips replace equal-weight cards. */
 #visa-dash .cards {
@@ -4500,7 +4500,14 @@
   box-shadow: none;
 }
 #visa-dash .advanced-search { margin-top: 16px; }
-#visa-dash .advanced-search > summary { padding: 10px 0; color: var(--ink-muted); font-size: 13px; font-weight: 500; }
+#visa-dash .advanced-search > summary { padding: 10px 24px; color: var(--ink-muted); font-size: 13px; font-weight: 500; }
+/* The disclosure under the lookup keeps its full-width top rule but shares the
+   lookup's inner gutter, so its label lines up with "Find your application"
+   instead of starting on the column edge. */
+@media (max-width: 760px) {
+  #visa-dash .advanced-search > summary { padding: 10px 16px; }
+  #visa-dash .advanced-search .search-layout { padding: 0 16px 18px; }
+}
 #visa-dash .home-freshness-link { font-size: 13px; font-weight: 500; }
 #visa-dash .home-freshness-details { color: var(--ink-muted); font-size: 13px; }
 #visa-dash .home-freshness-details summary { color: var(--ink-soft); }
