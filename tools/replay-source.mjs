@@ -126,6 +126,7 @@ export async function replayArtifact(dataDir, { office, sha256, ocr = false, all
   return {
     entry,
     reportDate,
+    currentReport: Boolean(officeFile.report_date && reportDate === officeFile.report_date),
     published,
     replayed,
     result,

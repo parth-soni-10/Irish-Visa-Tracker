@@ -52,6 +52,8 @@ test('every reliability writer publishes both derived files', () => {
     /Refresh reliability state[\s\S]*?node tools\/reliability\.mjs --write/,
     'source-health must rebuild reliability state after the probe',
   );
+  assert.match(sourceHealth, /workflow_dispatch:[\s\S]*?job:/, 'source-health must let a dispatch select one job');
+  assert.match(sourceHealth, /inputs\.job == 'probe'/, 'the probe must still run on dispatch');
 });
 
 test('the publisher approves, checks, merges and deploys', () => {

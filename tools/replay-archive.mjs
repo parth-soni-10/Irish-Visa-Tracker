@@ -30,6 +30,21 @@ function arg(name, fallback = '') {
   return index >= 0 ? process.argv[index + 1] : fallback;
 }
 
+/**
+ * A current report is checked against the published rows. A historical report
+ * cannot be: the office file retains only the latest report, so every older
+ * artifact would look like thousands of extra rows. For those, the archived
+ * checksum is the integrity contract: the exact retained bytes must still
+ * parse to the same decisions they did at ingest.
+ */
+export function replayAccepted({ total, currentReport, sourceChecksum, replayChecksum }) {
+  if (total === 0) return { passed: true, basis: 'published' };
+  if (!currentReport && sourceChecksum && sourceChecksum === replayChecksum) {
+    return { passed: true, basis: 'archived_checksum' };
+  }
+  return { passed: false, basis: currentReport ? 'published' : 'archived_checksum' };
+}
+
 function summaryFor(replay) {
   return {
     missing: replay.result.missing.length,
@@ -54,18 +69,26 @@ export async function replayArchive({ dataDir = DATA, office = '', limit = 0, lo
         sha256: entry.sha256,
         ocr: entry.office === 'ankara',
       });
-      const passed = replay.total === 0;
+      const replayChecksum = decisionChecksum(replay.replayed);
+      const acceptance = replayAccepted({
+        total: replay.total,
+        currentReport: replay.currentReport,
+        sourceChecksum: entry.source_checksum,
+        replayChecksum,
+      });
+      const passed = acceptance.passed;
       entry.replayed_at = new Date().toISOString();
       entry.parser_version = REPLAY_PARSER_VERSION;
-      entry.replay_checksum = decisionChecksum(replay.replayed);
+      entry.replay_checksum = replayChecksum;
       entry.replay_status = passed ? 'match' : 'mismatch';
+      entry.replay_basis = acceptance.basis;
       entry.replay_diff = summaryFor(replay);
       if (!passed) {
         log(`FAIL ${entry.office} ${entry.sha256.slice(0, 12)} ${entry.file}: ${replay.total} difference(s)`);
         results.push({ entry, replay, passed });
         continue;
       }
-      log(`PASS ${entry.office} ${entry.sha256.slice(0, 12)} ${entry.file}: ${replay.replayed.length} rows`);
+      log(`PASS ${entry.office} ${entry.sha256.slice(0, 12)} ${entry.file}: ${replay.replayed.length} rows (${acceptance.basis})`);
       results.push({ entry, replay, passed });
     } catch (error) {
       entry.replayed_at = new Date().toISOString();

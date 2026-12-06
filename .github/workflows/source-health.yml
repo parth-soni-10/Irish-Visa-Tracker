@@ -6,7 +6,13 @@ name: Source health
 # `github.event.schedule` guard, so a failure names the job without waking the
 # other three.
 on:
-  workflow_dispatch: {}
+  workflow_dispatch:
+    inputs:
+      job:
+        description: Which integrity job to run
+        type: choice
+        options: [probe, canary, replay, scrub, all]
+        default: probe
   schedule:
     - cron: '30 7 * * *'   # source contract probe (daily)
     - cron: '35 4 * * 2'   # source fallback canary (Tuesday)
@@ -23,9 +29,14 @@ concurrency:
 jobs:
   probe:
     name: Source contract probe
-    if: github.event_name == 'workflow_dispatch' || github.event.schedule == '30 7 * * *'
+    if: >-
+      (github.event_name == 'workflow_dispatch' && (inputs.job == 'all' || inputs.job == 'probe')) ||
+      (github.event_name == 'schedule' && github.event.schedule == '30 7 * * *')
+    # One lock per job: the old shared group let a manual dispatch cancel the
+    # queued probe when replay failed. The workflow-level group already
+    # serializes whole runs.
     concurrency:
-      group: data-writer-${{ github.workflow }}
+      group: data-writer-${{ github.workflow }}-${{ github.job }}
       cancel-in-progress: false
     runs-on: ubuntu-latest
     timeout-minutes: 30
@@ -76,9 +87,11 @@ jobs:
 
   canary:
     name: Source fallback canary
-    if: github.event_name == 'workflow_dispatch' || github.event.schedule == '35 4 * * 2'
+    if: >-
+      (github.event_name == 'workflow_dispatch' && (inputs.job == 'all' || inputs.job == 'canary')) ||
+      (github.event_name == 'schedule' && github.event.schedule == '35 4 * * 2')
     concurrency:
-      group: data-writer-${{ github.workflow }}
+      group: data-writer-${{ github.workflow }}-${{ github.job }}
       cancel-in-progress: false
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -115,9 +128,11 @@ jobs:
 
   replay:
     name: Replay retained source archive
-    if: github.event_name == 'workflow_dispatch' || github.event.schedule == '20 5 * * 1'
+    if: >-
+      (github.event_name == 'workflow_dispatch' && (inputs.job == 'all' || inputs.job == 'replay')) ||
+      (github.event_name == 'schedule' && github.event.schedule == '20 5 * * 1')
     concurrency:
-      group: data-writer-${{ github.workflow }}
+      group: data-writer-${{ github.workflow }}-${{ github.job }}
       cancel-in-progress: false
     runs-on: ubuntu-latest
     timeout-minutes: 30
@@ -156,7 +171,9 @@ jobs:
 
   scrub:
     name: Archive integrity scrub
-    if: github.event_name == 'workflow_dispatch' || github.event.schedule == '40 5 1 * *'
+    if: >-
+      (github.event_name == 'workflow_dispatch' && (inputs.job == 'all' || inputs.job == 'scrub')) ||
+      (github.event_name == 'schedule' && github.event.schedule == '40 5 1 * *')
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
