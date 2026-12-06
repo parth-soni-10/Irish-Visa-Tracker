@@ -220,9 +220,16 @@ test("the today page lists every office's newest file with a build stamp", async
   const { dist } = await build(t);
   const html = await readFile(path.join(dist, "irish-visa-decisions-today.html"), "utf8");
   const manifest = JSON.parse(await readFile(path.join(ROOT, "data", "data_manifest.json"), "utf8"));
-  assert.match(html, /<h1>Ireland visa decisions today — <time datetime="\d{4}-\d{2}-\d{2}">\d{1,2} [A-Z][a-z]+ \d{4}<\/time><\/h1>/);
-  assert.match(html, /<title>Ireland Visa Decisions Today — \d{1,2} [A-Z][a-z]+ \d{4}<\/title>/);
-  assert.match(html, /<meta name="description" content="Newest official Ireland visa decision file from each of the six offices/);
+  // The heading states the page's own offer; the build day stays as a labelled
+  // fact beside it, because a date inside the heading is wrong the day after.
+  assert.match(html, /<h1>Irish visa decisions — newest file and what changed<\/h1>/);
+  assert.match(html, /<p class="page-meta">Snapshot <time datetime="\d{4}-\d{2}-\d{2}">\d{1,2} [A-Z][a-z]+ \d{4}<\/time>/);
+  // The homepage owns "Ireland Visa Decisions Today"; this page owns what
+  // changed, and neither its title nor its description carries a build-time
+  // date that a "today" claim cannot keep true.
+  assert.equal((html.match(/<title>([^<]*)<\/title>/) || [])[1], 'Irish Visa Decisions — Newest File and What Changed');
+  assert.match(html, /<meta name="description" content="The newest official file from each of Ireland/);
+  assert.match(html, /what changed against the previous report/);
   assert.match(html, /data-snapshot-day="\d{4}-\d{2}-\d{2}"/);
   assert.match(html, /<strong>Last checked:<\/strong> <time datetime="/);
   assert.match(html, /<strong>Next expected New Delhi update:<\/strong> <time datetime="/);

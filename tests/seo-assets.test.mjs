@@ -44,6 +44,26 @@ test('the homepage freshness proof does not rot', () => {
   assert.doesNotMatch(description, /\b\d{4}-\d{2}-\d{2}\b/);
 });
 
+test('the today page does not repeat the homepage snippet', () => {
+  // Both pages answer "ireland visa decisions today". Two titles opening with
+  // the same phrase split the click and let a crawler pick either, and two
+  // descriptions repeating the same New Delhi count under different dates read
+  // as a contradiction in one result list. The homepage keeps the lists and the
+  // search; the dated page keeps what changed.
+  const read = (html, pattern) => (html.match(pattern) || [])[1];
+  const home = fs.readFileSync('.pages-dist/index.html', 'utf8');
+  const today = fs.readFileSync('.pages-dist/irish-visa-decisions-today.html', 'utf8');
+  const homeTitle = read(home, /<title>([\s\S]*?)<\/title>/i);
+  const todayTitle = read(today, /<title>([\s\S]*?)<\/title>/i);
+  const homeDescription = read(home, /<meta name="description" content="([^"]*)"/i);
+  const todayDescription = read(today, /<meta name="description" content="([^"]*)"/i);
+  assert.ok(todayTitle && homeTitle, 'both pages need a title');
+  assert.doesNotMatch(todayTitle, /Ireland Visa Decisions Today/);
+  assert.doesNotMatch(todayTitle, /\b\d{4}\b/, 'the title carries no build-time year');
+  assert.notEqual(todayDescription, homeDescription);
+  assert.doesNotMatch(todayDescription, /New Delhi: [\d,]+ decisions/);
+});
+
 test('every hreflang annotation points at the page that carries it', () => {
   // An annotation that names another URL tells a crawler this page is a
   // duplicate of that URL, and Bing drops annotated URLs with no return link,
