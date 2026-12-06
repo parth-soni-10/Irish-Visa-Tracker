@@ -19,6 +19,7 @@ import { fileURLToPath } from 'node:url';
 
 import { PAGES, spliceChrome } from './site-chrome.mjs';
 import { SITE_ORIGIN } from './site-config.mjs';
+import { SNAPSHOT_OFFICES } from './freshness.mjs';
 import { reportSource } from './report-sources.mjs';
 import { breadcrumbNav } from './breadcrumbs.mjs';
 import { fragmentBody } from './merge-pages.mjs';
@@ -316,37 +317,48 @@ function irishVisaDecisionDates2026Page(data, archives) {
   }
   const months = [...byMonth.keys()].sort().reverse();
   const officeColumns = OFFICES.map((slug) => ({ slug, name: data.bySlug.get(slug).name }));
+  const dayOf = (date) => String(Number(date.slice(8, 10)));
+  const shortDay = (date) => `${dayOf(date)} ${MONTHS[Number(date.slice(5, 7)) - 1].slice(0, 3)}`;
   const monthRows = months.map((key) => {
     const group = byMonth.get(key);
     const counts = officeColumns.map((office) => group.reports.filter((item) => item.slug === office.slug).length);
     const cells = counts.map((count, index) => `<td data-label="${esc(officeColumns[index].name)}">${count ? num(count) : '—'}</td>`).join('');
-    return `<tr><th scope="row">${esc(monthLabel(key))}</th>${cells}<td data-label="Total">${num(counts.reduce((sum, count) => sum + count, 0))}</td></tr>`;
+    const dates = group.reports.map((item) => iso(item.date)).sort();
+    const span = dates.length === 1 ? dayOf(dates[0]) : `${dayOf(dates[0])}–${dayOf(dates[dates.length - 1])}`;
+    return `<tr><th scope="row">${esc(monthLabel(key))}</th>${cells}<td data-label="Reports">${num(counts.reduce((sum, count) => sum + count, 0))}</td><td data-label="Report dates">${span}</td></tr>`;
   }).join('\n        ');
-  const officeTotals = officeColumns.map((office) => data.generatedReportEntries
-    .filter((item) => item.slug === office.slug && iso(item.date).startsWith('2026-')).length);
-  const reportCount = officeTotals.reduce((sum, count) => sum + count, 0);
-  const totalRow = `<tr><th scope="row">2026 total</th>${officeTotals.map((count) => `<td>${num(count)}</td>`).join('')}<td>${num(reportCount)}</td></tr>`;
+  const yearEntries = data.generatedReportEntries.filter((item) => iso(item.date).startsWith('2026-'));
+  const officeTotals = officeColumns.map((office) => yearEntries.filter((item) => item.slug === office.slug).length);
+  const reportCount = yearEntries.length;
+  // Beijing and Dublin publish snapshot checks: the same list observed again is
+  // not a new dated report, so the page states the split rather than calling
+  // all 69 pages dated.
+  const datedCount = yearEntries.filter((item) => !SNAPSHOT_OFFICES.has(item.slug)).length;
+  const snapshotCount = reportCount - datedCount;
+  const yearDates = yearEntries.map((item) => iso(item.date)).sort();
+  const yearSpan = yearDates.length ? `${shortDay(yearDates[0])}–${shortDay(yearDates[yearDates.length - 1])}` : '—';
+  const totalRow = `<tr><th scope="row">2026 total</th>${officeTotals.map((count) => `<td>${num(count)}</td>`).join('')}<td>${num(reportCount)}</td><td>${yearSpan}</td></tr>`;
   const body = `    ${breadcrumbNav([
     { name: 'Home', href: '/' },
     { name: 'Irish visa decision dates 2026' },
   ])}
     <p class="page-kicker">2026 year overview</p>
     <h1>Irish visa decision dates 2026: reports by month and office</h1>
-    <p class="page-meta">${num(reportCount)} dated reports &bull; ${num(months.length)} months &bull; Six offices</p>
-    <p class="page-lede">How many dated official reports each office published in each month of 2026. The <a href="/reports">report archive</a> links every file; the <a href="/decisions">weekday archive</a> has the quality-gated date pages. A date is the report’s publication date or period end, not necessarily the day an individual application was decided. A missing date is a publication gap, not a refusal.</p>
+    <p class="page-meta">${num(reportCount)} report pages &bull; ${num(datedCount)} dated + ${num(snapshotCount)} snapshot checks &bull; ${yearSpan}</p>
+    <p class="page-lede">Each month’s report pages by office — dated reports and snapshot checks — with the range of report dates and links to the <a href="/reports">report archive</a> and the <a href="/decisions">weekday archive</a>. A date is the report’s publication date or period end, not necessarily the day an individual application was decided. A missing date is a publication gap, not a refusal.</p>
     <div class="study-grid">
-      <div class="study-stat"><span class="status-kicker">Dated reports</span><strong>${num(reportCount)}</strong><span>Across the year</span></div>
-      <div class="study-stat"><span class="status-kicker">Months</span><strong>${num(months.length)}</strong><span>With a dated report</span></div>
+      <div class="study-stat"><span class="status-kicker">Report pages</span><strong>${num(reportCount)}</strong><span>${num(datedCount)} dated + ${num(snapshotCount)} snapshot checks</span></div>
+      <div class="study-stat"><span class="status-kicker">Months</span><strong>${num(months.length)}</strong><span>With a report page</span></div>
       <div class="study-stat"><span class="status-kicker">Offices</span><strong>6</strong><span>With published decision files</span></div>
     </div>
     <section>
       <h2>Month by month</h2>
-      <div class="table-wrap" role="region" aria-label="2026 dated reports by month and office" tabindex="0">
+      <div class="table-wrap" role="region" aria-label="2026 report pages by month and office" tabindex="0">
         <table class="office-table stack-table">
-          <caption>Dated official reports per office; nothing is summed across files.</caption>
-          <thead><tr><th scope="col">Month</th>${officeColumns.map((office) => `<th scope="col"><a href="/reports/${office.slug}">${esc(office.name)}</a></th>`).join('')}<th scope="col">Total</th></tr></thead>
+          <caption>Report pages per office: dated reports plus snapshot checks; nothing is summed across files.</caption>
+          <thead><tr><th scope="col">Month</th>${officeColumns.map((office) => `<th scope="col"><a href="/reports/${office.slug}">${esc(office.name)}</a></th>`).join('')}<th scope="col">Reports</th><th scope="col">Report dates</th></tr></thead>
           <tbody>
-        ${monthRows || '<tr><td colspan="8">No dated decisions are archived for 2026 yet.</td></tr>'}
+        ${monthRows || '<tr><td colspan="9">No report pages are archived for 2026 yet.</td></tr>'}
         ${monthRows ? totalRow : ''}
           </tbody>
         </table>
@@ -359,8 +371,8 @@ function irishVisaDecisionDates2026Page(data, archives) {
     <section>
       <h2>What the dates mean</h2>
       <ul class="study-list">
-        <li><strong>This table</strong> counts the dated reports the tracker holds for each office and month. It is a publication count, not a decision total: New Delhi’s file is cumulative.</li>
-        <li><strong>Dated reports</strong> are linked one by one in the <a href="/reports">report archive</a>. New Delhi’s file date is the official-file date; weekly reports use their period-end date.</li>
+        <li><strong>This table</strong> counts the report pages the tracker holds for each office and month. It is a publication count, not a decision total: New Delhi’s file is cumulative, and a snapshot check can see the same list twice.</li>
+        <li><strong>Dated reports and snapshot checks</strong> are linked one by one in the <a href="/reports">report archive</a>. New Delhi’s file date is the official-file date; weekly reports use their period-end date.</li>
         <li><strong>Date pages</strong> group reports whose own publication date matches the date, but only for weekdays with at least 10 decisions. They live in the <a href="/decisions">weekday archive</a>.</li>
         <li><strong>Decision date</strong> is the date attached to a published row when the office provides one. It can differ from the report date, especially for weekly reports.</li>
         <li><strong>A missing date</strong> means no report cleared the archive threshold or no file was published. It is not evidence that an application was refused.</li>
@@ -370,7 +382,7 @@ function irishVisaDecisionDates2026Page(data, archives) {
   return shell({
     route: '/irish-visa-decision-dates-2026',
     title: 'Irish Visa Decision Dates 2026 — Reports by Month and Office',
-    description: 'How many dated Irish visa reports each office published in each month of 2026, with links to the report archive and the weekday date pages.',
+    description: 'How many report pages each office published in each month of 2026 — dated reports and snapshot checks — with the report dates and links to both archives.',
     body,
     jsonLd: {
       '@context': 'https://schema.org',
