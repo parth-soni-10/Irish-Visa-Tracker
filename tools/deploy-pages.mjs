@@ -2010,7 +2010,7 @@ async function main() {
   console.log(`Sitemap index: ${sitemapIndex.total} URL(s) — `
     + `${Object.entries(sitemapIndex.counts).map(([family, count]) => `${family} ${count}`).join(', ')}.`);
 
-  // Technical SEO: hreflang for top source countries
+  // Technical SEO: self-referencing hreflang annotations
   injectHreflang({ distDir });
   console.log('Hreflang tags injected.');
 
@@ -2019,17 +2019,19 @@ async function main() {
   console.log('Daily summaries paginated.');
 
   rewriteSiteOrigin();
-  /** Inject hreflang tags for top source countries. */
+/**
+ * Inject hreflang annotations for the built pages.
+ *
+ * The site publishes one English document per route, so hreflang has nothing to
+ * disambiguate: the only truthful annotation is the page referencing itself.
+ * The previous map named a country code per office route (en-IN, en-PK, ...) and
+ * pointed every other page's `x-default` at `/`. Both are invalid clusters - a
+ * country code on a single-language page is not a variant, and an `x-default`
+ * that names another URL tells a crawler this page is a duplicate of that URL.
+ * Bing follows hreflang strictly and drops annotated URLs that have no return
+ * link, so keep every annotation self-referencing.
+ */
 function injectHreflang({ distDir }) {
-  const HREFLANG_MAP = {
-    'en-IN': ['/new-delhi-visa-decisions', '/refusal-reasons#new-delhi', '/wait-times'],
-    'en-CN': ['/beijing-visa-decisions', '/refusal-reasons#beijing', '/wait-times'],
-    'en-AE': ['/abu-dhabi-visa-decisions', '/refusal-reasons#abu-dhabi', '/wait-times'],
-    'en-NG': ['/abuja-visa-decisions', '/refusal-reasons#abuja', '/wait-times'],
-    'en-TR': ['/ankara-visa-decisions', '/refusal-reasons#ankara', '/wait-times'],
-    'en-PK': ['/dublin-visa-decisions', '/refusal-reasons#dublin', '/wait-times'],
-    'x-default': ['/'],
-  };
   const pages = [
     'index.html',
     'new-delhi-visa-decisions.html',
@@ -2054,16 +2056,11 @@ function injectHreflang({ distDir }) {
     let html = fs.readFileSync(pagePath, 'utf8');
     if (html.includes('hreflang')) continue;
     const route = '/' + page.replace(/\.html$/, '').replace('index', '');
-    const hreflangTags = [];
-    for (const [lang, routes] of Object.entries(HREFLANG_MAP)) {
-      if (routes.some((r) => route === r || route.startsWith(r + '/'))) {
-        hreflangTags.push(`<link rel="alternate" hreflang="${lang}" href="${SITE_ORIGIN}${route}">`);
-      }
-    }
-    // Always include x-default once, even when the route already matched it.
-    if (!hreflangTags.some((tag) => tag.includes('hreflang="x-default"'))) {
-      hreflangTags.push(`<link rel="alternate" hreflang="x-default" href="${SITE_ORIGIN}/">`);
-    }
+    const href = `${SITE_ORIGIN}${route}`;
+    const hreflangTags = [
+      `<link rel="alternate" hreflang="en" href="${href}">`,
+      `<link rel="alternate" hreflang="x-default" href="${href}">`,
+    ];
     const hreflangBlock = hreflangTags.join('\n  ');
     // Insert after <meta name="viewport"> or before </head>
     if (html.includes('<meta name="viewport"')) {
