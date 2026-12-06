@@ -101,8 +101,10 @@ const CONTENT_PAGES = [
   {
     file: 'irish-visa-decisions-today.html',
     route: '/irish-visa-decisions-today',
-    title: 'Ireland Visa Decisions Today — Latest by Office',
-    description: 'What each of the six Irish visa offices has published most recently, with decision counts, approved and refused totals, and when the tracker last checked.',
+    // The homepage owns "Ireland Visa Decisions Today"; this page is the change
+    // edition, and its snippet must say so in every place it is described.
+    title: 'Irish Visa Decisions — Newest File and What Changed',
+    description: "The newest official file from each of Ireland's six visa offices, what changed against the previous report, and when each was last checked.",
   },
   {
     file: 'press.html',
@@ -823,14 +825,15 @@ function todayPage(data) {
   const nextExpected = newDelhiFresh
     ? (newDelhiFresh.next_due_at || expectedAfter(newDelhiFresh.report_date, 'new-delhi', today))
     : '';
-  // The snippet has to answer the query on its own: the newest file date and
-  // the New Delhi count, not just a description of the page's structure.
-  const snippetOffice = fresh.find((office) => office.slug === 'new-delhi') || null;
-  const snippetCount = snippetOffice ? Number(snippetOffice.decisions) || 0 : 0;
-  const snippetFacts = snippetOffice && snippetOffice.report_date && snippetCount
-    ? ` Latest New Delhi file: ${longDate(snippetOffice.report_date)} — ${snippetCount.toLocaleString('en-IE')} decisions.`
-    : '';
-  const description = 'Newest official Ireland visa decision file from each of the six offices, what changed, and the last check.' + snippetFacts;
+  // Snippet copy. The homepage owns "Ireland Visa Decisions Today" and its New
+  // Delhi count, so this page must not open with the same phrase or repeat that
+  // figure: two titles answering one query split the click and let a crawler
+  // pick either, and a second copy carrying a different date for the same count
+  // reads as a contradiction in the same result list. The build-time date goes
+  // too, because it is fixed at deploy while the page claims "today". What this
+  // page uniquely carries is the per-office change table, so the snippet sells
+  // that instead.
+  const description = "The newest official file from each of Ireland's six visa offices, what changed against the previous report, and when each was last checked.";
 
   // Daily change: compare each office's newest file with its previous distinct
   // one. Repeated checks of the same snapshot are skipped, so a re-check that
@@ -919,8 +922,8 @@ function todayPage(data) {
   }).join('\n');
 
   const body = `    <p class="page-kicker">Published decision files</p>
-    <h1>Ireland visa decisions today — <time datetime="${today}">${esc(longDate(today))}</time></h1>
-    <p class="page-meta">Independent and unofficial &bull; Not immigration advice</p>
+    <h1>Irish visa decisions — newest file and what changed</h1>
+    <p class="page-meta">Snapshot <time datetime="${today}">${esc(longDate(today))}</time> &bull; Independent and unofficial &bull; Not immigration advice</p>
 
     <p class="page-lede">
       <strong>${esc(todayCopy)}</strong> This page answers that by office: the newest official file date,
@@ -1028,7 +1031,7 @@ ${crossOfficeDates.map((date) => `        <li><a href="/decisions/${date}">${esc
 
   return shell({
     route: page.route,
-    title: `Ireland Visa Decisions Today — ${longDate(today)}`,
+    title: 'Irish Visa Decisions — Newest File and What Changed',
     description,
     body,
     jsonLd: {
@@ -1038,7 +1041,7 @@ ${crossOfficeDates.map((date) => `        <li><a href="/decisions/${date}">${esc
           '@type': 'WebPage',
           '@id': `${SITE}${page.route}#webpage`,
           url: `${SITE}${page.route}`,
-          name: 'Irish visa decisions today',
+          name: 'Irish visa decisions — newest file and what changed',
           description,
           inLanguage: 'en',
           isPartOf: { '@id': `${SITE}/#website` },
