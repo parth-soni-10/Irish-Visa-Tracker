@@ -29,11 +29,11 @@ test('an older duplicate snapshot is not submitted as a report or date URL', asy
       },
     }));
 
-    const urls = buildIndexNowUrls(root, 'https://example.test');
-    assert.ok(urls.includes('https://example.test/reports/dublin/2026-11-30'));
-    assert.ok(urls.includes('https://example.test/reports/dublin/2026-11-23'));
-    assert.ok(!urls.includes('https://example.test/reports/dublin/2026-11-16'));
-    assert.ok(!urls.includes('https://example.test/decisions/2026-11-16'));
+    const submitted = new Set(buildIndexNowUrls(root, 'https://example.test'));
+    assert.ok(submitted.has('https://example.test/reports/dublin/2026-11-30'));
+    assert.ok(submitted.has('https://example.test/reports/dublin/2026-11-23'));
+    assert.ok(!submitted.has('https://example.test/reports/dublin/2026-11-16'));
+    assert.ok(!submitted.has('https://example.test/decisions/2026-11-16'));
     assert.deepEqual(eligibleDecisionDates(root), ['2026-11-30', '2026-11-23']);
   } finally {
     await fs.rm(root, { recursive: true, force: true });
