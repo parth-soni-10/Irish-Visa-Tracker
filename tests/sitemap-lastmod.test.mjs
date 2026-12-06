@@ -59,7 +59,7 @@ test("a sitemap index is left alone", async () => {
 
     const result = updateSitemap(file, new Map([["/about", "2026-12-01"]]), dir);
 
-    assert.deepEqual(result, { updated: 0, pruned: 0, withoutLastmod: 0, added: 0, removed: 0 });
+    assert.deepEqual(result, { updated: 0, pruned: 0, withoutLastmod: 0, added: 0 });
     assert.equal(await fs.readFile(file, "utf8"), index);
   } finally {
     await fs.rm(dir, { recursive: true, force: true });
