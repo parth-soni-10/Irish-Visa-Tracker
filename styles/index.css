@@ -2319,7 +2319,7 @@
       #visa-dash .home-results-table td,
       #visa-dash .past-results-table th,
       #visa-dash .past-results-table td {
-        padding: 9px 8px;
+        padding: 12px 12px;
         font-size: 11px;
       }
 
@@ -4820,10 +4820,10 @@
   #visa-dash .home-results-table th,
   #visa-dash .home-results-table td,
   #visa-dash .past-results-table th,
-  #visa-dash .past-results-table td { padding: 9px 8px; font-size: 12px; }
+  #visa-dash .past-results-table td { padding: 12px 12px; font-size: 12px; }
   #visa-dash .coverage-table thead th { font-size: 11px; }
   #visa-dash .coverage-table th,
-  #visa-dash .coverage-table td { padding: 9px 7px; }
+  #visa-dash .coverage-table td { padding: 12px 10px; }
   #visa-dash .scroll-top-btn { width: 44px; height: 44px; }
   #visa-dash input[type=text],
     #visa-dash input[type=date],
