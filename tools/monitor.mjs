@@ -27,7 +27,7 @@ import {
   stamp1gIsStale,
   stamp1gLastVerified,
   stamp1gMissingDays,
-  STAMP_1G_CADENCE_DAYS
+  STAMP_1G_ALERT_AFTER_DAYS
 } from './dead-man.mjs';
 
 const BASE_URL = String(process.env.MONITOR_BASE_URL || 'https://irishvisaupdatetracker.pages.dev').replace(/\/+$/, '');
@@ -113,7 +113,7 @@ async function checkStamp1G() {
       failures.push(formatStaleStamp1G(rows));
       return false;
     }
-    console.log(`PASS stamp 1G (last verified ${last || 'none'}, ${Number.isFinite(missing) ? missing : 'unknown'} day(s) since; weekly source, alert after ${STAMP_1G_CADENCE_DAYS + 1})`);
+    console.log(`PASS stamp 1G (last verified ${last || 'none'}, ${Number.isFinite(missing) ? missing : 'unknown'} day(s) since; weekly source, alert after ${STAMP_1G_ALERT_AFTER_DAYS})`);
     return true;
   } catch (error) {
     failures.push(`stamp 1G: ${String(error.message || error).slice(0, 300)}`);
