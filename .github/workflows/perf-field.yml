@@ -1,12 +1,19 @@
 name: Field Core Web Vitals
 
 # Lab budgets (lighthouserc.cjs) cannot see INP and cannot see real devices.
-# This job reads Cloudflare Web Analytics RUM for the deployed origin and fails
-# when a device or path is outside Google's Good band at p75 or p95.
+# This job gates the field Core Web Vitals of the build that is live: it reads
+# the deployed /build-info.json, takes the window that build owns, and fails when
+# a device or path is outside Google's Good band at p75 or p95 inside it.
 #
-# The trailing-week gate is followed by a report-only window that starts at the
-# deployed /build-info.json build, so a red run names whether the live build or
-# an earlier one owns the failing rows.
+# The trailing week and the 28-day trend are printed for context and never gate.
+# After a deploy they mix the live build with the one before it, so a red row
+# could belong to code that no longer serves anyone; that is how a replaced
+# build's desktop INP p95 of 1,384 ms failed every run until it aged out.
+#
+# A build younger than the two-day Web Analytics lag has no final rows, so it is
+# reported as unmeasured and skipped. An unreadable build marker is unknown and
+# fails: an unjudged build must not read as a pass. p75 and p95 are still both
+# required, for every device aggregate and every path x device row.
 #
 # It reads CLOUDFLARE_ANALYTICS_TOKEN (Account -> Account Analytics -> Read,
 # plus Account -> Account Settings -> Read for the Web Analytics site list) and
@@ -25,7 +32,7 @@ on:
   workflow_dispatch:
     inputs:
       since:
-        description: 'Window start (YYYY-MM-DD). Empty = the current deploy.'
+        description: 'Gate this window start (YYYY-MM-DD) instead of the live build'
         required: false
         default: ''
 
@@ -68,7 +75,7 @@ jobs:
             echo "available=true" >> "$GITHUB_OUTPUT"
           fi
 
-      - name: Read field vitals
+      - name: Gate the live build
         id: field
         if: steps.creds.outputs.available == 'true'
         continue-on-error: true
@@ -77,38 +84,35 @@ jobs:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID || vars.CLOUDFLARE_ACCOUNT_ID }}
         run: |
           set -o pipefail
-          # Web Analytics reports final data with a 2-3 day lag. A same-day
-          # "current deploy" window is empty and cannot gate anything, so the
-          # default is the trailing week ending two days ago. A manual since
-          # still wins and an explicit until is honoured.
+          # The gate follows the deployed /build-info.json, so it judges the
+          # build that is serving rather than a trailing week that still holds
+          # the build it replaced. A manual since overrides that for backfills.
           since="${{ inputs.since }}"
-          until=""
-          if [ -z "$since" ]; then
-            since=$(date -u -d '7 days ago' +%F)
-            until=$(date -u -d '2 days ago' +%F)
+          if [ -n "$since" ]; then
+            echo "Gating the explicit window since $since"
+            node tools/cloudflare-analytics.mjs --since="$since" --by=all --gate --write-field --markdown | tee field-report.txt
+          else
+            echo "Gating the window the live build owns"
+            node tools/cloudflare-analytics.mjs --deploy-window --gate --by=all --write-field --markdown | tee field-report.txt
           fi
-          echo "Gating the trailing week since $since${until:+ until $until}"
-          node tools/cloudflare-analytics.mjs --since="$since" ${until:+--until="$until"} --by=all --gate --write-field --markdown | tee field-report.txt
 
-      - name: Report the window since the last production deploy
-        # The trailing week spans whichever build is live and the one before it,
-        # so a red run cannot name the build at fault. The deployed
-        # /build-info.json dates the build that is actually live and this window
-        # starts there. It never gates: too few sessions since a deploy is
-        # unmeasured, not a regression.
+      - name: Report the trailing week
+        # Context, not a gate: this window spans the live build and the one
+        # before it, so a red row here may belong to replaced code.
         if: always() && steps.creds.outputs.available == 'true'
         continue-on-error: true
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_ANALYTICS_TOKEN || secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID || vars.CLOUDFLARE_ACCOUNT_ID }}
-          WEEKLY_GATE: ${{ steps.field.outcome == 'failure' && 'failed' || 'passed' }}
         run: |
-          node tools/cloudflare-analytics.mjs --deploy-window --by=all --write-field --markdown --weekly="$WEEKLY_GATE" > field-deploy.txt 2>&1 || true
-          cat field-deploy.txt
+          since=$(date -u -d '7 days ago' +%F)
+          until=$(date -u -d '2 days ago' +%F)
+          node tools/cloudflare-analytics.mjs --since="$since" --until="$until" --by=all --write-field --markdown > field-week.txt 2>&1 || true
+          cat field-week.txt
 
       - name: Record the 28-day trend
-        # The deploy window answers "did this build regress?"; the month is the
-        # trend a single deploy cannot show. It never gates.
+        # The live-build window answers "did this build regress?"; the month is
+        # the trend a single deploy cannot show. It never gates.
         if: always() && steps.creds.outputs.available == 'true'
         continue-on-error: true
         env:
@@ -121,25 +125,25 @@ jobs:
         if: always() && steps.creds.outputs.available == 'true'
         run: |
           {
-            echo "### Field Core Web Vitals (trailing week, p75 + p95)"
+            echo "### Field Core Web Vitals (live build, p75 + p95)"
             echo ""
             echo '```'
             cat field-report.txt 2>/dev/null || echo 'No report was produced.'
             echo '```'
+            if [ -s field-week.txt ]; then
+              echo ""
+              echo "### Trailing week (not gated)"
+              echo ""
+              echo '```'
+              cat field-week.txt
+              echo '```'
+            fi
             if [ -s field-trend.txt ]; then
               echo ""
               echo "### 28-day trend (not gated)"
               echo ""
               echo '```'
               cat field-trend.txt
-              echo '```'
-            fi
-            if [ -s field-deploy.txt ]; then
-              echo ""
-              echo "### Since the last production deploy (not gated)"
-              echo ""
-              echo '```'
-              cat field-deploy.txt
               echo '```'
             fi
           } >> "$GITHUB_STEP_SUMMARY"
@@ -152,11 +156,12 @@ jobs:
           path: |
             perf/field-*.json
             field-report.txt
-            field-deploy.txt
+            field-week.txt
+            field-trend.txt
           if-no-files-found: warn
 
       - name: Fail on a regression
         if: steps.field.outcome == 'failure'
         run: |
-          echo "Field p75 or p95 is outside the Good band; see the run summary for the device/path, metric and percentile."
+          echo "The live build's field p75 or p95 is outside the Good band; see the run summary for the device/path, metric and percentile."
           exit 1

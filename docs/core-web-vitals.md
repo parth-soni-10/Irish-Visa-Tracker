@@ -23,9 +23,10 @@ itself still requires an API token (see step 0.4).
 > 200 ms, exactly on the Good boundary, so the headroom is in the interaction
 > tail rather than the overall INP. A 4x-throttled Pixel 7 run of the current
 > build measured 48 ms on the slowest tab or search interaction, which points
-> at device speed, not a blocking handler. The weekly gate reports the
-> since-deploy window beside the trailing week so a new regression is visible
-> without waiting for the old days to age out.
+> at device speed, not a blocking handler. The field gate judges the window the
+> live build owns, from the deployed `/build-info.json`, so a regression is
+> measured against the code that is serving; the trailing week and the 28-day
+> trend stay report-only context (section 11).
 
 ## 1. What "100% good" has to mean
 
@@ -493,12 +494,10 @@ Judge the deploy on a clean **7-day** p75/p95 window, not the 28-day mixed view:
 node tools/cloudflare-analytics.mjs --since=<deploy-date> --by=all --gate --write-field --markdown
 ```
 
-`perf-field.yml` now finds that date itself: after the trailing-week gate it
-reads the deployed `/build-info.json` marker, reports the window that starts at
-the live build (`--deploy-window`) and prints one attribution line — *current
-build*, *earlier build* or *not measured*. The deploy window never gates,
-because a build younger than the two-day Web Analytics lag has no final rows;
-the weekly window stays the only gate.
+`perf-field.yml` finds that date itself: it reads the deployed
+`/build-info.json` marker and gates the window that starts at the live build
+(`--deploy-window --gate`, section 11). A build younger than the two-day Web
+Analytics lag has no final rows and is reported as unmeasured, not failed.
 
 The 29 Nov–1 Dec baseline above is the comparison. No deploy, field re-pull or
 CSS A/B has been run from this change set.
@@ -885,3 +884,34 @@ outliers were checked and are not page cost:
 The Monday 8 December gate reads 1-6 December and may still see the 1-2
 December samples; the 15 December window is the first one entirely inside the
 current build.
+
+## 11. The field gate judges the live build (6 December)
+
+The trailing-week gate mixed the live build with the build before it. A replaced
+build's desktop INP p95 of 1,384 ms stayed in the window for a week, so the run
+was red while the current build measured 56 / 104 ms: the failing number
+described code that was no longer serving anyone.
+
+`perf-field.yml` now gates the window the live build owns:
+
+```sh
+node tools/cloudflare-analytics.mjs --deploy-window --gate --by=all --write-field
+```
+
+- The window starts at the deployed `/build-info.json` `built_at` and stops at
+  today - 2 days, the Web Analytics final-data lag.
+- An unreadable marker or a missing `built_at` is **unknown** and fails the run:
+  an unjudged build cannot read as a pass.
+- A build younger than the lag, or one with fewer than 50 sessions in the
+  window, is **unmeasured** and skips with the date its window becomes
+  judgeable. That is the sample floor the report already applies, not a new
+  exemption.
+- Once measurable, p75 and p95 must both be Good for every device aggregate and
+  every path x device row, exactly as before; a missing quantile still fails.
+- The trailing week and the 28-day trend are printed in the run summary and
+  never gate.
+- `workflow_dispatch` with `since` still gates an explicit window for backfills.
+
+`--deploy-window` without `--gate` keeps the report-only attribution line, so a
+manual check still names whether the live build or an earlier one owns a red
+trailing week.

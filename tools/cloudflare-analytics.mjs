@@ -21,7 +21,11 @@
  * `--since` measures one deploy instead of a window that spans several, a
  * percentile over fewer than MIN_SESSIONS sessions is reported as insufficient
  * data, and `--gate` exits non-zero when a device or path breaks the Good band
- * at p75 or p95. `--write-field`
+ * at p75 or p95. With `--deploy-window`, `--gate` judges the live build's own
+ * window instead of a trailing week that also contains the build before it: an
+ * unreadable build marker is unknown and fails, a build younger than the RUM
+ * lag is unmeasured and skipped, and the bands apply only to sessions the live
+ * build served. `--write-field`
  * saves the whole report to perf/field-<until>.json and `--markdown` prints the
  * row shape perf/BASELINE.md uses.
  *
@@ -50,7 +54,7 @@ const USAGE = [
   '  --site-tag=tag          label the site tag in output',
   '  --by=path,element,interaction,cls,device   breakdown tables',
   '  --gate                  exit 1 when p75 or p95 is not Good per device/path',
-  '  --deploy-window         report the window the live build owns; never gates',
+  '  --deploy-window         window the live build owns; with --gate it is the gate',
   '  --weekly=passed|failed  the trailing-week gate outcome, to attribute a red run',
   '  --origin=https://...    where /build-info.json is read (default: the site origin)',
   '  --write-field           write perf/field-<until>.json',
@@ -139,6 +143,53 @@ export function deployAttribution({ weeklyFailed, deployFailures = [], measured 
   return {
     verdict: 'earlier build',
     text: `The current build is not responsible: every gated row in its own window (${since} onward) is Good, so the red trailing-week rows come from an earlier build or from sessions before ${since}.`,
+  };
+}
+
+/**
+ * The field gate judges the build that is live, not a trailing window that also
+ * contains the build before it. A trailing week after a deploy mixes both, so a
+ * red row can belong to code that no longer serves anyone; this window starts at
+ * the deployed /build-info.json.
+ *
+ * Unknown fails: without the marker no build can be named, and an unjudged
+ * build must not read as a pass. A build younger than the RUM lag, or with
+ * fewer than MIN_SESSIONS sessions, is unmeasured rather than good or bad.
+ */
+export function deployGateOutcome({ available = true, finalized = true, measured = false, failures = 0, since = '', until = '', readyOn = '', commit = '' } = {}) {
+  const build = commit ? `${since} (${String(commit).slice(0, 7)})` : since;
+  if (!available) {
+    return {
+      status: 'unknown',
+      exitCode: 1,
+      text: 'Live-build gate: UNKNOWN — the deployed /build-info.json could not be read, so the build being judged cannot be named. An unknown build fails the gate; restore the marker or gate an explicit --since window.',
+    };
+  }
+  if (!finalized) {
+    return {
+      status: 'unmeasured',
+      exitCode: 0,
+      text: `Live-build gate: UNMEASURED — the live build (${build}) has no final RUM rows yet, because Web Analytics publishes final data 2-3 days behind. The first window that can judge it starts ${readyOn || 'later'}; re-run on or after that date.`,
+    };
+  }
+  if (!measured) {
+    return {
+      status: 'unmeasured',
+      exitCode: 0,
+      text: `Live-build gate: UNMEASURED — no device row in ${since}${until ? ` to ${until}` : ''} reaches ${MIN_SESSIONS} sessions, so the live build (${build}) is not judged either way.`,
+    };
+  }
+  if (failures > 0) {
+    return {
+      status: 'fail',
+      exitCode: 1,
+      text: `Live-build gate: FAIL — ${failures} device/path metric-percentile pair(s) outside the Good band inside the live build's own window (${since} onward).`,
+    };
+  }
+  return {
+    status: 'pass',
+    exitCode: 0,
+    text: `Live-build gate: PASS — every device and path with at least ${MIN_SESSIONS} sessions is Good at p75 and p95 inside the live build's own window (${since} onward).`,
   };
 }
 
@@ -831,6 +882,13 @@ function markdownRows(report) {
     `${value(row, 'inp_ms', ' ms')} | ${value(row, 'inp_p95_ms', ' ms')} |`);
 }
 
+function printGateFailures(failures) {
+  for (const failure of failures) {
+    const where = failure.scope === 'path' ? `${failure.path} (${failure.device})` : failure.device;
+    console.log(`  ${where} ${failure.metric} ${failure.percentile} = ${failure.value} (${failure.status}, n=${failure.samples})`);
+  }
+}
+
 function verdictOf(row) {
   if (row.samples < MIN_SESSIONS) return `insufficient data (n<${MIN_SESSIONS})`;
   const statuses = [...GATED_METRICS.map((metric) => row.status[metric]),
@@ -842,12 +900,24 @@ function verdictOf(row) {
 }
 
 /**
- * Report-only window for the build that is live. It never sets a failing exit
- * code: a build with fewer than MIN_SESSIONS sessions is unmeasured, not a
- * regression, and the trailing-week gate stays the only gate.
+ * The window the live build owns: with --gate it is the field gate, without it
+ * a report for the deploy that is live. A build younger than the RUM lag has no
+ * final rows, so it is unmeasured rather than judged, and an unreadable build
+ * marker fails a gated run instead of reading as a pass.
  */
 async function runDeployWindow(token, accountId, host, args, options) {
+  const gated = Boolean(options.gate);
   const origin = readArgument(args, 'origin', '') || `https://${host}`;
+  const unavailable = (detail) => {
+    console.log(`Deploy window: unavailable — ${detail}`);
+    if (!gated) {
+      console.log('Without a deploy date no build is named or cleared.');
+      return;
+    }
+    const outcome = deployGateOutcome({ available: false });
+    console.log(`\n${outcome.text}`);
+    process.exitCode = outcome.exitCode;
+  };
   let marker = null;
   try {
     const response = await fetch(`${origin}/build-info.json`, {
@@ -857,14 +927,12 @@ async function runDeployWindow(token, accountId, host, args, options) {
     if (!response.ok) throw new Error(`HTTP ${response.status}`);
     marker = await response.json();
   } catch (error) {
-    console.log(`Deploy window: unavailable — could not read ${origin}/build-info.json (${(error && error.message) || error}).`);
-    console.log('The trailing-week gate is unaffected; without a deploy date no build is named or cleared.');
+    unavailable(`could not read ${origin}/build-info.json (${(error && error.message) || error}).`);
     return;
   }
   const window = deployWindow({ builtAt: marker && marker.built_at, commit: marker && marker.commit });
   if (!window) {
-    console.log(`Deploy window: unavailable — ${origin}/build-info.json has no usable built_at.`);
-    console.log('The trailing-week gate is unaffected; without a deploy date no build is named or cleared.');
+    unavailable(`${origin}/build-info.json has no usable built_at.`);
     return;
   }
   const weeklyFailed = readArgument(args, 'weekly', '') === 'failed';
@@ -872,25 +940,49 @@ async function runDeployWindow(token, accountId, host, args, options) {
   if (!window.finalized) {
     console.log(`Deploy window: not final yet — the build was deployed ${window.since} and Web Analytics final data runs 2-3 days behind.`);
     console.log(`The earliest window that can judge this build starts ${window.readyOn}; re-run on or after that date.`);
-    console.log(`\nAttribution: ${deployAttribution({ weeklyFailed, measured: false, since: window.since, commit: window.commit }).text}`);
+    if (!gated) {
+      console.log(`\nAttribution: ${deployAttribution({ weeklyFailed, measured: false, since: window.since, commit: window.commit }).text}`);
+      return;
+    }
+    const outcome = deployGateOutcome({ finalized: false, since: window.since, readyOn: window.readyOn, commit: window.commit });
+    console.log(`\n${outcome.text}`);
+    process.exitCode = outcome.exitCode;
     return;
   }
+  // A gated run needs the path and interaction rows, which buildReport only
+  // fetches for --gate; the verdict is printed here so an unmeasured build is
+  // never reported as a PASS.
   const report = await runReport(token, accountId, host, 7, false, {
     ...options,
     since: window.since,
     until: window.until,
-    gate: false,
+    gate: gated,
+    deferGate: gated,
     snapshotLabel: 'deploy',
   });
   const measured = report.webVitals.some((row) => row.samples >= MIN_SESSIONS);
-  const attribution = deployAttribution({
-    weeklyFailed,
+  if (!gated) {
+    const attribution = deployAttribution({
+      weeklyFailed,
+      measured,
+      deployFailures: report.gate.failures,
+      since: window.since,
+      commit: window.commit,
+    });
+    console.log(`\nAttribution: ${attribution.text}`);
+    return;
+  }
+  const outcome = deployGateOutcome({
+    finalized: true,
     measured,
-    deployFailures: report.gate.failures,
+    failures: measured ? report.gate.failures.length : 0,
     since: window.since,
+    until: window.until,
     commit: window.commit,
   });
-  console.log(`\nAttribution: ${attribution.text}`);
+  console.log(`\n${outcome.text}`);
+  if (measured && report.gate.failures.length) printGateFailures(report.gate.failures);
+  process.exitCode = outcome.exitCode;
 }
 
 async function runReport(token, accountId, host, days, asJson, options = {}) {
@@ -972,16 +1064,10 @@ async function runReport(token, accountId, host, days, asJson, options = {}) {
     console.log('\nINP interaction: unavailable for this dataset.');
   }
 
-  const printFailures = (failures) => {
-    for (const failure of failures) {
-      const where = failure.scope === 'path' ? `${failure.path} (${failure.device})` : failure.device;
-      console.log(`  ${where} ${failure.metric} ${failure.percentile} = ${failure.value} (${failure.status}, n=${failure.samples})`);
-    }
-  };
-  if (options.gate) {
+  if (options.gate && !options.deferGate) {
     if (gate.failures.length) {
       console.log(`\nField gate: FAIL — ${gate.failures.length} device/path metric-percentile pair(s) outside the Good band.`);
-      printFailures(gate.failures);
+      printGateFailures(gate.failures);
     } else {
       console.log(`\nField gate: PASS — every device and path with at least ${MIN_SESSIONS} sessions is Good at p75 and p95.`);
     }
@@ -989,7 +1075,7 @@ async function runReport(token, accountId, host, days, asJson, options = {}) {
     // A report-only window must not borrow the gate's FAIL/PASS words: the
     // trailing-week window is the only gate.
     console.log(`\n${gate.failures.length} device/path metric-percentile pair(s) are outside the Good band in this window (not gated).`);
-    printFailures(gate.failures);
+    printGateFailures(gate.failures);
   }
   if (options.markdown) {
     console.log('\nperf/BASELINE.md rows');
