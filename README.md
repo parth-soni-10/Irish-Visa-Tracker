@@ -30,7 +30,7 @@ The Abuja **31 August–6 September 2026** report, long listed as missing, was r
   and surface name.
 - The monthly report announced as one Telegram channel post, with no address to collect or verify.
 - Document checklist, public analytics and a transparent decision-time baseline.
-- A model card with a minimum-sample calibration gate and anonymous finished-application feedback verified against shared community timelines; the synthetic-data ML tree is paused until it can beat the baseline on real outcomes.
+- A model card with a minimum-sample calibration gate and anonymous finished-application feedback verified against shared community wait times; the synthetic-data ML tree is paused until it can beat the baseline on real outcomes.
 - A public RSS/JSON feed of new official office files, optional Telegram channel announcements, a rolling all-office webcal subscription at `/api/calendar/offices.ics` with explicit expected and published events, and a source-linked correction ledger at `/corrections` with a structured error-report form.
 - Agent-facing HTML/Markdown negotiation, `/llms.txt`, sitemap and accessible trust pages.
 
@@ -90,7 +90,7 @@ npx wrangler pages deploy .pages-dist --project-name=irishvisaupdatetracker --br
 node tools/smoke-deploy.mjs
 ```
 
-Scheduled GitHub Actions cover scraping, community timelines, Stamp 1G and permit snapshots, decision alerts and monthly digests. Pages Functions cannot define Cloudflare cron triggers, so these workflows call the secret-protected endpoints.
+Scheduled GitHub Actions cover scraping, Stamp 1G and permit snapshots, the `/wait-times` community data, decision alerts and monthly digests. Pages Functions cannot define Cloudflare cron triggers, so these workflows call the secret-protected endpoints.
 
 ## Monitoring
 

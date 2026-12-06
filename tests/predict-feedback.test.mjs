@@ -239,7 +239,7 @@ test("one client cannot submit enough dates to unlock the calibration gate (+2 m
   assert.equal(body.calibration.samples, 0);
   assert.equal(body.calibration.meets_minimum_samples, false);
   assert.equal(body.calibration.baseline_mae, null);
-  assert.match(body.calibration.note, /verified community timelines/);
+  assert.match(body.calibration.note, /verified community wait-time reports/);
 })();
   await (async () => {
   const verified = [];

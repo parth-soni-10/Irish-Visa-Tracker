@@ -3987,36 +3987,6 @@
                 }).join('') || '<tr><td colspan="3" class="empty">No matches.</td></tr>';
             }
 
-            // Community-reported waits panel (item 6). Filled once per layout
-            // render (guarded by dataset.done); the JSON is cached after first
-            // load so repeat visits cost nothing.
-            function communityBoxHTML(stats, tracker) {
-                var where = tracker === '1g' ? 'Stamp 1G renewals' : 'embassy visas';
-                var link = tracker === '1g'
-                    ? '<a href="?tracker=1g">Share your timeline</a>'
-                    : '<a href="/contact#share-timeline">Share your timeline</a>';
-                var head = '<div class="g1-chart"><h3><i data-lucide="users" style="width:15px;height:15px;vertical-align:-2px;"></i> Community waits</h3>';
-                if (!stats) {
-                    return head + '<div class="note2">No community timelines for ' + where +
-                        ' yet - ' + link + ' and help others plan.</div></div>';
-                }
-                var med = Math.round(stats.median * 10) / 10;
-                return head + '<div class="note2">Median <strong>' + med + (med === 1 ? ' day' : ' days') +
-                    '</strong> from apply to decision across <strong>' + stats.n + '</strong> community report' +
-                    (stats.n === 1 ? '' : 's') + ' for ' + where + '. ' + link + '.</div></div>';
-            }
-
-            function paintCommunityBox(tracker) {
-                tracker = tracker || 'visa';
-                var box = document.getElementById('community-box');
-                if (!box || box.dataset.done) return;
-                box.dataset.done = '1';
-                loadCommunity().then(function(rows) {
-                    if (!document.getElementById('community-box')) return;
-                    box.innerHTML = communityBoxHTML(communityStats(rows, tracker), tracker);
-                });
-            }
-
             // Find nearest neighbours for application number search
             function findNearestNeighbours(appNum, decisions, count = 2) {
                 var nums = decisions
@@ -4531,9 +4501,9 @@
                 return g1Cache;
             }
 
-            // Employment permits + community timelines share the 1G row shape
+            // Employment permits share the 1G row shape
             // ({run_date, category, processing_date, lag_days}), so the same
-            // projection/chart code renders all three trackers.
+            // projection/chart code renders both trackers.
             let permitsCache = null;
             async function loadPermitsData() {
                 if (permitsCache) return permitsCache;
@@ -4559,34 +4529,6 @@
                     if (permitsCache === null) permitsCache = [];
                 }
                 return permitsCache;
-            }
-
-            let communityCache = null;
-            async function loadCommunity() {
-                if (communityCache) return communityCache;
-                try {
-                    const res = await fetch('data/community_timelines.json', { cache: 'no-store' });
-                    if (!res.ok) throw new Error('HTTP ' + res.status);
-                    const raw = await res.json();
-                    communityCache = Array.isArray(raw) ? raw : [];
-                } catch (e) {
-                    if (communityCache === null) communityCache = [];
-                }
-                return communityCache;
-            }
-
-            function communityStats(rows, tracker) {
-                var waits = (rows || []).map(function(r) {
-                    if (!r || r.tracker !== tracker) return null;
-                    var a = Date.parse(r.applied), b = Date.parse(r.decided);
-                    return (isFinite(a) && isFinite(b) && b >= a) ? (b - a) / 86400000 : null;
-                }).filter(function(v) { return v !== null; }).sort(function(a, b) { return a - b; });
-                if (!waits.length) return null;
-                var mid = Math.floor(waits.length / 2);
-                return {
-                    n: waits.length,
-                    median: waits.length % 2 ? waits[mid] : (waits[mid - 1] + waits[mid]) / 2
-                };
             }
 
             // Distinct stamp/permit categories in first-seen order.
@@ -4886,7 +4828,6 @@
 
             function initLandingComponents() {
                 try { updateLandingStats(); } catch (e) { console.warn('stats:', e); }
-                try { renderCommunityWaitTimes(); } catch (e) { console.warn('community:', e); }
                 try { renderRecentDecisionsFeed(); } catch (e) { console.warn('recent:', e); }
                 try { setupPWAInstallButton(); } catch (e) { console.warn('pwa:', e); }
                 try { initCalendarComponents(); } catch (e) { console.warn('calendar:', e); }
@@ -4987,66 +4928,6 @@
                     ? 'Latest New Delhi decision ' + escapeHtml(decisionLabel)
                     : 'Recent New Delhi decisions') +
                     (checkLabel ? ' · Last office file check ' + checkLabel : '') + '.';
-            }
-
-            // Community-reported wait times for embassy visas. The JSON is an
-            // array of { tracker, applied, decided, visa_type? } rows.
-            function renderCommunityWaitTimes() {
-                var container = document.getElementById('community-wait-section');
-                if (!container) return;
-
-                fetch('data/community_timelines.json', { cache: 'no-store' })
-                    .then(function(r) { return r.ok ? r.json() : null; })
-                    .then(function(data) {
-                        var rows = Array.isArray(data) ? data : ((data && data.timelines) || []);
-                        rows = rows.filter(function(r) {
-                            return (!r.tracker || r.tracker === 'visa') && r.applied && r.decided;
-                        });
-
-                        if (!rows.length) {
-                            container.innerHTML = '<h3 class="landing-h3">Community wait times</h3>' +
-                                '<p class="note2">No community timelines shared yet. ' +
-                                '<a href="/contact#share-timeline">Share yours</a> to help others plan.</p>';
-                            return;
-                        }
-
-                        var byType = {};
-                        rows.forEach(function(r) {
-                            var type = r.visa_type || 'All visa types';
-                            if (!byType[type]) byType[type] = [];
-                            var diff = (new Date(r.decided) - new Date(r.applied)) / 86400000;
-                            if (diff > 0 && diff < 500) byType[type].push(diff);
-                        });
-
-                        var html = '<h3 class="landing-h3">Community wait times <span class="note2">(self-reported)</span></h3>' +
-                            '<div class="wait-times-table"><table class="results-table"><thead><tr>' +
-                            '<th scope="col">Visa type</th><th scope="col">Median</th>' +
-                            '<th scope="col">25th percentile</th><th scope="col">75th percentile</th>' +
-                            '<th scope="col">Reports</th></tr></thead><tbody>';
-                        var any = false;
-                        Object.keys(byType).sort().forEach(function(type) {
-                            var days = byType[type].sort(function(a, b) { return a - b; });
-                            if (days.length < 3) return;
-                            any = true;
-                            var median = days[Math.floor(days.length / 2)];
-                            var p25 = days[Math.floor(days.length * 0.25)];
-                            var p75 = days[Math.floor(days.length * 0.75)];
-                            html += '<tr><td>' + escapeHtml(type) + '</td>' +
-                                '<td><strong>' + median + ' days</strong></td>' +
-                                '<td>' + p25 + ' days</td>' +
-                                '<td>' + p75 + ' days</td>' +
-                                '<td>' + days.length + '</td></tr>';
-                        });
-                        if (!any) {
-                            html += '<tr><td colspan="5" class="note2">Not enough reports yet ' +
-                                '(at least 3 per visa type are needed).</td></tr>';
-                        }
-                        container.innerHTML = html + '</tbody></table></div>';
-                    })
-                    .catch(function() {
-                        container.innerHTML = '<h3 class="landing-h3">Community wait times</h3>' +
-                            '<p class="note2">Unable to load community data.</p>';
-                    });
             }
 
             function renderRecentDecisionsFeed() {
@@ -5567,7 +5448,6 @@ async function renderLandingPage() {
                 loadPermitsData: loadPermitsData,
                 lookupFormatDate: lookupFormatDate,
                 normalizeIRL: normalizeIRL,
-                paintCommunityBox: paintCommunityBox,
                 placeholderNote: placeholderNote,
                 preloadRow: preloadRow,
                 rememberWatchSeen: rememberWatchSeen,

@@ -340,11 +340,10 @@ export const database = new Database({
 
 export const synchronize = async (api: ApiClient) => {
   // Pull latest data
-  const [visaData, g1Data, permitsData, communityData] = await Promise.all([
+  const [visaData, g1Data, permitsData] = await Promise.all([
     api.get('/data/visa_decisions.json'),
     api.get('/data/stamp_1g.json'),
     api.get('/data/work_permits.json'),
-    api.get('/data/community_timelines.json'),
   ]);
 
   // Write to local DB

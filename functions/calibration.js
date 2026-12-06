@@ -49,7 +49,7 @@ function formatCalibration(row, modelVersion = '') {
     last_calibrated_at: lastAt,
     note: meetsGate
       ? 'Real-outcome baseline calibration is available.'
-      : `Metrics stay hidden until ${MINIMUM_SAMPLES} verified community timelines are available.`
+      : `Metrics stay hidden until ${MINIMUM_SAMPLES} verified community wait-time reports are available.`
   };
 }
 

@@ -783,19 +783,6 @@
         #visa-dash .coverage-table-wrap { margin-top: 12px; }
         #visa-dash .coverage-table-wrap:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
 
-        /* Community Wait Times */
-        #visa-dash .community-wait-section {
-            margin: 24px 0;
-            padding: 20px;
-            background: var(--surface-raised);
-            border: 1px solid var(--border);
-            border-radius: var(--r-container);
-        }
-        #visa-dash .community-wait-section h3 {
-            margin: 0 0 12px;
-            font-size: 14px;
-            font-weight: 600;
-        }
         #visa-dash .wait-times-table {
             overflow-x: auto;
         }
@@ -2242,7 +2229,6 @@
       #visa-dash .quick-action i { width: 15px; height: 15px; }
 
       #visa-dash .recent-decisions-section,
-      #visa-dash .community-wait-section,
 
       /* The latest-decisions feed reads better as compact cards than as a
          four-column table squeezed into 300px. */
@@ -3465,7 +3451,6 @@
 #visa-dash .landing-alert-cta,
 #visa-dash .embassy-status-cards,
 #visa-dash .quick-actions,
-#visa-dash .community-wait-section,
 #visa-dash .recent-decisions-section { display: none !important; }
 
 #visa-dash a:not(.btn):not(.navpill):not(.tracker-card) {
@@ -4506,7 +4491,6 @@
 #visa-dash .watch-card,
 #visa-dash .checklist-result,
 #visa-dash .alerts-card,
-#visa-dash .community-wait-section,
 #visa-dash .recent-decisions-section {
   max-width: 1080px;
   margin: 24px auto 0;
