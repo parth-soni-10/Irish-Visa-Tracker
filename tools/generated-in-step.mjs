@@ -31,7 +31,7 @@
  *     tracking every data commit.
  *
  *   node tools/generated-in-step.mjs          # check; exit 1 when stale
- *   node tools/generated-in-step.mjs --write  # regenerate and leave it staged
+ *   node tools/generated-in-step.mjs --write  # regenerate and leave it in the tree
  */
 
 import { execFileSync, execSync } from 'node:child_process';
@@ -48,6 +48,10 @@ const STEPS = [
   'node tools/readme-facts.mjs --write',
   'node tools/build-audit.mjs --write',
   'node tools/wikidata-proposal.mjs --write',
+  // Last: the build reads the regenerated pages and writes status.html and the
+  // functions/ modules. Without it, a stale build output could still merge,
+  // because the build-clean job is not a required check.
+  'npm run build',
 ];
 
 /** Stamps that are run metadata, not content. */
@@ -106,18 +110,10 @@ function worktreeIsClean() {
 
 function statusEntries() {
   const raw = git(['status', '--porcelain', '-z'], { encoding: 'utf8' });
-  const parts = raw.split('\0');
-  const entries = [];
-  for (let i = 0; i < parts.length; i += 1) {
-    const entry = parts[i];
-    if (!entry) continue;
-    const xy = entry.slice(0, 2);
-    const file = entry.slice(3);
-    entries.push({ xy, file });
-    // A rename records the source path in the next NUL-separated field.
-    if (xy.includes('R')) i += 1;
-  }
-  return entries;
+  return raw
+    .split('\0')
+    .filter(Boolean)
+    .map((entry) => ({ xy: entry.slice(0, 2), file: entry.slice(3) }));
 }
 
 function headContent(file) {
@@ -150,12 +146,10 @@ function regenerate() {
   return Date.now() - started;
 }
 
-function restore(entries, preexisting) {
-  const modified = entries.filter((entry) => !entry.xy.includes('?')).map((entry) => entry.file);
-  if (modified.length) {
-    git(['checkout', '--', ...modified]);
-  }
-  for (const entry of entries) {
+function restore(preexisting) {
+  // The check refuses a dirty tree, so everything tracked can go back to HEAD.
+  git(['checkout', '--', '.']);
+  for (const entry of statusEntries()) {
     if (!entry.xy.includes('?') || preexisting.has(entry.file)) continue;
     fs.rmSync(path.join(ROOT, entry.file), { force: true, recursive: true });
   }
@@ -204,14 +198,7 @@ function main() {
     after = statusEntries();
     if (!write) result = classify(after, preexisting);
   } finally {
-    if (!write) {
-      try {
-        after = statusEntries();
-      } catch {
-        // Keep the entries we already have; restoring them is still correct.
-      }
-      restore(after, preexisting);
-    }
+    if (!write) restore(preexisting);
   }
 
   if (write) {

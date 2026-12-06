@@ -70,6 +70,8 @@ jobs:
         # reports any file whose content differs from HEAD (pinned to the
         # committed page's build moment so a day rollover is not reported), and
         # restores the tree. It lives in this job because `test` is required.
+        env:
+          SITE_ORIGIN: ${{ vars.SITE_ORIGIN || vars.APP_BASE_URL || '' }}
         run: node tools/generated-in-step.mjs
 
       - name: Regenerate derived pages

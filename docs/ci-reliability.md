@@ -76,10 +76,13 @@ strict about generated files, optional credentials or moving action versions.
 | `README.md` data facts | `tools/readme-facts.mjs` | `npm run check:generated` and the scrape job |
 | `data/build-audit.json` | `tools/build-audit.mjs` | `npm run check:generated` |
 | `data/wikidata-proposal.json` | `tools/wikidata-proposal.mjs` | `npm run check:generated` |
-| `status.html`, `functions/_content-dates.js`, `functions/_csp-inline-style.js` | `tools/deploy-pages.mjs`, `tools/status-sync.mjs` | `Build leaves the tree clean` |
+| `daily-summaries.html` | `tools/daily-recent.mjs` | `npm run check:generated` |
+| `data/search_index/*.json` and its manifest | `tools/build-search-index.mjs` | `npm run check:generated` |
+| `data/source-contract-status.json` | `tools/reliability.mjs` | `npm run check:generated` |
+| `status.html`, `functions/_content-dates.js`, `functions/_csp-inline-style.js` | `tools/deploy-pages.mjs`, `tools/status-sync.mjs` | `npm run check:generated`, which runs the build |
 | The shared header and footer in every page | `tools/site-chrome.mjs` | `site-chrome.mjs --check` in the build |
 | `assets/social/*.png` | `tools/social-cards.mjs` | manual `npm run social:cards`; the bytes depend on host fonts |
-| `docs/scorecards`, `docs/community`, `docs/newsletter`, `docs/outreach` | `scorecard`, `community-update`, `newsletter`, `outreach-drafts` | their own cadence, not every data commit |
+| `data/search-coverage.json`, `docs/scorecards`, `docs/community`, `docs/newsletter`, `docs/outreach` | `scorecard`, `community-update`, `newsletter`, `outreach-drafts` | their own cadence, not every data commit |
 
 ## Remaining external causes
 
