@@ -19,9 +19,10 @@ import { fileURLToPath } from 'node:url';
 import { scopeTableHeaders } from './html-tables.mjs';
 
 import { SITE_ORIGIN } from './site-config.mjs';
-import { longDate } from './freshness.mjs';
+import { longDate, SNAPSHOT_OFFICES } from './freshness.mjs';
 import { OFFICE_SEO, officeTitle } from './office-seo.mjs';
 import { breadcrumbNav } from './breadcrumbs.mjs';
+import { deriveOfficeHistory, officeFileKind, summarizeDecisions } from './office-history.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const SITE = SITE_ORIGIN;
@@ -55,23 +56,17 @@ const OFFICES = [
     kicker: 'New Delhi visa office',
     latestLabel: 'Latest official file',
     latestNote: 'Report date',
-    fallback: {
-      latest: '2026-11-24', checked: '2026-11-25',
-      decisions: 43937, approved: 37019, refused: 6918,
-      archive: '132 days with published decisions, from 12 July 2026',
-      observation: 'Tracker observed decisions dated through 25 November 2026; these are not in the 24 November 2026 official file.',
-    },
+    fallback: {},
     sourceUrl: 'https://www.ireland.ie/en/india/newdelhi/services/visas/processing-times-and-decisions/',
     sourceName: 'Embassy of Ireland, New Delhi — processing times and decisions',
-    sourceFile: 'https://www.ireland.ie/5384/20261126_NDVO_Visa_Decisions.ods',
     sourceLabel: 'Open the latest New Delhi ODS',
     dataUrl: '/data/visa_decisions.json',
     aboutName: 'Embassy of Ireland, New Delhi',
     coverage: ['India', 'Bangladesh', 'Nepal', 'Sri Lanka'],
     lede: 'The Embassy of Ireland in New Delhi — the New Delhi Visa Office, or NDVO — publishes a cumulative list of Irish visa decisions each morning. It covers applicants from India, Bangladesh, Nepal and Sri Lanka. This page tracks the latest file, the office’s published processing times and what the list can and cannot tell you about an application.',
-    historyHtml: 'The tracker’s searchable history covers <strong data-office="history">132 days with published decisions</strong>, from 12 July 2026.',
+    historyHtml: (f) => `The tracker’s searchable history covers <strong data-office="history">${f.history}</strong>, from ${longDate(f.firstHistoryDate)}.`,
     historyNote: 'New Delhi publishes one cumulative file each morning. A row’s count is the total in that day’s file, not the number added that day; the newest row is the latest official file.',
-    extraTableRow: '<tr><th>Latest official-file day</th><td><span data-office="latest-day">20 November 2026: 65 decisions (58 approved, 7 refused)</span></td></tr>\n            <tr><th>Tracker’s latest day</th><td><span data-office="tracker-latest">24 November 2026: 201 decisions (163 approved, 38 refused; partial day, not in the 23 November 2026 official file)</span></td></tr>',
+    extraTableRow: (f) => `<tr><th>Latest official-file day</th><td><span data-office="latest-day">${esc(f.latestDay || '')}</span></td></tr>\n            <tr><th>Tracker’s latest day</th><td><span data-office="tracker-latest">${esc(f.trackerLatest || '')}</span></td></tr>`,
     whatHtml: `
       <p>Each morning, by about 11:00 Indian Standard Time, the Embassy publishes a cumulative spreadsheet of visa decisions made in 2026 up to the previous day. Each row is an application number and one outcome: <strong>Approved</strong> or <strong>Refused</strong>.</p>
       <p>The list is cumulative, not a daily-only file. The tracker keeps the dated history, so you can search one application number or see how many decisions were published on a given day.</p>
@@ -100,15 +95,14 @@ const OFFICES = [
       <p class="small-note">Official usual timeframes published on 17 September 2026. They are <strong>not guarantees</strong>. They count working days from receipt at the embassy and exclude VFS appointment waits, document transit and return delivery. The embassy advises applying up to 90 days before travel.</p>
       <p class="small-note">From 1 June 2026, short-stay refusal appeals are no longer available except for EU Free Movement cases. Read your decision letter for the route that applies.</p>`,
     missingExtra: '<li><strong>Another office may have the file.</strong> Some categories are decided in Dublin; search all six offices rather than assuming New Delhi refused or lost the application.</li>',
-    dataNoteHtml: '<p>Latest official file: <span data-office="latest-date">23 November 2026</span>. Tracker checked: <span data-office="checked-date">24 November 2026</span>. History: <span data-office="archive">132 days with published decisions, from 12 July 2026</span>. The tracker keeps the New Delhi history as <code>[date, application number, decision]</code> rows. The latest official cumulative file is the authority for the counts above; the history adds the dated days the embassy has published.</p>',
-    faq: (f) => [
+    dataNoteHtml: (f) => `<p>Latest official file: <span data-office="latest-date">${longDate(f.latest)}</span>. Tracker checked: <span data-office="checked-date">${longDate(f.checked)}</span>. History: <span data-office="archive">${f.archive}</span>. The tracker keeps the New Delhi history as <code>[date, application number, decision]</code> rows. The latest official cumulative file is the authority for the counts above; the history adds the dated days the embassy has published.</p>`,
+    faq: () => [
       ['How often does New Delhi publish visa decisions?', 'Each morning, by about 11:00 Indian Standard Time, the embassy publishes a cumulative list of decisions made in 2026 up to the previous day.'],
       ['Where do I find my New Delhi application number?', 'Use the 8-digit application number on your receipt, acknowledgement email or decision email. An IRL prefix, spaces and dashes are optional. Do not use a VFS reference, passport number or courier tracking number.'],
       ['Which countries does the New Delhi visa office handle?', 'India, Bangladesh, Nepal and Sri Lanka. Some categories are processed in Dublin instead, so search all six offices if your number is missing.'],
       ['Why is my application number not in the New Delhi list?', 'It may not be decided or published yet, your file may be with Dublin, the number may be in a different format, or the latest file may not have loaded. A missing number is not a refusal.'],
       ['How long does a New Delhi visa take?', 'The embassy’s published usual timeframes are 4–6 weeks for Employment Category A, 8–10 weeks for Category B, 4–8 weeks for Study, 4 weeks for Business/Conference/Event, 6–8 weeks for Visit and 6–12 months for Join Family. They are not guarantees and exclude VFS transit.'],
       ['Does an Approved result mean my passport is ready?', 'No. The list records the decision, not the passport’s location. Wait for the official decision letter and the VFS return process.'],
-      ['How many decisions are in the latest New Delhi file?', `The file dated ${longDate(f.latest)} contains ${f.decisions.toLocaleString('en-IE')} decisions: ${f.approved.toLocaleString('en-IE')} approved and ${f.refused.toLocaleString('en-IE')} refused.`],
     ],
     countryFaq: () => [
       ['I applied in India. Is my decision always in the New Delhi file?', 'Most applications lodged in India are decided by the New Delhi visa office and appear in its published file. Some categories are transferred to Dublin, including specified Join Family, EU Free Movement, Minister of Religion and Volunteer applications; those decisions appear in the Dublin list instead.'],
@@ -129,24 +123,19 @@ const OFFICES = [
     kicker: 'Beijing visa office',
     latestLabel: 'Latest snapshot',
     latestNote: 'Snapshot date',
-    fallback: {
-      latest: '2026-11-01', checked: '2026-11-21',
-      decisions: 13724, approved: 11373, refused: 2351,
-      archive: '1 snapshot · 13,724 decisions',
-    },
+    fallback: {},
     sourceUrl: 'https://www.ireland.ie/en/china/beijing/services/visas/visa-decisions/',
     sourceName: 'Embassy of Ireland, Beijing — visa decisions',
-    sourceFile: 'https://www.ireland.ie/5288/20261101_BVO_visa_decisions.ods',
     sourceLabel: 'Open the latest Beijing ODS',
     dataUrl: '/data/embassy-beijing.json',
     aboutName: 'Embassy of Ireland, Beijing',
     coverage: ['China', 'Hong Kong', 'Macau', 'Mongolia'],
     lede: 'The Embassy of Ireland in Beijing publishes a cumulative decision file for the applications it handles, covering China, Hong Kong, Macau and Mongolia. This page tracks the latest snapshot, the office’s scope and what the published file does and does not show.',
-    historyHtml: 'The tracker holds <strong data-office="history">the latest snapshot</strong>, not a full dated history.',
+    historyHtml: (f) => `The tracker holds <strong data-office="history">${f.history}</strong>, not a full dated history.`,
     historyNote: 'Beijing publishes a cumulative decision file rather than dated daily reports. The tracker holds the latest snapshot, so this table has a single row.',
-    whatHtml: `
+    whatHtml: (f) => `
       <p>Beijing publishes a cumulative decision file for its visa office. The tracker records the latest published snapshot rather than a dated daily archive.</p>
-      <p data-office="check-copy">The last successful check on <span data-office="checked-date">20 November 2026</span> found no newer decision-file link than the <span data-office="latest-date">1 November 2026</span> snapshot. That does not mean no decisions have been made since; it means the tracker has not found a newer published file.</p>
+      <p data-office="check-copy">The last successful check on <span data-office="checked-date">${longDate(f.checked)}</span> found no newer decision-file link than the <span data-office="latest-date">${longDate(f.latest)}</span> snapshot. That does not mean no decisions have been made since; it means the tracker has not found a newer published file.</p>
       <p>Check the official Beijing page for a newer file, and use the search above to check the snapshot the tracker holds.</p>`,
     scopeHtml: `
       <p>Beijing accepts visa applications from <strong>China, Hong Kong, Macau and Mongolia</strong>.</p>
@@ -183,20 +172,15 @@ const OFFICES = [
     kicker: 'Abu Dhabi visa office',
     latestLabel: 'Latest weekly report',
     latestNote: 'Week ending',
-    fallback: {
-      latest: '2026-11-20', checked: '2026-11-21',
-      decisions: 232, approved: 161, refused: 71,
-      archive: '11 weekly reports · 2,900 decisions',
-    },
+    fallback: {},
     sourceUrl: 'https://www.ireland.ie/en/uae/abudhabi/services/visas/weekly-decision-reports/',
     sourceName: 'Embassy of Ireland, Abu Dhabi — weekly decision reports',
-    sourceFile: 'https://www.ireland.ie/5347/Decisions_for_period_from_15-11-2026_to_20-11-2026.pdf',
     sourceLabel: 'Open the latest Abu Dhabi PDF',
     dataUrl: '/data/embassy-abu-dhabi.json',
     aboutName: 'Embassy of Ireland, Abu Dhabi',
     coverage: ['United Arab Emirates', 'Afghanistan', 'Algeria', 'Bahrain', 'Jordan', 'Kuwait', 'Lebanon', 'Libya', 'Morocco', 'Oman', 'Qatar', 'Sudan', 'Syria', 'Tunisia'],
     lede: 'The Embassy of Ireland in Abu Dhabi publishes visa decisions in weekly PDF reports for the UAE, Afghanistan, Algeria, Bahrain, Jordan, Kuwait, Lebanon, Libya, Morocco, Oman, Qatar, Sudan, Syria and Tunisia. This page tracks the latest report and how to read a weekly decision period.',
-    historyHtml: 'The tracker’s archive holds <strong data-office="history">11 weekly reports</strong>.',
+    historyHtml: (f) => `The tracker’s archive holds <strong data-office="history">${f.history}</strong>.`,
     historyNote: 'Each row is one weekly report. The count is the number of decisions listed in that report, and the report date is the end of its reporting period.',
     whatHtml: `
       <p>Abu Dhabi publishes a weekly PDF decision report. Each report covers a period and lists the applications decided in that period, with an approved or refused outcome.</p>
@@ -208,9 +192,9 @@ const OFFICES = [
       <p>A VFS centre is not the visa office. Your receipt or acknowledgement shows which office has your file.</p>
       <p>If your number is missing here, search <a href="/visa?tab=search">all six offices</a> before concluding anything.</p>`,
     scheduleTitle: 'How the weekly reports work',
-    scheduleHtml: `
+    scheduleHtml: (f) => `
       <p>Each report covers a reporting period and ends on the report date shown above. The applications in that report may have been decided at different points inside the period.</p>
-      <p>The archive currently holds 11 weekly reports. A missing number may be in an earlier or later report, so use the office history and check the official page for the newest file.</p>
+      <p>The archive currently holds ${f.history}. A missing number may be in an earlier or later report, so use the office history and check the official page for the newest file.</p>
       <p>Weekly reports are snapshots of their period, not a live queue. They do not show when an individual passport will be returned.</p>`,
     missingExtra: '<li><strong>Try the weekly archive.</strong> A number may be in an earlier or later weekly report rather than the latest one.</li>',
     dataNoteHtml: '<p>The tracker stores each dated Abu Dhabi weekly report. The archive count covers the reports it has ingested, not every report the embassy has ever published.</p>',
@@ -238,20 +222,15 @@ const OFFICES = [
     kicker: 'Abuja visa office',
     latestLabel: 'Latest weekly report',
     latestNote: 'Week ending',
-    fallback: {
-      latest: '2026-11-07', checked: '2026-11-21',
-      decisions: 99, approved: 34, refused: 65,
-      archive: '28 weekly reports · 2,375 decisions',
-    },
+    fallback: {},
     sourceUrl: 'https://www.ireland.ie/en/nigeria/abuja/services/visas/weekly-decision-reports/',
     sourceName: 'Embassy of Ireland, Abuja — weekly decision reports',
-    sourceFile: 'https://www.ireland.ie/5331/decision_01_to_07_novem.pdf',
     sourceLabel: 'Open the latest Abuja PDF',
     dataUrl: '/data/embassy-abuja.json',
     aboutName: 'Embassy of Ireland, Abuja',
     coverage: ['Nigeria', 'Côte d’Ivoire', 'Ghana', 'Senegal'],
     lede: 'The Embassy of Ireland in Abuja publishes visa decisions in weekly PDF reports for Nigeria, Côte d’Ivoire, Ghana and Senegal. This page tracks the latest report and how to read a weekly decision period.',
-    historyHtml: 'The tracker’s archive holds <strong data-office="history">28 weekly reports</strong>.',
+    historyHtml: (f) => `The tracker’s archive holds <strong data-office="history">${f.history}</strong>.`,
     historyNote: 'Each row is one weekly report. The count is the number of decisions listed in that report, and the report date is the end of its reporting period.',
     whatHtml: `
       <p>Abuja publishes a weekly PDF decision report. Each report covers a period and lists the applications decided in that period, with an approved or refused outcome.</p>
@@ -262,9 +241,9 @@ const OFFICES = [
       <p>A VFS centre is not the visa office. Your receipt or acknowledgement shows which office has your file.</p>
       <p>If your number is missing here, search <a href="/visa?tab=search">all six offices</a> before concluding anything.</p>`,
     scheduleTitle: 'How the weekly reports work',
-    scheduleHtml: `
+    scheduleHtml: (f) => `
       <p>Each report covers a reporting period and ends on the report date shown above. The applications in that report may have been decided at different points inside the period.</p>
-      <p>The archive currently holds 28 weekly reports. A missing number may be in an earlier or later report, so use the office history and check the official page for the newest file.</p>
+      <p>The archive currently holds ${f.history}. A missing number may be in an earlier or later report, so use the office history and check the official page for the newest file.</p>
       <p>Weekly reports are snapshots of their period, not a live queue. They do not show when an individual passport will be returned.</p>`,
     missingExtra: '<li><strong>Try the weekly archive.</strong> A number may be in an earlier or later weekly report rather than the latest one.</li>',
     dataNoteHtml: '<p>The tracker stores each dated Abuja weekly report. The archive count covers the reports it has ingested, not every report the embassy has ever published.</p>',
@@ -292,20 +271,15 @@ const OFFICES = [
     kicker: 'Ankara visa office',
     latestLabel: 'Latest weekly report',
     latestNote: 'Week ending',
-    fallback: {
-      latest: '2026-11-22', checked: '2026-11-25',
-      decisions: 217, approved: 192, refused: 25,
-      archive: '6 weekly reports · 1,008 decisions',
-    },
+    fallback: {},
     sourceUrl: 'https://www.ireland.ie/en/turkiye/ankara/services/visas/weekly-decision-report/',
     sourceName: 'Embassy of Ireland, Ankara — weekly decision report',
-    sourceFile: 'https://www.ireland.ie/5319/Ankara_Visa_Decisions_07_November_2026_to_15_November_2026.pdf',
     sourceLabel: 'Open the latest Ankara PDF',
     dataUrl: '/data/embassy-ankara.json',
     aboutName: 'Embassy of Ireland, Ankara',
     coverage: ['Türkiye', 'Azerbaijan', 'Visa-required nationals resident in Saudi Arabia'],
     lede: 'The Embassy of Ireland in Ankara publishes visa decisions in weekly PDF reports, including scanned reports, for Türkiye, Azerbaijan and visa-required nationals resident in Saudi Arabia. This page tracks the latest report and the OCR caveat that applies to its data.',
-    historyHtml: 'The tracker’s archive holds <strong data-office="history">5 weekly reports</strong>.',
+    historyHtml: (f) => `The tracker’s archive holds <strong data-office="history">${f.history}</strong>.`,
     historyNote: 'Each row is one weekly report. Ankara reports can be scanned documents, so counts come from OCR-extracted rows; verify any row against the official PDF.',
     whatHtml: `
       <p>Ankara publishes a weekly PDF decision report. Each report covers a period and lists the applications decided in that period, with an approved or refused outcome.</p>
@@ -316,10 +290,10 @@ const OFFICES = [
       <p>A VFS centre is not the visa office. Your receipt or acknowledgement shows which office has your file.</p>
       <p>If your number is missing here, search <a href="/visa?tab=search">all six offices</a> before concluding anything.</p>`,
     scheduleTitle: 'How the weekly reports and OCR work',
-    scheduleHtml: `
+    scheduleHtml: (f) => `
       <p>Each report covers a reporting period and ends on the report date shown above. The applications in that report may have been decided at different points inside the period.</p>
       <p>Ankara reports can be scanned documents. The tracker uses poppler and Tesseract OCR at 300 DPI to make them searchable. OCR can miss or misread a character, so the extracted row is a finding aid, not a certified copy.</p>
-      <p>The archive currently holds 5 weekly reports. A missing number may be in an earlier or later report, so use the office history and check the official page for the newest file.</p>`,
+      <p>The archive currently holds ${f.history}. A missing number may be in an earlier or later report, so use the office history and check the official page for the newest file.</p>`,
     missingExtra: '<li><strong>OCR may have missed the row.</strong> Check the official PDF for the report period before treating a missing number as unpublished.</li>',
     dataNoteHtml: '<p>The tracker stores each dated Ankara weekly report. OCR-extracted rows are compared with the report date and office, but the official PDF remains the authority.</p>',
     faq: () => [
@@ -347,14 +321,9 @@ const OFFICES = [
     kicker: 'Dublin visa office',
     latestLabel: 'Latest snapshot',
     latestNote: 'Report date',
-    fallback: {
-      latest: '2026-11-25', checked: '2026-11-25',
-      decisions: 4848, approved: 2985, refused: 1863,
-      archive: '1 snapshot · 4,848 decisions',
-    },
+    fallback: {},
     sourceUrl: 'https://www.irishimmigration.ie/visa-decisions/',
     sourceName: 'Immigration Service Delivery — visa decisions',
-    sourceFile: 'https://www.irishimmigration.ie/visa-decisions/',
     sourceLabel: 'Open the official Dublin decisions page',
     dataUrl: '/data/embassy-dublin.json',
     aboutName: 'Immigration Service Delivery, Dublin Visa Office',
@@ -393,10 +362,129 @@ const OFFICES = [
   },
 ];
 
+function readJsonFile(relative) {
+  const file = path.join(ROOT, relative);
+  try {
+    return JSON.parse(fs.readFileSync(file, 'utf8'));
+  } catch (error) {
+    throw new Error(`office-pages: cannot read ${relative}: ${error.message}`);
+  }
+}
+
+function recordFor(map, slug, file) {
+  const record = map.get(slug);
+  if (!record) throw new Error(`office-pages: ${file} has no entry for ${slug}`);
+  return record;
+}
+
+function requiredNumber(label, ...values) {
+  for (const value of values) {
+    if (value === undefined || value === null || value === '') continue;
+    const number = Number(value);
+    if (Number.isFinite(number)) return number;
+  }
+  throw new Error(`office-pages: ${label} is missing`);
+}
+
+// The checked-in fallbacks are the source of the title, FAQ answers, citation
+// and JSON-LD, which the build does not rewrite. Derive them from the same
+// canonical files the build injects into the data-office spans so a data
+// update cannot leave the checked-in page contradicting its own title.
+const CURRENT_DATA = (() => {
+  const freshness = readJsonFile('data/freshness.json');
+  const manifest = readJsonFile('data/data_manifest.json');
+  const visa = readJsonFile('data/visa_decisions.json');
+  if (!Array.isArray(visa)) throw new Error('office-pages: data/visa_decisions.json must be an array');
+  const byDate = summarizeDecisions(visa);
+  return {
+    freshnessBySlug: new Map((Array.isArray(freshness.offices) ? freshness.offices : []).map((office) => [office.slug, office])),
+    manifestBySlug: new Map((Array.isArray(manifest.offices) ? manifest.offices : []).map((office) => [office.slug, office])),
+    byDate,
+    dates: [...byDate.keys()].sort(),
+  };
+})();
+const count = (value) => requiredNumber('display count', value).toLocaleString('en-IE');
+function hydrateOffice(office) {
+  const freshness = recordFor(CURRENT_DATA.freshnessBySlug, office.slug, 'data/freshness.json');
+  const embassy = readJsonFile(`data/embassy-${office.slug}.json`);
+  const manifest = recordFor(CURRENT_DATA.manifestBySlug, office.slug, 'data/data_manifest.json');
+  const reportDate = String(freshness.report_date || embassy.report_date || '').slice(0, 10);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(reportDate)) {
+    throw new Error(`office-pages: ${office.slug} has no valid report date`);
+  }
+  const checked = String(freshness.last_success_at || freshness.checked_at || embassy.as_of || '').slice(0, 10);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(checked)) {
+    throw new Error(`office-pages: ${office.slug} has no valid checked date`);
+  }
+  if (!embassy.source_file) throw new Error(`office-pages: ${office.slug} has no source file`);
+  const decisions = requiredNumber(`${office.slug} decisions`, freshness.decisions, Array.isArray(embassy.decisions) ? embassy.decisions.length : undefined);
+  const approved = requiredNumber(`${office.slug} approved`, freshness.approved);
+  const refused = requiredNumber(`${office.slug} refused`, freshness.refused);
+  const snapshot = Boolean(office.snapshot) || SNAPSHOT_OFFICES.has(office.slug);
+  const reportCount = Array.isArray(manifest.archive_reports) ? manifest.archive_reports.length : 0;
+  if (!snapshot && office.slug !== 'new-delhi' && reportCount < 1) {
+    throw new Error(`office-pages: ${office.slug} has no archived reports`);
+  }
+  const archiveTotal = requiredNumber(`${office.slug} archive decisions`, manifest.archive_decisions);
+  if (office.slug === 'new-delhi' && CURRENT_DATA.dates.length === 0) {
+    throw new Error('office-pages: data/visa_decisions.json has no dated decisions');
+  }
+  const history = deriveOfficeHistory({
+    slug: office.slug,
+    snapshot,
+    reportCount,
+    archiveTotal,
+    dates: CURRENT_DATA.dates,
+    byDate: CURRENT_DATA.byDate,
+    officialDate: manifest.report_date || reportDate,
+  });
+  if (office.slug === 'new-delhi' && !history.latestDay) {
+    throw new Error('office-pages: New Delhi has no latest official-file day');
+  }
+  const fallback = {
+    ...office.fallback,
+    latest: reportDate,
+    checked,
+    decisions,
+    approved,
+    refused,
+    history: history.history,
+    archive: history.archive,
+  };
+  if (history.firstHistoryDate) fallback.firstHistoryDate = history.firstHistoryDate;
+  if (history.latestDay) fallback.latestDay = history.latestDay;
+  if (history.trackerLatest) fallback.trackerLatest = history.trackerLatest;
+  if (typeof freshness.observation_note === 'string' && freshness.observation_note.trim()) {
+    fallback.observation = freshness.observation_note.trim();
+  }
+  office.fallback = fallback;
+  office.sourceFile = embassy.source_file;
+}
+
+for (const office of OFFICES) hydrateOffice(office);
+
+const content = (value, f) => (typeof value === 'function' ? value(f) : value);
+
+function latestFaq(office) {
+  const f = office.fallback;
+  return [
+    `How current is the ${office.name} data?`,
+    `The latest official ${officeFileKind(office.slug, office.snapshot)} is dated ${longDate(f.latest)} and contains ${count(f.decisions)} decisions: ${count(f.approved)} approved and ${count(f.refused)} refused.`,
+  ];
+}
+
+function faqItems(office) {
+  return [latestFaq(office), ...office.faq(office.fallback)];
+}
+
+function countryFaqItems(office) {
+  return typeof office.countryFaq === 'function' ? office.countryFaq(office.fallback) : [];
+}
+
 function schemaFor(office) {
   const f = office.fallback;
-  const faq = office.faq(f)
-    .concat(typeof office.countryFaq === 'function' ? office.countryFaq(f) : [])
+  const faq = faqItems(office)
+    .concat(countryFaqItems(office))
     .map(([question, answer]) => ({
     '@type': 'Question',
     name: question,
@@ -540,7 +628,7 @@ function latestTable(office) {
             <tr><th>Decisions</th><td data-office="decisions">${f.decisions.toLocaleString('en-IE')}</td></tr>
             <tr><th>Approved</th><td><span data-office="approved">${f.approved.toLocaleString('en-IE')}</span> (<span data-office="approval-share">${pct(f.approved, f.decisions)}</span>)</td></tr>
             <tr><th>Refused</th><td><span data-office="refused">${f.refused.toLocaleString('en-IE')}</span> (<span data-office="refused-share">${pct(f.refused, f.decisions)}</span>)</td></tr>
-            ${office.extraTableRow || ''}
+            ${office.extraTableRow ? content(office.extraTableRow, f) : ''}
             <tr><th>Searchable history</th><td data-office="archive">${f.archive}</td></tr>
             <tr><th>Source file</th><td><a data-office="source-file" href="${office.sourceFile}" target="_blank" rel="noopener noreferrer"><span data-office="source-label">${office.sourceLabel}</span></a></td></tr>
             ${checksum ? `<tr><th>Row checksum</th><td><code>${esc(checksum)}</code></td></tr>` : ''}
@@ -608,8 +696,8 @@ function analysisPlaceholder(office) {
 }
 
 function faqSection(office) {
-  const faq = office.faq(office.fallback);
-  const country = typeof office.countryFaq === 'function' ? office.countryFaq(office.fallback) : [];
+  const faq = faqItems(office);
+  const country = countryFaqItems(office);
   const renderFaq = (items) => items
     .map(([question, answer]) => `<h3>${question}</h3>\n        <p>${answer}</p>`)
     .join('\n        ');
@@ -730,7 +818,7 @@ ${schemaFor(office)}
     ${answerBlock(office)}
 
     ${stats(office)}
-    <p class="small-note">${office.historyHtml}</p>
+    <p class="small-note">${content(office.historyHtml, f)}</p>
 
     <section id="what-changed">
       <h2>What changed in this file</h2>
@@ -746,7 +834,7 @@ ${schemaFor(office)}
 
     <section>
       <h2>What ${office.name} publishes</h2>
-      ${office.whatHtml}
+      ${content(office.whatHtml, f)}
     </section>
 
     <section>
@@ -773,7 +861,7 @@ ${schemaFor(office)}
 
     <section>
       <h2>${office.scheduleTitle}</h2>
-      ${office.scheduleHtml}
+      ${content(office.scheduleHtml, f)}
     </section>
 
     <section>
@@ -810,7 +898,7 @@ ${schemaFor(office)}
     <section>
       <h2>Data notes and corrections</h2>
       <p>Source: <a href="${office.sourceUrl}" target="_blank" rel="noopener noreferrer">${office.sourceName}</a>. Public data: <a href="${office.dataUrl}">${office.dataUrl}</a>.</p>
-      ${office.dataNoteHtml}
+      ${content(office.dataNoteHtml, f)}
       <p class="small-note">This is an independent, unofficial tracker. It is not affiliated with the Embassy of Ireland, ISD or any Irish government body, and it is not immigration advice. If a row is wrong or missing, report it with the office, report date and source URL through the <a href="/corrections">correction ledger</a>.</p>
     </section>
 
