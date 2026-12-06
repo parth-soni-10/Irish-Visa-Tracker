@@ -5,7 +5,7 @@ import path from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 
-import { injectHomepageDates, injectLatestReports, injectTodayLine } from "../tools/deploy-pages.mjs";
+import { injectHomepageDates, injectLatestReports, injectNewestPublicationLine, newestPublicationLine } from "../tools/deploy-pages.mjs";
 import { loadFreshness } from "../tools/freshness.mjs";
 import { DEFAULT_SITE_ORIGIN, siteOrigin } from "../tools/site-config.mjs";
 import { buildLastmodMap, updateSitemap } from "../tools/sitemap-lastmod.mjs";
@@ -92,15 +92,64 @@ test("custom origins are https-only bare origins (+2 more)", async (t) => {
   await (async (t) => {
   const temp = await mkdtemp(path.join(os.tmpdir(), "today-line-"));
   t.after(() => rm(temp, { recursive: true, force: true }));
-  await copyFile(path.join(ROOT, "index.html"), path.join(temp, "index.html"));
-  injectTodayLine({ assetsRootDir: ROOT, distDir: temp });
-  const html = await readFile(path.join(temp, "index.html"), "utf8");
-  assert.match(
-    html,
-    /As of [^<]+, (?:the newest official office publication is dated [^<]+\. No office has published a newer decision file today\.|an official decision file dated today has been published\.)/,
+  const pagePath = path.join(temp, "index.html");
+  await copyFile(path.join(ROOT, "index.html"), pagePath);
+  // Seed a stale sentence so this test proves the injector replaces it rather
+  // than merely preserving a checked-in line that already happens to be right.
+  const source = await readFile(pagePath, "utf8");
+  const stale = source.replace(
+    /(<p[^>]*data-newest-publication-line[^>]*>)[\s\S]*?(<\/p>)/,
+    "$1STALE NEWEST LINE$2",
   );
-  assert.match(html, /data-today-line/);
+  assert.notEqual(stale, source, "the homepage fixture has a newest-publication line");
+  await writeFile(pagePath, stale);
+  injectNewestPublicationLine({ assetsRootDir: ROOT, distDir: temp });
+  const html = await readFile(pagePath, "utf8");
+  assert.doesNotMatch(html, /STALE NEWEST LINE/, "the injector replaced the stale line");
+  const line = html.match(/<p[^>]*data-newest-publication-line[^>]*>([\s\S]*?)<\/p>/)[1];
+  assert.match(line, /Newest official publications?: \d{1,2} [A-Z][a-z]+ 2026/);
+  assert.match(line, /The tracker checks every weekday\./);
+  assert.doesNotMatch(line, /As of/);
+  const freshness = loadFreshness(ROOT);
+  const latest = freshness.offices
+    .map((office) => String(office.report_date || "").slice(0, 10))
+    .filter((date) => /^\d{4}-\d{2}-\d{2}$/.test(date))
+    .sort()
+    .at(-1);
+  assert.ok(line.includes(longDate(latest)), "the line names the newest publication date");
+  assert.match(html, /data-newest-publication-line/);
 })(t);
+});
+
+test("the homepage newest-publication line stays true past the build day", () => {
+  assert.equal(
+    newestPublicationLine({ offices: [
+      { slug: "abu-dhabi", name: "Abu Dhabi", report_date: "2026-12-04" },
+      { slug: "new-delhi", name: "New Delhi", report_date: "2026-12-03" },
+    ] }),
+    "Newest official publication: 4 December 2026 (Abu Dhabi). The tracker checks every weekday.",
+  );
+  assert.equal(
+    newestPublicationLine({ offices: [
+      { slug: "abu-dhabi", name: "Abu Dhabi", report_date: "2026-12-04" },
+      { slug: "dublin", name: "Dublin", report_date: "2026-12-04" },
+    ] }),
+    "Newest official publications: 4 December 2026 (Abu Dhabi, Dublin). The tracker checks every weekday.",
+  );
+  assert.equal(
+    newestPublicationLine({ offices: [
+      { slug: "x", name: "Abu & Dhabi <office>", report_date: "2026-12-04" },
+    ] }),
+    "Newest official publication: 4 December 2026 (Abu &amp; Dhabi &lt;office&gt;). The tracker checks every weekday.",
+  );
+  // A file published today is still the newest file tomorrow: the sentence
+  // carries that file's date, not the build day, so it needs no rewriting.
+  const sameDay = newestPublicationLine({ offices: [
+    { slug: "new-delhi", name: "New Delhi", report_date: "2026-12-06" },
+  ] });
+  assert.equal(sameDay, "Newest official publication: 6 December 2026 (New Delhi). The tracker checks every weekday.");
+  assert.doesNotMatch(sameDay, /\bAs of\b|\btoday\b/i);
+  assert.equal(newestPublicationLine({ offices: [] }), "");
 });
 
 test("the homepage Dataset dates come from their own data files (+2 more)", async (t) => {
