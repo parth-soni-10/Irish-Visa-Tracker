@@ -86,7 +86,7 @@ edge cache for an exact number lookup is unchanged.
 - `GET /feed.xml` — RSS of official files.
 - `GET /official-file-feed.json` — JSON Feed 1.1, with `_data_as_of`.
 - `GET /data/data_manifest.json` — one record per office.
-- `GET /data/reports/index.json` — dated reports with checksums.
+- `GET /data/reports/index.json` — distinct dated reports with checksums. Repeated checks of an unchanged Dublin snapshot are one entry, and every listed date has a generated report page and sitemap URL.
 - `GET /data/freshness.json` — per-office freshness and lag.
 - `GET /data/embassy-<office>.json` — the latest decision file.
 - `GET /llms.txt` and every page’s Markdown twin — an agent-readable summary.

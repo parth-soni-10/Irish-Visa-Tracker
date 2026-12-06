@@ -4,9 +4,9 @@
  * Runs from GitHub Actions (outside Cloudflare), so it still detects a broken
  * Pages deployment when the Worker monitor itself cannot run. It is deliberately
  * dependency-free and read-only: GET /api/health plus the public freshness and
- * Stamp 1G files. A completed day without a verified 1G row fails immediately;
- * carried-forward placeholders are never accepted and a later day's success
- * does not hide an earlier carried day.
+ * Stamp 1G files. Stamp 1G is a weekly source: carried-forward placeholders are
+ * expected between updates, and the stream only fails once the last verified
+ * read is older than the weekly cadence plus one day.
  *
  *   node tools/monitor.mjs
  *   MONITOR_BASE_URL=http://127.0.0.1:8788 node tools/monitor.mjs
@@ -21,14 +21,13 @@ import {
   reviewableKnownGaps,
   formatStaleOffice,
   formatStaleStream,
-  formatMissingCompletedDay,
   formatStaleStamp1G,
-  stamp1gMissingCompletedDays,
   staleOffices,
   staleStreams,
   stamp1gIsStale,
   stamp1gLastVerified,
-  stamp1gMissingDays
+  stamp1gMissingDays,
+  STAMP_1G_CADENCE_DAYS
 } from './dead-man.mjs';
 
 const BASE_URL = String(process.env.MONITOR_BASE_URL || 'https://irishvisaupdatetracker.pages.dev').replace(/\/+$/, '');
@@ -107,20 +106,14 @@ async function checkStamp1G() {
     const last = stamp1gLastVerified(rows);
     const missing = stamp1gMissingDays(rows);
     const options = { knownGaps };
-    // A completed day with no verified observation is the day-level alert.
-    // The workflow records a blocked final attempt as skipped, so waiting for
-    // the second missing day would hide the first whole day without data.
-    // Carried days stay listed until a real observation for that date exists;
-    // a later day's success must not hide the earlier gap.
-    if (stamp1gMissingCompletedDays(rows, Date.now(), options).length) {
-      failures.push(formatMissingCompletedDay(rows, Date.now(), options));
-      return false;
-    }
+    // ISD updates the table weekly. Carried-forward rows between updates are
+    // expected and must not fail the probe; alert only when the weekly cadence
+    // plus one day of slack has passed without a verified read.
     if (stamp1gIsStale(rows, Date.now(), options)) {
       failures.push(formatStaleStamp1G(rows));
       return false;
     }
-    console.log(`PASS stamp 1G (last verified ${last || 'none'}, ${Number.isFinite(missing) ? missing : 'unknown'} missing day(s); alert at one completed day)`);
+    console.log(`PASS stamp 1G (last verified ${last || 'none'}, ${Number.isFinite(missing) ? missing : 'unknown'} day(s) since; weekly source, alert after ${STAMP_1G_CADENCE_DAYS + 1})`);
     return true;
   } catch (error) {
     failures.push(`stamp 1G: ${String(error.message || error).slice(0, 300)}`);
@@ -155,9 +148,9 @@ async function checkStreams({ skipStamp1G = false } = {}) {
       failures.push(`streams: HTTP ${response.status}, missing generated_at/streams`);
       return;
     }
-    // The raw 1G data check owns a missing-day failure. Filter the same 1G
-    // stream entry after that check fails so one gap is not alerted twice; if
-    // the raw data is current, the stream still reports a stopped workflow.
+    // The raw 1G data check owns the Stamp 1G freshness contract. Always skip
+    // the derived stream entry so a generated-status lag cannot fail the same
+    // check twice or turn the monitor red after the raw data already passed.
     const skipped = skipStamp1G
       ? freshness.streams.filter((stream) => stream && stream.id === 'stamp-1g').length
       : 0;
@@ -177,8 +170,8 @@ async function checkStreams({ skipStamp1G = false } = {}) {
 
 await checkHealth();
 await checkFreshness();
-const stamp1gOk = await checkStamp1G();
-await checkStreams({ skipStamp1G: !stamp1gOk });
+await checkStamp1G();
+await checkStreams({ skipStamp1G: true });
 
 if (failures.length) {
   const message = [

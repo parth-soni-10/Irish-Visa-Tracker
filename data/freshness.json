@@ -536,7 +536,7 @@
       "due_short_label": "Due since 1 Dec 2026",
       "next_due_label": "Next expected 8 December 2026",
       "observation_lag": {
-        "sample_size": 18,
+        "sample_size": 3,
         "min_days": 0,
         "max_days": 0,
         "median_days": 0,
@@ -550,32 +550,14 @@
             "lag_days": 0
           },
           {
-            "report_date": "2026-11-27",
-            "observed_at": "2026-11-27T12:10:57.749Z",
-            "backfilled": false,
-            "lag_days": 0
-          },
-          {
-            "report_date": "2026-11-26",
-            "observed_at": "2026-11-26T11:13:17.026Z",
-            "backfilled": false,
-            "lag_days": 0
-          },
-          {
-            "report_date": "2026-11-25",
-            "observed_at": "2026-11-25T15:54:50.053Z",
-            "backfilled": false,
-            "lag_days": 0
-          },
-          {
-            "report_date": "2026-11-24",
-            "observed_at": "2026-11-24T16:07:24.041Z",
-            "backfilled": false,
-            "lag_days": 0
-          },
-          {
             "report_date": "2026-11-23",
             "observed_at": "2026-11-23T16:19:42.543Z",
+            "backfilled": false,
+            "lag_days": 0
+          },
+          {
+            "report_date": "2026-11-16",
+            "observed_at": "2026-11-16T13:54:18.686Z",
             "backfilled": false,
             "lag_days": 0
           }

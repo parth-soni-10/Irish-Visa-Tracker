@@ -105,12 +105,12 @@ export function freshnessHistoryHTML(freshness) {
       ? `Median ${lag.median_days} day${lag.median_days === 1 ? '' : 's'} (range ${lag.min_days}–${lag.max_days}; ${lag.sample_size} report${lag.sample_size === 1 ? '' : 's'})`
       : 'Not enough observations yet';
     const recent = (lag.history || []).slice(0, 3).map((entry) =>
-      `${longDate(entry.report_date)} → ${timeHTML(entry.observed_at)}${entry.lag_days == null ? '' : ` (${entry.lag_days} day${entry.lag_days === 1 ? '' : 's'})`}${entry.backfilled ? ' <span class="small-note">backfilled</span>' : ''}`,
+      `<span class="observation-entry">${longDate(entry.report_date)} → ${timeHTML(entry.observed_at)}${entry.lag_days == null ? '' : ` <span class="observation-duration">(${entry.lag_days} day${entry.lag_days === 1 ? '' : 's'})</span>`}${entry.backfilled ? ' <span class="small-note">backfilled</span>' : ''}</span>`,
     ).join('<br>');
     return `<tr>
           <th scope="row"><a href="/${esc(office.slug)}-visa-decisions">${esc(office.name)}</a></th>
           <td data-label="Observation lag">${esc(sample)}</td>
-          <td data-label="Recent report → first observation">${recent || '—'}</td>
+          <td class="observation-recent" data-label="Recent report → first observation">${recent || '—'}</td>
         </tr>`;
   }).join('\n        ');
   return `<p class="small-note"><strong>How quickly does the tracker see a file?</strong> Lag is the time between a report date and the tracker's first archived observation of it. Backfilled history is excluded from the median.</p>

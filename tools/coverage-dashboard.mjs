@@ -29,6 +29,7 @@ import { fileURLToPath } from 'node:url';
 
 import { PAGES, spliceChrome } from './site-chrome.mjs';
 import { SITE_ORIGIN } from './site-config.mjs';
+import { distinctReports } from './report-entries.mjs';
 import { eligibleDecisionDates } from './indexnow.mjs';
 import { buildReport as cloudflareReport, readLocalEnv } from './cloudflare-analytics.mjs';
 import { writeFileIfChanged, writeJSONIfChanged } from './write-json.mjs';
@@ -57,7 +58,7 @@ const BRANDED_QUERY = /^(?:ireland visa tracking|ireland visa decision tracking|
 export function priorityRoutes(root = ROOT) {
   const routes = [
     '/', '/irish-visa-decisions-today', '/vfs-tracking', '/reports', '/monthly-report',
-    '/all-pages', '/decisions', '/data-study', '/daily-summaries',
+    '/sitemap.xml', '/decisions', '/data-study', '/daily-summaries',
     '/visa-processing-times', '/stamp-1g-processing-dates',
   ];
   const manifest = readJson(path.join(root, 'data', 'data_manifest.json'), { offices: [] });
@@ -72,20 +73,9 @@ export function priorityRoutes(root = ROOT) {
 
   const reports = readJson(path.join(root, 'data', 'reports', 'index.json'), { offices: {} });
   for (const slug of slugs) {
-    const entries = Array.isArray(reports.offices && reports.offices[slug]) ? reports.offices[slug] : [];
-    const sorted = entries
-      .filter((entry) => entry && /^\d{4}-\d{2}-\d{2}/.test(String(entry.report_date || '')))
-      .slice()
-      .sort((a, b) => String(b.report_date).localeCompare(String(a.report_date)));
-    let previous = '';
-    for (const entry of sorted) {
-      const key = [entry.decisions, entry.approved, entry.refused, entry.source_file].join('|');
-      if (key === previous) continue;
-      previous = key;
-      const date = String(entry.report_date).slice(0, 10);
-      routes.push(`/reports/${slug}/${date}`);
-      break;
-    }
+    const latest = distinctReports(reports.offices && reports.offices[slug])[0];
+    const date = String(latest && latest.report_date || '').slice(0, 10);
+    if (/^\d{4}-\d{2}-\d{2}$/.test(date)) routes.push(`/reports/${slug}/${date}`);
   }
 
   try {
@@ -841,7 +831,7 @@ ${bing.issues && bing.issues.error ? `<p class="small-note">Bing crawl issues re
     <section>
       <h2>Refresh</h2>
       <p>Run <code>npm run coverage:dashboard</code> with the credentials listed in the script header, or restrict a run to the sources you have (<code>--sources=cloudflare</code>). Credentials are read from the environment, then from the gitignored <code>.dev.vars</code>/<code>.env</code>. A source without credentials keeps its seeded section and adds a warning above. The weekly workflow writes this dashboard to a run artifact and commits only the JSON snapshot; it is not part of the deployed site.</p>
-      <p class="page-nav"><a href="/status">Data status</a> &middot; <a href="/all-pages">All pages</a> &middot; <a href="/reports">Report archive</a></p>
+      <p class="page-nav"><a href="/status">Data status</a> &middot; <a href="/sitemap.xml">Sitemap</a> &middot; <a href="/reports">Report archive</a></p>
     </section>`;
   const descriptor = pageDescriptor('/search-coverage');
   return spliceChrome(`<!DOCTYPE html>

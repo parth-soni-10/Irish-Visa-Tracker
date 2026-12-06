@@ -119,13 +119,13 @@
                       ' (range ' + lag.min_days + '–' + lag.max_days + '; ' + lag.sample_size + ' report' + (lag.sample_size === 1 ? '' : 's') + ')'
                     : 'Not enough observations yet';
                   var recent = (lag.history || []).slice(0, 3).map(function (entry) {
-                    return fmtDate(entry.report_date) + ' → ' + fmtStamp(entry.observed_at) +
-                      (entry.lag_days == null ? '' : ' (' + entry.lag_days + ' day' + (entry.lag_days === 1 ? '' : 's') + ')') +
-                      (entry.backfilled ? ' <span class="small-note">backfilled</span>' : '');
+                    return '<span class="observation-entry">' + fmtDate(entry.report_date) + ' → ' + fmtStamp(entry.observed_at) +
+                      (entry.lag_days == null ? '' : ' <span class="observation-duration">(' + entry.lag_days + ' day' + (entry.lag_days === 1 ? '' : 's') + ')</span>') +
+                      (entry.backfilled ? ' <span class="small-note">backfilled</span>' : '') + '</span>';
                   }).join('<br>');
                   return '<tr><th scope="row"><a href="/' + esc(office.slug) + '-visa-decisions">' + esc(office.name || office.slug) + '</a></th>' +
                     '<td data-label="Observation lag">' + esc(sample) + '</td>' +
-                    '<td data-label="Recent report → first observation">' + (recent || '—') + '</td></tr>';
+                    '<td class="observation-recent" data-label="Recent report → first observation">' + (recent || '—') + '</td></tr>';
                 }).join('') + '</tbody></table></div>'
               : '<p class="small-note">No observation history is available yet.</p>';
           }

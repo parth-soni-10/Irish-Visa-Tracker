@@ -8,6 +8,12 @@
 
 const DAY_MS = 86400000;
 
+// ISD updates the IRP renewal table weekly, normally on Monday. The table
+// therefore cannot produce a new verified observation every calendar day; a
+// carried-forward row between updates is expected, not a stream failure.
+export const STAMP_1G_CADENCE_DAYS = 7;
+const STAMP_1G_ALERT_AFTER_DAYS = STAMP_1G_CADENCE_DAYS + 1;
+
 export function officeAgeDays(office, now = Date.now()) {
   const last = Date.parse(
     (office && (office.last_success_at || office.checked_at)) || ''
@@ -88,15 +94,6 @@ export function stamp1gMissingDays(rows, now = Date.now()) {
   return Math.max(0, Math.round((todayMs - lastMs) / DAY_MS));
 }
 
-const FINAL_ATTEMPT_UTC_MINUTE = 18 * 60 + 10;
-
-/** The scheduled 18:10 UTC attempt is the first point a missing day alerts. */
-export function stamp1gFinalAttemptReached(now = Date.now()) {
-  const current = new Date(now);
-  return Number.isFinite(current.getTime())
-    && current.getUTCHours() * 60 + current.getUTCMinutes() >= FINAL_ATTEMPT_UTC_MINUTE;
-}
-
 /**
  * Dates a person has reviewed as an accepted, unresolved source gap.
  *
@@ -126,10 +123,12 @@ function gapSet(value) {
 }
 
 export function stamp1gIsStale(rows, now = Date.now(), { knownGaps = [] } = {}) {
-  if (!stamp1gFinalAttemptReached(now) || stamp1gMissingDays(rows, now) < 2) return false;
+  // Allow the source's weekly cadence plus one day of slack. Carried-forward
+  // rows between updates must not turn this into a daily alert.
+  if (stamp1gMissingDays(rows, now) <= STAMP_1G_ALERT_AFTER_DAYS) return false;
   // With a ledger, a run is stale only when at least one completed day is
-  // missing and has not been reviewed. Two reviewed gaps in a row are quiet;
-  // a third, unreviewed day still alerts.
+  // missing and has not been reviewed. A reviewed source gap is quiet; an
+  // unreviewed day inside the overdue window still alerts.
   if (!gapSet(knownGaps).size) return true;
   return stamp1gMissingCompletedDays(rows, now, { knownGaps }).length > 0;
 }
@@ -186,7 +185,8 @@ export function formatStaleStamp1G(rows, now = Date.now()) {
   const last = stamp1gLastVerified(rows, now);
   if (!last) return 'Stamp 1G: no verified observation on record';
   const missing = stamp1gMissingDays(rows, now);
-  return `Stamp 1G: last verified ${last}, ${missing} consecutive day(s) without a verified observation (alert at 2)`;
+  return `Stamp 1G: last verified ${last}, ${missing} day(s) without a verified observation `
+    + `(weekly source; alert after ${STAMP_1G_ALERT_AFTER_DAYS})`;
 }
 
 /**

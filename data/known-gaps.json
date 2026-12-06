@@ -2,7 +2,7 @@
   "version": 1,
   "reviewed_by": "parth-soni-10",
   "reviewed_at": "2026-12-04",
-  "note": "Reviewed source gaps. An entry suppresses only that exact day for that stream and only until expires_at. It never backfills a row, and any other missing day still fails. A real observation for the same date wins over the entry.",
+  "note": "Reviewed source gaps. An entry suppresses only that exact day for that stream and only until expires_at. It never backfills a row, and the weekly freshness check still applies. A real observation for the same date wins over the entry.",
   "streams": {
     "stamp-1g": [
       {

@@ -72,6 +72,8 @@ test("the latest monthly report is static and keeps the interactive shell (+2 mo
 
   const html = await readFile(path.join(dist, "monthly-report.html"), "utf8");
   assert.match(html, /class="cards" id="summary-cards"/);
+  assert.doesNotMatch(html, /href="\/(?:all-pages|press)"/);
+  assert.match(html, /href="\/about#press"/);
   assert.ok(html.includes(`<div class="value">${datedTotal}</div>`), `the dated-decisions card shows ${datedTotal}`);
   assert.match(html, /class="month-nav"/);
   assert.ok(html.includes(`href="/monthly-report/${previousMonth}"`), `the month nav links the previous month, ${previousMonth}`);

@@ -4,7 +4,7 @@ import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 
-import { updateSitemap } from "../tools/sitemap-lastmod.mjs";
+import { buildLastmodMap, updateSitemap } from "../tools/sitemap-lastmod.mjs";
 
 const sitemap = (routes) => `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
@@ -41,6 +41,37 @@ test("a route that _redirects answers with 301 is pruned even when its file exis
     assert.doesNotMatch(xml, /<loc>https:\/\/example\.com\/retired<\/loc>/);
     assert.match(xml, /<loc>https:\/\/example\.com\/rewrite<\/loc>/);
     assert.match(xml, /<loc>https:\/\/example\.com\/splat\/thing<\/loc>/);
+  } finally {
+    await fs.rm(dir, { recursive: true, force: true });
+  }
+});
+
+test("an older duplicate snapshot gets neither a report nor a date lastmod", async () => {
+  const dir = await fs.mkdtemp(path.join(os.tmpdir(), "sitemap-duplicates-"));
+  try {
+    await fs.mkdir(path.join(dir, "data", "reports"), { recursive: true });
+    const snapshot = {
+      decisions: 20,
+      approved: 10,
+      refused: 10,
+      source_file: "https://example.test/dublin-2026-11-30.pdf",
+    };
+    await fs.writeFile(path.join(dir, "data", "reports", "index.json"), JSON.stringify({
+      offices: {
+        dublin: [
+          { ...snapshot, report_date: "2026-11-30" },
+          { ...snapshot, report_date: "2026-11-23", source_file: "https://example.test/dublin-2026-11-23.pdf" },
+          { ...snapshot, report_date: "2026-11-16" },
+        ],
+      },
+    }));
+
+    const map = buildLastmodMap(dir);
+    assert.ok(map.has("/reports/dublin/2026-11-30"));
+    assert.ok(map.has("/reports/dublin/2026-11-23"));
+    assert.equal(map.has("/reports/dublin/2026-11-16"), false);
+    assert.ok(map.has("/decisions/2026-11-30"));
+    assert.equal(map.has("/decisions/2026-11-16"), false);
   } finally {
     await fs.rm(dir, { recursive: true, force: true });
   }

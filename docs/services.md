@@ -177,8 +177,8 @@ alert hour. The final attempt (the 18:10 slot, or any run that lands after
 page, an unusable archive copy and a refused Save Page Now job are recorded as
 a skipped attempt with a warning, even when an older crawler capture exists, so
 a red run means real breakage. An upstream block never fails this job, however
-many days it lasts; the monitor alerts after the first completed UTC day
-without a verified observation. The publish step still runs when the tracker
+many days it lasts; the monitor alerts when the last verified read is older
+than ISD's weekly update cadence plus one day of slack. The publish step still runs when the tracker
 writes a carried row or fails, so the audit row lands. Earlier runs exit 0
 with a `SKIP:`
 because a later capture can still cover the day. The monitor also checks

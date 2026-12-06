@@ -80,7 +80,8 @@ test('persisted freshness is anchored to the data, not the current clock', () =>
   assert.equal(stamp.status, 'ok');
 
   // Reading at a later time still exposes the gap/staleness to the monitor.
-  const live = loadStreamFreshness(dir, Date.parse('2026-12-06T12:00:00Z'));
+  // Stamp 1G has a weekly source cadence, so five days is still current.
+  const live = loadStreamFreshness(dir, Date.parse('2026-12-10T12:00:00Z'));
   assert.notEqual(live.streams.find((stream) => stream.id === 'stamp-1g').status, 'ok');
 });
 
@@ -119,28 +120,39 @@ test('staleStreams can omit a stream already owned by a raw 1G check', () => {
   );
 });
 
-test('a carried day fails the 1G stream even after a later verified day', () => {
-  const status = streamStatus({
+test('a carried day is current within the weekly 1G source cadence', () => {
+  const stream = {
     id: 'stamp-1g',
     name: 'Stamp 1G',
-    cadence_days: 1,
+    cadence_days: 7,
     kind: 'stamp',
-  }, {
-    rows: [
-      { run_date: '2026-11-30', run_time: '17:00:00', category: '1G', processing_date: '2026-10-03' },
-      { run_date: '2026-12-01', run_time: '17:00:00', category: '1G', processing_date: '2026-10-03', carried_forward: true },
-      { run_date: '2026-12-02', run_time: '17:00:00', category: '1G', processing_date: '2026-10-04' },
-      { run_date: '2026-12-03', run_time: '10:00:00', category: '4', processing_date: '2026-10-01' },
-    ],
-    attempt: { attempted_at: '2026-12-03T01:44:16.000Z', outcome: 'success' },
+  };
+  const rows = [
+    { run_date: '2026-11-30', run_time: '17:00:00', category: '1G', processing_date: '2026-10-03' },
+    { run_date: '2026-12-01', run_time: '17:00:00', category: '1G', processing_date: '2026-10-03', carried_forward: true },
+    { run_date: '2026-12-02', run_time: '17:00:00', category: '1G', processing_date: '2026-10-04' },
+    { run_date: '2026-12-03', run_time: '10:00:00', category: '4', processing_date: '2026-10-01' },
+  ];
+  const attempt = { attempted_at: '2026-12-03T01:44:16.000Z', outcome: 'success' };
+  const status = streamStatus(stream, {
+    rows,
+    attempt,
     now: Date.parse('2026-12-03T00:17:00Z'),
   });
-  assert.equal(status.status, 'failed');
+  assert.equal(status.status, 'ok');
   assert.equal(status.last_success_at, '2026-12-03T01:44:16.000Z');
   assert.equal(status.last_verified_at, '2026-12-02T17:00:00.000Z');
-  assert.match(status.failure_reason, /2026-12-01/);
-  assert.match(status.failure_reason, /later day does not clear/);
-  assert.equal(staleStreams({ streams: [status] }, Date.parse('2026-12-03T00:17:00Z')).length, 1);
+  assert.equal(status.failure_reason, '');
+  assert.equal(staleStreams({ streams: [status] }, Date.parse('2026-12-03T00:17:00Z')).length, 0);
+
+  const overdue = streamStatus(stream, {
+    rows,
+    attempt,
+    now: Date.parse('2026-12-12T00:17:00Z'),
+  });
+  assert.equal(overdue.status, 'stale');
+  assert.match(overdue.failure_reason, /no successful observation/);
+  assert.equal(staleStreams({ streams: [overdue] }, Date.parse('2026-12-12T00:17:00Z')).length, 1);
 });
 
 test('carried-forward rows never prove the source was read', () => {

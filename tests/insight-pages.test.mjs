@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
-import { copyFile, mkdir, mkdtemp, readFile, readdir, rm } from "node:fs/promises";
+import { existsSync } from "node:fs";
+import { copyFile, cp, mkdir, mkdtemp, readFile, readdir, rm, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { test } from "node:test";
@@ -69,7 +70,7 @@ async function build(t) {
 }
 
 test("build renders the study, schedule, press, embed and community pages from the live data", async (t) => {
-  const { dist } = await build(t);
+  const { dist, result } = await build(t);
   const manifest = JSON.parse(await readFile(path.join(ROOT, "data", "data_manifest.json"), "utf8"));
   const total = manifest.offices.reduce((sum, office) => sum + (Number(office.decisions) || 0), 0);
   const freshness = loadFreshness(ROOT);
@@ -87,6 +88,8 @@ test("build renders the study, schedule, press, embed and community pages from t
   assert.match(study, /<title>Irish Visa Approval Rates by Office — 2026 Data Study<\/title>/);
   assert.match(study, /<h1>Irish visa approval rates by office<\/h1>/);
   assert.match(study, /<p class="page-meta">Updated <time datetime="\d{4}-\d{2}-\d{2}">\d{1,2} [A-Z][a-z]+ \d{4}<\/time>/);
+  assert.doesNotMatch(study, /href="\/press"/);
+  assert.match(study, /href="\/about#press"/);
   for (const route of ["/new-delhi-visa-decisions", "/beijing-visa-decisions", "/abu-dhabi-visa-decisions", "/abuja-visa-decisions", "/ankara-visa-decisions", "/dublin-visa-decisions"]) {
     assert.ok(study.includes(`href="${route}"`), `study approval section links ${route}`);
   }
@@ -139,7 +142,8 @@ test("build renders the study, schedule, press, embed and community pages from t
   assert.match(schedule, /What these dates mean/);
   assert.match(schedule, /api\/calendar\/offices\.ics/);
 
-  const press = await readFile(path.join(dist, "press.html"), "utf8");
+  assert.equal(existsSync(path.join(dist, "press.html")), false, "press.html was rebuilt as a page");
+  const press = result.fragments["press.html"];
   assert.match(press, /Press and citation kit/);
   assert.match(press, /id="student-newsrooms"/);
   assert.match(press, /source citation, not copy approval/);
@@ -173,12 +177,43 @@ test("build renders the study, schedule, press, embed and community pages from t
   assert.match(openData, /latest office publications dated [^)]+; (?:data checked|offices last successfully checked) [^)]+/);
   assert.match(openData, new RegExp(`six offices — latest publications dated [^·]+ · ${escapeRegExp(checkRange)}`));
 
-  for (const file of ["data", "data-study", "when-are-visa-decisions-published", "press", "embed"]) {
+  for (const file of ["data", "data-study", "when-are-visa-decisions-published", "embed"]) {
     const html = await readFile(path.join(dist, `${file}.html`), "utf8");
     assert.match(html, new RegExp(`<link rel="canonical" href="${SITE}/`), file);
     assert.match(html, /<main id="main-content"/, file);
     assert.doesNotMatch(html, /style="/i, `${file}: inline style attribute`);
   }
+  assert.match(result.fragments["press.html"], new RegExp(`<link rel="canonical" href="${SITE}/`));
+  assert.match(result.fragments["press.html"], /<main id="main-content"/);
+  assert.doesNotMatch(result.fragments["press.html"], /style="/i, "press: inline style attribute");
+});
+
+test("writeSource writes the retired press body only under content/merged", async (t) => {
+  const temp = await mkdtemp(path.join(os.tmpdir(), "insight-source-"));
+  t.after(() => rm(temp, { recursive: true, force: true }));
+  await cp(path.join(ROOT, "data"), path.join(temp, "data"), { recursive: true });
+  buildInsightPages({ assetsRootDir: temp, writeSource: true, writeSourceDir: temp });
+  assert.equal(existsSync(path.join(temp, "press.html")), false, "press.html was written as a source page");
+  const fragment = await readFile(path.join(temp, "content", "merged", "press.html"), "utf8");
+  assert.match(fragment, /Press and citation kit/);
+  assert.doesNotMatch(fragment, /<html|<main|rel="canonical"/i, "press fragment still carries page chrome");
+});
+
+test("the today page does not link a date page removed as a duplicate snapshot", async (t) => {
+  const temp = await mkdtemp(path.join(os.tmpdir(), "insight-duplicates-"));
+  t.after(() => rm(temp, { recursive: true, force: true }));
+  await cp(path.join(ROOT, "data"), path.join(temp, "data"), { recursive: true });
+  const indexFile = path.join(temp, "data", "reports", "index.json");
+  const index = JSON.parse(await readFile(indexFile, "utf8"));
+  const dublin = index.offices.dublin.find((entry) => entry.report_date === "2026-11-30");
+  index.offices.dublin.push({ ...dublin, report_date: "2026-10-27" });
+  await writeFile(indexFile, JSON.stringify(index));
+  const dist = path.join(temp, "dist");
+  await mkdir(dist, { recursive: true });
+
+  buildInsightPages({ assetsRootDir: temp, distDir: dist });
+  const html = await readFile(path.join(dist, "irish-visa-decisions-today.html"), "utf8");
+  assert.doesNotMatch(html, /\/decisions\/2026-10-27/, "today page linked a deduplicated date page");
 });
 
 test("the today page lists every office's newest file with a build stamp", async (t) => {
@@ -294,7 +329,15 @@ test("every archived report gets a source-linked permalink and no duplicate snap
     path.join(dist, "reports", "new-delhi", `${latest.report_date}.html`),
     "utf8",
   );
-  assert.match(page, /<title>New Delhi Ireland Visa Decisions — \d{1,2} [A-Z][a-z]+ \d{4} — Approved and Refused<\/title>/);
+  assert.match(page, /<title>New Delhi Ireland Visa Decisions — \d{1,2} [A-Z][a-z]{2} \d{4} — Approved and Refused<\/title>/);
+  for (const [slug, entries] of Object.entries(archive.offices)) {
+    for (const entry of entries) {
+      const date = String(entry.report_date).slice(0, 10);
+      const html = await readFile(path.join(dist, "reports", slug, `${date}.html`), "utf8");
+      const title = (html.match(/<title>([^<]+)<\/title>/) || [])[1] || "";
+      assert.ok(title.length <= 70, `${slug}/${date} title is ${title.length} chars`);
+    }
+  }
   assert.match(page, new RegExp(latest.decisions.toLocaleString("en-IE")));
   assert.match(page, new RegExp(latest.approved.toLocaleString("en-IE")));
   assert.match(page, new RegExp(latest.checksum));
@@ -312,6 +355,25 @@ test("every archived report gets a source-linked permalink and no duplicate snap
   // made the test pass only while Dublin had that few distinct lists.
   assert.equal(dublinFiles.length, dublinDates.size, "repeated identical snapshots should not get duplicate pages");
   assert.ok(result.reportPages > 10);
+
+  // The public index is a page list, not a check log: every date it publishes
+  // must have a generated report page and a sitemap URL.
+  const sitemap = await readFile(path.join(dist, "sitemap.xml"), "utf8");
+  for (const [slug, entries] of Object.entries(archive.offices)) {
+    for (const entry of entries) {
+      const date = String(entry.report_date).slice(0, 10);
+      assert.equal(
+        existsSync(path.join(dist, "reports", slug, `${date}.html`)),
+        true,
+        `${slug} ${date} is in reports/index.json without a page`,
+      );
+      assert.match(
+        sitemap,
+        new RegExp(`/reports/${slug}/${date}<`),
+        `${slug} ${date} is in reports/index.json without a sitemap URL`,
+      );
+    }
+  }
 
   const officeIndex = await readFile(path.join(dist, "reports", "new-delhi.html"), "utf8");
   assert.match(officeIndex, /New Delhi official reports/);

@@ -73,15 +73,6 @@ const MORE_LINKS = [
 // deliberately scoped: it belongs with the reporting surfaces, not every page.
 const CORRECTIONS_LINK = { href: '/corrections', label: 'Correction ledger' };
 
-// Pages merged into a surviving surface at build time (tools/merge-pages.mjs).
-// They are still written as content fragments, so the chrome check must not
-// treat them as live pages.
-const RETIRED_FILES = new Set([
-  'all-pages.html', 'after-approval.html', 'after-refusal.html',
-  'new-delhi-or-dublin.html', 'vfs-reference-vs-application-number.html',
-  'agent-widget.html', 'press.html', 'whats-new.html',
-]);
-
 export const PAGES = [
   { file: 'index.html', route: '/', current: '/', skip: 'tracker' },
   // Static tracker entry: the search shell ships in the HTML so the lookup
@@ -420,7 +411,6 @@ function main() {
     .filter((name) => name.endsWith('.html'))
     .sort();
   for (const name of pagesOnDisk) {
-    if (RETIRED_FILES.has(name)) continue;
     if (!PAGES.some((page) => page.file === name)) failures.push(`${name}: not registered in tools/site-chrome.mjs`);
   }
 

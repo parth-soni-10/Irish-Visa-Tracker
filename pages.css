@@ -1169,6 +1169,27 @@ html[data-theme="dark"] .page .contact-error-summary {
      drop it and keep the following note in the value column. */
   main .office-table.stack-table tbody td br { display: none; }
   main .office-table.stack-table tbody td > .small-note { grid-column: 2; }
+  /* Observation history packs three report→observation pairs into this cell.
+     The grid would place every <time> on its own row and the hidden <br>s
+     would run the pairs together, so keep this one cell a normal block with
+     its label above the values. */
+  main .office-table.stack-table td.observation-recent {
+    display: block;
+    padding: 4px 0 2px;
+  }
+  main .office-table.stack-table td.observation-recent::before {
+    display: block;
+    margin-bottom: 3px;
+  }
+  main .office-table.stack-table td.observation-recent .observation-entry {
+    display: block;
+  }
+  main .office-table.stack-table td.observation-recent .observation-entry + .observation-entry {
+    margin-top: 3px;
+  }
+  main .office-table.stack-table td.observation-recent .observation-duration {
+    white-space: nowrap;
+  }
   .page .office-table.meta-table tbody,
   .page .office-table.meta-table tr,
   .page .office-table.meta-table th,
@@ -1468,7 +1489,8 @@ body { letter-spacing: -.005em; }
      more side room so the stacked labels do not crowd the border. */
   main .office-table.stack-table tbody tr:nth-child(even) th,
   main .office-table.stack-table tbody tr:nth-child(even) td { background: transparent; }
-  .page .table-wrap:has(.stack-table) { padding: 4px 12px; }
+  .page .table-wrap:has(.stack-table),
+  .page .table-wrap:has(.meta-table) { padding: 4px 12px 12px; }
 }
 .page .compare-table .yes { color: var(--ink); font-weight: 500; }
 .page .callout,
@@ -1783,6 +1805,7 @@ html[data-theme="dark"] .model-card .model-gate { color: #fbbf24; }
   .status-page .compare-table.status-table tbody td {
     display: block;
     width: auto;
+    min-width: 0;
     padding: 0;
     border: 0;
     background: transparent;
@@ -1812,6 +1835,19 @@ html[data-theme="dark"] .model-card .model-gate { color: #fbbf24; }
   .status-page .compare-table.status-table tbody td:first-child::before { display: none; }
   .status-page .compare-table.status-table tbody td br { display: none; }
   .status-page .compare-table.status-table tbody td > .small-note { grid-column: 2; }
+  /* Removing the desktop line break makes the status pill inline with the
+     office or stream name, and the note inline with the pill itself. Give the
+     pill its own line and keep the note beneath it so neither box touches a
+     label or a rule. */
+  .status-page .compare-table.status-table tbody td:first-child .status-pill {
+    display: block;
+    width: fit-content;
+    margin: 4px 0 0;
+  }
+  .status-page .compare-table.status-table tbody td:first-child > .small-note {
+    display: block;
+    margin-top: 4px;
+  }
 }
 
 /* Windows High Contrast / forced colors replaces the palette, so a state that
@@ -1914,7 +1950,7 @@ html[data-theme="dark"] .model-card .model-gate { color: #fbbf24; }
 }
 .case-callout { margin-top: 12px; font-size: 15px; }
 /* A table copied out of the page still carries its source and citation. */
-.table-cite { margin: 8px 0 0; color: var(--ink-soft); font-size: 12px; line-height: 1.5; }
+.table-cite { margin: 8px 0 0; color: var(--ink-soft); font-size: 12px; line-height: 1.5; overflow-wrap: anywhere; }
 
 /* Report-date explainer: three dates, one filing. */
 .date-diagram { margin: 18px 0; }

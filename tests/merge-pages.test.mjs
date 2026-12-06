@@ -1,8 +1,11 @@
 import assert from 'node:assert/strict';
-import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { existsSync, mkdtempSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
+
+import { mergePages } from '../tools/merge-pages.mjs';
 
 // The consolidations are applied by tools/merge-pages.mjs during the build, so
 // these assertions read the deployed tree rather than the source fragments.
@@ -22,6 +25,80 @@ const retired = [
   'seasonal/january-intake.html', 'seasonal/summer-work-permits.html',
   'seasonal/autumn-intake.html', 'seasonal/holiday-season.html',
 ];
+
+test('the retired pages have no source file at the repository root', () => {
+  for (const file of retired) {
+    assert.equal(existsSync(path.join(ROOT, file)), false, `${file} still exists as a source page`);
+  }
+});
+
+test('page generators use the final targets for retired all-pages and press links', () => {
+  for (const tool of ['growth-pages.mjs', 'insight-pages.mjs', 'monthly-pages.mjs', 'office-pages.mjs']) {
+    const source = readFileSync(path.join(ROOT, 'tools', tool), 'utf8');
+    assert.doesNotMatch(
+      source,
+      /href="\/(?:all-pages|press)(?=[#"'])/,
+      `${tool} still emits a retired href`,
+    );
+  }
+});
+
+test('every retired body still exists as a non-deployable merge fragment', () => {
+  for (const file of retired) {
+    if (file === 'all-pages.html') continue;
+    const fragmentFile = path.join(ROOT, 'content', 'merged', file);
+    assert.equal(existsSync(fragmentFile), true, `${file} has no fragment under content/merged`);
+    const fragment = readFileSync(fragmentFile, 'utf8');
+    assert.doesNotMatch(fragment, /<html|<main|rel="canonical"/i,
+      `${file} still carries page chrome`);
+    assert.doesNotMatch(fragment,
+      /href="\/(?:all-pages|after-approval|after-refusal|new-delhi-or-dublin|vfs-reference-vs-application-number|agent-widget|press|whats-new|refusal-reasons\/|seasonal\/)/,
+      `${file} still links a retired route`);
+  }
+});
+
+test('a missing merge fragment fails the build instead of silently dropping content', () => {
+  const temp = mkdtempSync(path.join(os.tmpdir(), 'iv-merge-missing-'));
+  try {
+    mkdirSync(path.join(temp, 'fragments'), { recursive: true });
+    writeFileSync(path.join(temp, 'approved-or-refused.html'), '<main></main>');
+    assert.throws(
+      () => mergePages(temp, { fragmentDir: path.join(temp, 'fragments') }),
+      /missing fragment after-approval\.html/,
+    );
+  } finally {
+    rmSync(temp, { recursive: true, force: true });
+  }
+});
+
+test('a full page without a main element cannot merge its chrome', () => {
+  const temp = mkdtempSync(path.join(os.tmpdir(), 'iv-merge-chrome-'));
+  try {
+    mkdirSync(path.join(temp, 'fragments'), { recursive: true });
+    writeFileSync(path.join(temp, 'approved-or-refused.html'), '<main></main>');
+    writeFileSync(path.join(temp, 'fragments', 'after-approval.html'),
+      '<!doctype html><html><body><header>site chrome</header></body></html>');
+    assert.throws(
+      () => mergePages(temp, { fragmentDir: path.join(temp, 'fragments') }),
+      /has no body/,
+    );
+  } finally {
+    rmSync(temp, { recursive: true, force: true });
+  }
+});
+
+test('a missing merge target fails the build', () => {
+  const temp = mkdtempSync(path.join(os.tmpdir(), 'iv-merge-target-'));
+  try {
+    mkdirSync(path.join(temp, 'fragments'), { recursive: true });
+    assert.throws(
+      () => mergePages(temp, { fragmentDir: path.join(temp, 'fragments') }),
+      /missing target approved-or-refused\.html/,
+    );
+  } finally {
+    rmSync(temp, { recursive: true, force: true });
+  }
+});
 
 test('the retired pages are not deployed', () => {
   for (const file of retired) {

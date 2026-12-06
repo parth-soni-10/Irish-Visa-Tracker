@@ -40,6 +40,7 @@ import { decisionChecksum } from './embassy-checksum.mjs';
 import { mergeDecisionHistory } from './decision-history.mjs';
 import { writeFileAtomic } from './write-json.mjs';
 import { annotateSourceArtifact, archiveSourceArtifact } from './source-artifacts.mjs';
+import { distinctReports, reportSignature } from './report-entries.mjs';
 
 import { isBlockedSourceNote } from './blocked-source.mjs';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -926,6 +927,11 @@ function parseIrpQueue(html) {
 
 const manifest = readJSON(path.join(DATA, 'data_manifest.json'), { generated_at: null, offices: [] });
 const reportIndex = readJSON(path.join(REPORTS, 'index.json'), { offices: {} });
+// Normalize older indexes too: repeated checks of one unchanged snapshot
+// belong to the same report, not to a new dated page.
+for (const [slug, entries] of Object.entries(reportIndex.offices || {})) {
+  reportIndex.offices[slug] = distinctReports(entries).slice(0, 100);
+}
 const manifestBySlug = new Map((manifest.offices || []).map((o) => [o.slug, o]));
 
 // The office pages sit behind a CDN that can serve a copy hours old. A unique
@@ -1133,9 +1139,10 @@ export async function ingestOffice(slug, config, context = {}) {
     // does not expose a report date, so record when we fetched it (or, for an
     // archive capture, when the archive saw it).
     reportDate = fetchedAt.slice(0, 10);
-    if (savedPage && sameDecisionSet(previous.decisions, previous.report_date, decisions)) {
-      // The list is unchanged, so this save is a check, not a new report: keep
-      // the stored report date and row dates and only advance the check time.
+    if (sameDecisionSet(previous.decisions, previous.report_date, decisions)) {
+      // The list is unchanged, so this capture is a check, not a new report:
+      // keep the stored report date and row dates. This applies to a live or
+      // archive read as well as a human-saved page.
       reportDate = previous.report_date;
     }
     sourceFile = config.page;
@@ -1428,10 +1435,11 @@ export async function ingestOffice(slug, config, context = {}) {
     if (previousEntry.checksum !== reportChecksum || previousEntry.decisions !== rows.length || provenanceMoved) {
       entries[existingEntry] = entry;
     }
-  } else {
+  } else if (!entries.some((candidate) => reportSignature(candidate) === reportSignature(entry))) {
+    // A new date for the same unchanged snapshot is a check, not a report.
     entries.unshift(entry);
   }
-  reportIndexState.offices[slug] = entries.slice(0, 100);
+  reportIndexState.offices[slug] = distinctReports(entries).slice(0, 100);
 
   const summary = {
     slug,
