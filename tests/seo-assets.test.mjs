@@ -28,6 +28,22 @@ test('the homepage snippet leads with what the head queries ask for', () => {
   assert.ok(description.length <= 160, `description is ${description.length} chars`);
 });
 
+test('the homepage freshness proof does not rot', () => {
+  // The title promises "Today". A calendar date in the description is fixed at
+  // build time, so it disagrees with that promise within days and the snippet
+  // reads stale on the very query it targets. The proof has to be a cadence
+  // claim, which stays true however long the result sits in an index, and the
+  // decision count stays as the substance behind it.
+  const html = fs.readFileSync('.pages-dist/index.html', 'utf8');
+  const description = (html.match(/<meta name="description" content="([^"]*)"/i) || [])[1];
+  assert.match(description, /New Delhi: [\d,]+ decisions, checked every weekday\./);
+  assert.doesNotMatch(
+    description,
+    /\b\d{1,2} (January|February|March|April|May|June|July|August|September|October|November|December) \d{4}\b/,
+  );
+  assert.doesNotMatch(description, /\b\d{4}-\d{2}-\d{2}\b/);
+});
+
 test('every hreflang annotation points at the page that carries it', () => {
   // An annotation that names another URL tells a crawler this page is a
   // duplicate of that URL, and Bing drops annotated URLs with no return link,
