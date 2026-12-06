@@ -1,7 +1,9 @@
 # Incident runbooks
 
 These are the short, safe procedures for a stuck source, a rejected publication
-and a missing stream. They deliberately avoid editing office data by hand.
+and a missing stream. They deliberately avoid editing office data by hand. For
+the remaining human-only closeout (a11y sign-off, DOI, indexing, outreach), see
+[`manual-closeout.md`](manual-closeout.md).
 
 ## First five minutes
 

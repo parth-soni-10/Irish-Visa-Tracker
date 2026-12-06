@@ -17,6 +17,16 @@ The GraphQL endpoint also accepted this machine's authenticated Wrangler
 session, which is how the element-level numbers here were pulled; the script
 itself still requires an API token (see step 0.4).
 
+> **Current status (2026-12-06).** The November window below is historical.
+> The 2026-12-01..12-05 field window is Good on both devices: mobile INP p95
+> 160 ms and desktop 104 ms, CLS p95 0.043 / 0.058. The mobile pointer p95 is
+> 200 ms, exactly on the Good boundary, so the headroom is in the interaction
+> tail rather than the overall INP. A 4x-throttled Pixel 7 run of the current
+> build measured 48 ms on the slowest tab or search interaction, which points
+> at device speed, not a blocking handler. The weekly gate reports the
+> since-deploy window beside the trailing week so a new regression is visible
+> without waiting for the old days to age out.
+
 ## 1. What "100% good" has to mean
 
 Google's thresholds, applied to **both p75 and p95 of a 28-day rolling window**:
