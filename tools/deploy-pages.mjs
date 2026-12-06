@@ -1186,10 +1186,14 @@ export function injectHomepageSeo(options = {}) {
   // this page at position 7-8 with a ~2.8% CTR, so the snippet has to say what
   // the searcher gets, not who publishes it: the title names the approved and
   // refused lists, and the description opens with that payoff instead of a
-  // roll-call of six cities that mobile clients cut off. The decision count and
-  // the official file date stay for proof of freshness.
+  // roll-call of six cities that mobile clients cut off. The decision count stays
+  // as substance, but the freshness proof is the check cadence rather than the
+  // file date: the title promises "Today", and a date written into the snippet
+  // is fixed at build time and reads as stale within days on the exact query
+  // this page targets. A cadence claim stays true however long a result sits in
+  // the index. New Delhi publishes and is scraped on weekdays, so say that.
   const title = 'Ireland Visa Decisions Today — Approved and Refused Lists';
-  const description = `Ireland visa decisions for all six offices — approved and refused — plus free search by application number. New Delhi: ${count} decisions (${longDate(reportDate)}).`;
+  const description = `Ireland visa decisions for all six offices — approved and refused — plus search by application number. New Delhi: ${count} decisions, checked every weekday.`;
   const checked = checkedStamp(office.last_success_at) || checkedStamp(reportDate);
   const nextUpdate = office.next_due_at ? longDate(office.next_due_at) : 'the next weekday';
   const freshnessLine = `<strong>Last checked:</strong> <time datetime="${escapeHtml(String(office.last_success_at || '').slice(0, 10))}">${escapeHtml(checked)}</time> &middot; <strong>Next expected New Delhi update:</strong> ${escapeHtml(nextUpdate)}, weekdays around 11:00 IST. <a href="/status">All six offices</a>.`;
