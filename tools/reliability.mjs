@@ -380,7 +380,30 @@ export function loadStreamFreshness(dataDir = DATA, now = Date.now()) {
   };
 }
 
-export function writeStreamFreshness(dataDir = DATA, now = Date.now()) {
+/**
+ * The newest timestamp the data itself proves.
+ *
+ * Persisted reliability state is anchored here, not to the wall clock:
+ * rebuilding unchanged data must be byte-identical, or the build-clean gate
+ * fails whenever a stream crosses an age threshold. Monitor freshness still
+ * measures age against the current clock, so staleness is not hidden.
+ */
+export function reliabilityAsOf(dataDir = DATA) {
+  const state = loadIndex(dataDir);
+  const values = state.ledger.attempts.map((attempt) => attempt.attempted_at);
+  for (const stream of STREAMS) {
+    const rows = readRows(dataDir, stream);
+    const meta = stream.meta_file
+      ? readJson(path.join(dataDir, stream.meta_file), null)
+      : null;
+    values.push(dataSuccess(stream, { rows, meta }));
+    if (meta) values.push(meta.generated_at, meta.attempted_at, meta.last_success_at);
+  }
+  const at = maxIso(values);
+  return at ? Date.parse(at) : Date.now();
+}
+
+export function writeStreamFreshness(dataDir = DATA, now = reliabilityAsOf(dataDir)) {
   const payload = loadStreamFreshness(dataDir, now);
   writeJson(path.join(dataDir, 'stream-freshness.json'), payload);
   return payload;
@@ -473,7 +496,7 @@ function firstAfter(attempts, due) {
 }
 
 /** Run-level recovery SLOs from due date to first attempt and first success. */
-export function buildRunSlo(dataDir = DATA, now = Date.now()) {
+export function buildRunSlo(dataDir = DATA, now = reliabilityAsOf(dataDir)) {
   const state = loadIndex(dataDir);
   const freshness = readJson(path.join(dataDir, 'freshness.json'), { offices: [] });
   const attempts = state.ledger.attempts;
@@ -526,7 +549,7 @@ export function buildRunSlo(dataDir = DATA, now = Date.now()) {
   };
 }
 
-export function writeRunSlo(dataDir = DATA, now = Date.now()) {
+export function writeRunSlo(dataDir = DATA, now = reliabilityAsOf(dataDir)) {
   const payload = buildRunSlo(dataDir, now);
   writeJson(path.join(dataDir, 'run-slo.json'), payload);
   return payload;

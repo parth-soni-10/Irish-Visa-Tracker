@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -10,6 +11,7 @@ import {
   dispatchSlo,
   ledgerSummary,
   loadStreamFreshness,
+  reliabilityAsOf,
   streamStatus,
   writeRunSlo,
   writeStreamFreshness,
@@ -17,30 +19,69 @@ import {
 import { streamsHTML } from '../tools/reliability-ui.mjs';
 import { staleStreams } from '../tools/dead-man.mjs';
 
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+
 function tempData() {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ivt-reliability-'));
   fs.mkdirSync(path.join(dir, 'data'), { recursive: true });
   return path.join(dir, 'data');
 }
 
-test('recording an attempt rebuilds the run SLO deterministically from the ledger', () => {
+test('recording an attempt rebuilds both derived files and stays byte-stable', () => {
   const dir = tempData();
-  const source = fileURLToPath(new URL('../data/', import.meta.url));
-  for (const name of fs.readdirSync(source)) {
-    if (name.endsWith('.json')) fs.copyFileSync(path.join(source, name), path.join(dir, name));
-  }
-  const attemptedAt = '2026-12-06T12:00:00.000Z';
-  appendIngestAttempt({ stream: 'stamp-1g', outcome: 'success', attempted_at: attemptedAt }, { dataDir: dir });
+  const attemptedAt = '2026-12-01T12:00:00.000Z';
+  fs.writeFileSync(path.join(dir, 'stamp_1g.json'), JSON.stringify([
+    { run_date: '2026-12-01', run_time: '11:00:00', category: '1G', processing_date: '2026-10-01' },
+  ]));
 
-  const slo = writeRunSlo(dir);
-  const file = path.join(dir, 'run-slo.json');
-  const first = fs.readFileSync(file, 'utf8');
+  // Exercise the real writer, not just the generator: this is the coupling
+  // that the data workflows rely on.
+  execFileSync(process.execPath, [
+    path.join(ROOT, 'tools', 'record-attempt.mjs'),
+    '--stream', 'stamp-1g',
+    '--outcome', 'success',
+    '--attempted-at', attemptedAt,
+    '--data-dir', dir,
+  ], { encoding: 'utf8' });
+
+  const sloFile = path.join(dir, 'run-slo.json');
+  const freshnessFile = path.join(dir, 'stream-freshness.json');
+  const slo = JSON.parse(fs.readFileSync(sloFile, 'utf8'));
+  const freshness = JSON.parse(fs.readFileSync(freshnessFile, 'utf8'));
   assert.equal(slo.generated_at, attemptedAt);
+  assert.equal(freshness.generated_at, attemptedAt);
+  assert.equal(reliabilityAsOf(dir), Date.parse(attemptedAt));
 
-  // A second build over the same ledger must not rewrite the file; this is the
-  // property the build-clean gate relies on.
+  // A second build over the same ledger must not rewrite either file; this is
+  // the property the build-clean gate relies on.
+  const sloBytes = fs.readFileSync(sloFile, 'utf8');
+  const freshnessBytes = fs.readFileSync(freshnessFile, 'utf8');
   writeRunSlo(dir);
-  assert.equal(fs.readFileSync(file, 'utf8'), first);
+  writeStreamFreshness(dir);
+  assert.equal(fs.readFileSync(sloFile, 'utf8'), sloBytes);
+  assert.equal(fs.readFileSync(freshnessFile, 'utf8'), freshnessBytes);
+});
+
+test('persisted freshness is anchored to the data, not the current clock', () => {
+  const dir = tempData();
+  fs.writeFileSync(path.join(dir, 'stamp_1g.json'), JSON.stringify([
+    { run_date: '2026-11-30', run_time: '11:00:00', category: '1G', processing_date: '2026-09-30' },
+    { run_date: '2026-12-01', run_time: '11:00:00', category: '1G', processing_date: '2026-10-01' },
+  ]));
+  appendIngestAttempt({
+    stream: 'stamp-1g',
+    outcome: 'success',
+    attempted_at: '2026-12-01T12:00:00.000Z',
+  }, { dataDir: dir, now: '2026-12-01T12:00:00.000Z' });
+
+  const persisted = writeStreamFreshness(dir);
+  const stamp = persisted.streams.find((stream) => stream.id === 'stamp-1g');
+  assert.equal(persisted.generated_at, '2026-12-01T12:00:00.000Z');
+  assert.equal(stamp.status, 'ok');
+
+  // Reading at a later time still exposes the gap/staleness to the monitor.
+  const live = loadStreamFreshness(dir, Date.parse('2026-12-06T12:00:00Z'));
+  assert.notEqual(live.streams.find((stream) => stream.id === 'stamp-1g').status, 'ok');
 });
 
 test('a recent verified stamp row is current', () => {
