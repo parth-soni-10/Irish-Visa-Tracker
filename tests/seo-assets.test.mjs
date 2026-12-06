@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { test } from 'node:test';
 
@@ -11,6 +12,43 @@ test('the built pages pass the SEO invariants', () => {
   const { failures, warnings } = auditSeo();
   assert.deepEqual(failures, []);
   assert.deepEqual(warnings.filter((warning) => /title is \d+ chars/.test(warning)), []);
+});
+
+test('the audit catches a frozen date under a recency claim and a copied description', () => {
+  // The built-tree test above only proves the current pages pass. These two
+  // fixtures prove the guards would fail the regressions they exist for: a
+  // "today" title whose description freezes a file date, and two archive pages
+  // that share one description apart from the office name.
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'seo-audit-'));
+  const page = (title, description) => `<!doctype html><html><head><title>${title}</title>` +
+    `<meta name="description" content="${description}">` +
+    `<link rel="canonical" href="https://example.com/${encodeURIComponent(title)}">` +
+    `<meta name="robots" content="index,follow"></head><body>${'copy '.repeat(120)}</body></html>`;
+  try {
+    fs.writeFileSync(path.join(dir, 'today.html'), page(
+      'Ireland visa decisions today',
+      'Checked 6 December 2026, with the newest counts.',
+    ));
+    fs.writeFileSync(path.join(dir, 'a.html'), page(
+      'Abu Dhabi report archive',
+      'Dated Abu Dhabi Ireland visa decision reports with report dates, counts, approval rates, checksums and official source links.',
+    ));
+    fs.writeFileSync(path.join(dir, 'b.html'), page(
+      'Abuja report archive',
+      'Dated Abuja Ireland visa decision reports with report dates, counts, approval rates, checksums and official source links.',
+    ));
+    const { failures } = auditSeo(dir);
+    assert.ok(
+      failures.some((failure) => /today\.html: .*promises "today" but carries the fixed date "6 December 2026"/.test(failure)),
+      failures.join('\n'),
+    );
+    assert.ok(
+      failures.some((failure) => /a\.html: description shares \d+ words with b\.html/.test(failure)),
+      failures.join('\n'),
+    );
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
 });
 
 test('the homepage snippet leads with what the head queries ask for', () => {
@@ -90,6 +128,29 @@ test('every link to the change edition says what it shows', () => {
         const html = fs.readFileSync(file, 'utf8');
         for (const match of html.matchAll(/<a [^>]*href="\/irish-visa-decisions-today[^"]*"[^>]*>([^<]*)</g)) {
           if (/\btoday\b/i.test(match[1])) offenders.push(`${file}: ${match[1]}`);
+        }
+      }
+    }
+  };
+  walk('.pages-dist');
+  assert.deepEqual(offenders, []);
+});
+
+test('the daily page is linked as New Delhi counts, not as the date archive', () => {
+  // /daily-summaries is New Delhi day-by-day counts. Labelling it "Ireland visa
+  // decisions by date" told a crawler it was the all-office archive at
+  // /decisions, so two pages were described with the same phrase.
+  assert.ok(fs.existsSync('.pages-dist'), 'run npm run build first');
+  const offenders = [];
+  const walk = (dir) => {
+    for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+      const file = path.join(dir, entry.name);
+      if (entry.isDirectory()) {
+        walk(file);
+      } else if (entry.name.endsWith('.html')) {
+        const html = fs.readFileSync(file, 'utf8');
+        for (const match of html.matchAll(/<a [^>]*href="\/daily-summaries[^"]*"[^>]*>([^<]*)</g)) {
+          if (/Ireland visa decisions by date/i.test(match[1])) offenders.push(`${file}: ${match[1]}`);
         }
       }
     }
