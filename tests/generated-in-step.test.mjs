@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 
-import { normalizeGenerated, ownerOf } from '../tools/generated-in-step.mjs';
+import { buildStampOf, normalizeGenerated, ownerOf } from '../tools/generated-in-step.mjs';
 
 const built = (stamp) =>
   '<strong>Page built:</strong> <time datetime="' + stamp + '">' + stamp + '</time> Dublin time';
@@ -36,9 +36,19 @@ test('a CRLF checkout is not reported as stale', () => {
 test('a stale file names the generator that owns it', () => {
   assert.equal(ownerOf('README.md'), 'readme-facts');
   assert.equal(ownerOf('data/build-audit.json'), 'build-audit');
+  assert.equal(ownerOf('data/wikidata-proposal.json'), 'wikidata-proposal');
   assert.equal(ownerOf('data/anomalies.json'), 'a data generator');
   assert.equal(ownerOf('new-delhi-visa-decisions.html'), 'office-pages');
   assert.equal(ownerOf('monthly-report/2026-11.html'), 'monthly-pages');
   assert.equal(ownerOf('reports/dublin.html'), 'insight-pages');
+  assert.equal(ownerOf('data-study.html'), 'insight-pages');
+  assert.equal(ownerOf('irish-visa-decisions-today.html'), 'insight-pages');
   assert.equal(ownerOf('decisions/2026-11-13.html'), 'growth-pages');
+});
+
+test('the check regenerates as of the committed page build moment', () => {
+  const html = '<strong>Page built:</strong> <time datetime="2026-12-06T19:12:22.927Z">6 December 2026 at 19:12</time> Dublin time';
+  assert.equal(buildStampOf(html), '2026-12-06T19:12:22.927Z');
+  assert.equal(buildStampOf('<p>no stamp</p>'), null);
+  assert.equal(buildStampOf(''), null);
 });

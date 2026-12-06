@@ -783,7 +783,10 @@ function studyPage(data) {
 /** Today and the build time in Dublin, so "today" is the Irish publication
  *  day rather than the UTC day of a late-evening build. */
 function dublinNow() {
-  const now = new Date();
+  // tools/generated-in-step.mjs regenerates as of the committed page's build
+  // moment, so a day rollover does not turn a current page into a stale one.
+  const pinned = process.env.GENERATED_NOW;
+  const now = pinned && !Number.isNaN(Date.parse(pinned)) ? new Date(pinned) : new Date();
   const today = new Intl.DateTimeFormat('en-CA', {
     timeZone: 'Europe/Dublin', year: 'numeric', month: '2-digit', day: '2-digit',
   }).format(now);
