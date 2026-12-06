@@ -63,7 +63,13 @@ test('the data study serves on its own URL and keeps the /data#study anchor', ()
     .map((name) => page(name))
     .join('\n');
   assert.ok(sitemaps.includes('/data-study</loc>'), 'the sitemaps lost /data-study');
-  assert.ok(page('data.html').includes('id="study"'), 'data.html lost the #study anchor');
+  const dataHtml = page('data.html');
+  const studyStart = dataHtml.indexOf('<section id="study"');
+  const studyEnd = dataHtml.indexOf('</section>', studyStart);
+  assert.ok(studyStart !== -1 && studyEnd !== -1, 'data.html lost the #study section');
+  const study = dataHtml.slice(studyStart, studyEnd);
+  assert.ok(study.includes('href="/data-study"'), 'the #study section does not point at /data-study');
+  assert.ok(study.length < 400, 'the #study section embeds the study body instead of pointing at it');
 });
 
 test('the sitemap and router no longer advertise the retired URLs', () => {
