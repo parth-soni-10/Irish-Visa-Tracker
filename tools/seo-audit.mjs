@@ -110,6 +110,7 @@ export function auditSeo(distDir = path.join(ROOT, '.pages-dist')) {
     const genericAnchors = [...html.matchAll(/<a\b[^>]*>([^<]{0,30})<\/a>/gi)]
       .filter((match) => /^(here|read more|click here|learn more|more)$/i.test(match[1].trim())).length;
     const rel = path.relative(distDir, file).split(path.sep).join('/');
+    const archiveLinks = [...new Set([...html.matchAll(/href="(\/decisions\/\d{4}-\d{2}-\d{2}|\/reports\/[a-z0-9-]+\/\d{4}-\d{2}-\d{2})"/gi)].map((match) => match[1]))];
     const titleWords = wordsOf(title).slice(0, 5);
     return {
       file: rel,
@@ -122,6 +123,7 @@ export function auditSeo(distDir = path.join(ROOT, '.pages-dist')) {
       twitterDescription,
       descriptionWords: [description, ogDescription, twitterDescription].map(wordsOf).filter((words) => words.length),
       titleKey: titleWords.length === 5 && titleWords.every(Boolean) ? titleWords.join(' ') : '',
+      archiveLinks,
       archive: isArchivePage(rel),
       canonical,
       noindex: /noindex/i.test(robots),
@@ -206,6 +208,23 @@ export function auditSeo(distDir = path.join(ROOT, '.pages-dist')) {
     if (titlePrefixes.has(page.titleKey)) {
       failures.push(`${page.file}: title shares a five-word prefix with ${titlePrefixes.get(page.titleKey)}: "${page.titleKey}"`);
     } else titlePrefixes.set(page.titleKey, page.file);
+  }
+  // Two archive hubs that link the same leaves are one archive with two URLs.
+  // Only pages whose title declares that job count: a study or a change edition
+  // may cite the same report pages for a different question. Office archives
+  // are allowed to hold a subset of the all-reports hub; only a near-complete
+  // copy of the larger set fails.
+  const archiveIntent = /(?:archive|index|by date|by month|reports by)/i;
+  const hubs = indexable.filter((page) => page.archiveLinks.length >= 10 && archiveIntent.test(page.title));
+  for (let i = 0; i < hubs.length; i += 1) {
+    for (let j = i + 1; j < hubs.length; j += 1) {
+      const other = new Set(hubs[j].archiveLinks);
+      const shared = hubs[i].archiveLinks.filter((href) => other.has(href)).length;
+      const ratio = shared / Math.max(hubs[i].archiveLinks.length, hubs[j].archiveLinks.length);
+      if (ratio >= 0.8) {
+        failures.push(`${hubs[i].file}: links ${shared} of ${hubs[i].archiveLinks.length} archived pages also linked by ${hubs[j].file}`);
+      }
+    }
   }
   const reported = new Set();
   for (let i = 0; i < indexable.length; i += 1) {

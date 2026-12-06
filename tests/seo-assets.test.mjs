@@ -15,10 +15,10 @@ test('the built pages pass the SEO invariants', () => {
   assert.deepEqual(warnings.filter((warning) => /description is \d+ chars/.test(warning)), []);
 });
 
-test('the audit catches a frozen date under a recency claim and a copied description', () => {
+test('the audit catches frozen dates, copied descriptions and copied archives', () => {
   // The built-tree test above only proves the current pages pass. These two
-  // fixtures prove the guards would fail the regressions they exist for: a
-      // "today" title whose description freezes a file date, two archive pages
+    // fixtures prove the guards would fail the regressions they exist for: a
+  // "today" title whose description freezes a file date, two archive pages
   // that share one description apart from the office name, and two titles that
   // open with the same five words.
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'seo-audit-'));
@@ -47,6 +47,16 @@ test('the audit catches a frozen date under a recency claim and a copied descrip
       'New Delhi Ireland Visa Decisions — Office',
       'The New Delhi office page with the newest file.',
     ));
+    const archiveLinks = Array.from({ length: 12 }, (_, index) =>
+      `<a href="/reports/new-delhi/2026-11-${String(index + 1).padStart(2, '0')}">report</a>`).join('');
+    fs.writeFileSync(path.join(dir, 'g.html'), page(
+      'New Delhi date archive A',
+      'First list of the New Delhi files.',
+    ).replace('</body>', `${archiveLinks}</body>`));
+    fs.writeFileSync(path.join(dir, 'h.html'), page(
+      'New Delhi date archive B',
+      'Second list of the New Delhi files.',
+    ).replace('</body>', `${archiveLinks}</body>`));
     const { failures } = auditSeo(dir);
     assert.ok(
       failures.some((failure) => /today\.html: title promises "today" but description carries the fixed date "6 December 2026"/.test(failure)),
@@ -58,6 +68,10 @@ test('the audit catches a frozen date under a recency claim and a copied descrip
     );
     assert.ok(
       failures.some((failure) => /(?:c|d)\.html: title shares a five-word prefix with (?:c|d)\.html: "new delhi ireland visa decisions"/.test(failure)),
+      failures.join('\n'),
+    );
+    assert.ok(
+      failures.some((failure) => /(?:g|h)\.html: links 12 of 12 archived pages also linked by (?:g|h)\.html/.test(failure)),
       failures.join('\n'),
     );
   } finally {

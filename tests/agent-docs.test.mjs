@@ -296,7 +296,7 @@ test("every page title the app sets carries the brand (+2 more)", async () => {
   const titles = [...core.matchAll(/document\.title = '([^']+)'/g)].map((match) => match[1]);
   // Core app has 2 titles: landing page + search tab. Tabs module adds 2 more.
   assert.ok(titles.length >= 2, "expected core app titles");
-  const homeTitle = 'Ireland Visa Decisions Today — All 6 Offices';
+  const homeTitle = 'Ireland Visa Decisions Today — Approved and Refused Lists';
   assert.ok(titles.includes(homeTitle), 'the home page title is missing');
   for (const title of titles) {
     if (title === homeTitle) continue;

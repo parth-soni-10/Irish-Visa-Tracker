@@ -5000,7 +5000,7 @@
             }
 
 async function renderLandingPage() {
-                document.title = 'Ireland Visa Decisions Today — All 6 Offices';
+                document.title = 'Ireland Visa Decisions Today — Approved and Refused Lists';
                 if (!_homepageViewTracked) {
                     _homepageViewTracked = true;
                     trackConversion('homepage_view', 'landing');
