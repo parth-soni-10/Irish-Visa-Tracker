@@ -13,6 +13,7 @@
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
+import { writeFileIfChanged } from './write-json.mjs';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -55,7 +56,7 @@ export function gitLogLines(root = ROOT) {
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const { markdown, count } = buildChangelog(gitLogLines());
   if (process.argv.includes('--write')) {
-    fs.writeFileSync(OUT, markdown);
+    writeFileIfChanged(OUT, markdown);
     console.log(`CHANGELOG.md: ${count} merged pull request(s)`);
   } else {
     process.stdout.write(markdown);

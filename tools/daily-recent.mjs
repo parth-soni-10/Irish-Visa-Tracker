@@ -12,6 +12,7 @@
 
 import fs from 'node:fs';
 import path from 'node:path';
+import { writeFileIfChanged } from './write-json.mjs';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -115,7 +116,7 @@ export function injectDailyRecent(options = {}) {
   const block = recentDaysHtml(days, { fileExists });
   const next = marked.test(html) ? html.replace(marked, block) : html.replace(legacy, block);
   if (next === html) return { written: false, reason: 'unchanged', days: days.length };
-  fs.writeFileSync(pagePath, next);
+  writeFileIfChanged(pagePath, next);
   return { written: true, days: days.length };
 }
 
