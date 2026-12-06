@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-05T16:30:53.071Z",
-  "as_of": "2026-12-05",
+  "generated_at": "2026-12-06T11:29:22.452Z",
+  "as_of": "2026-12-06",
   "streams": [
     {
       "id": "stamp-1g",
@@ -11,13 +11,13 @@
       "expected_runs_per_day": 7,
       "last_success_at": "2026-12-04T17:06:15.000Z",
       "last_verified_at": "2026-12-04T17:06:15.000Z",
-      "last_attempt_at": "2026-12-05T00:10:57.396Z",
+      "last_attempt_at": "2026-12-06T11:29:22.452Z",
       "next_due_at": "2026-12-05T17:06:15.000Z",
       "age_days": 2,
       "stale": false,
       "failure_reason": "Stamp 1G: no verified observation for 2026-12-05 (a later day does not clear a carried day)",
       "last_outcome": "skipped",
-      "last_reason": "the live page answered HTTP 403 Cloudflare challenge; the newest Internet Archive capture is too old. Nothing was written; check the page manually: https://www.irishimmigration.ie/registering-your-immigration-permission/how-to-renew-your-current-permission/renewing-your-registration-permission-if-you-live-in-the-republic-of-ireland/ (1 consecutive day(s) without a verified read)",
+      "last_reason": "the live page answered HTTP 403 Cloudflare challenge and the Internet Archive has no capture of it. Nothing was written; check the page manually: https://www.irishimmigration.ie/registering-your-immigration-permission/how-to-renew-your-current-permission/renewing-your-registration-permission-if-you-live-in-the-republic-of-ireland/ (2 consecutive day(s) without a verified read)",
       "last_actor": "parth-soni-10",
       "source": "irishimmigration.ie",
       "workflow": "track_1g.yml",
