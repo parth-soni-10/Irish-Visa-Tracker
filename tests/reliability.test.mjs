@@ -17,7 +17,7 @@ import {
   writeStreamFreshness,
 } from '../tools/reliability.mjs';
 import { streamsHTML } from '../tools/reliability-ui.mjs';
-import { staleStreams } from '../tools/dead-man.mjs';
+import { stamp1gIsStale, staleStreams } from '../tools/dead-man.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -155,6 +155,32 @@ test('a carried day is current within the weekly 1G source cadence', () => {
   assert.equal(overdue.status, 'stale');
   assert.match(overdue.failure_reason, /no successful observation/);
   assert.equal(staleStreams({ streams: [overdue] }, Date.parse('2026-12-12T00:17:00Z')).length, 1);
+});
+
+test('reviewed gaps keep the stream record in step with the monitor', () => {
+  // The monitor excuses a completed day the ledger names. Comparing raw age
+  // instead called the same history stale, so the published stream record and
+  // the alert disagreed whenever reviewed gaps covered the window. Both now ask
+  // the same predicate, with the same reviewed gaps.
+  const stamp1g = { id: 'stamp-1g', name: 'Stamp 1G', cadence_days: 7, kind: 'stamp' };
+  const now = Date.parse('2026-11-30T12:00:00Z');
+  const rows = [
+    { run_date: '2026-11-19', run_time: '17:00:00', category: '1G', processing_date: '2026-10-01' },
+  ];
+  const knownGaps = Array.from({ length: 10 }, (_, i) => `2026-11-${20 + i}`);
+  const attempt = { attempted_at: '2026-11-30T10:00:00.000Z', outcome: 'skipped', reason: '403 Cloudflare challenge' };
+
+  const unreviewed = streamStatus(stamp1g, { rows, attempt, now });
+  assert.equal(unreviewed.stale, true);
+  assert.equal(unreviewed.status, 'stale');
+  assert.equal(staleStreams({ streams: [unreviewed] }, now).length, 1);
+
+  const reviewed = streamStatus(stamp1g, { rows, attempt, now, knownGaps });
+  assert.equal(reviewed.stale, false, 'a reviewed gap excuses the missing day');
+  assert.notEqual(reviewed.status, 'stale');
+  assert.equal(reviewed.stale, stamp1gIsStale(rows, now, { knownGaps }), 'one rule decides both');
+  assert.equal(staleStreams({ streams: [reviewed] }, now).length, 0);
+  assert.deepEqual(reviewed.known_gaps, [...knownGaps].sort());
 });
 
 test('carried-forward rows never prove the source was read', () => {

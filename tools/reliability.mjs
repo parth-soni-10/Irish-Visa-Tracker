@@ -24,7 +24,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { writeJSONIfChanged } from './write-json.mjs';
-import { reviewableKnownGaps, STAMP_1G_CADENCE_DAYS } from './dead-man.mjs';
+import { reviewableKnownGaps, stamp1gIsStale, STAMP_1G_CADENCE_DAYS } from './dead-man.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const DATA = path.join(ROOT, 'data');
@@ -286,7 +286,15 @@ export function streamStatus(stream, { rows = [], meta = null, attempt = null, n
   const lastAttemptAt = attemptAt || (meta && stampDate(meta.last_attempt_at)) || null;
   const cadence = Math.max(1, Number(stream.cadence_days) || 1);
   const age = ageDays(successAt, now);
-  const stale = successAt ? age > cadence + 1 : true;
+  const reviewedGaps = stream.id === 'stamp-1g' ? [...knownGaps].sort() : [];
+  // The weekly source's question is not how old the last read is but whether any
+  // completed day since it is unexplained, and the ledger names the days the
+  // source could not be reached. Ask the dead-man, so the stream record and the
+  // monitor cannot disagree: raw age alone called this stream stale while the
+  // monitor passed, whenever reviewed gaps covered the window.
+  const stale = stream.id === 'stamp-1g'
+    ? stamp1gIsStale(rows, now, { knownGaps: reviewedGaps })
+    : successAt ? age > cadence + 1 : true;
   const metaFailure = meta && (outcomeIsFailure(meta) || meta.outcome === 'contract_violation')
     ? {
       attempted_at: stampDate(meta.attempted_at || meta.generated_at),
@@ -302,7 +310,6 @@ export function streamStatus(stream, { rows = [], meta = null, attempt = null, n
     && (!successAt || String(latestFailure.attempted_at) >= successAt);
   const skipIsNewerThanSuccess = latestSkip
     && (!successAt || String(latestSkip.attempted_at) >= successAt);
-  const reviewedGaps = stream.id === 'stamp-1g' ? [...knownGaps].sort() : [];
   // A long skipped streak must not hide the weekly stale threshold: an
   // overdue source is stale even when its latest attempt was skipped.
   const status = failureIsNewerThanSuccess

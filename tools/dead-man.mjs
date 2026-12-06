@@ -185,6 +185,11 @@ export function staleStreams(freshness, now = Date.now(), { skipIds = [] } = {})
   return ((freshness && freshness.streams) || []).filter((stream) => {
     if (!stream) return false;
     if (skipped.has(stream.id)) return false;
+    // The weekly 1G verdict needs the raw rows and the reviewed-gap ledger, so
+    // it is decided where both are at hand (the raw check, and streamStatus for
+    // the record). Re-deriving it from age here is what made this filter
+    // disagree with the monitor whenever a reviewed gap covered the window.
+    if (stream.id === 'stamp-1g' && typeof stream.stale === 'boolean') return stream.stale;
     if (stream.status === 'failed' || stream.status === 'unknown') return true;
     const last = Date.parse(stream.last_success_at || '');
     if (!Number.isFinite(last)) return true;
