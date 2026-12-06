@@ -171,7 +171,7 @@ export function eligibleDecisionDates(root = ROOT) {
 
 export function buildIndexNowUrls(root = ROOT, site = DEFAULT_SITE) {
   const urls = new Set([
-    '/', '/status', '/reports', '/monthly-report', '/data',
+    '/', '/status', '/reports', '/monthly-report', '/data', '/data-study',
     '/daily-summaries', '/embed', '/when-are-visa-decisions-published',
     '/about', '/decisions', '/refusal-reasons', '/seasonal', '/wait-times', '/contact',
   ]);
