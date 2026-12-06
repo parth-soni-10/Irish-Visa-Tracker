@@ -10,6 +10,7 @@
     "bench:search": "node tools/bench-search.mjs",
     "chrome:sync": "node tools/site-chrome.mjs --write",
     "check:chrome": "node tools/site-chrome.mjs --check",
+    "check:generated": "node tools/generated-in-step.mjs",
     "check:links": "node tools/check-links.mjs",
     "check:layout": "node tools/check-chrome-layout.mjs",
     "check:html": "python tools/check_html_scripts.py",

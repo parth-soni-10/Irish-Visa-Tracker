@@ -169,6 +169,14 @@ jobs:
           git diff --unified=2 | head -200
           exit 1
 
+      - name: Fail if the committed generated artifacts are stale
+        # The `test` job regenerates before it tests, so a committed page that a
+        # generator change left behind is never compared: only a clean checkout
+        # can see it. This regenerates, reports the files whose content differs
+        # from HEAD (the today page's build time and the anomaly file's
+        # generated_at are masked), and restores the tree.
+        run: node tools/generated-in-step.mjs
+
   accessibility:
     # Deep check, not a PR gate: run it nightly and on manual branch
     # dispatches. Its condition excludes pull_request, and branch protection
