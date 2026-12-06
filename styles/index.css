@@ -3249,11 +3249,11 @@
 }
 #visa-dash .advanced-search > summary {
     cursor: pointer;
-    padding: 12px 14px;
+    padding: 14px 18px;
     font-weight: 700;
     font-size: 13px;
 }
-#visa-dash .advanced-search .search-layout { padding: 0 14px 16px; }
+#visa-dash .advanced-search .search-layout { padding: 0 18px 18px; }
 #visa-dash .home-freshness {
     margin: 18px 0;
     padding: 16px;
@@ -3701,14 +3701,14 @@
 #visa-dash .coverage-table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
 #visa-dash .coverage-table caption {
   caption-side: top;
-  padding: 0 0 10px;
+  padding: 2px 16px 10px;
   color: var(--ink-muted);
   font-size: 11.5px;
   text-align: left;
 }
 #visa-dash .coverage-table th,
 #visa-dash .coverage-table td {
-  padding: 10px 12px;
+  padding: 12px 16px;
   border-bottom: 1px solid var(--border);
   text-align: left;
   vertical-align: top;
@@ -4469,7 +4469,7 @@
 #visa-dash .landing-publications-head { margin-bottom: 10px; }
 #visa-dash .coverage-table { font-size: 13px; }
 #visa-dash .coverage-table th,
-#visa-dash .coverage-table td { padding: 10px 12px; }
+#visa-dash .coverage-table td { padding: 12px 16px; }
 #visa-dash .coverage-table thead th {
   background: transparent;
   color: var(--ink-muted);

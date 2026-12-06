@@ -1450,7 +1450,7 @@ html[data-theme="dark"] .status-pill.is-warn {
 .compare-table-wrap,
 #visa-dash .search-results-table {
   width: 100%;
-  padding: 6px;
+  padding: 8px;
   border: 1px solid var(--bp-rule);
   border-radius: 10px;
   background: var(--bp-paper-2);
@@ -1487,7 +1487,7 @@ html[data-theme="dark"] .status-pill.is-warn {
 .compare-table td,
 .page .dublin-queue-table th,
 .page .dublin-queue-table td {
-  padding: 12px 16px;
+  padding: 14px 18px;
   border-bottom: 1px solid var(--bp-rule);
   text-align: left;
   vertical-align: top;
@@ -1532,7 +1532,7 @@ main.wrap .table-wrap th,
 main.wrap .office-table th,
 main.wrap .table-wrap td,
 main.wrap .office-table td {
-  padding: 12px 16px;
+  padding: 14px 18px;
   border-bottom: 1px solid var(--bp-rule);
   text-align: left;
   vertical-align: top;
@@ -1555,7 +1555,7 @@ main.wrap .office-table td {
 }
 main.wrap .table-wrap caption,
 main.wrap .office-table caption {
-  padding: 9px 16px 10px;
+  padding: 10px 18px;
   color: var(--bp-muted);
   font-size: 12.5px;
   line-height: 1.5;
@@ -1591,7 +1591,7 @@ main.wrap .office-table tbody tr:nth-child(even) > * { background: var(--bp-pape
 }
 .compare-table caption,
 .page .office-table caption {
-  padding: 0 0 10px;
+  padding: 2px 18px 10px;
   color: var(--bp-muted);
   font-family: var(--bp-font-mono);
   font-size: 10.5px;
@@ -2740,7 +2740,7 @@ main.wrap .office-table tbody tr:nth-child(even) > * { background: var(--bp-pape
   background: var(--bp-paper);
 }
 #visa-dash th {
-  padding: 10px 16px;
+  padding: 12px 18px;
   border-bottom: 1px solid var(--bp-rule);
   background: var(--bp-paper-2);
   color: var(--bp-muted);
@@ -2753,7 +2753,7 @@ main.wrap .office-table tbody tr:nth-child(even) > * { background: var(--bp-pape
   text-transform: none;
 }
 #visa-dash td {
-  padding: 12px 16px;
+  padding: 14px 18px;
   border-bottom: 1px solid var(--bp-rule);
   background: transparent;
   color: var(--bp-ink-soft);
@@ -2763,7 +2763,7 @@ main.wrap .office-table tbody tr:nth-child(even) > * { background: var(--bp-pape
 }
 #visa-dash table caption {
   caption-side: top;
-  padding: 10px 16px;
+  padding: 10px 18px;
   background: transparent;
   color: var(--bp-muted);
   font-size: 12px;
@@ -4620,4 +4620,39 @@ body.home-page #visa-dash .bp-home-cover .landing-freshness.is-warn::before {
     max-width: 16ch;
     white-space: normal;
   }
+}
+
+/* --------------------------------------------------------------------------
+   Inner spacing: a frame needs a gutter
+   --------------------------------------------------------------------------
+   The register pass drew hairline frames around the lookup and the freshness
+   panels, but their padding stayed at the page gutter, so a heading, a caption
+   or a status line sat one pixel inside the rule and read as clipped. Table
+   captions had the same problem: they started left of the column text. These
+   rules give every framed box the same inset and every register cell the same
+   breathing room. The `body` prefix keeps them ahead of the dashboard sheet's
+   full-bleed resets regardless of which bundle order a page gets. */
+body #visa-dash .home-lookup {
+  padding: 22px 24px 26px;
+}
+body #visa-dash .home-freshness,
+body #visa-dash .home-latest,
+body #visa-dash .status-line,
+body #visa-dash .meta-card,
+body #visa-dash .model-card,
+body #visa-dash .estimator-form {
+  padding: 18px 20px;
+}
+body #visa-dash .site-freshness {
+  padding: 12px 18px;
+}
+@media (max-width: 760px) {
+  body #visa-dash .home-lookup { padding: 18px 16px 20px; }
+  body #visa-dash .home-freshness,
+  body #visa-dash .home-latest,
+  body #visa-dash .status-line,
+  body #visa-dash .meta-card,
+  body #visa-dash .model-card,
+  body #visa-dash .estimator-form { padding: 14px 16px; }
+  body #visa-dash .site-freshness { padding: 10px 14px; }
 }
