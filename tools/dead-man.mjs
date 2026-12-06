@@ -126,6 +126,10 @@ export function stamp1gIsStale(rows, now = Date.now(), { knownGaps = [] } = {}) 
   // Allow the source's weekly cadence plus one day of slack. Carried-forward
   // rows between updates must not turn this into a daily alert.
   if (stamp1gMissingDays(rows, now) <= STAMP_1G_ALERT_AFTER_DAYS) return false;
+  // A ledger excuses individual days; it can never prove the source was read.
+  // A history with no verified observation at all is stale whatever the ledger
+  // covers, so a fully reviewed run of carried days cannot pass.
+  if (!stamp1gLastVerified(rows, now)) return true;
   // With a ledger, a run is stale only when at least one completed day is
   // missing and has not been reviewed. A reviewed source gap is quiet; an
   // unreviewed day inside the overdue window still alerts.

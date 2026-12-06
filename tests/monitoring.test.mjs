@@ -7,6 +7,7 @@ import { getRequestId, logEvent, logRequest, withRequestId } from '../functions/
 import {
   stamp1gIsStale,
   stamp1gLastVerified,
+  stamp1gMissingCompletedDays,
   stamp1gMissingDays
 } from '../tools/dead-man.mjs';
 test("structured logs are JSON and omit query strings (+2 more)", async () => {
@@ -119,6 +120,31 @@ test('carried-forward days are not a daily failure between weekly updates', () =
   assert.equal(stamp1gIsStale(rows, nextMonday), false);
   assert.equal(stamp1gIsStale(rows, eighthDay), false);
   assert.equal(stamp1gIsStale(rows, ninthDay), true);
+});
+
+test('a ledger cannot excuse a history with no verified 1G read', () => {
+  // Every row is an estimate copied from an older read, so the source was
+  // never verified in this window.
+  const rows = [
+    { run_date: '2026-12-02', category: '1G', processing_date: '2026-10-03', carried_forward: true },
+    { run_date: '2026-12-03', category: '1G', processing_date: '2026-10-03', carried_forward: true }
+  ];
+  const now = Date.parse('2026-12-20T18:10:00Z');
+  const overdue = stamp1gMissingCompletedDays(rows, now);
+  assert.ok(overdue.length > 0);
+  // Reviewing every one of those days leaves no individual day missing...
+  assert.deepEqual(stamp1gMissingCompletedDays(rows, now, { knownGaps: new Set(overdue) }), []);
+  // ...but the stream never proved a read, so it still fails.
+  assert.equal(stamp1gIsStale(rows, now, { knownGaps: new Set(overdue) }), true);
+
+  // With one real read on record the same reviewed ledger stays quiet.
+  const withRead = [
+    { run_date: '2026-12-04', category: '1G', processing_date: '2026-10-03' },
+    ...rows
+  ];
+  const daysWithRead = stamp1gMissingCompletedDays(withRead, now);
+  assert.ok(daysWithRead.length > 0);
+  assert.equal(stamp1gIsStale(withRead, now, { knownGaps: new Set(daysWithRead) }), false);
 });
 
 test("scheduled work stays on GitHub (no monitoring Worker)", async () => {
