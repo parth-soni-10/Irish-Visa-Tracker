@@ -195,8 +195,26 @@ export function buildLastmodMap(assetsRoot = ROOT) {
  *  points at. Report indexes can repeat a date (the audit dedupes those), and
  *  the newest monthly report lives at /monthly-report instead of an archive
  *  page, so the lastmod map is a candidate list, not a page list. */
-function routeExists(pathname, root) {
+/** Paths that `_redirects` answers with a 301 or 302. A sitemap must list the
+ *  target, not a URL that redirects, and the old `.html` file often still sits
+ *  next to the rule, so a file-existence check alone keeps re-adding retired
+ *  routes. Only exact rules count: a splat such as `/api/*` does not shadow a
+ *  page. */
+function redirectedPaths(root) {
+  const file = path.join(root, '_redirects');
+  const paths = new Set();
+  if (!fs.existsSync(file)) return paths;
+  for (const line of fs.readFileSync(file, 'utf8').split(/\r?\n/)) {
+    const match = line.match(/^\s*(\/[^\s*#]*)\s+\S+\s+(?:301|302)\s*$/);
+    if (!match) continue;
+    paths.add(match[1].replace(/\/+$/, '') || '/');
+  }
+  return paths;
+}
+
+function routeExists(pathname, root, redirects = new Set()) {
   const clean = decodeURIComponent(String(pathname || '/')).replace(/\/+$/, '') || '/';
+  if (redirects.has(clean)) return false;
   if (clean === '/') return fs.existsSync(path.join(root, 'index.html'));
   const rel = clean.slice(1);
   if (/\.[a-z0-9]+$/i.test(clean)) return fs.existsSync(path.join(root, rel));
@@ -206,6 +224,7 @@ function routeExists(pathname, root) {
 
 export function updateSitemap(file, map, pageRoot = ROOT) {
   if (!fs.existsSync(file)) return { updated: 0, removed: 0, added: 0 };
+  const redirects = redirectedPaths(pageRoot);
   let xml = fs.readFileSync(file, 'utf8');
   let updated = 0;
   let removed = 0;
@@ -218,7 +237,7 @@ export function updateSitemap(file, map, pageRoot = ROOT) {
       try { return new URL(loc).pathname; } catch { return loc; }
     })();
     seenPaths.add(pathname);
-    if (!routeExists(pathname, pageRoot)) {
+    if (!routeExists(pathname, pageRoot, redirects)) {
       removed += 1;
       return '';
     }
@@ -236,7 +255,7 @@ export function updateSitemap(file, map, pageRoot = ROOT) {
   // Add missing URLs from the map that aren't in the sitemap
   const newUrls = [];
   for (const [pathname, lastmod] of map.entries()) {
-    if (!seenPaths.has(pathname) && routeExists(pathname, pageRoot)) {
+    if (!seenPaths.has(pathname) && routeExists(pathname, pageRoot, redirects)) {
       const loc = new URL(pathname, SITE_ORIGIN).toString();
       const lastmodTag = lastmod ? `\n    <lastmod>${lastmod}</lastmod>` : '';
       newUrls.push(`  <url>\n    <loc>${loc}</loc>${lastmodTag}\n  </url>`);
