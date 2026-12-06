@@ -214,10 +214,9 @@
       <ul>
         <li>
           <strong>Timeline submissions</strong> (<code>timelines-visa</code>, <code>timelines-1g</code>)
-          store the application date, decision date, outcome and tracker. These rows are public by
-          design: they are merged into <a href="/data/community_timelines.json">community_timelines.json</a>
-          and served, without names, at <code>GET /api/community-submissions</code> for the nightly sync.
-          Do not include personal details in a timeline – the form does not ask for a name.
+          are closed: no new rows are collected or published. The forms never asked for a name,
+          and the retired rows are not served. Live community waits are on
+          <a href="/wait-times">wait times</a>.
         </li>
         <li>
           <strong>Feedback</strong> (<code>feedback</code>) stores the name, the free text you

@@ -152,7 +152,6 @@ const assetsToCopy = [
   'data/visa_decisions.json',
   'data/stamp_1g.json',
   'data/work_permits.json',
-  'data/community_timelines.json',
 ];
 
 // Directories to copy recursively

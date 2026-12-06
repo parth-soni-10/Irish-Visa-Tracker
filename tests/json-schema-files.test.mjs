@@ -15,7 +15,6 @@ const SCHEMAS = {
   'data/schema/freshness.schema.json': ['data/freshness.json'],
   'data/schema/stamp-1g.schema.json': ['data/stamp_1g.json'],
   'data/schema/work-permits.schema.json': ['data/work_permits.json'],
-  'data/schema/community-timelines.schema.json': ['data/community_timelines.json'],
   'data/schema/visa-decisions.schema.json': ['data/visa_decisions.json'],
 };
 

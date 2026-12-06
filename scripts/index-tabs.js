@@ -1299,7 +1299,7 @@ function renderG1Layout(rows, cats, activeCat) {
                     '</div></div>' +
                     '<div id="g1-expiry" aria-live="polite"></div></div>' +
                     '<div id="g1-timeline-form" style="margin-top:24px;"></div>';
-                return head + catPills + cards + estimatorHtml + projHtml + chart + hist + '<div id="community-box"></div>' + note;
+                return head + catPills + cards + estimatorHtml + projHtml + chart + hist + note;
             }
 
   // ---- renderG1Page ----
@@ -1377,7 +1377,6 @@ async function renderG1Page() {
                     if (g1ExpEl) g1ExpEl.focus();
                 });
                 paintG1Expiry();
-                ctx.paintCommunityBox('1g');
                 // 1G timeline form (separate from the embassy-visa one).
                 var g1TimelineForm = document.getElementById('g1-timeline-form');
                 if (g1TimelineForm) g1TimelineForm.innerHTML = renderG1TimelineForm();

@@ -362,7 +362,7 @@ function allPagesPage(data, archives) {
         <li><a href="/about">About the tracker</a> and <a href="/about#method">method and sources</a>.</li>
         <li><a href="/help">Help and FAQ</a> — number formats, missing results and status checks.</li>
         <li><a href="/vfs-tracking">VFS tracking</a> — what the VFS reference can and cannot tell you.</li>
-        <li><a href="/wait-times">Community timelines</a> — privacy-gated aggregates.</li>
+        <li><a href="/wait-times">Community wait times</a> — privacy-gated aggregates.</li>
         <li><a href="/press">Press and citation kit</a> and <a href="/embed">embeddable latest-file badge</a>.</li>
         <li><a href="/contact">Contact and corrections</a> and <a href="/corrections">correction ledger</a>.</li>
         <li><a href="/methodology">Methodology and revision log</a> — sources, checks and dated changes.</li>

@@ -23,9 +23,9 @@ Use this site when the task is one of these:
   `/data/stamp_1g.json`.
 - **Check employment-permit processing dates.** The permits tracker covers the published
   categories and dates; observations are in `/data/work_permits.json`.
-- **Read community wait times.** `/data/community_timelines.json` and the public
-  `/api/community-submissions` endpoint expose timeline rows shared by visitors. They are
-  anecdotes, not a statistical sample.
+- **Read community wait times.** `/wait-times` is the live community surface. The retired
+  timeline archive is no longer published. Community waits are anecdotes, not a statistical
+  sample.
 - **Check coverage and freshness before relying on a figure.** `/status` shows each office's
   latest report date, row count and whether it has a dated history or only a latest-report
   snapshot. The public developer API has been retired; use `/data/data_manifest.json` for the same manifest.
@@ -94,12 +94,6 @@ All are public, read-only and same-origin:
   `processing_date`, `lag_days`, `lag_weeks` and `category`; some rows carry an `origin` field.
 - `GET /data/work_permits.json` - array of employment-permit observations with `run_date`,
   `category`, `processing_date`, `lag_days` and `lag_weeks`.
-- `GET /data/community_timelines.json` - public community timeline rows merged by the nightly
-  sync; read the current file for its shape rather than assuming fields.
-- `GET /api/community-submissions` - `{ "submissions": [ { "form", "fields", "created_at" } ] }`
-  for the three timeline forms only (`timelines-visa`, `timelines-1g`, `timelines`). It never
-  returns the private `suggestions` or `corrections`
-  forms.
 - `GET /api/reports/corrections` - `{ "success": true, "ledger": { "entries": [...] } }` with
   file-level added/removed counts, changed application rows and the official source URL for each
   office report. Reports with no recorded difference are omitted.

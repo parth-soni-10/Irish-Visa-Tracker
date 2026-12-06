@@ -2854,8 +2854,7 @@ main.wrap .office-table tbody tr:nth-child(even) > * { background: var(--bp-pape
 #visa-dash .estimator-form,
 #visa-dash .home-lookup,
 #visa-dash .lookup-result-card,
-#visa-dash .model-card,
-#visa-dash .community-wait-section {
+#visa-dash .model-card {
   border: 1px solid var(--bp-rule);
   border-radius: 0;
   background: var(--bp-paper-2);

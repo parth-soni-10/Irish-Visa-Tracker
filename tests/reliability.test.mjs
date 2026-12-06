@@ -184,7 +184,6 @@ test('stream freshness is derived from records, not the clock', () => {
   fs.writeFileSync(path.join(dataDir, 'work_permits.json'), JSON.stringify([
     { run_date: '2026-12-01', run_time: '09:00:00', category: 'General' },
   ]));
-  fs.writeFileSync(path.join(dataDir, 'community_timelines.json'), JSON.stringify([]));
   const first = writeStreamFreshness(dataDir, Date.parse('2026-12-01T12:00:00Z'));
   const second = loadStreamFreshness(dataDir, Date.parse('2026-12-04T12:00:00Z'));
   assert.equal(first.generated_at, second.generated_at);

@@ -30,7 +30,6 @@ const SITE = SITE_ORIGIN;
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July',
   'August', 'September', 'October', 'November', 'December'];
 const WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
-const MIN_COMMUNITY_SAMPLE = 10;
 const OFFICE_ORDER = ['new-delhi', 'beijing', 'abu-dhabi', 'abuja', 'ankara', 'dublin'];
 
 const OFFICE_META = {
@@ -180,7 +179,6 @@ export function loadInsightData(assetsRoot = ROOT) {
   const manifest = readJson(path.join(dataDir, 'data_manifest.json'), { offices: [] });
   const reports = readJson(path.join(dataDir, 'reports', 'index.json'), { offices: {} });
   const meta = readJson(path.join(dataDir, 'visa_meta.json'), {});
-  const community = readJson(path.join(dataDir, 'community_timelines.json'), []);
   const officeFiles = {};
   for (const slug of OFFICE_ORDER) {
     officeFiles[slug] = readJson(path.join(dataDir, `embassy-${slug}.json`), null);
@@ -209,7 +207,6 @@ export function loadInsightData(assetsRoot = ROOT) {
     // One canonical per-office freshness record, written by the build before
     // the insight pages are rendered.
     freshness: loadFreshness(assetsRoot),
-    community: Array.isArray(community) ? community : [],
     officeFiles,
     offices,
     bySlug,
@@ -441,38 +438,6 @@ export function reportArchiveStats(data) {
     snapshotCount: snapshots.length,
     snapshotLatest: snapshotDates[snapshotDates.length - 1] || '',
   };
-}
-
-export function communityAggregates(rows) {
-  const clean = (Array.isArray(rows) ? rows : []).filter((row) => {
-    if (!row || !row.applied || !row.decided) return false;
-    const applied = new Date(`${String(row.applied).slice(0, 10)}T00:00:00Z`);
-    const decided = new Date(`${String(row.decided).slice(0, 10)}T00:00:00Z`);
-    return !Number.isNaN(applied.getTime()) && !Number.isNaN(decided.getTime()) && decided >= applied;
-  });
-  const groups = new Map();
-  for (const row of clean) {
-    const tracker = row.tracker === '1g' ? 'Stamp 1G' : 'Embassy visa';
-    const outcome = String(row.outcome || 'unknown').toLowerCase();
-    const key = `${tracker}|${outcome}`;
-    if (!groups.has(key)) groups.set(key, { tracker, outcome, days: [] });
-    const applied = new Date(`${String(row.applied).slice(0, 10)}T00:00:00Z`);
-    const decided = new Date(`${String(row.decided).slice(0, 10)}T00:00:00Z`);
-    groups.get(key).days.push(Math.round((decided - applied) / 86400000));
-  }
-  return [...groups.values()].map((group) => {
-    const sorted = group.days.slice().sort((a, b) => a - b);
-    const mid = Math.floor(sorted.length / 2);
-    return {
-      tracker: group.tracker,
-      outcome: group.outcome,
-      count: sorted.length,
-      enough: sorted.length >= MIN_COMMUNITY_SAMPLE,
-      median: sorted.length
-        ? (sorted.length % 2 ? sorted[mid] : Math.round((sorted[mid - 1] + sorted[mid]) / 2))
-        : null,
-    };
-  }).sort((a, b) => a.tracker.localeCompare(b.tracker) || a.outcome.localeCompare(b.outcome));
 }
 
 const pct = (part, total) => (total ? `${((part / total) * 100).toFixed(1)}%` : '0.0%');
