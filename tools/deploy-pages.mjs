@@ -1722,7 +1722,12 @@ export function injectOfficeFreshness(options = {}) {
     }
     // Render from the data-anchored snapshot, not today's clock: status.html
     // is committed, so a build that ages a stream by itself would dirty it.
-    injectStreamsSection(dist, loadStreamFreshness(assetsRoot, reliabilityAsOf(assetsRoot)));
+    // Both helpers read the data directory, not the repository root: pointed at
+    // the root they find no rows, every stream loses its verified read, and the
+    // page shows Stamp 1G as "No successful check" while the monitor passes on
+    // the same data.
+    const streamData = path.join(assetsRoot, 'data');
+    injectStreamsSection(dist, loadStreamFreshness(streamData, reliabilityAsOf(streamData)));
   }
   console.log('Office pages: injected canonical freshness lines.');
 }
