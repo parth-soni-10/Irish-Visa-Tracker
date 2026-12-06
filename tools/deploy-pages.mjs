@@ -28,7 +28,7 @@ import { officeAnalysis, officeAnalysisHtml } from './office-analysis.mjs';
 import { injectDailyRecent } from './daily-recent.mjs';
 import { loadFreshness, writeFreshness, longDate, checkedStamp, timeHTML, SNAPSHOT_OFFICES } from './freshness.mjs';
 import { freshnessFooterHTML, freshnessHistoryHTML } from './freshness-ui.mjs';
-import { loadStreamFreshness } from './reliability.mjs';
+import { loadStreamFreshness, reliabilityAsOf } from './reliability.mjs';
 import { injectStreamsSection } from './reliability-ui.mjs';
 import { versionAssets } from './version-assets.mjs';
 import { withInlineStyleHashes } from './csp-headers.mjs';
@@ -1728,7 +1728,9 @@ export function injectOfficeFreshness(options = {}) {
       );
       fs.writeFileSync(sourceStatus, source);
     }
-    injectStreamsSection(dist, loadStreamFreshness(assetsRoot));
+    // Render from the data-anchored snapshot, not today's clock: status.html
+    // is committed, so a build that ages a stream by itself would dirty it.
+    injectStreamsSection(dist, loadStreamFreshness(assetsRoot, reliabilityAsOf(assetsRoot)));
   }
   console.log('Office pages: injected canonical freshness lines.');
 }

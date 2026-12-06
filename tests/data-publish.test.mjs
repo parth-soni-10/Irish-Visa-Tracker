@@ -45,6 +45,13 @@ test('every reliability writer publishes both derived files', () => {
     assert.match(body, /data\/stream-freshness\.json/, `${name} must publish data/stream-freshness.json`);
     assert.match(body, /data\/run-slo\.json/, `${name} must publish data/run-slo.json`);
   }
+
+  const sourceHealth = fs.readFileSync(new URL('source-health.yml', workflows), 'utf8');
+  assert.match(
+    sourceHealth,
+    /Refresh reliability state[\s\S]*?node tools\/reliability\.mjs --write/,
+    'source-health must rebuild reliability state after the probe',
+  );
 });
 
 test('the publisher approves, checks, merges and deploys', () => {

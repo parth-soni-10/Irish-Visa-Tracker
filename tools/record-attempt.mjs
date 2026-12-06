@@ -9,6 +9,8 @@
  *   node tools/record-attempt.mjs --stream stamp-1g --outcome success
  *   node tools/record-attempt.mjs --stream embassies --from-manifest
  *   node tools/record-attempt.mjs --stream dispatch --outcome dispatch_failed --reason "..."
+ *
+ * --data-dir points at a scratch copy for tests; production always writes data/.
  */
 
 import fs from 'node:fs';
@@ -50,8 +52,8 @@ function common(extra = {}) {
   };
 }
 
-function fromManifest() {
-  const manifest = readJson(path.join(DATA, 'data_manifest.json'), { offices: [] });
+function fromManifest(dataDir) {
+  const manifest = readJson(path.join(dataDir, 'data_manifest.json'), { offices: [] });
   const offices = Array.isArray(manifest.offices) ? manifest.offices : [];
   const recorded = [];
   for (const office of offices) {
@@ -74,15 +76,16 @@ function fromManifest() {
         decisions: Number(office.decisions) || 0,
         archive_decisions: Number(office.archive_decisions) || 0,
       },
-    })));
+    }), { dataDir }));
   }
   return recorded;
 }
 
 function main() {
+  const dataDir = arg('--data-dir') || DATA;
   let recorded = [];
   if (process.argv.includes('--from-manifest')) {
-    recorded = fromManifest();
+    recorded = fromManifest(dataDir);
   } else {
     const stream = arg('--stream');
     if (!stream) {
@@ -103,13 +106,13 @@ function main() {
       details: arg('--details') ? (() => {
         try { return JSON.parse(arg('--details')); } catch { return { raw: arg('--details') }; }
       })() : null,
-    }))];
+    }), { dataDir })];
   }
   // Both files are derived from the ledger. The site build regenerates them,
   // so every workflow that publishes an attempt must write the same versions
   // before staging or the build-clean gate will reject the PR.
-  writeStreamFreshness();
-  writeRunSlo();
+  writeStreamFreshness(dataDir);
+  writeRunSlo(dataDir);
   for (const attempt of recorded) {
     console.log(`Recorded ${attempt.stream}${attempt.office ? `/${attempt.office}` : ''}: ${attempt.outcome}`);
   }
