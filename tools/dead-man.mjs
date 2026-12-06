@@ -12,7 +12,7 @@ const DAY_MS = 86400000;
 // therefore cannot produce a new verified observation every calendar day; a
 // carried-forward row between updates is expected, not a stream failure.
 export const STAMP_1G_CADENCE_DAYS = 7;
-const STAMP_1G_ALERT_AFTER_DAYS = STAMP_1G_CADENCE_DAYS + 1;
+export const STAMP_1G_ALERT_AFTER_DAYS = STAMP_1G_CADENCE_DAYS + 1;
 
 export function officeAgeDays(office, now = Date.now()) {
   const last = Date.parse(
@@ -78,20 +78,20 @@ export function stamp1gLastVerified(rows, now = Date.now()) {
 
 /**
  * Whole UTC calendar days after the newest verified Stamp 1G row. One means
- * today is the first missing day; two is the stale-source alert threshold.
+ * today is the first missing day; STAMP_1G_ALERT_AFTER_DAYS is the threshold.
  */
 export function stamp1gMissingDays(rows, now = Date.now()) {
+  // lastVerified already rejected malformed and future dates, so this is a
+  // real past midnight and the difference is a whole number of days.
   const last = stamp1gLastVerified(rows, now);
   if (!last) return Infinity;
-  const lastMs = Date.parse(`${last}T00:00:00Z`);
-  if (!Number.isFinite(lastMs)) return Infinity;
   const current = new Date(now);
   const todayMs = Date.UTC(
     current.getUTCFullYear(),
     current.getUTCMonth(),
     current.getUTCDate()
   );
-  return Math.max(0, Math.round((todayMs - lastMs) / DAY_MS));
+  return (todayMs - Date.parse(`${last}T00:00:00Z`)) / DAY_MS;
 }
 
 /**
@@ -116,24 +116,19 @@ export function reviewableKnownGaps(ledger, { stream = 'stamp-1g', now = Date.no
   return dates;
 }
 
-function gapSet(value) {
-  if (value instanceof Set) return value;
-  if (Array.isArray(value)) return new Set(value);
-  return new Set();
-}
-
+/**
+ * Is the Stamp 1G source overdue with nothing explaining it?
+ *
+ * A verified read inside the weekly cadence plus one day of slack is current.
+ * Past that, the ledger can excuse the days it names - but only days: a history
+ * with no verified read at all is stale however much of it the ledger covers,
+ * because reviewing a day never proves the source was read.
+ */
 export function stamp1gIsStale(rows, now = Date.now(), { knownGaps = [] } = {}) {
-  // Allow the source's weekly cadence plus one day of slack. Carried-forward
-  // rows between updates must not turn this into a daily alert.
-  if (stamp1gMissingDays(rows, now) <= STAMP_1G_ALERT_AFTER_DAYS) return false;
-  // A ledger excuses individual days; it can never prove the source was read.
-  // A history with no verified observation at all is stale whatever the ledger
-  // covers, so a fully reviewed run of carried days cannot pass.
   if (!stamp1gLastVerified(rows, now)) return true;
-  // With a ledger, a run is stale only when at least one completed day is
-  // missing and has not been reviewed. A reviewed source gap is quiet; an
-  // unreviewed day inside the overdue window still alerts.
-  if (!gapSet(knownGaps).size) return true;
+  if (stamp1gMissingDays(rows, now) <= STAMP_1G_ALERT_AFTER_DAYS) return false;
+  // Past the threshold yesterday is unverified by construction, so a missing
+  // day always exists here and needs no separate empty-ledger branch.
   return stamp1gMissingCompletedDays(rows, now, { knownGaps }).length > 0;
 }
 
@@ -150,7 +145,7 @@ export function stamp1gIsStale(rows, now = Date.now(), { knownGaps = [] } = {}) 
 export function stamp1gMissingCompletedDays(rows, now = Date.now(), { knownGaps = [] } = {}) {
   const current = new Date(now);
   if (!Number.isFinite(current.getTime())) return [];
-  const gaps = gapSet(knownGaps);
+  const gaps = new Set(knownGaps);
   const today = current.toISOString().slice(0, 10);
   const yesterday = new Date(Date.parse(`${today}T00:00:00Z`) - DAY_MS)
     .toISOString().slice(0, 10);
@@ -170,19 +165,6 @@ export function stamp1gMissingCompletedDays(rows, now = Date.now(), { knownGaps 
   return [...unverified]
     .filter((day) => !verified.has(day) && !gaps.has(day))
     .sort();
-}
-
-/** The oldest completed UTC day with no verified 1G row, or null. */
-export function stamp1gMissingCompletedDay(rows, now = Date.now(), options = {}) {
-  return stamp1gMissingCompletedDays(rows, now, options)[0] || null;
-}
-
-export function formatMissingCompletedDay(rows, now = Date.now(), options = {}) {
-  const days = stamp1gMissingCompletedDays(rows, now, options);
-  if (!days.length) return '';
-  const last = stamp1gLastVerified(rows, now);
-  return `Stamp 1G: no verified observation for ${days.join(', ')} `
-    + `(last verified ${last || 'never'}; a later day does not clear a carried day)`;
 }
 
 export function formatStaleStamp1G(rows, now = Date.now()) {

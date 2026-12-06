@@ -2,7 +2,6 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
 import {
-  formatMissingCompletedDay,
   reviewableKnownGaps,
   stamp1gMissingCompletedDays,
 } from '../tools/dead-man.mjs';
@@ -36,10 +35,6 @@ test('an unreviewed day still fails while reviewed gaps stay quiet', () => {
   const partial = { streams: { 'stamp-1g': [GAP_LEDGER.streams['stamp-1g'][0]] } };
   const gaps = reviewableKnownGaps(partial, { now: NOW });
   assert.deepEqual(stamp1gMissingCompletedDays(ROWS, NOW, { knownGaps: gaps }), ['2026-12-03']);
-  assert.match(
-    formatMissingCompletedDay(ROWS, NOW, { knownGaps: gaps }),
-    /2026-12-03/,
-  );
 
   // A new, unreviewed completed day is still the alert even when every older
   // gap was reviewed.
