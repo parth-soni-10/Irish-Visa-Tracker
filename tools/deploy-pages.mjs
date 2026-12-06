@@ -1034,45 +1034,45 @@ export function injectLiveSummary(options = {}) {
   console.log(`Live summary: ${summary}`);
 }
 
-/** The date in Dublin, so a build near midnight UTC does not label the
- *  homepage with yesterday's date. */
-function dublinTodayISO() {
-  return new Intl.DateTimeFormat('en-CA', {
-    timeZone: 'Europe/Dublin',
-    year: 'numeric',
-    month: '2-digit',
-    day: '2-digit',
-  }).format(new Date());
+/**
+ * The homepage's newest-publication sentence.
+ *
+ * The title promises "today", so the body must not date the page itself: an
+ * "As of <build day>" sentence reads stale as soon as the result is served the
+ * next day. Naming the newest official publication keeps the checkable fact —
+ * which file is newest — without claiming the page was built today, and stays
+ * true until a newer file is published.
+ */
+export function newestPublicationLine(freshness) {
+  const offices = Array.isArray(freshness && freshness.offices) ? freshness.offices : [];
+  const latest = offices
+    .map((office) => String(office.report_date || '').slice(0, 10))
+    .filter((date) => /^\d{4}-\d{2}-\d{2}$/.test(date))
+    .sort()
+    .at(-1);
+  if (!latest) return '';
+  const newest = offices.filter(
+    (office) => String(office.report_date || '').slice(0, 10) === latest,
+  );
+  const names = newest.map((office) => escapeHtml(office.name || office.slug)).join(', ');
+  const publication = newest.length > 1 ? 'publications' : 'publication';
+  return `Newest official ${publication}: ${longDate(latest)}${names ? ` (${names})` : ''}. The tracker checks every weekday.`;
 }
 
-/**
- * Write the "as of today" line into the homepage. The title now says
- * "today"; the line states which official publication is newest and whether
- * any office published a newer file today, so the claim is checkable rather
- * than an undated freshness badge.
- */
-export function injectTodayLine(options = {}) {
+/** Write the newest-publication line into the homepage. */
+export function injectNewestPublicationLine(options = {}) {
   const assetsRoot = path.resolve(options.assetsRootDir || assetsRootDir);
   const dist = path.resolve(options.distDir || distDir);
   const pagePath = path.resolve(dist, 'index.html');
   if (!fs.existsSync(pagePath)) return;
-  const freshness = loadFreshness(assetsRoot);
-  const dates = freshness.offices
-    .map((office) => String(office.report_date || '').slice(0, 10))
-    .filter((date) => /^\d{4}-\d{2}-\d{2}$/.test(date))
-    .sort();
-  const latest = dates[dates.length - 1];
-  if (!latest) return;
-  const today = dublinTodayISO();
-  const copy = latest === today
-    ? `As of ${longDate(today)}, an official decision file dated today has been published.`
-    : `As of ${longDate(today)}, the newest official office publication is dated ${longDate(latest)}. No office has published a newer decision file today.`;
+  const copy = newestPublicationLine(loadFreshness(assetsRoot));
+  if (!copy) return;
   const html = fs.readFileSync(pagePath, 'utf8').replace(
-    /(<p[^>]*data-today-line[^>]*>)[\s\S]*?(<\/p>)/,
+    /(<p[^>]*data-newest-publication-line[^>]*>)[\s\S]*?(<\/p>)/,
     `$1${copy}$2`,
   );
   fs.writeFileSync(pagePath, html);
-  console.log(`Today line: ${copy}`);
+  console.log(`Newest publication line: ${copy}`);
 }
 
 /** A short date in the same shape the browser formats search impacts with. */
@@ -1195,8 +1195,7 @@ export function injectHomepageSeo(options = {}) {
   const title = 'Ireland Visa Decisions Today — Approved and Refused Lists';
   const description = `Ireland visa decisions for all six offices — approved and refused — plus search by application number. New Delhi: ${count} decisions, checked every weekday.`;
   const checked = checkedStamp(office.last_success_at) || checkedStamp(reportDate);
-  const nextUpdate = office.next_due_at ? longDate(office.next_due_at) : 'the next weekday';
-  const freshnessLine = `<strong>Last checked:</strong> <time datetime="${escapeHtml(String(office.last_success_at || '').slice(0, 10))}">${escapeHtml(checked)}</time> &middot; <strong>Next expected New Delhi update:</strong> ${escapeHtml(nextUpdate)}, weekdays around 11:00 IST. <a href="/status">All six offices</a>.`;
+  const freshnessLine = `<strong>Last checked:</strong> <time datetime="${escapeHtml(String(office.last_success_at || '').slice(0, 10))}">${escapeHtml(checked)}</time> &middot; <strong>New Delhi publishes each weekday, around 11:00 IST.</strong> <a href="/status">All six offices</a>.`;
   const indiaLine = `<strong>India:</strong> <a href="/new-delhi-visa-decisions">New Delhi Irish visa decisions</a> — latest official file ${longDate(reportDate)}, ${count} decisions.`;
 
   let html = fs.readFileSync(pagePath, 'utf8');
@@ -1950,7 +1949,7 @@ async function main() {
   injectDailyToday();
   const dailyRecent = injectDailyRecent({ assetsRootDir, distDir });
   console.log(`Daily recent table: ${dailyRecent.written ? `${dailyRecent.days} day(s)` : dailyRecent.reason}.`);
-  injectTodayLine();
+  injectNewestPublicationLine();
   injectHomepageSeo();
   const staticFreshness = injectStaticFreshness();
   console.log(`Static freshness banner: ${staticFreshness.written

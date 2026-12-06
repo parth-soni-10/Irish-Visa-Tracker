@@ -7,6 +7,12 @@ import { test } from 'node:test';
 import { auditSeo } from '../tools/seo-audit.mjs';
 import { checkAssetBudget } from '../tools/asset-budget.mjs';
 
+const snippetPage = (title, description, ogDescription = '') => `<!doctype html><html><head><title>${title}</title>` +
+  `<meta name="description" content="${description}">` +
+  (ogDescription ? `<meta property="og:description" content="${ogDescription}">` : '') +
+  `<link rel="canonical" href="https://example.com/${encodeURIComponent(title)}">` +
+  `<meta name="robots" content="index,follow"></head><body>${'copy '.repeat(120)}</body></html>`;
+
 test('the built pages pass the SEO invariants', () => {
   assert.ok(fs.existsSync('.pages-dist'), 'run npm run build first');
   const { failures, warnings } = auditSeo();
@@ -16,44 +22,40 @@ test('the built pages pass the SEO invariants', () => {
 });
 
 test('the audit catches frozen dates, copied descriptions and copied archives', () => {
-  // The built-tree test above only proves the current pages pass. These two
-    // fixtures prove the guards would fail the regressions they exist for: a
+  // The built-tree test above only proves the current pages pass. These
+  // fixtures prove the guards would fail the regressions they exist for: a
   // "today" title whose description freezes a file date, two archive pages
   // that share one description apart from the office name, and two titles that
   // open with the same five words.
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'seo-audit-'));
-  const page = (title, description) => `<!doctype html><html><head><title>${title}</title>` +
-    `<meta name="description" content="${description}">` +
-    `<link rel="canonical" href="https://example.com/${encodeURIComponent(title)}">` +
-    `<meta name="robots" content="index,follow"></head><body>${'copy '.repeat(120)}</body></html>`;
   try {
-    fs.writeFileSync(path.join(dir, 'today.html'), page(
+    fs.writeFileSync(path.join(dir, 'today.html'), snippetPage(
       'Ireland visa decisions today',
       'Checked 6 December 2026, with the newest counts.',
     ));
-    fs.writeFileSync(path.join(dir, 'a.html'), page(
+    fs.writeFileSync(path.join(dir, 'a.html'), snippetPage(
       'Abu Dhabi report archive',
       'Dated Abu Dhabi Ireland visa decision reports with report dates, counts, approval rates, checksums and official source links.',
     ));
-    fs.writeFileSync(path.join(dir, 'b.html'), page(
+    fs.writeFileSync(path.join(dir, 'b.html'), snippetPage(
       'Abuja report archive',
       'Dated Abuja Ireland visa decision reports with report dates, counts, approval rates, checksums and official source links.',
     ));
-    fs.writeFileSync(path.join(dir, 'c.html'), page(
+    fs.writeFileSync(path.join(dir, 'c.html'), snippetPage(
       'New Delhi Ireland Visa Decisions — Counts',
       'Daily approved and refused counts for New Delhi.',
     ));
-    fs.writeFileSync(path.join(dir, 'd.html'), page(
+    fs.writeFileSync(path.join(dir, 'd.html'), snippetPage(
       'New Delhi Ireland Visa Decisions — Office',
       'The New Delhi office page with the newest file.',
     ));
     const archiveLinks = Array.from({ length: 12 }, (_, index) =>
       `<a href="/reports/new-delhi/2026-11-${String(index + 1).padStart(2, '0')}">report</a>`).join('');
-    fs.writeFileSync(path.join(dir, 'g.html'), page(
+    fs.writeFileSync(path.join(dir, 'g.html'), snippetPage(
       'New Delhi date archive A',
       'First list of the New Delhi files.',
     ).replace('</body>', `${archiveLinks}</body>`));
-    fs.writeFileSync(path.join(dir, 'h.html'), page(
+    fs.writeFileSync(path.join(dir, 'h.html'), snippetPage(
       'New Delhi date archive B',
       'Second list of the New Delhi files.',
     ).replace('</body>', `${archiveLinks}</body>`));
@@ -72,6 +74,77 @@ test('the audit catches frozen dates, copied descriptions and copied archives', 
     );
     assert.ok(
       failures.some((failure) => /(?:g|h)\.html: links 12 of 12 archived pages also linked by (?:g|h)\.html/.test(failure)),
+      failures.join('\n'),
+    );
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('the recency guard reads the date formats the site emits', () => {
+  // Office titles use the compact "3 Dec 2026" and the monthly report uses
+  // "December 2026"; both are fixed build-time dates and must fail under a
+  // recency promise. "Decisions 2026" is copy the tracker writes, not a date,
+  // and must stay clean: a prefix match would read its "Dec" as December.
+  // Titles and descriptions are deliberately distinct so no other guard fires
+  // and each page's failure set can be asserted exactly.
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'seo-audit-dates-'));
+  const cases = [
+    {
+      file: 'compact-description.html',
+      title: 'Ireland visa decisions today — compact description',
+      description: 'Latest official file: 3 Dec 2026, with the newest approved and refused counts.',
+      expected: { claimField: 'title', word: 'today', field: 'description', date: '3 Dec 2026' },
+    },
+    {
+      file: 'month-description.html',
+      title: 'Monthly Irish visa decisions today',
+      description: 'December 2026 decisions across all six offices, with approved and refused counts.',
+      expected: { claimField: 'title', word: 'today', field: 'description', date: 'December 2026' },
+    },
+    {
+      // Office pages put the compact date in the title itself, so a guard that
+      // only scans descriptions must fail here too.
+      file: 'compact-title.html',
+      title: 'Irish visa decisions today — file dated 3 Dec 2026',
+      description: 'Latest approved and refused counts for all six offices with a number search.',
+      expected: { claimField: 'title', word: 'today', field: 'title', date: '3 Dec 2026' },
+    },
+    {
+      // The guard covers all six snippet fields; OG copy is an emitted snippet
+      // too, so a date hiding there must fail under the same promise.
+      file: 'compact-og.html',
+      title: 'Visa decisions today — compact OG edition',
+      description: 'Approved and refused totals for every office, plus a number lookup.',
+      ogDescription: 'Newest official file dated 3 Dec 2026, with approved and refused totals.',
+      expected: { claimField: 'title', word: 'today', field: 'og:description', date: '3 Dec 2026' },
+    },
+    {
+      file: 'decisions-2026.html',
+      title: 'Ireland visa decisions today — decisions phrase',
+      description: 'Decisions 2026 for all six offices with approved and refused counts and a number search.',
+      expected: null,
+    },
+  ];
+  try {
+    for (const fixture of cases) {
+      fs.writeFileSync(path.join(dir, fixture.file), snippetPage(
+        fixture.title, fixture.description, fixture.ogDescription,
+      ));
+    }
+    const { failures } = auditSeo(dir);
+    for (const fixture of cases) {
+      if (!fixture.expected) continue;
+      const { claimField, word, field, date } = fixture.expected;
+      assert.deepEqual(
+        failures.filter((failure) => failure.startsWith(`${fixture.file}:`)),
+        [`${fixture.file}: ${claimField} promises "${word}" but ${field} carries the fixed date "${date}"`],
+        failures.join('\n'),
+      );
+    }
+    assert.deepEqual(
+      failures.filter((failure) => failure.startsWith('decisions-2026.html:')),
+      [],
       failures.join('\n'),
     );
   } finally {
@@ -108,6 +181,22 @@ test('the homepage freshness proof does not rot', () => {
     /\b\d{1,2} (January|February|March|April|May|June|July|August|September|October|November|December) \d{4}\b/,
   );
   assert.doesNotMatch(description, /\b\d{4}-\d{2}-\d{2}\b/);
+  // The body line under the "Today" title must not date the build either: it
+  // names the newest official publication, which stays true until a newer file
+  // lands, instead of an "As of <build day>" sentence that rots overnight.
+  const newestLine = (html.match(/<p[^>]*data-newest-publication-line[^>]*>([\s\S]*?)<\/p>/) || [])[1] || '';
+  assert.match(newestLine, /Newest official publications?: /);
+  assert.match(newestLine, /The tracker checks every weekday\./);
+  assert.doesNotMatch(newestLine, /As of \d/);
+  assert.doesNotMatch(newestLine, /\b\d{4}-\d{2}-\d{2}\b/);
+  assert.equal(
+    (newestLine.match(/\b\d{1,2} [A-Z][a-z]+ \d{4}\b/g) || []).length,
+    1,
+    `the line names one publication date: ${newestLine}`,
+  );
+  // The adjacent freshness line must not forecast a fixed date under "Today".
+  assert.match(html, /New Delhi publishes each weekday, around 11:00 IST\./);
+  assert.doesNotMatch(html, /Next expected New Delhi update: \d{1,2} [A-Z][a-z]+ \d{4}/);
 });
 
 test('the today page does not repeat the homepage snippet', () => {

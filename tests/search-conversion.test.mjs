@@ -11,8 +11,14 @@ test("the homepage answers the query in visible copy and keeps freshness current
   assert.match(html, /What this page answers/);
   assert.match(html, /<strong>Is my number published\?<\/strong>/);
   assert.match(html, /data-freshness-line/);
-  assert.match(html, /Next expected New Delhi update/);
+  assert.match(html, /New Delhi publishes each weekday/);
+  assert.doesNotMatch(html, /Next expected New Delhi update/);
   assert.match(html, /Last checked/);
+  // The checked-in no-build copy must be durable too, not just the built page.
+  const newestLine = (html.match(/<p[^>]*data-newest-publication-line[^>]*>([\s\S]*?)<\/p>/) || [])[1] || '';
+  assert.match(newestLine, /Newest official publications?: /);
+  assert.doesNotMatch(newestLine, /As of \d/);
+  assert.equal((newestLine.match(/\b\d{1,2} [A-Z][a-z]+ \d{4}\b/g) || []).length, 1, newestLine);
 })();
   await (async () => {
   const [script, html] = await Promise.all([read('scripts/index.js'), read('index.html')]);
