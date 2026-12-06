@@ -1056,7 +1056,7 @@ html[data-theme="dark"] .page .contact-error-summary {
 .source-table td:nth-child(2) { min-width: 200px; }
 
 .status-page .compare-table th,
-.status-page .compare-table td { padding: 9px 10px; }
+.status-page .compare-table td { padding: 14px 18px; }
 .status-page .status-table td:first-child { min-width: 128px; }
 .status-page .status-table td:nth-child(2) { min-width: 260px; }
 .status-page .status-table details summary {

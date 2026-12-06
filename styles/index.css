@@ -2319,7 +2319,7 @@
       #visa-dash .home-results-table td,
       #visa-dash .past-results-table th,
       #visa-dash .past-results-table td {
-        padding: 9px 8px;
+        padding: 12px 12px;
         font-size: 11px;
       }
 
@@ -3200,7 +3200,7 @@
     #visa-dash .landing-search-number { flex-basis: 100%; }
     #visa-dash .landing-office-select { flex: 1 1 170px; }
     #visa-dash .landing-search-hint { margin-top: -10px; text-align: left; }
-    #visa-dash .home-lookup { padding: 16px; border-radius: 14px; }
+    #visa-dash .home-lookup { border-radius: 14px; }
     #visa-dash .home-lookup h2 { font-size: 19px; }
     #visa-dash .home-lookup-form { grid-template-columns: minmax(0, 1fr); }
     #visa-dash .home-lookup-submit { width: 100%; }
@@ -3256,7 +3256,6 @@
 #visa-dash .advanced-search .search-layout { padding: 0 14px 16px; }
 #visa-dash .home-freshness {
     margin: 18px 0;
-    padding: 16px;
     border: 1px solid var(--border);
     border-radius: var(--r-container);
     background: var(--surface-raised);
@@ -3708,7 +3707,7 @@
 }
 #visa-dash .coverage-table th,
 #visa-dash .coverage-table td {
-  padding: 10px 12px;
+  padding: 12px 16px;
   border-bottom: 1px solid var(--border);
   text-align: left;
   vertical-align: top;
@@ -3784,7 +3783,6 @@
 #visa-dash .home-lookup {
   max-width: 1080px;
   margin: 0 auto;
-  padding: 0 0 18px;
   border: 0;
   border-radius: 0;
   background: transparent;
@@ -4469,7 +4467,7 @@
 #visa-dash .landing-publications-head { margin-bottom: 10px; }
 #visa-dash .coverage-table { font-size: 13px; }
 #visa-dash .coverage-table th,
-#visa-dash .coverage-table td { padding: 10px 12px; }
+#visa-dash .coverage-table td { padding: 12px 16px; }
 #visa-dash .coverage-table thead th {
   background: transparent;
   color: var(--ink-muted);
@@ -4525,7 +4523,6 @@
 #visa-dash .home-lookup {
   max-width: 1080px;
   margin: 0 auto;
-  padding: 0 0 24px;
   border: 0;
   border-radius: 0;
   background: transparent;
@@ -4823,10 +4820,10 @@
   #visa-dash .home-results-table th,
   #visa-dash .home-results-table td,
   #visa-dash .past-results-table th,
-  #visa-dash .past-results-table td { padding: 9px 8px; font-size: 12px; }
+  #visa-dash .past-results-table td { padding: 12px 12px; font-size: 12px; }
   #visa-dash .coverage-table thead th { font-size: 11px; }
   #visa-dash .coverage-table th,
-  #visa-dash .coverage-table td { padding: 9px 7px; }
+  #visa-dash .coverage-table td { padding: 12px 10px; }
   #visa-dash .scroll-top-btn { width: 44px; height: 44px; }
   #visa-dash input[type=text],
     #visa-dash input[type=date],
