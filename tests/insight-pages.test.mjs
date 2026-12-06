@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { existsSync } from "node:fs";
-import { copyFile, cp, mkdir, mkdtemp, readFile, readdir, rm } from "node:fs/promises";
+import { copyFile, cp, mkdir, mkdtemp, readFile, readdir, rm, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { test } from "node:test";
@@ -199,6 +199,23 @@ test("writeSource writes the retired press body only under content/merged", asyn
   assert.doesNotMatch(fragment, /<html|<main|rel="canonical"/i, "press fragment still carries page chrome");
 });
 
+test("the today page does not link a date page removed as a duplicate snapshot", async (t) => {
+  const temp = await mkdtemp(path.join(os.tmpdir(), "insight-duplicates-"));
+  t.after(() => rm(temp, { recursive: true, force: true }));
+  await cp(path.join(ROOT, "data"), path.join(temp, "data"), { recursive: true });
+  const indexFile = path.join(temp, "data", "reports", "index.json");
+  const index = JSON.parse(await readFile(indexFile, "utf8"));
+  const dublin = index.offices.dublin.find((entry) => entry.report_date === "2026-11-30");
+  index.offices.dublin.push({ ...dublin, report_date: "2026-10-27" });
+  await writeFile(indexFile, JSON.stringify(index));
+  const dist = path.join(temp, "dist");
+  await mkdir(dist, { recursive: true });
+
+  buildInsightPages({ assetsRootDir: temp, distDir: dist });
+  const html = await readFile(path.join(dist, "irish-visa-decisions-today.html"), "utf8");
+  assert.doesNotMatch(html, /\/decisions\/2026-10-27/, "today page linked a deduplicated date page");
+});
+
 test("the today page lists every office's newest file with a build stamp", async (t) => {
   const { dist } = await build(t);
   const html = await readFile(path.join(dist, "irish-visa-decisions-today.html"), "utf8");
@@ -312,7 +329,15 @@ test("every archived report gets a source-linked permalink and no duplicate snap
     path.join(dist, "reports", "new-delhi", `${latest.report_date}.html`),
     "utf8",
   );
-  assert.match(page, /<title>New Delhi Ireland Visa Decisions — \d{1,2} [A-Z][a-z]+ \d{4} — Approved and Refused<\/title>/);
+  assert.match(page, /<title>New Delhi Ireland Visa Decisions — \d{1,2} [A-Z][a-z]{2} \d{4} — Approved and Refused<\/title>/);
+  for (const [slug, entries] of Object.entries(archive.offices)) {
+    for (const entry of entries) {
+      const date = String(entry.report_date).slice(0, 10);
+      const html = await readFile(path.join(dist, "reports", slug, `${date}.html`), "utf8");
+      const title = (html.match(/<title>([^<]+)<\/title>/) || [])[1] || "";
+      assert.ok(title.length <= 70, `${slug}/${date} title is ${title.length} chars`);
+    }
+  }
   assert.match(page, new RegExp(latest.decisions.toLocaleString("en-IE")));
   assert.match(page, new RegExp(latest.approved.toLocaleString("en-IE")));
   assert.match(page, new RegExp(latest.checksum));
@@ -330,6 +355,25 @@ test("every archived report gets a source-linked permalink and no duplicate snap
   // made the test pass only while Dublin had that few distinct lists.
   assert.equal(dublinFiles.length, dublinDates.size, "repeated identical snapshots should not get duplicate pages");
   assert.ok(result.reportPages > 10);
+
+  // The public index is a page list, not a check log: every date it publishes
+  // must have a generated report page and a sitemap URL.
+  const sitemap = await readFile(path.join(dist, "sitemap.xml"), "utf8");
+  for (const [slug, entries] of Object.entries(archive.offices)) {
+    for (const entry of entries) {
+      const date = String(entry.report_date).slice(0, 10);
+      assert.equal(
+        existsSync(path.join(dist, "reports", slug, `${date}.html`)),
+        true,
+        `${slug} ${date} is in reports/index.json without a page`,
+      );
+      assert.match(
+        sitemap,
+        new RegExp(`/reports/${slug}/${date}<`),
+        `${slug} ${date} is in reports/index.json without a sitemap URL`,
+      );
+    }
+  }
 
   const officeIndex = await readFile(path.join(dist, "reports", "new-delhi.html"), "utf8");
   assert.match(officeIndex, /New Delhi official reports/);

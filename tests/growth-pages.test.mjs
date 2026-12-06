@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
-import { copyFile, mkdir, mkdtemp, readFile, rm } from 'node:fs/promises';
+import { copyFile, mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { test } from 'node:test';
@@ -30,6 +30,26 @@ test('writeSource emits retired bodies only under content/merged', async (t) => 
   }
 });
 
+test('a duplicate report-index snapshot cannot create a date archive page', async (t) => {
+  const temp = await mkdtemp(path.join(tmpdir(), 'iv-growth-duplicates-'));
+  t.after(() => rm(temp, { recursive: true, force: true }));
+  await mkdir(path.join(temp, 'data', 'reports'), { recursive: true });
+  for (const file of ['data_manifest.json', 'freshness.json', 'visa_meta.json']) {
+    await copyFile(path.join(ROOT, 'data', file), path.join(temp, 'data', file));
+  }
+  const indexFile = path.join(temp, 'data', 'reports', 'index.json');
+  const index = JSON.parse(await readFile(path.join(ROOT, 'data', 'reports', 'index.json'), 'utf8'));
+  const dublin = index.offices.dublin.find((entry) => entry.report_date === '2026-11-30');
+  index.offices.dublin.push({ ...dublin, report_date: '2026-10-27' });
+  await writeFile(indexFile, JSON.stringify(index));
+
+  buildGrowthPages({ assetsRootDir: temp, outDir: path.join(temp, 'dist') });
+  assert.equal(
+    existsSync(path.join(temp, 'dist', 'decisions', '2026-10-27.html')),
+    false,
+    'a repeated snapshot was emitted as a date archive page',
+  );
+});
 
 test("the growth hub has a plain link path and a quality-gated date archive (+2 more)", async (t) => {
   await (async (t) => {

@@ -20,6 +20,7 @@ import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 
 import { SITE_ORIGIN } from './site-config.mjs';
+import { distinctReports } from './report-entries.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const DEFAULT_SITE = SITE_ORIGIN;
@@ -142,15 +143,7 @@ export function eligibleDecisionDates(root = ROOT) {
   const reports = readJson(path.join(root, 'data', 'reports', 'index.json'), { offices: {} });
   const byDate = new Map();
   for (const [slug, entries] of Object.entries(reports.offices || {})) {
-    const sorted = (Array.isArray(entries) ? entries : [])
-      .filter((entry) => entry && /^\d{4}-\d{2}-\d{2}/.test(String(entry.report_date || '')))
-      .slice()
-      .sort((a, b) => String(b.report_date).localeCompare(String(a.report_date)));
-    let previous = '';
-    for (const entry of sorted) {
-      const key = [entry.decisions, entry.approved, entry.refused, entry.source_file].join('|');
-      if (key === previous) continue;
-      previous = key;
+    for (const entry of distinctReports(entries)) {
       const date = String(entry && entry.report_date || '').slice(0, 10);
       if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !weekday(date)) continue;
       if (!byDate.has(date)) byDate.set(date, new Map());
@@ -181,15 +174,7 @@ export function buildIndexNowUrls(root = ROOT, site = DEFAULT_SITE) {
   const reports = readJson(path.join(root, 'data', 'reports', 'index.json'), { offices: {} });
   for (const [slug, entries] of Object.entries(reports.offices || {})) {
     urls.add(`/reports/${slug}`);
-    const sorted = (Array.isArray(entries) ? entries : [])
-      .filter((entry) => entry && /^\d{4}-\d{2}-\d{2}/.test(String(entry.report_date || '')))
-      .slice()
-      .sort((a, b) => String(b.report_date).localeCompare(String(a.report_date)));
-    let previous = '';
-    for (const entry of sorted) {
-      const key = [entry.decisions, entry.approved, entry.refused, entry.source_file].join('|');
-      if (key === previous) continue;
-      previous = key;
+    for (const entry of distinctReports(entries)) {
       const date = String(entry && entry.report_date || '').slice(0, 10);
       if (/^\d{4}-\d{2}-\d{2}$/.test(date)) urls.add(`/reports/${slug}/${date}`);
     }

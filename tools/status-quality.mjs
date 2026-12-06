@@ -14,6 +14,8 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
+import { distinctReports } from './report-entries.mjs';
+
 const readJSON = (file, fallback) => {
   try {
     return JSON.parse(fs.readFileSync(file, 'utf8'));
@@ -31,19 +33,12 @@ const esc = (value) => String(value == null ? '' : value)
 
 const num = (value) => Number(value || 0).toLocaleString('en-IE');
 
-function distinctReports(entries) {
-  const seen = new Set();
-  let count = 0;
+function reportQuality(entries) {
   let corrections = 0;
   for (const entry of Array.isArray(entries) ? entries : []) {
-    if (!entry || !/^\d{4}-\d{2}-\d{2}/.test(String(entry.report_date || ''))) continue;
-    if (Array.isArray(entry.changed)) corrections += entry.changed.length;
-    const key = [entry.checksum, entry.decisions, entry.approved, entry.refused, entry.source_file].join('|');
-    if (seen.has(key)) continue;
-    seen.add(key);
-    count += 1;
+    if (entry && Array.isArray(entry.changed)) corrections += entry.changed.length;
   }
-  return { count, corrections };
+  return { count: distinctReports(entries).length, corrections };
 }
 
 function lagCell(lag) {
@@ -60,7 +55,7 @@ export function renderStatusQuality({ dataDir }) {
   const contract = readJSON(path.join(dataDir, 'source-contract-status.json'), {});
 
   const rows = (freshness.offices || []).map((office) => {
-    const { count, corrections } = distinctReports((reports.offices || {})[office.slug]);
+    const { count, corrections } = reportQuality((reports.offices || {})[office.slug]);
     const newest = office.report_date
       ? `<time datetime="${esc(String(office.report_date).slice(0, 10))}">${esc(String(office.report_date).slice(0, 10))}</time>`
       : 'Not recorded';

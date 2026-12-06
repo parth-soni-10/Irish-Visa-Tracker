@@ -25,6 +25,7 @@ import { OFFICE_SERIES_KIND } from './office-analysis.mjs';
 import { reportSource } from './report-sources.mjs';
 import { breadcrumbNav } from './breadcrumbs.mjs';
 import { fragmentBody } from './merge-pages.mjs';
+import { distinctReports } from './report-entries.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const SITE = SITE_ORIGIN;
@@ -272,26 +273,7 @@ export function officeEntries(data, slug) {
   return Array.isArray(entries) ? entries : [];
 }
 
-/**
- * Reports newest first, with repeated checks of an unchanged snapshot
- * collapsed. Dublin re-checks the same list daily, so its ten checks resolve
- * to two distinct published lists rather than ten identical pages.
- */
-export function distinctReports(entries) {
-  const sorted = entries
-    .filter((entry) => entry && /^\d{4}-\d{2}-\d{2}/.test(String(entry.report_date || '')))
-    .slice()
-    .sort((a, b) => String(b.report_date).localeCompare(String(a.report_date)));
-  const out = [];
-  let previous = '';
-  for (const entry of sorted) {
-    const key = [entry.decisions, entry.approved, entry.refused, entry.source_file].join('|');
-    if (key === previous) continue;
-    previous = key;
-    out.push(entry);
-  }
-  return out;
-}
+export { distinctReports };
 
 /** Newest-first reports paired with the prior distinct report. */
 export function reportHistory(entries) {
@@ -851,17 +833,13 @@ function todayPage(data) {
   const description = 'Newest official Ireland visa decision file from each of the six offices, what changed, and the last check.' + snippetFacts;
 
   // Daily change: compare each office's newest file with its previous distinct
-  // one. Repeated snapshots (same checksum and counts) are skipped, so a
-  // re-check that returns the same list is not presented as a new decision.
-  const reportSignature = (entry) => [entry && entry.checksum, entry && entry.decisions, entry && entry.approved, entry && entry.refused, entry && entry.source_file].join('|');
+  // one. Repeated checks of the same snapshot are skipped, so a re-check that
+  // returns the same list is not presented as a new decision.
   const changeBySlug = new Map();
   for (const office of fresh) {
-    const entries = (data.reports.offices[office.slug] || [])
-      .filter((entry) => entry && /^\d{4}-\d{2}-\d{2}/.test(String(entry.report_date || '')))
-      .slice()
-      .sort((a, b) => String(b.report_date).localeCompare(String(a.report_date)));
+    const entries = distinctReports(data.reports.offices[office.slug] || []);
     const latest = entries[0] || null;
-    const previous = latest ? entries.slice(1).find((entry) => reportSignature(entry) !== reportSignature(latest)) || null : null;
+    const previous = entries[1] || null;
     changeBySlug.set(office.slug, { latest, previous });
   }
   const signed = (value) => value > 0 ? `+${num(value)}` : value < 0 ? `-${num(Math.abs(value))}` : '0';
@@ -900,15 +878,7 @@ function todayPage(data) {
   const crossOfficeDates = (() => {
     const byDate = new Map();
     for (const [slug, entries] of Object.entries((data.reports && data.reports.offices) || {})) {
-      const sorted = (Array.isArray(entries) ? entries : [])
-        .filter((entry) => entry && /^\d{4}-\d{2}-\d{2}/.test(String(entry.report_date || '')))
-        .slice()
-        .sort((a, b) => String(b.report_date).localeCompare(String(a.report_date)));
-      let previous = '';
-      for (const entry of sorted) {
-        const key = [entry.checksum, entry.decisions, entry.approved, entry.refused, entry.source_file].join('|');
-        if (key === previous) continue;
-        previous = key;
+      for (const entry of distinctReports(entries)) {
         const date = String(entry.report_date || '').slice(0, 10);
         const day = new Date(`${date}T00:00:00Z`);
         if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || day.getUTCDay() === 0 || day.getUTCDay() === 6) continue;
@@ -1688,7 +1658,7 @@ function signed(value) {
 }
 
 function reportTitle(office, entry) {
-  return `${office.name} Ireland Visa Decisions — ${longDate(entry.report_date)} — Approved and Refused`;
+  return `${office.name} Ireland Visa Decisions — ${shortDate(entry.report_date)} — Approved and Refused`;
 }
 
 function reportsIndexPage(data) {

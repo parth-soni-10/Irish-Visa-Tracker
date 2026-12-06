@@ -15,6 +15,7 @@ import * as cheerio from 'cheerio';
 import { PDFParse } from 'pdf-parse';
 import { decisionChecksum } from './embassy-checksum.mjs';
 import { writeFileIfChanged } from './write-json.mjs';
+import { distinctReports } from './report-entries.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const DATA = path.join(ROOT, 'data');
@@ -254,8 +255,7 @@ export async function runBackfill(options = {}) {
       if (existing) Object.assign(existing, entry);
       else entries.push(entry);
     }
-    entries.sort((a, b) => String(b.report_date).localeCompare(String(a.report_date)));
-    reportIndex.offices[slug] = entries.slice(0, 100);
+    reportIndex.offices[slug] = distinctReports(entries).slice(0, 100);
 
     if (manifest && Array.isArray(manifest.offices)) {
       const summary = manifest.offices.find((officeSummary) => officeSummary.slug === slug);

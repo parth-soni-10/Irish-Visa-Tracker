@@ -13,6 +13,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { SITE_ORIGIN } from './site-config.mjs';
 import { writeFileIfChanged } from './write-json.mjs';
+import { distinctReports } from './report-entries.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July',
@@ -53,7 +54,7 @@ export function buildLastmodMap(assetsRoot = ROOT) {
     latestReportDates.push(date);
   }
   for (const [slug, entries] of Object.entries((reports && reports.offices) || {})) {
-    const dates = (Array.isArray(entries) ? entries : [])
+    const dates = distinctReports(entries)
       .map((entry) => dateOnly(entry && entry.report_date))
       .filter(Boolean)
       .sort();
@@ -70,15 +71,7 @@ export function buildLastmodMap(assetsRoot = ROOT) {
   const latestMonth = latest ? latest.slice(0, 7) : '';
   const decisionByDate = new Map();
   for (const [slug, entries] of Object.entries((reports && reports.offices) || {})) {
-    const sorted = (Array.isArray(entries) ? entries : [])
-      .filter((entry) => entry && /^\d{4}-\d{2}-\d{2}/.test(String(entry.report_date || '')))
-      .slice()
-      .sort((a, b) => String(b.report_date).localeCompare(String(a.report_date)));
-    let previous = '';
-    for (const entry of sorted) {
-      const key = [entry.decisions, entry.approved, entry.refused, entry.source_file].join('|');
-      if (key === previous) continue;
-      previous = key;
+    for (const entry of distinctReports(entries)) {
       const date = dateOnly(entry && entry.report_date);
       if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) continue;
       const day = new Date(`${date}T00:00:00Z`);
@@ -113,7 +106,7 @@ export function buildLastmodMap(assetsRoot = ROOT) {
     map.set(`/reports/${slug}`, date);
   }
   for (const [slug, entries] of Object.entries((reports && reports.offices) || {})) {
-    for (const entry of Array.isArray(entries) ? entries : []) {
+    for (const entry of distinctReports(entries)) {
       const date = dateOnly(entry && entry.report_date);
       if (date) map.set(`/reports/${slug}/${date}`, date);
     }

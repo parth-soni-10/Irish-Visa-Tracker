@@ -681,3 +681,48 @@ Do not hand-edit `sitemap.xml`; run `node tools/sitemap-lastmod.mjs --write` so 
 lastmod map stays authoritative. Do not resubmit the five entries while they are
 pending: recheck `isPending`/`lastDownloaded` with the API on 2026-12-19 and record
 the result here.
+
+## 6 December 2026: priority URL inspection
+
+The five office pages, `/irish-visa-decisions-today` and `/help` were inspected
+through the Search Console API. All seven still return **URL is unknown to
+Google** with `verdict: NEUTRAL`; no fetch, crawl or index record exists. The
+API can inspect a URL but cannot press **Request indexing**. The browser session
+for this workspace is not signed in to Search Console, so the manual request
+remains outstanding.
+
+| URL | Coverage state | Request indexing |
+| --- | --- | --- |
+| `/new-delhi-visa-decisions` | URL is unknown to Google | Pending manual request |
+| `/beijing-visa-decisions` | URL is unknown to Google | Pending manual request |
+| `/abu-dhabi-visa-decisions` | URL is unknown to Google | Pending manual request |
+| `/abuja-visa-decisions` | URL is unknown to Google | Pending manual request |
+| `/ankara-visa-decisions` | URL is unknown to Google | Pending manual request |
+| `/irish-visa-decisions-today` | URL is unknown to Google | Pending manual request |
+| `/help` | URL is unknown to Google | Pending manual request |
+
+Bing Webmaster Tools reports **0 inbound links** for the host at this check, so
+the outreach work is still the path to an external citation.
+
+## 6 December 2026: homepage description experiment
+
+The homepage description now names the six offices instead of saying only
+"all six offices": New Delhi, Beijing, Abu Dhabi, Abuja, Ankara and Dublin. The
+title, H1, URL, canonical and page body are unchanged, so the snippet is the
+only variable. This is built locally but not deployed; the live snippet changes
+only after the next production deploy.
+
+The supplied office-cluster baseline is **2.02% CTR**. The 28-day Search Console
+window checked before the change (7 November–4 December) recorded 381 clicks and
+9,072 impressions for `/` overall (4.20% CTR). Re-read the office-cluster query
+segment on **3 January 2027** and keep the description only if its CTR improves
+without average position dropping by more than two places.
+
+## 6 December 2026: report-title template
+
+The 69 report pages now use `{office} Ireland Visa Decisions — {date} — Approved and Refused`,
+with the date shortened to `3 Dec 2026`. The previous long-date suffix pushed
+42 titles to 71–75 characters; the new titles are 64–69 characters, retain the
+approved/refused query words, and give `node tools/seo-audit.mjs` no title length
+warnings. This is built locally but not deployed; the live report pages keep
+the old titles until the next production deploy.

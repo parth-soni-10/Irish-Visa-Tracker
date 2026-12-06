@@ -22,6 +22,7 @@ import { SITE_ORIGIN } from './site-config.mjs';
 import { reportSource } from './report-sources.mjs';
 import { breadcrumbNav } from './breadcrumbs.mjs';
 import { fragmentBody } from './merge-pages.mjs';
+import { distinctReports } from './report-entries.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const SITE = SITE_ORIGIN;
@@ -194,20 +195,13 @@ export function loadGrowthData(assetsRoot = ROOT) {
   const reportEntries = [];
   const generatedReportEntries = [];
   for (const slug of OFFICES) {
-    const entries = reports && reports.offices && reports.offices[slug];
     const kept = [];
-    let previous = '';
-    for (const entry of (Array.isArray(entries) ? entries : [])
-      .slice()
-      .sort((a, b) => String(b && b.report_date).localeCompare(String(a && a.report_date)))) {
+    for (const entry of distinctReports(reports && reports.offices && reports.offices[slug])) {
       const date = iso(entry && entry.report_date);
       if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) continue;
       reportEntries.push({ slug, date, entry });
       // Match the report-page generator: repeated checks of an unchanged
       // list collapse to one permalink so the hub never links a 404.
-      const key = [entry.decisions, entry.approved, entry.refused, entry.source_file].join('|');
-      if (key === previous) continue;
-      previous = key;
       kept.push({ slug, date, entry });
     }
     generatedReportEntries.push(...kept);
