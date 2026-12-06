@@ -31,7 +31,7 @@ test('the VFS page explains appointment, biometrics and the decision in order', 
 });
 
 test('the refusal guide links the Ombudsman and the official contact route', () => {
-  const page = read('after-refusal.html');
+  const page = read('content/merged/after-refusal.html');
   assert.match(page, /ombudsman\.ie/);
   assert.match(page, /does not decide visa appeals/i);
   assert.match(page, /ISD contact routes/);

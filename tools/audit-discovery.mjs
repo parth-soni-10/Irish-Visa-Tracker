@@ -14,6 +14,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+import { distinctReports } from './report-entries.mjs';
+
 import { SITE_ORIGIN } from './site-config.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -135,18 +137,7 @@ export function auditDiscovery({ distDir = path.join(ROOT, '.pages-dist'), root 
   const reports = readJson(path.join(root, 'data', 'reports', 'index.json'), { offices: {} });
   const perOffice = {};
   for (const [slug, list] of Object.entries(reports.offices || {})) {
-    const sorted = (Array.isArray(list) ? list : [])
-      .filter((entry) => entry && /^\d{4}-\d{2}-\d{2}/.test(String(entry.report_date || '')))
-      .slice()
-      .sort((a, b) => String(b.report_date).localeCompare(String(a.report_date)));
-    const dates = [];
-    let previous = '';
-    for (const entry of sorted) {
-      const key = [entry.decisions, entry.approved, entry.refused, entry.source_file].join('|');
-      if (key === previous) continue;
-      previous = key;
-      dates.push(iso(entry.report_date));
-    }
+    const dates = distinctReports(list).map((entry) => iso(entry.report_date));
     perOffice[slug] = dates;
     for (const date of dates) {
       if (!seen.has(`/reports/${slug}/${date}`)) failures.push(`report permalink missing from sitemap: /reports/${slug}/${date}`);

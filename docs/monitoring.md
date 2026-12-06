@@ -132,19 +132,18 @@ uptime job checks:
 2. `/data/freshness.json` has every office within its own `cadence_days + 1`
    limit. There is no flat maximum age: Beijing is expected to be quiet for
    weeks while New Delhi is checked daily.
-3. `/data/stamp_1g.json` has a verified 1G row for every completed UTC day
-   represented in history. Carried-forward placeholders and other stamp
-   categories do not count. A carried day remains an unresolved gap until a
-   real 1G observation for that same date exists; a later day's real row does
-   not clear it. The first completed day without a verified observation fails
-   the probe, and stays named on later probes until the gap is resolved.
+3. `/data/stamp_1g.json` has a verified 1G row within the source's weekly
+   cadence. ISD updates the renewal table weekly, normally on Monday, so
+   carried-forward placeholders between updates are expected. A carried row
+   and other stamp categories never count as a verified 1G read. The probe
+   fails only when the last verified read is older than the weekly cadence
+   plus one day of slack (eight days).
 
 The 1G workflow records a blocked final attempt as `skipped` with a warning
-rather than a failed run. The day-level alert lives here: once a UTC day ends
-without a verified observation, the next probe names the missing day instead
-of waiting for a second one, and keeps naming it after later successful days
-until a real observation for that date is recorded. Do not backfill a carried
-day from an unverified source just to silence the monitor.
+rather than a failed run. The weekly-age alert lives here: a blocked weekend
+or a few carried days do not fail the monitor, but a missed weekly update does.
+Do not backfill a carried day from an unverified source just to silence the
+monitor.
 
 A failed check marks its job failed; the single notify job opens or comments on
 one `Monitor failure` issue with the combined failure. An external uptime

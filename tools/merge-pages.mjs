@@ -1,14 +1,14 @@
 /**
  * Consolidate retired pages into one surviving page at build time.
  *
- * The generators still produce the individual pages (their bodies are the
- * content fragments), but they are no longer registered, linked or listed in
- * the sitemap. This step appends each source body as a section of the target,
- * demotes its headings so the page keeps one h1, strips the redundant page
- * navigation, deletes the retired file from the deployed tree and removes its
- * URL from the sitemap. A source marked `pointer` is not merged: the target
- * gets a short section that links to the source’s own 200 page, for content
- * that already lives on a canonical URL.
+ * The retired pages live as non-deployable bodies under content/merged (or are
+ * supplied fresh by a generator for this build), but they are no longer
+ * registered, linked or listed in the sitemap. This step appends each source
+ * body as a section of the target, demotes its headings so the page keeps one
+ * h1, strips the redundant page navigation, deletes any stale retired file
+ * from the deployed tree and removes its URL from the sitemap. A source marked
+ * `pointer` is not merged: the target gets a short section that links to the
+ * source’s own 200 page, for content that already lives on a canonical URL.
  *
  *   node tools/merge-pages.mjs --dist .pages-dist
  */
@@ -112,6 +112,14 @@ const LINK_MAP = [
 const read = (file) => fs.readFileSync(file, 'utf8');
 const write = (file, value) => fs.writeFileSync(file, value);
 
+export function fragmentBody(html) {
+  const body = /<main\b/i.test(html) ? mainInner(html) : html;
+  // A full page without a <main> is not a fragment. Returning it would merge
+  // the header, navigation and footer into the target; fail closed instead.
+  if (!/<main\b/i.test(html) && /<!doctype|<html\b|<body\b/i.test(html)) return '';
+  return stripPageNav(body);
+}
+
 function mainInner(html) {
   const start = html.indexOf('<main');
   if (start < 0) return '';
@@ -123,7 +131,7 @@ function mainInner(html) {
 
 function stripPageNav(fragment) {
   return fragment
-    .replace(/<nav class="breadcrumbs"[\s\S]*?<\/nav>\s*/g, '')
+    .replace(/<nav class="(?:breadcrumbs|page-nav)[^"]*"[\s\S]*?<\/nav>\s*/g, '')
     .replace(/<p class="page-nav"[\s\S]*?<\/p>\s*/g, '')
     .replace(/<p class="sitebar-footer-index"[\s\S]*?<\/p>\s*/g, '');
 }
@@ -181,27 +189,44 @@ function pruneSitemap(distDir) {
   return blocks.length - keep.length;
 }
 
-export function mergePages(distDir = path.join(ROOT, '.pages-dist')) {
+export function mergePages(distDir = path.join(ROOT, '.pages-dist'), options = {}) {
+  const fragmentDir = path.resolve(options.fragmentDir || path.join(ROOT, 'content', 'merged'));
+  const fragments = options.fragments || {};
   let merged = 0;
   let removed = 0;
 
   for (const { target, sources, ids, pointer } of MERGES) {
     const targetFile = path.join(distDir, target);
-    if (!fs.existsSync(targetFile)) continue;
+    if (!fs.existsSync(targetFile)) {
+      throw new Error(`merge-pages: missing target ${target}`);
+    }
     let html = read(targetFile);
     const sections = [];
     sources.forEach((source, index) => {
-      const sourceFile = path.join(distDir, source);
-      if (!fs.existsSync(sourceFile)) return;
       if (pointer) {
         sections.push(pointerSection(ids[index], pointer));
         return;
       }
-      const fragment = demoteHeadings(stripPageNav(mainInner(read(sourceFile)))).trim();
-      if (!fragment) return;
+      const sourceFile = path.join(fragmentDir, source);
+      const sourceHtml = Object.prototype.hasOwnProperty.call(fragments, source)
+        ? fragments[source]
+        : (fs.existsSync(sourceFile) ? read(sourceFile) : '');
+      if (!sourceHtml) {
+        throw new Error(`merge-pages: missing fragment ${source} for ${target}`);
+      }
+      const body = fragmentBody(sourceHtml);
+      const fragment = demoteHeadings(stripPageNav(body)).trim();
+      if (!fragment) {
+        throw new Error(`merge-pages: fragment ${source} has no body for ${target}`);
+      }
       sections.push(`    <section id="${ids[index]}" class="merged-section">\n${fragment}\n    </section>`);
-      fs.rmSync(sourceFile, { force: true });
-      removed += 1;
+      // The retired HTML no longer exists in the source or copy list, but a
+      // stale build directory may still hold it. Never leave it deployable.
+      const deployedSource = path.join(distDir, source);
+      if (fs.existsSync(deployedSource)) {
+        fs.rmSync(deployedSource, { force: true });
+        removed += 1;
+      }
     });
     if (sections.length) {
       html = html.replace(/<\/main>/, `${sections.join('\n')}\n  </main>`);

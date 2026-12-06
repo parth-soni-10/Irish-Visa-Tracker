@@ -25,6 +25,7 @@ import { injectSurfaceOg } from './surface-og.mjs';
 import { buildLastmodMap, formatLastmodResult, updateSitemap } from './sitemap-lastmod.mjs';
 import { splitSitemap } from './sitemap-index.mjs';
 import { officeAnalysis, officeAnalysisHtml } from './office-analysis.mjs';
+import { distinctReports } from './report-entries.mjs';
 import { injectDailyRecent } from './daily-recent.mjs';
 import { loadFreshness, writeFreshness, longDate, checkedStamp, timeHTML, SNAPSHOT_OFFICES } from './freshness.mjs';
 import { freshnessFooterHTML, freshnessHistoryHTML } from './freshness-ui.mjs';
@@ -83,37 +84,20 @@ const assetsToCopy = [
   'privacy.html',
   'terms.html',
   'monthly-report.html',
-  'all-pages.html',
-  'whats-new.html',
-  'after-approval.html',
-  'after-refusal.html',
   'missing-decision.html',
   'find-my-office.html',
   'bulk-tools.html',
   'my-case.html',
   'how-to-read-irish-visa-decision-list.html',
   'approved-or-refused.html',
-  'new-delhi-or-dublin.html',
-  'vfs-reference-vs-application-number.html',
   'methodology.html',
   'decisions.html',
 
   'stamp-1g-processing-dates.html',
   'visa-processing-times.html',
   'refusal-reasons.html',
-  'refusal-reasons/new-delhi.html',
-  'refusal-reasons/beijing.html',
-  'refusal-reasons/abu-dhabi.html',
-  'refusal-reasons/abuja.html',
-  'refusal-reasons/ankara.html',
-  'refusal-reasons/dublin.html',
   'wait-times.html',
-  'agent-widget.html',
   'seasonal.html',
-  'seasonal/january-intake.html',
-  'seasonal/summer-work-permits.html',
-  'seasonal/autumn-intake.html',
-  'seasonal/holiday-season.html',
   '_headers',
   '_redirects',
   '_routes.json',
@@ -813,9 +797,11 @@ function loadOfficeDecisionSummary(assetsRoot, slug) {
  * and are collapsed into one row.
  */
 function buildReportHistory(office, reports, decisionSummary = new Map()) {
-  const entries = reports && reports.offices && Array.isArray(reports.offices[office.slug])
-    ? reports.offices[office.slug]
-    : [];
+  const entries = distinctReports(
+    reports && reports.offices && Array.isArray(reports.offices[office.slug])
+      ? reports.offices[office.slug]
+      : [],
+  );
   const indexed = new Map();
   for (const entry of entries) {
     if (!entry || !/^\d{4}-\d{2}-\d{2}/.test(String(entry.report_date || ''))) continue;
@@ -952,10 +938,9 @@ function share(approved, total) {
 }
 
 function whatChangedHtml(office, reports) {
-  const entries = ((reports && reports.offices && reports.offices[office.slug]) || [])
-    .filter((entry) => /^\d{4}-\d{2}-\d{2}/.test(String(entry && entry.report_date || '')))
-    .slice()
-    .sort((a, b) => String(b.report_date).localeCompare(String(a.report_date)));
+  const entries = distinctReports(
+    (reports && reports.offices && reports.offices[office.slug]) || [],
+  );
   const latest = entries[0] || {};
   const latestDate = String(latest.report_date || office.report_date || '').slice(0, 10);
   const latestDecisions = Math.max(0, Number(latest.decisions ?? office.decisions) || 0);
@@ -1201,7 +1186,7 @@ export function injectHomepageSeo(options = {}) {
   // This variant keeps the query words and the six-office scope. The count and
   // file date stay in the description, so only the title changes for the test.
   const title = 'Ireland Visa Decisions Today — 6 Offices, Official Files';
-  const description = `Ireland visa decisions for all six offices: latest New Delhi file ${longDate(reportDate)}, ${count} decided. Search an application number.`;
+  const description = `Irish visa decisions for New Delhi, Beijing, Abu Dhabi, Abuja, Ankara and Dublin. Latest New Delhi file ${longDate(reportDate)}: ${count} decided. Search an application number.`;
   const checked = checkedStamp(office.last_success_at) || checkedStamp(reportDate);
   const nextUpdate = office.next_due_at ? longDate(office.next_due_at) : 'the next weekday';
   const freshnessLine = `<strong>Last checked:</strong> <time datetime="${escapeHtml(String(office.last_success_at || '').slice(0, 10))}">${escapeHtml(checked)}</time> &middot; <strong>Next expected New Delhi update:</strong> ${escapeHtml(nextUpdate)}, weekdays around 11:00 IST. <a href="/status">All six offices</a>.`;
@@ -1362,7 +1347,7 @@ export function injectOfficePages(options = {}) {
     // office page never shows a stale cadence or a summed cumulative file.
     const analysis = officeAnalysis(
       office.slug,
-      (reports && reports.offices && reports.offices[office.slug]) || [],
+      distinctReports((reports && reports.offices && reports.offices[office.slug]) || []),
       { checkedDate: String(canonical && (canonical.last_success_at || canonical.checked_at) || '').slice(0, 10) },
     );
     html = replaceFields(html, 'data-office-analysis', {
@@ -1987,9 +1972,11 @@ async function main() {
 
   // Fold the retired duplicate pages into their surviving surface and remove
   // them from the deployed tree and sitemap.
-  const consolidated = mergePages(distDir);
+  const consolidated = mergePages(distDir, {
+    fragments: { ...insights.fragments, ...growth.fragments },
+  });
   console.log(`Page consolidation: ${consolidated.merged} section(s) merged, ` +
-    `${consolidated.removed} retired file(s) removed, ${consolidated.sitemapRemoved} sitemap URL(s) pruned.`);
+    `${consolidated.removed} stale retired file(s) removed, ${consolidated.sitemapRemoved} sitemap URL(s) pruned.`);
 
   const citations = injectTableCitations({ distDir });
   console.log(`Table citations: ${citations.tables} table(s) in ${citations.files} file(s).`);
@@ -2059,12 +2046,7 @@ function injectHreflang({ distDir }) {
     'refusal-reasons-ankara.html',
     'refusal-reasons-dublin.html',
     'wait-times.html',
-    'agent-widget.html',
     'seasonal.html',
-    'seasonal/january-intake.html',
-    'seasonal/summer-work-permits.html',
-    'seasonal/autumn-intake.html',
-    'seasonal/holiday-season.html',
   ];
   for (const page of pages) {
     const pagePath = path.resolve(distDir, page);

@@ -24,6 +24,8 @@ import { freshnessFooterHTML, freshnessHistoryHTML } from './freshness-ui.mjs';
 import { OFFICE_SERIES_KIND } from './office-analysis.mjs';
 import { reportSource } from './report-sources.mjs';
 import { breadcrumbNav } from './breadcrumbs.mjs';
+import { fragmentBody } from './merge-pages.mjs';
+import { distinctReports } from './report-entries.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const SITE = SITE_ORIGIN;
@@ -107,6 +109,7 @@ const CONTENT_PAGES = [
     route: '/press',
     title: 'Press & citation kit | Irish Visa Decision Tracker',
     description: 'Key statistics, methodology, reusable charts, licence terms and a citation snippet for the Irish Visa Decision Tracker.',
+    retired: true,
   },
   {
     file: 'embed.html',
@@ -119,24 +122,6 @@ const CONTENT_PAGES = [
     route: '/reports',
     title: 'Ireland Visa Decision Reports — Official Archive',
     description: 'Every official Ireland visa decision report and snapshot check in the tracker archive, with counts, approval rates, checksums and source links.',
-  },
-  {
-    file: 'all-pages.html',
-    route: '/all-pages',
-    title: 'All pages | Irish Visa Decision Tracker',
-    description: 'A plain HTML index of every office page, official report, data page and guide on the Irish Visa Decision Tracker.',
-  },
-  {
-    file: 'after-approval.html',
-    route: '/after-approval',
-    title: 'Approved: what happens after an Irish visa decision',
-    description: 'What an approved Irish visa decision means, how passport return usually works, what to check on the visa, and which official sources to use before booking travel.',
-  },
-  {
-    file: 'after-refusal.html',
-    route: '/after-refusal',
-    title: 'Refused: appeal, review or reapply for an Irish visa',
-    description: 'What to check after an Irish visa refusal, how appeal rights and deadlines differ, the 2026 short-stay change, and how to reapply without relying on a generic template.',
   },
   {
     file: 'missing-decision.html',
@@ -288,26 +273,7 @@ export function officeEntries(data, slug) {
   return Array.isArray(entries) ? entries : [];
 }
 
-/**
- * Reports newest first, with repeated checks of an unchanged snapshot
- * collapsed. Dublin re-checks the same list daily, so its ten checks resolve
- * to two distinct published lists rather than ten identical pages.
- */
-export function distinctReports(entries) {
-  const sorted = entries
-    .filter((entry) => entry && /^\d{4}-\d{2}-\d{2}/.test(String(entry.report_date || '')))
-    .slice()
-    .sort((a, b) => String(b.report_date).localeCompare(String(a.report_date)));
-  const out = [];
-  let previous = '';
-  for (const entry of sorted) {
-    const key = [entry.decisions, entry.approved, entry.refused, entry.source_file].join('|');
-    if (key === previous) continue;
-    previous = key;
-    out.push(entry);
-  }
-  return out;
-}
+export { distinctReports };
 
 /** Newest-first reports paired with the prior distinct report. */
 export function reportHistory(entries) {
@@ -757,8 +723,8 @@ function studyPage(data) {
         <a class="btn" href="/data/study/approval-rates.svg">Approval chart SVG</a>
         <a class="btn" href="/data/study/monthly-volume.svg">Volume chart SVG</a>
       </p>
-      <p class="small-note">Citation: Parth Soni. (2026). <em>Irish Visa Decision Tracker: published visa decisions by office</em> (${esc(publicationDateCopy(data))}) [Data set]. ${SITE}/data-study &middot; See the <a href="/press">press and citation kit</a> for licence terms and a versioned snapshot.</p>
-      <p class="page-nav"><a href="/reports">Official report archive</a> &middot; <a href="/when-are-visa-decisions-published">Publication schedule</a> &middot; <a href="/press">Press &amp; citation</a> &middot; <a href="/status">Data status</a></p>
+      <p class="small-note">Citation: Parth Soni. (2026). <em>Irish Visa Decision Tracker: published visa decisions by office</em> (${esc(publicationDateCopy(data))}) [Data set]. ${SITE}/data-study &middot; See the <a href="/about#press">press and citation kit</a> for licence terms and a versioned snapshot.</p>
+      <p class="page-nav"><a href="/reports">Official report archive</a> &middot; <a href="/when-are-visa-decisions-published">Publication schedule</a> &middot; <a href="/about#press">Press &amp; citation</a> &middot; <a href="/status">Data status</a></p>
     </section>`;
 
   return shell({
@@ -867,17 +833,13 @@ function todayPage(data) {
   const description = 'Newest official Ireland visa decision file from each of the six offices, what changed, and the last check.' + snippetFacts;
 
   // Daily change: compare each office's newest file with its previous distinct
-  // one. Repeated snapshots (same checksum and counts) are skipped, so a
-  // re-check that returns the same list is not presented as a new decision.
-  const reportSignature = (entry) => [entry && entry.checksum, entry && entry.decisions, entry && entry.approved, entry && entry.refused, entry && entry.source_file].join('|');
+  // one. Repeated checks of the same snapshot are skipped, so a re-check that
+  // returns the same list is not presented as a new decision.
   const changeBySlug = new Map();
   for (const office of fresh) {
-    const entries = (data.reports.offices[office.slug] || [])
-      .filter((entry) => entry && /^\d{4}-\d{2}-\d{2}/.test(String(entry.report_date || '')))
-      .slice()
-      .sort((a, b) => String(b.report_date).localeCompare(String(a.report_date)));
+    const entries = distinctReports(data.reports.offices[office.slug] || []);
     const latest = entries[0] || null;
-    const previous = latest ? entries.slice(1).find((entry) => reportSignature(entry) !== reportSignature(latest)) || null : null;
+    const previous = entries[1] || null;
     changeBySlug.set(office.slug, { latest, previous });
   }
   const signed = (value) => value > 0 ? `+${num(value)}` : value < 0 ? `-${num(Math.abs(value))}` : '0';
@@ -916,15 +878,7 @@ function todayPage(data) {
   const crossOfficeDates = (() => {
     const byDate = new Map();
     for (const [slug, entries] of Object.entries((data.reports && data.reports.offices) || {})) {
-      const sorted = (Array.isArray(entries) ? entries : [])
-        .filter((entry) => entry && /^\d{4}-\d{2}-\d{2}/.test(String(entry.report_date || '')))
-        .slice()
-        .sort((a, b) => String(b.report_date).localeCompare(String(a.report_date)));
-      let previous = '';
-      for (const entry of sorted) {
-        const key = [entry.checksum, entry.decisions, entry.approved, entry.refused, entry.source_file].join('|');
-        if (key === previous) continue;
-        previous = key;
+      for (const entry of distinctReports(entries)) {
         const date = String(entry.report_date || '').slice(0, 10);
         const day = new Date(`${date}T00:00:00Z`);
         if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || day.getUTCDay() === 0 || day.getUTCDay() === 6) continue;
@@ -1069,7 +1023,7 @@ ${crossOfficeDates.map((date) => `        <li><a href="/decisions/${date}">${esc
       </p>
     </section>
 
-    <p class="small-note"><strong>Cite this page:</strong> Irish Visa Decision Tracker, “Irish visa decisions today,” ${SITE}${page.route}. <a href="/press">Citation, reuse and data downloads</a>.</p>
+    <p class="small-note"><strong>Cite this page:</strong> Irish Visa Decision Tracker, “Irish visa decisions today,” ${SITE}${page.route}. <a href="/about#press">Citation, reuse and data downloads</a>.</p>
 `;
 
   return shell({
@@ -1444,7 +1398,7 @@ function dataPage(data) {
       <h2>Reuse and citation</h2>
       <p>The underlying decisions are the publications of the Irish embassies and the Immigration Service Delivery and remain subject to their own re-use terms. The tracker’s compilation, charts and tables may be reused with attribution to the Irish Visa Decision Tracker and a link to this page. The source code is MIT licensed.</p>
       <p><strong>Cite this data:</strong> Parth Soni, <em>Irish Visa Decision Tracker: published Irish visa decisions</em> (${esc(publicationDateCopy(data))}), ${SITE}/data.</p>
-      <p>For the full method, limits and downloadable study tables, see <a href="/data-study">the data study</a> and <a href="/about#method">Method &amp; sources</a>. For press use, see the <a href="/press">press and citation kit</a>.</p>
+      <p>For the full method, limits and downloadable study tables, see <a href="/data-study">the data study</a> and <a href="/about#method">Method &amp; sources</a>. For press use, see the <a href="/about#press">press and citation kit</a>.</p>
     </section>
   `;
   return shell({
@@ -1666,7 +1620,7 @@ function embedPage(data) {
         <li><strong>Current or check status</strong> — “Current” means the newest official file passed its check; “Check status” means the office is stale, overdue or the last check failed. The label is not a promise that a newer unpublished file does not exist.</li>
         <li><strong>No personal data</strong> — application numbers never appear in the image or its URL.</li>
       </ul>
-      <p class="page-nav"><a href="/data-study">Data study</a> &middot; <a href="/press">Press &amp; citation</a> &middot; <a href="/reports">Report archive</a></p>
+      <p class="page-nav"><a href="/data-study">Data study</a> &middot; <a href="/about#press">Press &amp; citation</a> &middot; <a href="/reports">Report archive</a></p>
     </section>
     <script src="/scripts/partner-directory.js" defer></script>`;
 
@@ -1704,7 +1658,7 @@ function signed(value) {
 }
 
 function reportTitle(office, entry) {
-  return `${office.name} Ireland Visa Decisions — ${longDate(entry.report_date)} — Approved and Refused`;
+  return `${office.name} Ireland Visa Decisions — ${shortDate(entry.report_date)} — Approved and Refused`;
 }
 
 function reportsIndexPage(data) {
@@ -1777,7 +1731,7 @@ function reportsIndexPage(data) {
         </table>
       </div>
       <p class="small-note"><strong>Official sources:</strong> every row links the office’s source file or live source page where one is recorded. The archive records what each office published; a missing date is a publication gap, never a reconstructed report. Beijing and Dublin publish live snapshots: their dates are the day the tracker checked an unchanged list, not a new dated decision report. Independent and unofficial; not immigration advice.</p>
-      <nav class="page-nav related-pages" aria-label="Related pages"><strong>Related pages:</strong> <a href="/irish-visa-decisions-today">Latest Irish visa decisions today</a> &middot; <a href="/irish-visa-decisions-today#changes">What changed since the previous report</a> &middot; <a href="/data-study">Data study</a> &middot; <a href="/when-are-visa-decisions-published">Publication schedule</a> &middot; <a href="/press">Press &amp; citation</a> &middot; <a href="/status">Data status</a></nav>
+      <nav class="page-nav related-pages" aria-label="Related pages"><strong>Related pages:</strong> <a href="/irish-visa-decisions-today">Latest Irish visa decisions today</a> &middot; <a href="/irish-visa-decisions-today#changes">What changed since the previous report</a> &middot; <a href="/data-study">Data study</a> &middot; <a href="/when-are-visa-decisions-published">Publication schedule</a> &middot; <a href="/about#press">Press &amp; citation</a> &middot; <a href="/status">Data status</a></nav>
     </section>`;
 
   return shell({
@@ -1856,7 +1810,7 @@ function officeReportsPage(data, office) {
         </table>
       </div>
       <p class="small-note">${esc(office.basis)}. The report date is the file's own date or period end, not the date the tracker saw it. Every row links the official source where one is recorded. Independent and unofficial; not immigration advice.</p>
-      <nav class="page-nav related-pages" aria-label="Related pages"><strong>Related pages:</strong> <a href="${office.route}">${esc(office.name)} decisions</a> &middot; <a href="/reports">All reports</a> &middot; <a href="/data-study">Data study</a> &middot; <a href="/all-pages">All pages</a></nav>
+      <nav class="page-nav related-pages" aria-label="Related pages"><strong>Related pages:</strong> <a href="${office.route}">${esc(office.name)} decisions</a> &middot; <a href="/reports">All reports</a> &middot; <a href="/data-study">Data study</a> &middot; <a href="/">All pages</a></nav>
     </section>`;
 
   return shell({
@@ -1963,7 +1917,7 @@ function reportDetailPage(data, office, entry, prior, next) {
       <h2>How to use this page</h2>
       <p>Use the report counts to verify a published figure, or follow the source file to the office's own document. To check one application number, use <a href="/visa?tab=search&amp;office=${office.slug}">office search</a> with the number from your receipt.</p>
       <p>A missing number is not a refusal. The report records decisions, not passport collection, and the official document remains the authority.</p>
-      <nav class="page-nav related-pages" aria-label="Related pages"><strong>Related pages:</strong> <a href="/reports/${office.slug}">${esc(office.name)} report archive</a> &middot; <a href="${office.route}">${esc(office.name)} office page</a> &middot; <a href="/reports">All reports</a> &middot; <a href="/irish-visa-decisions-today#changes">What changed since the previous report</a> &middot; <a href="/data-study">Data study</a> &middot; <a href="/all-pages">All pages</a></nav>
+      <nav class="page-nav related-pages" aria-label="Related pages"><strong>Related pages:</strong> <a href="/reports/${office.slug}">${esc(office.name)} report archive</a> &middot; <a href="${office.route}">${esc(office.name)} office page</a> &middot; <a href="/reports">All reports</a> &middot; <a href="/irish-visa-decisions-today#changes">What changed since the previous report</a> &middot; <a href="/data-study">Data study</a> &middot; <a href="/">All pages</a></nav>
     </section>`;
 
   return shell({
@@ -2228,8 +2182,9 @@ function appendSitemap(distDir, additions) {
  */
 export function buildInsightPages(options = {}) {
   const assetsRoot = path.resolve(options.assetsRootDir || ROOT);
+  const sourceDir = path.resolve(options.writeSourceDir || assetsRoot);
   const distDir = path.resolve(options.distDir || path.join(ROOT, '.pages-dist'));
-  const outDir = options.writeSource ? ROOT : distDir;
+  const outDir = options.writeSource ? sourceDir : distDir;
   const data = loadInsightData(assetsRoot);
   const stats = latestStats(data);
   const asOf = stats.latestDate || String(data.meta.fileDate || '').slice(0, 10);
@@ -2242,7 +2197,6 @@ export function buildInsightPages(options = {}) {
     'data.html': dataPage(data),
     'data-study.html': studyPage(data),
     'when-are-visa-decisions-published.html': schedulePage(data),
-    'press.html': pressPage(data),
     'embed.html': embedPage(data),
     'reports.html': reportsIndexPage(data),
   };
@@ -2261,6 +2215,14 @@ export function buildInsightPages(options = {}) {
       file === 'when-are-visa-decisions-published.html',
       file === 'irish-visa-decisions-today.html' ? todayFooter : footer,
     ));
+  }
+  // /press is retired and 301s to /about#press. Keep its body as a merge
+  // source only; it must never be written as a standalone route again.
+  const fragments = {
+    'press.html': withFooter(pressPage(data)),
+  };
+  if (options.writeSource) {
+    writeFile(path.join(sourceDir, 'content', 'merged', 'press.html'), `${fragmentBody(fragments['press.html'])}\n`);
   }
 
   let reportPages = 0;
@@ -2298,6 +2260,7 @@ export function buildInsightPages(options = {}) {
   if (!options.writeSource) {
     const additions = [
       ...CONTENT_PAGES
+        .filter((page) => !page.retired)
         .map((page) => ({ loc: `${SITE}${page.route}`, lastmod: asOf })),
       { loc: `${SITE}/reports`, lastmod: archive.latest || asOf },
       ...data.offices.map((office) => ({ loc: `${SITE}/reports/${office.slug}`, lastmod: String(office.report_date || asOf).slice(0, 10) })),
@@ -2309,6 +2272,7 @@ export function buildInsightPages(options = {}) {
   return {
     outDir,
     pages: Object.keys(pages),
+    fragments,
     reportPages,
     badges: data.offices.filter((office) => Number(office.decisions) > 0).length + 1,
     sitemapAdded,

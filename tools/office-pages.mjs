@@ -825,7 +825,7 @@ ${schemaFor(office)}
       </ul>
     </section>
 
-    <p class="small-note"><strong>Cite this page:</strong> Irish Visa Decision Tracker, “${office.name} visa decisions,” ${SITE}${office.route}. Updated ${longDate(f.latest)}. <a href="/press">Citation and reuse</a> · <a href="/data-study">Data study</a>.</p>
+    <p class="small-note"><strong>Cite this page:</strong> Irish Visa Decision Tracker, “${office.name} visa decisions,” ${SITE}${office.route}. Updated ${longDate(f.latest)}. <a href="/about#press">Citation and reuse</a> · <a href="/data-study">Data study</a>.</p>
 
     ${faqSection(office)}
 

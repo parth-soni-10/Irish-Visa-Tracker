@@ -105,8 +105,8 @@ jobs:
       # After 18:00, a blocked final attempt (including Save Page Now being
       # unavailable or refused) is recorded as a skipped attempt with a
       # warning, so a red run means real breakage. This job does not go red for
-      # an upstream block, however long it lasts; the monitor alerts as soon as
-      # one completed UTC day has no verified observation.
+      # an upstream block, however long it lasts; the monitor alerts when the
+      # last verified read is older than the weekly cadence plus one day.
       - name: Run Stamp 1G tracker
         id: track
         if: github.event_name != 'workflow_dispatch' || inputs.processing_date == ''

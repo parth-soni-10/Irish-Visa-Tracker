@@ -367,6 +367,85 @@ test('Dublin accepts a later capture on the same report date', async () => {
   }
 });
 
+test('an unchanged Dublin snapshot does not add a second report-index date', async () => {
+  const state = setup();
+  const rows = [
+    { date: '2026-11-30', number: '12345678', decision: 'Approved', embassy: 'dublin', date_basis: 'fetched' },
+    { date: '2026-11-30', number: '87654321', decision: 'Refused', embassy: 'dublin', date_basis: 'fetched' }
+  ];
+  fs.writeFileSync(
+    path.join(state.dataDir, 'embassy-dublin.json'),
+    JSON.stringify({
+      decisions: rows,
+      report_date: '2026-11-30',
+      fetched_at: '2026-11-30T10:19:32.968Z',
+      data_status: 'official'
+    })
+  );
+  state.reportIndex.offices.dublin = [{
+    report_date: '2026-11-30',
+    fetched_at: '2026-11-30T10:19:32.968Z',
+    decisions: 2,
+    approved: 1,
+    refused: 1,
+    source_file: DUBLIN.page,
+    checksum: '1234567890abcdef'
+  }];
+  const ctx = {
+    ...context(state, '', {}),
+    fetchPage: async () => {
+      throw new Error('HTTP 403 for https://example.test/dublin/visa-decisions/');
+    },
+    fetchArchivedPage: async () => ({ html: DUBLIN_HTML, capturedAt: '2026-12-01T12:00:00.000Z' })
+  };
+
+  try {
+    const summary = await ingestOffice('dublin', DUBLIN, ctx);
+
+    assert.equal(summary.report_date, '2026-11-30', 'a re-check keeps the published snapshot date');
+    assert.equal(state.reportIndex.offices.dublin.length, 1, 'the check created a second report date');
+    assert.equal(state.reportIndex.offices.dublin[0].report_date, '2026-11-30');
+  } finally {
+    fs.rmSync(state.dir, { recursive: true, force: true });
+  }
+});
+
+test('a live unchanged Dublin read keeps one report-index date', async () => {
+  const state = setup();
+  const rows = [
+    { date: '2026-11-30', number: '12345678', decision: 'Approved', embassy: 'dublin', date_basis: 'fetched' },
+    { date: '2026-11-30', number: '87654321', decision: 'Refused', embassy: 'dublin', date_basis: 'fetched' }
+  ];
+  fs.writeFileSync(
+    path.join(state.dataDir, 'embassy-dublin.json'),
+    JSON.stringify({
+      decisions: rows,
+      report_date: '2026-11-30',
+      fetched_at: '2026-11-30T10:19:32.968Z',
+      data_status: 'official'
+    })
+  );
+  state.reportIndex.offices.dublin = [{
+    report_date: '2026-11-30',
+    fetched_at: '2026-11-30T10:19:32.968Z',
+    decisions: 2,
+    approved: 1,
+    refused: 1,
+    source_file: DUBLIN.page,
+    checksum: '1234567890abcdef'
+  }];
+
+  try {
+    const summary = await ingestOffice('dublin', DUBLIN, context(state, DUBLIN_HTML, {}));
+
+    assert.equal(summary.report_date, '2026-11-30', 'a live re-check re-dated an unchanged snapshot');
+    assert.equal(state.reportIndex.offices.dublin.length, 1, 'the live check created a second report date');
+    assert.equal(state.reportIndex.offices.dublin[0].report_date, '2026-11-30');
+  } finally {
+    fs.rmSync(state.dir, { recursive: true, force: true });
+  }
+});
+
 test('Dublin requests Save Page Now when the newest archive capture is older', async () => {
   const state = setup();
   fs.writeFileSync(
