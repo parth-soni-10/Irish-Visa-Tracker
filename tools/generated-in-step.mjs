@@ -88,6 +88,7 @@ export function ownerOf(file) {
   if (file === 'data/wikidata-proposal.json') return 'wikidata-proposal';
   if (file.startsWith('data/')) return 'a data generator';
   if (file === 'status.html') return 'status-sync';
+  if (file.startsWith('functions/')) return 'deploy-pages';
   if (file.endsWith('-visa-decisions.html')) return 'office-pages';
   if (file.startsWith('monthly-report')) return 'monthly-pages';
   if (

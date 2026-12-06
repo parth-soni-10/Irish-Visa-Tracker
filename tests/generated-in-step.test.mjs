@@ -42,6 +42,7 @@ test('a stale file names the generator that owns it', () => {
   assert.equal(ownerOf('monthly-report/2026-11.html'), 'monthly-pages');
   assert.equal(ownerOf('reports/dublin.html'), 'insight-pages');
   assert.equal(ownerOf('data-study.html'), 'insight-pages');
+  assert.equal(ownerOf('functions/_content-dates.js'), 'deploy-pages');
   assert.equal(ownerOf('irish-visa-decisions-today.html'), 'insight-pages');
   assert.equal(ownerOf('decisions/2026-11-13.html'), 'growth-pages');
 });
