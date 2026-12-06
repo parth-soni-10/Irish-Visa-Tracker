@@ -4,29 +4,31 @@
  *
  * The repository commits the output of the daily data pipeline (office pages,
  * insight pages, growth pages, report permalinks, decision date pages, monthly
- * reports, the sitemap, the derived data files, the README facts and the build
- * audit) so a checkout is servable without a build step. That only works while
- * the copies match the generators. A generator change that is not regenerated
- * leaves the committed page describing the old site, and nothing fails,
- * because the PR test job regenerates before it tests.
+ * reports, the sitemap, the derived data files, the README facts, the build
+ * audit and the Wikidata proposal) so a checkout is servable without a build
+ * step. That only works while the copies match the generators. A generator
+ * change that is not regenerated leaves the committed page describing the old
+ * site, and nothing fails, because the PR test job regenerates before it tests.
  *
  * This runs the generation on a clean checkout and fails when a tracked file
- * would change. Two stamps legitimately move on every run and are compared
- * with their values masked:
+ * would change. Two things keep the comparison deterministic:
  *
- *   data/anomalies.json              "generated_at"
- *   irish-visa-decisions-today.html  "Page built: <time> ... Dublin time"
+ *  - The regeneration is pinned to the committed today page's build moment
+ *    (`GENERATED_NOW`), so a check run after Dublin midnight does not report a
+ *    day-relative page as stale.
+ *  - `data/anomalies.json`'s `generated_at` is masked; it is a run stamp, not
+ *    content.
  *
- * Everything else is content. A failure means the artifacts are stale; the fix
- * is `npm run rebuild:pages` (or `node tools/generated-in-step.mjs --write`)
- * and committing the result, never editing the artifact by hand.
+ * A failure means the artifacts are stale. The fix is `npm run rebuild:pages`
+ * (or `node tools/generated-in-step.mjs --write`) and committing the result,
+ * never editing the artifact by hand.
  *
  * Not covered on purpose:
  *   - assets/social/*.png: canvas renders with the host's fonts, so the bytes
  *     are not portable; refresh them with `npm run social:cards`.
- *   - docs/scorecards, docs/community, docs/newsletter, docs/outreach and
- *     data/wikidata-proposal.json: point-in-time publications, regenerated on
- *     their own cadence rather than tracking every data commit.
+ *   - docs/scorecards, docs/community, docs/newsletter and docs/outreach:
+ *     point-in-time publications, regenerated on their own cadence rather than
+ *     tracking every data commit.
  *
  *   node tools/generated-in-step.mjs          # check; exit 1 when stale
  *   node tools/generated-in-step.mjs --write  # regenerate and leave it staged
@@ -38,15 +40,17 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const TODAY_PAGE = 'irish-visa-decisions-today.html';
 
 /** Everything that must track the committed data and sources. */
 const STEPS = [
-  { name: 'pages', command: 'npm run rebuild:pages' },
-  { name: 'readme', command: 'node tools/readme-facts.mjs --write' },
-  { name: 'audit', command: 'node tools/build-audit.mjs --write' },
+  'npm run rebuild:pages',
+  'node tools/readme-facts.mjs --write',
+  'node tools/build-audit.mjs --write',
+  'node tools/wikidata-proposal.mjs --write',
 ];
 
-/** Stamps that legitimately move between two runs on the same data. */
+/** Stamps that are run metadata, not content. */
 const VOLATILE = [
   [/"generated_at":\s*"[^"]*"/g, '"generated_at": "<stamp>"'],
   [
@@ -56,8 +60,8 @@ const VOLATILE = [
 ];
 
 /**
- * Mask the stamps that are expected to change on every run, and normalise line
- * endings so a Windows checkout is not reported as stale.
+ * Mask the stamps that are run metadata, and normalise line endings so a
+ * Windows checkout is not reported as stale.
  */
 export function normalizeGenerated(input) {
   let text = String(input).replace(/\r\n/g, '\n');
@@ -67,15 +71,26 @@ export function normalizeGenerated(input) {
   return text;
 }
 
+/** The moment the committed today page was generated, if it records one. */
+export function buildStampOf(html) {
+  const match = /<strong>Page built:<\/strong> <time datetime="([^"]+)">/.exec(String(html));
+  return match && !Number.isNaN(Date.parse(match[1])) ? match[1] : null;
+}
+
 /** Files the generators own, used only to make the failure message actionable. */
 export function ownerOf(file) {
   if (file === 'README.md') return 'readme-facts';
   if (file === 'data/build-audit.json') return 'build-audit';
+  if (file === 'data/wikidata-proposal.json') return 'wikidata-proposal';
   if (file.startsWith('data/')) return 'a data generator';
   if (file === 'status.html') return 'status-sync';
   if (file.endsWith('-visa-decisions.html')) return 'office-pages';
   if (file.startsWith('monthly-report')) return 'monthly-pages';
-  if (file.startsWith('reports/') || file === 'reports.html' || file.startsWith('badges/')) {
+  if (
+    file.startsWith('reports/')
+    || file.startsWith('badges/')
+    || ['reports.html', 'data-study.html', 'data.html', 'embed.html', TODAY_PAGE].includes(file)
+  ) {
     return 'insight-pages';
   }
   return 'growth-pages';
@@ -115,7 +130,9 @@ function headContent(file) {
 
 function sameAfterNormalizing(file) {
   const head = headContent(file);
-  const worktree = fs.readFileSync(path.join(ROOT, file));
+  const full = path.join(ROOT, file);
+  if (!head || !fs.existsSync(full)) return false;
+  const worktree = fs.readFileSync(full);
   if (head.equals(worktree)) return true;
   // Binary artifacts have no stamps to mask; a byte difference is a difference.
   if (head.includes(0) || worktree.includes(0)) return false;
@@ -123,9 +140,12 @@ function sameAfterNormalizing(file) {
 }
 
 function regenerate() {
+  const head = headContent(TODAY_PAGE);
+  const pinned = head ? buildStampOf(head.toString('utf8')) : null;
+  const env = { ...process.env, ...(pinned ? { GENERATED_NOW: pinned } : {}) };
   const started = Date.now();
-  for (const step of STEPS) {
-    execSync(step.command, { cwd: ROOT, stdio: 'pipe', encoding: 'utf8' });
+  for (const command of STEPS) {
+    execSync(command, { cwd: ROOT, stdio: 'pipe', encoding: 'utf8', env });
   }
   return Date.now() - started;
 }
@@ -141,6 +161,27 @@ function restore(entries, preexisting) {
   }
 }
 
+function classify(entries, preexisting) {
+  const stale = [];
+  const volatile = [];
+  for (const entry of entries) {
+    if (entry.xy.includes('?')) {
+      if (preexisting.has(entry.file)) continue;
+      stale.push(`${entry.file} (${ownerOf(entry.file)}) — new file the generator creates`);
+      continue;
+    }
+    const exists = fs.existsSync(path.join(ROOT, entry.file));
+    if (!exists) {
+      stale.push(`${entry.file} (${ownerOf(entry.file)}) — the generator deletes it`);
+    } else if (sameAfterNormalizing(entry.file)) {
+      volatile.push(entry.file);
+    } else {
+      stale.push(`${entry.file} (${ownerOf(entry.file)})`);
+    }
+  }
+  return { stale, volatile };
+}
+
 function main() {
   const write = process.argv.includes('--write');
   if (!write && !worktreeIsClean()) {
@@ -154,8 +195,24 @@ function main() {
   const preexisting = new Set(
     statusEntries().filter((entry) => entry.xy.includes('?')).map((entry) => entry.file),
   );
-  const elapsed = regenerate();
-  const after = statusEntries();
+
+  let elapsed = 0;
+  let result = { stale: [], volatile: [] };
+  let after = [];
+  try {
+    elapsed = regenerate();
+    after = statusEntries();
+    if (!write) result = classify(after, preexisting);
+  } finally {
+    if (!write) {
+      try {
+        after = statusEntries();
+      } catch {
+        // Keep the entries we already have; restoring them is still correct.
+      }
+      restore(after, preexisting);
+    }
+  }
 
   if (write) {
     const touched = after.filter(
@@ -170,42 +227,23 @@ function main() {
     return;
   }
 
-  const stale = [];
-  const volatile = [];
-  for (const entry of after) {
-    if (entry.xy.includes('?')) {
-      if (preexisting.has(entry.file)) continue;
-      stale.push({ file: entry.file, reason: 'untracked output' });
-      continue;
-    }
-    if (sameAfterNormalizing(entry.file)) {
-      volatile.push(entry.file);
-    } else {
-      stale.push({ file: entry.file, reason: 'content differs' });
-    }
-  }
-
-  restore(after, preexisting);
-
-  if (!stale.length) {
-    const note = volatile.length
-      ? `; ${volatile.length} stamp-only update(s) ignored (${volatile.join(', ')})`
+  if (!result.stale.length) {
+    const note = result.volatile.length
+      ? `; ${result.volatile.length} stamp-only update(s) ignored (${result.volatile.join(', ')})`
       : '';
     console.log(`generated-in-step: ${after.length} file(s) regenerated, all in step${note}.`);
     return;
   }
 
   console.error(
-    `generated-in-step: ${stale.length} committed artifact(s) are not what the generators produce.`,
+    `generated-in-step: ${result.stale.length} committed artifact(s) are not what the generators produce.`,
   );
-  for (const item of stale) {
-    console.error(`  ${item.file} (${ownerOf(item.file)})`);
-  }
+  for (const line of result.stale) console.error(`  ${line}`);
   console.error(
     '\nFix: run `npm run rebuild:pages` (or `node tools/generated-in-step.mjs --write`),'
       + ' then commit the regenerated files. Do not edit them by hand.',
   );
-  process.exit(1);
+  process.exitCode = 1;
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {

@@ -63,6 +63,24 @@ strict about generated files, optional credentials or moving action versions.
 - `tests/workflow-syntax.test.mjs` is the guard against a startup failure: it
   parses every workflow, requires a SHA pin and rejects `pull_request_target`.
 
+## What is generated, and what watches it
+
+| Artifact | Generator | Kept in step by |
+| --- | --- | --- |
+| Six office pages (`*-visa-decisions.html`) | `tools/office-pages.mjs` | `npm run check:generated` |
+| Insight pages (`reports/*.html`, `reports.html`, `data-study.html`, `data.html`, `embed.html`, `irish-visa-decisions-today.html`, `badges/*.svg`) | `tools/insight-pages.mjs` | `npm run check:generated` |
+| Growth pages (`decisions/*.html`, the date pages, the eight guide pages) | `tools/growth-pages.mjs` | `npm run check:generated` |
+| Monthly reports (`monthly-report*.html`) | `tools/monthly-pages.mjs` | `npm run check:generated` |
+| `sitemap.xml` lastmod | `tools/sitemap-lastmod.mjs` | `npm run check:generated` |
+| Derived data (`freshness.json`, `stream-freshness.json`, `run-slo.json`, `ingest-*.json`, `anomalies.json`, `search_index.json`, `cohort-analysis.json`, `country-pages.json`, `verified-summaries.json`, `design-tokens.json`, `data-science.json`) | `freshness`, `reliability`, `anomaly-check`, `build-search-index`, `cohort-analysis`, `country-pages`, `verified-summaries`, `design-tokens`, `data-science` | `npm run check:generated` |
+| `README.md` data facts | `tools/readme-facts.mjs` | `npm run check:generated` and the scrape job |
+| `data/build-audit.json` | `tools/build-audit.mjs` | `npm run check:generated` |
+| `data/wikidata-proposal.json` | `tools/wikidata-proposal.mjs` | `npm run check:generated` |
+| `status.html`, `functions/_content-dates.js`, `functions/_csp-inline-style.js` | `tools/deploy-pages.mjs`, `tools/status-sync.mjs` | `Build leaves the tree clean` |
+| The shared header and footer in every page | `tools/site-chrome.mjs` | `site-chrome.mjs --check` in the build |
+| `assets/social/*.png` | `tools/social-cards.mjs` | manual `npm run social:cards`; the bytes depend on host fonts |
+| `docs/scorecards`, `docs/community`, `docs/newsletter`, `docs/outreach` | `scorecard`, `community-update`, `newsletter`, `outreach-drafts` | their own cadence, not every data commit |
+
 ## Remaining external causes
 
 - The Cloudflare token needs **Account Analytics: Read** before the field gate
