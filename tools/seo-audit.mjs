@@ -37,7 +37,10 @@ const textOf = (html) => html
 // but not both: the date is frozen when the page is built and disagrees with
 // the promise as soon as the index serves the page a day later. This is the
 // homepage regression: "Today" in the title, a file date in the description.
-const MONTH = '(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Sept|Oct|Nov|Dec)[a-z]*\\.?';
+// Full names first, then abbreviations, each anchored to the whole token: a
+// prefix match would read "decisions" as "Dec" and treat "Decisions 2026" as
+// a date.
+const MONTH = '(?:January|February|March|April|May|June|July|August|September|October|November|December|Jan|Feb|Mar|Apr|Jun|Jul|Aug|Sep|Sept|Oct|Nov|Dec)\\.?';
 const FIXED_DATE = new RegExp(
   `\\b\\d{1,2}\\s+${MONTH}\\s+\\d{4}\\b|\\b${MONTH}\\s+\\d{4}\\b|\\b\\d{4}-\\d{2}-\\d{2}\\b`,
   'i',
@@ -47,9 +50,12 @@ const RECENCY = /\b(today|tonight|this month|this week|right now|currently|curre
 // Compare snippet wording, not its data: two offices can legitimately share a
 // reporting period or a count, so month names and numbers are dropped before a
 // shared run is measured. What is left is the sentence the page reuses.
-const DATE_WORD = /^(?:jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec)[a-z]*$/;
+const DATE_WORD = /^(?:january|february|march|april|may|june|july|august|september|october|november|december|jan|feb|mar|apr|jun|jul|aug|sep|sept|oct|nov|dec)$/;
 const wordsOf = (value) => value.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim().split(' ')
-  .filter((word) => word && !/^\d+$/.test(word) && !DATE_WORD.test(word));
+  .filter(Boolean)
+  // Keep a break where a count or month was: deleting the token would join the
+  // words on either side into a run the page never wrote.
+  .map((word) => (/^\d+$/.test(word) || DATE_WORD.test(word) ? null : word));
 
 /** Longest run of consecutive words two snippets share, and the shared words. */
 function sharedRun(a, b) {
@@ -58,11 +64,23 @@ function sharedRun(a, b) {
   const row = new Array(b.length + 1).fill(0);
   for (let i = 1; i <= a.length; i += 1) {
     for (let j = b.length; j >= 1; j -= 1) {
-      row[j] = a[i - 1] === b[j - 1] ? row[j - 1] + 1 : 0;
+      row[j] = a[i - 1] && a[i - 1] === b[j - 1] ? row[j - 1] + 1 : 0;
       if (row[j] > best) { best = row[j]; end = i; }
     }
   }
-  return { length: best, phrase: a.slice(end - best, end).join(' ') };
+  return { length: best, phrase: a.slice(end - best, end).filter(Boolean).join(' ') };
+}
+
+/** The longest run across every description variant a page carries. */
+function maxSharedRun(a, b) {
+  let best = { length: 0, phrase: '' };
+  for (const left of a) {
+    for (const right of b) {
+      const run = sharedRun(left, right);
+      if (run.length > best.length) best = run;
+    }
+  }
+  return best;
 }
 
 // Date-permalink pages are deliberately templated (one page per report date),
@@ -92,6 +110,7 @@ export function auditSeo(distDir = path.join(ROOT, '.pages-dist')) {
     const genericAnchors = [...html.matchAll(/<a\b[^>]*>([^<]{0,30})<\/a>/gi)]
       .filter((match) => /^(here|read more|click here|learn more|more)$/i.test(match[1].trim())).length;
     const rel = path.relative(distDir, file).split(path.sep).join('/');
+    const titleWords = wordsOf(title).slice(0, 5);
     return {
       file: rel,
       route,
@@ -101,7 +120,8 @@ export function auditSeo(distDir = path.join(ROOT, '.pages-dist')) {
       ogDescription,
       twitterTitle,
       twitterDescription,
-      descriptionWords: wordsOf(description),
+      descriptionWords: [description, ogDescription, twitterDescription].map(wordsOf).filter((words) => words.length),
+      titleKey: titleWords.length === 5 && titleWords.every(Boolean) ? titleWords.join(' ') : '',
       archive: isArchivePage(rel),
       canonical,
       noindex: /noindex/i.test(robots),
@@ -142,10 +162,11 @@ export function auditSeo(distDir = path.join(ROOT, '.pages-dist')) {
     ].filter(([, value]) => value);
     const claim = snippets.find(([, value]) => RECENCY.test(value));
     if (claim) {
-      const word = claim[1].match(RECENCY)[0];
+      const [claimField, claimText] = claim;
+      const word = claimText.match(RECENCY)[0];
       for (const [field, value] of snippets) {
         const date = value.match(FIXED_DATE);
-        if (date) failures.push(`${page.file}: ${field} promises "${word}" but carries the fixed date "${date[0]}"`);
+        if (date) failures.push(`${page.file}: ${claimField} promises "${word}" but ${field} carries the fixed date "${date[0]}"`);
       }
     }
     if (page.description && !errorPage) {
@@ -176,12 +197,21 @@ export function auditSeo(distDir = path.join(ROOT, '.pages-dist')) {
   // Two pages that repeat the same sentence target one phrase with two URLs.
   // Counts and months are removed first, so sharing a reporting period is not
   // enough; a run of ten remaining words is a copied sentence, not vocabulary.
+  // Every description variant counts: a copied OG or Twitter description is
+  // the same problem as a copied meta description.
   const indexable = pages.filter((page) => !page.noindex && !page.archive && page.description);
+  const titlePrefixes = new Map();
+  for (const page of indexable) {
+    if (!page.titleKey) continue;
+    if (titlePrefixes.has(page.titleKey)) {
+      failures.push(`${page.file}: title shares a five-word prefix with ${titlePrefixes.get(page.titleKey)}: "${page.titleKey}"`);
+    } else titlePrefixes.set(page.titleKey, page.file);
+  }
   const reported = new Set();
   for (let i = 0; i < indexable.length; i += 1) {
     for (let j = i + 1; j < indexable.length; j += 1) {
       if (reported.has(indexable[i].file)) break;
-      const { length, phrase } = sharedRun(indexable[i].descriptionWords, indexable[j].descriptionWords);
+      const { length, phrase } = maxSharedRun(indexable[i].descriptionWords, indexable[j].descriptionWords);
       if (length >= 10) {
         reported.add(indexable[i].file);
         failures.push(`${indexable[i].file}: description shares ${length} words with ${indexable[j].file}: "${phrase}"`);

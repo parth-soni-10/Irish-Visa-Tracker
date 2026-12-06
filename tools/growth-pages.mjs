@@ -306,7 +306,7 @@ function irishVisaDecisionDates2026Page(data, archives) {
   const byMonth = new Map();
   const monthFor = (date) => {
     const key = String(date).slice(0, 7);
-    if (!byMonth.has(key)) byMonth.set(key, { reports: [], datePages: [] });
+    if (!byMonth.has(key)) byMonth.set(key, { reports: [] });
     return byMonth.get(key);
   };
   for (const item of data.generatedReportEntries) {
@@ -314,20 +314,9 @@ function irishVisaDecisionDates2026Page(data, archives) {
     if (!date.startsWith('2026-')) continue;
     monthFor(date).reports.push(item);
   }
-  for (const archive of archives) {
-    const date = iso(archive.date);
-    if (!date.startsWith('2026-')) continue;
-    monthFor(date).datePages.push(archive);
-  }
   const months = [...byMonth.keys()].sort().reverse();
   const monthSections = months.map((key) => {
     const group = byMonth.get(key);
-    const datePages = group.datePages
-      .slice()
-      .sort((a, b) => b.date.localeCompare(a.date));
-    const datePageList = datePages.length
-      ? `<ul class="study-list">${datePages.map((archive) => `<li><a href="/decisions/${archive.date}">${esc(longDate(archive.date))}</a> — ${num(archive.total)} decisions across ${archive.reports.length} office${archive.reports.length === 1 ? '' : 's'}.</li>`).join('\n')}</ul>`
-      : '<p class="small-note">No date in this month clears the quality-gated date-page threshold.</p>';
     const officeSections = OFFICES.map((slug) => {
       const office = data.bySlug.get(slug);
       const reports = group.reports
@@ -340,8 +329,6 @@ function irishVisaDecisionDates2026Page(data, archives) {
     }).filter(Boolean).join('\n');
     return `<section>
       <h2>${esc(monthLabel(key))}</h2>
-      <h3>Quality-gated date pages</h3>
-      ${datePageList}
       <h3>Dated reports by office</h3>
       ${officeSections || '<p class="small-note">No dated office reports in this month.</p>'}
     </section>`;
@@ -351,12 +338,12 @@ function irishVisaDecisionDates2026Page(data, archives) {
     { name: 'Home', href: '/' },
     { name: 'Irish visa decision dates 2026' },
   ])}
-    <p class="page-kicker">2026 archive</p>
+    <p class="page-kicker">2026 report index</p>
     <h1>Irish visa decision dates 2026</h1>
-    <p class="page-meta">${num(archives.length)} date pages &bull; ${num(reportCount)} dated reports &bull; Six offices</p>
-    <p class="page-lede">This archive links the quality-gated date pages and every dated official report in 2026, grouped by month and office. It answers which dates have published decisions, which office published them, and where the source report is. A date is the report’s publication date or period end, not necessarily the day an individual application was decided. A missing date is a publication gap, not a refusal.</p>
+    <p class="page-meta">${num(reportCount)} dated reports &bull; ${num(archives.length)} date pages &bull; Six offices</p>
+    <p class="page-lede">Every dated official Irish visa report in 2026, grouped by month and office, with the decision count and source link for each file. The quality-gated weekday date pages — one per day with at least 10 decisions — are in the <a href="/decisions">date archive</a>. A date is the report’s publication date or period end, not necessarily the day an individual application was decided. A missing date is a publication gap, not a refusal.</p>
     <div class="study-grid">
-      <div class="study-stat"><span class="status-kicker">Date pages</span><strong>${num(archives.length)}</strong><span>Weekdays with at least 10 decisions</span></div>
+      <div class="study-stat"><span class="status-kicker">Date pages</span><strong>${num(archives.length)}</strong><span>In the weekday archive</span></div>
       <div class="study-stat"><span class="status-kicker">Dated reports</span><strong>${num(reportCount)}</strong><span>Linked to their office and month</span></div>
       <div class="study-stat"><span class="status-kicker">Offices</span><strong>6</strong><span>With published decision files</span></div>
     </div>
@@ -364,7 +351,7 @@ function irishVisaDecisionDates2026Page(data, archives) {
     <section>
       <h2>What the dates mean</h2>
       <ul class="study-list">
-        <li><strong>Date pages</strong> group every office report whose own publication date matches the date, but only for weekdays with at least 10 decisions.</li>
+        <li><strong>Date pages</strong> group every office report whose own publication date matches the date, but only for weekdays with at least 10 decisions. They live in the <a href="/decisions">date archive</a>; this page indexes the reports themselves.</li>
         <li><strong>Dated reports</strong> link the exact report page for each office file. New Delhi’s file date is the official-file date; weekly reports use their period-end date.</li>
         <li><strong>Decision date</strong> is the date attached to a published row when the office provides one. It can differ from the report date, especially for weekly reports.</li>
         <li><strong>A missing date</strong> means no report cleared the archive threshold or no file was published. It is not evidence that an application was refused.</li>
@@ -373,8 +360,8 @@ function irishVisaDecisionDates2026Page(data, archives) {
     </section>`;
   return shell({
     route: '/irish-visa-decision-dates-2026',
-    title: 'Irish Visa Decision Dates 2026 — Archive by Month and Office',
-    description: 'Every quality-gated Irish visa decision date page and dated official report in 2026, grouped by month and office, with source links.',
+    title: 'Irish Visa Decision Dates 2026 — Report Index by Month and Office',
+    description: 'Every dated Irish visa report published in 2026, month by month and office by office, with decision counts and source links; the weekday date pages live in the archive.',
     body,
     jsonLd: {
       '@context': 'https://schema.org',

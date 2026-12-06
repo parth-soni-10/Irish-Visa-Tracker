@@ -87,10 +87,12 @@ test("the growth hub has a plain link path and a quality-gated date archive (+2 
 
   const datesArchive = await readFile(path.join(dist, 'irish-visa-decision-dates-2026.html'), 'utf8');
   assert.match(datesArchive, /Irish visa decision dates 2026/);
-  assert.match(datesArchive, /Quality-gated date pages/);
   assert.match(datesArchive, /Dated reports by office/);
   assert.match(datesArchive, /November 2026/);
-  assert.match(datesArchive, /\/decisions\/2026-11-23/);
+  // The report index points at the weekday archive instead of repeating its
+  // date-page list, so the two pages no longer list the same leaves.
+  assert.match(datesArchive, /href="\/decisions"/);
+  assert.doesNotMatch(datesArchive, /\/decisions\/2026-11-23/);
   assert.match(datesArchive, /\/reports\/new-delhi\/2026-11-23/);
 })(t);
   await (async (t) => {

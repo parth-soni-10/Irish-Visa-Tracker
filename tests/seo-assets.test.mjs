@@ -12,13 +12,15 @@ test('the built pages pass the SEO invariants', () => {
   const { failures, warnings } = auditSeo();
   assert.deepEqual(failures, []);
   assert.deepEqual(warnings.filter((warning) => /title is \d+ chars/.test(warning)), []);
+  assert.deepEqual(warnings.filter((warning) => /description is \d+ chars/.test(warning)), []);
 });
 
 test('the audit catches a frozen date under a recency claim and a copied description', () => {
   // The built-tree test above only proves the current pages pass. These two
   // fixtures prove the guards would fail the regressions they exist for: a
-  // "today" title whose description freezes a file date, and two archive pages
-  // that share one description apart from the office name.
+      // "today" title whose description freezes a file date, two archive pages
+  // that share one description apart from the office name, and two titles that
+  // open with the same five words.
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'seo-audit-'));
   const page = (title, description) => `<!doctype html><html><head><title>${title}</title>` +
     `<meta name="description" content="${description}">` +
@@ -37,13 +39,25 @@ test('the audit catches a frozen date under a recency claim and a copied descrip
       'Abuja report archive',
       'Dated Abuja Ireland visa decision reports with report dates, counts, approval rates, checksums and official source links.',
     ));
+    fs.writeFileSync(path.join(dir, 'c.html'), page(
+      'New Delhi Ireland Visa Decisions — Counts',
+      'Daily approved and refused counts for New Delhi.',
+    ));
+    fs.writeFileSync(path.join(dir, 'd.html'), page(
+      'New Delhi Ireland Visa Decisions — Office',
+      'The New Delhi office page with the newest file.',
+    ));
     const { failures } = auditSeo(dir);
     assert.ok(
-      failures.some((failure) => /today\.html: .*promises "today" but carries the fixed date "6 December 2026"/.test(failure)),
+      failures.some((failure) => /today\.html: title promises "today" but description carries the fixed date "6 December 2026"/.test(failure)),
       failures.join('\n'),
     );
     assert.ok(
-      failures.some((failure) => /a\.html: description shares \d+ words with b\.html/.test(failure)),
+      failures.some((failure) => /(?:a|b)\.html: description shares \d+ words with (?:a|b)\.html/.test(failure)),
+      failures.join('\n'),
+    );
+    assert.ok(
+      failures.some((failure) => /(?:c|d)\.html: title shares a five-word prefix with (?:c|d)\.html: "new delhi ireland visa decisions"/.test(failure)),
       failures.join('\n'),
     );
   } finally {
