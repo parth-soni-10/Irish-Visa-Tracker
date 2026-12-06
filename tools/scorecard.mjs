@@ -12,6 +12,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { writeFileIfChanged } from './write-json.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const readJson = (file, fallback) => {
@@ -94,7 +95,7 @@ function main() {
     const dir = path.join(ROOT, 'docs', 'scorecards');
     fs.mkdirSync(dir, { recursive: true });
     const file = path.join(dir, `${result.quarter.label}.md`);
-    fs.writeFileSync(file, result.body);
+    writeFileIfChanged(file, result.body);
     console.log(`Scorecard written to ${path.relative(ROOT, file)}.`);
   } else {
     process.stdout.write(result.body);

@@ -15,6 +15,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { writeJSONIfChanged } from './write-json.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const OUT = path.join(ROOT, 'data', 'latency-probe.json');
@@ -121,7 +122,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   }).then((report) => {
     report.generated_at = new Date().toISOString();
     if (process.argv.includes('--write')) {
-      fs.writeFileSync(OUT, JSON.stringify(report, null, 2) + '\n');
+      writeJSONIfChanged(OUT, report);
     }
     const { overall } = report;
     console.log(

@@ -14,6 +14,7 @@ import { fileURLToPath } from 'url';
 import * as cheerio from 'cheerio';
 import { PDFParse } from 'pdf-parse';
 import { decisionChecksum } from './embassy-checksum.mjs';
+import { writeFileIfChanged } from './write-json.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const DATA = path.join(ROOT, 'data');
@@ -70,7 +71,7 @@ function readJSON(file) {
 function writeJSON(file, value) {
   const existing = fs.existsSync(file) ? fs.readFileSync(file, 'utf8') : '';
   const newline = existing.includes('\r\n') ? '\r\n' : '\n';
-  fs.writeFileSync(file, JSON.stringify(value, null, 2).replace(/\n/g, newline) + newline);
+  writeFileIfChanged(file, JSON.stringify(value, null, 2).replace(/\n/g, newline) + newline);
 }
 
 function archiveReports(rows) {

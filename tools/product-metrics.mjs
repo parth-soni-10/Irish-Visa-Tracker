@@ -15,6 +15,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { computeProductMetrics, weekOverWeek } from '../functions/_product-metrics.js';
+import { writeJSONIfChanged } from './write-json.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const OUT = path.join(ROOT, 'data', 'product-metrics.json');
@@ -49,7 +50,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   if (previous && previous.generated_at) payload.generated_at = previous.generated_at;
   if (payload.status === 'ok' || !previous) payload.generated_at = new Date().toISOString();
   if (process.argv.includes('--write')) {
-    fs.writeFileSync(OUT, JSON.stringify(payload, null, 2) + '\n');
+    writeJSONIfChanged(OUT, payload);
   }
   console.log(
     `Product metrics: ${payload.status}, ${payload.window.sessions} session(s), ` +

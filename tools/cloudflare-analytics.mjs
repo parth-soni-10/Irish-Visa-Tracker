@@ -34,6 +34,7 @@ import process from 'node:process';
 import { fileURLToPath } from 'node:url';
 
 import { siteOrigin } from './site-config.mjs';
+import { writeJSONIfChanged } from './write-json.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const API = 'https://api.cloudflare.com/client/v4';
@@ -814,7 +815,7 @@ function writeFieldSnapshot(report, label = '') {
   const directory = path.join(ROOT, 'perf');
   fs.mkdirSync(directory, { recursive: true });
   const file = path.join(directory, fieldSnapshotName(report.window.until, label));
-  fs.writeFileSync(file, JSON.stringify(report, null, 2) + '\n');
+  writeJSONIfChanged(file, report);
   return file;
 }
 

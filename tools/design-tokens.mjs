@@ -15,6 +15,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { writeJSONIfChanged } from './write-json.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const OUT = path.join(ROOT, 'data', 'design-tokens.json');
@@ -58,7 +59,7 @@ export function collectDesignTokens({ root = ROOT } = {}) {
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   const payload = collectDesignTokens();
   if (process.argv.includes('--write')) {
-    fs.writeFileSync(OUT, JSON.stringify(payload, null, 2) + '\n');
+    writeJSONIfChanged(OUT, payload);
   }
   console.log(`Design tokens: ${payload.total} name(s) across ${payload.files.length} stylesheet(s).`);
 }

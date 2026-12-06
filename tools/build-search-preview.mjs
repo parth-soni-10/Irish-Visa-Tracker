@@ -9,6 +9,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { loadFreshness } from './freshness.mjs';
+import { writeFileIfChanged } from './write-json.mjs';
 
 function readPreview(file) {
   try {
@@ -76,6 +77,6 @@ export function buildSearchPreview({ dataDir, outFile }) {
     return { rows: rows.length, bytes, unchanged: true };
   }
 
-  fs.writeFileSync(outFile, JSON.stringify(payload));
+  writeFileIfChanged(outFile, JSON.stringify(payload));
   return { rows: rows.length, bytes: Buffer.byteLength(JSON.stringify(payload)) };
 }

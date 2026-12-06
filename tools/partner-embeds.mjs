@@ -12,6 +12,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { writeJSONIfChanged } from './write-json.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const FILE = path.join(ROOT, 'data', 'partner-embeds.json');
@@ -50,7 +51,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   }
   if (process.argv.includes('--write')) {
     data.partners.sort((a, b) => String(a.name).localeCompare(String(b.name)));
-    fs.writeFileSync(FILE, JSON.stringify(data, null, 2) + '\n');
+    writeJSONIfChanged(FILE, data);
   }
   console.log(`Partner directory: ${data.partners.length} entr${data.partners.length === 1 ? 'y' : 'ies'}, valid.`);
 }

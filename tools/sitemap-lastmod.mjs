@@ -12,6 +12,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { SITE_ORIGIN } from './site-config.mjs';
+import { writeFileIfChanged } from './write-json.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July',
@@ -247,7 +248,7 @@ export function updateSitemap(file, map, pageRoot = ROOT) {
     xml = xml.replace(/<\/urlset>/, newUrls.join('\n') + '\n</urlset>');
   }
 
-  fs.writeFileSync(file, xml);
+  writeFileIfChanged(file, xml);
   return { updated, removed, added };
 }
 

@@ -14,6 +14,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { writeJSONIfChanged } from './write-json.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const OUT = path.join(ROOT, 'data', 'build-audit.json');
@@ -78,7 +79,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
         : new Date().toISOString(),
     };
     fs.mkdirSync(path.dirname(OUT), { recursive: true });
-    fs.writeFileSync(OUT, JSON.stringify(payload, null, 2) + '\n');
+    writeJSONIfChanged(OUT, payload);
   }
   console.log(`Build audit: ${report.steps} step(s), ${report.writes} write, ${report.gates} gate, ${report.publishes} publish.`);
   if (!report.ok) process.exit(1);
