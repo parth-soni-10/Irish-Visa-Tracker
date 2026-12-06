@@ -54,6 +54,15 @@ test('every reliability writer publishes both derived files', () => {
   );
   assert.match(sourceHealth, /workflow_dispatch:[\s\S]*?job:/, 'source-health must let a dispatch select one job');
   assert.match(sourceHealth, /inputs\.job == 'probe'/, 'the probe must still run on dispatch');
+
+  const track1g = fs.readFileSync(new URL('track_1g.yml', workflows), 'utf8');
+  assert.match(track1g, /--manual-run-date/, 'manual 1G observations must be able to target a reviewed day');
+  assert.match(track1g, /id: manual/, 'the manual step must expose its outcome');
+  assert.match(
+    track1g,
+    /Publish updated history[\s\S]*?steps\.skip\.outputs\.present == 'true'/,
+    'a recorded skipped attempt must be published even without a data diff',
+  );
 });
 
 test('the publisher approves, checks, merges and deploys', () => {

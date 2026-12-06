@@ -1086,21 +1086,30 @@ def record_manual_observation(processing_date: date | str,
                               operator: str = "",
                               note: str = "",
                               source_url: str = "",
+                              run_date: date | str | None = None,
                               today: date | None = None,
                               observed_at: datetime | None = None) -> int:
     """Record a processing date a person read on the ISD page.
 
     This is an observation, not a backfill: ``run_date``/``run_time`` keep the
     time the operator recorded it, and the row carries ``manual: true`` plus
-    the operator and note. A manual entry replaces only a carried-forward
-    placeholder for the same run date; it never overwrites a real automated
-    observation. An older processing date than the newest verified row is
-    rejected so a manual entry cannot rewind the series.
+    the operator and note. A reviewed read of an archived page from an earlier
+    day may pass ``run_date`` explicitly; that requires a note so the evidence
+    is visible. A manual entry replaces only a carried-forward placeholder for
+    the same run date; it never overwrites a real automated observation. An
+    older processing date than the newest verified row is rejected so a manual
+    entry cannot rewind the series.
     """
     processing_date = _parse_manual_date(processing_date)
 
     now = _utc_moment(observed_at)
-    run_date = today or now.date()
+    supplied_run_date = _parse_manual_date(run_date) if run_date else None
+    run_date = supplied_run_date or today or now.date()
+    if run_date > now.date():
+        raise ValueError(
+            f"manual run date {run_date.isoformat()} is in the future; "
+            f"it cannot be recorded on {now.date().isoformat()}"
+        )
     if processing_date > run_date:
         raise ValueError(
             f"manual processing date {processing_date.isoformat()} is in the "
@@ -1110,6 +1119,11 @@ def record_manual_observation(processing_date: date | str,
     category = normalize_category(category)
     operator = str(operator or "").strip() or "unspecified"
     note = str(note or "").strip()
+    if supplied_run_date is not None and supplied_run_date != now.date() and not note:
+        raise ValueError(
+            "a backdated manual observation requires a note describing the "
+            "archived page or other evidence for that day"
+        )
     rows = load_history()
 
     # The manual page read is still a read: it may not go backwards from the
@@ -1333,6 +1347,10 @@ def main(argv: list[str] | None = None) -> None:
                         help="optional note for the manual observation")
     parser.add_argument("--manual-source-url", default="",
                         help="URL the manual observation was read from")
+    parser.add_argument("--manual-run-date", default="",
+                        help="date the observation belongs to (YYYY-MM-DD); "
+                             "defaults to today, and a past date requires "
+                             "--manual-note evidence")
     parser.add_argument(
         "--manual-table",
         help="record a whole browser read in one command: "
@@ -1367,6 +1385,7 @@ def main(argv: list[str] | None = None) -> None:
                 operator=args.manual_operator,
                 note=args.manual_note,
                 source_url=args.manual_source_url,
+                run_date=args.manual_run_date,
             )
         except ValueError as exc:
             print(f"ERROR: {exc}", file=sys.stderr)

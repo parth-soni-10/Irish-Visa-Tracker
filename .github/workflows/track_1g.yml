@@ -16,6 +16,10 @@ on:
         description: 'Manual only: where/how the date was observed (optional).'
         required: false
         type: string
+      run_date:
+        description: 'Manual only: date the observation belongs to (YYYY-MM-DD). Defaults to today; a past date requires note evidence.'
+        required: false
+        type: string
   schedule:
     # One observation per day for the dashboard's advancement-rate + ETA
     # projections. track_1g.py skips when the run date is already recorded, so
@@ -76,17 +80,20 @@ jobs:
       # must be the date shown on the page; the row records github.actor and
       # the time it was entered, and never overwrites a real automated row.
       - name: Record manual observation
+        id: manual
         if: github.event_name == 'workflow_dispatch' && inputs.processing_date != ''
         env:
           MANUAL_PROCESSING_DATE: ${{ inputs.processing_date }}
           MANUAL_CATEGORY: ${{ inputs.category || '1G' }}
           MANUAL_NOTE: ${{ inputs.note }}
+          MANUAL_RUN_DATE: ${{ inputs.run_date }}
         run: >-
           python track_1g.py
           --manual-processing-date "$MANUAL_PROCESSING_DATE"
           --manual-category "$MANUAL_CATEGORY"
           --manual-operator "$GITHUB_ACTOR"
           --manual-note "$MANUAL_NOTE"
+          --manual-run-date "$MANUAL_RUN_DATE"
 
       # track_1g.py uses the newest crawler capture when the ISD page answers
       # with Cloudflare's bot challenge. At/after 18:00 UTC, if that capture is
@@ -136,19 +143,26 @@ jobs:
           fi
 
       - name: Record ingestion attempt
-        if: always() && steps.track.outcome != 'skipped' && (steps.changed.outputs.changed == 'true' || steps.track.outcome != 'success' || steps.skip.outputs.present == 'true')
+        if: always() && (steps.changed.outputs.changed == 'true' || steps.track.outcome != 'success' || steps.skip.outputs.present == 'true' || steps.manual.outcome != 'skipped')
         env:
           TRACK_OUTCOME: ${{ steps.track.outcome }}
+          MANUAL_STEP_OUTCOME: ${{ steps.manual.outcome }}
           TRACK_OUTCOME_FILE: ${{ runner.temp }}/track-1g-skip-reason.txt
         run: |
           OUTCOME="$TRACK_OUTCOME"
           REASON=""
-          if [ -f "$TRACK_OUTCOME_FILE" ]; then
+          if [ "$MANUAL_STEP_OUTCOME" = "success" ]; then
+            OUTCOME="success"
+            REASON="manual observation recorded by ${GITHUB_ACTOR:-operator}"
+          elif [ "$MANUAL_STEP_OUTCOME" = "failure" ]; then
+            OUTCOME="failure"
+            REASON="manual observation failed; see run log"
+          elif [ -f "$TRACK_OUTCOME_FILE" ]; then
             OUTCOME="skipped"
             REASON=$(cat "$TRACK_OUTCOME_FILE")
           fi
-          if [ "$OUTCOME" = "failure" ]; then
-            REASON="${REASON:-track_1g step failed; see run log}"
+          if [ "$OUTCOME" = "failure" ] && [ -z "$REASON" ]; then
+            REASON="track_1g step failed; see run log"
           fi
           if [ "$OUTCOME" = "skipped" ]; then
             echo "::warning::Stamp 1G attempt skipped${REASON:+: $REASON}"
@@ -165,7 +179,7 @@ jobs:
       # worth anything. A genuine failure still fails the job, so the alert
       # fires.
       - name: Publish updated history through the protected gate
-        if: always() && (steps.changed.outputs.changed == 'true' || steps.track.outcome != 'success')
+        if: always() && (steps.changed.outputs.changed == 'true' || steps.track.outcome != 'success' || steps.skip.outputs.present == 'true' || steps.manual.outcome == 'success' || steps.manual.outcome == 'failure')
         env:
           GH_TOKEN: ${{ secrets.DATA_WRITER_TOKEN || github.token }}
         run: |
