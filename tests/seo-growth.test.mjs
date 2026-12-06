@@ -92,9 +92,20 @@ test("custom origins are https-only bare origins (+2 more)", async (t) => {
   await (async (t) => {
   const temp = await mkdtemp(path.join(os.tmpdir(), "today-line-"));
   t.after(() => rm(temp, { recursive: true, force: true }));
-  await copyFile(path.join(ROOT, "index.html"), path.join(temp, "index.html"));
+  const pagePath = path.join(temp, "index.html");
+  await copyFile(path.join(ROOT, "index.html"), pagePath);
+  // Seed a stale sentence so this test proves the injector replaces it rather
+  // than merely preserving a checked-in line that already happens to be right.
+  const source = await readFile(pagePath, "utf8");
+  const stale = source.replace(
+    /(<p[^>]*data-newest-publication-line[^>]*>)[\s\S]*?(<\/p>)/,
+    "$1STALE NEWEST LINE$2",
+  );
+  assert.notEqual(stale, source, "the homepage fixture has a newest-publication line");
+  await writeFile(pagePath, stale);
   injectNewestPublicationLine({ assetsRootDir: ROOT, distDir: temp });
-  const html = await readFile(path.join(temp, "index.html"), "utf8");
+  const html = await readFile(pagePath, "utf8");
+  assert.doesNotMatch(html, /STALE NEWEST LINE/, "the injector replaced the stale line");
   const line = html.match(/<p[^>]*data-newest-publication-line[^>]*>([\s\S]*?)<\/p>/)[1];
   assert.match(line, /Newest official publications?: \d{1,2} [A-Z][a-z]+ 2026/);
   assert.match(line, /The tracker checks every weekday\./);
