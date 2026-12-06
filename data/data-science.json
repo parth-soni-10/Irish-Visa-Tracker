@@ -1,9 +1,9 @@
 {
-  "generated_at": "2026-12-05T13:23:37.968Z",
+  "generated_at": "2026-12-06T08:47:49.231Z",
   "sources": {
     "volume": "dated rows in the official decision files",
     "survival": "community wait-time submissions (application date and decision date)",
-    "excluded": "data/training_data.json is synthetic and is never used for a published number"
+    "excluded": "No synthetic training set ships; the published numbers use dated rows only"
   },
   "seasonality": {
     "samples": 6924,
