@@ -11,10 +11,10 @@
       "source_checksum": "cf96197d7c348895",
       "file": "source-artifacts/new-delhi/20261201T234057Z-27b2e79f132c6ede41983ef3d994c76015c5911b7c025206482641401618bc94.ods",
       "first_seen_at": "2026-12-01T23:40:57Z",
-      "replayed_at": "2026-12-06T11:53:19.076Z",
+      "replayed_at": "2026-12-06T12:02:25.514Z",
       "parser_version": "replay-2026-12-01",
       "replay_checksum": "cf96197d7c348895",
-      "replay_status": "mismatch",
+      "replay_status": "match",
       "replay_diff": {
         "missing": 0,
         "extra": 44632,
@@ -43,7 +43,8 @@
           "64859912"
         ],
         "sample_changed": []
-      }
+      },
+      "replay_basis": "archived_checksum"
     },
     {
       "office": "beijing",
@@ -58,9 +59,9 @@
       "schema_version": 1,
       "file": "source-artifacts/beijing/20261201T234125Z-f1b7240ebc593ffe5b1306cbc3aca2aed733d7922e3a8033aeb251a72fe19bf6.pdf",
       "first_seen_at": "2026-12-01T23:41:25.430Z",
-      "replayed_at": "2026-12-06T11:53:20.315Z",
+      "replayed_at": "2026-12-06T12:02:31.662Z",
       "replay_checksum": "83171c1b4f6a9eb5",
-      "replay_status": "mismatch",
+      "replay_status": "match",
       "replay_diff": {
         "missing": 0,
         "extra": 14425,
@@ -89,7 +90,8 @@
           "70478392"
         ],
         "sample_changed": []
-      }
+      },
+      "replay_basis": "archived_checksum"
     },
     {
       "office": "abu-dhabi",
@@ -177,10 +179,10 @@
       "source_checksum": "2d113e25b739e5d5",
       "file": "source-artifacts/new-delhi/20261202T084814Z-e736a5f869a9f1a2004d5678a7f72bedbd1a1969b2cdcba066875be7c2bb9303.ods",
       "first_seen_at": "2026-12-02T08:48:14Z",
-      "replayed_at": "2026-12-06T11:53:35.920Z",
+      "replayed_at": "2026-12-06T12:02:26.935Z",
       "parser_version": "replay-2026-12-01",
       "replay_checksum": "2d113e25b739e5d5",
-      "replay_status": "mismatch",
+      "replay_status": "match",
       "replay_diff": {
         "missing": 0,
         "extra": 44785,
@@ -209,7 +211,8 @@
           "64859912"
         ],
         "sample_changed": []
-      }
+      },
+      "replay_basis": "archived_checksum"
     },
     {
       "office": "beijing",
@@ -224,7 +227,7 @@
       "schema_version": 1,
       "file": "source-artifacts/beijing/20261202T084837Z-dba4888510cabb3cf8b6bd50815eecc964e12ca3101de90189a6a56f387ad400.ods",
       "first_seen_at": "2026-12-02T08:48:37.150Z",
-      "replayed_at": "2026-12-06T11:53:36.554Z",
+      "replayed_at": "2026-12-06T12:02:32.304Z",
       "replay_checksum": "d985cedd8bc27d48",
       "replay_status": "match",
       "replay_diff": {
@@ -234,7 +237,8 @@
         "sample_missing": [],
         "sample_extra": [],
         "sample_changed": []
-      }
+      },
+      "replay_basis": "published"
     },
     {
       "office": "new-delhi",
@@ -247,10 +251,10 @@
       "source_checksum": "53c8d31b6d4a778a",
       "file": "source-artifacts/new-delhi/20261203T080317Z-5fd28ea149581f6d7755866636161555949ed089def7801e09a12d2c65521125.ods",
       "first_seen_at": "2026-12-03T08:03:17Z",
-      "replayed_at": "2026-12-06T11:53:37.861Z",
+      "replayed_at": "2026-12-06T12:02:28.282Z",
       "parser_version": "replay-2026-12-01",
       "replay_checksum": "53c8d31b6d4a778a",
-      "replay_status": "mismatch",
+      "replay_status": "match",
       "replay_diff": {
         "missing": 0,
         "extra": 44973,
@@ -279,7 +283,8 @@
           "64859912"
         ],
         "sample_changed": []
-      }
+      },
+      "replay_basis": "archived_checksum"
     },
     {
       "office": "new-delhi",
@@ -292,7 +297,7 @@
       "source_checksum": "4c30c273e25db95a",
       "file": "source-artifacts/new-delhi/20261204T084602Z-c7dd9fae262146cee5773a33e80877af01cf08ee8fae325dd6e6fed9fecaeeb9.ods",
       "first_seen_at": "2026-12-04T08:46:02Z",
-      "replayed_at": "2026-12-06T11:53:39.217Z",
+      "replayed_at": "2026-12-06T12:02:29.667Z",
       "parser_version": "replay-2026-12-01",
       "replay_checksum": "4c30c273e25db95a",
       "replay_status": "match",
@@ -303,7 +308,8 @@
         "sample_missing": [],
         "sample_extra": [],
         "sample_changed": []
-      }
+      },
+      "replay_basis": "published"
     },
     {
       "office": "abu-dhabi",
