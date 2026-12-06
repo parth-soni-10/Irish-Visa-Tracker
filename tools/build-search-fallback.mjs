@@ -10,6 +10,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { writeFileIfChanged } from './write-json.mjs';
 
 function normalizeNumber(value) {
   const raw = String(value || '').trim();
@@ -132,7 +133,7 @@ export function buildSearchFallback({ dataDir, manifestPath, outFile }) {
   };
   fs.mkdirSync(path.dirname(outFile), { recursive: true });
   const text = JSON.stringify(output) + '\n';
-  fs.writeFileSync(outFile, text);
+  writeFileIfChanged(outFile, text);
   return { rows: rows.length, bytes: Buffer.byteLength(text) };
 }
 

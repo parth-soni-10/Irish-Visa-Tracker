@@ -12,6 +12,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { writeFileIfChanged } from './write-json.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const START = '<!-- data-facts:start -->';
@@ -74,7 +75,7 @@ export function syncReadme({ root = ROOT, write = false } = {}) {
   const block = renderReadmeFacts(readmeDataFacts(root)).replace(/\n/g, eol);
   const next = source.replace(pattern, () => block);
   const changed = next !== source;
-  if (write && changed) fs.writeFileSync(file, next);
+  if (write && changed) writeFileIfChanged(file, next);
   return { changed, block };
 }
 

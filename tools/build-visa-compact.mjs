@@ -22,6 +22,7 @@
 
 import fs from 'node:fs';
 import path from 'node:path';
+import { writeFileIfChanged } from './write-json.mjs';
 
 const DECISION = /^(approved|refused)$/i;
 const FORMAT_VERSION = 1;
@@ -99,6 +100,6 @@ export function buildVisaCompact({ dataDir, outFile }) {
   payload.generated_at = new Date().toISOString();
   const text = JSON.stringify(payload);
   fs.mkdirSync(path.dirname(outFile), { recursive: true });
-  fs.writeFileSync(outFile, text);
+  writeFileIfChanged(outFile, text);
   return { rows: rows.length, bytes: Buffer.byteLength(text), unchanged: false };
 }

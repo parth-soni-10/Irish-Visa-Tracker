@@ -24,6 +24,7 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { writeJSONIfChanged } from './write-json.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const ARCHIVE = path.join(ROOT, 'data', 'archive', 'pre-2026');
@@ -156,7 +157,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   report.generated_at = unchanged ? previous.generated_at : new Date().toISOString();
   if (process.argv.includes('--write')) {
     fs.mkdirSync(path.dirname(OUT), { recursive: true });
-    fs.writeFileSync(OUT, JSON.stringify(report, null, 2) + '\n');
+    writeJSONIfChanged(OUT, report);
   }
   console.log(`Pre-2026 backfill: ${report.counts.rows} row(s) from ${report.files.length} file(s), ${report.issues.length} issue(s).`);
   if (report.issues.length) process.exit(1);

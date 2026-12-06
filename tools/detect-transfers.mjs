@@ -21,6 +21,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { writeJSONIfChanged } from './write-json.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const DATA = path.join(ROOT, 'data');
@@ -97,7 +98,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   const report = buildTransferReport();
   const write = process.argv.includes('--write');
   if (write) {
-    fs.writeFileSync(OUT, `${JSON.stringify(report, null, 2)}\n`);
+    writeJSONIfChanged(OUT, report);
     console.log(`office-transfers.json: ${report.count} candidate(s)`);
   } else {
     const existing = fs.existsSync(OUT) ? JSON.parse(fs.readFileSync(OUT, 'utf8')) : null;

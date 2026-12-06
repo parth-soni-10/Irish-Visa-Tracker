@@ -20,6 +20,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { writeFileIfChanged } from './write-json.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const DIST = path.join(ROOT, '.pages-dist', 'status.html');
@@ -67,7 +68,7 @@ export function syncStatusPage({ dist = DIST, target = ROOT_STATUS } = {}) {
   if (!changed.some((name) => !VOLATILE.has(name))) {
     return { synced: false, reason: 'already-current', regions: changed };
   }
-  fs.writeFileSync(target, next);
+  writeFileIfChanged(target, next);
   return { synced: true, regions: changed };
 }
 

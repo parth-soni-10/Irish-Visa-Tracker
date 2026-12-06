@@ -21,6 +21,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { loadMonthlyData } from './monthly-pages.mjs';
+import { writeJSONIfChanged } from './write-json.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const OUT = path.join(ROOT, 'data', 'data-science.json');
@@ -183,7 +184,7 @@ export async function buildDataScience({ root = ROOT } = {}) {
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   buildDataScience().then((payload) => {
     if (process.argv.includes('--write')) {
-      fs.writeFileSync(OUT, JSON.stringify(payload, null, 2) + '\n');
+      writeJSONIfChanged(OUT, payload);
     }
     console.log(
       `Data science: ${payload.seasonality.samples} dated row(s), ` +

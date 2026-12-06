@@ -21,6 +21,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
+import { writeFileIfChanged } from './write-json.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -132,7 +133,7 @@ function main() {
     const target = path.resolve(ROOT, modulePath);
     const source = cspModuleSource(hashes);
     const current = fs.existsSync(target) ? fs.readFileSync(target, 'utf8') : '';
-    if (current !== source) fs.writeFileSync(target, source);
+    if (current !== source) writeFileIfChanged(target, source);
     console.log(`CSP check: ${hashes.length} hash(es) allowed; wrote ${path.relative(ROOT, target)}.`);
   } else {
     console.log(`CSP check: ${hashes.length} hash(es) allowed; every inline style in ${distDir} is permitted.`);

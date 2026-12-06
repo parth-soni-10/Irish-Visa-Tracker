@@ -38,6 +38,7 @@ import { PDFParse } from 'pdf-parse';
 import { ocrPdfBuffer, parseOcrDecisionText } from './ankara-ocr.mjs';
 import { decisionChecksum } from './embassy-checksum.mjs';
 import { mergeDecisionHistory } from './decision-history.mjs';
+import { writeFileAtomic } from './write-json.mjs';
 import { annotateSourceArtifact, archiveSourceArtifact } from './source-artifacts.mjs';
 
 import { isBlockedSourceNote } from './blocked-source.mjs';
@@ -165,7 +166,7 @@ function writeJSON(file, value) {
   const next = JSON.stringify(value, null, 2).replace(/\n/g, newline) + newline;
   // A no-op ingest must not touch a byte, including CRLF files on Windows.
   if (existing === next) return false;
-  fs.writeFileSync(file, next);
+  writeFileAtomic(file, next);
   return true;
 }
 

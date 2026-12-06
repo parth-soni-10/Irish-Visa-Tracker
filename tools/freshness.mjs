@@ -31,6 +31,7 @@ import {
   scheduleFor,
 } from '../shared/publication-schedule.js';
 import { officeHealth } from '../shared/office-health.js';
+import { writeJSONIfChanged } from './write-json.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -371,11 +372,11 @@ export function loadFreshness(assetsRoot = ROOT) {
 export function writeFreshness(assetsRoot = ROOT) {
   const data = loadFreshness(assetsRoot);
   const out = path.join(assetsRoot, 'data', 'freshness.json');
-  fs.writeFileSync(out, JSON.stringify({
+  writeJSONIfChanged(out, {
     generated_at: data.generated_at,
     as_of: data.as_of,
     offices: data.offices,
-  }, null, 2) + '\n');
+  });
   return { path: out, data };
 }
 

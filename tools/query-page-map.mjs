@@ -13,6 +13,7 @@
 
 import fs from 'node:fs';
 import { parseCsv, normalizeHeader, numberValue } from './search-console-review.mjs';
+import { writeJSONIfChanged } from './write-json.mjs';
 
 const OFFICE_RULES = [
   { pattern: /new\s*delhi|india|bangladesh|nepal|sri\s*lanka/i, page: '/new-delhi-visa-decisions', reason: 'New Delhi office intent' },
@@ -104,7 +105,7 @@ function main() {
   };
 
   if (args.includes('--write')) {
-    fs.writeFileSync('data/query-page-map.json', JSON.stringify(report, null, 2) + '\n');
+    writeJSONIfChanged('data/query-page-map.json', report);
     console.log(`Wrote ${entries.length} mapped queries to data/query-page-map.json.`);
     return;
   }

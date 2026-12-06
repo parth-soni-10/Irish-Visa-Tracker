@@ -31,6 +31,7 @@ import { PAGES, spliceChrome } from './site-chrome.mjs';
 import { SITE_ORIGIN } from './site-config.mjs';
 import { eligibleDecisionDates } from './indexnow.mjs';
 import { buildReport as cloudflareReport, readLocalEnv } from './cloudflare-analytics.mjs';
+import { writeFileIfChanged, writeJSONIfChanged } from './write-json.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const SITE = SITE_ORIGIN;
@@ -877,13 +878,13 @@ export async function writeCoverageDashboard({ root = ROOT, htmlFile = '', ...op
   const data = await refreshCoverage({ root, ...options });
   const dataFile = path.join(root, 'data', 'search-coverage.json');
   fs.mkdirSync(path.dirname(dataFile), { recursive: true });
-  fs.writeFileSync(dataFile, JSON.stringify(data, null, 2) + '\n');
+  writeJSONIfChanged(dataFile, data);
   // The dashboard is an operational view, not a public page. The monitor
   // workflow asks for it explicitly and uploads it as a run artifact, so the
   // styles are folded into the one file the artifact carries.
   if (htmlFile) {
     fs.mkdirSync(path.dirname(htmlFile), { recursive: true });
-    fs.writeFileSync(htmlFile, inlineDashboardAssets(renderCoverageDashboard(data), root));
+    writeFileIfChanged(htmlFile, inlineDashboardAssets(renderCoverageDashboard(data), root));
   }
   return data;
 }
