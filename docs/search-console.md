@@ -671,9 +671,10 @@ pre-split list, so the build prunes it before publishing:
 - `tools/sitemap-lastmod.mjs` now drops any route that `_redirects` answers with
   a 301 or 302 — 18 entries, mostly retired guide and per-office subpages whose
   old `.html` file was still on disk, which is what kept re-adding them.
-- It also drops any route whose page was never emitted. The six stale
-  `/reports/dublin/2026-11-2*` permalinks were 404 in production, absent from the
-  report hub and linked from no HTML page, so the files were deleted on
+- It also drops any route whose page was never emitted. Six stale Dublin report
+  permalinks — `/reports/dublin/2026-11-20`, `2026-11-21`, `2026-11-24`,
+  `2026-11-25`, `2026-11-26` and `2026-11-27` — were 404 in production, absent
+  from the report hub and linked from no HTML page, so the files were deleted on
   6 December instead of listing them.
 
 Do not hand-edit `sitemap.xml`; run `node tools/sitemap-lastmod.mjs --write` so the
