@@ -224,7 +224,12 @@ function routeExists(pathname, root, redirects = new Set()) {
     || fs.existsSync(path.join(root, rel, 'index.html'));
 }
 
-const UNCHANGED = { updated: 0, pruned: 0, withoutLastmod: 0, added: 0, removed: 0 };
+const UNCHANGED = { updated: 0, pruned: 0, withoutLastmod: 0, added: 0 };
+
+export function formatLastmodResult(result) {
+  return `Sitemap lastmod: ${result.updated} URL(s), ${result.pruned} pruned, `
+    + `${result.withoutLastmod} without lastmod, ${result.added} added.`;
+}
 
 export function updateSitemap(file, map, pageRoot = ROOT) {
   if (!fs.existsSync(file)) return { ...UNCHANGED };
@@ -280,7 +285,7 @@ export function updateSitemap(file, map, pageRoot = ROOT) {
   }
 
   writeFileIfChanged(file, xml);
-  return { updated, pruned, withoutLastmod, added, removed: pruned };
+  return { updated, pruned, withoutLastmod, added };
 }
 
 const isMain = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
@@ -291,5 +296,5 @@ if (isMain) {
     : path.join(ROOT, 'sitemap.xml');
   const map = buildLastmodMap(ROOT);
   const result = updateSitemap(file, map, dist ? path.join(ROOT, '.pages-dist') : ROOT);
-  console.log(`Sitemap lastmod: ${result.updated} URL(s), ${result.pruned} pruned, ${result.withoutLastmod} without lastmod, ${result.added} added.`);
+  console.log(formatLastmodResult(result));
 }
