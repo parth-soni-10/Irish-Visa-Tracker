@@ -14,6 +14,7 @@
 
 import fs from 'node:fs';
 import path from 'node:path';
+import { writeFileIfChanged } from './write-json.mjs';
 import { fileURLToPath } from 'node:url';
 import { scopeTableHeaders } from './html-tables.mjs';
 
@@ -868,7 +869,7 @@ function main() {
     const next = scopeTableHeaders(preserveChrome(render(office), existing));
     if (next !== existing) {
       changed += 1;
-      if (mode === 'write') fs.writeFileSync(file, next);
+      if (mode === 'write') writeFileIfChanged(file, next);
       else failures.push(`${office.file}: office page is stale (run node tools/office-pages.mjs --write)`);
     }
   }

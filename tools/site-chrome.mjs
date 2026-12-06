@@ -18,6 +18,7 @@
 
 import fs from 'node:fs';
 import path from 'node:path';
+import { writeFileIfChanged } from './write-json.mjs';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -409,7 +410,7 @@ function main() {
     // Chrome is shared text; a generated page's mixed line endings are not a stale header.
     if (after.replace(/\r\n/g, '\n') !== before.replace(/\r\n/g, '\n')) {
       changed += 1;
-      if (mode === 'write') fs.writeFileSync(file, after);
+      if (mode === 'write') writeFileIfChanged(file, after);
       else failures.push(`${page.file}: shared header/footer is stale (run npm run chrome:sync)`);
     }
   }

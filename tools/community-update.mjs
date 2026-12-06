@@ -12,6 +12,7 @@
 
 import fs from 'node:fs';
 import path from 'node:path';
+import { writeFileIfChanged } from './write-json.mjs';
 import { fileURLToPath } from 'node:url';
 
 import { buildProductReport } from './product-report.mjs';
@@ -73,7 +74,7 @@ export async function writeCommunityUpdate({ root = ROOT, month, outDir } = {}) 
   const dir = outDir || path.join(root, 'docs', 'community');
   fs.mkdirSync(dir, { recursive: true });
   const file = path.join(dir, `${update.month}.md`);
-  fs.writeFileSync(file, update.markdown);
+  writeFileIfChanged(file, update.markdown);
   return { ...update, file };
 }
 

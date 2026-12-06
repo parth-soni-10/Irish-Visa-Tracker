@@ -14,6 +14,7 @@
 
 import fs from 'node:fs';
 import path from 'node:path';
+import { writeFileIfChanged } from './write-json.mjs';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
 
@@ -135,7 +136,7 @@ async function main() {
   // script must not erase a recorded outcome, so an existing sign-off section
   // is carried into the new render instead of the pending template.
   const markdown = render(report, existingSignOff(file));
-  fs.writeFileSync(file, markdown);
+  writeFileIfChanged(file, markdown);
   console.log(`Manual a11y evidence: ${path.relative(ROOT, file)}`);
   const failed = report.checks.filter((check) => !check.pass);
   if (failed.length) {

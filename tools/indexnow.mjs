@@ -15,6 +15,7 @@
 
 import fs from 'node:fs';
 import path from 'node:path';
+import { writeFileIfChanged } from './write-json.mjs';
 import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 
@@ -56,10 +57,7 @@ export function saveIndexNowState(file, state) {
   const urls = Object.fromEntries(Object.entries(state && state.urls || {})
     .filter(([url, fingerprint]) => /^https?:\/\//i.test(url) && typeof fingerprint === 'string')
     .sort(([left], [right]) => left.localeCompare(right)));
-  fs.mkdirSync(path.dirname(file), { recursive: true });
-  const temp = `${file}.${process.pid}.tmp`;
-  fs.writeFileSync(temp, JSON.stringify({ version: INDEXNOW_STATE_VERSION, urls }, null, 2) + '\n');
-  fs.renameSync(temp, file);
+  writeFileIfChanged(file, JSON.stringify({ version: INDEXNOW_STATE_VERSION, urls }, null, 2) + '\n');
 }
 
 /** Remove build-only noise before hashing a page. A deploy changes the asset
