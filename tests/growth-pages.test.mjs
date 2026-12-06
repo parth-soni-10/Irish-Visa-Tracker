@@ -123,6 +123,8 @@ test("IndexNow covers report permalinks, date pages and growth pages without dup
   assert.ok(urls.some((url) => /\/decisions\/2026-11-23$/.test(url)));
   assert.ok(urls.includes('https://irishvisaupdatetracker.pages.dev/refusal-reasons'));
   assert.ok(urls.includes('https://irishvisaupdatetracker.pages.dev/seasonal'));
+  // /data-study now serves a 200 page instead of redirecting, so it is submitted again.
+  assert.ok(urls.includes('https://irishvisaupdatetracker.pages.dev/data-study'));
   for (const retired of ['/all-pages', '/press', '/after-approval', '/after-refusal']) {
     assert.ok(!urls.some((url) => url.endsWith(retired)), `IndexNow must not include retired ${retired}`);
   }
