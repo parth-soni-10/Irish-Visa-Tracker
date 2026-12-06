@@ -271,11 +271,18 @@ function outcomeIsSkipped(attempt) {
 export function streamStatus(stream, { rows = [], meta = null, attempt = null, now = Date.now(), knownGaps = [] } = {}) {
   const dataAt = dataSuccess(stream, { rows, meta });
   const attemptAt = stampDate(attempt && attempt.attempted_at);
-  const successAt = maxIso([
-    dataAt,
-    outcomeIsSuccess(attempt) ? attemptAt : null,
-    meta && meta.last_success_at,
-  ]);
+  // An attempt proves the job ran, not that the source was read. A blocked 1G
+  // run still ends in carried-forward placeholders, so that stream is current
+  // only on a verified row - the rule the dead-man already applies. Every other
+  // stream may count a successful attempt, because there it means the source
+  // was read and simply had no new file.
+  const successAt = stream.id === 'stamp-1g'
+    ? dataAt
+    : maxIso([
+      dataAt,
+      outcomeIsSuccess(attempt) ? attemptAt : null,
+      meta && meta.last_success_at,
+    ]);
   const lastAttemptAt = attemptAt || (meta && stampDate(meta.last_attempt_at)) || null;
   const cadence = Math.max(1, Number(stream.cadence_days) || 1);
   const age = ageDays(successAt, now);
