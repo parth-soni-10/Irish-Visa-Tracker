@@ -58,6 +58,13 @@ jobs:
           GITHUB_REPOSITORY: ${{ github.repository }}
         run: node tools/source-contract-probe.mjs
 
+      # The probe's status is an input to the reliability model, so rebuild the
+      # two derived files before staging. Without this the build regenerates
+      # them and the build-clean gate rejects the data PR.
+      - name: Refresh reliability state
+        if: always()
+        run: node tools/reliability.mjs --write
+
       - name: Publish contract status through the protected gate
         if: always()
         env:
@@ -65,7 +72,7 @@ jobs:
         run: >-
           bash tools/publish-data-pr.sh
           "contracts: record $(date -u +%F) probe result"
-          data/source-contract-status.json data/source-contracts.json
+          data/source-contract-status.json data/source-contracts.json data/stream-freshness.json data/run-slo.json
 
   canary:
     name: Source fallback canary
