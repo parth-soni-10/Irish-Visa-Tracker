@@ -1,10 +1,10 @@
 {
   "streams": {
     "stamp-1g": {
-      "id": "882b27c3-d65d-463f-8752-641710a003cb",
+      "id": "b4ee263e-02cf-4de7-a5e7-0480d33fcbb5",
       "stream": "stamp-1g",
       "office": null,
-      "attempted_at": "2026-12-06T18:49:02.859Z",
+      "attempted_at": "2026-12-06T23:38:39.056Z",
       "source_url": "https://www.irishimmigration.ie/processing-times-and-decisions/",
       "artifact_sha256": null,
       "parser_version": null,
