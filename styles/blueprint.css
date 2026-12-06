@@ -4630,17 +4630,15 @@ body.home-page #visa-dash .bp-home-cover .landing-freshness.is-warn::before {
    or a status line sat one pixel inside the rule and read as clipped. Table
    captions had the same problem: they started left of the column text. These
    rules give every framed box the same inset and every register cell the same
-   breathing room. The `body` prefix keeps them ahead of the dashboard sheet's
-   full-bleed resets regardless of which bundle order a page gets. */
+   breathing room. They are the only place these gutters are declared: the
+   dashboard sheet used to set the lookup's padding to zero and rely on the
+   page gutter, which is what put the text against the frame. The `body` prefix
+   keeps these rules ahead of any remaining full-bleed layout reset and of the
+   deferred part of this sheet. */
 body #visa-dash .home-lookup {
   padding: 22px 24px 26px;
 }
-body #visa-dash .home-freshness,
-body #visa-dash .home-latest,
-body #visa-dash .status-line,
-body #visa-dash .meta-card,
-body #visa-dash .model-card,
-body #visa-dash .estimator-form {
+body #visa-dash :is(.home-freshness, .home-latest, .status-line, .meta-card, .model-card, .estimator-form) {
   padding: 18px 20px;
 }
 body #visa-dash .site-freshness {
@@ -4648,11 +4646,8 @@ body #visa-dash .site-freshness {
 }
 @media (max-width: 760px) {
   body #visa-dash .home-lookup { padding: 18px 16px 20px; }
-  body #visa-dash .home-freshness,
-  body #visa-dash .home-latest,
-  body #visa-dash .status-line,
-  body #visa-dash .meta-card,
-  body #visa-dash .model-card,
-  body #visa-dash .estimator-form { padding: 14px 16px; }
+  body #visa-dash :is(.home-freshness, .home-latest, .status-line, .meta-card, .model-card, .estimator-form) {
+    padding: 14px 16px;
+  }
   body #visa-dash .site-freshness { padding: 10px 14px; }
 }
