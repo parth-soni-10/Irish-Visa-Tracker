@@ -178,8 +178,8 @@ test("the homepage Dataset dates come from their own data files (+2 more)", asyn
 test("daily summaries is scoped to New Delhi and links the cross-office view (+2 more)", async () => {
   await (async () => {
   const html = await readFile(path.join(ROOT, "daily-summaries.html"), "utf8");
-  assert.match(html, /<title>New Delhi Ireland Visa Decisions by Date — Daily Counts<\/title>/);
-  assert.match(html, /<h1>New Delhi Ireland visa decisions by date<\/h1>/);
+  assert.match(html, /<title>New Delhi Visa Decision Counts by Date — Daily Summary<\/title>/);
+  assert.match(html, /<h1>New Delhi visa decision counts by date<\/h1>/);
   assert.match(html, /<meta name="description" content="Day-by-day approved and refused counts from the Embassy of Ireland in New Delhi/);
   assert.match(html, /<strong>New Delhi only\.<\/strong>/);
   assert.match(html, /href="\/irish-visa-decisions-today">newest files by office<\/a>/);

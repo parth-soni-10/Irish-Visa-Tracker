@@ -87,11 +87,18 @@ test("the growth hub has a plain link path and a quality-gated date archive (+2 
 
   const datesArchive = await readFile(path.join(dist, 'irish-visa-decision-dates-2026.html'), 'utf8');
   assert.match(datesArchive, /Irish visa decision dates 2026/);
-  assert.match(datesArchive, /Quality-gated date pages/);
-  assert.match(datesArchive, /Dated reports by office/);
+  assert.match(datesArchive, /Month by month/);
   assert.match(datesArchive, /November 2026/);
-  assert.match(datesArchive, /\/decisions\/2026-11-23/);
-  assert.match(datesArchive, /\/reports\/new-delhi\/2026-11-23/);
+  // Dates stay on the page even without the leaf links, and snapshot checks
+  // are not called dated reports.
+  assert.match(datesArchive, /Report dates/);
+  assert.match(datesArchive, /dated \+ \d+ snapshot checks/);
+  assert.match(datesArchive, /dated reports plus snapshot checks/);
+  // A month-level overview, not another copy of the report or date archives.
+  assert.match(datesArchive, /href="\/reports\/new-delhi"/);
+  assert.match(datesArchive, /href="\/decisions"/);
+  assert.doesNotMatch(datesArchive, /\/reports\/new-delhi\/2026-/);
+  assert.doesNotMatch(datesArchive, /\/decisions\/2026-/);
 })(t);
   await (async (t) => {
   const dist = await mkdtemp(path.join(tmpdir(), 'iv-growth-trust-'));

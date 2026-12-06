@@ -44,7 +44,7 @@ test("every Dataset declares the site Organization as creator and the terms lice
 })();
   await (async () => {
   const html = await readFile(new URL("index.html", ROOT), "utf8");
-  assert.match(html, /<title>Ireland Visa Decisions Today — All 6 Offices<\/title>/);
-  assert.match(html, /<meta name="description" content="Irish visa decisions for New Delhi, Beijing, Abu Dhabi, Abuja, Ankara and Dublin/);
+  assert.match(html, /<title>Ireland Visa Decisions Today — Approved and Refused Lists<\/title>/);
+  assert.match(html, /<meta name="description" content="Ireland visa decisions for all six offices — approved and refused/);
 })();
 });

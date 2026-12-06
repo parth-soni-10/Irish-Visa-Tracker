@@ -1024,7 +1024,7 @@ ${crossOfficeDates.map((date) => `        <li><a href="/decisions/${date}">${esc
       <p>The tracker searches the published files of all six offices. It records decisions only; it cannot see an application that has not been published or tell you when a passport will be returned.</p>
       <p class="study-downloads">
         <a class="btn" href="/visa?tab=search">Search an application number</a>
-        <a class="btn" href="/daily-summaries">Ireland visa decisions by date</a>
+        <a class="btn" href="/daily-summaries">New Delhi daily decision counts</a>
         <a class="btn" href="/when-are-visa-decisions-published">Publication schedule</a>
       </p>
     </section>
@@ -1819,10 +1819,30 @@ function officeReportsPage(data, office) {
       <nav class="page-nav related-pages" aria-label="Related pages"><strong>Related pages:</strong> <a href="${office.route}">${esc(office.name)} decisions</a> &middot; <a href="/reports">All reports</a> &middot; <a href="/data-study">Data study</a> &middot; <a href="/">All pages</a></nav>
     </section>`;
 
+  // The six archives used to share one sentence apart from the office name, so
+  // each snippet repeated the same fifteen words and read as a duplicate in a
+  // result list. Each description now follows that office's own publication
+  // habit, with the archive's count and date span, so the wording and the
+  // facts both differ between offices.
+  const count = history.length;
+  const through = longDate(asOf);
+  const n = (noun) => `${num(count)} ${noun}${count === 1 ? '' : 's'}`;
+  const reportDescriptions = {
+    'new-delhi': () => `Ireland visa decision reports from New Delhi: ${n('dated cumulative file')} through ${through}, with each file's count, approval rate, checksum and source.`,
+    beijing: () => `Ireland visa decision reports from Beijing: ${n('snapshot check')} through ${through}, with each check's result, approval share, checksum and source.`,
+    'abu-dhabi': () => `Ireland visa decision reports from Abu Dhabi: ${n('weekly file')} through ${through}, with each period's decisions, approval share, checksum and source.`,
+    abuja: () => `Ireland visa decision reports from Abuja: ${n('weekly file')} through ${through}, with report dates, decision counts, approval rates, checksums and sources.`,
+    ankara: () => `Ireland visa decision reports from Ankara: ${n('weekly OCR-extracted file')} through ${through}, each with its decision count, approval rate, checksum and source.`,
+    dublin: () => `Ireland visa decision reports from Dublin: ${n('decision snapshot')} through ${through}, with each check's decisions, approval share, checksum and source.`,
+  };
+  const description = count
+    ? reportDescriptions[office.slug]()
+    : `${office.name} Ireland visa reports: none archived yet. ${office.cadence}.`;
+
   return shell({
     route: `/reports/${office.slug}`,
     title: `${office.name} Ireland Visa Decision Reports | Tracker`,
-    description: `${SNAPSHOT_OFFICES.has(office.slug) ? 'Snapshot checks' : 'Dated'} ${office.name} Ireland visa decision reports with report dates, counts, approval rates, checksums and official source links.`,
+    description,
     body,
     jsonLd: {
       '@context': 'https://schema.org',

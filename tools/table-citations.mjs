@@ -21,7 +21,7 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const TABLE = /<table\b[^>]*class="[^"]*(?:office-table|compare-table)[^"]*"[^>]*>[\s\S]*?<\/table>/gi;
 
 export function citationHtml() {
-  return '<p class="table-cite">Source: the official office decision files dated in the table. ' +
+  return '<p class="table-cite">Source: the official office decision files and the tracker’s own checks. ' +
     `Cite: Parth Soni, <em>Irish Visa Decision Tracker</em>, ${SITE_ORIGIN}/data.</p>`;
 }
 
