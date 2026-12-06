@@ -13,12 +13,19 @@ test('the built pages pass the SEO invariants', () => {
   assert.deepEqual(warnings.filter((warning) => /title is \d+ chars/.test(warning)), []);
 });
 
-test('the homepage description names the six office queries', () => {
+test('the homepage snippet leads with what the head queries ask for', () => {
+  // These six queries are the page's whole search business; the title and the
+  // opening of the description must name the approved/refused lists and the
+  // number search rather than a roll-call of offices, and stay inside the
+  // length a result snippet can show.
   const html = fs.readFileSync('.pages-dist/index.html', 'utf8');
-  assert.match(
-    html,
-    /<meta name="description" content="Irish visa decisions for New Delhi, Beijing, Abu Dhabi, Abuja, Ankara and Dublin\./,
-  );
+  const title = (html.match(/<title>([\s\S]*?)<\/title>/i) || [])[1];
+  const description = (html.match(/<meta name="description" content="([^"]*)"/i) || [])[1];
+  assert.equal(title, 'Ireland Visa Decisions Today — Approved and Refused Lists');
+  assert.match(description, /^Ireland visa decisions for all six offices — approved and refused/);
+  assert.match(description, /search by application number/);
+  assert.ok(title.length <= 60, `title is ${title.length} chars`);
+  assert.ok(description.length <= 160, `description is ${description.length} chars`);
 });
 
 test('every hreflang annotation points at the page that carries it', () => {

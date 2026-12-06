@@ -1181,12 +1181,15 @@ export function injectHomepageSeo(options = {}) {
 
   const reportDate = String(office.report_date).slice(0, 10);
   const count = decisions.toLocaleString('en-IE');
-  // CTR experiment (started 29 November 2026): the previous title led with
-  // "6 Offices, 44,284 Decided", which did not say what the count measured.
-  // This variant keeps the query words and the six-office scope. The count and
-  // file date stay in the description, so only the title changes for the test.
-  const title = 'Ireland Visa Decisions Today — 6 Offices, Official Files';
-  const description = `Irish visa decisions for New Delhi, Beijing, Abu Dhabi, Abuja, Ankara and Dublin. Latest New Delhi file ${longDate(reportDate)}: ${count} decided. Search an application number.`;
+  // Snippet copy for the six head queries ("ireland visa decisions today",
+  // "visa decisions ireland", "irish visa decisions", ...). All of them land on
+  // this page at position 7-8 with a ~2.8% CTR, so the snippet has to say what
+  // the searcher gets, not who publishes it: the title names the approved and
+  // refused lists, and the description opens with that payoff instead of a
+  // roll-call of six cities that mobile clients cut off. The decision count and
+  // the official file date stay for proof of freshness.
+  const title = 'Ireland Visa Decisions Today — Approved and Refused Lists';
+  const description = `Ireland visa decisions for all six offices — approved and refused — plus free search by application number. New Delhi: ${count} decisions (${longDate(reportDate)}).`;
   const checked = checkedStamp(office.last_success_at) || checkedStamp(reportDate);
   const nextUpdate = office.next_due_at ? longDate(office.next_due_at) : 'the next weekday';
   const freshnessLine = `<strong>Last checked:</strong> <time datetime="${escapeHtml(String(office.last_success_at || '').slice(0, 10))}">${escapeHtml(checked)}</time> &middot; <strong>Next expected New Delhi update:</strong> ${escapeHtml(nextUpdate)}, weekdays around 11:00 IST. <a href="/status">All six offices</a>.`;
