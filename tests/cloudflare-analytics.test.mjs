@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { clsElementRows, deployAttribution, deployWindow, fieldSnapshotName, gateFailures, isAuthorizationError, metricStatusFor, readErrorOutcome } from '../tools/cloudflare-analytics.mjs';
+import { clsElementRows, deployAttribution, deployGateOutcome, deployWindow, fieldSnapshotName, gateFailures, isAuthorizationError, metricStatusFor, readErrorOutcome } from '../tools/cloudflare-analytics.mjs';
 
 const good = {
   samples: 100,
@@ -162,6 +162,39 @@ test('the deploy window starts at the live build and stops at the RUM lag', () =
 
   assert.equal(deployWindow({ builtAt: '' }), null);
   assert.equal(deployWindow({ builtAt: 'not-a-date' }), null);
+});
+
+test('the field gate judges the live build window, not a trailing week', () => {
+  // No marker: the build cannot be named, so an unjudged build fails.
+  const unknown = deployGateOutcome({ available: false });
+  assert.equal(unknown.status, 'unknown');
+  assert.equal(unknown.exitCode, 1);
+  assert.match(unknown.text, /UNKNOWN/);
+  assert.match(unknown.text, /build-info\.json/);
+
+  // A build younger than the RUM lag is unmeasured, not red and not green.
+  const young = deployGateOutcome({ finalized: false, since: '2026-12-06', readyOn: '2026-12-09', commit: '67874220abcdef' });
+  assert.equal(young.status, 'unmeasured');
+  assert.equal(young.exitCode, 0);
+  assert.match(young.text, /UNMEASURED/);
+  assert.match(young.text, /2026-12-09/);
+  assert.match(young.text, /6787422/);
+
+  // Final rows but under the sample floor: still no verdict.
+  const quiet = deployGateOutcome({ measured: false, since: '2026-12-01', until: '2026-12-05' });
+  assert.equal(quiet.status, 'unmeasured');
+  assert.equal(quiet.exitCode, 0);
+  assert.match(quiet.text, /50 sessions/);
+
+  const failing = deployGateOutcome({ measured: true, failures: 2, since: '2026-12-01' });
+  assert.equal(failing.status, 'fail');
+  assert.equal(failing.exitCode, 1);
+  assert.match(failing.text, /2 device\/path/);
+
+  const passing = deployGateOutcome({ measured: true, failures: 0, since: '2026-12-01' });
+  assert.equal(passing.status, 'pass');
+  assert.equal(passing.exitCode, 0);
+  assert.match(passing.text, /p75 and p95/);
 });
 
 test('deploy attribution names the build a red trailing week belongs to', () => {
