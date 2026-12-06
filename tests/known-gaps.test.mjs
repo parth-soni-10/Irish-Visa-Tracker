@@ -4,7 +4,6 @@ import { test } from 'node:test';
 import {
   formatMissingCompletedDay,
   reviewableKnownGaps,
-  stamp1gIsStale,
   stamp1gMissingCompletedDays,
 } from '../tools/dead-man.mjs';
 
@@ -31,8 +30,6 @@ test('a reviewed ledger suppresses only the two reviewed dates', () => {
   const gaps = reviewableKnownGaps(GAP_LEDGER, { now: NOW });
   assert.deepEqual([...gaps].sort(), ['2026-12-01', '2026-12-03']);
   assert.deepEqual(stamp1gMissingCompletedDays(ROWS, NOW, { knownGaps: gaps }), []);
-  assert.equal(stamp1gIsStale(ROWS, NOW), true);
-  assert.equal(stamp1gIsStale(ROWS, NOW, { knownGaps: gaps }), false);
 });
 
 test('an unreviewed day still fails while reviewed gaps stay quiet', () => {

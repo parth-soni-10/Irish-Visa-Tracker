@@ -51,7 +51,7 @@ export function streamsHTML(freshness) {
       ? `<br><span class="small-note">verified ${when(stream.last_verified_at)}</span>`
       : '';
     const gaps = Array.isArray(stream.known_gaps) && stream.known_gaps.length
-      ? `<br><span class="small-note">Reviewed source gap: ${esc(stream.known_gaps.join(', '))} — not backfilled; any other missing day still alerts.</span>`
+      ? `<br><span class="small-note">Reviewed source gap: ${esc(stream.known_gaps.join(', '))} — not backfilled; the weekly freshness check still applies.</span>`
       : '';
     return `<tr data-stream="${esc(stream.id)}">
       <td><strong>${esc(stream.name)}</strong><br>${pill(stream)}${reason}${gaps}</td>

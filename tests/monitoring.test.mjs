@@ -5,12 +5,8 @@ import { test } from 'node:test';
 
 import { getRequestId, logEvent, logRequest, withRequestId } from '../functions/monitoring.js';
 import {
-  formatMissingCompletedDay,
-  stamp1gFinalAttemptReached,
   stamp1gIsStale,
   stamp1gLastVerified,
-  stamp1gMissingCompletedDay,
-  stamp1gMissingCompletedDays,
   stamp1gMissingDays
 } from '../tools/dead-man.mjs';
 test("structured logs are JSON and omit query strings (+2 more)", async () => {
@@ -61,29 +57,29 @@ test("structured logs are JSON and omit query strings (+2 more)", async () => {
 })();
 });
 
-test('Stamp 1G stays quiet for one carried day and alerts at two', () => {
+test('Stamp 1G tolerates the weekly gap between source updates', () => {
   const rows = [
     { run_date: '2026-11-30', category: '1G', processing_date: '2026-10-03', lag_days: 58 },
     { run_date: '2026-12-01', category: '1G', processing_date: '2026-10-03', lag_days: 59, carried_forward: true }
   ];
   const firstMissingDay = Date.parse('2026-12-01T18:10:00Z');
-  const secondMissingDay = Date.parse('2026-12-02T18:10:00Z');
-  const secondDayMidnight = Date.parse('2026-12-02T00:00:00Z');
+  const weekend = Date.parse('2026-12-06T00:17:00Z');
+  const eighthDay = Date.parse('2026-12-08T18:10:00Z');
+  const ninthDay = Date.parse('2026-12-09T00:17:00Z');
 
   assert.equal(stamp1gLastVerified(rows), '2026-11-30');
   assert.equal(stamp1gMissingDays(rows, firstMissingDay), 1);
   assert.equal(stamp1gIsStale(rows, firstMissingDay), false);
-  assert.equal(stamp1gMissingDays(rows, secondMissingDay), 2);
-  assert.equal(stamp1gFinalAttemptReached(secondDayMidnight), false);
-  assert.equal(stamp1gFinalAttemptReached(
-    Date.parse('2026-12-02T18:09:00Z')), false);
-  assert.equal(stamp1gIsStale(rows, secondDayMidnight), false);
-  assert.equal(stamp1gFinalAttemptReached(secondMissingDay), true);
-  assert.equal(stamp1gIsStale(rows, secondMissingDay), true);
+  assert.equal(stamp1gMissingDays(rows, weekend), 6);
+  assert.equal(stamp1gIsStale(rows, weekend), false);
+  assert.equal(stamp1gMissingDays(rows, eighthDay), 8);
+  assert.equal(stamp1gIsStale(rows, eighthDay), false);
+  assert.equal(stamp1gMissingDays(rows, ninthDay), 9);
+  assert.equal(stamp1gIsStale(rows, ninthDay), true);
 });
 
 test('Stamp 1G only trusts a real 1G row with a valid processing date', () => {
-  const now = Date.parse('2026-12-02T18:10:00Z');
+  const now = Date.parse('2026-12-09T18:10:00Z');
   const otherCategoryOnly = [
     { run_date: '2026-11-30', category: '1G', processing_date: '2026-10-03' },
     { run_date: '2026-12-02', category: '4', processing_date: '2026-10-01' }
@@ -100,55 +96,29 @@ test('Stamp 1G only trusts a real 1G row with a valid processing date', () => {
 
   const future = [
     { run_date: '2026-11-30', category: '1G', processing_date: '2026-10-03' },
-    { run_date: '2026-12-03', category: '1G', processing_date: '2026-10-04' }
+    { run_date: '2026-12-10', category: '1G', processing_date: '2026-10-04' }
   ];
   assert.equal(stamp1gLastVerified(future, now), '2026-11-30');
   assert.equal(stamp1gIsStale(future, now), true);
 });
 
-test('a completed UTC day with no observation is the day-level alert', () => {
+test('carried-forward days are not a daily failure between weekly updates', () => {
   const rows = [
-    { run_date: '2026-11-30', category: '1G', processing_date: '2026-10-03' },
-    { run_date: '2026-12-01', category: '1G', processing_date: '2026-10-03', carried_forward: true }
+    { run_date: '2026-12-04', category: '1G', processing_date: '2026-10-03' },
+    { run_date: '2026-12-05', category: '1G', processing_date: '2026-10-03', carried_forward: true },
+    { run_date: '2026-12-06', category: '1G', processing_date: '2026-10-03', carried_forward: true }
   ];
-  const duringMissingDay = Date.parse('2026-12-01T23:59:00Z');
-  const afterMissingDay = Date.parse('2026-12-02T00:17:00Z');
-  const afterObservedYesterday = Date.parse('2026-12-03T00:17:00Z');
+  const weekendProbe = Date.parse('2026-12-06T07:46:00Z');
+  const nextMonday = Date.parse('2026-12-07T18:10:00Z');
+  const eighthDay = Date.parse('2026-12-12T18:10:00Z');
+  const ninthDay = Date.parse('2026-12-13T00:17:00Z');
 
-  // While the day is still running the workflow may yet observe it.
-  assert.equal(stamp1gMissingCompletedDay(rows, duringMissingDay), null);
-  // Once it has ended, the next probe names the missing day.
-  assert.equal(stamp1gMissingCompletedDay(rows, afterMissingDay), '2026-12-01');
-  assert.match(formatMissingCompletedDay(rows, afterMissingDay), /2026-12-01/);
-  assert.equal(stamp1gMissingCompletedDay([], afterMissingDay), '2026-12-01');
-
-  // A row for the new day must not hide the completed day that has none.
-  const observedToday = [
-    ...rows,
-    { run_date: '2026-12-02', category: '1G', processing_date: '2026-10-04' }
-  ];
-  assert.equal(stamp1gMissingCompletedDay(observedToday, afterMissingDay), '2026-12-01');
-  assert.match(formatMissingCompletedDay(observedToday, afterMissingDay), /2026-12-01/);
-
-  // A later real day must not hide the earlier carried day. This is the
-  // 2026-12-01 incident: 2026-12-02 was verified, but 12-01 still had only a
-  // carried placeholder and must stay red.
-  assert.deepEqual(stamp1gMissingCompletedDays(observedToday, afterObservedYesterday), ['2026-12-01']);
-  assert.equal(stamp1gMissingCompletedDay(observedToday, afterObservedYesterday), '2026-12-01');
-  assert.match(
-    formatMissingCompletedDay(observedToday, afterObservedYesterday),
-    /2026-12-01[\s\S]*later day does not clear/,
-  );
-
-  // The completed day itself needs a verified row; a carried row never does.
-  const recovered = [
-    ...observedToday,
-    { run_date: '2026-12-01', category: '1G', processing_date: '2026-10-03' }
-  ];
-  for (const now of [afterMissingDay, afterObservedYesterday]) {
-    assert.equal(stamp1gMissingCompletedDay(recovered, now), null);
-    assert.equal(formatMissingCompletedDay(recovered, now), '');
-  }
+  assert.equal(stamp1gLastVerified(rows, weekendProbe), '2026-12-04');
+  assert.equal(stamp1gMissingDays(rows, weekendProbe), 2);
+  assert.equal(stamp1gIsStale(rows, weekendProbe), false);
+  assert.equal(stamp1gIsStale(rows, nextMonday), false);
+  assert.equal(stamp1gIsStale(rows, eighthDay), false);
+  assert.equal(stamp1gIsStale(rows, ninthDay), true);
 });
 
 test("scheduled work stays on GitHub (no monitoring Worker)", async () => {

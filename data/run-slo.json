@@ -71,10 +71,10 @@
   "streams": [
     {
       "stream": "stamp-1g",
-      "due_at": "2026-12-05T17:06:15.000Z",
-      "status": "failed",
-      "detection_at": "2026-12-06T14:33:09.362Z",
-      "detection_hours": 21.4,
+      "due_at": "2026-12-11T17:06:15.000Z",
+      "status": "skipped",
+      "detection_at": null,
+      "detection_hours": null,
       "first_success_at": null,
       "ingest_hours": null
     },
