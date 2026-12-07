@@ -67,11 +67,20 @@ jobs:
           --reason "$([ "$TRACK_OUTCOME" = success ] && echo '' || echo 'track_permits step failed; see run log')"
           --source-url "https://enterprise.gov.ie/en/what-we-do/workplace-and-skills/employment-permits/processing-times/"
 
+      # Regenerate derived pages from the updated data before publishing.
+      - name: Regenerate derived pages
+        if: always() && (steps.changed.outputs.changed == 'true' || steps.track.outcome != 'success')
+        run: npm run rebuild:pages
+
+      - name: Build static assets
+        if: always() && (steps.changed.outputs.changed == 'true' || steps.track.outcome != 'success')
+        env:
+          SITE_ORIGIN: ${{ vars.SITE_ORIGIN || vars.APP_BASE_URL || '' }}
+        run: npm run build
+
       - name: Publish updated history through the protected gate
         if: always() && (steps.changed.outputs.changed == 'true' || steps.track.outcome != 'success')
         env:
           GH_TOKEN: ${{ secrets.DATA_WRITER_TOKEN || github.token }}
-        run: >-
-          bash tools/publish-data-pr.sh
-          "permits: record $(date -u +%F) processing dates"
-          data/work_permits.json data/stream-freshness.json data/run-slo.json data/ingest-ledger.json data/ingest-attempts.json
+        run: |
+          bash tools/publish-data-pr.sh "permits: record $(date -u +%F) processing dates"

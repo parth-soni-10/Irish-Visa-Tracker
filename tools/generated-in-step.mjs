@@ -61,6 +61,10 @@ const VOLATILE = [
     /<strong>Page built:<\/strong> <time datetime="[^"]*">[^<]*<\/time> Dublin time/g,
     '<strong>Page built:</strong> <time datetime="<stamp>"><stamp></time> Dublin time',
   ],
+  // data/freshness.json embeds the current time in operational_status;
+  // it is refreshed by rebuild:pages before data PRs are published.
+  [/"operational_status":\s*"[^"]*"/g, '"operational_status": "<stamp>"'],
+  [/"operational_status_label":\s*"[^"]*"/g, '"operational_status_label": "<stamp>"'],
 ];
 
 /**

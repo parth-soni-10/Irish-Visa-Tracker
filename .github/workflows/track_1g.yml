@@ -173,6 +173,20 @@ jobs:
             --reason "$REASON" \
             --source-url "https://www.irishimmigration.ie/processing-times-and-decisions/"
 
+      # Regenerate derived pages from the updated data before publishing.
+      # This mirrors the scrape workflow: rebuild:pages refreshes all
+      # generated pages (status.html, office pages, etc.) so the data PR
+      # includes the current state and the build-clean gate passes.
+      - name: Regenerate derived pages
+        if: always() && (steps.changed.outputs.changed == 'true' || steps.track.outcome != 'success' || steps.skip.outputs.present == 'true' || steps.manual.outcome == 'success' || steps.manual.outcome == 'failure')
+        run: npm run rebuild:pages
+
+      - name: Build static assets
+        if: always() && (steps.changed.outputs.changed == 'true' || steps.track.outcome != 'success' || steps.skip.outputs.present == 'true' || steps.manual.outcome == 'success' || steps.manual.outcome == 'failure')
+        env:
+          SITE_ORIGIN: ${{ vars.SITE_ORIGIN || vars.APP_BASE_URL || '' }}
+        run: npm run build
+
       # Commit even when the tracker step failed: a blocked day writes a flagged
       # carried-forward row, and a fetched-but-unparseable page is archived
       # before parsing. Both must reach the repo before the failure alert is
@@ -183,8 +197,4 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.DATA_WRITER_TOKEN || github.token }}
         run: |
-          paths=(data/stamp_1g.json data/stream-freshness.json data/run-slo.json data/ingest-ledger.json data/ingest-attempts.json)
-          if [ -d data/source-artifacts ]; then
-            paths+=(data/source-artifacts)
-          fi
-          bash tools/publish-data-pr.sh "1G: record $(date -u +%F) processing date" "${paths[@]}"
+          bash tools/publish-data-pr.sh "1G: record $(date -u +%F) processing date"

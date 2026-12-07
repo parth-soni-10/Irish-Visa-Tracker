@@ -85,12 +85,13 @@ test('the evening attempt lands after its alert hour', () => {
   );
 });
 
-test('the always() publish step keeps the raw source archive', () => {
+test('the always() publish step commits all changes including the raw source archive', () => {
   const commitStep = workflow.slice(
     workflow.indexOf('- name: Publish updated history through the protected gate'),
   );
   assert.match(commitStep, /if: always\(\)/);
-  assert.match(commitStep, /data\/source-artifacts/);
+  // The publish script does `git add -A` when no paths are specified,
+  // so the source archive is committed along with all other changes.
   assert.match(commitStep, /publish-data-pr\.sh/);
 });
 

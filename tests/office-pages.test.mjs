@@ -2,8 +2,13 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { test } from "node:test";
 
+import { officeTitle } from "../tools/office-seo.mjs";
+import { longDate } from "../tools/freshness.mjs";
+import { officeFileKind } from "../tools/office-history.mjs";
+
 const ROOT = new URL("../", import.meta.url);
 const SITE = "https://irishvisaupdatetracker.pages.dev";
+const escapeRegExp = (value) => String(value).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
 const COUNTRY_INTENT = {
   "new-delhi": /India, Bangladesh, Nepal and Sri Lanka/,
@@ -118,6 +123,95 @@ test("office pages carry unique crawl metadata and working schema (+2 more)", as
     }
   }
 })();
+});
+
+test("office page titles and latest-file FAQ follow current report dates", async () => {
+  const freshness = JSON.parse(await read("data/freshness.json"));
+  const manifest = JSON.parse(await read("data/data_manifest.json"));
+  const visa = JSON.parse(await read("data/visa_decisions.json"));
+  const byDate = new Map();
+  for (const row of visa) {
+    if (!Array.isArray(row) || !/^(approved|refused)$/i.test(String(row[2] || "").trim())) continue;
+    const date = String(row[0] || "").slice(0, 10);
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) continue;
+    const bucket = byDate.get(date) || { total: 0, approved: 0, refused: 0 };
+    bucket.total += 1;
+    bucket[String(row[2]).trim().toLowerCase() === "approved" ? "approved" : "refused"] += 1;
+    byDate.set(date, bucket);
+  }
+  const historyDates = [...byDate.keys()].sort();
+
+  for (const page of PAGES) {
+    const current = freshness.offices.find((office) => office.slug === page.slug);
+    assert.ok(current, `${page.file}: missing freshness record`);
+    const embassy = JSON.parse(await read(`data/embassy-${page.slug}.json`));
+    const manifestOffice = manifest.offices.find((office) => office.slug === page.slug);
+    assert.ok(manifestOffice, `${page.file}: missing manifest record`);
+    assert.equal(embassy.report_date, current.report_date, `${page.file}: embassy and freshness report dates disagree`);
+    assert.equal(manifestOffice.report_date, current.report_date, `${page.file}: manifest and freshness report dates disagree`);
+
+    const html = await read(page.file);
+    const reportDate = longDate(current.report_date);
+    const title = officeTitle(page.slug, current.report_date);
+    const kind = officeFileKind(page.slug);
+    const answer = `The latest official ${kind} is dated ${reportDate} and contains ` +
+      `${Number(current.decisions).toLocaleString("en-IE")} decisions: ` +
+      `${Number(current.approved).toLocaleString("en-IE")} approved and ` +
+      `${Number(current.refused).toLocaleString("en-IE")} refused.`;
+
+    const reportCount = Array.isArray(manifestOffice.archive_reports) ? manifestOffice.archive_reports.length : 0;
+    const archiveTotal = Number(manifestOffice.archive_decisions).toLocaleString("en-IE");
+    const expectedHistory = page.slug === "new-delhi"
+      ? `${historyDates.length} ${historyDates.length === 1 ? "day" : "days"} with published decisions`
+      : kind === "snapshot" ? "the latest snapshot" : `${reportCount} weekly reports`;
+    const expectedArchive = page.slug === "new-delhi"
+      ? `${expectedHistory}${historyDates.length ? `, from ${longDate(historyDates[0])}` : ""}`
+      : kind === "snapshot"
+        ? `1 snapshot · ${archiveTotal} decisions`
+        : `${reportCount} weekly reports · ${archiveTotal} decisions`;
+    let expectedLatestDay = "";
+    let expectedTrackerLatest = "";
+    if (page.slug === "new-delhi") {
+      const officialDate = String(manifestOffice.report_date).slice(0, 10);
+      const latestDay = historyDates.filter((date) => date <= officialDate).at(-1);
+      const latestBucket = byDate.get(latestDay);
+      const trackerDay = historyDates.at(-1);
+      const trackerBucket = byDate.get(trackerDay);
+      const countLabel = (total) => `${Number(total).toLocaleString("en-IE")} ${Number(total) === 1 ? "decision" : "decisions"}`;
+      expectedLatestDay = `${longDate(latestDay)}: ${countLabel(latestBucket.total)} ` +
+        `(${Number(latestBucket.approved).toLocaleString("en-IE")} approved, ` +
+        `${Number(latestBucket.refused).toLocaleString("en-IE")} refused)`;
+      expectedTrackerLatest = trackerDay > latestDay
+        ? `${longDate(trackerDay)}: ${countLabel(trackerBucket.total)} ` +
+          `(${Number(trackerBucket.approved).toLocaleString("en-IE")} approved, ` +
+          `${Number(trackerBucket.refused).toLocaleString("en-IE")} refused; ` +
+          `partial day, not in the ${longDate(latestDay)} official file)`
+        : "No later tracker rows beyond the latest official file.";
+    }
+
+    assert.match(html, new RegExp(`<title>${escapeRegExp(title)}</title>`), `${page.file}: title date is stale`);
+    assert.match(html, new RegExp(`property="og:title" content="${escapeRegExp(title)}"`), `${page.file}: og:title date is stale`);
+    const faqSection = html.match(/<h2>Frequently asked questions<\/h2>\s*<div class="faq">([\s\S]*?)<\/div>/);
+    assert.ok(faqSection, `${page.file}: missing visible FAQ section`);
+    assert.ok(faqSection[1].includes(`<h3>How current is the ${page.name} data?</h3>`), `${page.file}: visible FAQ question is stale`);
+    assert.ok(faqSection[1].includes(`<p>${answer}</p>`), `${page.file}: visible latest-file FAQ is stale`);
+    const jsonLd = JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1]);
+    const faqPage = jsonLd["@graph"].find((node) => node["@type"] === "FAQPage");
+    const question = faqPage?.mainEntity?.find((item) => item.name === `How current is the ${page.name} data?`);
+    assert.equal(question?.acceptedAnswer?.text, answer, `${page.file}: JSON-LD FAQ date is stale`);
+    assert.match(html, new RegExp(`data-office="latest-date">${escapeRegExp(reportDate)}<`), `${page.file}: fallback latest date is stale`);
+    assert.ok(html.includes(`data-office="history">${expectedHistory}`), `${page.file}: fallback history is stale`);
+    assert.ok(html.includes(`data-office="archive">${expectedArchive}`), `${page.file}: fallback archive is stale`);
+    if (page.slug === "new-delhi") {
+      assert.ok(html.includes(`data-office="latest-day">${expectedLatestDay}`), `${page.file}: fallback latest day is stale`);
+      assert.ok(html.includes(`data-office="tracker-latest">${expectedTrackerLatest}`), `${page.file}: fallback tracker latest day is stale`);
+    }
+    assert.ok(html.includes(`data-office="source-file" href="${embassy.source_file}"`), `${page.file}: fallback source file is stale`);
+    assert.ok(html.includes(`Updated ${reportDate}.`), `${page.file}: citation date is stale`);
+
+    const checkedDate = String(current.last_success_at || current.checked_at || "").slice(0, 10);
+    assert.match(html, new RegExp(`"dateModified": "${escapeRegExp(checkedDate)}"`), `${page.file}: JSON-LD dateModified is stale`);
+  }
 });
 
 test("the sitemap lists every office page with a lastmod (+1 more)", async () => {

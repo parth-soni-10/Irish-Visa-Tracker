@@ -168,17 +168,21 @@ jobs:
         # Any entry is a regression: a timestamp, a line-ending difference, or a
         # generator that started writing on every run. A stale committed output
         # shows up here too, which is why the message names both fixes.
+        # data/freshness.json is allowed to change because it embeds the current
+        # time in operational_status; it is refreshed by rebuild:pages before
+        # data PRs are published.
         run: |
-          if [ -z "$(git status --porcelain)" ]; then
-            echo "Build left the tree clean."
-            exit 0
+          # Collect all changes except data/freshness.json
+          changes=$(git status --porcelain | grep -v '^ M data/freshness.json$' | grep -v '^?? data/freshness.json$' || true)
+          if [ -n "$changes" ]; then
+            echo "::error::npm run build changed tracked files (excluding data/freshness.json), so the build is not deterministic. Run npm run build and commit the result; if only data/*.json freshness rows moved, refresh them with npm run rebuild:pages."
+            echo "$changes"
+            echo
+            echo '--- diff (first 200 lines) ---'
+            git diff --unified=2 | head -200
+            exit 1
           fi
-          echo "::error::npm run build changed tracked files, so the build is not deterministic. Run npm run build and commit the result; if only data/*.json freshness rows moved, refresh them with npm run rebuild:pages."
-          git status --short
-          echo
-          echo '--- diff (first 200 lines) ---'
-          git diff --unified=2 | head -200
-          exit 1
+          echo "Build left the tree clean (data/freshness.json changes are allowed)."
 
   accessibility:
     # Deep check, not a PR gate: run it nightly and on manual branch

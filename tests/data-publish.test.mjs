@@ -35,15 +35,18 @@ test('every data writer publishes through the checked PR helper', () => {
   }
 });
 
-test('every reliability writer publishes both derived files', () => {
+test('every reliability writer regenerates derived files before publishing', () => {
   // The build regenerates stream-freshness.json and run-slo.json from the
   // attempt ledger. A workflow that publishes only its raw data leaves the
   // build-clean gate with a diff it can never clear, which blocked the 1G and
   // permit observations on 6 December 2026.
   for (const name of ['track_1g.yml', 'track_permits.yml', 'source-health.yml']) {
     const body = fs.readFileSync(new URL(name, workflows), 'utf8');
-    assert.match(body, /data\/stream-freshness\.json/, `${name} must publish data/stream-freshness.json`);
-    assert.match(body, /data\/run-slo\.json/, `${name} must publish data/run-slo.json`);
+    // Each workflow must run rebuild:pages and build before publishing,
+    // so the data PR includes the regenerated derived files.
+    assert.match(body, /npm run rebuild:pages/, `${name} must regenerate derived pages`);
+    assert.match(body, /npm run build/, `${name} must build static assets`);
+    assert.match(body, /publish-data-pr\.sh/, `${name} must publish through the protected gate`);
   }
 
   const sourceHealth = fs.readFileSync(new URL('source-health.yml', workflows), 'utf8');

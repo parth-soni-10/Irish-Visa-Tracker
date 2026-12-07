@@ -28,6 +28,7 @@ import { officeAnalysis, officeAnalysisHtml } from './office-analysis.mjs';
 import { distinctReports } from './report-entries.mjs';
 import { injectDailyRecent } from './daily-recent.mjs';
 import { loadFreshness, writeFreshness, longDate, checkedStamp, timeHTML, SNAPSHOT_OFFICES } from './freshness.mjs';
+import { deriveOfficeHistory, summarizeDecisions } from './office-history.mjs';
 import { freshnessFooterHTML, freshnessHistoryHTML } from './freshness-ui.mjs';
 import { loadStreamFreshness, reliabilityAsOf } from './reliability.mjs';
 import { injectStreamsSection } from './reliability-ui.mjs';
@@ -678,20 +679,6 @@ function inlineIndexStyles() {
   };
 }
 
-function summarizeByDate(rows) {
-  const byDate = new Map();
-  for (const row of rows) {
-    if (!Array.isArray(row) || !row[0]) continue;
-    const date = String(row[0]).slice(0, 10);
-    if (!byDate.has(date)) byDate.set(date, { total: 0, approved: 0, refused: 0 });
-    const bucket = byDate.get(date);
-    bucket.total += 1;
-    if (/^approved/i.test(String(row[2]))) bucket.approved += 1;
-    else bucket.refused += 1;
-  }
-  return byDate;
-}
-
 function matchingClose(html, tag, from) {
   const re = new RegExp(`<\\/?${tag}\\b[^>]*>`, 'gi');
   re.lastIndex = from;
@@ -1235,22 +1222,31 @@ export function injectOfficePages(options = {}) {
   const freshness = loadFreshness(assetsRoot);
 
   const decisionsPath = path.resolve(assetsRoot, 'data', 'visa_decisions.json');
-  let visaRows = [];
-  if (fs.existsSync(decisionsPath)) {
-    try {
-      const parsed = JSON.parse(fs.readFileSync(decisionsPath, 'utf8'));
-      // Notice rows such as "NO_FILE_2026-11-21 — Visa Office is closed" are
-      // not decisions. Counting one as a published day made the office page
-      // claim 129 days of history and a 21 Nov decision date.
-      if (Array.isArray(parsed)) {
-        visaRows = parsed.filter((row) => Array.isArray(row) && /^(approved|refused)$/i.test(String(row[2] || '').trim()));
-      }
-    } catch {
-      console.warn('Warning: visa_decisions.json is not valid JSON; using manifest counts');
-    }
+  if (!fs.existsSync(decisionsPath)) {
+    console.warn('Warning: data/visa_decisions.json is missing; keeping office fallbacks');
+    return;
   }
+  let parsed;
+  try {
+    parsed = JSON.parse(fs.readFileSync(decisionsPath, 'utf8'));
+  } catch {
+    console.warn('Warning: data/visa_decisions.json is not valid JSON; keeping office fallbacks');
+    return;
+  }
+  if (!Array.isArray(parsed)) {
+    console.warn('Warning: data/visa_decisions.json is not an array; keeping office fallbacks');
+    return;
+  }
+  // Notice rows such as "NO_FILE_2026-11-21 — Visa Office is closed" are not
+  // decisions. Counting one as a published day made the office page claim 129
+  // days of history and a 21 Nov decision date.
+  const visaRows = parsed.filter((row) => Array.isArray(row) && /^(approved|refused)$/i.test(String(row[2] || '').trim()));
 
-  const byDate = summarizeByDate(visaRows);
+  const byDate = summarizeDecisions(visaRows);
+  if (!byDate.size) {
+    console.warn('Warning: data/visa_decisions.json has no dated decisions; keeping office fallbacks');
+    return;
+  }
   const allDates = [...byDate.keys()].sort();
 
   for (const office of manifest.offices) {
@@ -1288,16 +1284,16 @@ export function injectOfficePages(options = {}) {
     const reportCount = Array.isArray(office.archive_reports) && office.archive_reports.length
       ? office.archive_reports.length
       : 1;
-    const history = office.slug === 'new-delhi'
-      ? `${allDates.length} days with published decisions`
-      : isSnapshot ? 'the latest snapshot' : `${reportCount} weekly reports`;
     const archiveTotal = Number(office.archive_decisions) || decisions;
-    const firstHistoryDate = allDates.length ? longDate(allDates[0]) : '';
-    const archive = office.slug === 'new-delhi'
-      ? `${allDates.length} days with published decisions${firstHistoryDate ? `, from ${firstHistoryDate}` : ''}`
-      : isSnapshot
-        ? `1 snapshot · ${archiveTotal.toLocaleString('en-IE')} decisions`
-        : `${reportCount} weekly reports · ${archiveTotal.toLocaleString('en-IE')} decisions`;
+    const historyState = deriveOfficeHistory({
+      slug: office.slug,
+      snapshot: isSnapshot,
+      reportCount,
+      archiveTotal,
+      dates: allDates,
+      byDate,
+      officialDate: office.report_date,
+    });
 
     const checkedHTML = canonical
       ? timeHTML(canonical.last_success_at || canonical.checked_at)
@@ -1311,31 +1307,17 @@ export function injectOfficePages(options = {}) {
       'approval-share': approvalShare,
       'refused-share': refusedShare,
       'check-copy': checkCopy,
-      history,
-      archive,
+      history: historyState.history,
+      archive: historyState.archive,
     };
 
-    if (office.slug === 'new-delhi' && byDate.size) {
-      const eligible = allDates.filter((date) => date <= String(office.report_date).slice(0, 10));
-      const latestDay = eligible[eligible.length - 1];
-      if (latestDay) {
-        const bucket = byDate.get(latestDay);
-        fields['latest-day'] = `${longDate(latestDay)}: ${bucket.total.toLocaleString('en-IE')} ${bucket.total === 1 ? 'decision' : 'decisions'} ` +
-          `(${bucket.approved.toLocaleString('en-IE')} approved, ${bucket.refused.toLocaleString('en-IE')} refused)`;
-
-        // The official file date is the cutoff for the latest published file.
-        // New Delhi rows can exist after that date; show them separately and
-        // label them as a partial tracker day rather than calling them the
-        // latest official-file day.
-        const trackerLatestDay = allDates[allDates.length - 1];
-        const trackerBucket = trackerLatestDay ? byDate.get(trackerLatestDay) : null;
-        const officialDate = String(latestDay).slice(0, 10);
-        fields['tracker-latest'] = trackerLatestDay && trackerLatestDay > officialDate && trackerBucket
-          ? `${longDate(trackerLatestDay)}: ${trackerBucket.total.toLocaleString('en-IE')} ${trackerBucket.total === 1 ? 'decision' : 'decisions'} ` +
-            `(${trackerBucket.approved.toLocaleString('en-IE')} approved, ${trackerBucket.refused.toLocaleString('en-IE')} refused; ` +
-            `partial day, not in the ${latest} official file)`
-          : 'No later tracker rows beyond the latest official file.';
-      }
+    if (office.slug === 'new-delhi' && historyState.latestDay) {
+      // The official file date is the cutoff for the latest published file.
+      // New Delhi rows can exist after that date; show them separately and
+      // label them as a partial tracker day rather than calling them the
+      // latest official-file day.
+      fields['latest-day'] = historyState.latestDay;
+      fields['tracker-latest'] = historyState.trackerLatest;
     }
 
     let html = replaceFields(fs.readFileSync(pagePath, 'utf8'), 'data-office', fields);
@@ -1771,7 +1753,7 @@ export function injectDailyToday(options = {}) {
   // rows on a day the embassy was closed.
   const decisionRows = rows.filter((row) => Array.isArray(row) &&
     /^(approved|refused)$/i.test(String(row[2] || '').trim()));
-  const byDate = summarizeByDate(decisionRows);
+  const byDate = summarizeDecisions(decisionRows);
   if (!byDate.size) return;
   // The latest published New Delhi day is the official report date, not the
   // newest tracker row: the 20 Nov rows are a partial day that is not in the
