@@ -48,29 +48,29 @@
   },
   "offices": {
     "embassy-ingest:new-delhi": {
-      "id": "6b250de6-687f-4275-9ce1-766bea53bc04",
+      "id": "e26e4fd8-8265-453e-b13a-053704b169c7",
       "stream": "embassy-ingest",
       "office": "new-delhi",
-      "attempted_at": "2026-12-06T16:50:59.248Z",
+      "attempted_at": "2026-12-07T08:47:18.938Z",
       "source_url": "https://www.ireland.ie/5424/20261203_NDVO_Visa_Decisions.ods",
       "artifact_sha256": null,
       "parser_version": null,
-      "outcome": "success",
-      "reason": null,
+      "outcome": "source_unavailable",
+      "reason": "source contract: new-delhi now serves .xlsx but the accepted contract is .ods. This is a source-contract transition, not a data refresh: the parser is chosen from the file type, so the scraper keeps the last accepted snapshot instead of publishing rows no one has reviewed. Review the official file, then accept it with CONTRACT_REVIEWER=\"name\" CONTRACT_REVIEW_REASON=\"official page reviewed\" node tools/source-contract-probe.mjs --accept --office new-delhi (docs/runbooks/source-contracts.md); the next scrape ingests the new type.",
       "actor": "parth-soni-10",
       "run_url": null,
       "report_date": "2026-12-03",
       "details": {
-        "manifest_status": "official",
+        "manifest_status": "error",
         "decisions": 45216,
         "archive_decisions": 45216
       }
     },
     "embassy-ingest:beijing": {
-      "id": "a0fe1774-a408-4ebd-9e38-cdd8df096c06",
+      "id": "803febd0-685e-49c3-9fec-2d5efd4506ee",
       "stream": "embassy-ingest",
       "office": "beijing",
-      "attempted_at": "2026-12-06T16:50:59.251Z",
+      "attempted_at": "2026-12-07T08:47:18.942Z",
       "source_url": "https://www.ireland.ie/5410/Visa_decision_list_01_Jan_2026_to_01_Dec_2026.ods",
       "artifact_sha256": null,
       "parser_version": null,
@@ -86,10 +86,10 @@
       }
     },
     "embassy-ingest:abu-dhabi": {
-      "id": "e5b13c1d-c96b-4a10-91fc-8d3bc8706a3b",
+      "id": "b330a0cb-22a0-4462-90b6-f0ed110c6d13",
       "stream": "embassy-ingest",
       "office": "abu-dhabi",
-      "attempted_at": "2026-12-06T16:50:59.252Z",
+      "attempted_at": "2026-12-07T08:47:18.945Z",
       "source_url": "https://www.ireland.ie/5425/Decisions_for_period_from_29-11-2026_to_04-12-2026.pdf",
       "artifact_sha256": null,
       "parser_version": null,
@@ -105,10 +105,10 @@
       }
     },
     "embassy-ingest:abuja": {
-      "id": "e4ac8601-9033-4ce7-a164-65e981f36f4d",
+      "id": "e4b39354-4be9-4815-aec5-297938f2f497",
       "stream": "embassy-ingest",
       "office": "abuja",
-      "attempted_at": "2026-12-06T16:50:59.253Z",
+      "attempted_at": "2026-12-07T08:47:18.946Z",
       "source_url": "https://www.ireland.ie/5382/ApplicationDecisionReport_15to21.pdf",
       "artifact_sha256": null,
       "parser_version": null,
@@ -124,10 +124,10 @@
       }
     },
     "embassy-ingest:ankara": {
-      "id": "07027873-4228-497f-bef7-1d9b0d3d7129",
+      "id": "6deb0d42-d1df-4e36-982d-9c78b81265cb",
       "stream": "embassy-ingest",
       "office": "ankara",
-      "attempted_at": "2026-12-06T16:50:59.255Z",
+      "attempted_at": "2026-12-07T08:47:18.948Z",
       "source_url": "https://www.ireland.ie/5405/Ankara_Visa_Decisions_21_November_2026_to_29_November_2026.pdf",
       "artifact_sha256": null,
       "parser_version": null,
@@ -143,15 +143,15 @@
       }
     },
     "embassy-ingest:dublin": {
-      "id": "a791d072-03f3-411b-9c89-6549fb70ca2e",
+      "id": "9d803243-b82b-44fe-ad18-fad2a37feabd",
       "stream": "embassy-ingest",
       "office": "dublin",
-      "attempted_at": "2026-12-06T16:50:59.256Z",
+      "attempted_at": "2026-12-07T08:47:18.950Z",
       "source_url": "https://www.irishimmigration.ie/visa-decisions/",
       "artifact_sha256": null,
       "parser_version": null,
       "outcome": "source_unavailable",
-      "reason": "HTTP 403 for https://www.irishimmigration.ie/visa-decisions/?_cb=1796575848058; the newest Internet Archive capture (2026-11-22) is not newer than the stored snapshot (2026-11-30); Save Page Now also failed: Save Page Now job spn2-e695f379b5ef1ed10c1116358744d1c2407e0e1a failed (error:no-request; The target server blocks access to https://www.irishimmigration.ie/visa-decisions/. (HTTP status=403)).",
+      "reason": "HTTP 403 for https://www.irishimmigration.ie/visa-decisions/?_cb=1796633226013; the newest Internet Archive capture (2026-11-22) is not newer than the stored snapshot (2026-11-30); Save Page Now also failed: Save Page Now job spn2-e695f379b5ef1ed10c1116358744d1c2407e0e1a failed (error:no-request; The target server blocks access to https://www.irishimmigration.ie/visa-decisions/. (HTTP status=403)).",
       "actor": "parth-soni-10",
       "run_url": null,
       "report_date": "2026-11-30",

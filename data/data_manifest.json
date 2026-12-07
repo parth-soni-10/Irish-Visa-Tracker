@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-06T16:50:59.193Z",
+  "generated_at": "2026-12-07T08:47:18.881Z",
   "offices": [
     {
       "slug": "new-delhi",
@@ -10,8 +10,8 @@
       "report_date": "2026-12-03",
       "as_of": "2026-12-04",
       "fetched_at": "2026-12-04T08:46:21.767Z",
-      "status": "official",
-      "note": null,
+      "status": "error",
+      "note": "source contract: new-delhi now serves .xlsx but the accepted contract is .ods. This is a source-contract transition, not a data refresh: the parser is chosen from the file type, so the scraper keeps the last accepted snapshot instead of publishing rows no one has reviewed. Review the official file, then accept it with CONTRACT_REVIEWER=\"name\" CONTRACT_REVIEW_REASON=\"official page reviewed\" node tools/source-contract-probe.mjs --accept --office new-delhi (docs/runbooks/source-contracts.md); the next scrape ingests the new type.",
       "decisions": 45216,
       "archive_decisions": 45216,
       "historical_decisions": 0,
@@ -320,7 +320,7 @@
       "as_of": "2026-11-30",
       "fetched_at": "2026-11-30T10:19:32.968Z",
       "status": "error",
-      "note": "HTTP 403 for https://www.irishimmigration.ie/visa-decisions/?_cb=1796575848058; the newest Internet Archive capture (2026-11-22) is not newer than the stored snapshot (2026-11-30); Save Page Now also failed: Save Page Now job spn2-e695f379b5ef1ed10c1116358744d1c2407e0e1a failed (error:no-request; The target server blocks access to https://www.irishimmigration.ie/visa-decisions/. (HTTP status=403)).",
+      "note": "HTTP 403 for https://www.irishimmigration.ie/visa-decisions/?_cb=1796633226013; the newest Internet Archive capture (2026-11-22) is not newer than the stored snapshot (2026-11-30); Save Page Now also failed: Save Page Now job spn2-e695f379b5ef1ed10c1116358744d1c2407e0e1a failed (error:no-request; The target server blocks access to https://www.irishimmigration.ie/visa-decisions/. (HTTP status=403)).",
       "decisions": 4848,
       "archive_decisions": 4848,
       "historical_decisions": 0,
