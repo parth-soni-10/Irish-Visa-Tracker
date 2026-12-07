@@ -76,6 +76,20 @@ jobs:
         if: always()
         run: node tools/reliability.mjs --write
 
+      # Regenerate derived pages from the updated data before publishing.
+      # This mirrors the scrape workflow: rebuild:pages refreshes all
+      # generated pages (status.html, office pages, etc.) so the data PR
+      # includes the current state and the build-clean gate passes.
+      - name: Regenerate derived pages
+        if: always()
+        run: npm run rebuild:pages
+
+      - name: Build static assets
+        if: always()
+        env:
+          SITE_ORIGIN: ${{ vars.SITE_ORIGIN || vars.APP_BASE_URL || '' }}
+        run: npm run build
+
       - name: Publish contract status through the protected gate
         if: always()
         env:
