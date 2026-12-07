@@ -1,22 +1,24 @@
 {
-  "generated_at": "2026-12-06T16:30:03.066Z",
-  "attempted_at": "2026-12-06T16:30:03.066Z",
-  "outcome": "success",
+  "generated_at": "2026-12-07T20:55:50.307Z",
+  "attempted_at": "2026-12-07T20:55:50.308Z",
+  "outcome": "contract_violation",
   "baseline_missing": [],
-  "violations": [],
-  "blocked": [
-    "dublin: page unavailable (HTTP 403; archive copy HTTP 429 for https://www.irishimmigration.ie/visa-decisions/)"
+  "violations": [
+    "new-delhi: file type changed from .ods to .xlsx",
+    "new-delhi: content type changed from application/vnd.oasis.opendocument.spreadsheet to application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
   ],
-  "source_fallbacks": [],
+  "blocked": [],
+  "source_fallbacks": [
+    "dublin: archive 2026-11-22T15:26:23.000Z"
+  ],
   "content_changes": [
     "new-delhi: sha256",
-    "new-delhi: bytes 468749 -> 475134",
-    "new-delhi: rows 44632 -> 45216",
+    "new-delhi: bytes 468749 -> 659456",
+    "new-delhi: rows 44632 -> 45445",
     "abu-dhabi: sha256",
     "abu-dhabi: bytes 102431 -> 78500",
     "abu-dhabi: rows 182 -> 73"
   ],
-  "offices": 5,
-  "accepted_at": "2026-12-03T15:13:53.868Z",
+  "offices": 6,
   "baseline_accepted": true
 }
