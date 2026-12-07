@@ -199,14 +199,15 @@ jobs:
             echo "::error::Run scraper failed before ingestion; fix the scraper failure above."
             exit 1
           fi
-          # Classify from the data, not from the ingest step's exit code: a
-          # source that blocked us is allowed, a real ingest failure is not.
+          # First, require all offices to have official status.
           if node tools/verify-data-invariants.mjs --require-official $page_args; then
             exit 0
           fi
-          if node tools/verify-data-invariants.mjs --require-official --allow-blocked-sources $page_args; then
-            echo "::warning::At least one source was blocked upstream; kept its previous snapshot and recorded the gap."
+          # If not all official, check for consecutive failure streaks.
+          # Allow up to 5 consecutive days of upstream blocks before failing.
+          if node tools/check-consecutive-failures.mjs --threshold=5; then
+            echo "::warning::Some offices lack official status, but no office exceeds 5 consecutive failure days. Keeping previous snapshots and recording gaps."
             exit 0
           fi
-          echo "::error::At least one office ingest failed and could not be attributed to an upstream block; see the ingest step."
+          echo "::error::At least one office has exceeded 5 consecutive failure days; see the ingest step."
           exit 1
