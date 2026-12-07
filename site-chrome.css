@@ -40,19 +40,6 @@
 
 /* The dashboard stores its theme on both #visa-dash and the document root.
    These variables keep the shared header and footer in the same dark shell. */
-html[data-theme="dark"] {
-  --sc-ink: #ededed;
-  --sc-ink-soft: #a3a3a3;
-  --sc-muted: #8f8f8f;
-  --sc-surface: #0a0a0a;
-  --sc-raised: #141414;
-  --sc-hover: #1c1c1c;
-  --sc-border: #2a2a2a;
-  --sc-accent: #ededed;
-  color-scheme: dark;
-  background: #0a0a0a;
-}
-html[data-theme="dark"] body { background: #0a0a0a; }
 
 .sitebar {
   position: relative;
@@ -97,11 +84,6 @@ html[data-theme="dark"] body { background: #0a0a0a; }
   width: 22px;
   height: 22px;
   flex: 0 0 auto;
-}
-html[data-theme="dark"] .sitebar .brand img,
-html[data-theme="dark"] .sitebar-footer .brand img {
-  border-radius: 6px;
-  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.16);
 }
 .sitebar .brand:hover,
 .sitebar-footer .brand:hover { color: var(--sc-ink); }

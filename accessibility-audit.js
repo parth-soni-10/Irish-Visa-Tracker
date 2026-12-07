@@ -1,10 +1,7 @@
 /**
  * Accessibility audit (WCAG 2.1 AA) for the whole site.
  *
- * It used to cover three pages at three widths in the light theme, which left
- * the shared header unaudited on the other fourteen pages and never exercised
- * the dashboard's dark theme. This walks every page at four widths, plus the
- * dark theme on the pages that actually implement one.
+ * All pages are tested in light theme only, as dark mode has been removed.
  *
  *   AUDIT_BASE_URL=http://127.0.0.1:8788 node accessibility-audit.js
  */

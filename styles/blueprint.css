@@ -124,48 +124,7 @@
   --sc-accent: var(--bp-accent);
 }
 
-html[data-theme='dark'] {
-  color-scheme: dark;
-  --bp-paper: oklch(18% 0.035 256);
-  --bp-paper-2: oklch(22% 0.04 256);
-  --bp-paper-3: oklch(26% 0.05 254);
-  --bp-wash: oklch(23% 0.05 254);
-  --bp-ink: oklch(95% 0.01 240);
-  --bp-ink-soft: oklch(85% 0.025 245);
-  --bp-muted: oklch(72% 0.04 248);
-  --bp-rule: oklch(36% 0.05 254);
-  --bp-rule-2: oklch(58% 0.07 250);
-  --bp-cover: oklch(14% 0.05 256);
-  --bp-cover-2: oklch(11% 0.04 256);
-  --bp-cover-ink: oklch(97% 0.01 240);
-  --bp-cover-muted: oklch(80% 0.035 246);
-  --bp-cover-rule: oklch(90% 0.025 245 / 0.28);
-  --bp-cover-rule-2: oklch(90% 0.025 245 / 0.5);
-  --bp-accent: oklch(84% 0.09 245);
-  --bp-accent-2: oklch(91% 0.05 245);
-  --bp-form: oklch(18% 0.035 256);
-  --bp-form-rule: oklch(36% 0.05 254);
-  --bp-approved: oklch(76% 0.14 150);
-  --bp-approved-soft: oklch(25% 0.06 150);
-  --bp-refused: oklch(72% 0.17 27);
-  --bp-refused-soft: oklch(25% 0.06 27);
-  --bp-pending: oklch(78% 0.14 80);
-  --bp-pending-soft: oklch(25% 0.05 80);
-  --ink: var(--bp-ink);
-  --ink-soft: var(--bp-ink-soft);
-  --ink-muted: var(--bp-muted);
-  --surface: var(--bp-paper);
-  --raised: var(--bp-paper-2);
-  --hover: var(--bp-wash);
-  --border: var(--bp-rule);
-  --border-strong: var(--bp-rule-2);
-  --green: var(--bp-accent);
-  --green-deep: var(--bp-accent-2);
-  --green-deeper: var(--bp-cover-ink);
-  --green-soft: var(--bp-wash);
-  --green-light: var(--bp-accent);
-  --green-text: var(--bp-accent-2);
-}
+
 
 html,
 body {

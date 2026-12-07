@@ -284,6 +284,69 @@ function addAsyncImageDecoding() {
   return pages;
 }
 
+/**
+ * Add loading="lazy" to below-fold images and fetchpriority="high" to LCP images.
+ * Skips hero/logo images that are in the first viewport.
+ */
+function addImageLoadingOptimizations() {
+  let pages = 0;
+  const walk = (dir) => {
+    for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+      const file = path.join(dir, entry.name);
+      if (entry.isDirectory()) {
+        walk(file);
+        continue;
+      }
+      if (path.extname(entry.name).toLowerCase() !== '.html') continue;
+      let html = fs.readFileSync(file, 'utf8');
+      if (!/<img\b/i.test(html)) continue;
+      
+      // Track if we've seen the first contentful image (likely LCP)
+      let lcpCandidateFound = false;
+      let logoSkipped = false;
+      
+      const after = html.replace(/<img\b([^>]*?)src="([^"]+)"([^>]*?)>/gi, (match, beforeSrc, src, afterSrc) => {
+        // Skip if already has loading or fetchpriority
+        if (/\bloading\s*=/.test(match) || /\bfetchpriority\s*=/.test(match)) {
+          return match;
+        }
+        
+        // Skip hero/logo images (first viewport)
+        const isLogo = src.includes('icon.svg') || src.includes('logo') || src.includes('icon-');
+        const isHero = src.includes('hero') || src.includes('cover') || src.includes('banner');
+        const isIcon = src.includes('.svg') && (src.includes('icon') || src.includes('logo'));
+        
+        if (isLogo || isHero || isIcon) {
+          if (!logoSkipped) {
+            logoSkipped = true;
+            return `<img${beforeSrc}src="${src}"${afterSrc} fetchpriority="high">`;
+          }
+          return match;
+        }
+        
+        // First non-hero image is likely LCP candidate
+        if (!lcpCandidateFound) {
+          lcpCandidateFound = true;
+          return `<img${beforeSrc}src="${src}"${afterSrc} fetchpriority="high">`;
+        }
+        
+        // All other images get lazy loading
+        return `<img${beforeSrc}src="${src}"${afterSrc} loading="lazy">`;
+      });
+      
+      if (html !== before) {
+        pages += 1;
+      }
+      return html;
+    };
+    
+    fs.writeFileSync(file, html);
+    pages += 1;
+  };
+  walk(distDir);
+  return pages;
+}
+
 function buildCommit() {
   if (process.env.GITHUB_SHA) return process.env.GITHUB_SHA;
   try {
@@ -583,6 +646,10 @@ function inlineContentPageStyles() {
       '<link rel="dns-prefetch" href="https://cdn.jsdelivr.net">',
       // Font origin (self-hosted) - preconnect helps with font preloads
       '<link rel="preconnect" href="https://irishvisaupdatetracker.pages.dev" crossorigin>',
+      // Prefetch likely next navigations from content pages
+      '<link rel="prefetch" href="/">',
+      '<link rel="prefetch" href="/daily-summaries">',
+      '<link rel="prefetch" href="/irish-visa-decisions-today">',
     ].join('\n    ');
 
     const replacement = [
@@ -655,6 +722,10 @@ function inlineIndexStyles() {
     '<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>',
     '<link rel="dns-prefetch" href="https://cdn.jsdelivr.net">',
     '<link rel="preconnect" href="https://irishvisaupdatetracker.pages.dev" crossorigin>',
+    // Prefetch likely next navigations from homepage
+    '<link rel="prefetch" href="/daily-summaries">',
+    '<link rel="prefetch" href="/new-delhi-visa-decisions">',
+    '<link rel="prefetch" href="/about">',
   ].join('\n    ');
   const newHead = `    ${resourceHints}\n  </head>`;
   let inlined = 0;
@@ -2105,6 +2176,8 @@ const safeAreaPages = enableSafeAreaViewport();
   console.log(`Social image alt: ${socialAlt} page(s) gained an og:image:alt.`);
   const asyncImages = addAsyncImageDecoding();
   console.log(`Async image decoding: ${asyncImages} page(s) updated.`);
+  const optimizedImages = addImageLoadingOptimizations();
+  console.log(`Image loading optimizations: ${optimizedImages} page(s) updated.`);
   // Run after every page template has been emitted (insight, growth, monthly
   // and report pages are written later than the source tree) so they all get
   // the same single shared script instead of four.
