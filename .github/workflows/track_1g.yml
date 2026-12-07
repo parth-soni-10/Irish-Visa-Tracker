@@ -197,8 +197,4 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.DATA_WRITER_TOKEN || github.token }}
         run: |
-          paths=(data/stamp_1g.json data/stream-freshness.json data/run-slo.json data/ingest-ledger.json data/ingest-attempts.json)
-          if [ -d data/source-artifacts ]; then
-            paths+=(data/source-artifacts)
-          fi
-          bash tools/publish-data-pr.sh "1G: record $(date -u +%F) processing date" "${paths[@]}"
+          bash tools/publish-data-pr.sh "1G: record $(date -u +%F) processing date"

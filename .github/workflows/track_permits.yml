@@ -82,7 +82,5 @@ jobs:
         if: always() && (steps.changed.outputs.changed == 'true' || steps.track.outcome != 'success')
         env:
           GH_TOKEN: ${{ secrets.DATA_WRITER_TOKEN || github.token }}
-        run: >-
-          bash tools/publish-data-pr.sh
-          "permits: record $(date -u +%F) processing dates"
-          data/work_permits.json data/stream-freshness.json data/run-slo.json data/ingest-ledger.json data/ingest-attempts.json
+        run: |
+          bash tools/publish-data-pr.sh "permits: record $(date -u +%F) processing dates"
