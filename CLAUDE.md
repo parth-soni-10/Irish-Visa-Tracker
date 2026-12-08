@@ -10,7 +10,7 @@
   `functions/_router.js`. The Pages app has no separate Worker.
 - Monitoring: GitHub Actions only. `monitor.yml` runs `tools/monitor.mjs` every
   six hours (readiness, per-office freshness, stream contracts, Stamp 1G), and
-  hosts the daily funnel/latency checks, the weekly source-contract digest and
+  hosts the daily funnel and cost checks, the weekly source-contract digest and
   weekly coverage; one notify job opens the failure issue and a `resolve` job
   closes it on a fully green weekly run. `alerts.yml` remains the separate
   hourly decision-alert workflow; `cron-failure-alerts.yml` reports other

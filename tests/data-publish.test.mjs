@@ -157,6 +157,16 @@ test('the repository does not rely on an ineligible dispatch gate', () => {
   assert.doesNotMatch(body, /inputs\.data_pr/, 'workflow_dispatch checks never satisfy a PR required check');
 });
 
+test('a data PR closed by a person fails instead of reporting a publish', () => {
+  const closed = script.slice(
+    script.indexOf('if [[ "$pr_state" == "CLOSED" ]]'),
+    script.indexOf('if [[ "$pr_state" == "MERGED" ]]'),
+  );
+  assert.match(closed, /exit 1/, 'a rejected PR must fail the workflow');
+  assert.doesNotMatch(closed, /publish_complete=true/, 'a rejected PR is not a completed publish');
+  assert.doesNotMatch(closed, /break/, 'the loop must not continue as if the publish finished');
+});
+
 test('retired direct-push examples are gone', () => {
   assert.doesNotMatch(script, /git push origin main/);
   assert.doesNotMatch(script, /git push\s*$/m);

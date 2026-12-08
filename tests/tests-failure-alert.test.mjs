@@ -71,7 +71,7 @@ test('the shared cron notifier does not also watch Tests', () => {
 });
 
 test('closing requires a deploy, not just a green job graph', () => {
-  // A superseded main run concludes success while its deploy job is skipped.
+  // A superseded main run concludes success with a green deploy job that skips smoke.
   const env = Object.assign({}, ...config.jobs.resolve.steps.map((step) => step.env || {}));
   assert.equal(env.REQUIRE_DEPLOY_JOB, 'true');
   assert.match(env.WORKFLOW_RUN_ID, /workflow_run\.id/);
