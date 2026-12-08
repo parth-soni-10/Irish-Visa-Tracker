@@ -1,22 +1,27 @@
 {
-  "generated_at": "2026-12-08T12:11:32.793Z",
-  "attempted_at": "2026-12-08T12:11:32.793Z",
-  "outcome": "success",
+  "generated_at": "2026-12-08T14:11:10.776Z",
+  "attempted_at": "2026-12-08T14:11:10.776Z",
+  "outcome": "contract_violation",
   "baseline_missing": [],
-  "violations": [],
-  "blocked": [
-    "dublin: page unavailable (HTTP 403; HTTP 403)"
+  "violations": [
+    "dublin: content type changed from text/html to text/html; charset=UTF-8"
   ],
+  "blocked": [],
   "source_fallbacks": [],
   "content_changes": [
     "new-delhi: sha256",
     "new-delhi: bytes 468749 -> 480056",
     "new-delhi: rows 44632 -> 45679",
+    "dublin: sha256",
+    "dublin: bytes 2144591 -> 1738383",
+    "dublin: rows 4475 -> 10",
     "abu-dhabi: sha256",
     "abu-dhabi: bytes 102431 -> 78500",
-    "abu-dhabi: rows 182 -> 73"
+    "abu-dhabi: rows 182 -> 73",
+    "abuja: sha256",
+    "abuja: bytes 24544 -> 40260",
+    "abuja: rows 216 -> 420"
   ],
-  "offices": 5,
-  "accepted_at": "2026-12-03T15:13:53.868Z",
+  "offices": 6,
   "baseline_accepted": true
 }
