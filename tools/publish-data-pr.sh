@@ -2,15 +2,21 @@
 # Publish a data change through the protected branch gate.
 #
 # Branch protection requires the two Tests checks (test and chrome) on main,
-# so a data job
-# cannot push there directly. This helper commits the selected files, pushes a
-# per-run data branch, opens a PR, approves the token-created Tests run, waits
-# for the checks, squash-merges, and queues the production deploy.
+# so a data job cannot push there directly. This helper stages the selected
+# files plus the artifacts the workflow regenerated, refreshes generated output
+# for data branches, syncs current main before the first push, opens a PR,
+# waits for the eligible pull_request Tests run, squash-merges, and queues the
+# production deploy.
 #
-# Main can advance while the required checks are running. When that leaves the PR
-# behind, the helper updates the branch, approves the new Tests run, waits for
-# it, and retries the merge. A failed publish leaves the branch and PR in place
-# with a diagnostic comment so the observation is never silently discarded.
+# Main can advance before the PR opens or while the required checks are running.
+# The helper merges current main, resets conflicted generated files to main,
+# reruns generated-in-step from the merged data, pushes, and retries. Raw
+# observations and append-only ledgers are never auto-resolved. Current main is
+# synced before the first push; if the refresh or sync fails, the pre-merge
+# branch and PR are still published for review. A second sync after the PR
+# exists catches a main advance during creation. GITHUB_TOKEN-created PR updates produce
+# approval-required pull_request runs; the helper approves them. workflow_dispatch
+# is never used because its checks cannot satisfy branch protection.
 #
 #   bash tools/publish-data-pr.sh "data: record 2026-12-02" [paths...]
 #
@@ -32,30 +38,185 @@ shift
 git config user.name "github-actions[bot]"
 git config user.email "github-actions[bot]@users.noreply.github.com"
 
+# Stage the derived artifacts a data workflow refreshed before calling us.
+# Source-health names only raw data paths, so without this the status page,
+# freshness row and other regenerated files stay unstaged and the PR's
+# generated-artifact gate fails.
+stage_generated() {
+  local file
+  local failed=0
+  while IFS= read -r file; do
+    [[ -z "$file" ]] && continue
+    if node tools/generated-paths.mjs "$file"; then
+      git add -- "$file" || failed=1
+    fi
+  done < <(
+    git diff --name-only
+    git ls-files --others --exclude-standard
+  )
+  return "$failed"
+}
+
+# A generated-file conflict can be resolved to main because
+# generated-in-step rebuilds it from the data. A conflict in a raw observation
+# or an append-only ledger must stop for a human.
+resolve_generated_conflicts() {
+  local file
+  local failed=0
+  while IFS= read -r file; do
+    [[ -z "$file" ]] && continue
+    if node tools/generated-paths.mjs "$file"; then
+      if git checkout --theirs -- "$file" 2>/dev/null; then
+        git add -- "$file" || failed=1
+      else
+        git rm -f -- "$file" 2>/dev/null || failed=1
+      fi
+    else
+      echo "::error::main and this data branch both changed ${file}; only generated files can be auto-resolved." >&2
+      failed=1
+    fi
+  done < <(git diff --name-only --diff-filter=U)
+  return "$failed"
+}
+
+# Rebuild every committed artifact from the merged data. The caller stages the
+# result with stage_generated so an untracked raw artifact (for example a
+# source-health xlsx) cannot ride along in the data PR.
+refresh_generated() {
+  echo "::group::Refreshing generated files on current main"
+  if ! node tools/generated-in-step.mjs --write; then
+    echo "::endgroup::"
+    return 1
+  fi
+  echo "::endgroup::"
+}
+
+# actions/checkout is shallow by default, so merge-base and merge need the
+# history that a one-commit checkout does not have.
+fetch_main() {
+  if [[ "$(git rev-parse --is-shallow-repository)" == "true" ]]; then
+    git fetch --unshallow origin main --quiet
+  else
+    git fetch origin main --quiet
+  fi
+}
+
+# Only observations and reports live under data/. A docs-only PR can merge main
+# without running the full build; a data branch still needs its derived pages,
+# status, sitemap and freshness files rebuilt against the merged input.
+branch_touches_data() {
+  local file
+  local base
+  base="$(git merge-base origin/main HEAD)"
+  while IFS= read -r file; do
+    [[ "$file" == data/* ]] && return 0
+  done < <(git diff --name-only "$base" HEAD)
+  return 1
+}
+
+# Make the branch a current-main branch, then refresh only the derived files.
+# A data branch is regenerated even when main has not advanced: the workflow
+# may have built its pages before the probe wrote the observation, which is how
+# status.html and the anomaly stamp arrived stale on the 7 December data PRs.
+# Call with "force" when GitHub reports BEHIND/DIRTY: the data itself may be
+# current while a cached page or timestamp still needs regenerating. A data
+# conflict that only touches generated output is resolved by rebuilding from the
+# merged data; a raw conflict stops and the caller publishes the pre-merge PR for
+# review.
+sync_main_and_refresh() {
+  local force="${1:-}"
+  local already_refreshed="${2:-}"
+  local merge_status=0
+  local needs_refresh=false
+  fetch_main
+  if branch_touches_data; then
+    needs_refresh=true
+  fi
+
+  if git merge-base --is-ancestor origin/main HEAD; then
+    if [[ "$needs_refresh" != "true" ]]; then
+      return 0
+    fi
+    if [[ "$already_refreshed" == "true" ]]; then
+      return 0
+    fi
+    if ! refresh_generated; then
+      return 1
+    fi
+    stage_generated || return 1
+    if git diff --cached --quiet; then
+      return 0
+    fi
+    if [[ "$force" == "force" ]]; then
+      git commit -m "Refresh generated files for the data PR" || return 1
+    else
+      git commit -m "Refresh generated files before the data PR checks" || return 1
+    fi
+    return 0
+  fi
+
+  echo "main advanced; merging it into the data branch and regenerating derived files."
+  git merge --no-commit --no-ff origin/main || merge_status=$?
+  if (( merge_status != 0 )); then
+    if [[ ! -f "$(git rev-parse --git-path MERGE_HEAD)" ]]; then
+      echo "::error::could not merge origin/main into the data branch." >&2
+      return 1
+    fi
+    if ! resolve_generated_conflicts; then
+      git merge --abort 2>/dev/null || true
+      return 1
+    fi
+  fi
+
+  if [[ "$needs_refresh" == "true" ]]; then
+    if ! refresh_generated; then
+      git merge --abort 2>/dev/null || true
+      return 1
+    fi
+    stage_generated || { git merge --abort 2>/dev/null || true; return 1; }
+  fi
+  if git diff --cached --quiet; then
+    if [[ -f "$(git rev-parse --git-path MERGE_HEAD)" ]]; then
+      git commit --no-edit || return 1
+    fi
+    return 0
+  fi
+  git commit --no-edit || return 1
+}
+
 # A data PR changes the volume figures the README quotes. Refresh them before
 # staging so the README drift test passes on the PR instead of blocking it.
 if node tools/readme-facts.mjs --write >/dev/null 2>&1; then
   git add README.md || true
 fi
 
+# Named paths are the workflow's raw observations. Compare them with main
+# before adding regenerated artifacts: a probe that found no new data must not
+# open a timestamp-only PR because rebuild:pages rewrote freshness.json.
 if (( $# > 0 )); then
+  if git fetch origin main --quiet 2>/dev/null && git diff --quiet origin/main -- "$@"; then
+    echo "No data changes relative to main; a newer publish already landed."
+    echo "committed=false" >> "${GITHUB_OUTPUT:-/dev/null}"
+    exit 0
+  fi
   git add -- "$@"
+  stage_generated
 else
+  # With no paths the workflow's own tree is the payload (scrape and 1G). This
+  # is the only broad add; generated refreshes below stage classified paths
+  # only, so an unrelated untracked artifact cannot ride along.
   git add -A
+  # Compare the full staged tree with main. Without a raw-path allowlist this
+  # is the only safe no-op check for the scrape and 1G jobs.
+  if git fetch origin main --quiet 2>/dev/null && git diff --cached --quiet origin/main -- .; then
+    echo "No data changes relative to main; a newer publish already landed."
+    echo "committed=false" >> "${GITHUB_OUTPUT:-/dev/null}"
+    exit 0
+  fi
 fi
 
 if git diff --staged --quiet; then
   echo "No data changes to publish."
-  echo "committed=false" >> "${GITHUB_OUTPUT:-/dev/null}"
-  exit 0
-fi
-
-# Another data run may have published the same rows while this job was
-# scraping. Compare the staged tree with main before opening a PR; a branch
-# that is already contained in main would be closed as superseded and the
-# merge step would fail for no data reason.
-if git fetch origin main --quiet 2>/dev/null && git diff --cached --quiet origin/main -- .; then
-  echo "No data changes relative to main; a newer publish already landed."
   echo "committed=false" >> "${GITHUB_OUTPUT:-/dev/null}"
   exit 0
 fi
@@ -72,31 +233,96 @@ cleanup() {
 }
 trap cleanup EXIT
 
+# Fetch before deciding whether this is a data branch: a shallow checkout can
+# otherwise fail merge-base, and the successful case would be skipped silently.
+fetch_main
 git commit -m "$message"
-branch="data/ci-${GITHUB_RUN_ID}"
-git push origin "HEAD:refs/heads/${branch}"
 
-pr_number="$(gh pr list --repo "$GITHUB_REPOSITORY" --head "$branch" --state open \
-  --json number --jq '.[0].number // empty')"
-if [[ -z "$pr_number" ]]; then
-  body="$(printf '%s\n\nGenerated by %s.\nRun: %s/%s/actions/runs/%s\nThe required Tests checks (test, chrome) run on this branch before merge.' \
-    "$message" "${GITHUB_WORKFLOW:-data workflow}" \
-    "${GITHUB_SERVER_URL:-https://github.com}" "$GITHUB_REPOSITORY" "$GITHUB_RUN_ID")"
-  pr_url="$(gh pr create --repo "$GITHUB_REPOSITORY" --base main --head "$branch" \
-    --title "$message" --body "$body")"
-  pr_number="${pr_url##*/}"
+# Publish the branch and PR. The caller decides whether the refresh and sync
+# succeeded; a failed refresh or raw conflict still publishes the pre-merge
+# branch so the observation is not lost with the runner.
+publish_branch() {
+  branch="data/ci-${GITHUB_RUN_ID}"
+  pushed_head="$(git rev-parse HEAD)"
+  git push origin "HEAD:refs/heads/${branch}"
+
+  pr_number="$(gh pr list --repo "$GITHUB_REPOSITORY" --head "$branch" --state open \
+    --json number --jq '.[0].number // empty')"
+  if [[ -z "$pr_number" ]]; then
+    body="$(printf '%s\n\nGenerated by %s.\nRun: %s/%s/actions/runs/%s\nThe required Tests checks (test, chrome) run on this branch before merge.' \
+      "$message" "${GITHUB_WORKFLOW:-data workflow}" \
+      "${GITHUB_SERVER_URL:-https://github.com}" "$GITHUB_REPOSITORY" "$GITHUB_RUN_ID")"
+    pr_url="$(gh pr create --repo "$GITHUB_REPOSITORY" --base main --head "$branch" \
+      --title "$message" --body "$body")"
+    pr_number="${pr_url##*/}"
+  fi
+}
+
+# Regenerate before the first push, not only on a main advance. A workflow can
+# build its pages before the probe writes the new observation; the 7 December
+# `status.html (status-sync)` failure was exactly that. Amend the local commit
+# so the first PR head already contains the fresh generated tree, rather than
+# publishing a stale head and repairing it with a second commit.
+data_refreshed=false
+if branch_touches_data; then
+  if ! refresh_generated; then
+    echo "::error::could not refresh generated files before pushing; publishing the committed raw branch for review." >&2
+    publish_branch
+    exit 1
+  fi
+  data_refreshed=true
+  if ! stage_generated; then
+    echo "::error::could not stage refreshed generated files; publishing the committed raw branch for review." >&2
+    publish_branch
+    exit 1
+  fi
+  if ! git diff --cached --quiet; then
+    git commit --amend --no-edit || exit 1
+  fi
+fi
+
+# Merge current main before the first push. If a raw file conflicts, publish the
+# pre-merge branch anyway and let the cleanup comment retain the observation.
+if ! sync_main_and_refresh "" "$data_refreshed"; then
+  echo "::error::could not sync current main; publishing the raw branch for review." >&2
+  publish_branch
+  exit 1
+fi
+if (( $# > 0 )) && git diff --quiet origin/main -- "$@"; then
+  echo "No data changes remain after syncing main; a newer publish superseded this one."
+  echo "committed=false" >> "${GITHUB_OUTPUT:-/dev/null}"
+  exit 0
+fi
+publish_branch
+
+# Main can still advance between that check and the PR checks: sync once more
+# after the PR exists, then push only if the sync added a commit.
+sync_main_and_refresh "" "$data_refreshed"
+if (( $# > 0 )) && git diff --quiet origin/main -- "$@"; then
+  echo "No data changes remain after syncing main; a newer publish superseded this one."
+  gh pr close "$pr_number" --repo "$GITHUB_REPOSITORY" --delete-branch || true
+  publish_complete=true
+  echo "committed=false" >> "${GITHUB_OUTPUT:-/dev/null}"
+  exit 0
+fi
+if [[ "$(git rev-parse HEAD)" != "$pushed_head" ]]; then
+  git push origin "HEAD:refs/heads/${branch}"
 fi
 
 # A token-created PR can pause at action_required. Approve only the Tests run
 # for this generated data branch, then wait for the terminal state to clear
-# before asking gh to watch it.
+# before asking gh to watch it. GITHUB_TOKEN-created PR updates create these
+# pull_request runs in the approval-required state; a workflow_dispatch run is
+# not eligible for branch protection and is deliberately never used.
 find_tests_run() {
   local branch_name="$1"
   local previous_run="${2:-}"
+  local head
+  head="$(git rev-parse HEAD)"
   local candidate=""
   for _ in $(seq 1 90); do
     candidate="$(gh run list --repo "$GITHUB_REPOSITORY" --workflow Tests \
-      --event pull_request --branch "$branch_name" --limit 1 \
+      --event pull_request --branch "$branch_name" --commit "$head" --limit 1 \
       --json databaseId --jq '.[0].databaseId // empty')"
     if [[ -n "$candidate" && "$candidate" != "$previous_run" ]]; then
       printf '%s\n' "$candidate"
@@ -112,12 +338,16 @@ approve_and_watch() {
   local run_state
   run_state="$(gh run view "$run_id" --repo "$GITHUB_REPOSITORY" \
     --json status,conclusion --jq '.status + "/" + (.conclusion // "")')"
-  if [[ "$run_state" == "completed/action_required" ]]; then
-    gh api -X POST "repos/$GITHUB_REPOSITORY/actions/runs/$run_id/approve"
+  # A token-created PR run usually appears as completed/action_required, but a
+  # queued/waiting approval state is also possible. Approve then wait for the
+  # run to leave the approval states; the API call is harmlessly ignored when
+  # the run was already approved or is a normal queued run.
+  if [[ "$run_state" == "completed/action_required" || "$run_state" == "queued/" || "$run_state" == "waiting/" ]]; then
+    gh api -X POST "repos/$GITHUB_REPOSITORY/actions/runs/$run_id/approve" || true
     for _ in $(seq 1 20); do
       run_state="$(gh run view "$run_id" --repo "$GITHUB_REPOSITORY" \
         --json status,conclusion --jq '.status + "/" + (.conclusion // "")')"
-      if [[ "$run_state" != "completed/action_required" ]]; then
+      if [[ "$run_state" != "completed/action_required" && "$run_state" != "queued/" && "$run_state" != "waiting/" ]]; then
         break
       fi
       sleep 5
@@ -130,7 +360,7 @@ approve_and_watch() {
 }
 
 run_id="$(find_tests_run "$branch")" || {
-  echo "::error::could not find the Tests PR run for $branch" >&2
+  echo "::error::could not find the pull_request Tests run for $branch" >&2
   exit 1
 }
 approve_and_watch "$run_id"
@@ -151,16 +381,25 @@ while true; do
   fi
   merge_state="$(gh pr view "$pr_number" --repo "$GITHUB_REPOSITORY" \
     --json mergeStateStatus --jq '.mergeStateStatus // ""')"
-  if [[ "$merge_state" == "BEHIND" ]]; then
+  if [[ "$merge_state" == "BEHIND" || "$merge_state" == "DIRTY" ]]; then
     if (( behind_retries >= 2 )); then
-      echo "::error::main kept advancing; giving up after two branch updates" >&2
+      echo "::error::main kept advancing or the branch kept conflicting; giving up after two automatic refreshes" >&2
       exit 1
     fi
     behind_retries=$((behind_retries + 1))
-    echo "::warning::main advanced while checks ran; updating ${branch} and retrying the gate."
-    gh pr update-branch "$pr_number" --repo "$GITHUB_REPOSITORY"
+    echo "::warning::main advanced or the branch conflicted; merging main, regenerating generated files, and retrying ${branch}."
+    before_head="$(git rev-parse HEAD)"
+    if ! sync_main_and_refresh force; then
+      echo "::error::could not refresh ${branch} automatically; a raw data or code conflict needs review." >&2
+      exit 1
+    fi
+    if [[ "$(git rev-parse HEAD)" == "$before_head" ]]; then
+      echo "::error::refreshing ${branch} produced no commit; GitHub still reports ${merge_state}." >&2
+      exit 1
+    fi
+    git push origin "HEAD:refs/heads/${branch}"
     new_run_id="$(find_tests_run "$branch" "$run_id")" || {
-      echo "::error::could not find the Tests run after updating $branch" >&2
+      echo "::error::could not find the pull_request Tests run after refreshing $branch" >&2
       exit 1
     }
     run_id="$new_run_id"

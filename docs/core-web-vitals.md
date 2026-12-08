@@ -915,3 +915,54 @@ node tools/cloudflare-analytics.mjs --deploy-window --gate --by=all --write-fiel
 `--deploy-window` without `--gate` keeps the report-only attribution line, so a
 manual check still names whether the live build or an earlier one owns a red
 trailing week.
+
+## 12. The beacon is a field-gate dependency (8 December)
+
+Every field number above depends on the Cloudflare Web Analytics beacon that
+Pages injects. On 4 December 2026 the last beaconed pageview arrived at
+16:55 UTC; 5, 6 and 7 December recorded none, against 28-day totals of 5,440
+pageviews and 2,360 visits. The field gate did not fail, because an empty
+window reads as unmeasured rather than bad.
+
+The RUM site still exists (`site_tag` `02b43b03c45f4ceab8c50b2cd3779ff5`,
+created 17 October) and its only rule is the host
+`(irishvisaupdatetracker.pages.dev)$`; the CSP still lists
+`static.cloudflareinsights.com` and `cloudflareinsights.com`; the live HTML
+contains no beacon tag. The RUM record is **not** the cause: on 8 December it
+was identical in every configuration field to three other Pages sites in the
+same account (anchored host regex, `auto_install: false`) that all served the
+beacon. That rules out the site record, `auto_install` and the host rule, and
+points at the Pages project's own toggle.
+
+The Pages project cannot be read with the analytics token:
+`/accounts/.../pages/projects/irishvisaupdatetracker` returns `403` without
+`Pages: Read`. A `PATCH` on `/rum/site_info/<site_tag>` returns `405 Method not
+allowed for this authentication scheme`, which is the wrong method rather than
+proof of a read-only token, so the RUM write path was not exercised. The
+dashboard is the reliable place to check the Pages toggle:
+Workers & Pages -> `irishvisaupdatetracker` -> Metrics -> Web Analytics — note
+whether it says **Enable** or **Disable**, and whether the RUM site is linked
+to this project at all. Then redeploy so Pages injects the tag into the new
+HTML; the edge can keep the old HTML for 60 seconds, so purge `/` if it
+persists. Do not paste the manual snippet while the Pages project is injecting
+it: that double-counts pageviews. After the redeploy, `--check` must print
+`Beacon: present` and a browser must POST to `/cdn-cgi/rum`.
+
+`--check` still prints `auto_install` for diagnostics, but the field is off on
+every Pages site in this account, so it is not the switch to chase.
+
+Two guards keep this from passing silently again:
+
+- `--check` prints `Beacon: present`, `Beacon: MISSING` or `Beacon: UNREADABLE`
+  and exits non-zero unless the beacon is present. `perf-field.yml` runs it
+  before the gate, so the next schedule names a starved gate instead of
+  reporting an unmeasured build.
+- `tools/smoke-deploy.mjs` checks the homepage, `/visa` and a content page
+  (`/about`, which uses the other shell). It warns when the beacon is missing:
+  a dashboard switch is not a bad upload, and the deploy is what carries the
+  fix. A second tag still fails the deploy, because Pages already injects one
+  and a manual snippet would double-count every visitor.
+
+`tools/verify-deploy.mjs` deliberately strips the Pages-injected snippet when it
+compares local and live output, so that comparison cannot catch this. The smoke
+warning and `--check` are the only checks that can.

@@ -146,8 +146,10 @@ Do not backfill a carried day from an unverified source just to silence the
 monitor.
 
 A failed check marks its job failed; the single notify job opens or comments on
-one `Monitor failure` issue with the combined failure. An external uptime
-service can watch `/api/health` independently (for example, an HTTP monitor
+one `Monitor failure` issue with the combined failure, and a `resolve` job
+closes it only on a fully green weekly run (all three checks run together
+there; a six-hour uptime-only success cannot clear the issue). An external
+uptime service can watch `/api/health` independently (for example, an HTTP monitor
 every five minutes expecting the body `"status": "healthy"`); no additional
 application code is needed.
 
@@ -163,9 +165,18 @@ the repository owner, and it keeps the alert job green because the original run
 is already red: alerting must not turn one failure into two.
 
 The consolidated monitor is not listed in `cron-failure-alerts.yml`: its own
-`notify` job is the single notifier for both monitor checks. Both notifiers
-use `tools/record-failure-issue.mjs`, and the monitor uses
+`notify` job is the single notifier for every monitor check, and its `resolve`
+job closes the issue only on a fully green weekly run (a six-hour success
+cannot clear a weekly digest or coverage failure). Both notifiers use
+`tools/record-failure-issue.mjs`, and the monitor uses
 `tools/summarize-failed-checks.mjs` for its combined label list.
+
+A failed `Tests` run on `main` is the production-deploy failure, and
+`tests-failure-alert.yml` records it in a `Tests failure on main` issue and
+closes that issue on the next green main run. Both its notify and resolve jobs
+require the run to be a `push` or `workflow_dispatch` on `main`, so PR and
+nightly runs never open or close the issue, and it never checks out the
+triggering run's code.
 
 GitHub's native scheduled-workflow notification goes only to the person who
 last changed the cron syntax, and a manual dispatch notifies only the account

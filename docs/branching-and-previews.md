@@ -145,13 +145,26 @@ or a broad PAT.
 
 All scheduled data workflows call `tools/publish-data-pr.sh`:
 
-- The workflow commits only its generated data files to a short-lived
-  `data/ci-<run-id>` branch.
-- The helper opens a PR against `main`, approves the token-created Tests run if
-  GitHub pauses it at `action_required`, waits for the Tests run to finish
-  (`test` and `chrome` on a PR; deep suites skipped), and squash-merges.
-- If `main` advances during the checks, the helper updates the branch and
-  retries the gate. A failed publish leaves the branch and PR for inspection.
+- The workflow stages its raw data changes and the generated pages and derived
+  JSON it rebuilt. Naming raw paths does not drop the generated tree: the
+  publisher stages generated files separately.
+- The helper refreshes generated output for any branch that changes `data/`
+  before the first push, so a page built before the probe wrote the new
+  observation cannot reach the PR. It syncs current `main`, opens the PR,
+  approves the token-created `pull_request` Tests run if GitHub pauses it at
+  `action_required`, waits for the run to finish (`test` and `chrome` on a PR;
+  deep suites skipped), and squash-merges.
+- If `main` advances, or GitHub reports `BEHIND` or `DIRTY`, the helper merges
+  current `main`, resets conflicted generated files to main, runs
+  `node tools/generated-in-step.mjs --write`, pushes, and retries. Raw
+  observations and append-only ledgers are never auto-resolved. The first
+  refresh and sync run before the first push; if either fails, the pre-merge
+  branch and PR are still published for review. A second sync after the PR
+  exists catches a main advance during creation. Docs-only publishers merge main
+  without the rebuild.
+- The gate is the PR's `pull_request` run on the branch head. The helper never
+  uses `workflow_dispatch`: GitHub does not count its checks toward a PR's
+  required status checks.
 - After merge, the helper queues the Tests run that deploys the new `main`
   commit.
 - A direct `git push` to `main` is not a supported data path. The regression

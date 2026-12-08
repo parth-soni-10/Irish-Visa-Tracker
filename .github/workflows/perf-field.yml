@@ -75,6 +75,24 @@ jobs:
             echo "available=true" >> "$GITHUB_OUTPUT"
           fi
 
+      - name: Check the Web Analytics beacon
+        # A missing beacon starves this gate: Pages stops injecting it when the
+        # Pages project's Web Analytics toggle is off, and no field row can
+        # arrive after that. Fail here, before the gate, so the run names the
+        # cause instead of reporting an unmeasured build. The deploy smoke check
+        # only warns on a missing beacon, because a dashboard switch must not
+        # redden every release; a duplicate beacon still fails there.
+        if: steps.creds.outputs.available == 'true'
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_ANALYTICS_TOKEN || secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID || vars.CLOUDFLARE_ACCOUNT_ID }}
+          # Follow the canonical origin the other workflows use, so a domain
+          # move cannot leave this alarm probing an old host.
+          SITE_ORIGIN: ${{ vars.SITE_ORIGIN || vars.APP_BASE_URL }}
+        run: |
+          set -o pipefail
+          node tools/cloudflare-analytics.mjs --check 2>&1 | tee beacon-check.txt
+
       - name: Gate the live build
         id: field
         if: steps.creds.outputs.available == 'true'
@@ -125,6 +143,14 @@ jobs:
         if: always() && steps.creds.outputs.available == 'true'
         run: |
           {
+            if [ -s beacon-check.txt ]; then
+              echo "### Web Analytics beacon"
+              echo ""
+              echo '```'
+              cat beacon-check.txt
+              echo '```'
+              echo ""
+            fi
             echo "### Field Core Web Vitals (live build, p75 + p95)"
             echo ""
             echo '```'
@@ -155,6 +181,7 @@ jobs:
           name: field-web-vitals
           path: |
             perf/field-*.json
+            beacon-check.txt
             field-report.txt
             field-week.txt
             field-trend.txt

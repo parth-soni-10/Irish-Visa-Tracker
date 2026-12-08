@@ -10,9 +10,12 @@
   `functions/_router.js`. The Pages app has no separate Worker.
 - Monitoring: GitHub Actions only. `monitor.yml` runs `tools/monitor.mjs` every
   six hours (readiness, per-office freshness, stream contracts, Stamp 1G), and
-  hosts the daily funnel/latency checks and weekly coverage; its single notify
-  job reports failures. `alerts.yml` remains the separate hourly decision-alert
-  workflow; `cron-failure-alerts.yml` reports other failed scheduled workflows. There
+  hosts the daily funnel/latency checks, the weekly source-contract digest and
+  weekly coverage; one notify job opens the failure issue and a `resolve` job
+  closes it on a fully green weekly run. `alerts.yml` remains the separate
+  hourly decision-alert workflow; `cron-failure-alerts.yml` reports other
+  failed scheduled workflows, and `tests-failure-alert.yml` reports failed
+  `Tests` runs on `main` (the production deploy). There
   is no Cloudflare monitoring Worker and no cron trigger on the account, so
   keep new scheduled work in a workflow rather than a Worker. The app itself
   uses structured Pages Function logs and `/api/health`.
@@ -28,9 +31,14 @@
   via PRs opened by `tools/publish-data-pr.sh`. The PR goes through the two
   required Tests checks (test, chrome); the deeper accessibility, qa-sweep,
   e2e, lighthouse and webkit suites run nightly and on manual dispatch.
-  The data PR is squash-merged after the required checks pass. A `DATA_WRITER_TOKEN` (PAT with repo scope) can be set
-  as a fallback for the PR authoring token; otherwise `GITHUB_TOKEN` is used.
-  Direct pushes to main are blocked by branch protection.
+  The publisher refreshes generated output for a data branch before the first
+  push, syncs current main, then merges the PR after the required checks pass.
+  It approves the token-created `pull_request` run when GitHub marks it
+  `action_required`; it never uses `workflow_dispatch`, whose checks are not
+  eligible for branch protection. A failed refresh or raw-data sync stops the
+  publish and the pre-merge branch/PR is retained for review. A `DATA_WRITER_TOKEN` (PAT with
+  repo scope) can be set as a fallback for the PR authoring token; otherwise
+  `GITHUB_TOKEN` is used. Direct pushes to main are blocked by branch protection.
 
 ## Data model
 
@@ -104,12 +112,17 @@ not part of the product.
 - `alerts.yml`: hourly decision-alert safety net.
 - `digest.yml`: monthly digest.
 - `track_1g.yml`, `track_permits.yml`: community and queue data.
-- `monitor.yml`: consolidated uptime/freshness and weekly coverage monitor with
-  one failure notifier.
+- `monitor.yml`: consolidated uptime/freshness, weekly source-contract digest
+  and weekly coverage monitor, with one failure notifier and a resolve job.
 - `perf-field.yml`: weekly Cloudflare field Core Web Vitals gate and snapshot.
 - `replay-archive.yml`: weekly replay of every retained source artifact.
 - `archive-scrub.yml`: monthly checksum, retention and restore test.
 - `source-canary.yml`: weekly live/archive/browser fallback canary.
+- `tests-failure-alert.yml`: records a failed main `Tests` run (the production
+  deploy) in a GitHub issue and closes it on the next green main run.
+- `dependabot-patch-merge.yml`: arms squash auto-merge for the npm `patch`
+  group only after `dependabot/fetch-metadata` confirms the group and update
+  type; the required checks still gate the merge.
 - `cron-failure-alerts.yml`: records failed non-monitor workflows in a GitHub
   issue.
 

@@ -1,0 +1,61 @@
+name: Dependabot patch auto-merge
+
+# Official `pull_request` pattern: runs only for Dependabot on `main`, never
+# checks out or executes PR code, and asks GitHub to auto-merge. Branch
+# protection still waits for the required `test` and `chrome` checks on the
+# exact head, so this only arms the merge; it never bypasses a check.
+#
+# Dependabot-triggered runs can receive a read-only token. If this one does,
+# `gh pr merge --auto` fails and the PR stays manual: that failed job is the
+# trial signal, not a reason to switch to a privileged trigger.
+on:
+  pull_request:
+    types: [opened, reopened, synchronize]
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: dependabot-patch-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  arm-auto-merge:
+    if: >-
+      github.event.pull_request.user.login == 'dependabot[bot]' &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      github.event.pull_request.base.ref == 'main' &&
+      github.event.pull_request.draft == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Read the Dependabot update metadata
+        id: metadata
+        uses: dependabot/fetch-metadata@25dd0e34f4fe68f24cc83900b1fe3fe149efef98 # v3.1.0
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Check the patch-only npm group
+        id: eligible
+        env:
+          UPDATE_TYPE: ${{ steps.metadata.outputs.update-type }}
+          DEPENDENCY_GROUP: ${{ steps.metadata.outputs.dependency-group }}
+        run: |
+          set -euo pipefail
+          if [ "$UPDATE_TYPE" != "version-update:semver-patch" ]; then
+            echo "Not a patch update ($UPDATE_TYPE); leaving the PR manual."
+            exit 0
+          fi
+          if [ "$DEPENDENCY_GROUP" != "npm-patch" ]; then
+            echo "Not the npm-patch group (${DEPENDENCY_GROUP:-none}); leaving the PR manual."
+            exit 0
+          fi
+          echo "eligible=true" >> "$GITHUB_OUTPUT"
+
+      - name: Enable squash auto-merge
+        if: steps.eligible.outputs.eligible == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR_URL: ${{ github.event.pull_request.html_url }}
+        run: gh pr merge --auto --squash "$PR_URL"

@@ -37,6 +37,7 @@ import path from 'node:path';
 import process from 'node:process';
 import { fileURLToPath } from 'node:url';
 
+import { beaconVerdict, fetchBeacon } from './beacon-check.mjs';
 import { siteOrigin } from './site-config.mjs';
 import { writeJSONIfChanged } from './write-json.mjs';
 
@@ -46,7 +47,7 @@ const GRAPHQL = `${API}/graphql`;
 const USAGE = [
   'Usage: node tools/cloudflare-analytics.mjs [options]',
   '',
-  '  --check                 verify the token and the accounts it can read',
+  '  --check                 verify the token, the Web Analytics sites and the live beacon',
   '  --days=7                rolling window length (default 7)',
   '  --since=YYYY-MM-DD      window start; use the deploy date being judged',
   '  --until=YYYY-MM-DD      window end, exclusive (default today)',
@@ -56,7 +57,7 @@ const USAGE = [
   '  --gate                  exit 1 when p75 or p95 is not Good per device/path',
   '  --deploy-window         window the live build owns; with --gate it is the gate',
   '  --weekly=passed|failed  the trailing-week gate outcome, to attribute a red run',
-  '  --origin=https://...    where /build-info.json is read (default: the site origin)',
+  '  --origin=https://...    live origin for --check and /build-info.json (default: the site origin)',
   '  --write-field           write perf/field-<until>.json',
   '  --markdown              print a perf/BASELINE.md table row per device',
   '  --json                  print the whole report as JSON',
@@ -332,13 +333,10 @@ async function listAccounts(token) {
 }
 
 async function listRumSites(token, accountId) {
-  try {
-    const body = await request(`${API}/accounts/${accountId}/rum/site_info/list?per_page=50`, token);
-    return (body && body.result) || [];
-  } catch (error) {
-    console.log(`  Web Analytics sites: unavailable (${error.message})`);
-    return [];
-  }
+  // No local catch: --check must fail when the token cannot read the Web
+  // Analytics surface, instead of printing "0 site(s)" and passing.
+  const body = await request(`${API}/accounts/${accountId}/rum/site_info/list?per_page=50`, token);
+  return (body && body.result) || [];
 }
 
 function hostOfSite(site) {
@@ -363,7 +361,15 @@ function groupsOf(body) {
   return (account && account.rumPageloadEventsAdaptiveGroups) || [];
 }
 
-async function runCheck(token, envAccountId) {
+async function probeBeacon(origin, registered = null) {
+  try {
+    return beaconVerdict({ present: await fetchBeacon(origin), registered });
+  } catch (error) {
+    return beaconVerdict({ error: (error && error.message) || String(error) });
+  }
+}
+
+async function runCheck(token, envAccountId, origin = siteOrigin()) {
   const verify = await request(`${API}/user/tokens/verify`, token);
   const status = verify && verify.result ? verify.result.status : 'unknown';
   console.log(`Token: ${status === 'active' ? 'active' : status}`);
@@ -382,6 +388,11 @@ async function runCheck(token, envAccountId) {
 
   const untilDate = new Date().toISOString().slice(0, 10);
   const sinceDate = new Date(Date.now() - 86400000).toISOString().slice(0, 10);
+  const originHost = (() => {
+    try { return new URL(origin).host; } catch { return ''; }
+  })();
+  // null = no site list was readable, so the cause cannot be blamed on the rule.
+  let registered = null;
   let ok = true;
   for (const account of accounts) {
     console.log(`Account: ${account.name || 'unnamed'} ${account.id}`);
@@ -391,14 +402,19 @@ async function runCheck(token, envAccountId) {
     // not just the GraphQL RUM dataset.
     try {
       const sites = await listRumSites(token, account.id);
+      if (originHost) registered = sites.some((site) => hostOfSite(site) === originHost);
       console.log(`  Web Analytics sites: ${sites.length} site(s)`);
       for (const site of sites) {
-        console.log(`    host=${hostOfSite(site) || 'unknown'} site_tag=${site.site_tag || 'unknown'}`);
+        // auto_install is printed for diagnostics only. It is off on every Page
+        // site in this account, including the ones that do serve the beacon, so
+        // it is not the switch that decides Pages injection.
+        console.log(`    host=${hostOfSite(site) || 'unknown'} site_tag=${site.site_tag || 'unknown'} auto_install=${site && site.auto_install === true ? 'on' : 'off'}`);
       }
       if (!sites.length) {
         console.log('    No Web Analytics site is registered (dashboard -> Web Analytics -> Add a site).');
       }
     } catch (error) {
+      console.error(`  Web Analytics sites: FAILED (${error.message})`);
       ok = false;
     }
 
@@ -414,6 +430,11 @@ async function runCheck(token, envAccountId) {
       ok = false;
     }
   }
+
+  // The live page, not the site list, is what proves injection is working.
+  const verdict = await probeBeacon(origin, registered);
+  console.log(`\n${verdict.text}`);
+  if (!verdict.ok) ok = false;
   return ok;
 }
 
@@ -1128,7 +1149,12 @@ async function main() {
   }
 
   if (args.includes('--check')) {
-    const ok = await runCheck(token, accountId);
+    // --host is the report flag; --check honours it too so a peer origin can be
+    // probed with the same flag the report prints.
+    const host = readArgument(args, 'host', '');
+    const origin = readArgument(args, 'origin', '') ||
+      (host ? (/^https?:\/\//i.test(host) ? host : `https://${host}`) : siteOrigin());
+    const ok = await runCheck(token, accountId, origin);
     if (!ok) process.exitCode = 1;
     return;
   }

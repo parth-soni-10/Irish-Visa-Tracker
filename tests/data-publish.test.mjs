@@ -8,8 +8,12 @@
  * so GitHub cannot replace a pending run from another schedule.
  */
 import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
 import { test } from 'node:test';
+import { fileURLToPath } from 'node:url';
 
 const root = new URL('../', import.meta.url);
 const workflows = new URL('.github/workflows/', root);
@@ -68,15 +72,89 @@ test('every reliability writer regenerates derived files before publishing', () 
   );
 });
 
+test('the publisher refreshes before the first push and syncs again after the PR', () => {
+  assert.match(script, /git merge --no-commit --no-ff origin\/main/);
+  assert.match(script, /node tools\/generated-in-step\.mjs --write/);
+  assert.match(script, /git checkout --theirs/);
+  assert.match(script, /tools\/generated-paths\.mjs/);
+  assert.match(script, /--unshallow/);
+  assert.match(script, /stage_generated/);
+  assert.match(script, /git add -- "\$@"[\s\S]*stage_generated/);
+  assert.match(script, /git diff --quiet origin\/main -- "\$@"/);
+  assert.match(script, /git commit -m "\$message"[\s\S]*data_refreshed=false[\s\S]*refresh_generated[\s\S]*git commit --amend --no-edit/);
+  assert.match(script, /if ! sync_main_and_refresh "" "\$data_refreshed"; then[\s\S]*publish_branch/);
+  assert.match(script, /publish_branch\(\) \{[\s\S]*git push origin[\s\S]*gh pr create/);
+  assert.match(script, /sync_main_and_refresh "" "\$data_refreshed"/);
+  assert.match(script, /No data changes remain after syncing main/);
+  assert.match(script, /gh pr close/);
+  assert.match(script, /main advanced; merging it/);
+  assert.match(script, /sync_main_and_refresh force/);
+  assert.match(script, /branch_touches_data/);
+  assert.match(script, /needs_refresh/);
+  assert.match(script, /git merge-base --is-ancestor origin\/main HEAD[\s\S]*needs_refresh[\s\S]*refresh_generated/);
+  assert.match(script, /Refresh generated files before the data PR checks/);
+  assert.match(script, /MERGE_HEAD/);
+  assert.doesNotMatch(script, /gh pr update-branch/);
+});
+
+test('generated refresh never stages an untracked raw artifact', () => {
+  const refresh = script.slice(script.indexOf('refresh_generated()'), script.indexOf('# actions/checkout'));
+  assert.doesNotMatch(refresh, /git add -A/, 'the refresh must leave raw untracked files unstaged');
+  assert.match(script, /node tools\/generated-paths\.mjs "\$file"/);
+});
+
+test('stage_generated stages rebuilt output and leaves an untracked source artifact', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'publish-stage-'));
+  try {
+    fs.mkdirSync(path.join(dir, 'tools'), { recursive: true });
+    fs.mkdirSync(path.join(dir, 'data', 'source-artifacts', 'new-delhi'), { recursive: true });
+    fs.copyFileSync(
+      fileURLToPath(new URL('../tools/generated-paths.mjs', import.meta.url)),
+      path.join(dir, 'tools', 'generated-paths.mjs'),
+    );
+    const git = (...args) => execFileSync('git', args, { cwd: dir, encoding: 'utf8' });
+    git('init', '-q');
+    git('config', 'user.email', 'test@example.com');
+    git('config', 'user.name', 'Test');
+    fs.writeFileSync(path.join(dir, 'status.html'), 'old status');
+    fs.writeFileSync(path.join(dir, 'data', 'stamp_1g.json'), '[]\n');
+    git('add', '.');
+    git('commit', '-qm', 'base');
+
+    fs.writeFileSync(path.join(dir, 'status.html'), 'rebuilt status');
+    fs.writeFileSync(path.join(dir, 'data', 'stamp_1g.json'), '[{"date":"2026-12-07"}]\n');
+    fs.writeFileSync(path.join(dir, 'data', 'source-artifacts', 'new-delhi', 'report.xlsx'), 'raw evidence');
+    git('add', 'data/stamp_1g.json');
+
+    const definition = script.match(/stage_generated\(\) \{[\s\S]*?\n\}/)[0];
+    execFileSync('bash', ['-c', `${definition}\nstage_generated`], { cwd: dir, stdio: 'pipe' });
+
+    const staged = git('diff', '--cached', '--name-only');
+    assert.match(staged, /status\.html/, 'the regenerated page must be staged');
+    assert.match(staged, /data\/stamp_1g\.json/, 'the named raw observation stays staged');
+    assert.doesNotMatch(staged, /source-artifacts/, 'an untracked source artifact must stay out of the PR');
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
 test('the publisher approves, checks, merges and deploys', () => {
   assert.match(script, /gh pr create/);
   assert.match(script, /actions\/runs\/\$run_id\/approve/);
+  assert.match(script, /queued\//);
   assert.match(script, /gh run watch[\s\S]*--exit-status/);
   assert.match(script, /gh pr merge[\s\S]*--squash/);
   assert.match(script, /gh workflow run Tests[\s\S]*--ref main/);
-  assert.match(script, /gh pr update-branch "\$pr_number"/);
-  assert.match(script, /main advanced while checks ran/);
+  assert.match(script, /gh run list[\s\S]*--event pull_request[\s\S]*--commit/);
+  assert.doesNotMatch(script, /dispatch_tests|data_pr/);
+  assert.match(script, /main advanced/);
   assert.match(script, /gh pr comment "\$pr_number"/);
+});
+
+test('the repository does not rely on an ineligible dispatch gate', () => {
+  const body = fs.readFileSync(new URL('test.yml', workflows), 'utf8');
+  assert.doesNotMatch(body, /data_pr/, 'workflow_dispatch checks never satisfy a PR required check');
+  assert.doesNotMatch(body, /inputs\.data_pr/, 'workflow_dispatch checks never satisfy a PR required check');
 });
 
 test('retired direct-push examples are gone', () => {
