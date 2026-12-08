@@ -247,6 +247,32 @@
         "sample_changed": []
       },
       "replay_basis": "published"
+    },
+    {
+      "office": "new-delhi",
+      "sha256": "04f2fe8ce5db79d529f88577f7722c8d367630c9378c5db27d947d8b971ee39c",
+      "bytes": 480056,
+      "content_type": "application/vnd.oasis.opendocument.spreadsheet",
+      "url": "https://www.ireland.ie/5434/20261207_NDVO_Visa_Decisions.ods",
+      "fetched_at": "2026-12-08T13:24:44Z",
+      "report_date": "2026-12-07",
+      "source_checksum": "5f0a3e4e5f3880cb",
+      "file": "source-artifacts/new-delhi/20261208T132444Z-04f2fe8ce5db79d529f88577f7722c8d367630c9378c5db27d947d8b971ee39c.ods",
+      "first_seen_at": "2026-12-08T13:24:44Z"
+    },
+    {
+      "office": "abuja",
+      "sha256": "36503f36251391df82b0695937d03a4d94234d5f96ab06439f2abbaa3c31c645",
+      "bytes": 40260,
+      "content_type": "application/pdf",
+      "url": "https://www.ireland.ie/5436/ApplicationDecisionReport_22.11to06.12.pdf",
+      "fetched_at": "2026-12-08T13:25:22.765Z",
+      "report_date": "2026-12-06",
+      "source_checksum": "27e9961ec4735868",
+      "parser_version": "scrape-embassies-2026-12-01",
+      "schema_version": 1,
+      "file": "source-artifacts/abuja/20261208T132522Z-36503f36251391df82b0695937d03a4d94234d5f96ab06439f2abbaa3c31c645.pdf",
+      "first_seen_at": "2026-12-08T13:25:22.765Z"
     }
   ]
 }
