@@ -5,6 +5,9 @@ import { test } from 'node:test';
 
 import { getRequestId, logEvent, logRequest, withRequestId } from '../functions/monitoring.js';
 import {
+  formatStaleOffice,
+  officePublicationOverdue,
+  staleOffices,
   stamp1gIsStale,
   stamp1gLastVerified,
   stamp1gMissingCompletedDays,
@@ -56,6 +59,56 @@ test("structured logs are JSON and omit query strings (+2 more)", async () => {
   );
   assert.equal(publicResponse.headers.get('Cache-Control'), 'public, max-age=3600');
 })();
+});
+
+test('an overdue report fails freshness even after a successful source read', () => {
+  const now = Date.parse('2026-12-06T16:50:59.193Z');
+  const overdue = {
+    slug: 'new-delhi',
+    name: 'New Delhi',
+    report_date: '2026-12-03',
+    due_at: '2026-12-04',
+    overdue: true,
+    publication_status: 'overdue',
+    last_success_at: '2026-12-06T16:00:00.000Z',
+    cadence_days: 3,
+  };
+  assert.deepEqual(staleOffices({ offices: [overdue] }, now).map((office) => office.slug), ['new-delhi']);
+  assert.match(
+    formatStaleOffice(overdue, now),
+    /New Delhi: report 2026-12-03 overdue since 2026-12-04 \(last success 2026-12-06T16:00:00\.000Z\)/,
+  );
+
+  // A build made before the due date can still carry published/false. The
+  // probe time, not the build-time flag, decides whether it is now overdue.
+  const buildTimePublished = {
+    ...overdue,
+    due_at: '2026-12-04',
+    overdue: false,
+    publication_status: 'published',
+  };
+  assert.equal(officePublicationOverdue(buildTimePublished, now), true);
+  assert.deepEqual(staleOffices({ offices: [buildTimePublished] }, now).map((office) => office.slug), ['new-delhi']);
+
+  const current = { ...overdue, report_date: '2026-12-04', due_at: '2026-12-07', overdue: false, publication_status: 'published' };
+  assert.deepEqual(staleOffices({ offices: [current] }, now), []);
+
+  // The canonical status is authoritative when due_at is absent; the raw bool
+  // is only a fallback for older payloads.
+  const canonicalOnly = { ...overdue, due_at: '', overdue: false, publication_status: 'overdue' };
+  assert.equal(officePublicationOverdue(canonicalOnly, now), true);
+
+  // A snapshot office may have an old report_date and a raw overdue flag, but
+  // its live source is not a dated publication and must not be called overdue.
+  const snapshot = { ...overdue, slug: 'dublin', name: 'Dublin', snapshot: true, publication_status: 'snapshot' };
+  assert.deepEqual(staleOffices({ offices: [snapshot] }, now), []);
+
+  // A source error is not a missing dated report; its read-age path decides.
+  const sourceError = { ...overdue, status: 'error', publication_status: 'error', due_at: '2026-12-01' };
+  assert.equal(officePublicationOverdue(sourceError, now), false);
+
+  const lateRead = { ...current, last_success_at: '2026-11-30T00:00:00.000Z' };
+  assert.deepEqual(staleOffices({ offices: [lateRead] }, now).map((office) => office.slug), ['new-delhi']);
 });
 
 test('Stamp 1G tolerates the weekly gap between source updates', () => {
