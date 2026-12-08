@@ -109,21 +109,26 @@ strict about generated files, optional credentials or moving action versions.
 
 ## Data pipeline boundary (2026-12-08)
 
-The data side no longer participates in the required PR gate. Scraper, Stamp 1G
-and permit tests moved to the scheduled/manual `Data tests` workflow; the
-scrape workflow validates data invariants, checksums, source contracts and the
-build, then publishes through the data PR. It does not run the full site suite.
-The data PR's required `test` job still exercises the generated site output,
-but a data refresh cannot be blocked by a scraper test or a live-freshness
-assertion. A blocked source is tolerated for 10 consecutive days in the scrape
-gate; the monitor still surfaces the gap.
+The required PR `test` job no longer runs data tests. Scraper, Stamp 1G and
+permit tests, plus the Node publisher, source-contract and data-consistency
+tests, moved to the scheduled/manual `Data tests` workflow. The PR job runs
+`npm run test:site:coverage` over the site/CI suite (410 tests); `Data tests`
+runs the Python ingestion tests and the explicit `tests/data-suite.json` list
+(231 tests). The site-only coverage floor is 61.4 lines / 66.4 branches / 64.3
+functions (2026-12-08); `npm run test:coverage` still measures the combined
+suite locally. A data failure cannot block an unrelated code PR or a data
+publish, and a code change cannot hide behind data tests.
 
-The 1G and permit workflows now install Node dependencies before the publisher
-refreshes generated files. Without them the refresh crashed and the publisher
-pushed a raw branch with no PR checks; those stranded branches were superseded
-by fresh runs after the fix.
+The 1G and permit workflows run `python -m pytest` for their tracker before
+publishing, and install Node dependencies exactly once before the publisher
+refreshes generated files. The scrape and 1G/permit no-op checks use
+`tools/data-changed.mjs`, which sees untracked source artifacts as well as
+modified files; a poll that fetched only telemetry opens no data PR.
 
-A scrape that fetched the same source files no longer publishes telemetry and
-timestamps as a data PR. The publish step only runs when a decision row, office
-file or source artifact changed; the 8 December no-op scrape opened such a PR
-and the owner correctly rejected it.
+A real data change still publishes through a data PR because `main` requires
+`test` and `chrome` even for admins (`enforce_admins: true`, strict up-to-date
+branch). A direct push is rejected. The data PR now runs only the site gate,
+not data tests, but it is still a PR; removing that last gate requires an owner
+decision to change branch protection. The no-op telemetry case is fixed: the
+8 December scrape opened such a PR and was correctly rejected; it cannot happen
+again.

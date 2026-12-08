@@ -40,3 +40,36 @@ jobs:
           python -m pytest test_scraper.py test_track_1g.py test_permits.py -q
           --cov=scraper --cov=track_1g --cov=track_permits
           --cov-fail-under=74 --cov-report=term
+
+  node-data-tests:
+    # The Node half of the split: publisher, scraper, source-contract and
+    # data-consistency tests. It is not a PR check, so a data fixture cannot
+    # block an unrelated code change or a data publish.
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out repo
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up Node
+        uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
+        with:
+          node-version: '22'
+
+      - name: Install Node dependencies
+        run: npm ci --ignore-scripts
+
+      - name: Rebuild data-derived pages
+        env:
+          SITE_ORIGIN: ${{ vars.SITE_ORIGIN || vars.APP_BASE_URL || '' }}
+        run: npm run rebuild:pages
+
+      - name: Build static assets
+        env:
+          SITE_ORIGIN: ${{ vars.SITE_ORIGIN || vars.APP_BASE_URL || '' }}
+        run: npm run build
+
+      - name: Run the data Node suite
+        env:
+          SITE_HTML_BASE: .pages-dist
+        run: npm run test:data

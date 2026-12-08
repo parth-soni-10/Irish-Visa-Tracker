@@ -150,14 +150,9 @@ jobs:
         # same files must not open a data PR just because the run stamped
         # freshness or ingest-attempt files; the 8 December no-op scrape did
         # exactly that and was rejected. A new decision row, office file or
-        # source artifact is a real publish.
-        run: |
-          if git diff --quiet origin/main -- \
-            data/visa_decisions.json data/embassy-*.json data/source-artifacts; then
-            echo "changed=false" >> "$GITHUB_OUTPUT"
-          else
-            echo "changed=true" >> "$GITHUB_OUTPUT"
-          fi
+        # source artifact is a real publish. data-changed also sees untracked
+        # source artifacts, which `git diff` misses.
+        run: node tools/data-changed.mjs data/visa_decisions.json 'data/embassy-*.json' data/source-artifacts >> "$GITHUB_OUTPUT"
 
       - name: Publish data through the protected gate
         id: commit
