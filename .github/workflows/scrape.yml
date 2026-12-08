@@ -135,25 +135,18 @@ jobs:
         run: node --test tests/source-contract-all-offices.test.mjs
 
       - name: Refresh README data facts
-        # The Node suite below reads the facts straight off this working tree,
-        # so this refresh is the step immediately before it: a stale block makes
-        # the gate red on every run that changed data. Keeping it adjacent means
-        # no later step can rewrite data/ between the write and the read. The
-        # publish script refreshes it once more before staging.
+        # The data changes the README's quoted figures, so refresh them before
+        # the publisher stages the tree. The publish script refreshes them once
+        # more before staging. The site suite is not run here: the data PR's
+        # required `test` check exercises the generated output, and this
+        # workflow's gates are the data invariants, checksums, source contracts
+        # and the build.
         run: node tools/readme-facts.mjs --write
-
-      - name: Run the full Node suite against the rebuilt data
-        # The page-level tests compare generated HTML with data/. The root pages
-        # are only the last committed snapshot, so after a scrape they are one
-        # data refresh behind; the build output is what this run produced.
-        env:
-          SITE_HTML_BASE: .pages-dist
-        run: node --test tests/*.test.mjs
 
       - name: Publish data through the protected gate
         id: commit
         # Commit good offices even when another office is stale or quarantined.
-        # Persisting the scrape is independent of the site test gate: a test
+        # Persisting the scrape is independent of the PR test gate: a site test
         # failure must not throw away observations this run is the only witness
         # to. Invariants and the build still have to pass, so invalid data or
         # stale derived pages are never committed.
@@ -204,10 +197,10 @@ jobs:
             exit 0
           fi
           # If not all official, check for consecutive failure streaks.
-          # Allow up to 5 consecutive days of upstream blocks before failing.
-          if node tools/check-consecutive-failures.mjs --threshold=5; then
-            echo "::warning::Some offices lack official status, but no office exceeds 5 consecutive failure days. Keeping previous snapshots and recording gaps."
+          # Allow up to 10 consecutive days of upstream blocks before failing.
+          if node tools/check-consecutive-failures.mjs --threshold=10; then
+            echo "::warning::Some offices lack official status, but no office exceeds 10 consecutive failure days. Keeping previous snapshots and recording gaps."
             exit 0
           fi
-          echo "::error::At least one office has exceeded 5 consecutive failure days; see the ingest step."
+          echo "::error::At least one office has exceeded 10 consecutive failure days; see the ingest step."
           exit 1

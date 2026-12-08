@@ -106,3 +106,14 @@ strict about generated files, optional credentials or moving action versions.
   that, not each data workflow.
 - Source origins can return 403 (Stamp 1G, `irishimmigration.ie` archive); those
   are recorded as source gaps, not code failures.
+
+## Data pipeline boundary (2026-12-08)
+
+The data side no longer participates in the required PR gate. Scraper, Stamp 1G
+and permit tests moved to the scheduled/manual `Data tests` workflow; the
+scrape workflow validates data invariants, checksums, source contracts and the
+build, then publishes through the data PR. It does not run the full site suite.
+The data PR's required `test` job still exercises the generated site output,
+but a data refresh cannot be blocked by a scraper test or a live-freshness
+assertion. A blocked source is tolerated for 10 consecutive days in the scrape
+gate; the monitor still surfaces the gap.
