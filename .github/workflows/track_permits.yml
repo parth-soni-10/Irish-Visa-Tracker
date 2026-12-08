@@ -67,6 +67,18 @@ jobs:
           --reason "$([ "$TRACK_OUTCOME" = success ] && echo '' || echo 'track_permits step failed; see run log')"
           --source-url "https://enterprise.gov.ie/en/what-we-do/workplace-and-skills/employment-permits/processing-times/"
 
+      - name: Set up Node
+        uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
+        with:
+          node-version: '22'
+
+      - name: Install Node dependencies
+        # publish-data-pr.sh runs generated-in-step --write, which invokes the
+        # page generators and the build. Without node_modules the refresh
+        # crashed and the publisher pushed a raw branch with no checks.
+        if: always() && (steps.changed.outputs.changed == 'true' || steps.track.outcome != 'success')
+        run: npm ci --ignore-scripts
+
       # Regenerate derived pages from the updated data before publishing.
       - name: Regenerate derived pages
         if: always() && (steps.changed.outputs.changed == 'true' || steps.track.outcome != 'success')
