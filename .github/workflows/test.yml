@@ -36,21 +36,12 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Set up Python
+        # Only the standalone HTML/CSP checker needs Python in the PR gate.
+        # Scraper, 1G and permit tests run in the scheduled/manual Data tests
+        # workflow, never as a PR check.
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: '3.11'
-
-      - name: Install dependencies
-        run: pip install -r requirements.txt pytest pytest-cov
-
-      - name: Run scraper + tracker tests
-        # Coverage is a ratchet, not a target: the ingestion modules measured
-        # 76.3% on 2026-12-04, so the job fails below 74% rather than letting
-        # scraper and tracker coverage drift down unnoticed.
-        run: >
-          python -m pytest test_scraper.py test_track_1g.py test_permits.py -q
-          --cov=scraper --cov=track_1g --cov=track_permits
-          --cov-fail-under=74 --cov-report=term
 
       - name: Set up Node
         uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5

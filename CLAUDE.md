@@ -107,8 +107,14 @@ not part of the product.
 
 ## Workflows
 
-- `scrape.yml`: the Python/Node data ingestion and commit job.
-- `test.yml`: Python/Node and Chrome on PRs; accessibility, QA, E2E, WebKit and Lighthouse run nightly and on manual branch dispatches.
+- `scrape.yml`: the data ingestion and commit job; validates data invariants,
+  checksums, source contracts and the build, then publishes through the data
+  PR gate. The site test suite is not a publish gate.
+- `test.yml`: Node and Chrome on PRs; accessibility, QA, E2E, WebKit and
+  Lighthouse run nightly and on manual branch dispatches. Scraper, 1G and
+  permit tests are not part of this workflow.
+- `data-tests.yml`: scheduled/manual scraper, Stamp 1G and permit tests; never
+  a PR check.
 - `alerts.yml`: hourly decision-alert safety net.
 - `digest.yml`: monthly digest.
 - `track_1g.yml`, `track_permits.yml`: community and queue data.
