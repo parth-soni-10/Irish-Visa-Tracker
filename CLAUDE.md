@@ -178,3 +178,5 @@ workflows run their own parser tests before publishing. A real data change
 still needs a data PR because `main` requires `test` and `chrome` even for
 admins; never open a telemetry-only data PR, and do not disable branch
 protection to bypass the last gate without an explicit owner decision.
+
+The Node `tests/data-suite.json` suite includes VFS and the publisher's `data-changed` behavior and has its own 66/58/65 coverage floor; the Python data job keeps 74%. The generated-artifact stale check runs in Data tests, not the PR test.

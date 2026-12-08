@@ -59,6 +59,11 @@ jobs:
       - name: Install Node dependencies
         run: npm ci --ignore-scripts
 
+      - name: Fail if committed generated artifacts are stale
+        env:
+          SITE_ORIGIN: ${{ vars.SITE_ORIGIN || vars.APP_BASE_URL || '' }}
+        run: node tools/generated-in-step.mjs
+
       - name: Rebuild data-derived pages
         env:
           SITE_ORIGIN: ${{ vars.SITE_ORIGIN || vars.APP_BASE_URL || '' }}
@@ -72,4 +77,4 @@ jobs:
       - name: Run the data Node suite
         env:
           SITE_HTML_BASE: .pages-dist
-        run: npm run test:data
+        run: npm run test:data:coverage

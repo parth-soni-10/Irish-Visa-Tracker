@@ -54,17 +54,6 @@ jobs:
         # on ERR_MODULE_NOT_FOUND rather than on a real assertion.
         run: npm ci --ignore-scripts
 
-      - name: Fail if the committed generated artifacts are stale
-        # The regeneration below makes every test see fresh output, which is
-        # why a committed page a generator change left behind was never
-        # compared. This runs first, on the untouched checkout: it regenerates,
-        # reports any file whose content differs from HEAD (pinned to the
-        # committed page's build moment so a day rollover is not reported), and
-        # restores the tree. It lives in this job because `test` is required.
-        env:
-          SITE_ORIGIN: ${{ vars.SITE_ORIGIN || vars.APP_BASE_URL || '' }}
-        run: node tools/generated-in-step.mjs
-
       - name: Regenerate derived pages
         # The scrape job runs this before its tests. Without it the PR gate
         # tests the committed copy of a generated page, so a generator that
@@ -97,11 +86,12 @@ jobs:
         # Data tests workflow, not this required PR gate: a source fixture or a
         # data-row assertion must not block an unrelated code PR. This suite
         # covers the served site and the CI contracts. The site-only coverage
-        # floor is 60/65/63 (measured 61.4 lines / 66.3 branches / 64.3
+        # floor is 60/65/63 (measured 61.2 lines / 66.2 branches / 64.2
         # functions on 2026-12-08, with a cross-platform margin); the data suite
-        # keeps the combined floor via `npm run test:coverage` locally. The site
-        # floor is a ratchet, not a target: it fails a regression below the
-        # measured scope and is lowered deliberately, not drifted.
+        # has its own 66/58/65 floor and `npm run test:coverage` still measures
+        # the combined suite locally. The site floor is a ratchet, not a target:
+        # it fails a regression below the measured scope and is lowered
+        # deliberately, not drifted.
         env:
           SITE_HTML_BASE: .pages-dist
         run: npm run test:site:coverage

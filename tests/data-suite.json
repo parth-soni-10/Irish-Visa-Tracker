@@ -63,6 +63,9 @@
     "track-1g-schedule.test.mjs",
     "verified-summaries.test.mjs",
     "wikidata-proposal.test.mjs",
+    "data-changed.test.mjs",
+    "vfs-appointments.test.mjs",
+    "vfs-tracking.test.mjs",
     "xlsx-isolate.test.mjs",
     "xlsx-isolation.test.mjs",
     "zenodo-bundle.test.mjs"
