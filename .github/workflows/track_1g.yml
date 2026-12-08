@@ -74,7 +74,7 @@ jobs:
           python-version: '3.11'
 
       - name: Install dependencies
-        run: pip install requests beautifulsoup4
+        run: pip install requests beautifulsoup4 pytest
 
       # A manual dispatch is an operator observation, not a scrape. The date
       # must be the date shown on the page; the row records github.actor and
@@ -116,12 +116,20 @@ jobs:
           TRACK_OUTCOME_FILE: ${{ runner.temp }}/track-1g-skip-reason.txt
         run: python track_1g.py --outcome-file "$TRACK_OUTCOME_FILE"
 
+      - name: Test the Stamp 1G tracker
+        id: tests
+        if: always()
+        run: python -m pytest test_track_1g.py -q
+
       - name: Set up Node
         uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
         with:
           node-version: '22'
 
       - name: Install dependencies
+        # publish-data-pr.sh runs generated-in-step --write, which invokes the
+        # page generators and the build. Without node_modules the refresh
+        # crashed and the publisher pushed a raw branch with no checks.
         run: npm ci --ignore-scripts
 
       # The seven daily attempts are deliberately redundant. Once today's row
@@ -131,12 +139,8 @@ jobs:
       - name: Check whether the source produced a new observation
         id: changed
         if: always()
-        run: |
-          if git diff --quiet -- data/stamp_1g.json data/source-artifacts; then
-            echo "changed=false" >> "$GITHUB_OUTPUT"
-          else
-            echo "changed=true" >> "$GITHUB_OUTPUT"
-          fi
+        # data-changed sees untracked source artifacts, which git diff misses.
+        run: node tools/data-changed.mjs data/stamp_1g.json data/source-artifacts >> "$GITHUB_OUTPUT"
 
       # Any blocked attempt exits 0 and writes its reason to the outcome file;
       # that marks the ledger entry `skipped` and shows a warning, even when a
@@ -181,28 +185,16 @@ jobs:
             --reason "$REASON" \
             --source-url "https://www.irishimmigration.ie/processing-times-and-decisions/"
 
-      - name: Set up Node
-        uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
-        with:
-          node-version: '22'
-
-      - name: Install Node dependencies
-        # publish-data-pr.sh runs generated-in-step --write, which invokes the
-        # page generators and the build. Without node_modules the refresh
-        # crashed and the publisher pushed a raw branch with no checks.
-        if: always() && (steps.changed.outputs.changed == 'true' || steps.track.outcome != 'success' || steps.skip.outputs.present == 'true' || steps.manual.outcome == 'success' || steps.manual.outcome == 'failure')
-        run: npm ci --ignore-scripts
-
       # Regenerate derived pages from the updated data before publishing.
       # This mirrors the scrape workflow: rebuild:pages refreshes all
       # generated pages (status.html, office pages, etc.) so the data PR
       # includes the current state and the build-clean gate passes.
       - name: Regenerate derived pages
-        if: always() && (steps.changed.outputs.changed == 'true' || steps.track.outcome != 'success' || steps.skip.outputs.present == 'true' || steps.manual.outcome == 'success' || steps.manual.outcome == 'failure')
+        if: always() && (steps.changed.outputs.changed == 'true' || steps.track.outcome != 'success' || steps.skip.outputs.present == 'true' || steps.manual.outcome == 'success' || steps.manual.outcome == 'failure') && steps.tests.outcome != 'failure'
         run: npm run rebuild:pages
 
       - name: Build static assets
-        if: always() && (steps.changed.outputs.changed == 'true' || steps.track.outcome != 'success' || steps.skip.outputs.present == 'true' || steps.manual.outcome == 'success' || steps.manual.outcome == 'failure')
+        if: always() && (steps.changed.outputs.changed == 'true' || steps.track.outcome != 'success' || steps.skip.outputs.present == 'true' || steps.manual.outcome == 'success' || steps.manual.outcome == 'failure') && steps.tests.outcome != 'failure'
         env:
           SITE_ORIGIN: ${{ vars.SITE_ORIGIN || vars.APP_BASE_URL || '' }}
         run: npm run build
@@ -213,7 +205,7 @@ jobs:
       # worth anything. A genuine failure still fails the job, so the alert
       # fires.
       - name: Publish updated history through the protected gate
-        if: always() && (steps.changed.outputs.changed == 'true' || steps.track.outcome != 'success' || steps.skip.outputs.present == 'true' || steps.manual.outcome == 'success' || steps.manual.outcome == 'failure')
+        if: always() && (steps.changed.outputs.changed == 'true' || steps.track.outcome != 'success' || steps.skip.outputs.present == 'true' || steps.manual.outcome == 'success' || steps.manual.outcome == 'failure') && steps.tests.outcome != 'failure'
         env:
           GH_TOKEN: ${{ secrets.DATA_WRITER_TOKEN || github.token }}
         run: |

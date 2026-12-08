@@ -92,16 +92,19 @@ jobs:
           if-no-files-found: error
           include-hidden-files: true
 
-      - name: Run the full Node test suite
-        # The hand-picked list missed the CSP-hash and font-loading suites,
-        # so a production styling regression shipped unnoticed. The full
-        # suite takes about ten seconds. The coverage thresholds are a ratchet,
-        # not a target: they fail a regression below the measured floor
-        # (80.5 lines / 64.9 branches / 80.3 functions, 2026-12-04) and would
-        # rather be lowered deliberately than drift down unnoticed.
+      - name: Run the site Node test suite
+        # Ingestion, publisher and data-consistency tests live in the scheduled
+        # Data tests workflow, not this required PR gate: a source fixture or a
+        # data-row assertion must not block an unrelated code PR. This suite
+        # covers the served site and the CI contracts. The site-only coverage
+        # floor is 60/65/63 (measured 61.4 lines / 66.3 branches / 64.3
+        # functions on 2026-12-08, with a cross-platform margin); the data suite
+        # keeps the combined floor via `npm run test:coverage` locally. The site
+        # floor is a ratchet, not a target: it fails a regression below the
+        # measured scope and is lowered deliberately, not drifted.
         env:
           SITE_HTML_BASE: .pages-dist
-        run: npm run test:coverage
+        run: npm run test:site:coverage
 
       - name: Type-check the documented tool surfaces
         # jsconfig checkJs covers the MCP server, canary, latency probe and the
