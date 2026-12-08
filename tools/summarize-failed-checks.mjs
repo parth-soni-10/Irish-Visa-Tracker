@@ -3,16 +3,16 @@
  * Turn the monitor's GitHub Actions `needs` JSON into one stable label list.
  *
  * The monitor workflow passes `toJSON(needs)` so this stays a pure function
- * instead of embedding four `if` blocks in shell. Only a failed job contributes
- * to the alert; skipped jobs (for example coverage on a non-Monday) do not.
+ * instead of embedding the failure expression in shell. Only a failed job
+ * contributes to the alert; skipped jobs (for example coverage on a non-Monday)
+ * do not.
  */
 import fs from 'node:fs';
 import { pathToFileURL } from 'node:url';
 
 export const CHECK_LABELS = {
   uptime: 'uptime/freshness/1G',
-  funnel: 'funnel',
-  latency: 'latency',
+  'contract-digest': 'source contract digest',
   coverage: 'coverage'
 };
 

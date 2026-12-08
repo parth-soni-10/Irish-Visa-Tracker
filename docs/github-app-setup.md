@@ -12,12 +12,12 @@ The repository has branch protection on `main` requiring two status checks (`tes
 
 Data workflows now use a PR-based approach via `tools/publish-data-pr.sh`:
 
-1. Commit data changes to a temporary branch (`data/ci-<run-id>`)
-2. Open a PR against `main`
-3. The PR triggers the fast Tests workflow (`test` and `chrome`)
-4. The script approves the token-created Tests run and waits for the required checks
-5. Squash-merges the PR when the required checks pass
-6. Queues a new Tests run on `main` to deploy the merged data
+1. Stage raw data changes and the regenerated derived files on a temporary branch (`data/ci-<run-id>`)
+2. Refresh generated output for data branches, then sync current `main`
+3. Push the branch and open a PR; if the refresh or sync fails, the pre-merge PR is still published for review
+4. The PR's `pull_request` Tests run (`test` and `chrome`) starts on the branch head. A PR created or updated by `GITHUB_TOKEN` starts it in `action_required`; the script approves it. `workflow_dispatch` is never used because its checks are not eligible for branch protection.
+5. Squash-merge the PR when the required checks pass
+6. Queue a new Tests run on `main` to deploy the merged data
 
 ## Setup Required
 
@@ -45,11 +45,11 @@ not remain in the required-check list.
 
 This script is the single writer allowed to update `main`:
 
-1. **Commits changes** with the provided message and paths
-2. **Pushes a data branch** (`data/ci-<GITHUB_RUN_ID>`)
-3. **Opens a PR** against `main` with the commit message as title
-4. **Approves the Tests run** created by the token (bypasses `action_required` pause)
-5. **Waits for the Tests run to finish**; on a PR that means `test` and `chrome` pass while the deep suites are skipped (retries if `main` advances during checks)
+1. **Stages changes** with the provided message and paths
+2. **Refreshes generated files** for a data branch, then commits raw and generated output together
+3. **Syncs current `main`, pushes a data branch** (`data/ci-<GITHUB_RUN_ID>`) and **opens a PR** against `main` with the commit message as title
+4. **Approves the Tests run** created by the token (bypasses the `action_required` pause). This is a `pull_request` run; `workflow_dispatch` is never used because its checks cannot satisfy branch protection.
+5. **Waits for the Tests run to finish**; on a PR that means `test` and `chrome` pass while the deep suites are skipped. If `main` advances or the branch conflicts, it merges `main`, regenerates the derived tree for data branches, pushes, and retries. A second sync after the PR exists catches a main advance during creation; a raw conflict leaves the pre-merge PR for review.
 6. **Squash-merges** the PR
 7. **Queues a Tests run** on `main` to deploy the merged data
 
@@ -57,7 +57,8 @@ This script is the single writer allowed to update `main`:
 
 If `DATA_WRITER_TOKEN` is not set, the script uses `GITHUB_TOKEN`:
 - Works for PR creation and merge
-- The token-created PR can pause at `action_required` (script handles this)
+- The token-created PR can pause at `action_required` (the script approves it)
+- Its `pull_request` checks are eligible for branch protection; a `workflow_dispatch` run would not be
 - Branch protection still enforced (PR must pass the required checks)
 
 ## Workflow Integration

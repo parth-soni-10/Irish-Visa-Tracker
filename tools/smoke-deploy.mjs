@@ -9,11 +9,13 @@
  *   SMOKE_BASE_URL=http://127.0.0.1:8788 node tools/smoke-deploy.mjs
  *   SMOKE_CRON_SECRET=... node tools/smoke-deploy.mjs
  */
+import { beaconPolicy, cloudflareBeaconCount } from './beacon-check.mjs';
 
 const BASE = String(process.env.SMOKE_BASE_URL || 'https://irishvisaupdatetracker.pages.dev').replace(/\/+$/, '');
 const EXPECT_COMMIT = String(process.env.SMOKE_EXPECT_COMMIT || '').trim();
 const CRON_SECRET = String(process.env.SMOKE_CRON_SECRET || '').trim();
 let failures = 0;
+let warnings = 0;
 let requestNumber = 0;
 
 // Must stay in step with the no-store blocks in _headers (asserted by
@@ -83,6 +85,27 @@ function check(name, ok, detail) {
   if (!ok) failures += 1;
 }
 
+/**
+ * A warning is a contract this upload does not control. It is printed and
+ * counted, but never fails the deploy: a control-plane fault that only the
+ * dashboard can clear must not redden every release.
+ */
+function warn(name, ok, detail) {
+  console.log((ok ? 'PASS' : 'WARN') + '  ' + name + (detail ? '  (' + detail + ')' : ''));
+  if (!ok) warnings += 1;
+}
+
+/** One reporting owner per page: a duplicate fails, a missing beacon warns. */
+function checkBeacon(label, html, missingNote = '') {
+  const policy = beaconPolicy(cloudflareBeaconCount(html));
+  check(label + ' does not carry a duplicate Web Analytics beacon', !policy.fatal,
+    policy.fatal ? policy.detail : 'at most one tag');
+  warn(label + ' carries the Web Analytics beacon', policy.present,
+    policy.present
+      ? undefined
+      : missingNote ? policy.detail.replace(/^MISSING; /, `MISSING (${missingNote}); `) : policy.detail);
+}
+
 console.log('Smoke-testing ' + BASE + '\n');
 
 const home = await get('/');
@@ -96,6 +119,14 @@ const homeCfStatus = home.cfCacheStatus.toUpperCase();
 check('homepage is not a dynamic Function response',
   !homeCfStatus || (homeCfStatus !== 'DYNAMIC' && homeCfStatus !== 'BYPASS'),
   home.cfCacheStatus || 'cf-cache-status absent');
+
+// Cloudflare Pages injects the Web Analytics beacon, so a missing one is a
+// control-plane fault (the Pages project's Web Analytics toggle), not a bad
+// upload. Warn instead of failing: the next deploy is what carries the fix,
+// and `cloudflare-analytics --check` is the alarm that stays red until the
+// switch is back on. A duplicate is different: Pages already injects one, so a
+// second tag is a repository mistake that double-counts visitors and fails.
+checkBeacon('homepage', home.text);
 
 const comparisonRoute = await get('/comparison', { redirect: 'manual' });
 check('comparison route redirects to method section', comparisonRoute.status === 301 && /\/about#method/.test(comparisonRoute.location), 'HTTP ' + comparisonRoute.status);
@@ -114,6 +145,7 @@ const visaEntry = await get('/visa');
 check('static tracker entry serves',
   visaEntry.status === 200 && /application number/i.test(visaEntry.text),
   'HTTP ' + visaEntry.status + ', ' + visaEntry.text.length + ' bytes');
+checkBeacon('static tracker entry', visaEntry.text, 'noindex duplicate, not the primary entry');
 
 const communityRoute = await get('/community-timelines', { redirect: 'manual' });
 check('retired community timelines redirects to wait times',
@@ -194,6 +226,9 @@ check('deferred bundle serves', deferredBundle.status === 200 && deferredBundle.
 // because versioned assets are immutable. Prove both halves of that contract:
 // the shared content bundle is referenced, and its URL is cacheable for a year.
 const aboutPage = await get('/about');
+// Content pages use their own shell, so a snippet pasted into that template
+// would duplicate the injected beacon here and nowhere else.
+checkBeacon('content page', aboutPage.text);
 const sharedBundle = (aboutPage.text.match(/(?:src|href)="(\/scripts\/site-bundle\.js\?v=[a-f0-9]+)"/) || [])[1];
 check('content pages load the shared script bundle', Boolean(sharedBundle), sharedBundle || 'not referenced');
 if (sharedBundle) {
@@ -249,5 +284,6 @@ check('monthly report serves static figures', monthly.status === 200 && /id="sum
 const archive = await get('/monthly-report/2026-10');
 check('monthly archive serves', archive.status === 200 && /Monthly report archive/i.test(archive.text), 'HTTP ' + archive.status);
 
-console.log('\n' + (failures === 0 ? 'Post-deploy smoke check passed.' : failures + ' post-deploy check(s) failed.'));
+console.log('\n' + (failures === 0 ? 'Post-deploy smoke check passed.' : failures + ' post-deploy check(s) failed.') +
+  (warnings ? ' ' + warnings + ' warning(s).' : ''));
 process.exitCode = failures === 0 ? 0 : 1;

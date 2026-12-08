@@ -1,0 +1,100 @@
+import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
+import { test } from 'node:test';
+import { fileURLToPath } from 'node:url';
+
+import { isGeneratedPath } from '../tools/generated-paths.mjs';
+
+const script = fileURLToPath(new URL('../tools/generated-paths.mjs', import.meta.url));
+
+test('generated pages and derived data can be reset to main and rebuilt', () => {
+  const generated = [
+    'README.md',
+    'status.html',
+    'sitemap.xml',
+    'daily-summaries.html',
+    'reports.html',
+    'data-study.html',
+    'data.html',
+    'embed.html',
+    'irish-visa-decisions-today.html',
+    'monthly-report.html',
+    'monthly-report/2026-11.html',
+    'decisions/2026-12-07.html',
+    'reports/dublin.html',
+    'badges/decisions.svg',
+    'new-delhi-visa-decisions.html',
+    'functions/_content-dates.js',
+    'functions/_csp-inline-style.js',
+    'data/freshness.json',
+    'data/stream-freshness.json',
+    'data/run-slo.json',
+    'data/anomalies.json',
+    'data/source-contract-status.json',
+    'data/build-audit.json',
+    'data/wikidata-proposal.json',
+    'data/cohort-analysis.json',
+    'data/country-pages.json',
+    'data/verified-summaries.json',
+    'data/design-tokens.json',
+    'data/data-science.json',
+    'data/search_index.json',
+    'data/search_index/manifest.json',
+    'data/search_index/new-delhi.json',
+  ];
+
+  for (const file of generated) {
+    assert.equal(isGeneratedPath(file), true, `${file} must be safe to regenerate`);
+  }
+});
+
+test('raw observations and append-only ledgers are never auto-resolved', () => {
+  const raw = [
+    'data/stamp_1g.json',
+    'data/work_permits.json',
+    'data/source-contracts.json',
+    'data/source-canary.json',
+    'data/source-artifacts/index.json',
+    'data/source-artifacts/new-delhi/report.xlsx',
+    'data/ingest-attempts.json',
+    'data/ingest-ledger.json',
+    'data/ingest-baseline.json',
+    'data/data_manifest.json',
+    'data/reports/index.json',
+    'data/visa_decisions.json',
+    'data/visa_meta.json',
+    'data/embassy-new-delhi.json',
+    'data/content-dates.json',
+    'data/ocr-review.json',
+    'data/search_preview.json',
+    'data/search-baseline.json',
+    'data/search-coverage.json',
+    'data/known-gaps.json',
+    'data/office-transfers.json',
+    'refusal-reasons.html',
+    'refusal-reasons-dublin.html',
+    'index.html',
+    'visa.html',
+    'tools/generated-paths.mjs',
+  ];
+
+  for (const file of raw) {
+    assert.equal(isGeneratedPath(file), false, `${file} must stop for review`);
+  }
+});
+
+test('the shell predicate normalises separators and relative prefixes', () => {
+  assert.equal(isGeneratedPath('./status.html'), true);
+  assert.equal(isGeneratedPath('data\\anomalies.json'), true);
+  assert.equal(isGeneratedPath('.\\data\\anomalies.json'), true);
+  assert.equal(isGeneratedPath('data\\stamp_1g.json'), false);
+  assert.equal(isGeneratedPath(''), false);
+});
+
+test('the CLI exits 0 for generated output and 1 for a raw observation', () => {
+  assert.doesNotThrow(() => execFileSync(process.execPath, [script, 'status.html']));
+  assert.throws(
+    () => execFileSync(process.execPath, [script, 'data/stamp_1g.json'], { stdio: 'pipe' }),
+    (error) => error.status === 1,
+  );
+});

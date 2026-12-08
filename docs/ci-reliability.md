@@ -21,6 +21,7 @@ strict about generated files, optional credentials or moving action versions.
 | Field gate window | The trailing-week gate mixed the live build with the build it replaced, so the replaced build's desktop INP p95 of 1,384 ms reddened every run while the live build measured 104 ms. | The gate now judges the window the live build owns, from the deployed /build-info.json; the trailing week and the 28-day trend are report-only. An unreadable marker is unknown and fails, a build younger than the RUM lag is unmeasured and skipped, and p75/p95 are still required per device and path. |
 | Field p95 CLS/INP | The trailing week had real `needs-improvement` values: desktop CLS p95 0.103 and INP p95 1384 ms, all from the pre-2026-12-01 layout swap and interaction tail. | Fixed by the 2026-12-01 Core Web Vitals change. The 2026-12-01..12-05 window is Good on both devices (mobile INP p95 160 ms, desktop 104 ms; CLS p95 0.043 / 0.058). Do not weaken the p95 gate. A path with sessions but no interaction has no INP, so it is reported as `no interactions` and not gated. |
 | Scrape `README data facts` | The workflow rebuilt data but refreshed the README only inside the publish script, after the test gate. | The README facts are refreshed before the test gate. |
+| Data PR behind main / stale generated output | The 7 December 1G (#266, #263) and source-contract (#242) branches were cut from main at job start. `gh pr update-branch` merged main but did not rerun the generators; the data PRs also arrived with `status.html (status-sync)` and the anomaly stamp stale because a workflow can build before its probe writes the observation. Source-health named only raw data paths, so its rebuilt pages were never staged. | The publisher stages generated files with `generated-paths.mjs`, runs `generated-in-step --write` for every data branch before the first push even when main is current, merges current main (and regenerates again) when needed, resolves only generated conflicts to main, and approves the PR's `pull_request` Tests run when GitHub marks it `action_required`. It never uses `workflow_dispatch`, whose checks are ineligible for branch protection; raw and untracked observations stay review-only. |
 | Data PR schema drift | The schema fixture was older than the current export. | Re-recorded the fixture in #163 and added the migration-7 declaration in #162. |
 | Stale committed artifacts | The `test` job regenerated `rebuild:pages` before testing, so it only ever exercised fresh output. 56 committed pages still linked the retired `/all-pages` and `/press` routes, and `data/anomalies.json` kept a repeated-payload finding whose prior Dublin report #240 had pruned. | `tools/generated-in-step.mjs` regenerates the data pipeline and the build on a clean checkout, pinned to the committed today page's build moment so a day rollover is not reported, masks only `data/anomalies.json`'s `generated_at`, and fails on any other content difference before restoring the tree. It runs in the required `test` job, so a stale artifact blocks the merge. |
 
@@ -54,8 +55,13 @@ strict about generated files, optional credentials or moving action versions.
   pipeline plus the build) and commit it; never edit a generated page by hand.
 - `assets/social/*.png` are refreshed with `npm run social:cards`. Canvas output
   depends on the host's fonts, so the cards are not byte-gated.
-- Dependabot PRs are merged manually. The branch-refresh workflow only updates
-  branches that fell behind; `pull_request_target` is not available here.
+- Only the npm `patch` group can be auto-merged. `dependabot-patch-merge.yml`
+  verifies the group and update type with `dependabot/fetch-metadata`, never
+  checks out PR code, and asks GitHub for squash auto-merge; the required
+  `test` and `chrome` checks still gate the merge. Majors, minors, pip, Actions,
+  security updates and the excluded native/OCR packages stay manual. If a
+  Dependabot run receives a read-only token, the merge call fails and the PR
+  stays manual; `pull_request_target` is not available here.
 - Optional surfaces (the PR preview, the branch refresh) warn and pass when
   their external dependency fails; the production build and tests still fail.
 - A transient network probe retries before it reports a failure; a consistent

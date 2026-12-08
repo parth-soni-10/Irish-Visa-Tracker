@@ -1,0 +1,82 @@
+name: Tests failure alert
+
+# `Tests` is the required gate and it carries the production deploy. A failed
+# main run means production was not updated, but GitHub only notifies the
+# account that triggered the run, so this companion records main failures in an
+# issue and closes it on the next green main run.
+#
+# PR runs are excluded from both jobs: the PR check already appears on the PR,
+# and a PR success must not close the main issue. Scheduled deep checks are
+# excluded too; they are not the production deploy.
+#
+# This is a `workflow_run` listener, not `pull_request_target`: it never checks
+# out or executes the triggering run's code, and it grants only issue writes.
+on:
+  workflow_run:
+    workflows:
+      - Tests
+    types: [completed]
+
+permissions:
+  contents: read
+  actions: read   # resolve reads the run's jobs to require a real deploy
+  issues: write   # the issue is the alert channel
+
+jobs:
+  notify:
+    name: Record a failed main Tests run
+    if: >-
+      github.event.workflow_run.conclusion == 'failure' &&
+      (github.event.workflow_run.event == 'push' || github.event.workflow_run.event == 'workflow_dispatch') &&
+      github.event.workflow_run.head_branch == 'main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up Node
+        uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
+        with:
+          node-version: '22'
+
+      # One open issue is the alert channel: later failures comment on it
+      # instead of opening an issue per run.
+      - name: Record the failure in an issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          WORKFLOW_NAME: Tests (main)
+          WORKFLOW_EVENT: ${{ github.event.workflow_run.event }}
+          WORKFLOW_RUN_URL: ${{ github.event.workflow_run.html_url }}
+          ISSUE_TITLE: Tests failure on main
+        run: node tools/record-failure-issue.mjs
+
+  resolve:
+    name: Close the issue on a green main run
+    if: >-
+      github.event.workflow_run.conclusion == 'success' &&
+      (github.event.workflow_run.event == 'push' || github.event.workflow_run.event == 'workflow_dispatch') &&
+      github.event.workflow_run.head_branch == 'main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up Node
+        uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
+        with:
+          node-version: '22'
+
+      # A run can conclude success while its deploy job is skipped because a
+      # newer run superseded it. Closing then would claim production recovered
+      # when it did not, so the close requires a successful deploy job.
+      - name: Close the failure issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          WORKFLOW_NAME: Tests (main)
+          WORKFLOW_RUN_URL: ${{ github.event.workflow_run.html_url }}
+          WORKFLOW_RUN_ID: ${{ github.event.workflow_run.id }}
+          REQUIRE_DEPLOY_JOB: 'true'
+          ISSUE_TITLE: Tests failure on main
+        run: node tools/close-failure-issue.mjs
