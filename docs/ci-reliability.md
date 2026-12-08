@@ -117,3 +117,13 @@ The data PR's required `test` job still exercises the generated site output,
 but a data refresh cannot be blocked by a scraper test or a live-freshness
 assertion. A blocked source is tolerated for 10 consecutive days in the scrape
 gate; the monitor still surfaces the gap.
+
+The 1G and permit workflows now install Node dependencies before the publisher
+refreshes generated files. Without them the refresh crashed and the publisher
+pushed a raw branch with no PR checks; those stranded branches were superseded
+by fresh runs after the fix.
+
+A scrape that fetched the same source files no longer publishes telemetry and
+timestamps as a data PR. The publish step only runs when a decision row, office
+file or source artifact changed; the 8 December no-op scrape opened such a PR
+and the owner correctly rejected it.

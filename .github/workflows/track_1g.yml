@@ -181,6 +181,18 @@ jobs:
             --reason "$REASON" \
             --source-url "https://www.irishimmigration.ie/processing-times-and-decisions/"
 
+      - name: Set up Node
+        uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
+        with:
+          node-version: '22'
+
+      - name: Install Node dependencies
+        # publish-data-pr.sh runs generated-in-step --write, which invokes the
+        # page generators and the build. Without node_modules the refresh
+        # crashed and the publisher pushed a raw branch with no checks.
+        if: always() && (steps.changed.outputs.changed == 'true' || steps.track.outcome != 'success' || steps.skip.outputs.present == 'true' || steps.manual.outcome == 'success' || steps.manual.outcome == 'failure')
+        run: npm ci --ignore-scripts
+
       # Regenerate derived pages from the updated data before publishing.
       # This mirrors the scrape workflow: rebuild:pages refreshes all
       # generated pages (status.html, office pages, etc.) so the data PR
