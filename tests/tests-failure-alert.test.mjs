@@ -73,8 +73,18 @@ test('the shared cron notifier does not also watch Tests', () => {
 test('closing requires a deploy, not just a green job graph', () => {
   // A superseded main run concludes success with a green deploy job that skips smoke.
   const env = Object.assign({}, ...config.jobs.resolve.steps.map((step) => step.env || {}));
-  assert.equal(env.REQUIRE_DEPLOY_JOB, 'true');
+  assert.equal(env.REQUIRE_VERIFIED_DEPLOY, 'true');
   assert.match(env.WORKFLOW_RUN_ID, /workflow_run\.id/);
+});
+
+test('the close gate names the real smoke step in the deploy job', () => {
+  const testYml = yaml.load(fs.readFileSync(new URL('.github/workflows/test.yml', root), 'utf8'));
+  const deploy = Object.values(testYml.jobs).find((job) => job.name === 'Deploy production (main only)');
+  assert.ok(deploy, 'the deploy job the alert requires is missing');
+  const smoke = (deploy.steps || []).find((step) => step.name === 'Smoke-test production');
+  assert.ok(smoke, 'deploySucceeded requires a step with this exact name');
+  assert.match(String(smoke.if || ''), /superseded != 'true'/,
+    'smoke must skip on a superseded deploy, which is why the step is the gate');
 });
 
 test('it never checks out the triggering run and grants only an issue write', () => {

@@ -27,7 +27,7 @@ function gh(args, options = {}) {
 
 /**
  * Whether this run actually deployed. A main `Tests` run can conclude success
- * while its deploy job is skipped because a newer run superseded it; closing
+ * while a newer run superseded its deploy and smoke/canary were skipped; closing
  * the failure issue then would claim production recovered when it did not.
  */
 export function deploySucceeded(jobs, jobName = 'Deploy production (main only)', requiredStep = 'Smoke-test production') {
@@ -71,7 +71,7 @@ function jobsOfRun(runId) {
 function main() {
   const workflow = process.env.WORKFLOW_NAME || 'unknown workflow';
   let deploy = null;
-  if (process.env.REQUIRE_DEPLOY_JOB === 'true') {
+  if (process.env.REQUIRE_VERIFIED_DEPLOY === 'true') {
     const runId = process.env.WORKFLOW_RUN_ID || '';
     deploy = {
       jobs: runId ? jobsOfRun(runId) : [],
