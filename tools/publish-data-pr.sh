@@ -336,6 +336,7 @@ find_tests_run() {
 approve_and_watch() {
   local run_id="$1"
   local run_state
+  local watched_state
   run_state="$(gh run view "$run_id" --repo "$GITHUB_REPOSITORY" \
     --json status,conclusion --jq '.status + "/" + (.conclusion // "")')"
   # A token-created PR run usually appears as completed/action_required, but a
@@ -354,9 +355,40 @@ approve_and_watch() {
     done
   fi
   if ! gh run watch "$run_id" --repo "$GITHUB_REPOSITORY" --exit-status; then
-    echo "::error::the Tests gate failed for run ${run_id}; the observation was not published" >&2
+    # `gh run watch` polls the job list over the API. A 502 or a dropped
+    # connection exits non-zero with no test result: on 2026-12-08 that failed
+    # this publish while the chrome job went on to pass, and PR #332 was left
+    # open with the observation unpublished. Read the conclusion again, and
+    # let only a real failed conclusion throw the observation away.
+    if ! watched_state="$(run_conclusion "$run_id")"; then
+      echo "::warning::could not read the conclusion of run ${run_id}; asking GitHub to merge and letting branch protection decide." >&2
+      return 0
+    fi
+    case "$watched_state" in
+      completed/success) return 0 ;;
+    esac
+    echo "::error::the Tests gate failed for run ${run_id} (${watched_state}); the observation was not published" >&2
     exit 1
   fi
+}
+
+# Read a run's status and conclusion with a retry, so a transient API error is
+# never mistaken for a failed test. Returns non-zero only when the API stays
+# unreadable after six attempts.
+run_conclusion() {
+  local run_id="$1"
+  local attempt state
+  for attempt in $(seq 1 6); do
+    if state="$(gh run view "$run_id" --repo "$GITHUB_REPOSITORY" \
+      --json status,conclusion --jq '.status + "/" + (.conclusion // "")' 2>/dev/null)"; then
+      if [[ -n "$state" ]]; then
+        printf '%s\n' "$state"
+        return 0
+      fi
+    fi
+    sleep 10
+  done
+  return 1
 }
 
 run_id="$(find_tests_run "$branch")" || {
