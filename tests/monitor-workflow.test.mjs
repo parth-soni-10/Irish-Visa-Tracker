@@ -191,6 +191,23 @@ test('the monitor issue closes only on a fully green weekly run', () => {
   assert.equal(run({ uptime: 'cancelled', 'contract-digest': 'skipped', coverage: 'skipped' }), false);
 });
 
+test('a failed primary probe fails the uptime job', () => {
+  const steps = config.jobs.uptime.steps;
+  const probe = steps.find((step) => (step.run || '').includes('node tools/monitor.mjs'));
+  assert.ok(probe, 'the uptime job must run tools/monitor.mjs');
+  assert.equal(probe['continue-on-error'], true,
+    'the lighter probes still run after a primary failure');
+  assert.ok(probe.id, 'the probe needs an id so the job can read its outcome');
+
+  // A green job hides the failure from notify and lets resolve close on a run
+  // that was not fully green, so the later gate must fail the job itself.
+  const gate = steps.find((step) => (step.if || '').includes(`steps.${probe.id}.outcome == 'failure'`)
+    && /exit 1/.test(step.run || ''));
+  assert.ok(gate, 'a failed probe must fail the uptime job');
+  assert.match(gate.if, new RegExp(`steps\\.${probe.id}\\.outcome == 'failure'`));
+  assert.match(gate.if, /always\(\)/);
+});
+
 test('decision alerts remain a separate workflow', () => {
   const alerts = fs.readFileSync(new URL('alerts.yml', workflows), 'utf8');
   assert.match(alerts, /^name: Decision Alerts/m);

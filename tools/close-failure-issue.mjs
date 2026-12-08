@@ -30,9 +30,15 @@ function gh(args, options = {}) {
  * while its deploy job is skipped because a newer run superseded it; closing
  * the failure issue then would claim production recovered when it did not.
  */
-export function deploySucceeded(jobs, jobName = 'Deploy production (main only)') {
+export function deploySucceeded(jobs, jobName = 'Deploy production (main only)', requiredStep = 'Smoke-test production') {
   const job = (Array.isArray(jobs) ? jobs : []).find((entry) => entry && entry.name === jobName);
-  return Boolean(job && job.conclusion === 'success');
+  if (!job || job.conclusion !== 'success') return false;
+  // The deploy job uploads before it can know a newer run superseded it; the
+  // verify step then marks it superseded and smoke/canary skip, while the job
+  // still concludes success. Require the smoke step itself, or a superseded
+  // upload would close the issue without verifying production.
+  const steps = Array.isArray(job.steps) ? job.steps : [];
+  return steps.some((step) => step && step.name === requiredStep && step.conclusion === 'success');
 }
 
 /**
