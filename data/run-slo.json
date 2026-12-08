@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-07T00:07:20.305Z",
+  "generated_at": "2026-12-08T13:19:46.525Z",
   "offices": [
     {
       "office": "new-delhi",
@@ -80,7 +80,7 @@
     },
     {
       "stream": "work-permits",
-      "due_at": "2026-12-07T10:28:23.099Z",
+      "due_at": "2026-12-09T13:19:46.525Z",
       "status": "ok",
       "detection_at": null,
       "detection_hours": null,
