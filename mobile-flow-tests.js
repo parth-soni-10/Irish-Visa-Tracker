@@ -124,6 +124,9 @@ test.describe('Mobile product flows', () => {
     await page.goto(`${BASE_URL}/?tracker=visa&tab=search`, { waitUntil: 'domcontentloaded' });
     const search = page.locator('#home-search');
     await expect(search).toBeVisible({ timeout: 15000 });
+    // The static shell paints before the post-paint bundle binds its input
+    // handlers; filling sooner drops the input event on the floor.
+    await page.waitForSelector('#visa-dash[data-visa-ready="search"]', { timeout: 15000 });
 
     await search.fill('not-a-number');
     await expect(search).toHaveAttribute('aria-invalid', 'true');

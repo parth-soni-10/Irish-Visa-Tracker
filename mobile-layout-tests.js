@@ -62,6 +62,9 @@ for (const width of [360, 390, 414]) {
       expect(size.height).toBeGreaterThanOrEqual(44);
       expect(size.right).toBeLessThanOrEqual(width + 1);
     }
+    // The pills are in the static shell; their click handlers arrive with the
+    // post-paint bundle. Click only after the search surface is wired.
+    await page.waitForSelector('#visa-dash[data-visa-ready="search"]', { timeout: 15000 });
     await page.locator('.navpill[data-tab="history"]').click();
     await expect(page.locator('.navpill[data-tab="history"]')).toHaveClass(/active/);
   });

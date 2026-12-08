@@ -205,8 +205,8 @@
         #visa-dash .card:nth-child(7) { animation-delay: 0.33s; }
         #visa-dash .card:nth-child(8) { animation-delay: 0.38s; }
         @keyframes visa-card-in {
-            from { opacity: 0; transform: translateY(12px); }
-            to { opacity: 1; transform: translateY(0); }
+            from { transform: translateY(12px); }
+            to { transform: translateY(0); }
         }
         @media (prefers-reduced-motion: reduce) {
             #visa-dash .card { animation: none; }
@@ -1182,8 +1182,8 @@
            switch, which removes data-static-tab, still fades. */
         #visa-dash #tab-body[data-static-tab] { animation: none; }
         @keyframes visa-fade-in {
-            from { opacity: 0; transform: translateY(4px); }
-            to { opacity: 1; transform: translateY(0); }
+            from { transform: translateY(4px); }
+            to { transform: translateY(0); }
         }
         #visa-dash .readme {
             border: 1px solid var(--border);

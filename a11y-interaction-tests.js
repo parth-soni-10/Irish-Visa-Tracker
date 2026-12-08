@@ -6,6 +6,10 @@ import AxeBuilder from '@axe-core/playwright';
 test.describe('keyboard, reflow and interaction latency', () => {
   test('skip link moves focus and Escape closes a menu back to its trigger', async ({ page }) => {
     await page.goto('/visa');
+    // The shared chrome script arrives with the post-paint bundle; until it
+    // runs the static <details> has no Escape handler. Wait for its theme
+    // write, which is the first thing it does.
+    await page.waitForFunction(() => document.documentElement.hasAttribute('data-theme'));
     const skip = page.locator('a.skip-link').first();
     await skip.focus();
     await expect(skip).toBeFocused();
@@ -58,14 +62,15 @@ test.describe('keyboard, reflow and interaction latency', () => {
     expect(elapsed, 'tab switch to first paint').toBeLessThan(1500);
   });
 
-  test('alerts tab shows a sample, delivery status, office watch and announces the switch', async ({ page }) => {
+  test('alerts tab shows a sample, Telegram delivery, office watch and announces the switch', async ({ page }) => {
     await page.goto('/visa');
-    await page.waitForSelector('.navpill[data-tab="alerts"]');
+    // The navpill exists in the static shell before its click handler does.
+    await page.waitForSelector('#visa-dash[data-visa-ready="search"]');
     await page.locator('.navpill[data-tab="alerts"]').click();
     await expect(page.locator('#tab-announcer')).toHaveText('Showing Alerts tab.');
-    await expect(page.getByText('What an alert looks like')).toBeVisible();
-    await expect(page.getByText('Delivery status on this device')).toBeVisible();
-    await expect(page.getByText('Watch an office')).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'What an alert looks like' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Telegram alerts' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Watch an office' })).toBeVisible();
   });
 
   test('an invalid contact form announces one summary', async ({ page }) => {

@@ -69,9 +69,11 @@ export default defineConfig({
     },
   ],
   
-  // Global setup - start dev server
+  // Global setup - start dev server. The tests exercise the built site, the
+  // same tree the deploy uploads; serving the source directory skips the
+  // generated bundle and the status-page wiring that production ships.
   webServer: {
-    command: `npx wrangler@4.170.0 pages dev . --port ${port} --binding CF_PAGES_BRANCH=main`,
+    command: `npx wrangler@4.170.0 pages dev .pages-dist --port ${port} --binding CF_PAGES_BRANCH=main`,
     url: baseURL + '/',
     // The required chrome gate starts its own server on the target port and
     // asks Playwright to reuse it; the nightly job may start one too.

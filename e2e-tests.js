@@ -98,9 +98,10 @@ test.describe('SPA shell', () => {
     await page.fill('#watch-add-form input[name="application_number"]', 'IRL2023981083');
     await page.selectOption('#watch-add-form select[name="embassy_slug"]', 'new-delhi');
     await page.click('#watch-add-btn');
-    await expect(page.locator('#watch-add-status')).toContainText('Saved on this device only');
-    await expect(page.locator('#watch-add-status')).toContainText('Enable browser notifications');
-    await expect(page.locator('#watch-add-status')).toContainText('Use Telegram alerts');
+    // The lead sentence is A/B tested; the promise and the channel are not.
+    await expect(page.locator('#watch-add-status')).toContainText('when this number is decided');
+    await expect(page.getByRole('button', { name: 'Use Telegram alerts' })).toBeVisible();
+    await expect(page.locator('#watch-add-status')).toContainText('Telegram alerts require linking the bot');
 
     const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('visa-watchlist') || '[]'));
     expect(saved).toHaveLength(1);
@@ -637,6 +638,19 @@ test.describe('All-office search result cards', () => {
         }],
       }),
     }));
+    // Freeze the clock at the Beijing report date so the "X days ago"
+    // calculation is deterministic and the card renders consistently.
+    await page.addInitScript(() => {
+      const fixed = new Date('2026-11-17T12:00:00Z');
+      const NativeDate = Date;
+      Date = function(...args) {
+        if (args.length === 0) return fixed;
+        return new NativeDate(...args);
+      };
+      Date.now = () => fixed.getTime();
+      Date.UTC = NativeDate.UTC;
+      Date.parse = NativeDate.parse;
+    });
     await page.route('**/data/freshness.json', (route) => route.fulfill({
       status: 200,
       contentType: 'application/json',
