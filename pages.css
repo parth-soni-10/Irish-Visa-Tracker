@@ -96,6 +96,19 @@ html[data-theme="dark"] .page .contact-form-status.is-error {
   color: #fca5a5;
 }
 
+/* Homepage tracker cards (rendered by index.js trackerCardHTML) need
+   explicit dark-mode colors because they sit outside #visa-dash and
+   do not inherit the dashboard's scoped theme. */
+html[data-theme="dark"] .tracker-desc {
+  color: var(--ink-soft);
+}
+html[data-theme="dark"] .tracker-meta {
+  color: var(--ink-muted);
+}
+html[data-theme="dark"] .tracker-cta {
+  color: var(--ink);
+}
+
 *, *::before, *::after { box-sizing: border-box; }
 
 html { scroll-behavior: smooth; }

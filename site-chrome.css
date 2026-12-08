@@ -39,8 +39,12 @@
 }
 
 /* The dashboard stores its theme on both #visa-dash and the document root.
-   These variables keep the shared header and footer in the same dark shell. */
-html[data-theme="dark"] {
+   These variables keep the shared header and footer in the same dark shell.
+   Also honour prefers-color-scheme so the dark palette applies immediately
+   when the browser context requests dark mode (e.g. accessibility audits),
+   before the JavaScript theme controller runs. */
+html[data-theme="dark"],
+@media (prefers-color-scheme: dark) {
   --sc-ink: #ededed;
   --sc-ink-soft: #a3a3a3;
   --sc-muted: #8f8f8f;
@@ -52,7 +56,8 @@ html[data-theme="dark"] {
   color-scheme: dark;
   background: #0a0a0a;
 }
-html[data-theme="dark"] body { background: #0a0a0a; }
+html[data-theme="dark"] body,
+@media (prefers-color-scheme: dark) body { background: #0a0a0a; }
 
 .sitebar {
   position: relative;
@@ -99,10 +104,26 @@ html[data-theme="dark"] body { background: #0a0a0a; }
   flex: 0 0 auto;
 }
 html[data-theme="dark"] .sitebar .brand img,
-html[data-theme="dark"] .sitebar-footer .brand img {
+html[data-theme="dark"] .sitebar-footer .brand img,
+@media (prefers-color-scheme: dark) .sitebar .brand img,
+@media (prefers-color-scheme: dark) .sitebar-footer .brand img {
   border-radius: 6px;
   box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.16);
 }
+
+/* Ensure header navigation links and skip link use the dark-mode ink colour
+   even when the browser default link style would otherwise win. */
+html[data-theme="dark"] .sitebar-nav > a,
+html[data-theme="dark"] .sitebar-more > summary,
+html[data-theme="dark"] .sitebar-prefs > summary,
+html[data-theme="dark"] .skip-link,
+@media (prefers-color-scheme: dark) .sitebar-nav > a,
+@media (prefers-color-scheme: dark) .sitebar-more > summary,
+@media (prefers-color-scheme: dark) .sitebar-prefs > summary,
+@media (prefers-color-scheme: dark) .skip-link {
+  color: var(--sc-ink);
+}
+
 .sitebar .brand:hover,
 .sitebar-footer .brand:hover { color: var(--sc-ink); }
 .skip-link {

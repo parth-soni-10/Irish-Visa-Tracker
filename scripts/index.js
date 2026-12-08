@@ -198,6 +198,22 @@
                 return (hash >>> 0) % 2 === 0 ? 'a' : 'b';
             }
 
+            // Bind the PWA install prompt at startup so the nudge can appear
+            // on direct tracker entry and after async re-renders, not only
+            // after a search. The beforeinstallprompt event fires once per
+            // session; capturing it early ensures we don't miss it.
+            function bindPWAInstallPrompt() {
+                if (window._pwaPromptBound) return;
+                window._pwaPromptBound = true;
+                window.addEventListener('beforeinstallprompt', function(e) {
+                    e.preventDefault();
+                    window._visaInstallPrompt = e;
+                    var liveBtn = document.getElementById('pwa-install-btn');
+                    if (liveBtn) liveBtn.hidden = false;
+                });
+            }
+            bindPWAInstallPrompt();
+
             function trackConversion(event, source, office) {                var payload = {
                     event: event,
                     source: source || 'web',
@@ -2053,6 +2069,11 @@
                     syncScrollButton();
                     scrollBtn.addEventListener('click', function() { window.scrollTo({ top: 0, behavior: 'smooth' }); });
                 }
+                // The served shell paints before this script arrives, so a
+                // reader (or an end-to-end test) can see the form before its
+                // input handlers exist. Name the moment the painted tab is
+                // actually wired so automation waits for behaviour, not markup.
+                root.setAttribute('data-visa-ready', activeTab);
             }
 
             // Paint one tab and its deferred content. This is the single path
