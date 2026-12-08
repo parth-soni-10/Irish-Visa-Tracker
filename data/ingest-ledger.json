@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-08T16:55:48.465Z",
+  "generated_at": "2026-12-08T18:58:17.388Z",
   "attempts": [
     {
       "id": "debb4b2a-bb69-49c9-ba35-e23bdc5794f0",
@@ -2715,6 +2715,120 @@
       "run_url": null,
       "report_date": null,
       "details": null
+    },
+    {
+      "id": "f724e084-63a0-4cc0-b2bd-0813c3d98a10",
+      "stream": "embassy-ingest",
+      "office": "new-delhi",
+      "attempted_at": "2026-12-08T18:58:17.371Z",
+      "source_url": "https://www.ireland.ie/5434/20261207_NDVO_Visa_Decisions.ods",
+      "artifact_sha256": null,
+      "parser_version": null,
+      "outcome": "success",
+      "reason": null,
+      "actor": "parth-soni-10",
+      "run_url": null,
+      "report_date": "2026-12-07",
+      "details": {
+        "manifest_status": "official",
+        "decisions": 45679,
+        "archive_decisions": 45679
+      }
+    },
+    {
+      "id": "f96548f4-8fe9-4594-8df9-3df2071963fe",
+      "stream": "embassy-ingest",
+      "office": "beijing",
+      "attempted_at": "2026-12-08T18:58:17.374Z",
+      "source_url": "https://www.ireland.ie/5410/Visa_decision_list_01_Jan_2026_to_01_Dec_2026.ods",
+      "artifact_sha256": null,
+      "parser_version": null,
+      "outcome": "success",
+      "reason": null,
+      "actor": "parth-soni-10",
+      "run_url": null,
+      "report_date": "2026-12-01",
+      "details": {
+        "manifest_status": "official",
+        "decisions": 14826,
+        "archive_decisions": 14826
+      }
+    },
+    {
+      "id": "86779252-68a4-4864-abaf-b3d7ae31c42d",
+      "stream": "embassy-ingest",
+      "office": "abu-dhabi",
+      "attempted_at": "2026-12-08T18:58:17.378Z",
+      "source_url": "https://www.ireland.ie/5425/Decisions_for_period_from_29-11-2026_to_04-12-2026.pdf",
+      "artifact_sha256": null,
+      "parser_version": null,
+      "outcome": "success",
+      "reason": null,
+      "actor": "parth-soni-10",
+      "run_url": null,
+      "report_date": "2026-12-04",
+      "details": {
+        "manifest_status": "official",
+        "decisions": 73,
+        "archive_decisions": 3154
+      }
+    },
+    {
+      "id": "936ae847-b348-43f1-839d-29a21ff49e8a",
+      "stream": "embassy-ingest",
+      "office": "abuja",
+      "attempted_at": "2026-12-08T18:58:17.380Z",
+      "source_url": "https://www.ireland.ie/5436/ApplicationDecisionReport_22.11to06.12.pdf",
+      "artifact_sha256": null,
+      "parser_version": null,
+      "outcome": "success",
+      "reason": null,
+      "actor": "parth-soni-10",
+      "run_url": null,
+      "report_date": "2026-12-06",
+      "details": {
+        "manifest_status": "official",
+        "decisions": 420,
+        "archive_decisions": 2989
+      }
+    },
+    {
+      "id": "2f1c52ae-a251-4d9b-840e-c25fa41c1ebd",
+      "stream": "embassy-ingest",
+      "office": "ankara",
+      "attempted_at": "2026-12-08T18:58:17.383Z",
+      "source_url": "https://www.ireland.ie/5405/Ankara_Visa_Decisions_21_November_2026_to_29_November_2026.pdf",
+      "artifact_sha256": null,
+      "parser_version": null,
+      "outcome": "success",
+      "reason": "Scanned PDF extracted with poppler+tesseract.js at 300 DPI (5 pages, mean confidence 95.0).",
+      "actor": "parth-soni-10",
+      "run_url": null,
+      "report_date": "2026-11-29",
+      "details": {
+        "manifest_status": "official",
+        "decisions": 174,
+        "archive_decisions": 1180
+      }
+    },
+    {
+      "id": "5eb2e342-5e47-43e9-8836-a30fab942235",
+      "stream": "embassy-ingest",
+      "office": "dublin",
+      "attempted_at": "2026-12-08T18:58:17.388Z",
+      "source_url": "https://www.irishimmigration.ie/visa-decisions/",
+      "artifact_sha256": null,
+      "parser_version": null,
+      "outcome": "source_unavailable",
+      "reason": "the live page has 10 decision rows but the stored snapshot has 4848; this looks like one page of the paginated table. Check the row count in a browser before ingesting. If the published table really did collapse, confirm that in the browser and re-run with --allow-smaller-capture",
+      "actor": "parth-soni-10",
+      "run_url": null,
+      "report_date": "2026-11-30",
+      "details": {
+        "manifest_status": "error",
+        "decisions": 4848,
+        "archive_decisions": 4848
+      }
     }
   ]
 }
