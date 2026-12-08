@@ -10,8 +10,8 @@ A public, unofficial tracker for Irish visa decisions, with a searchable archive
 
 - **New Delhi, Beijing, Abu Dhabi, Abuja, Ankara and Dublin** official decision publications.
 <!-- data-facts:start -->
-- **65,353 latest-report rows** across the six offices; the dated archives contain **71,814 rows**.
-- New Delhi’s daily tracker contains **45,216 decisions plus 59 dated placeholders** (45,275 tracker rows).
+- **65,816 latest-report rows** across the six offices; the dated archives contain **72,277 rows**.
+- New Delhi’s daily tracker contains **45,679 decisions plus 59 dated placeholders** (45,738 tracker rows).
 - Weekly PDF offices keep their historical report dates: Abu Dhabi has 13 dated reports, Abuja 29 and Ankara 7.
 <!-- data-facts:end -->
 - Only official public files are ingested. A missing official file is left as a gap, never filled with inferred decisions.

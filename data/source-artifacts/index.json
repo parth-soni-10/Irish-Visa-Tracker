@@ -247,6 +247,18 @@
         "sample_changed": []
       },
       "replay_basis": "published"
+    },
+    {
+      "office": "new-delhi",
+      "sha256": "04f2fe8ce5db79d529f88577f7722c8d367630c9378c5db27d947d8b971ee39c",
+      "bytes": 480056,
+      "content_type": "application/vnd.oasis.opendocument.spreadsheet",
+      "url": "https://www.ireland.ie/5434/20261207_NDVO_Visa_Decisions.ods",
+      "fetched_at": "2026-12-08T08:46:03Z",
+      "report_date": "2026-12-07",
+      "source_checksum": "5f0a3e4e5f3880cb",
+      "file": "source-artifacts/new-delhi/20261208T084603Z-04f2fe8ce5db79d529f88577f7722c8d367630c9378c5db27d947d8b971ee39c.ods",
+      "first_seen_at": "2026-12-08T08:46:03Z"
     }
   ]
 }

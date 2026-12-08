@@ -1,30 +1,30 @@
 {
-  "generated_at": "2026-12-06T16:50:59.193Z",
+  "generated_at": "2026-12-08T08:46:56.621Z",
   "offices": [
     {
       "slug": "new-delhi",
       "name": "New Delhi",
       "source_url": "https://www.ireland.ie/en/india/newdelhi/services/visas/processing-times-and-decisions/",
-      "source_file": "https://www.ireland.ie/5424/20261203_NDVO_Visa_Decisions.ods",
+      "source_file": "https://www.ireland.ie/5434/20261207_NDVO_Visa_Decisions.ods",
       "source_name": "Embassy of Ireland, New Delhi",
-      "report_date": "2026-12-03",
-      "as_of": "2026-12-04",
-      "fetched_at": "2026-12-04T08:46:21.767Z",
+      "report_date": "2026-12-07",
+      "as_of": "2026-12-08",
+      "fetched_at": "2026-12-08T08:46:31.006Z",
       "status": "official",
       "note": null,
-      "decisions": 45216,
-      "archive_decisions": 45216,
+      "decisions": 45679,
+      "archive_decisions": 45679,
       "historical_decisions": 0,
       "archive_reports": [
         {
-          "report_date": "2026-12-03",
-          "decisions": 45216
+          "report_date": "2026-12-07",
+          "decisions": 45679
         }
       ],
-      "approved": 37926,
-      "refused": 7290,
+      "approved": 38272,
+      "refused": 7407,
       "corrections": 0,
-      "added": 0
+      "added": 463
     },
     {
       "slug": "beijing",
@@ -320,7 +320,7 @@
       "as_of": "2026-11-30",
       "fetched_at": "2026-11-30T10:19:32.968Z",
       "status": "error",
-      "note": "HTTP 403 for https://www.irishimmigration.ie/visa-decisions/?_cb=1796575848058; the newest Internet Archive capture (2026-11-22) is not newer than the stored snapshot (2026-11-30); Save Page Now also failed: Save Page Now job spn2-e695f379b5ef1ed10c1116358744d1c2407e0e1a failed (error:no-request; The target server blocks access to https://www.irishimmigration.ie/visa-decisions/. (HTTP status=403)).",
+      "note": "HTTP 403 for https://www.irishimmigration.ie/visa-decisions/?_cb=1796719612395; the Internet Archive has no capture of the page; Save Page Now also failed: Save Page Now job spn2-e695f379b5ef1ed10c1116358744d1c2407e0e1a failed (error:no-request; The target server blocks access to https://www.irishimmigration.ie/visa-decisions/. (HTTP status=403)).",
       "decisions": 4848,
       "archive_decisions": 4848,
       "historical_decisions": 0,
