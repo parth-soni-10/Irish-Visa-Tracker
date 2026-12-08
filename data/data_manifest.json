@@ -1,30 +1,30 @@
 {
-  "generated_at": "2026-12-06T16:50:59.193Z",
+  "generated_at": "2026-12-08T13:25:41.826Z",
   "offices": [
     {
       "slug": "new-delhi",
       "name": "New Delhi",
       "source_url": "https://www.ireland.ie/en/india/newdelhi/services/visas/processing-times-and-decisions/",
-      "source_file": "https://www.ireland.ie/5424/20261203_NDVO_Visa_Decisions.ods",
+      "source_file": "https://www.ireland.ie/5434/20261207_NDVO_Visa_Decisions.ods",
       "source_name": "Embassy of Ireland, New Delhi",
-      "report_date": "2026-12-03",
-      "as_of": "2026-12-04",
-      "fetched_at": "2026-12-04T08:46:21.767Z",
+      "report_date": "2026-12-07",
+      "as_of": "2026-12-08",
+      "fetched_at": "2026-12-08T13:25:17.105Z",
       "status": "official",
       "note": null,
-      "decisions": 45216,
-      "archive_decisions": 45216,
+      "decisions": 45679,
+      "archive_decisions": 45679,
       "historical_decisions": 0,
       "archive_reports": [
         {
-          "report_date": "2026-12-03",
-          "decisions": 45216
+          "report_date": "2026-12-07",
+          "decisions": 45679
         }
       ],
-      "approved": 37926,
-      "refused": 7290,
+      "approved": 38272,
+      "refused": 7407,
       "corrections": 0,
-      "added": 0
+      "added": 463
     },
     {
       "slug": "beijing",
@@ -128,20 +128,24 @@
       "slug": "abuja",
       "name": "Abuja",
       "source_url": "https://www.ireland.ie/en/nigeria/abuja/services/visas/weekly-decision-reports/",
-      "source_file": "https://www.ireland.ie/5382/ApplicationDecisionReport_15to21.pdf",
+      "source_file": "https://www.ireland.ie/5436/ApplicationDecisionReport_22.11to06.12.pdf",
       "source_name": "Embassy of Ireland, Abuja",
-      "report_date": "2026-11-21",
-      "as_of": "2026-12-01",
-      "fetched_at": "2026-12-01T23:41:28.454Z",
+      "report_date": "2026-12-06",
+      "as_of": "2026-12-08",
+      "fetched_at": "2026-12-08T13:25:22.765Z",
       "status": "official",
       "note": null,
-      "decisions": 216,
-      "archive_decisions": 2590,
-      "historical_decisions": 2374,
+      "decisions": 420,
+      "archive_decisions": 2989,
+      "historical_decisions": 2569,
       "archive_reports": [
         {
+          "report_date": "2026-12-06",
+          "decisions": 420
+        },
+        {
           "report_date": "2026-11-21",
-          "decisions": 216
+          "decisions": 196
         },
         {
           "report_date": "2026-11-07",
@@ -241,7 +245,7 @@
         },
         {
           "report_date": "2026-02-01",
-          "decisions": 132
+          "decisions": 131
         },
         {
           "report_date": "2026-01-25",
@@ -256,10 +260,10 @@
           "decisions": 43
         }
       ],
-      "approved": 90,
-      "refused": 126,
+      "approved": 106,
+      "refused": 314,
       "corrections": 0,
-      "added": 0
+      "added": 399
     },
     {
       "slug": "ankara",
@@ -320,7 +324,7 @@
       "as_of": "2026-11-30",
       "fetched_at": "2026-11-30T10:19:32.968Z",
       "status": "error",
-      "note": "HTTP 403 for https://www.irishimmigration.ie/visa-decisions/?_cb=1796575848058; the newest Internet Archive capture (2026-11-22) is not newer than the stored snapshot (2026-11-30); Save Page Now also failed: Save Page Now job spn2-e695f379b5ef1ed10c1116358744d1c2407e0e1a failed (error:no-request; The target server blocks access to https://www.irishimmigration.ie/visa-decisions/. (HTTP status=403)).",
+      "note": "the live page has 10 decision rows but the stored snapshot has 4848; this looks like one page of the paginated table. Check the row count in a browser before ingesting. If the published table really did collapse, confirm that in the browser and re-run with --allow-smaller-capture",
       "decisions": 4848,
       "archive_decisions": 4848,
       "historical_decisions": 0,
@@ -342,7 +346,7 @@
     "categories": 13
   },
   "irp_queue": {
-    "as_of": "2026-11-30",
+    "as_of": "2026-12-08",
     "source_url": "https://www.irishimmigration.ie/registering-your-immigration-permission/how-to-renew-your-current-permission/renewing-your-registration-permission-if-you-live-in-the-republic-of-ireland/",
     "categories": 5
   }

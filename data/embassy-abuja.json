@@ -2,17 +2,17 @@
   "office": "abuja",
   "name": "Abuja",
   "source_url": "https://www.ireland.ie/en/nigeria/abuja/services/visas/weekly-decision-reports/",
-  "source_file": "https://www.ireland.ie/5382/ApplicationDecisionReport_15to21.pdf",
+  "source_file": "https://www.ireland.ie/5436/ApplicationDecisionReport_22.11to06.12.pdf",
   "source_name": "Embassy of Ireland, Abuja",
-  "report_date": "2026-11-21",
-  "as_of": "2026-12-01",
-  "fetched_at": "2026-12-01T23:41:28.454Z",
+  "report_date": "2026-12-06",
+  "as_of": "2026-12-08",
+  "fetched_at": "2026-12-08T13:25:22.765Z",
   "data_status": "official",
   "date_basis": "report_period_end",
   "note": null,
-  "source_sha256": "9a5b938374486ee4b80ff00cfb21a5d674fbdd90f67ae237c9a7463545b09b38",
+  "source_sha256": "36503f36251391df82b0695937d03a4d94234d5f96ab06439f2abbaa3c31c645",
   "ocr_metrics": null,
-  "checksum": "4de7a73e88ececbb",
+  "checksum": "6ea2583d995be6df",
   "decisions": [
     {
       "date": "2026-01-04",
@@ -2614,13 +2614,6 @@
     {
       "date": "2026-02-01",
       "number": "80200812",
-      "decision": "Refused",
-      "embassy": "abuja",
-      "date_basis": "report_period_end"
-    },
-    {
-      "date": "2026-02-01",
-      "number": "80201842",
       "decision": "Refused",
       "embassy": "abuja",
       "date_basis": "report_period_end"
@@ -16935,13 +16928,6 @@
     },
     {
       "date": "2026-11-21",
-      "number": "82429112",
-      "decision": "Refused",
-      "embassy": "abuja",
-      "date_basis": "report_period_end"
-    },
-    {
-      "date": "2026-11-21",
       "number": "82433722",
       "decision": "Refused",
       "embassy": "abuja",
@@ -17467,28 +17453,7 @@
     },
     {
       "date": "2026-11-21",
-      "number": "83354682",
-      "decision": "Refused",
-      "embassy": "abuja",
-      "date_basis": "report_period_end"
-    },
-    {
-      "date": "2026-11-21",
       "number": "83364442",
-      "decision": "Refused",
-      "embassy": "abuja",
-      "date_basis": "report_period_end"
-    },
-    {
-      "date": "2026-11-21",
-      "number": "83412662",
-      "decision": "Refused",
-      "embassy": "abuja",
-      "date_basis": "report_period_end"
-    },
-    {
-      "date": "2026-11-21",
-      "number": "83430502",
       "decision": "Refused",
       "embassy": "abuja",
       "date_basis": "report_period_end"
@@ -17558,55 +17523,6 @@
     },
     {
       "date": "2026-11-21",
-      "number": "83537602",
-      "decision": "Refused",
-      "embassy": "abuja",
-      "date_basis": "report_period_end"
-    },
-    {
-      "date": "2026-11-21",
-      "number": "83615222",
-      "decision": "Refused",
-      "embassy": "abuja",
-      "date_basis": "report_period_end"
-    },
-    {
-      "date": "2026-11-21",
-      "number": "83615612",
-      "decision": "Refused",
-      "embassy": "abuja",
-      "date_basis": "report_period_end"
-    },
-    {
-      "date": "2026-11-21",
-      "number": "83658972",
-      "decision": "Refused",
-      "embassy": "abuja",
-      "date_basis": "report_period_end"
-    },
-    {
-      "date": "2026-11-21",
-      "number": "83660242",
-      "decision": "Refused",
-      "embassy": "abuja",
-      "date_basis": "report_period_end"
-    },
-    {
-      "date": "2026-11-21",
-      "number": "83685112",
-      "decision": "Refused",
-      "embassy": "abuja",
-      "date_basis": "report_period_end"
-    },
-    {
-      "date": "2026-11-21",
-      "number": "83687192",
-      "decision": "Refused",
-      "embassy": "abuja",
-      "date_basis": "report_period_end"
-    },
-    {
-      "date": "2026-11-21",
       "number": "83687962",
       "decision": "Refused",
       "embassy": "abuja",
@@ -17621,13 +17537,6 @@
     },
     {
       "date": "2026-11-21",
-      "number": "83692252",
-      "decision": "Refused",
-      "embassy": "abuja",
-      "date_basis": "report_period_end"
-    },
-    {
-      "date": "2026-11-21",
       "number": "83692652",
       "decision": "Refused",
       "embassy": "abuja",
@@ -17635,56 +17544,7 @@
     },
     {
       "date": "2026-11-21",
-      "number": "83692952",
-      "decision": "Refused",
-      "embassy": "abuja",
-      "date_basis": "report_period_end"
-    },
-    {
-      "date": "2026-11-21",
-      "number": "83746162",
-      "decision": "Refused",
-      "embassy": "abuja",
-      "date_basis": "report_period_end"
-    },
-    {
-      "date": "2026-11-21",
-      "number": "83761102",
-      "decision": "Refused",
-      "embassy": "abuja",
-      "date_basis": "report_period_end"
-    },
-    {
-      "date": "2026-11-21",
-      "number": "83767042",
-      "decision": "Refused",
-      "embassy": "abuja",
-      "date_basis": "report_period_end"
-    },
-    {
-      "date": "2026-11-21",
       "number": "83776112",
-      "decision": "Refused",
-      "embassy": "abuja",
-      "date_basis": "report_period_end"
-    },
-    {
-      "date": "2026-11-21",
-      "number": "83783802",
-      "decision": "Refused",
-      "embassy": "abuja",
-      "date_basis": "report_period_end"
-    },
-    {
-      "date": "2026-11-21",
-      "number": "83799942",
-      "decision": "Refused",
-      "embassy": "abuja",
-      "date_basis": "report_period_end"
-    },
-    {
-      "date": "2026-11-21",
-      "number": "83923722",
       "decision": "Refused",
       "embassy": "abuja",
       "date_basis": "report_period_end"
@@ -17756,13 +17616,6 @@
       "date": "2026-11-21",
       "number": "85373612",
       "decision": "Approved",
-      "embassy": "abuja",
-      "date_basis": "report_period_end"
-    },
-    {
-      "date": "2026-11-21",
-      "number": "85459722",
-      "decision": "Refused",
       "embassy": "abuja",
       "date_basis": "report_period_end"
     },
@@ -18140,6 +17993,2946 @@
     {
       "date": "2026-11-21",
       "number": "86770372",
+      "decision": "Approved",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "70247442",
+      "decision": "Refused",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "74357572",
+      "decision": "Approved",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "75447162",
+      "decision": "Approved",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "76446502",
+      "decision": "Approved",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "76975112",
+      "decision": "Refused",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "80201842",
+      "decision": "Refused",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "80363972",
+      "decision": "Refused",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "80386912",
+      "decision": "Refused",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "80560602",
+      "decision": "Refused",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "80562602",
+      "decision": "Refused",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "80562892",
+      "decision": "Refused",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "80602952",
+      "decision": "Approved",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "80852162",
+      "decision": "Refused",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "80852352",
+      "decision": "Refused",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "80880132",
+      "decision": "Approved",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "81146302",
+      "decision": "Refused",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "81156312",
+      "decision": "Refused",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "81169312",
+      "decision": "Refused",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "81169782",
+      "decision": "Refused",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "81169942",
+      "decision": "Refused",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "81170192",
+      "decision": "Refused",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "81193302",
+      "decision": "Refused",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "81258922",
+      "decision": "Refused",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "81298572",
+      "decision": "Refused",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "81349712",
+      "decision": "Refused",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "81349982",
+      "decision": "Refused",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "81357212",
+      "decision": "Refused",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "81374672",
+      "decision": "Refused",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "81375182",
+      "decision": "Refused",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "81375462",
+      "decision": "Refused",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "81375632",
+      "decision": "Refused",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "81375742",
+      "decision": "Refused",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "81418772",
+      "decision": "Refused",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "81473692",
+      "decision": "Refused",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "81475402",
+      "decision": "Refused",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "81500422",
+      "decision": "Refused",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "81522102",
+      "decision": "Refused",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "81556222",
+      "decision": "Refused",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "81575062",
+      "decision": "Refused",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "81602062",
+      "decision": "Refused",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "81602912",
+      "decision": "Refused",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "81730082",
+      "decision": "Refused",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "81742232",
+      "decision": "Approved",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "81771342",
+      "decision": "Refused",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "81801022",
+      "decision": "Refused",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "81869482",
+      "decision": "Refused",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "81943132",
+      "decision": "Refused",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "81993922",
+      "decision": "Refused",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "82079092",
+      "decision": "Refused",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "82186202",
+      "decision": "Refused",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "82195242",
+      "decision": "Refused",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "82207292",
+      "decision": "Refused",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "82260022",
+      "decision": "Approved",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "82274892",
+      "decision": "Refused",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "82279022",
+      "decision": "Refused",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "82279642",
+      "decision": "Refused",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "82293572",
+      "decision": "Approved",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "82363162",
+      "decision": "Refused",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "82386932",
+      "decision": "Refused",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "82429112",
+      "decision": "Refused",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "82477152",
+      "decision": "Refused",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "82507022",
+      "decision": "Approved",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "82667862",
+      "decision": "Approved",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "82697212",
+      "decision": "Approved",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "82726612",
+      "decision": "Approved",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "82727292",
+      "decision": "Approved",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "82767642",
+      "decision": "Approved",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "82790352",
+      "decision": "Approved",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "82826022",
+      "decision": "Approved",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "82870062",
+      "decision": "Approved",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "82880732",
+      "decision": "Approved",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "82986112",
+      "decision": "Approved",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "83001312",
+      "decision": "Approved",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "83004942",
+      "decision": "Approved",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "83025762",
+      "decision": "Approved",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "83082562",
+      "decision": "Approved",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "83082952",
+      "decision": "Approved",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "83086552",
+      "decision": "Approved",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "83087432",
+      "decision": "Approved",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "83156382",
+      "decision": "Approved",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "83354682",
+      "decision": "Refused",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "83378932",
+      "decision": "Approved",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "83411952",
+      "decision": "Approved",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "83412662",
+      "decision": "Refused",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "83419472",
+      "decision": "Refused",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "83419592",
+      "decision": "Refused",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "83419712",
+      "decision": "Refused",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "83419782",
+      "decision": "Refused",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "83419892",
+      "decision": "Refused",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "83419992",
+      "decision": "Refused",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "83420972",
+      "decision": "Refused",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "83430202",
+      "decision": "Refused",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "83430502",
+      "decision": "Refused",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "83430572",
+      "decision": "Refused",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "83446722",
+      "decision": "Refused",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "83474032",
+      "decision": "Refused",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "83474812",
+      "decision": "Refused",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "83474852",
+      "decision": "Refused",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "83534492",
+      "decision": "Approved",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "83537602",
+      "decision": "Refused",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "83545242",
+      "decision": "Refused",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "83545322",
+      "decision": "Refused",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "83545452",
+      "decision": "Refused",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "83565512",
+      "decision": "Refused",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "83573912",
+      "decision": "Refused",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "83579532",
+      "decision": "Refused",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "83615222",
+      "decision": "Refused",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "83615612",
+      "decision": "Refused",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "83616012",
+      "decision": "Refused",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "83657862",
+      "decision": "Approved",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "83658972",
+      "decision": "Refused",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "83660242",
+      "decision": "Refused",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "83684422",
+      "decision": "Approved",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "83685112",
+      "decision": "Refused",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "83687192",
+      "decision": "Refused",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "83692252",
+      "decision": "Refused",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "83692952",
+      "decision": "Refused",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "83746162",
+      "decision": "Refused",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "83761102",
+      "decision": "Refused",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "83767042",
+      "decision": "Refused",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "83783802",
+      "decision": "Refused",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "83799942",
+      "decision": "Refused",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "83900392",
+      "decision": "Refused",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "83923722",
+      "decision": "Refused",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "83979922",
+      "decision": "Refused",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "83982882",
+      "decision": "Refused",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "83988292",
+      "decision": "Approved",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "83999812",
+      "decision": "Refused",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "84016572",
+      "decision": "Refused",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "84064942",
+      "decision": "Approved",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "84067872",
+      "decision": "Approved",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "84120692",
+      "decision": "Refused",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "84130102",
+      "decision": "Refused",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "84139102",
+      "decision": "Refused",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "84142592",
+      "decision": "Refused",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "84150182",
+      "decision": "Refused",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "84150512",
+      "decision": "Refused",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "84158062",
+      "decision": "Refused",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "84230522",
+      "decision": "Refused",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "84238922",
+      "decision": "Refused",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "84252402",
+      "decision": "Refused",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "84257262",
+      "decision": "Refused",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "84262202",
+      "decision": "Refused",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "84272552",
+      "decision": "Refused",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "84279652",
+      "decision": "Refused",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "84280722",
+      "decision": "Refused",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "84280822",
+      "decision": "Refused",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "84281722",
+      "decision": "Refused",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "84325622",
+      "decision": "Refused",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "84343652",
+      "decision": "Refused",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "84344852",
+      "decision": "Refused",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "84346762",
+      "decision": "Refused",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "84348542",
+      "decision": "Refused",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "84350952",
+      "decision": "Refused",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "84352232",
+      "decision": "Approved",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "84399272",
+      "decision": "Approved",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "84435592",
+      "decision": "Approved",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "84452372",
+      "decision": "Refused",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "84452452",
+      "decision": "Refused",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "84487562",
+      "decision": "Refused",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "84495852",
+      "decision": "Refused",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "84498962",
+      "decision": "Refused",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "84499822",
+      "decision": "Refused",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "84500572",
+      "decision": "Refused",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "84513862",
+      "decision": "Refused",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "84528362",
+      "decision": "Approved",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "84528392",
+      "decision": "Approved",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "84528492",
+      "decision": "Approved",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "84538192",
+      "decision": "Refused",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "84563642",
+      "decision": "Refused",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "84564122",
+      "decision": "Refused",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "84567372",
+      "decision": "Refused",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "84571072",
+      "decision": "Refused",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "84591892",
+      "decision": "Refused",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "84627322",
+      "decision": "Refused",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "84667362",
+      "decision": "Refused",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "84673962",
+      "decision": "Refused",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "84675942",
+      "decision": "Refused",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "84709142",
+      "decision": "Refused",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "84713142",
+      "decision": "Refused",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "84718142",
+      "decision": "Refused",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "84720532",
+      "decision": "Refused",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "84756372",
+      "decision": "Refused",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "84763952",
+      "decision": "Refused",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "84769172",
+      "decision": "Refused",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "84780382",
+      "decision": "Refused",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "84782022",
+      "decision": "Refused",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "84787152",
+      "decision": "Refused",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "84799632",
+      "decision": "Refused",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "84807762",
+      "decision": "Refused",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "84824832",
+      "decision": "Refused",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "84827482",
+      "decision": "Approved",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "84833482",
+      "decision": "Refused",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "84836552",
+      "decision": "Refused",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "84838192",
+      "decision": "Refused",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "84854452",
+      "decision": "Refused",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "84854752",
+      "decision": "Refused",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "84854972",
+      "decision": "Refused",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "84859642",
+      "decision": "Refused",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "84862952",
+      "decision": "Refused",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "84870872",
+      "decision": "Refused",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "84877802",
+      "decision": "Refused",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "84881662",
+      "decision": "Refused",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "84885671",
+      "decision": "Approved",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "84892822",
+      "decision": "Refused",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "84896262",
+      "decision": "Refused",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "84902962",
+      "decision": "Refused",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "84908922",
+      "decision": "Refused",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "84915202",
+      "decision": "Refused",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "84928552",
+      "decision": "Refused",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "84931302",
+      "decision": "Refused",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "84966282",
+      "decision": "Refused",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "84969252",
+      "decision": "Refused",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "84969992",
+      "decision": "Refused",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "84992212",
+      "decision": "Refused",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "84992902",
+      "decision": "Refused",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "85003992",
+      "decision": "Refused",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "85005252",
+      "decision": "Refused",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "85023022",
+      "decision": "Refused",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "85059252",
+      "decision": "Approved",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "85059662",
+      "decision": "Approved",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "85083142",
+      "decision": "Refused",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "85083582",
+      "decision": "Refused",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "85096522",
+      "decision": "Approved",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "85145812",
+      "decision": "Refused",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "85149342",
+      "decision": "Refused",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "85150002",
+      "decision": "Refused",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "85157142",
+      "decision": "Refused",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "85161072",
+      "decision": "Refused",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "85162932",
+      "decision": "Refused",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "85166202",
+      "decision": "Refused",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "85179052",
+      "decision": "Refused",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "85189162",
+      "decision": "Approved",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "85196242",
+      "decision": "Approved",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "85196612",
+      "decision": "Approved",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "85197322",
+      "decision": "Approved",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "85204522",
+      "decision": "Refused",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "85215362",
+      "decision": "Refused",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "85216672",
+      "decision": "Refused",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "85225832",
+      "decision": "Refused",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "85262482",
+      "decision": "Refused",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "85273472",
+      "decision": "Refused",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "85275162",
+      "decision": "Refused",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "85276192",
+      "decision": "Refused",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "85278982",
+      "decision": "Refused",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "85279112",
+      "decision": "Refused",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "85281882",
+      "decision": "Refused",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "85291372",
+      "decision": "Refused",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "85292832",
+      "decision": "Refused",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "85294912",
+      "decision": "Refused",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "85295942",
+      "decision": "Refused",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "85311762",
+      "decision": "Refused",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "85314242",
+      "decision": "Approved",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "85315552",
+      "decision": "Refused",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "85316912",
+      "decision": "Refused",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "85317442",
+      "decision": "Refused",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "85318952",
+      "decision": "Refused",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "85319242",
+      "decision": "Refused",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "85321172",
+      "decision": "Refused",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "85322472",
+      "decision": "Refused",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "85322582",
+      "decision": "Refused",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "85336392",
+      "decision": "Refused",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "85337162",
+      "decision": "Refused",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "85337952",
+      "decision": "Refused",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "85338952",
+      "decision": "Refused",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "85340602",
+      "decision": "Refused",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "85341512",
+      "decision": "Refused",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "85342162",
+      "decision": "Refused",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "85343352",
+      "decision": "Refused",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "85346862",
+      "decision": "Refused",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "85347622",
+      "decision": "Refused",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "85356062",
+      "decision": "Refused",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "85357842",
+      "decision": "Refused",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "85358582",
+      "decision": "Refused",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "85358892",
+      "decision": "Refused",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "85359252",
+      "decision": "Refused",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "85359452",
+      "decision": "Refused",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "85359582",
+      "decision": "Refused",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "85359682",
+      "decision": "Refused",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "85359822",
+      "decision": "Refused",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "85359952",
+      "decision": "Refused",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "85360012",
+      "decision": "Refused",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "85366322",
+      "decision": "Refused",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "85366672",
+      "decision": "Refused",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "85366752",
+      "decision": "Refused",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "85366952",
+      "decision": "Refused",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "85372242",
+      "decision": "Refused",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "85373952",
+      "decision": "Refused",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "85377812",
+      "decision": "Approved",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "85383402",
+      "decision": "Refused",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "85398992",
+      "decision": "Refused",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "85413562",
+      "decision": "Refused",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "85418042",
+      "decision": "Refused",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "85418242",
+      "decision": "Approved",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "85439662",
+      "decision": "Refused",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "85452292",
+      "decision": "Approved",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "85453002",
+      "decision": "Approved",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "85456182",
+      "decision": "Refused",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "85459722",
+      "decision": "Refused",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "85464452",
+      "decision": "Refused",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "85464632",
+      "decision": "Refused",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "85466852",
+      "decision": "Refused",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "85476592",
+      "decision": "Refused",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "85478042",
+      "decision": "Refused",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "85491462",
+      "decision": "Refused",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "85517092",
+      "decision": "Approved",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "85528722",
+      "decision": "Refused",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "85542982",
+      "decision": "Approved",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "85542992",
+      "decision": "Refused",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "85544302",
+      "decision": "Refused",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "85551922",
+      "decision": "Refused",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "85559862",
+      "decision": "Approved",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "85601402",
+      "decision": "Approved",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "85606612",
+      "decision": "Refused",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "85610122",
+      "decision": "Refused",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "85613292",
+      "decision": "Approved",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "85616682",
+      "decision": "Approved",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "85623862",
+      "decision": "Refused",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "85626412",
+      "decision": "Approved",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "85628342",
+      "decision": "Refused",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "85628852",
+      "decision": "Refused",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "85628962",
+      "decision": "Refused",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "85636532",
+      "decision": "Refused",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "85636752",
+      "decision": "Refused",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "85637152",
+      "decision": "Refused",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "85640512",
+      "decision": "Approved",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "85647942",
+      "decision": "Refused",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "85654352",
+      "decision": "Refused",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "85658462",
+      "decision": "Approved",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "85658922",
+      "decision": "Approved",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "85662142",
+      "decision": "Refused",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "85663262",
+      "decision": "Refused",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "85663992",
+      "decision": "Refused",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "85664182",
+      "decision": "Refused",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "85665232",
+      "decision": "Refused",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "85665682",
+      "decision": "Refused",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "85666762",
+      "decision": "Refused",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "85677512",
+      "decision": "Approved",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "85677822",
+      "decision": "Approved",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "85686312",
+      "decision": "Refused",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "85686442",
+      "decision": "Refused",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "85692002",
+      "decision": "Refused",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "85692542",
+      "decision": "Approved",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "85694182",
+      "decision": "Refused",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "85695752",
+      "decision": "Refused",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "85696312",
+      "decision": "Refused",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "85696412",
+      "decision": "Refused",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "85696502",
+      "decision": "Refused",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "85696562",
+      "decision": "Refused",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "85696662",
+      "decision": "Refused",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "85696822",
+      "decision": "Refused",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "85702582",
+      "decision": "Approved",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "85704142",
+      "decision": "Refused",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "85704432",
+      "decision": "Refused",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "85704592",
+      "decision": "Refused",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "85704682",
+      "decision": "Refused",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "85704812",
+      "decision": "Refused",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "85704902",
+      "decision": "Refused",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "85704972",
+      "decision": "Refused",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "85708522",
+      "decision": "Approved",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "85721622",
+      "decision": "Refused",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "85740782",
+      "decision": "Refused",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "85745382",
+      "decision": "Refused",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "85747532",
+      "decision": "Refused",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "85760352",
+      "decision": "Approved",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "85765832",
+      "decision": "Approved",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "85766082",
+      "decision": "Refused",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "85767182",
+      "decision": "Refused",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "85783222",
+      "decision": "Refused",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "85784362",
+      "decision": "Approved",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "85785632",
+      "decision": "Refused",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "85796562",
+      "decision": "Refused",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "85805892",
+      "decision": "Approved",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "85832982",
+      "decision": "Refused",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "85855392",
+      "decision": "Refused",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "85855972",
+      "decision": "Approved",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "85857122",
+      "decision": "Approved",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "85857492",
+      "decision": "Approved",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "85888312",
+      "decision": "Approved",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "85897762",
+      "decision": "Refused",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "85902622",
+      "decision": "Refused",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "85910962",
+      "decision": "Refused",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "85924432",
+      "decision": "Refused",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "85931362",
+      "decision": "Refused",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "85945282",
+      "decision": "Refused",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "85945602",
+      "decision": "Refused",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "85948292",
+      "decision": "Refused",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "86021372",
+      "decision": "Approved",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "86035332",
+      "decision": "Approved",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "86050262",
+      "decision": "Approved",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "86071882",
+      "decision": "Approved",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "86089782",
+      "decision": "Approved",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "86113432",
+      "decision": "Approved",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "86175042",
+      "decision": "Approved",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "86185562",
+      "decision": "Approved",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "86223662",
+      "decision": "Approved",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "86227012",
+      "decision": "Approved",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "86227512",
+      "decision": "Approved",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "86230182",
+      "decision": "Approved",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "86230572",
+      "decision": "Approved",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "86240362",
+      "decision": "Approved",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "86244972",
+      "decision": "Refused",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "86251102",
+      "decision": "Approved",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "86260342",
+      "decision": "Approved",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "86262862",
+      "decision": "Approved",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "86264762",
+      "decision": "Approved",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "86375182",
+      "decision": "Approved",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "86382752",
+      "decision": "Approved",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "86382902",
+      "decision": "Approved",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "86387272",
+      "decision": "Refused",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "86397672",
+      "decision": "Refused",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "86417202",
+      "decision": "Approved",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "86418772",
+      "decision": "Approved",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "86419672",
+      "decision": "Approved",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "86472792",
+      "decision": "Approved",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "86573521",
+      "decision": "Approved",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "86580732",
+      "decision": "Approved",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "86597772",
+      "decision": "Refused",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "86613752",
+      "decision": "Refused",
+      "embassy": "abuja",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-06",
+      "number": "86665332",
       "decision": "Approved",
       "embassy": "abuja",
       "date_basis": "report_period_end"

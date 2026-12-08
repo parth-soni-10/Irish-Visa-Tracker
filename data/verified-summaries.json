@@ -1,27 +1,27 @@
 {
-  "generated_at": "2026-12-05T12:37:33.274Z",
+  "generated_at": "2026-12-08T13:25:44.270Z",
   "source": "data/data_manifest.json + data/embassy-*.json + the monthly aggregator",
   "overall": {
     "offices": 6,
-    "decisions": 65353,
-    "approved": 53514,
-    "refused": 11839,
-    "approval_rate": 81.9,
-    "statement": "The latest files from 6 offices contain 65,353 decisions: 53,514 approved and 11,839 refused (81.9% approved)."
+    "decisions": 66020,
+    "approved": 53876,
+    "refused": 12144,
+    "approval_rate": 81.6,
+    "statement": "The latest files from 6 offices contain 66,020 decisions: 53,876 approved and 12,144 refused (81.6% approved)."
   },
   "offices": [
     {
       "office": "new-delhi",
       "name": "New Delhi",
-      "report_date": "2026-12-03",
-      "decisions": 45216,
-      "approved": 37926,
-      "refused": 7290,
-      "approval_rate": 83.9,
+      "report_date": "2026-12-07",
+      "decisions": 45679,
+      "approved": 38272,
+      "refused": 7407,
+      "approval_rate": 83.8,
       "source_url": "https://www.ireland.ie/en/india/newdelhi/services/visas/processing-times-and-decisions/",
-      "source_file": "https://www.ireland.ie/5424/20261203_NDVO_Visa_Decisions.ods",
-      "checksum": "4c30c273e25db95a",
-      "statement": "New Delhi published 45,216 decisions dated 2026-12-03: 37,926 approved and 7,290 refused (83.9% approved). Source: https://www.ireland.ie/5424/20261203_NDVO_Visa_Decisions.ods."
+      "source_file": "https://www.ireland.ie/5434/20261207_NDVO_Visa_Decisions.ods",
+      "checksum": "5f0a3e4e5f3880cb",
+      "statement": "New Delhi published 45,679 decisions dated 2026-12-07: 38,272 approved and 7,407 refused (83.8% approved). Source: https://www.ireland.ie/5434/20261207_NDVO_Visa_Decisions.ods."
     },
     {
       "office": "beijing",
@@ -52,15 +52,15 @@
     {
       "office": "abuja",
       "name": "Abuja",
-      "report_date": "2026-11-21",
-      "decisions": 216,
-      "approved": 90,
-      "refused": 126,
-      "approval_rate": 41.7,
+      "report_date": "2026-12-06",
+      "decisions": 420,
+      "approved": 106,
+      "refused": 314,
+      "approval_rate": 25.2,
       "source_url": "https://www.ireland.ie/en/nigeria/abuja/services/visas/weekly-decision-reports/",
-      "source_file": "https://www.ireland.ie/5382/ApplicationDecisionReport_15to21.pdf",
-      "checksum": "4de7a73e88ececbb",
-      "statement": "Abuja published 216 decisions dated 2026-11-21: 90 approved and 126 refused (41.7% approved). Source: https://www.ireland.ie/5382/ApplicationDecisionReport_15to21.pdf."
+      "source_file": "https://www.ireland.ie/5436/ApplicationDecisionReport_22.11to06.12.pdf",
+      "checksum": "6ea2583d995be6df",
+      "statement": "Abuja published 420 decisions dated 2026-12-06: 106 approved and 314 refused (25.2% approved). Source: https://www.ireland.ie/5436/ApplicationDecisionReport_22.11to06.12.pdf."
     },
     {
       "office": "ankara",
@@ -92,11 +92,11 @@
   "monthly": {
     "month": "2026-12",
     "label": "December 2026",
-    "total": 73,
-    "approved": 59,
-    "refused": 14,
-    "approval_rate": 80.8,
-    "statement": "December 2026 has 73 dated decisions in the published files: 59 approved and 14 refused (80.8% approved)."
+    "total": 493,
+    "approved": 165,
+    "refused": 328,
+    "approval_rate": 33.5,
+    "statement": "December 2026 has 493 dated decisions in the published files: 165 approved and 328 refused (33.5% approved)."
   },
   "disclaimer": "Each statement is a restatement of the cited file. It is not a prediction and not legal advice."
 }

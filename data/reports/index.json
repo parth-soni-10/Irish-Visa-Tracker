@@ -2,6 +2,18 @@
   "offices": {
     "new-delhi": [
       {
+        "report_date": "2026-12-07",
+        "fetched_at": "2026-12-08T13:25:17.105Z",
+        "decisions": 45679,
+        "approved": 38272,
+        "refused": 7407,
+        "source_file": "https://www.ireland.ie/5434/20261207_NDVO_Visa_Decisions.ods",
+        "checksum": "5f0a3e4e5f3880cb",
+        "added": 463,
+        "removed": 0,
+        "changed": []
+      },
+      {
         "report_date": "2026-12-03",
         "fetched_at": "2026-12-04T08:46:21.767Z",
         "decisions": 45216,
@@ -428,6 +440,18 @@
       }
     ],
     "abuja": [
+      {
+        "report_date": "2026-12-06",
+        "fetched_at": "2026-12-08T13:25:22.765Z",
+        "decisions": 420,
+        "approved": 106,
+        "refused": 314,
+        "source_file": "https://www.ireland.ie/5436/ApplicationDecisionReport_22.11to06.12.pdf",
+        "checksum": "27e9961ec4735868",
+        "added": 399,
+        "removed": 0,
+        "changed": []
+      },
       {
         "report_date": "2026-11-21",
         "fetched_at": "2026-12-01T23:41:28.454Z",
