@@ -53,6 +53,7 @@ jobs:
       - name: Probe production health and public data
         env:
           MONITOR_BASE_URL: ${{ vars.APP_BASE_URL || 'https://irishvisaupdatetracker.pages.dev' }}
+        id: monitor
         run: node tools/monitor.mjs
         continue-on-error: true
 
@@ -84,6 +85,16 @@ jobs:
       - name: Fail if consecutive failures exceeded
         if: steps.consecutive.outcome == 'failure'
         run: exit 1
+
+      - name: Fail the job when the primary probe failed
+        # `continue-on-error` lets the lighter probes still run, but the job
+        # must conclude failure: notify keys on needs.uptime.result, and a
+        # green uptime run must never let resolve close the issue while
+        # readiness, freshness, stream or 1G checks failed.
+        if: always() && steps.monitor.outcome == 'failure'
+        run: |
+          echo "::error::the primary monitor probe failed; see the step log above."
+          exit 1
 
   contract-digest:
     name: Weekly source-contract digest

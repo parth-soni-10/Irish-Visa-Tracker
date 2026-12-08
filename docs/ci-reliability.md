@@ -12,7 +12,8 @@ strict about generated files, optional credentials or moving action versions.
 | Scrape `Run the full Node suite` | The scrape job runs `npm run rebuild:pages`, which regenerated the refusal content from `growth-pages.mjs` and dropped the Ombudsman links that had been added only to the generated HTML. That content now lives in the `content/merged` fragment, not a standalone `after-refusal.html` route. | The links were added to the generator, and the test now checks the generator as well as the output. The PR gate also runs `rebuild:pages` before `npm run build` and the tests. |
 | Field Core Web Vitals | The Cloudflare token was present but not authorized for the account (`not authorized for that account`). | A **present** token that cannot read the dataset now fails `--gate` with a message naming the missing scope, so a revoked or under-scoped secret cannot look like a healthy deploy. Only a completely absent token is reported as unmeasured, and that case is caught by the workflow's credentials step, which never runs the gate. |
 | Field gate credential | `perf-field.yml` read `CLOUDFLARE_API_TOKEN`, which is the Pages/D1 **deploy** token, so a run with a present secret still failed the analytics read with `9106 Authentication failed`. | The gate now reads `CLOUDFLARE_ANALYTICS_TOKEN` first and falls back to the deploy token only when that name is unset. `docs/services.md` records the split credential and the reason the deploy token must not be overwritten. |
-| `Dependabot auto-merge` startup | Every `pull_request_target` run failed at startup in this repository; only the `push` refresh job ran. | The `pull_request_target` trigger and arm job were removed. The workflow is now `Dependabot branch refresh` on `push`; merges are manual. |
+| `Dependabot auto-merge` startup | Every `pull_request_target` run failed at startup in this repository; only the `push` refresh job ran. | The `pull_request_target` trigger and arm job were removed. Branch refresh is now separate; `dependabot-patch-merge.yml` arms squash auto-merge only for the npm `patch` group after a metadata check, with the required checks still gating it. |
+| `Dependabot patch auto-merge` on a data PR | A PR created by `GITHUB_TOKEN` starts its `pull_request` runs in `action_required`; the publisher approves only the `Tests` run, so the auto-merge run never gets jobs and later reports failure. | Expected noise, not a gate: the publisher merges on `test`/`chrome`, and this run is not required. Do not approve arbitrary runs; a data PR is not a Dependabot PR. |
 | Preview deploy on an external error | A Cloudflare error or a missing secret turned an optional preview red. | A missing secret skips; a failed upload now warns and leaves `deployed=false`, so the preview job does not red the PR. The build still fails on a real build error. |
 | Dependabot branch refresh | A GitHub API rate limit could red a data merge on `main`. | The refresh job is `continue-on-error`; the next push retries. |
 | Transient search probe | A single network error or 5xx from `/api/search` failed the monitor. | The probe retries three times and reports the successful attempt's latency; a consistent failure still fails. |
@@ -55,8 +56,13 @@ strict about generated files, optional credentials or moving action versions.
   pipeline plus the build) and commit it; never edit a generated page by hand.
 - `assets/social/*.png` are refreshed with `npm run social:cards`. Canvas output
   depends on the host's fonts, so the cards are not byte-gated.
-- Dependabot PRs are merged manually. The branch-refresh workflow only updates
-  branches that fell behind; `pull_request_target` is not available here.
+- Only the npm `patch` group can be auto-merged. `dependabot-patch-merge.yml`
+  verifies the group and update type with `dependabot/fetch-metadata`, never
+  checks out PR code, and asks GitHub for squash auto-merge; the required
+  `test` and `chrome` checks still gate the merge. Majors, minors, pip, Actions,
+  security updates and the excluded native/OCR packages stay manual. If a
+  Dependabot run receives a read-only token, the merge call fails and the PR
+  stays manual; `pull_request_target` is not available here.
 - Optional surfaces (the PR preview, the branch refresh) warn and pass when
   their external dependency fails; the production build and tests still fail.
 - A transient network probe retries before it reports a failure; a consistent

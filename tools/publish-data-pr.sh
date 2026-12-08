@@ -203,8 +203,8 @@ if (( $# > 0 )); then
   stage_generated
 else
   # With no paths the workflow's own tree is the payload (scrape and 1G). This
-  # is the only broad add; generated refreshes below stage classified paths
-  # only, so an unrelated untracked artifact cannot ride along.
+  # is the only broad add; the refresh below adds classified generated paths
+  # only, so it cannot widen this staging any further.
   git add -A
   # Compare the full staged tree with main. Without a raw-path allowlist this
   # is the only safe no-op check for the scrape and 1G jobs.
@@ -371,9 +371,12 @@ while true; do
   pr_state="$(gh pr view "$pr_number" --repo "$GITHUB_REPOSITORY" \
     --json state --jq '.state // ""')"
   if [[ "$pr_state" == "CLOSED" ]]; then
-    echo "::warning::PR #$pr_number was closed before merge; a newer data publish superseded it." >&2
-    publish_complete=true
-    break
+    # The publisher closes its own PR only when a newer publish made it a no-op,
+    # and that path exits before this loop. Any CLOSED here means a person
+    # rejected the PR, so the observation was not published: fail instead of
+    # dispatching a deploy and reporting a commit that never merged.
+    echo "::error::PR #$pr_number was closed before merge; the observation was not published." >&2
+    exit 1
   fi
   if [[ "$pr_state" == "MERGED" ]]; then
     publish_complete=true

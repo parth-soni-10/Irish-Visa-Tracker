@@ -10,7 +10,7 @@
   `functions/_router.js`. The Pages app has no separate Worker.
 - Monitoring: GitHub Actions only. `monitor.yml` runs `tools/monitor.mjs` every
   six hours (readiness, per-office freshness, stream contracts, Stamp 1G), and
-  hosts the daily funnel/latency checks, the weekly source-contract digest and
+  hosts the daily funnel and cost checks, the weekly source-contract digest and
   weekly coverage; one notify job opens the failure issue and a `resolve` job
   closes it on a fully green weekly run. `alerts.yml` remains the separate
   hourly decision-alert workflow; `cron-failure-alerts.yml` reports other
@@ -120,6 +120,9 @@ not part of the product.
 - `source-canary.yml`: weekly live/archive/browser fallback canary.
 - `tests-failure-alert.yml`: records a failed main `Tests` run (the production
   deploy) in a GitHub issue and closes it on the next green main run.
+- `dependabot-patch-merge.yml`: arms squash auto-merge for the npm `patch`
+  group only after `dependabot/fetch-metadata` confirms the group and update
+  type; the required checks still gate the merge.
 - `cron-failure-alerts.yml`: records failed non-monitor workflows in a GitHub
   issue.
 
