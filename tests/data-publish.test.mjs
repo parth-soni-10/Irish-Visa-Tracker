@@ -151,6 +151,28 @@ test('the publisher approves, checks, merges and deploys', () => {
   assert.match(script, /gh pr comment "\$pr_number"/);
 });
 
+test('a transient API error while watching the Tests gate does not strand the data', () => {
+  // `gh run watch` polls the job list. A 502 exits non-zero with no test
+  // result: on 2026-12-08 that failed the source-health publish while its
+  // chrome job later passed, and PR #332 stayed open. The publisher must
+  // re-read the conclusion and only a real failure may stop the publish.
+  assert.match(script, /run_conclusion\(\) \{/);
+  assert.match(
+    script,
+    /run_conclusion\(\)[\s\S]*gh run view "\$run_id"[\s\S]*--json status,conclusion[\s\S]*seq 1 6/,
+    'the conclusion read must retry a transient API error',
+  );
+  const watch = script.slice(script.indexOf('if ! gh run watch'), script.indexOf('run_conclusion() {'));
+  assert.match(watch, /run_conclusion "\$run_id"/, 'a watch failure must re-read the conclusion');
+  assert.match(watch, /completed\/success\) return 0/, 'a green run must continue the publish');
+  assert.match(
+    watch,
+    /could not read the conclusion[\s\S]*return 0/,
+    'an unreadable run must hand the decision to branch protection, not drop the data',
+  );
+  assert.match(watch, /the Tests gate failed for run[\s\S]*exit 1/, 'a real failure still fails the publish');
+});
+
 test('the repository does not rely on an ineligible dispatch gate', () => {
   const body = fs.readFileSync(new URL('test.yml', workflows), 'utf8');
   assert.doesNotMatch(body, /data_pr/, 'workflow_dispatch checks never satisfy a PR required check');
