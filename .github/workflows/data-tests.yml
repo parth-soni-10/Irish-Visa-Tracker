@@ -1,0 +1,42 @@
+name: Data tests
+
+# Scraper, Stamp 1G and permit tests describe the ingestion code, not the
+# served site. They are deliberately not part of the required PR `test` job:
+# a parser test or a live-source fixture must not block an unrelated code PR
+# or a data publish. This workflow is scheduled and manual only.
+on:
+  schedule:
+    - cron: '15 5 * * 1'   # Monday, after the weekly source-health jobs
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+concurrency:
+  group: data-tests
+  cancel-in-progress: false
+
+jobs:
+  data-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out repo
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.11'
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt pytest pytest-cov
+
+      - name: Run scraper + tracker tests
+        # Coverage is a ratchet, not a target: the ingestion modules measured
+        # 76.3% on 2026-12-04, so the job fails below 74% rather than letting
+        # scraper and tracker coverage drift down unnoticed.
+        run: >
+          python -m pytest test_scraper.py test_track_1g.py test_permits.py -q
+          --cov=scraper --cov=track_1g --cov=track_permits
+          --cov-fail-under=74 --cov-report=term

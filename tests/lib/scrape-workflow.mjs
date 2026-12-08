@@ -1,16 +1,15 @@
 /**
  * How the scrape job is allowed to write, shared by its two guards.
  *
- * The scrape runs `npm run rebuild:pages` and refreshes the README before the
- * Node suite, because the suite compares data/ against the pages generated from
- * it. A generator that runs after the suite rewrites the very files the gate
- * just read: the run goes red on values that changed after the read, or the
- * committed tree carries a page the gate never saw.
+ * The scrape workflow no longer runs the site suite: data invariants,
+ * checksums, source contracts and the build are its gates, and the data PR's
+ * required `test` exercises the generated output. The README refresh must run
+ * before the publisher stages the branch.
  *
  * tests/readme-facts.test.mjs pins the refresh ordering. The no-write-after-the-
- * suite invariant and its non-vacuity checks live in tests/scrape-workflow.test.mjs.
- * Both read the workflow and classify commands through this module, so the
- * detector is authored and reviewed in one place.
+ * suite invariant and its non-vacuity checks remain in
+ * tests/scrape-workflow.test.mjs for the synthetic case, so the detector cannot
+ * regress if the suite returns.
  */
 import fs from 'node:fs';
 import path from 'node:path';
