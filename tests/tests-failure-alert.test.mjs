@@ -11,6 +11,8 @@ import { test } from 'node:test';
 
 import yaml from 'js-yaml';
 
+import { deploySucceeded } from '../tools/close-failure-issue.mjs';
+
 const root = new URL('../', import.meta.url);
 const text = fs.readFileSync(new URL('.github/workflows/tests-failure-alert.yml', root), 'utf8');
 const config = yaml.load(text);
@@ -85,6 +87,17 @@ test('the close gate names the real smoke step in the deploy job', () => {
   assert.ok(smoke, 'deploySucceeded requires a step with this exact name');
   assert.match(String(smoke.if || ''), /superseded != 'true'/,
     'smoke must skip on a superseded deploy, which is why the step is the gate');
+
+  // Feed the helper the job shape it receives from `gh run view`. A helper
+  // default that drifts from the YAML name must fail here, not silently leave
+  // a recovered issue open forever.
+  const job = {
+    name: deploy.name,
+    conclusion: 'success',
+    steps: (deploy.steps || []).map((step) => ({ name: step.name, conclusion: 'success' })),
+  };
+  assert.equal(deploySucceeded([job]), true,
+    'the helper must recognise the deploy job and smoke step defined in test.yml');
 });
 
 test('it never checks out the triggering run and grants only an issue write', () => {
