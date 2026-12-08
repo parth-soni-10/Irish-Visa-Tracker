@@ -117,3 +117,8 @@ The data PR's required `test` job still exercises the generated site output,
 but a data refresh cannot be blocked by a scraper test or a live-freshness
 assertion. A blocked source is tolerated for 10 consecutive days in the scrape
 gate; the monitor still surfaces the gap.
+
+The 1G and permit workflows now install Node dependencies before the publisher
+refreshes generated files. Without them the refresh crashed and the publisher
+pushed a raw branch with no PR checks; those stranded branches were superseded
+by fresh runs after the fix.

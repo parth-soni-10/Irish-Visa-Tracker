@@ -49,6 +49,17 @@ test('the scrape workflow does not use the site suite as a publish gate', () => 
   );
 });
 
+test('every data publisher installs the Node deps its refresh needs', () => {
+  // publish-data-pr.sh runs generated-in-step --write (page generators + the
+  // build). A workflow without node_modules crashes in that refresh and pushes
+  // a raw branch with no checks; the 1G and permit publishers did exactly that.
+  for (const file of ['scrape.yml', 'track_1g.yml', 'track_permits.yml']) {
+    const text = runText(load(file));
+    assert.match(text, /npm ci --ignore-scripts/,
+      `${file} must install Node dependencies before publish-data-pr.sh`);
+  }
+});
+
 test('scraper and ingest tests live in the non-PR data-tests workflow', () => {
   const config = load('data-tests.yml');
   assert.ok(!config.on.pull_request && !config.on.pull_request_target,
