@@ -24,6 +24,19 @@ const FAILURE_OUTCOMES = new Set([
   'error',
 ]);
 
+/**
+ * A source that refuses automated access is not a broken parser. The scrape
+ * workflow keeps the last good snapshot and records the gap in the manifest;
+ * paging on it every day would make a permanently blocked upstream a permanent
+ * red build. Only a streak of failures that are not explained by an upstream
+ * block (a shape change, a bad parse, an OCR failure) is fatal.
+ */
+const UPSTREAM_BLOCK = /HTTP (?:403|429|503|520)|Cloudflare|Just a moment|Internet Archive|Wayback|Save Page Now|archive copy HTTP|target server blocks access/i;
+
+function isUpstreamBlock(attempt) {
+  return attempt.outcome === 'source_unavailable' && UPSTREAM_BLOCK.test(String(attempt.reason || ''));
+}
+
 /** Parse command line arguments. */
 function parseArgs() {
   const args = process.argv.slice(2);
@@ -79,26 +92,42 @@ function calculateConsecutiveFailures(ledger) {
     const days = Array.from(dayMap.keys()).sort();
     let streak = 0;
     let maxStreak = 0;
+    let blockedStreak = 0;
+    let maxBlockedStreak = 0;
     let lastAttemptDate = null;
 
     for (const day of days) {
       const attempts = dayMap.get(day);
       const hasSuccess = hasSuccessOnDay(attempts);
       const allFailed = attempts.every(isFailure);
+      const allBlocked = allFailed && attempts.every(isUpstreamBlock);
 
       if (hasSuccess) {
+        streak = 0;
+        blockedStreak = 0;
+      } else if (allBlocked) {
+        // The provider refused automated access: keep the last snapshot and
+        // record the day as a block, not as a broken ingest.
+        blockedStreak += 1;
+        maxBlockedStreak = Math.max(maxBlockedStreak, blockedStreak);
         streak = 0;
       } else if (allFailed) {
         streak += 1;
         maxStreak = Math.max(maxStreak, streak);
+        blockedStreak = 0;
+      } else {
+        // Mixed day: a success or a non-failure outcome means the streak ends.
+        streak = 0;
+        blockedStreak = 0;
       }
-      // If mixed (some failed, some succeeded but not 'success' outcome), don't increment streak
       lastAttemptDate = day;
     }
 
     results[office] = {
       streak,
       maxStreak,
+      blockedStreak,
+      maxBlockedStreak,
       lastAttempt: lastAttemptDate,
       totalDaysWithAttempts: days.length,
     };
@@ -119,6 +148,7 @@ function main() {
   const results = calculateConsecutiveFailures(data);
 
   let hasFailure = false;
+  let hasBlockedWarning = false;
   console.log(`Consecutive failure check (threshold: ${threshold} days)`);
   console.log('');
 
@@ -128,17 +158,27 @@ function main() {
     if (r.streak >= threshold) hasFailure = true;
 
     console.log(`${office}:`);
-    console.log(`  Current streak: ${r.streak} day(s)`);
-    console.log(`  Max streak: ${r.maxStreak} day(s)`);
+    console.log(`  Current ingest-failure streak: ${r.streak} day(s)`);
+    console.log(`  Current upstream-block streak: ${r.blockedStreak} day(s)`);
+    console.log(`  Max ingest-failure streak: ${r.maxStreak} day(s)`);
+    console.log(`  Max upstream-block streak: ${r.maxBlockedStreak} day(s)`);
     console.log(`  Last attempt: ${r.lastAttempt || 'N/A'}`);
     console.log(`  Days with attempts: ${r.totalDaysWithAttempts}`);
     console.log(`  Status: ${status}`);
     console.log('');
+
+    if (r.blockedStreak >= threshold) {
+      hasBlockedWarning = true;
+      console.log(`::warning::${office} has been blocked upstream for ${r.blockedStreak} consecutive days; keeping the last official snapshot.`);
+    }
   }
 
   if (hasFailure) {
-    console.log(`❌ One or more offices exceed the ${threshold}-day threshold.`);
+    console.log(`❌ One or more offices have a genuine ingest-failure streak of ${threshold}+ days.`);
     process.exit(1);
+  } else if (hasBlockedWarning) {
+    console.log(`⚠️ No genuine ingest failure exceeds ${threshold} days; at least one office is blocked upstream and keeps its last snapshot.`);
+    process.exit(0);
   } else {
     console.log(`✅ All offices within the ${threshold}-day threshold.`);
     process.exit(0);
