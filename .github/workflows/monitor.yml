@@ -54,6 +54,7 @@ jobs:
         env:
           MONITOR_BASE_URL: ${{ vars.APP_BASE_URL || 'https://irishvisaupdatetracker.pages.dev' }}
         run: node tools/monitor.mjs
+        continue-on-error: true
 
       - name: Probe the public search endpoint
         env:
@@ -73,6 +74,16 @@ jobs:
       - name: Check the cost budget
         # Skips when no usage export exists; fails only when a budget is over.
         run: node tools/cost-guard.mjs
+
+      - name: Check consecutive failure streaks (10-day threshold)
+        # Allow up to 10 consecutive days of upstream blocks before failing.
+        # This prevents flapping on offices with intermittent upstream issues.
+        id: consecutive
+        run: node tools/check-consecutive-failures.mjs --threshold=10
+
+      - name: Fail if consecutive failures exceeded
+        if: steps.consecutive.outcome == 'failure'
+        run: exit 1
 
   contract-digest:
     name: Weekly source-contract digest

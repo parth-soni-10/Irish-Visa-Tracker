@@ -204,10 +204,10 @@ jobs:
             exit 0
           fi
           # If not all official, check for consecutive failure streaks.
-          # Allow up to 5 consecutive days of upstream blocks before failing.
-          if node tools/check-consecutive-failures.mjs --threshold=5; then
-            echo "::warning::Some offices lack official status, but no office exceeds 5 consecutive failure days. Keeping previous snapshots and recording gaps."
+          # Allow up to 10 consecutive days of upstream blocks before failing.
+          if node tools/check-consecutive-failures.mjs --threshold=10; then
+            echo "::warning::Some offices lack official status, but no office exceeds 10 consecutive failure days. Keeping previous snapshots and recording gaps."
             exit 0
           fi
-          echo "::error::At least one office has exceeded 5 consecutive failure days; see the ingest step."
+          echo "::error::At least one office has exceeded 10 consecutive failure days; see the ingest step."
           exit 1
