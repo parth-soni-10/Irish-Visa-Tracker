@@ -101,7 +101,10 @@ test('scraper, tracker and Node data tests live in the non-PR data-tests workflo
     assert.ok(text.includes(file), `data-tests.yml should run ${file}`);
   }
   assert.match(text, /npm run test:data/, 'data-tests.yml must run the Node data suite');
-  for (const file of ['data-publish.test.mjs', 'scrape-workflow.test.mjs', 'readme-facts.test.mjs']) {
+  for (const file of [
+    'data-publish.test.mjs', 'data-changed.test.mjs', 'scrape-workflow.test.mjs',
+    'readme-facts.test.mjs', 'vfs-appointments.test.mjs', 'vfs-tracking.test.mjs',
+  ]) {
     assert.ok(DATA_SUITE.files.includes(file), `tests/data-suite.json should include ${file}`);
   }
 });

@@ -20,6 +20,7 @@
     "test": "node --test tests/*.test.mjs",
     "test:site": "node tools/test-suite.mjs site",
     "test:data": "node tools/test-suite.mjs data",
+    "test:data:coverage": "node tools/test-suite.mjs data --experimental-test-coverage --test-coverage-lines=66 --test-coverage-branches=58 --test-coverage-functions=65",
     "test:site:coverage": "node tools/test-suite.mjs site --experimental-test-coverage --test-coverage-lines=60 --test-coverage-branches=65 --test-coverage-functions=63",
     "test:coverage": "node --test --experimental-test-coverage --test-coverage-lines=79 --test-coverage-branches=63 --test-coverage-functions=79 tests/*.test.mjs",
     "smoke": "node tools/smoke-deploy.mjs",
