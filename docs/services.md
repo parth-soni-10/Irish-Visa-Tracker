@@ -74,7 +74,7 @@ Traffic figures for the deployed origin come from Cloudflare Web Analytics
   for `wrangler pages deploy` is rejected there.
 
 ```bash
-node tools/cloudflare-analytics.mjs --check   # token, accounts, Web Analytics sites
+node tools/cloudflare-analytics.mjs --check   # token, Web Analytics sites, live beacon (exit 1 if MISSING)
 node tools/cloudflare-analytics.mjs --days=7  # daily pageviews, top pages, countries, CWV
 ```
 

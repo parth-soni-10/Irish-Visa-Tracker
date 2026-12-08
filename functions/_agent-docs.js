@@ -212,7 +212,7 @@ export const PRIVACY_MARKDOWN = lines(
   "## What is stored in your browser",
   "",
   "The dashboard uses `localStorage`, not cookies. None of it is sent to the server unless you",
-  "submit a form. The keys are `visa-theme` (light/dark), `visa-last-visit` (the last-visit line),",
+  "submit a form. The keys are `visa-last-visit` (the last-visit line),",
   "`visa-snapshot-gz` / `visa-snapshot-plain` (the last successful decision download, for offline",
   "rendering), `visa-recent-searches` and `visa-watchlist` (application numbers you looked up or",
   "chose to watch), and `stamp1g-category`, `stamp1g-apply-date`, `stamp1g-apply-mode`,",

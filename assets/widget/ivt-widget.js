@@ -17,7 +17,7 @@
 
     var iframe = document.createElement('iframe');
     iframe.src = WIDGET_ORIGIN + '/widget/search?' + new URLSearchParams({
-      theme: config.theme || 'light',
+      theme: 'light',
       office: config.office || '',
       lang: config.lang || 'en',
       brand: config.brand || '',
@@ -50,7 +50,6 @@
     scripts.forEach(function(script) {
       var config = {
         containerId: script.getAttribute('data-container') || 'ivt-widget',
-        theme: script.getAttribute('data-theme'),
         office: script.getAttribute('data-office'),
         lang: script.getAttribute('data-lang'),
         brand: script.getAttribute('data-brand'),

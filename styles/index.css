@@ -1060,11 +1060,6 @@
             box-shadow: 0 4px 14px rgba(4, 120, 87, 0.4);
         }
         #visa-dash .btn:active { transform: scale(0.97); }
-        /* The dark palette raises --green-deep to emerald-500 so accent text
-           stays readable on the dark shell; as a button fill with white text
-           that is only 2.5:1. Keep the darker fill for filled buttons. */
-        html[data-theme="dark"] #visa-dash .btn { background: #047857; }
-        html[data-theme="dark"] #visa-dash .btn:hover { background: #065f46; }
         #visa-dash .btn:disabled {
             opacity: .5;
             cursor: default;
@@ -1367,11 +1362,6 @@
             font-size: 12px;
         }
 
-        #visa-dash .theme-switch {
-            padding: 6px 0;
-            flex-shrink: 0;
-        }
-        #visa-dash .theme-switch:hover { filter: none; }
 
         /* ===== scroll-to-top button ===== */
         #visa-dash .scroll-top-btn {
@@ -1507,17 +1497,9 @@
             background: #e3f0fd;
             color: #0077E6;
         }
-        #visa-dash[data-theme="dark"] .tracker-card.g1 .tracker-chip {
-            background: rgba(0, 119, 230, 0.18);
-            color: #7db9f8;
-        }
         #visa-dash .tracker-card.permits .tracker-chip {
             background: #ede9fe;
             color: #6d28d9;
-        }
-        #visa-dash[data-theme="dark"] .tracker-card.permits .tracker-chip {
-            background: rgba(124, 58, 237, 0.18);
-            color: #c4b5fd;
         }
         #visa-dash .tracker-card h2 {
             margin: 4px 0 0;
@@ -1539,9 +1521,7 @@
             color: var(--green-text);
         }
         #visa-dash .tracker-card.g1 .tracker-meta { color: var(--green-text); }
-        #visa-dash[data-theme="dark"] .tracker-card.g1 .tracker-meta { color: var(--green-text); }
         #visa-dash .tracker-card.permits .tracker-meta { color: var(--green-text); }
-        #visa-dash[data-theme="dark"] .tracker-card.permits .tracker-meta { color: var(--green-text); }
         #visa-dash .tracker-cta {
             margin-top: 4px;
             font-size: 13px;
@@ -1583,12 +1563,6 @@
             text-align: center;
         }
         #visa-dash .tracker-card.g1 .tracker-cta { color: var(--green); }
-        #visa-dash[data-theme="dark"] .tracker-card.g1 .tracker-cta { color: var(--green-light); }
-        #visa-dash .tracker-card.permits .tracker-cta { color: var(--green); }
-        #visa-dash[data-theme="dark"] .tracker-card.permits .tracker-cta { color: var(--green-light); }
-        @media (max-width: 760px) {
-            #visa-dash .tracker-grid { grid-template-columns: 1fr; }
-        }
         /* 1G hero: same shape as the visa hero, teal gradient so the two
            trackers are distinguishable at a glance. */
         #visa-dash .hero[data-id="g1"] {
@@ -1635,10 +1609,6 @@
             margin-top: 12px;
         }
         #visa-dash .pill.blue { background: #e3f0fd; color: #075985; }
-        #visa-dash[data-theme="dark"] .pill.blue {
-            background: rgba(0, 119, 230, 0.18);
-            color: #7db9f8;
-        }
         /* 1G estimator: Applied/Planning toggle reuses .recent-chip shape,
            active state borrows the 1G blue. */
         #visa-dash .mode-chip.active {
@@ -1830,57 +1800,6 @@
             width: 100%;
         }
 
-        #visa-dash[data-theme="dark"] {
-            /* Slate-based dark mode: same green accent, no purple. */
-            --ink: #e6edf5;
-            --ink-soft: #a8b4c4;
-            --ink-muted: #8b98ab;
-            --surface: #0b1220;
-            --surface-raised: #101a2e;
-            --surface-hover: #16233b;
-            --border: #1e2c47;
-            --green: #34d399;
-            --green-deep: #10b981;
-            --green-deeper: #059669;
-            --green-light: #6ee7b7;
-            --green-soft: rgba(52, 211, 153, 0.15);
-            --green-text: #6ee7b7;
-            --amber: #fbbf24;
-            --amber-soft: rgba(251, 191, 36, 0.15);
-            --amber-text: #fbbf24;
-            --red: #f87171;
-            --red-soft: rgba(248, 113, 113, 0.15);
-            --red-text: #f87171;
-            color-scheme: dark;
-        }
-        #visa-dash[data-theme="dark"] .hero {
-            box-shadow: 0 12px 40px -12px rgba(16, 185, 129, 0.35), inset 0 1px 0 rgba(255,255,255,0.08);
-            border: 1px solid rgba(255,255,255,0.08);
-        }
-        #visa-dash[data-theme="dark"] .paper {
-            background: var(--surface-raised);
-            color: var(--ink);
-            border: 1px solid var(--border);
-            box-shadow: 0 8px 24px rgba(0,0,0,.35);
-        }
-        #visa-dash[data-theme="dark"] .landing-alert-cta {
-            border-color: var(--border);
-            background: linear-gradient(135deg, rgba(52, 211, 153, 0.14), var(--surface-raised));
-        }
-        #visa-dash[data-theme="dark"] .landing-alert-cta .activation-kicker {
-            color: var(--green-light);
-        }
-        #visa-dash[data-theme="dark"] .skel {
-            background: linear-gradient(90deg, var(--border) 25%, var(--surface-raised) 37%, var(--border) 63%);
-        }
-        #visa-dash[data-theme="dark"] .searchbar:focus-within,
-        #visa-dash[data-theme="dark"] .datefilter:focus-within {
-            box-shadow: 0 0 0 3px rgba(52, 211, 153, 0.18);
-        }
-        #visa-dash[data-theme="dark"] input[type=text]:focus,
-        #visa-dash[data-theme="dark"] textarea:focus {
-            box-shadow: 0 0 0 3px rgba(52, 211, 153, 0.18);
-        }
         @media (max-width: 760px) {
             #visa-dash { padding: 16px; }
             #visa-dash h1 { font-size: 22px; }
@@ -1998,11 +1917,6 @@
             font-family: "Inter", sans-serif;
             font-size: 12.5px;
             font-weight: 500;
-        }
-        #visa-dash[data-theme="dark"] .glide-select .glide-select__trigger {
-            background: var(--surface-raised);
-            border-color: var(--border);
-            color: var(--ink);
         }
         .glide-select__menu {
             border: 1px solid var(--border);
@@ -2133,18 +2047,6 @@
       #visa-dash { padding: 16px 14px 28px; }
       #visa-dash h1 { font-size: 24px; }
       #visa-dash .stutter-badge { display: none; }
-      #visa-dash .theme-switch {
-        gap: 8px;
-        min-height: 40px;
-        padding: 4px 0;
-      }
-      #visa-dash .theme-switch::before {
-        content: "Theme";
-        color: var(--ink-muted);
-        font-size: 12px;
-        font-weight: 600;
-        white-space: nowrap;
-      }
       #visa-dash .lang-btn { min-height: 38px; padding: 6px 12px; }
 
       /* Six tracker tabs: a 3x2 grid is more discoverable than a clipped
@@ -2186,9 +2088,6 @@
         color: var(--green-text) !important;
         border-color: #bbf7d0;
         box-shadow: none !important;
-      }
-      #visa-dash[data-theme="dark"] .navpills .navpill.active {
-        border-color: rgba(52, 211, 153, .35);
       }
 
       #visa-dash .stats-bar {
@@ -3381,23 +3280,6 @@
     padding: 0 0 0 18px;
 }
 #visa-dash .safety-sources a { color: #854d0e; font-weight: 650; }
-#visa-dash[data-theme="dark"] .safety-notice {
-    border-color: rgba(251, 191, 36, .42);
-    background: rgba(120, 53, 15, .18);
-    color: #fde68a;
-}
-#visa-dash[data-theme="dark"] .safety-lead strong { color: #fef3c7; }
-#visa-dash[data-theme="dark"] .safety-sources a { color: #fcd34d; }
-#visa-dash .alerts-digest-help {
-    margin: 0 0 14px;
-    padding: 10px 12px;
-    border: 1px solid var(--border);
-    border-radius: var(--r-container);
-    background: var(--surface-raised);
-    color: var(--ink-soft);
-    font-size: 12px;
-    line-height: 1.55;
-}
 #visa-dash .alerts-digest-help strong { color: var(--ink); }
 #visa-dash .alerts-digest-help code {
     padding: 1px 5px;
@@ -3444,7 +3326,6 @@
    link/button/badge language. The dashboard is a reference tool, not a
    component showcase, so decorative motion and card chrome are removed. */
 
-#visa-dash .theme-switch,
 #visa-dash .lang-selector,
 #visa-dash .stats-bar,
 #visa-dash .landing-alert-cta,
@@ -4079,28 +3960,6 @@
   font-family: "Inter", "Inter Fallback", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   letter-spacing: -.005em;
 }
-#visa-dash[data-theme="dark"] {
-  --ink: #ededed;
-  --ink-soft: #a3a3a3;
-  --ink-muted: #8f8f8f;
-  --surface: #0a0a0a;
-  --surface-raised: #141414;
-  --surface-hover: #1c1c1c;
-  --border: #2a2a2a;
-  --border-strong: #404040;
-  --green: #4ade80;
-  --green-deep: #86efac;
-  --green-deeper: #bbf7d0;
-  --green-light: #4ade80;
-  --green-soft: rgba(74, 222, 128, .12);
-  --green-text: #4ade80;
-  --amber: #fbbf24;
-  --amber-soft: rgba(251, 191, 36, .12);
-  --amber-text: #fbbf24;
-  --red: #f87171;
-  --red-soft: rgba(248, 113, 113, .12);
-  --red-text: #f87171;
-}
 
 /* Type: one sans family, three text roles, no tracked capital labels. */
 #visa-dash h1,
@@ -4173,8 +4032,6 @@
   color: #000;
   text-decoration-color: currentColor;
 }
-#visa-dash[data-theme="dark"] a:not(.btn):not(.navpill):not(.tracker-card):hover { color: #fff; }
-
 /* Actions: black, 6px radius, no lift or glow. */
 #visa-dash .btn,
 #visa-dash button.btn {
@@ -4218,16 +4075,6 @@
 }
 #visa-dash .btn.ghost:hover { background: transparent; text-decoration: underline; text-underline-offset: 3px; }
 #visa-dash .btn:active { transform: none; }
-#visa-dash[data-theme="dark"] .btn:not(.secondary):not(.ghost) {
-  border-color: var(--ink);
-  background: var(--ink);
-  color: #0a0a0a;
-}
-#visa-dash[data-theme="dark"] .btn:not(.secondary):not(.ghost):hover {
-  border-color: #fff;
-  background: #fff;
-  color: #0a0a0a;
-}
 
 /* Form fields: one border, one focus treatment, 44px on touch. */
 #visa-dash .searchbar,
@@ -4302,8 +4149,7 @@
   font-size: 14px;
 }
 #visa-dash .landing-search .btn { min-height: 44px; }
-/* Reserve the height each late-filled block ends up with, so the data that
-   arrives after first paint fills the box instead of resizing it. */
+/* Reserve the height each late-filled block ends up with, so the data that arrives after first paint fills the box instead of resizing it. */
 #visa-dash .landing-freshness { min-height: 38px; }
 #visa-dash .landing-alert-line { min-height: 46px; }
 #visa-dash #recent-decisions-section { min-height: 206px; }
@@ -4633,10 +4479,6 @@
 }
 #visa-dash .safety-lead strong { color: var(--ink); }
 #visa-dash .safety-sources a { color: var(--ink); font-weight: 500; }
-#visa-dash[data-theme="dark"] .safety-notice { border-color: var(--amber); background: transparent; color: var(--ink-soft); }
-#visa-dash[data-theme="dark"] .safety-lead strong { color: var(--ink); }
-#visa-dash[data-theme="dark"] .safety-sources a { color: var(--ink); }
-
 /* Lookup results read as records separated by hairlines. */
 #visa-dash .home-lookup-result-list { gap: 0; margin-top: 16px; }
 #visa-dash .lookup-result-card {
@@ -5053,11 +4895,6 @@
     inset: -6px 0;
   }
 }
-#visa-dash[data-theme="dark"] .tracker-card.g1 .tracker-meta,
-#visa-dash[data-theme="dark"] .tracker-card.permits .tracker-meta { color: var(--ink-muted); }
-#visa-dash[data-theme="dark"] .tracker-card.g1 .tracker-cta,
-#visa-dash[data-theme="dark"] .tracker-card.permits .tracker-cta { color: var(--ink-muted); }
-
 /* Every tab shares the same 1080px measure as the page title, including the
    back link and the data tables inside it. */
 /* The tab body is filled after the shell paints, so everything below it moved

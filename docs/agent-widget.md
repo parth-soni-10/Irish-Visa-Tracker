@@ -16,7 +16,6 @@ Add `data-` attributes to the script tag:
 | Attribute | Description | Default |
 |-----------|-------------|---------|
 | `data-container` | Element ID to inject into | `ivt-widget` |
-| `data-theme` | `light` or `dark` | `light` |
 | `data-office` | Pre-select office (`new-delhi`, `beijing`, etc.) | All offices |
 | `data-lang` | UI language (`en`) | `en` |
 | `data-brand` | Your agency name (shown in widget) | — |
@@ -41,7 +40,6 @@ Add `data-` attributes to the script tag:
 ```js
 IVTWidget.create({
   containerId: 'my-widget',
-  theme: 'dark',
   office: 'beijing',
   brand: 'My Agency',
   utmCampaign: 'summer_2026'

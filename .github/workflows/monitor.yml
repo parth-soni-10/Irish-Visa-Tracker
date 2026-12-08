@@ -1,17 +1,19 @@
 name: Consolidated Monitor
 
 # One scheduled monitor. The individual jobs keep their existing cadence:
-# uptime/freshness/streams/1G every six hours and search coverage weekly.
+# uptime/freshness/streams/1G every six hours and on the weekly run, search
+# coverage and the source-contract digest weekly.
 # Decision alerts stay in alerts.yml; this workflow never runs the
 # decision-alert endpoint.
 #
 # Each check job must fail on a real problem and record nothing itself. The
-# single notify job turns any combination of failed checks into one issue.
+# single notify job turns any combination of failed checks into one issue, and
+# the resolve job closes it only when a weekly run proves all three green.
 #
 # This workflow was added with a six-hour schedule, but GitHub never created a
 # schedule-triggered run. The explicit hour list is a new cron string so GitHub
-# re-registers the schedule; the uptime job also runs on an unexpected schedule
-# string rather than depending on github.event.schedule alone. Keep the test in
+# re-registers the schedule. The uptime job has no schedule guard: it runs on
+# the six-hour watchdog, the weekly checks and manual dispatch. Keep the test in
 # sync.
 on:
   workflow_dispatch: {}
@@ -34,10 +36,9 @@ permissions:
 jobs:
   uptime:
     name: Uptime, freshness, streams and Stamp 1G
-    # Run on manual and six-hour triggers. The final clause catches an
-    # unexpected schedule string without adding duplicate probes to the
-    # weekly 06:00 coverage run.
-    if: github.event_name == 'workflow_dispatch' || github.event.schedule == '17 0,6,12,18 * * *' || (github.event_name == 'schedule' && github.event.schedule != '0 6 * * 1')
+    # Every trigger runs this probe. The weekly run includes it so `resolve`
+    # sees all three checks in one run; the 06:17 watchdog follows 17 minutes
+    # later.
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -169,9 +170,10 @@ jobs:
 
   notify:
     name: Notify on monitor failure
-    needs: [uptime, coverage]
+    needs: [uptime, contract-digest, coverage]
     if: always() && (
       needs.uptime.result == 'failure' ||
+      needs['contract-digest'].result == 'failure' ||
       needs.coverage.result == 'failure'
       )
     runs-on: ubuntu-latest
@@ -207,3 +209,38 @@ jobs:
           WORKFLOW_RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
           ISSUE_TITLE: Monitor failure
         run: node tools/record-failure-issue.mjs
+
+  # Opening an issue is only half the loop. All three checks run together on the
+  # weekly schedule and on manual dispatch, so a green run there proves every
+  # check recovered. A six-hour run has the weekly jobs skipped, and closing on
+  # an uptime-only success would hide a coverage or digest failure from earlier
+  # in the week; requiring all three successes keeps the open list honest.
+  resolve:
+    name: Close the monitor issue on recovery
+    needs: [uptime, contract-digest, coverage]
+    if: >-
+      always() &&
+      needs.uptime.result == 'success' &&
+      needs['contract-digest'].result == 'success' &&
+      needs.coverage.result == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up Node
+        uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
+        with:
+          node-version: '22'
+
+      - name: Close the monitor failure issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          WORKFLOW_NAME: Consolidated monitor
+          WORKFLOW_RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          ISSUE_TITLE: Monitor failure
+        run: node tools/close-failure-issue.mjs

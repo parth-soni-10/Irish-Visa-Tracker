@@ -26,7 +26,6 @@
           <thead><tr><th>Attribute</th><th>Description</th><th>Default</th></tr></thead>
           <tbody>
             <tr><td><code>data-container</code></td><td>Element ID to inject into</td><td><code>ivt-widget</code></td></tr>
-            <tr><td><code>data-theme</code></td><td><code>light</code> or <code>dark</code></td><td><code>light</code></td></tr>
             <tr><td><code>data-office</code></td><td>Pre-select office (<code>new-delhi</code>, <code>beijing</code>, <code>abu-dhabi</code>, <code>abuja</code>, <code>ankara</code>, <code>dublin</code>)</td><td>All offices</td></tr>
             <tr><td><code>data-lang</code></td><td>UI language (<code>en</code>)</td><td><code>en</code></td></tr>
             <tr><td><code>data-brand</code></td><td>Your agency name (shown in widget)</td><td>—</td></tr>
@@ -40,11 +39,10 @@
       <h3>Manual initialisation</h3>
       <pre tabindex="0"><code tabindex="0">IVTWidget.create({
   containerId: 'my-widget',
-  theme: 'dark',
   office: 'beijing',
   brand: 'My Agency',
   utmCampaign: 'summer_2026'
-});</code></pre>
+});;</code></pre>
     </section>
 
     <section class="widget-styling">
@@ -61,7 +59,7 @@
         <li><strong>No personal data</strong> collected until the applicant submits a search.</li>
         <li>All searches go directly to the tracker (same as visiting the site directly).</li>
         <li>Agent branding is passed via URL parameter only.</li>
-        <li>The widget respects `prefers-reduced-motion` and `prefers-color-scheme`.</li>
+        <li>The widget respects `prefers-reduced-motion`.</li>
       </ul>
     </section>
 

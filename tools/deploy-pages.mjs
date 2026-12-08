@@ -334,7 +334,7 @@ function addImageLoadingOptimizations() {
         return `<img${beforeSrc}src="${src}"${afterSrc} loading="lazy">`;
       });
       
-      if (html !== before) {
+      if (after !== html) {
         pages += 1;
       }
       return html;
@@ -360,6 +360,37 @@ function buildCommit() {
 // stylesheet and script in production. This removes 35 render/fetch requests
 // from the tracker's first load without adding a framework or bundler.
 function minifyAsset(source, loader) {
+  if (loader === 'css' || loader === 'js') {
+    console.log('minifyAsset:', loader, 'length:', source.length, 'lines:', source.split('\n').length);
+    const lines = source.split('\n');
+    if (lines.length > 6518) {
+      console.log('Line 6516-6520:');
+      for (let i = 6515; i < 6520; i++) {
+        console.log('  ', i+1, ':', JSON.stringify(lines[i]));
+      }
+    }
+    // Write to temp file for debugging
+    const ext = loader === 'css' ? '.css' : '.js';
+    fs.writeFileSync(path.resolve(distDir, 'debug-minify-' + Date.now() + ext), source);
+    
+    // Ensure the source ends with a semicolon to avoid parsing issues
+    const fixedSource = source.endsWith(';') ? source : source.replace(/\s*$/, '') + ';';
+    
+    // Use CLI instead of transformSync to avoid potential state issues
+    const tmpFile = path.resolve(distDir, 'tmp-minify-' + Date.now() + ext);
+    fs.writeFileSync(tmpFile, fixedSource);
+    try {
+      const target = loader === 'css' ? 'chrome100' : 'es2019';
+      const result = execSync(`npx esbuild ${tmpFile} --minify --legal-comments=none --target=${target}`, {
+        encoding: 'utf8',
+        maxBuffer: 10 * 1024 * 1024,
+      });
+      console.log('CLI minify', loader, 'success, output length:', result.length);
+      return result;
+    } finally {
+      fs.rmSync(tmpFile, { force: true });
+    }
+  }
   return transformSync(source, {
     loader,
     minify: true,
@@ -439,15 +470,34 @@ function bundleIndexAssets() {
       return '<script src="/scripts/index-bundle.js" type="text/plain" data-bundle-late></script>';
     });
     if (!wroteJs && scriptFiles.length) {
+      const combinedJs = scriptFiles.map((file) => {
+        const content = fs.readFileSync(file, 'utf8');
+        const trimmed = content.trim();
+        const withSemi = trimmed.endsWith(';') ? content : content.replace(/\s*$/, '') + ';';
+        // Wrap each file in its own IIFE to avoid variable conflicts
+        return '(function() {\n' + withSemi + '\n})();';
+      }).join('\n;\n');
+      const finalJs = combinedJs;
+      console.log('bundleIndexAssets: finalJs length:', finalJs.length);
+      fs.writeFileSync(path.resolve(distDir, 'debug-bundleIndexAssets.js'), finalJs);
       fs.writeFileSync(
         path.resolve(distDir, 'scripts', 'index-bundle.js'),
-        minifyAsset(scriptFiles.map((file) => fs.readFileSync(file, 'utf8')).join('\n;\n'), 'js')
+        minifyAsset(finalJs, 'js')
       );
       const deferredPath = path.resolve(distDir, 'scripts', 'index-deferred.js');
       if (deferredFiles.length) {
+        const combinedJs = deferredFiles.map((file) => {
+          const content = fs.readFileSync(file, 'utf8');
+          const trimmed = content.trim();
+          const withSemi = trimmed.endsWith(';') ? content : content.replace(/\s*$/, '') + ';';
+          return '(function() {\n' + withSemi + '\n})();';
+        }).join('\n;\n');
+        const finalJs = combinedJs;
+        console.log('bundleIndexAssets deferred: finalJs length:', finalJs.length);
+        fs.writeFileSync(path.resolve(distDir, 'debug-bundleIndexAssets-deferred.js'), finalJs);
         fs.writeFileSync(
           deferredPath,
-          minifyAsset(deferredFiles.map((file) => fs.readFileSync(file, 'utf8')).join('\n;\n'), 'js')
+          minifyAsset(finalJs, 'js')
         );
       } else {
         fs.rmSync(deferredPath, { force: true });
@@ -516,7 +566,20 @@ function bundleContentPageScripts() {
     console.warn('Content script bundle skipped: a shared script is missing');
     return { pages: 0 };
   }
-  const bundle = minifyAsset(sources.map((file) => fs.readFileSync(file, 'utf8')).join('\n;\n'), 'js');
+  const combinedJs = sources.map((file) => {
+    const content = fs.readFileSync(file, 'utf8');
+    const trimmed = content.trim();
+    return trimmed.endsWith(';') ? content : content.replace(/\s*$/, '') + ';';
+  }).join('\n;\n');
+  const finalJs = sources.map((file) => {
+    const content = fs.readFileSync(file, 'utf8');
+    const trimmed = content.trim();
+    const withSemi = trimmed.endsWith(';') ? content : content.replace(/\s*$/, '') + ';';
+    return '(function() {\n' + withSemi + '\n})();';
+  }).join('\n;\n');
+  console.log('bundleContentPageScripts: finalJs length:', finalJs.length);
+  fs.writeFileSync(path.resolve(distDir, 'debug-bundleContentPageScripts.js'), finalJs);
+  const bundle = minifyAsset(finalJs, 'js');
   fs.writeFileSync(path.resolve(distDir, 'scripts', 'site-bundle.js'), bundle);
 
   const scriptTag = /<script\b[^>]*\bsrc="([^"]+)"[^>]*>\s*<\/script>/gi;

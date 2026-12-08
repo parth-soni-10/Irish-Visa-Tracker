@@ -340,11 +340,6 @@
     return 'off';
   }
 
-  function readMode() {
-    var root = doc && doc.documentElement;
-    return root && root.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
-  }
-
   function readDisclosure(el) {
     var trigger = (el.querySelector && el.querySelector('[aria-expanded]')) || el;
     return trigger.getAttribute('aria-expanded') === 'true' ? 'open' : 'closed';
@@ -362,16 +357,6 @@
       on: { on: { TOGGLE: 'off', OFF: 'off' } }
     },
     read: readToggle
-  };
-
-  var MODE = {
-    initial: 'light',
-    states: {
-      light: { on: { TOGGLE: 'dark', DARK: 'dark' } },
-      dark: { on: { TOGGLE: 'light', LIGHT: 'light' } }
-    },
-    read: readMode,
-    watch: { el: doc && doc.documentElement, options: { attributes: true, attributeFilter: ['data-theme', 'class'] } }
   };
 
   var DISCLOSURE = {
@@ -395,7 +380,6 @@
 
   var ADAPTERS = [
     { selector: '.squish-switch', base: 'switch', spec: TOGGLE },
-    { selector: '.switch-mode', base: 'theme', spec: MODE },
     { selector: '.glide-select', base: 'menu', spec: DISCLOSURE },
     { selector: '.tu-btn', base: 'undo', spec: UNDO }
   ];

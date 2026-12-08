@@ -26,12 +26,26 @@ function gh(args, options = {}) {
 }
 
 /**
+ * Whether this run actually deployed. A main `Tests` run can conclude success
+ * while its deploy job is skipped because a newer run superseded it; closing
+ * the failure issue then would claim production recovered when it did not.
+ */
+export function deploySucceeded(jobs, jobName = 'Deploy production (main only)') {
+  const job = (Array.isArray(jobs) ? jobs : []).find((entry) => entry && entry.name === jobName);
+  return Boolean(job && job.conclusion === 'success');
+}
+
+/**
  * Close the open failure issue for `workflow`, if one exists.
  *
  * `runner` is injectable so the lookup, comment and close sequence can be
- * exercised without a GitHub token.
+ * exercised without a GitHub token. `deploy` carries the run's jobs when the
+ * caller requires a successful deploy before closing.
  */
-export function closeFailureIssue({ workflow, runUrl = '', title = '', runner = gh, now = new Date() } = {}) {
+export function closeFailureIssue({ workflow, runUrl = '', title = '', runner = gh, now = new Date(), deploy = null } = {}) {
+  if (deploy && !deploySucceeded(deploy.jobs, deploy.jobName)) {
+    return { closed: false, number: null, skipped: 'the run did not deploy' };
+  }
   const wanted = failureIssueTitle(workflow, title);
   const listed = runner(['issue', 'list', '--state', 'open', '--limit', '100', '--json', 'number,title']);
   const issues = listed ? JSON.parse(listed) : [];
@@ -42,16 +56,33 @@ export function closeFailureIssue({ workflow, runUrl = '', title = '', runner = 
   return { closed: true, number: existing.number };
 }
 
+function jobsOfRun(runId) {
+  const raw = gh(['run', 'view', String(runId), '--json', 'jobs']);
+  const parsed = raw ? JSON.parse(raw) : {};
+  return Array.isArray(parsed.jobs) ? parsed.jobs : [];
+}
+
 function main() {
   const workflow = process.env.WORKFLOW_NAME || 'unknown workflow';
+  let deploy = null;
+  if (process.env.REQUIRE_DEPLOY_JOB === 'true') {
+    const runId = process.env.WORKFLOW_RUN_ID || '';
+    deploy = {
+      jobs: runId ? jobsOfRun(runId) : [],
+      jobName: process.env.DEPLOY_JOB_NAME || undefined,
+    };
+  }
   const result = closeFailureIssue({
     workflow,
     runUrl: process.env.WORKFLOW_RUN_URL || '',
     title: process.env.ISSUE_TITLE || '',
+    deploy,
   });
   console.log(result.closed
     ? `Closed issue #${result.number}.`
-    : `No open failure issue for ${workflow}.`);
+    : result.skipped
+      ? `Left the issue open: ${result.skipped}.`
+      : `No open failure issue for ${workflow}.`);
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {

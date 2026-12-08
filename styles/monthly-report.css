@@ -336,31 +336,6 @@ footer.site a { color: var(--muted); }
     transition-duration: .01ms !important;
   }
 }
-html[data-theme="dark"] {
-  color-scheme: dark;
-  --ink: #ededed;
-  --muted: #a3a3a3;
-  --faint: #8f8f8f;
-  --line: #2a2a2a;
-  --paper: #0a0a0a;
-  --card: #0a0a0a;
-  --raised: #141414;
-  --green: #4ade80;
-  --green-soft: #132a1d;
-  --red: #f87171;
-  --amber: #fbbf24;
-  --blue: #93c5fd;
-}
-html[data-theme="dark"] body { background: var(--paper); color: var(--ink); }
-html[data-theme="dark"] button,
-html[data-theme="dark"] .button { border-color: var(--ink); background: var(--ink); color: #0a0a0a; }
-html[data-theme="dark"] button:hover,
-html[data-theme="dark"] .button:hover { border-color: #fff; background: #fff; color: #0a0a0a; }
-html[data-theme="dark"] button.secondary,
-html[data-theme="dark"] .button.secondary { border-color: var(--line); background: transparent; color: var(--ink); }
-html[data-theme="dark"] input[type=month] { background: var(--raised); color: var(--ink); }
-html[data-theme="dark"] td { border-bottom-color: var(--line); }
-html[data-theme="dark"] .feed li { border-bottom-color: var(--line); }
 
 /* Story package: the press-ready block on the monthly report. It sits inside a
    normal panel, so it only needs its own emphasis and a quote-like summary. */
@@ -370,4 +345,3 @@ html[data-theme="dark"] .feed li { border-bottom-color: var(--line); }
 .story-pitch { margin: 10px 0 16px; padding: 14px 16px; border: 1px dashed var(--line); border-radius: var(--r-container, 12px); }
 .story-pitch p { margin: 0 0 8px; font-size: 14px; line-height: 1.6; overflow-wrap: anywhere; }
 .story-pitch p:last-child { margin-bottom: 0; }
-html[data-theme="dark"] .story-summary { background: var(--raised); }
