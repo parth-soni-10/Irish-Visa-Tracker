@@ -49,6 +49,16 @@ test('the scrape workflow does not use the site suite as a publish gate', () => 
   );
 });
 
+test('a scrape with no source change cannot open a telemetry data PR', () => {
+  const steps = load('scrape.yml').jobs.scrape.steps;
+  const changed = steps.find((step) => step.name === 'Check whether the scrape changed any source data');
+  const publish = steps.find((step) => step.name === 'Publish data through the protected gate');
+  assert.ok(changed, 'scrape.yml must detect whether source data changed');
+  assert.match(changed.run, /git diff --quiet origin\/main --[\s\S]*data\/visa_decisions\.json data\/embassy-\*\.json data\/source-artifacts/);
+  assert.match(publish.if, /steps\.changed\.outputs\.changed == 'true'/,
+    'a poll that fetched the same files must not publish telemetry-only changes');
+});
+
 test('every data publisher installs the Node deps its refresh needs', () => {
   // publish-data-pr.sh runs generated-in-step --write (page generators + the
   // build). A workflow without node_modules crashes in that refresh and pushes
