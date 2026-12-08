@@ -16,10 +16,10 @@
       "details": null
     },
     "work-permits": {
-      "id": "9dc94090-b759-47ca-bc81-930930236312",
+      "id": "36434656-08a5-4f2f-a583-91d33ee8e025",
       "stream": "work-permits",
       "office": null,
-      "attempted_at": "2026-12-06T10:28:23.099Z",
+      "attempted_at": "2026-12-08T14:33:56.104Z",
       "source_url": "https://enterprise.gov.ie/en/what-we-do/workplace-and-skills/employment-permits/processing-times/",
       "artifact_sha256": null,
       "parser_version": null,
