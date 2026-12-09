@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-08T19:40:01.671Z",
-  "attempted_at": "2026-12-08T19:40:01.671Z",
+  "generated_at": "2026-12-09T22:38:22.249Z",
+  "attempted_at": "2026-12-09T22:38:22.249Z",
   "outcome": "contract_violation",
   "baseline_missing": [],
   "violations": [
@@ -10,17 +10,23 @@
   "source_fallbacks": [],
   "content_changes": [
     "new-delhi: sha256",
-    "new-delhi: bytes 468749 -> 480056",
-    "new-delhi: rows 44632 -> 45679",
+    "new-delhi: bytes 468749 -> 482483",
+    "new-delhi: rows 44632 -> 45909",
+    "beijing: sha256",
+    "beijing: bytes 163406 -> 166042",
+    "beijing: rows 14826 -> 15064",
     "dublin: sha256",
-    "dublin: bytes 2144591 -> 1738383",
+    "dublin: bytes 2144591 -> 1740286",
     "dublin: rows 4475 -> 10",
     "abu-dhabi: sha256",
     "abu-dhabi: bytes 102431 -> 78500",
     "abu-dhabi: rows 182 -> 73",
     "abuja: sha256",
     "abuja: bytes 24544 -> 40260",
-    "abuja: rows 216 -> 420"
+    "abuja: rows 216 -> 420",
+    "ankara: sha256",
+    "ankara: bytes 539131 -> 412241",
+    "ankara: rows 174 -> 132"
   ],
   "offices": 6,
   "baseline_accepted": true
