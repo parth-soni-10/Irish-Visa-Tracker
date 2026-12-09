@@ -160,10 +160,10 @@ test('the Tests workflow keeps two required PR checks and the deep suites', () =
 
   assert.doesNotMatch(jobBlock('test'), /^    if:/m, 'the fast test job must run on every event');
   assert.match(jobBlock('chrome'), /^    if:.*github\.event_name == 'pull_request'/m, 'chrome must remain a PR check');
-  assert.doesNotMatch(
+  assert.match(
     jobBlock('chrome').split('\n').find((line) => line.trim().startsWith('if:')) || '',
     /github\.event_name == 'push'/,
-    'chrome must not run on a main push'
+    'chrome must run on push for branch protection on the merge commit'
   );
 
   for (const job of ['accessibility', 'qa-sweep', 'e2e', 'webkit', 'lighthouse']) {
