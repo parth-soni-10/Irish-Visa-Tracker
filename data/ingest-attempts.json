@@ -48,10 +48,10 @@
   },
   "offices": {
     "embassy-ingest:new-delhi": {
-      "id": "9f91d176-3639-4a78-9197-03a5fc38cc9f",
+      "id": "25ba2173-5d6b-40a8-bee3-95706e4b84d1",
       "stream": "embassy-ingest",
       "office": "new-delhi",
-      "attempted_at": "2026-12-09T08:47:08.519Z",
+      "attempted_at": "2026-12-09T21:33:42.007Z",
       "source_url": "https://www.ireland.ie/5438/20261208_NDVO_Visa_Decisions.ods",
       "artifact_sha256": null,
       "parser_version": null,
@@ -67,10 +67,10 @@
       }
     },
     "embassy-ingest:beijing": {
-      "id": "3e56a39a-4428-4b71-b75a-e05b18b7e633",
+      "id": "d408ba60-ce17-44f1-bab5-8a6002acbd68",
       "stream": "embassy-ingest",
       "office": "beijing",
-      "attempted_at": "2026-12-09T08:47:08.521Z",
+      "attempted_at": "2026-12-09T21:33:42.011Z",
       "source_url": "https://www.ireland.ie/5437/Visa_decision_list_01_Jan_2026_to_08_Dec_2026.ods",
       "artifact_sha256": null,
       "parser_version": null,
@@ -86,10 +86,10 @@
       }
     },
     "embassy-ingest:abu-dhabi": {
-      "id": "3a6306f8-49f0-4020-90f4-cf9a958ac649",
+      "id": "7331fda1-ddac-4d31-af84-036909276012",
       "stream": "embassy-ingest",
       "office": "abu-dhabi",
-      "attempted_at": "2026-12-09T08:47:08.522Z",
+      "attempted_at": "2026-12-09T21:33:42.013Z",
       "source_url": "https://www.ireland.ie/5425/Decisions_for_period_from_29-11-2026_to_04-12-2026.pdf",
       "artifact_sha256": null,
       "parser_version": null,
@@ -105,10 +105,10 @@
       }
     },
     "embassy-ingest:abuja": {
-      "id": "947cf1f7-d411-4c56-8474-4cee6cb389a1",
+      "id": "b6581863-335a-4627-93f7-36579108cffc",
       "stream": "embassy-ingest",
       "office": "abuja",
-      "attempted_at": "2026-12-09T08:47:08.523Z",
+      "attempted_at": "2026-12-09T21:33:42.014Z",
       "source_url": "https://www.ireland.ie/5436/ApplicationDecisionReport_22.11to06.12.pdf",
       "artifact_sha256": null,
       "parser_version": null,
@@ -124,29 +124,29 @@
       }
     },
     "embassy-ingest:ankara": {
-      "id": "5e278abd-b19d-478c-919d-36404b8bfe06",
+      "id": "3b03fd0c-5bb9-461b-a997-05a050f525da",
       "stream": "embassy-ingest",
       "office": "ankara",
-      "attempted_at": "2026-12-09T08:47:08.525Z",
-      "source_url": "https://www.ireland.ie/5405/Ankara_Visa_Decisions_21_November_2026_to_29_November_2026.pdf",
+      "attempted_at": "2026-12-09T21:33:42.016Z",
+      "source_url": "https://www.ireland.ie/5441/Ankara_Visa_Decisions_28_November_2026_to_06_December_2026.pdf",
       "artifact_sha256": null,
       "parser_version": null,
       "outcome": "success",
-      "reason": "Scanned PDF extracted with poppler+tesseract.js at 300 DPI (5 pages, mean confidence 95.0).",
+      "reason": "Scanned PDF extracted with poppler+tesseract.js at 300 DPI (4 pages, mean confidence 95.0).",
       "actor": "parth-soni-10",
       "run_url": null,
-      "report_date": "2026-11-29",
+      "report_date": "2026-12-06",
       "details": {
         "manifest_status": "official",
-        "decisions": 174,
-        "archive_decisions": 1180
+        "decisions": 132,
+        "archive_decisions": 1312
       }
     },
     "embassy-ingest:dublin": {
-      "id": "042f6f26-9cf6-435b-bdba-781c726bf738",
+      "id": "38ade92b-b9d6-47b5-b235-785311e6062c",
       "stream": "embassy-ingest",
       "office": "dublin",
-      "attempted_at": "2026-12-09T08:47:08.525Z",
+      "attempted_at": "2026-12-09T21:33:42.018Z",
       "source_url": "https://www.irishimmigration.ie/visa-decisions/",
       "artifact_sha256": null,
       "parser_version": null,
@@ -154,10 +154,10 @@
       "reason": "the live page has 10 decision rows but the stored snapshot has 4848; this looks like one page of the paginated table. Check the row count in a browser before ingesting. If the published table really did collapse, confirm that in the browser and re-run with --allow-smaller-capture",
       "actor": "parth-soni-10",
       "run_url": null,
-      "report_date": "2026-11-30",
+      "report_date": "2026-12-09",
       "details": {
         "manifest_status": "error",
-        "decisions": 4848,
+        "decisions": 10,
         "archive_decisions": 4848
       }
     }
