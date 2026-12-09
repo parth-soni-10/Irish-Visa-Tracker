@@ -1,40 +1,40 @@
 {
-  "generated_at": "2026-12-08T13:25:44.270Z",
+  "generated_at": "2026-12-09T11:15:25.453Z",
   "source": "data/data_manifest.json + data/embassy-*.json + the monthly aggregator",
   "overall": {
     "offices": 6,
-    "decisions": 66020,
-    "approved": 53876,
-    "refused": 12144,
+    "decisions": 66483,
+    "approved": 54239,
+    "refused": 12244,
     "approval_rate": 81.6,
-    "statement": "The latest files from 6 offices contain 66,020 decisions: 53,876 approved and 12,144 refused (81.6% approved)."
+    "statement": "The latest files from 6 offices contain 66,483 decisions: 54,239 approved and 12,244 refused (81.6% approved)."
   },
   "offices": [
     {
       "office": "new-delhi",
       "name": "New Delhi",
-      "report_date": "2026-12-07",
-      "decisions": 45679,
-      "approved": 38272,
-      "refused": 7407,
-      "approval_rate": 83.8,
+      "report_date": "2026-12-08",
+      "decisions": 45909,
+      "approved": 38448,
+      "refused": 7461,
+      "approval_rate": 83.7,
       "source_url": "https://www.ireland.ie/en/india/newdelhi/services/visas/processing-times-and-decisions/",
-      "source_file": "https://www.ireland.ie/5434/20261207_NDVO_Visa_Decisions.ods",
-      "checksum": "5f0a3e4e5f3880cb",
-      "statement": "New Delhi published 45,679 decisions dated 2026-12-07: 38,272 approved and 7,407 refused (83.8% approved). Source: https://www.ireland.ie/5434/20261207_NDVO_Visa_Decisions.ods."
+      "source_file": "https://www.ireland.ie/5438/20261208_NDVO_Visa_Decisions.ods",
+      "checksum": "8de2f61ecb3e11b7",
+      "statement": "New Delhi published 45,909 decisions dated 2026-12-08: 38,448 approved and 7,461 refused (83.7% approved). Source: https://www.ireland.ie/5438/20261208_NDVO_Visa_Decisions.ods."
     },
     {
       "office": "beijing",
       "name": "Beijing",
-      "report_date": "2026-12-01",
-      "decisions": 14826,
-      "approved": 12312,
-      "refused": 2514,
+      "report_date": "2026-12-08",
+      "decisions": 15059,
+      "approved": 12499,
+      "refused": 2560,
       "approval_rate": 83,
       "source_url": "https://www.ireland.ie/en/china/beijing/services/visas/visa-decisions/",
-      "source_file": "https://www.ireland.ie/5410/Visa_decision_list_01_Jan_2026_to_01_Dec_2026.ods",
-      "checksum": "d985cedd8bc27d48",
-      "statement": "Beijing published 14,826 decisions dated 2026-12-01: 12,312 approved and 2,514 refused (83.0% approved). Source: https://www.ireland.ie/5410/Visa_decision_list_01_Jan_2026_to_01_Dec_2026.ods."
+      "source_file": "https://www.ireland.ie/5437/Visa_decision_list_01_Jan_2026_to_08_Dec_2026.ods",
+      "checksum": "56ee1089e60d8ccf",
+      "statement": "Beijing published 15,059 decisions dated 2026-12-08: 12,499 approved and 2,560 refused (83.0% approved). Source: https://www.ireland.ie/5437/Visa_decision_list_01_Jan_2026_to_08_Dec_2026.ods."
     },
     {
       "office": "abu-dhabi",
