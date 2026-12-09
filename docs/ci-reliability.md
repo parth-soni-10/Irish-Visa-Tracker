@@ -23,6 +23,7 @@ strict about generated files, optional credentials or moving action versions.
 | Field p95 CLS/INP | The trailing week had real `needs-improvement` values: desktop CLS p95 0.103 and INP p95 1384 ms, all from the pre-2026-12-01 layout swap and interaction tail. | Fixed by the 2026-12-01 Core Web Vitals change. The 2026-12-01..12-05 window is Good on both devices (mobile INP p95 160 ms, desktop 104 ms; CLS p95 0.043 / 0.058). Do not weaken the p95 gate. A path with sessions but no interaction has no INP, so it is reported as `no interactions` and not gated. |
 | Scrape `README data facts` | The workflow rebuilt data but refreshed the README only inside the publish script, after the test gate. | The README facts are refreshed before the test gate. |
 | Data PR behind main / stale generated output | The 7 December 1G (#266, #263) and source-contract (#242) branches were cut from main at job start. `gh pr update-branch` merged main but did not rerun the generators; the data PRs also arrived with `status.html (status-sync)` and the anomaly stamp stale because a workflow can build before its probe writes the observation. Source-health named only raw data paths, so its rebuilt pages were never staged. | The publisher stages generated files with `generated-paths.mjs`, runs `generated-in-step --write` for every data branch before the first push even when main is current, merges current main (and regenerates again) when needed, resolves only generated conflicts to main, and approves the PR's `pull_request` Tests run when GitHub marks it `action_required`. It never uses `workflow_dispatch`, whose checks are ineligible for branch protection; raw and untracked observations stay review-only. |
+| Data PR stranded by a CI API error | `gh run watch` polls the job list over the API, so a GitHub 502 exits non-zero with no test result. On 2026-12-08 that failed the source-health publish while its `chrome` job later passed, and PR #332 stayed open with the canary record unpublished. | The publisher re-reads the run's conclusion with a retry: a green run continues the publish, and an unreadable run hands the decision to branch protection instead of discarding the observation. |
 | Data PR schema drift | The schema fixture was older than the current export. | Re-recorded the fixture in #163 and added the migration-7 declaration in #162. |
 | Stale committed artifacts | The `test` job regenerated `rebuild:pages` before testing, so it only ever exercised fresh output. 56 committed pages still linked the retired `/all-pages` and `/press` routes, and `data/anomalies.json` kept a repeated-payload finding whose prior Dublin report #240 had pruned. | `tools/generated-in-step.mjs` regenerates the data pipeline and the build on a clean checkout, pinned to the committed today page's build moment so a day rollover is not reported, masks only `data/anomalies.json`'s `generated_at`, and fails on any other content difference before restoring the tree. It runs in the required `test` job, so a stale artifact blocks the merge. |
 
@@ -66,7 +67,8 @@ strict about generated files, optional credentials or moving action versions.
 - Optional surfaces (the PR preview, the branch refresh) warn and pass when
   their external dependency fails; the production build and tests still fail.
 - A transient network probe retries before it reports a failure; a consistent
-  failure is still a failure.
+  failure is still a failure. A CI API error is not a failed test: the publisher
+  re-reads the run conclusion before it fails a data publish.
 - `tests/workflow-syntax.test.mjs` is the guard against a startup failure: it
   parses every workflow, requires a SHA pin and rejects `pull_request_target`.
 
@@ -109,11 +111,33 @@ strict about generated files, optional credentials or moving action versions.
 
 ## Data pipeline boundary (2026-12-08)
 
-The data side no longer participates in the required PR gate. Scraper, Stamp 1G
-and permit tests moved to the scheduled/manual `Data tests` workflow; the
-scrape workflow validates data invariants, checksums, source contracts and the
-build, then publishes through the data PR. It does not run the full site suite.
-The data PR's required `test` job still exercises the generated site output,
-but a data refresh cannot be blocked by a scraper test or a live-freshness
-assertion. A blocked source is tolerated for 10 consecutive days in the scrape
-gate; the monitor still surfaces the gap.
+The required PR `test` job no longer runs data tests. Scraper, Stamp 1G, permit,
+VFS ingestion and the Node publisher/source-contract/data-consistency tests
+live in the scheduled/manual `Data tests` workflow. The PR job runs
+`npm run test:site:coverage` over the site/CI suite; `Data tests` runs the
+Python ingestion tests and the explicit `tests/data-suite.json` Node list,
+including VFS and the publisher's `data-changed` behavior. The site-only
+coverage floor is 60/65/63 (measured 61.2/66.2/64.2 on 2026-12-08); the Node
+data suite has its own 66/58/65 floor (measured 67.6/59.5/67.0), and the
+Python ingestion job keeps its 74% floor. The PR job still runs the site build
+because the site tests and deployment need the built tree; a generator failure
+there is a site-build failure, not a data test.
+
+The 1G and permit workflows run `python -m pytest` for their tracker before
+publishing (the canonical parser tests are in Data tests; the publisher runs
+the same files as a pre-publish gate), and install Node dependencies exactly
+once before the publisher refreshes generated files. The scrape and 1G/permit
+no-op checks use `tools/data-changed.mjs`, which sees untracked source artifacts
+as well as modified files; a poll that fetched only telemetry opens no data PR.
+
+A real data change still publishes through a data PR because `main` requires
+`test` and `chrome` even for admins (`enforce_admins: true`, strict up-to-date
+branch); a direct push is rejected. The data PR now runs only the site gate,
+not data tests, but it is still a PR; removing that last gate requires an owner
+decision to change branch protection. The no-op telemetry case is fixed: the
+8 December scrape opened such a PR and was correctly rejected; it cannot happen
+again. The 2026-12-08 1G and permit observations are on main, and the data PR
+queue is empty.
+
+The generated-artifact stale check (`generated-in-step`) moved to Data tests;
+the PR build still produces the site tree but no longer runs that data check.

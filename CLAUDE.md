@@ -168,3 +168,15 @@ Both are observers - they read what `scripts/index.js` writes and never drive it
 `data-<machine>-state` on the host is the inspection view, a bubbling
 `machine:change` event is the runtime view, and `window.StateMachine.snapshot()`
 is the agent view.
+
+## Data tests and the PR gate (2026-12-08)
+
+The required PR `test` job runs `npm run test:site:coverage`, the site/CI suite;
+the Python ingestion tests and the explicit `tests/data-suite.json` Node list
+run only in the scheduled/manual `Data tests` workflow. The 1G and permit
+workflows run their own parser tests before publishing. A real data change
+still needs a data PR because `main` requires `test` and `chrome` even for
+admins; never open a telemetry-only data PR, and do not disable branch
+protection to bypass the last gate without an explicit owner decision.
+
+The Node `tests/data-suite.json` suite includes VFS and the publisher's `data-changed` behavior and has its own 66/58/65 coverage floor; the Python data job keeps 74%. The generated-artifact stale check runs in Data tests, not the PR test.

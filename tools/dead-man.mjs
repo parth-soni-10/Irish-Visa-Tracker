@@ -1,9 +1,12 @@
 /**
  * Per-office freshness dead-man check.
  *
- * The uptime workflow and the Cloudflare Worker both run this, but only the
- * Worker is independent of GitHub's scheduler. The limit is the office's own
- * publication cadence plus one day of slack, not one flat age for every office.
+ * Two independent failures are checked. A report is overdue when the first
+ * expected file after its report date has passed, even if the scraper is still
+ * reading the source successfully; that is how a stranded data PR surfaces.
+ * Separately, an office is stale when its last successful read is older than
+ * its own publication cadence plus one day of slack, not one flat age for every
+ * office.
  */
 
 const DAY_MS = 86400000;
@@ -28,23 +31,59 @@ export function officeLimitDays(office) {
 }
 
 /**
- * Offices whose last successful read is older than cadence + 1 day.
+ * An office whose latest dated report is past due at probe time.
  *
- * A missing or unparsable timestamp is stale: a monitor that cannot prove a
- * recent read must not report the office as healthy.
+ * `due_at` is derived from the report date and the office's publication
+ * schedule. It is checked against `now`, not only against the build-time
+ * `overdue` flag: a site built before the due date would otherwise keep that
+ * flag false while a stranded data PR leaves the report stale.
+ */
+export function officePublicationOverdue(office, now = Date.now()) {
+  if (!office) return false;
+  // Snapshot and error offices have no dated publication promise. A snapshot
+  // can carry an old report_date and a raw overdue flag; an error is reported
+  // by the operational read-age path, not as a missing dated report.
+  if (office.snapshot === true || office.status === 'error') return false;
+  if (office.publication_status === 'error' || office.publication_status === 'snapshot') return false;
+
+  const dueAt = isoDate(office.due_at);
+  const today = new Date(now).toISOString().slice(0, 10);
+  if (dueAt && today && dueAt < today) return true;
+  if (office.publication_status === 'overdue') return true;
+  // The canonical status is authoritative when present; the raw bool is only
+  // for older freshness payloads that predate publication_status.
+  if (office.publication_status) return false;
+  return office.overdue === true;
+}
+
+/**
+ * Offices whose latest report is overdue on the publication schedule, or whose
+ * last successful read is older than cadence + 1 day.
+ *
+ * A missing or unparsable read timestamp is stale: a monitor that cannot prove
+ * a recent read must not report the office as healthy. Publication overdue is
+ * separate: a scraper can read the same old file every day, so the read age
+ * cannot prove the report itself is current.
  */
 export function staleOffices(freshness, now = Date.now()) {
   return ((freshness && freshness.offices) || []).filter(
-    (office) => officeAgeDays(office, now) > officeLimitDays(office)
+    (office) => officePublicationOverdue(office, now)
+      || officeAgeDays(office, now) > officeLimitDays(office)
   );
 }
 
 export function formatStaleOffice(office, now = Date.now()) {
+  const name = office && (office.name || office.slug) ? office.name || office.slug : 'unknown office';
+  const last = office && office.last_success_at ? office.last_success_at : 'never';
+  if (officePublicationOverdue(office, now)) {
+    const report = office && office.report_date ? `report ${office.report_date}` : 'report';
+    const due = office && office.due_at ? ` overdue since ${office.due_at}` : ' overdue';
+    return `${name}: ${report}${due} (last success ${last})`;
+  }
   const age = officeAgeDays(office, now);
   const limit = officeLimitDays(office);
-  const last = office && office.last_success_at ? office.last_success_at : 'never';
   const ageLabel = Number.isFinite(age) ? `${age.toFixed(1)}d` : 'unknown';
-  return `${office && (office.name || office.slug) ? office.name || office.slug : 'unknown office'}: last success ${last}, age ${ageLabel} > limit ${limit}d`;
+  return `${name}: last success ${last}, age ${ageLabel} > limit ${limit}d`;
 }
 
 function isoDate(value) {

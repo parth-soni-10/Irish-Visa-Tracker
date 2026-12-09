@@ -143,6 +143,17 @@ jobs:
         # and the build.
         run: node tools/readme-facts.mjs --write
 
+      - name: Check whether the scrape changed any source data
+        id: changed
+        if: always()
+        # Telemetry and timestamps are not a release. A poll that fetched the
+        # same files must not open a data PR just because the run stamped
+        # freshness or ingest-attempt files; the 8 December no-op scrape did
+        # exactly that and was rejected. A new decision row, office file or
+        # source artifact is a real publish. data-changed also sees untracked
+        # source artifacts, which `git diff` misses.
+        run: node tools/data-changed.mjs data/visa_decisions.json 'data/embassy-*.json' data/source-artifacts >> "$GITHUB_OUTPUT"
+
       - name: Publish data through the protected gate
         id: commit
         # Commit good offices even when another office is stale or quarantined.
@@ -154,7 +165,7 @@ jobs:
         # tools/publish-data-pr.sh opens a PR, gets the required Tests gate
         # green, merges, and queues the deploy. It is the only writer allowed
         # to update main; direct pushes are rejected by branch protection.
-        if: always() && steps.invariants.outcome == 'success' && steps.build.outcome == 'success'
+        if: always() && steps.invariants.outcome == 'success' && steps.build.outcome == 'success' && steps.changed.outputs.changed == 'true'
         env:
           GH_TOKEN: ${{ secrets.DATA_WRITER_TOKEN || github.token }}
         run: >-

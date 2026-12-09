@@ -129,9 +129,14 @@ while GitHub's best-effort scheduler is not asked for 96 runs a day. The
 uptime job checks:
 
 1. `/api/health` returns HTTP 200 with healthy D1 and asset checks.
-2. `/data/freshness.json` has every office within its own `cadence_days + 1`
-   limit. There is no flat maximum age: Beijing is expected to be quiet for
-   weeks while New Delhi is checked daily.
+2. `/data/freshness.json` reports no office as publication-overdue, and every
+   office's last successful read is within its own `cadence_days + 1` limit.
+   Overdue is independent of a successful read: a scraper can read the same old
+   file every day, so a stranded data PR still fails the monitor. The monitor
+   compares `due_at` with the probe time, not just the build-time `overdue`
+   flag, so a site built before the due date cannot stay green. There is no flat
+   maximum age: Beijing is expected to be quiet for weeks while New Delhi is
+   checked daily.
 3. `/data/stamp_1g.json` has a verified 1G row within the source's weekly
    cadence. ISD updates the renewal table weekly, normally on Monday, so
    carried-forward placeholders between updates are expected. A carried row
@@ -198,7 +203,9 @@ No secret values are stored in this repository.
 ## Verification
 
 ```bash
-node --test tests/health.test.mjs tests/monitoring.test.mjs
+node --test tests/health.test.mjs tests/monitoring.test.mjs tests/monitor-overdue.integration.test.mjs
+npm run test:site:coverage   # PR gate, includes the real-monitor integration test
+npm run test:data
 node tools/check-js-syntax.mjs
 node tools/activation-preflight.mjs
 MONITOR_BASE_URL=http://127.0.0.1:8801 node tools/monitor.mjs
