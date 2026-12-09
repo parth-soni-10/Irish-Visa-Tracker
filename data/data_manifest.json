@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-09T12:01:09.009Z",
+  "generated_at": "2026-12-09T21:33:41.902Z",
   "offices": [
     {
       "slug": "new-delhi",
@@ -316,7 +316,7 @@
       "approved": 113,
       "refused": 19,
       "corrections": 0,
-      "added": 132
+      "added": 0
     },
     {
       "slug": "dublin",
@@ -327,8 +327,8 @@
       "report_date": "2026-12-09",
       "as_of": "2026-12-09",
       "fetched_at": "2026-12-09T12:00:33.229Z",
-      "status": "official",
-      "note": null,
+      "status": "error",
+      "note": "the live page has 10 decision rows but the stored snapshot has 4848; this looks like one page of the paginated table. Check the row count in a browser before ingesting. If the published table really did collapse, confirm that in the browser and re-run with --allow-smaller-capture",
       "decisions": 10,
       "archive_decisions": 4848,
       "historical_decisions": 4838,
