@@ -30,7 +30,7 @@
   </url>
   <url>
     <loc>https://irishvisaupdatetracker.pages.dev/beijing-visa-decisions</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-08</lastmod>
   </url>
   <url>
     <loc>https://irishvisaupdatetracker.pages.dev/bulk-tools</loc>
@@ -58,7 +58,7 @@
   </url>
   <url>
     <loc>https://irishvisaupdatetracker.pages.dev/decisions</loc>
-    <lastmod>2026-12-07</lastmod>
+    <lastmod>2026-12-08</lastmod>
   </url>
   <url>
     <loc>https://irishvisaupdatetracker.pages.dev/decisions/2026-09-11</loc>
@@ -257,7 +257,7 @@
   
   <url>
     <loc>https://irishvisaupdatetracker.pages.dev/new-delhi-visa-decisions</loc>
-    <lastmod>2026-12-07</lastmod>
+    <lastmod>2026-12-08</lastmod>
   </url>
   
   <url>
@@ -472,7 +472,7 @@
   </url>
   <url>
     <loc>https://irishvisaupdatetracker.pages.dev/reports/beijing</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-08</lastmod>
   </url>
   <url>
     <loc>https://irishvisaupdatetracker.pages.dev/reports/beijing/2026-11-01</loc>
@@ -519,7 +519,7 @@
   </url>
   <url>
     <loc>https://irishvisaupdatetracker.pages.dev/reports/new-delhi</loc>
-    <lastmod>2026-12-07</lastmod>
+    <lastmod>2026-12-08</lastmod>
   </url>
   <url>
     <loc>https://irishvisaupdatetracker.pages.dev/reports/new-delhi/2026-11-05</loc>
@@ -658,5 +658,17 @@
   <url>
     <loc>https://irishvisaupdatetracker.pages.dev/decisions/2026-12-07</loc>
     <lastmod>2026-12-07</lastmod>
+  </url>
+  <url>
+    <loc>https://irishvisaupdatetracker.pages.dev/reports/new-delhi/2026-12-08</loc>
+    <lastmod>2026-12-08</lastmod>
+  </url>
+  <url>
+    <loc>https://irishvisaupdatetracker.pages.dev/reports/beijing/2026-12-08</loc>
+    <lastmod>2026-12-08</lastmod>
+  </url>
+  <url>
+    <loc>https://irishvisaupdatetracker.pages.dev/decisions/2026-12-08</loc>
+    <lastmod>2026-12-08</lastmod>
   </url>
 </urlset>
