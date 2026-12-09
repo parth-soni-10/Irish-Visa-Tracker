@@ -4,12 +4,14 @@
   "source_url": "https://www.irishimmigration.ie/visa-decisions/",
   "source_file": "https://www.irishimmigration.ie/visa-decisions/",
   "source_name": "Immigration Service Delivery, Dublin Visa Office",
-  "report_date": "2026-11-30",
-  "as_of": "2026-11-30",
-  "fetched_at": "2026-11-30T10:19:32.968Z",
+  "report_date": "2026-12-09",
+  "as_of": "2026-12-09",
+  "fetched_at": "2026-12-09T12:00:33.229Z",
   "data_status": "official",
   "date_basis": "fetched",
   "note": null,
+  "source_sha256": "a3887daaf918ced301da8dc1ea8c298d50eaa15b95e474b63bb454135873b23b",
+  "ocr_metrics": null,
   "checksum": "bcefedf1a39f8722",
   "decisions": [
     {
@@ -56,77 +58,7 @@
     },
     {
       "date": "2026-11-30",
-      "number": "51426232",
-      "decision": "Refused",
-      "embassy": "dublin",
-      "date_basis": "fetched"
-    },
-    {
-      "date": "2026-11-30",
-      "number": "51427002",
-      "decision": "Refused",
-      "embassy": "dublin",
-      "date_basis": "fetched"
-    },
-    {
-      "date": "2026-11-30",
-      "number": "51427272",
-      "decision": "Refused",
-      "embassy": "dublin",
-      "date_basis": "fetched"
-    },
-    {
-      "date": "2026-11-30",
-      "number": "51427402",
-      "decision": "Refused",
-      "embassy": "dublin",
-      "date_basis": "fetched"
-    },
-    {
-      "date": "2026-11-30",
-      "number": "51428172",
-      "decision": "Refused",
-      "embassy": "dublin",
-      "date_basis": "fetched"
-    },
-    {
-      "date": "2026-11-30",
-      "number": "51428682",
-      "decision": "Refused",
-      "embassy": "dublin",
-      "date_basis": "fetched"
-    },
-    {
-      "date": "2026-11-30",
-      "number": "55616862",
-      "decision": "Approved",
-      "embassy": "dublin",
-      "date_basis": "fetched"
-    },
-    {
-      "date": "2026-11-30",
       "number": "56779722",
-      "decision": "Approved",
-      "embassy": "dublin",
-      "date_basis": "fetched"
-    },
-    {
-      "date": "2026-11-30",
-      "number": "58196012",
-      "decision": "Refused",
-      "embassy": "dublin",
-      "date_basis": "fetched"
-    },
-    {
-      "date": "2026-11-30",
-      "number": "59230822",
-      "decision": "Refused",
-      "embassy": "dublin",
-      "date_basis": "fetched"
-    },
-    {
-      "date": "2026-11-30",
-      "number": "60055312",
       "decision": "Approved",
       "embassy": "dublin",
       "date_basis": "fetched"
@@ -33944,6 +33876,76 @@
     {
       "date": "2026-11-30",
       "number": "87010262",
+      "decision": "Approved",
+      "embassy": "dublin",
+      "date_basis": "fetched"
+    },
+    {
+      "date": "2026-12-09",
+      "number": "51426232",
+      "decision": "Refused",
+      "embassy": "dublin",
+      "date_basis": "fetched"
+    },
+    {
+      "date": "2026-12-09",
+      "number": "51427002",
+      "decision": "Refused",
+      "embassy": "dublin",
+      "date_basis": "fetched"
+    },
+    {
+      "date": "2026-12-09",
+      "number": "51427272",
+      "decision": "Refused",
+      "embassy": "dublin",
+      "date_basis": "fetched"
+    },
+    {
+      "date": "2026-12-09",
+      "number": "51427402",
+      "decision": "Refused",
+      "embassy": "dublin",
+      "date_basis": "fetched"
+    },
+    {
+      "date": "2026-12-09",
+      "number": "51428172",
+      "decision": "Refused",
+      "embassy": "dublin",
+      "date_basis": "fetched"
+    },
+    {
+      "date": "2026-12-09",
+      "number": "51428682",
+      "decision": "Refused",
+      "embassy": "dublin",
+      "date_basis": "fetched"
+    },
+    {
+      "date": "2026-12-09",
+      "number": "55616862",
+      "decision": "Approved",
+      "embassy": "dublin",
+      "date_basis": "fetched"
+    },
+    {
+      "date": "2026-12-09",
+      "number": "58196012",
+      "decision": "Refused",
+      "embassy": "dublin",
+      "date_basis": "fetched"
+    },
+    {
+      "date": "2026-12-09",
+      "number": "59230822",
+      "decision": "Refused",
+      "embassy": "dublin",
+      "date_basis": "fetched"
+    },
+    {
+      "date": "2026-12-09",
+      "number": "60055312",
       "decision": "Approved",
       "embassy": "dublin",
       "date_basis": "fetched"

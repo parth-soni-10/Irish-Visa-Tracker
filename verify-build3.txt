@@ -1,0 +1,1012 @@
+
+> build
+> node tools/site-chrome.mjs --check && node tools/verify-manual-corrections.mjs && node tools/reliability.mjs --write && node tools/build-search-index.mjs --write && node tools/validate-data.mjs && node tools/deploy-pages.mjs && node tools/precompress-search.mjs && node tools/status-sync.mjs && node tools/verify-data-invariants.mjs --pages .pages-dist
+
+Shared chrome is in sync across 40 pages.
+Manual-correction ledger: 0 entries, 0 marked office file(s).
+Reliability: 3 streams, 140 attempts, 6 office SLOs -> data/stream-freshness.json, data/run-slo.json
+Search index: 71814 rows, 6 offices, 3294 KB -> data\search_index.json
+Search shards: 6 office file(s) -> data/search_index/
+ok   data/data_manifest.json
+ok   data/freshness.json
+ok   data/community-wait-times.json
+ok   data/manual-corrections.json
+ok   data/verified-summaries.json
+Building for Cloudflare Pages...
+Search preview: 10 rows (0.7 KiB)
+Compact history: 45275 rows (233 KiB), unchanged
+Copied: index.html -> .pages-dist\index.html
+Copied: visa.html -> .pages-dist\visa.html
+Copied: 404.html -> .pages-dist\404.html
+Copied: about.html -> .pages-dist\about.html
+Copied: help.html -> .pages-dist\help.html
+Copied: vfs-tracking.html -> .pages-dist\vfs-tracking.html
+Copied: status.html -> .pages-dist\status.html
+Copied: contact.html -> .pages-dist\contact.html
+Copied: corrections.html -> .pages-dist\corrections.html
+Copied: daily-summaries.html -> .pages-dist\daily-summaries.html
+Copied: new-delhi-visa-decisions.html -> .pages-dist\new-delhi-visa-decisions.html
+Copied: beijing-visa-decisions.html -> .pages-dist\beijing-visa-decisions.html
+Copied: abu-dhabi-visa-decisions.html -> .pages-dist\abu-dhabi-visa-decisions.html
+Copied: abuja-visa-decisions.html -> .pages-dist\abuja-visa-decisions.html
+Copied: ankara-visa-decisions.html -> .pages-dist\ankara-visa-decisions.html
+Copied: dublin-visa-decisions.html -> .pages-dist\dublin-visa-decisions.html
+Copied: employment-permit-processing-dates.html -> .pages-dist\employment-permit-processing-dates.html
+Copied: privacy.html -> .pages-dist\privacy.html
+Copied: terms.html -> .pages-dist\terms.html
+Copied: monthly-report.html -> .pages-dist\monthly-report.html
+Copied: missing-decision.html -> .pages-dist\missing-decision.html
+Copied: find-my-office.html -> .pages-dist\find-my-office.html
+Copied: bulk-tools.html -> .pages-dist\bulk-tools.html
+Copied: my-case.html -> .pages-dist\my-case.html
+Copied: how-to-read-irish-visa-decision-list.html -> .pages-dist\how-to-read-irish-visa-decision-list.html
+Copied: approved-or-refused.html -> .pages-dist\approved-or-refused.html
+Copied: methodology.html -> .pages-dist\methodology.html
+Copied: decisions.html -> .pages-dist\decisions.html
+Copied: stamp-1g-processing-dates.html -> .pages-dist\stamp-1g-processing-dates.html
+Copied: visa-processing-times.html -> .pages-dist\visa-processing-times.html
+Copied: refusal-reasons.html -> .pages-dist\refusal-reasons.html
+Copied: wait-times.html -> .pages-dist\wait-times.html
+Copied: seasonal.html -> .pages-dist\seasonal.html
+Copied: _headers -> .pages-dist\_headers
+Copied: _redirects -> .pages-dist\_redirects
+Copied: _routes.json -> .pages-dist\_routes.json
+Copied: manifest.json -> .pages-dist\manifest.json
+Copied: sw.js -> .pages-dist\sw.js
+Copied: icon-72.png -> .pages-dist\icon-72.png
+Copied: icon-96.png -> .pages-dist\icon-96.png
+Copied: icon-128.png -> .pages-dist\icon-128.png
+Copied: icon-144.png -> .pages-dist\icon-144.png
+Copied: icon-152.png -> .pages-dist\icon-152.png
+Copied: icon-192.png -> .pages-dist\icon-192.png
+Copied: icon-384.png -> .pages-dist\icon-384.png
+Copied: icon-512.png -> .pages-dist\icon-512.png
+Copied: icon.svg -> .pages-dist\icon.svg
+Copied: apple-touch-icon.png -> .pages-dist\apple-touch-icon.png
+Copied: og-image.png -> .pages-dist\og-image.png
+Copied: 5ba7cee4d0b7816bb7950443892c3b7d.txt -> .pages-dist\5ba7cee4d0b7816bb7950443892c3b7d.txt
+Copied: robots.txt -> .pages-dist\robots.txt
+Copied: security.txt -> .pages-dist\security.txt
+Copied: sitemap.xml -> .pages-dist\sitemap.xml
+Copied: llms.txt -> .pages-dist\llms.txt
+Copied: analytics-chart.js -> .pages-dist\analytics-chart.js
+Copied: site-chrome.js -> .pages-dist\site-chrome.js
+Copied: analytics-chart.css -> .pages-dist\analytics-chart.css
+Copied: pages.css -> .pages-dist\pages.css
+Copied: site-chrome.css -> .pages-dist\site-chrome.css
+Copied: data\embassy-abu-dhabi.json -> .pages-dist\data\embassy-abu-dhabi.json
+Copied: data\embassy-abuja.json -> .pages-dist\data\embassy-abuja.json
+Copied: data\embassy-ankara.json -> .pages-dist\data\embassy-ankara.json
+Copied: data\embassy-beijing.json -> .pages-dist\data\embassy-beijing.json
+Copied: data\embassy-dublin.json -> .pages-dist\data\embassy-dublin.json
+Copied: data\embassy-new-delhi.json -> .pages-dist\data\embassy-new-delhi.json
+Copied: data\visa_meta.json -> .pages-dist\data\visa_meta.json
+Copied: data\visa_decisions.json -> .pages-dist\data\visa_decisions.json
+Copied: data\stamp_1g.json -> .pages-dist\data\stamp_1g.json
+Copied: data\work_permits.json -> .pages-dist\data\work_permits.json
+Copied: 404.html -> .pages-dist\404-internal.html
+Copied: assets\social\month-2026-01.png -> .pages-dist\assets\social\month-2026-01.png
+Copied: assets\social\month-2026-02.png -> .pages-dist\assets\social\month-2026-02.png
+Copied: assets\social\month-2026-03.png -> .pages-dist\assets\social\month-2026-03.png
+Copied: assets\social\month-2026-04.png -> .pages-dist\assets\social\month-2026-04.png
+Copied: assets\social\month-2026-05.png -> .pages-dist\assets\social\month-2026-05.png
+Copied: assets\social\month-2026-06.png -> .pages-dist\assets\social\month-2026-06.png
+Copied: assets\social\month-2026-07.png -> .pages-dist\assets\social\month-2026-07.png
+Copied: assets\social\month-2026-08.png -> .pages-dist\assets\social\month-2026-08.png
+Copied: assets\social\month-2026-09.png -> .pages-dist\assets\social\month-2026-09.png
+Copied: assets\social\month-2026-10.png -> .pages-dist\assets\social\month-2026-10.png
+Copied: assets\social\month-2026-11.png -> .pages-dist\assets\social\month-2026-11.png
+Copied: assets\social\month-2026-12.png -> .pages-dist\assets\social\month-2026-12.png
+Copied: assets\social\office-abu-dhabi.png -> .pages-dist\assets\social\office-abu-dhabi.png
+Copied: assets\social\office-abuja.png -> .pages-dist\assets\social\office-abuja.png
+Copied: assets\social\office-ankara.png -> .pages-dist\assets\social\office-ankara.png
+Copied: assets\social\office-beijing.png -> .pages-dist\assets\social\office-beijing.png
+Copied: assets\social\office-dublin.png -> .pages-dist\assets\social\office-dublin.png
+Copied: assets\social\office-new-delhi.png -> .pages-dist\assets\social\office-new-delhi.png
+Copied: assets\social\surface-after-decision.png -> .pages-dist\assets\social\surface-after-decision.png
+Copied: assets\social\surface-bulk-tools.png -> .pages-dist\assets\social\surface-bulk-tools.png
+Copied: assets\social\surface-data.png -> .pages-dist\assets\social\surface-data.png
+Copied: assets\social\surface-decisions.png -> .pages-dist\assets\social\surface-decisions.png
+Copied: assets\social\surface-find-my-office.png -> .pages-dist\assets\social\surface-find-my-office.png
+Copied: assets\social\surface-guide.png -> .pages-dist\assets\social\surface-guide.png
+Copied: assets\social\surface-help.png -> .pages-dist\assets\social\surface-help.png
+Copied: assets\social\surface-home.png -> .pages-dist\assets\social\surface-home.png
+Copied: assets\social\surface-refusal.png -> .pages-dist\assets\social\surface-refusal.png
+Copied: assets\social\surface-reports.png -> .pages-dist\assets\social\surface-reports.png
+Copied: assets\social\surface-search.png -> .pages-dist\assets\social\surface-search.png
+Copied: assets\social\surface-stamp1g.png -> .pages-dist\assets\social\surface-stamp1g.png
+Copied: assets\social\surface-status.png -> .pages-dist\assets\social\surface-status.png
+Copied: assets\social\surface-wait-times.png -> .pages-dist\assets\social\surface-wait-times.png
+Copied: assets\widget\ivt-widget.js -> .pages-dist\assets\widget\ivt-widget.js
+Copied: data\anomalies.json -> .pages-dist\data\anomalies.json
+Copied: data\bing-submissions.json -> .pages-dist\data\bing-submissions.json
+Copied: data\build-audit.json -> .pages-dist\data\build-audit.json
+Copied: data\cohort-analysis.json -> .pages-dist\data\cohort-analysis.json
+Copied: data\community-wait-times.json -> .pages-dist\data\community-wait-times.json
+Copied: data\content-dates.json -> .pages-dist\data\content-dates.json
+Copied: data\cost-budget.json -> .pages-dist\data\cost-budget.json
+Copied: data\country-pages.json -> .pages-dist\data\country-pages.json
+Copied: data\data-science.json -> .pages-dist\data\data-science.json
+Copied: data\dataset-identity.json -> .pages-dist\data\dataset-identity.json
+Copied: data\data_manifest.json -> .pages-dist\data\data_manifest.json
+Copied: data\design-tokens.json -> .pages-dist\data\design-tokens.json
+Copied: data\dublin_queues.json -> .pages-dist\data\dublin_queues.json
+Copied: data\embassy-abu-dhabi.json -> .pages-dist\data\embassy-abu-dhabi.json
+Copied: data\embassy-abuja.json -> .pages-dist\data\embassy-abuja.json
+Copied: data\embassy-ankara.json -> .pages-dist\data\embassy-ankara.json
+Copied: data\embassy-beijing.json -> .pages-dist\data\embassy-beijing.json
+Copied: data\embassy-dublin.json -> .pages-dist\data\embassy-dublin.json
+Copied: data\embassy-new-delhi.json -> .pages-dist\data\embassy-new-delhi.json
+Copied: data\freshness.json -> .pages-dist\data\freshness.json
+Copied: data\ingest-attempts.json -> .pages-dist\data\ingest-attempts.json
+Copied: data\ingest-baseline.json -> .pages-dist\data\ingest-baseline.json
+Copied: data\ingest-ledger.json -> .pages-dist\data\ingest-ledger.json
+Copied: data\irp_queues.json -> .pages-dist\data\irp_queues.json
+Copied: data\known-gaps.json -> .pages-dist\data\known-gaps.json
+Copied: data\link-reclamation.json -> .pages-dist\data\link-reclamation.json
+Copied: data\manual-corrections.json -> .pages-dist\data\manual-corrections.json
+Copied: data\ocr-overrides.json -> .pages-dist\data\ocr-overrides.json
+Copied: data\ocr-review-audit.json -> .pages-dist\data\ocr-review-audit.json
+Copied: data\ocr-review.json -> .pages-dist\data\ocr-review.json
+Copied: data\office-transfers.json -> .pages-dist\data\office-transfers.json
+Copied: data\outreach-targets.json -> .pages-dist\data\outreach-targets.json
+Copied: data\partner-embeds.json -> .pages-dist\data\partner-embeds.json
+Copied: data\product-metrics.json -> .pages-dist\data\product-metrics.json
+Copied: data\query-page-map.json -> .pages-dist\data\query-page-map.json
+Copied: data\reconciliations.json -> .pages-dist\data\reconciliations.json
+Copied: data\refusal-reasons.json -> .pages-dist\data\refusal-reasons.json
+Copied: data\reports\index.json -> .pages-dist\data\reports\index.json
+Copied: data\run-slo.json -> .pages-dist\data\run-slo.json
+Copied: data\schema\data_manifest.schema.json -> .pages-dist\data\schema\data_manifest.schema.json
+Copied: data\schema\embassy-office.schema.json -> .pages-dist\data\schema\embassy-office.schema.json
+Copied: data\schema\freshness.schema.json -> .pages-dist\data\schema\freshness.schema.json
+Copied: data\schema\reports-index.schema.json -> .pages-dist\data\schema\reports-index.schema.json
+Copied: data\schema\stamp-1g.schema.json -> .pages-dist\data\schema\stamp-1g.schema.json
+Copied: data\schema\visa-decisions.schema.json -> .pages-dist\data\schema\visa-decisions.schema.json
+Copied: data\schema\work-permits.schema.json -> .pages-dist\data\schema\work-permits.schema.json
+Copied: data\search-baseline.json -> .pages-dist\data\search-baseline.json
+Copied: data\search-coverage.json -> .pages-dist\data\search-coverage.json
+Copied: data\search_index\abu-dhabi.json -> .pages-dist\data\search_index\abu-dhabi.json
+Copied: data\search_index\abuja.json -> .pages-dist\data\search_index\abuja.json
+Copied: data\search_index\ankara.json -> .pages-dist\data\search_index\ankara.json
+Copied: data\search_index\beijing.json -> .pages-dist\data\search_index\beijing.json
+Copied: data\search_index\dublin.json -> .pages-dist\data\search_index\dublin.json
+Copied: data\search_index\manifest.json -> .pages-dist\data\search_index\manifest.json
+Copied: data\search_index\new-delhi.json -> .pages-dist\data\search_index\new-delhi.json
+Copied: data\search_index.json -> .pages-dist\data\search_index.json
+Copied: data\search_preview.json -> .pages-dist\data\search_preview.json
+Copied: data\snapshots\2026-11-20\metadata.json -> .pages-dist\data\snapshots\2026-11-20\metadata.json
+Copied: data\snapshots\2026-11-20\monthly-volume.csv -> .pages-dist\data\snapshots\2026-11-20\monthly-volume.csv
+Copied: data\snapshots\2026-11-20\office-summary.csv -> .pages-dist\data\snapshots\2026-11-20\office-summary.csv
+Copied: data\snapshots\2026-11-21\metadata.json -> .pages-dist\data\snapshots\2026-11-21\metadata.json
+Copied: data\snapshots\2026-11-21\monthly-volume.csv -> .pages-dist\data\snapshots\2026-11-21\monthly-volume.csv
+Copied: data\snapshots\2026-11-21\office-summary.csv -> .pages-dist\data\snapshots\2026-11-21\office-summary.csv
+Copied: data\snapshots\2026-11-24\CITATION.cff -> .pages-dist\data\snapshots\2026-11-24\CITATION.cff
+Copied: data\snapshots\2026-11-24\metadata.json -> .pages-dist\data\snapshots\2026-11-24\metadata.json
+Copied: data\snapshots\2026-11-24\monthly-volume.csv -> .pages-dist\data\snapshots\2026-11-24\monthly-volume.csv
+Copied: data\snapshots\2026-11-24\office-summary.csv -> .pages-dist\data\snapshots\2026-11-24\office-summary.csv
+Copied: data\snapshots\2026-11-24\zenodo.json -> .pages-dist\data\snapshots\2026-11-24\zenodo.json
+Copied: data\snapshots\2026-11-25\CITATION.cff -> .pages-dist\data\snapshots\2026-11-25\CITATION.cff
+Copied: data\snapshots\2026-11-25\metadata.json -> .pages-dist\data\snapshots\2026-11-25\metadata.json
+Copied: data\snapshots\2026-11-25\monthly-volume.csv -> .pages-dist\data\snapshots\2026-11-25\monthly-volume.csv
+Copied: data\snapshots\2026-11-25\office-summary.csv -> .pages-dist\data\snapshots\2026-11-25\office-summary.csv
+Copied: data\snapshots\2026-11-25\zenodo.json -> .pages-dist\data\snapshots\2026-11-25\zenodo.json
+Copied: data\snapshots\2026-11-26\CITATION.cff -> .pages-dist\data\snapshots\2026-11-26\CITATION.cff
+Copied: data\snapshots\2026-11-26\metadata.json -> .pages-dist\data\snapshots\2026-11-26\metadata.json
+Copied: data\snapshots\2026-11-26\monthly-volume.csv -> .pages-dist\data\snapshots\2026-11-26\monthly-volume.csv
+Copied: data\snapshots\2026-11-26\office-summary.csv -> .pages-dist\data\snapshots\2026-11-26\office-summary.csv
+Copied: data\snapshots\2026-11-26\zenodo.json -> .pages-dist\data\snapshots\2026-11-26\zenodo.json
+Copied: data\snapshots\2026-11-27\CITATION.cff -> .pages-dist\data\snapshots\2026-11-27\CITATION.cff
+Copied: data\snapshots\2026-11-27\metadata.json -> .pages-dist\data\snapshots\2026-11-27\metadata.json
+Copied: data\snapshots\2026-11-27\monthly-volume.csv -> .pages-dist\data\snapshots\2026-11-27\monthly-volume.csv
+Copied: data\snapshots\2026-11-27\office-summary.csv -> .pages-dist\data\snapshots\2026-11-27\office-summary.csv
+Copied: data\snapshots\2026-11-27\zenodo.json -> .pages-dist\data\snapshots\2026-11-27\zenodo.json
+Copied: data\snapshots\2026-11-30\CITATION.cff -> .pages-dist\data\snapshots\2026-11-30\CITATION.cff
+Copied: data\snapshots\2026-11-30\metadata.json -> .pages-dist\data\snapshots\2026-11-30\metadata.json
+Copied: data\snapshots\2026-11-30\monthly-volume.csv -> .pages-dist\data\snapshots\2026-11-30\monthly-volume.csv
+Copied: data\snapshots\2026-11-30\office-summary.csv -> .pages-dist\data\snapshots\2026-11-30\office-summary.csv
+Copied: data\snapshots\2026-11-30\zenodo.json -> .pages-dist\data\snapshots\2026-11-30\zenodo.json
+Copied: data\snapshots\2026-12-01\CITATION.cff -> .pages-dist\data\snapshots\2026-12-01\CITATION.cff
+Copied: data\snapshots\2026-12-01\metadata.json -> .pages-dist\data\snapshots\2026-12-01\metadata.json
+Copied: data\snapshots\2026-12-01\monthly-volume.csv -> .pages-dist\data\snapshots\2026-12-01\monthly-volume.csv
+Copied: data\snapshots\2026-12-01\office-summary.csv -> .pages-dist\data\snapshots\2026-12-01\office-summary.csv
+Copied: data\snapshots\2026-12-01\zenodo.json -> .pages-dist\data\snapshots\2026-12-01\zenodo.json
+Copied: data\snapshots\2026-12-02\CITATION.cff -> .pages-dist\data\snapshots\2026-12-02\CITATION.cff
+Copied: data\snapshots\2026-12-02\metadata.json -> .pages-dist\data\snapshots\2026-12-02\metadata.json
+Copied: data\snapshots\2026-12-02\monthly-volume.csv -> .pages-dist\data\snapshots\2026-12-02\monthly-volume.csv
+Copied: data\snapshots\2026-12-02\office-summary.csv -> .pages-dist\data\snapshots\2026-12-02\office-summary.csv
+Copied: data\snapshots\2026-12-02\zenodo.json -> .pages-dist\data\snapshots\2026-12-02\zenodo.json
+Copied: data\snapshots\2026-12-03\CITATION.cff -> .pages-dist\data\snapshots\2026-12-03\CITATION.cff
+Copied: data\snapshots\2026-12-03\metadata.json -> .pages-dist\data\snapshots\2026-12-03\metadata.json
+Copied: data\snapshots\2026-12-03\monthly-volume.csv -> .pages-dist\data\snapshots\2026-12-03\monthly-volume.csv
+Copied: data\snapshots\2026-12-03\office-summary.csv -> .pages-dist\data\snapshots\2026-12-03\office-summary.csv
+Copied: data\snapshots\2026-12-03\zenodo.json -> .pages-dist\data\snapshots\2026-12-03\zenodo.json
+Copied: data\snapshots\2026-12-04\CITATION.cff -> .pages-dist\data\snapshots\2026-12-04\CITATION.cff
+Copied: data\snapshots\2026-12-04\metadata.json -> .pages-dist\data\snapshots\2026-12-04\metadata.json
+Copied: data\snapshots\2026-12-04\monthly-volume.csv -> .pages-dist\data\snapshots\2026-12-04\monthly-volume.csv
+Copied: data\snapshots\2026-12-04\office-summary.csv -> .pages-dist\data\snapshots\2026-12-04\office-summary.csv
+Copied: data\snapshots\2026-12-04\zenodo.json -> .pages-dist\data\snapshots\2026-12-04\zenodo.json
+Copied: data\source-canary.json -> .pages-dist\data\source-canary.json
+Copied: data\source-contract-status.json -> .pages-dist\data\source-contract-status.json
+Copied: data\source-contracts.json -> .pages-dist\data\source-contracts.json
+Copied: data\stamp_1g.json -> .pages-dist\data\stamp_1g.json
+Copied: data\stream-freshness.json -> .pages-dist\data\stream-freshness.json
+Copied: data\study\approval-rates.svg -> .pages-dist\data\study\approval-rates.svg
+Copied: data\study\monthly-volume.csv -> .pages-dist\data\study\monthly-volume.csv
+Copied: data\study\monthly-volume.svg -> .pages-dist\data\study\monthly-volume.svg
+Copied: data\study\new-delhi-file-growth.csv -> .pages-dist\data\study\new-delhi-file-growth.csv
+Copied: data\study\office-summary.csv -> .pages-dist\data\study\office-summary.csv
+Copied: data\verified-summaries.json -> .pages-dist\data\verified-summaries.json
+Copied: data\visa_compact.json -> .pages-dist\data\visa_compact.json
+Copied: data\visa_decisions.json -> .pages-dist\data\visa_decisions.json
+Copied: data\visa_meta.json -> .pages-dist\data\visa_meta.json
+Copied: data\wikidata-proposal.json -> .pages-dist\data\wikidata-proposal.json
+Copied: data\work_permits.json -> .pages-dist\data\work_permits.json
+Copied: fonts\chakra-petch-500.woff2 -> .pages-dist\fonts\chakra-petch-500.woff2
+Copied: fonts\chakra-petch-600.woff2 -> .pages-dist\fonts\chakra-petch-600.woff2
+Copied: fonts\ibm-plex-mono-400.woff2 -> .pages-dist\fonts\ibm-plex-mono-400.woff2
+Copied: fonts\ibm-plex-mono-500.woff2 -> .pages-dist\fonts\ibm-plex-mono-500.woff2
+Copied: fonts\ibm-plex-sans-var.woff2 -> .pages-dist\fonts\ibm-plex-sans-var.woff2
+Copied: fonts\inter-latin-ext.woff2 -> .pages-dist\fonts\inter-latin-ext.woff2
+Copied: fonts\inter-latin.woff2 -> .pages-dist\fonts\inter-latin.woff2
+Copied: fonts\subset-manifest.json -> .pages-dist\fonts\subset-manifest.json
+Copied: scripts\app-machines.js -> .pages-dist\scripts\app-machines.js
+Copied: scripts\bulk.js -> .pages-dist\scripts\bulk.js
+Copied: scripts\cohort.js -> .pages-dist\scripts\cohort.js
+Copied: scripts\contact-forms.js -> .pages-dist\scripts\contact-forms.js
+Copied: scripts\corrections.js -> .pages-dist\scripts\corrections.js
+Copied: scripts\daily-summaries-1.js -> .pages-dist\scripts\daily-summaries-1.js
+Copied: scripts\employment-permit-processing-dates-1.js -> .pages-dist\scripts\employment-permit-processing-dates-1.js
+Copied: scripts\error-reporting.js -> .pages-dist\scripts\error-reporting.js
+Copied: scripts\find-office.js -> .pages-dist\scripts\find-office.js
+Copied: scripts\freshness.js -> .pages-dist\scripts\freshness.js
+Copied: scripts\index-loader.js -> .pages-dist\scripts\index-loader.js
+Copied: scripts\index-sw.js -> .pages-dist\scripts\index-sw.js
+Copied: scripts\index-tabs.js -> .pages-dist\scripts\index-tabs.js
+Copied: scripts\index.js -> .pages-dist\scripts\index.js
+Copied: scripts\legacy-tracker-redirect.js -> .pages-dist\scripts\legacy-tracker-redirect.js
+Copied: scripts\monthly-report-1.js -> .pages-dist\scripts\monthly-report-1.js
+Copied: scripts\my-case.js -> .pages-dist\scripts\my-case.js
+Copied: scripts\partner-directory.js -> .pages-dist\scripts\partner-directory.js
+Copied: scripts\product-metrics.js -> .pages-dist\scripts\product-metrics.js
+Copied: scripts\public-channel.js -> .pages-dist\scripts\public-channel.js
+Copied: scripts\seasonal.js -> .pages-dist\scripts\seasonal.js
+Copied: scripts\stamp-1g-processing-dates-1.js -> .pages-dist\scripts\stamp-1g-processing-dates-1.js
+Copied: scripts\stamp-1g-processing-dates-2.js -> .pages-dist\scripts\stamp-1g-processing-dates-2.js
+Copied: scripts\state-machine.js -> .pages-dist\scripts\state-machine.js
+Copied: scripts\status-1.js -> .pages-dist\scripts\status-1.js
+Copied: scripts\time-mode.js -> .pages-dist\scripts\time-mode.js
+Copied: scripts\visa-compact.js -> .pages-dist\scripts\visa-compact.js
+Copied: scripts\visa-processing-times-1.js -> .pages-dist\scripts\visa-processing-times-1.js
+Copied: scripts\visa-processing-times-2.js -> .pages-dist\scripts\visa-processing-times-2.js
+Copied: scripts\wait-times.js -> .pages-dist\scripts\wait-times.js
+Copied: styles\agent-widget.css -> .pages-dist\styles\agent-widget.css
+Copied: styles\blueprint.css -> .pages-dist\styles\blueprint.css
+Copied: styles\bulk.css -> .pages-dist\styles\bulk.css
+Copied: styles\coverage.css -> .pages-dist\styles\coverage.css
+Copied: styles\index.css -> .pages-dist\styles\index.css
+Copied: styles\monthly-report.css -> .pages-dist\styles\monthly-report.css
+Copied: styles\refusal-guide.css -> .pages-dist\styles\refusal-guide.css
+Copied: styles\seasonal.css -> .pages-dist\styles\seasonal.css
+Copied: styles\wait-times.css -> .pages-dist\styles\wait-times.css
+Live summary: 45,216 New Delhi decisions in the latest official file (report 3 December 2026). Checked <time datetime="2026-12-04T08:46:21.767Z" data-iv-time="2026-12-04T08:46:21.767Z" data-iv-time-format="full">4 Dec 2026, 08:46 UTC</time>. Tracker observed decisions dated through 4 December 2026; these are not in the 3 December 2026 official file.
+Office pages: injected latest manifest data.
+Office pages: injected canonical freshness lines.
+Status quality blocks: injected.
+Daily summary: official file 2026-12-03; latest observation 2026-12-04.
+Daily recent table: unchanged.
+Newest publication line: Newest official publication: 4 December 2026 (Abu Dhabi). The tracker checks every weekday.
+Homepage snippet: Ireland Visa Decisions Today ΓÇö Approved and Refused Lists
+Static freshness banner: new-delhi, abuja, dublin in the first paint.
+minifyAsset: css length: 318690 lines: 10096
+Line 6516-6520:
+   6516 : "  line-height: 1.55;"
+   6517 : "  color: var(--bp-muted);"
+   6518 : "}"
+   6519 : ".page .page-answer li:last-child { margin-bottom: 0; }"
+   6520 : ".page .page-answer strong { color: var(--bp-ink); }"
+Γû▓ [WARNING] Unexpected ";" [css-syntax-error]
+
+    .pages-dist/tmp-minify-1796731369891.css:10095:1:
+      10095 Γöé };
+            Γò╡  ^
+
+1 warning
+CLI minify css success, output length: 221003
+minifyAsset: css length: 3984 lines: 178
+Γû▓ [WARNING] Unexpected ";" [css-syntax-error]
+
+    .pages-dist/tmp-minify-1796731371628.css:177:1:
+      177 Γöé };
+          Γò╡  ^
+
+1 warning
+CLI minify css success, output length: 2432
+bundleIndexAssets: finalJs length: 300738
+minifyAsset: js length: 300738 lines: 6460
+CLI minify js success, output length: 147154
+bundleIndexAssets deferred: finalJs length: 35763
+minifyAsset: js length: 35763 lines: 1030
+CLI minify js success, output length: 17314
+Bundled 3 stylesheets and 6 scripts for index.html and visa.html
+Search fallback: 71814 rows (0.62 MiB)
+Insight pages: 6 pages, 69 report permalinks, 7 badges.
+Growth pages: 8 pages, 29 date pages, 29 eligible date(s).
+Homepage latest reports: 6 office links; newest decision: 2026-12-04.
+Homepage office cards: 6 latest-file counts.
+Monthly report: 12 pages, latest 2026-12, 12 archived month(s).
+Page consolidation: 18 section(s) merged, 0 stale retired file(s) removed, 0 sitemap URL(s) pruned.
+Table citations: 223 table(s) in 130 file(s).
+Feed links: 153 page(s) gained RSS/JSON discovery.
+Page covers: 147 of 156 HTML page(s) wrapped at build time.
+Social cards: 32 PNG(s).
+Surface OG images: 12/14 page(s) updated.
+Sitemap lastmod: 153 URL(s), 0 pruned, 0 without lastmod, 0 added.
+Sitemap index: 153 URL(s) ΓÇö offices 13, decisions 42, pages 29, reports 69.
+Hreflang tags injected.
+Daily summaries paginated.
+Safe-area viewport: 152 HTML page(s) updated.
+Social image alt: 18 page(s) gained an og:image:alt.
+Async image decoding: 156 page(s) updated.
+Image loading optimizations: 1 page(s) updated.
+bundleContentPageScripts: finalJs length: 30892
+minifyAsset: js length: 30892 lines: 890
+CLI minify js success, output length: 15382
+Content script bundle: 4 scripts -> /scripts/site-bundle.js on 154 page(s).
+Asset version: e4a2b86187 (156 HTML, 6 CSS files).
+minifyAsset: css length: 157958 lines: 6760
+Line 6516-6520:
+   6516 : ".page .office-table.stack-table tbody th .status-pill,"
+   6517 : ".page .office-table.stack-table tbody td .status-pill {"
+   6518 : "display: inline-block;"
+   6519 : "margin-top: 2px;"
+   6520 : "}"
+Γû▓ [WARNING] Unexpected ";" [css-syntax-error]
+
+    .pages-dist/tmp-minify-1796731381543.css:6759:1:
+      6759 Γöé };
+           Γò╡  ^
+
+1 warning
+CLI minify css success, output length: 140694
+minifyAsset: css length: 157958 lines: 6760
+Line 6516-6520:
+   6516 : ".page .office-table.stack-table tbody th .status-pill,"
+   6517 : ".page .office-table.stack-table tbody td .status-pill {"
+   6518 : "display: inline-block;"
+   6519 : "margin-top: 2px;"
+   6520 : "}"
+Γû▓ [WARNING] Unexpected ";" [css-syntax-error]
+
+    .pages-dist/tmp-minify-1796731383613.css:6759:1:
+      6759 Γöé };
+           Γò╡  ^
+
+1 warning
+CLI minify css success, output length: 140694
+minifyAsset: css length: 157958 lines: 6760
+Line 6516-6520:
+   6516 : ".page .office-table.stack-table tbody th .status-pill,"
+   6517 : ".page .office-table.stack-table tbody td .status-pill {"
+   6518 : "display: inline-block;"
+   6519 : "margin-top: 2px;"
+   6520 : "}"
+Γû▓ [WARNING] Unexpected ";" [css-syntax-error]
+
+    .pages-dist/tmp-minify-1796731385643.css:6759:1:
+      6759 Γöé };
+           Γò╡  ^
+
+1 warning
+CLI minify css success, output length: 140694
+minifyAsset: css length: 157958 lines: 6760
+Line 6516-6520:
+   6516 : ".page .office-table.stack-table tbody th .status-pill,"
+   6517 : ".page .office-table.stack-table tbody td .status-pill {"
+   6518 : "display: inline-block;"
+   6519 : "margin-top: 2px;"
+   6520 : "}"
+Γû▓ [WARNING] Unexpected ";" [css-syntax-error]
+
+    .pages-dist/tmp-minify-1796731388161.css:6759:1:
+      6759 Γöé };
+           Γò╡  ^
+
+1 warning
+CLI minify css success, output length: 140694
+minifyAsset: css length: 157958 lines: 6760
+Line 6516-6520:
+   6516 : ".page .office-table.stack-table tbody th .status-pill,"
+   6517 : ".page .office-table.stack-table tbody td .status-pill {"
+   6518 : "display: inline-block;"
+   6519 : "margin-top: 2px;"
+   6520 : "}"
+Γû▓ [WARNING] Unexpected ";" [css-syntax-error]
+
+    .pages-dist/tmp-minify-1796731390697.css:6759:1:
+      6759 Γöé };
+           Γò╡  ^
+
+1 warning
+CLI minify css success, output length: 140694
+minifyAsset: css length: 157958 lines: 6760
+Line 6516-6520:
+   6516 : ".page .office-table.stack-table tbody th .status-pill,"
+   6517 : ".page .office-table.stack-table tbody td .status-pill {"
+   6518 : "display: inline-block;"
+   6519 : "margin-top: 2px;"
+   6520 : "}"
+Γû▓ [WARNING] Unexpected ";" [css-syntax-error]
+
+    .pages-dist/tmp-minify-1796731393338.css:6759:1:
+      6759 Γöé };
+           Γò╡  ^
+
+1 warning
+CLI minify css success, output length: 140694
+minifyAsset: css length: 157958 lines: 6760
+Line 6516-6520:
+   6516 : ".page .office-table.stack-table tbody th .status-pill,"
+   6517 : ".page .office-table.stack-table tbody td .status-pill {"
+   6518 : "display: inline-block;"
+   6519 : "margin-top: 2px;"
+   6520 : "}"
+Γû▓ [WARNING] Unexpected ";" [css-syntax-error]
+
+    .pages-dist/tmp-minify-1796731395582.css:6759:1:
+      6759 Γöé };
+           Γò╡  ^
+
+1 warning
+CLI minify css success, output length: 140694
+minifyAsset: css length: 157958 lines: 6760
+Line 6516-6520:
+   6516 : ".page .office-table.stack-table tbody th .status-pill,"
+   6517 : ".page .office-table.stack-table tbody td .status-pill {"
+   6518 : "display: inline-block;"
+   6519 : "margin-top: 2px;"
+   6520 : "}"
+Γû▓ [WARNING] Unexpected ";" [css-syntax-error]
+
+    .pages-dist/tmp-minify-1796731397528.css:6759:1:
+      6759 Γöé };
+           Γò╡  ^
+
+1 warning
+CLI minify css success, output length: 140694
+minifyAsset: css length: 157958 lines: 6760
+Line 6516-6520:
+   6516 : ".page .office-table.stack-table tbody th .status-pill,"
+   6517 : ".page .office-table.stack-table tbody td .status-pill {"
+   6518 : "display: inline-block;"
+   6519 : "margin-top: 2px;"
+   6520 : "}"
+Γû▓ [WARNING] Unexpected ";" [css-syntax-error]
+
+    .pages-dist/tmp-minify-1796731399941.css:6759:1:
+      6759 Γöé };
+           Γò╡  ^
+
+1 warning
+CLI minify css success, output length: 140694
+minifyAsset: css length: 157958 lines: 6760
+Line 6516-6520:
+   6516 : ".page .office-table.stack-table tbody th .status-pill,"
+   6517 : ".page .office-table.stack-table tbody td .status-pill {"
+   6518 : "display: inline-block;"
+   6519 : "margin-top: 2px;"
+   6520 : "}"
+Γû▓ [WARNING] Unexpected ";" [css-syntax-error]
+
+    .pages-dist/tmp-minify-1796731401706.css:6759:1:
+      6759 Γöé };
+           Γò╡  ^
+
+1 warning
+CLI minify css success, output length: 140694
+minifyAsset: css length: 157958 lines: 6760
+Line 6516-6520:
+   6516 : ".page .office-table.stack-table tbody th .status-pill,"
+   6517 : ".page .office-table.stack-table tbody td .status-pill {"
+   6518 : "display: inline-block;"
+   6519 : "margin-top: 2px;"
+   6520 : "}"
+Γû▓ [WARNING] Unexpected ";" [css-syntax-error]
+
+    .pages-dist/tmp-minify-1796731403555.css:6759:1:
+      6759 Γöé };
+           Γò╡  ^
+
+1 warning
+CLI minify css success, output length: 140694
+minifyAsset: css length: 157958 lines: 6760
+Line 6516-6520:
+   6516 : ".page .office-table.stack-table tbody th .status-pill,"
+   6517 : ".page .office-table.stack-table tbody td .status-pill {"
+   6518 : "display: inline-block;"
+   6519 : "margin-top: 2px;"
+   6520 : "}"
+Γû▓ [WARNING] Unexpected ";" [css-syntax-error]
+
+    .pages-dist/tmp-minify-1796731405142.css:6759:1:
+      6759 Γöé };
+           Γò╡  ^
+
+1 warning
+CLI minify css success, output length: 140694
+minifyAsset: css length: 157958 lines: 6760
+Line 6516-6520:
+   6516 : ".page .office-table.stack-table tbody th .status-pill,"
+   6517 : ".page .office-table.stack-table tbody td .status-pill {"
+   6518 : "display: inline-block;"
+   6519 : "margin-top: 2px;"
+   6520 : "}"
+Γû▓ [WARNING] Unexpected ";" [css-syntax-error]
+
+    .pages-dist/tmp-minify-1796731406672.css:6759:1:
+      6759 Γöé };
+           Γò╡  ^
+
+1 warning
+CLI minify css success, output length: 140694
+minifyAsset: css length: 157958 lines: 6760
+Line 6516-6520:
+   6516 : ".page .office-table.stack-table tbody th .status-pill,"
+   6517 : ".page .office-table.stack-table tbody td .status-pill {"
+   6518 : "display: inline-block;"
+   6519 : "margin-top: 2px;"
+   6520 : "}"
+Γû▓ [WARNING] Unexpected ";" [css-syntax-error]
+
+    .pages-dist/tmp-minify-1796731408194.css:6759:1:
+      6759 Γöé };
+           Γò╡  ^
+
+1 warning
+CLI minify css success, output length: 140694
+minifyAsset: css length: 157958 lines: 6760
+Line 6516-6520:
+   6516 : ".page .office-table.stack-table tbody th .status-pill,"
+   6517 : ".page .office-table.stack-table tbody td .status-pill {"
+   6518 : "display: inline-block;"
+   6519 : "margin-top: 2px;"
+   6520 : "}"
+Γû▓ [WARNING] Unexpected ";" [css-syntax-error]
+
+    .pages-dist/tmp-minify-1796731409972.css:6759:1:
+      6759 Γöé };
+           Γò╡  ^
+
+1 warning
+CLI minify css success, output length: 140694
+minifyAsset: css length: 157958 lines: 6760
+Line 6516-6520:
+   6516 : ".page .office-table.stack-table tbody th .status-pill,"
+   6517 : ".page .office-table.stack-table tbody td .status-pill {"
+   6518 : "display: inline-block;"
+   6519 : "margin-top: 2px;"
+   6520 : "}"
+Γû▓ [WARNING] Unexpected ";" [css-syntax-error]
+
+    .pages-dist/tmp-minify-1796731411787.css:6759:1:
+      6759 Γöé };
+           Γò╡  ^
+
+1 warning
+CLI minify css success, output length: 140694
+minifyAsset: css length: 157958 lines: 6760
+Line 6516-6520:
+   6516 : ".page .office-table.stack-table tbody th .status-pill,"
+   6517 : ".page .office-table.stack-table tbody td .status-pill {"
+   6518 : "display: inline-block;"
+   6519 : "margin-top: 2px;"
+   6520 : "}"
+Γû▓ [WARNING] Unexpected ";" [css-syntax-error]
+
+    .pages-dist/tmp-minify-1796731413602.css:6759:1:
+      6759 Γöé };
+           Γò╡  ^
+
+1 warning
+CLI minify css success, output length: 140694
+minifyAsset: css length: 157958 lines: 6760
+Line 6516-6520:
+   6516 : ".page .office-table.stack-table tbody th .status-pill,"
+   6517 : ".page .office-table.stack-table tbody td .status-pill {"
+   6518 : "display: inline-block;"
+   6519 : "margin-top: 2px;"
+   6520 : "}"
+Γû▓ [WARNING] Unexpected ";" [css-syntax-error]
+
+    .pages-dist/tmp-minify-1796731415477.css:6759:1:
+      6759 Γöé };
+           Γò╡  ^
+
+1 warning
+CLI minify css success, output length: 140694
+minifyAsset: css length: 157958 lines: 6760
+Line 6516-6520:
+   6516 : ".page .office-table.stack-table tbody th .status-pill,"
+   6517 : ".page .office-table.stack-table tbody td .status-pill {"
+   6518 : "display: inline-block;"
+   6519 : "margin-top: 2px;"
+   6520 : "}"
+Γû▓ [WARNING] Unexpected ";" [css-syntax-error]
+
+    .pages-dist/tmp-minify-1796731417051.css:6759:1:
+      6759 Γöé };
+           Γò╡  ^
+
+1 warning
+CLI minify css success, output length: 140694
+minifyAsset: css length: 157958 lines: 6760
+Line 6516-6520:
+   6516 : ".page .office-table.stack-table tbody th .status-pill,"
+   6517 : ".page .office-table.stack-table tbody td .status-pill {"
+   6518 : "display: inline-block;"
+   6519 : "margin-top: 2px;"
+   6520 : "}"
+Γû▓ [WARNING] Unexpected ";" [css-syntax-error]
+
+    .pages-dist/tmp-minify-1796731418731.css:6759:1:
+      6759 Γöé };
+           Γò╡  ^
+
+1 warning
+CLI minify css success, output length: 140694
+minifyAsset: css length: 157958 lines: 6760
+Line 6516-6520:
+   6516 : ".page .office-table.stack-table tbody th .status-pill,"
+   6517 : ".page .office-table.stack-table tbody td .status-pill {"
+   6518 : "display: inline-block;"
+   6519 : "margin-top: 2px;"
+   6520 : "}"
+Γû▓ [WARNING] Unexpected ";" [css-syntax-error]
+
+    .pages-dist/tmp-minify-1796731421339.css:6759:1:
+      6759 Γöé };
+           Γò╡  ^
+
+1 warning
+CLI minify css success, output length: 140694
+minifyAsset: css length: 157958 lines: 6760
+Line 6516-6520:
+   6516 : ".page .office-table.stack-table tbody th .status-pill,"
+   6517 : ".page .office-table.stack-table tbody td .status-pill {"
+   6518 : "display: inline-block;"
+   6519 : "margin-top: 2px;"
+   6520 : "}"
+Γû▓ [WARNING] Unexpected ";" [css-syntax-error]
+
+    .pages-dist/tmp-minify-1796731423347.css:6759:1:
+      6759 Γöé };
+           Γò╡  ^
+
+1 warning
+CLI minify css success, output length: 140694
+minifyAsset: css length: 157958 lines: 6760
+Line 6516-6520:
+   6516 : ".page .office-table.stack-table tbody th .status-pill,"
+   6517 : ".page .office-table.stack-table tbody td .status-pill {"
+   6518 : "display: inline-block;"
+   6519 : "margin-top: 2px;"
+   6520 : "}"
+Γû▓ [WARNING] Unexpected ";" [css-syntax-error]
+
+    .pages-dist/tmp-minify-1796731424873.css:6759:1:
+      6759 Γöé };
+           Γò╡  ^
+
+1 warning
+CLI minify css success, output length: 140694
+minifyAsset: css length: 157958 lines: 6760
+Line 6516-6520:
+   6516 : ".page .office-table.stack-table tbody th .status-pill,"
+   6517 : ".page .office-table.stack-table tbody td .status-pill {"
+   6518 : "display: inline-block;"
+   6519 : "margin-top: 2px;"
+   6520 : "}"
+Γû▓ [WARNING] Unexpected ";" [css-syntax-error]
+
+    .pages-dist/tmp-minify-1796731426461.css:6759:1:
+      6759 Γöé };
+           Γò╡  ^
+
+1 warning
+CLI minify css success, output length: 140694
+minifyAsset: css length: 157958 lines: 6760
+Line 6516-6520:
+   6516 : ".page .office-table.stack-table tbody th .status-pill,"
+   6517 : ".page .office-table.stack-table tbody td .status-pill {"
+   6518 : "display: inline-block;"
+   6519 : "margin-top: 2px;"
+   6520 : "}"
+Γû▓ [WARNING] Unexpected ";" [css-syntax-error]
+
+    .pages-dist/tmp-minify-1796731428206.css:6759:1:
+      6759 Γöé };
+           Γò╡  ^
+
+1 warning
+CLI minify css success, output length: 140694
+minifyAsset: css length: 157958 lines: 6760
+Line 6516-6520:
+   6516 : ".page .office-table.stack-table tbody th .status-pill,"
+   6517 : ".page .office-table.stack-table tbody td .status-pill {"
+   6518 : "display: inline-block;"
+   6519 : "margin-top: 2px;"
+   6520 : "}"
+Γû▓ [WARNING] Unexpected ";" [css-syntax-error]
+
+    .pages-dist/tmp-minify-1796731429805.css:6759:1:
+      6759 Γöé };
+           Γò╡  ^
+
+1 warning
+CLI minify css success, output length: 140694
+minifyAsset: css length: 157958 lines: 6760
+Line 6516-6520:
+   6516 : ".page .office-table.stack-table tbody th .status-pill,"
+   6517 : ".page .office-table.stack-table tbody td .status-pill {"
+   6518 : "display: inline-block;"
+   6519 : "margin-top: 2px;"
+   6520 : "}"
+Γû▓ [WARNING] Unexpected ";" [css-syntax-error]
+
+    .pages-dist/tmp-minify-1796731431340.css:6759:1:
+      6759 Γöé };
+           Γò╡  ^
+
+1 warning
+CLI minify css success, output length: 140694
+minifyAsset: css length: 157958 lines: 6760
+Line 6516-6520:
+   6516 : ".page .office-table.stack-table tbody th .status-pill,"
+   6517 : ".page .office-table.stack-table tbody td .status-pill {"
+   6518 : "display: inline-block;"
+   6519 : "margin-top: 2px;"
+   6520 : "}"
+Γû▓ [WARNING] Unexpected ";" [css-syntax-error]
+
+    .pages-dist/tmp-minify-1796731432844.css:6759:1:
+      6759 Γöé };
+           Γò╡  ^
+
+1 warning
+CLI minify css success, output length: 140694
+minifyAsset: css length: 157958 lines: 6760
+Line 6516-6520:
+   6516 : ".page .office-table.stack-table tbody th .status-pill,"
+   6517 : ".page .office-table.stack-table tbody td .status-pill {"
+   6518 : "display: inline-block;"
+   6519 : "margin-top: 2px;"
+   6520 : "}"
+Γû▓ [WARNING] Unexpected ";" [css-syntax-error]
+
+    .pages-dist/tmp-minify-1796731434238.css:6759:1:
+      6759 Γöé };
+           Γò╡  ^
+
+1 warning
+CLI minify css success, output length: 140694
+minifyAsset: css length: 157958 lines: 6760
+Line 6516-6520:
+   6516 : ".page .office-table.stack-table tbody th .status-pill,"
+   6517 : ".page .office-table.stack-table tbody td .status-pill {"
+   6518 : "display: inline-block;"
+   6519 : "margin-top: 2px;"
+   6520 : "}"
+Γû▓ [WARNING] Unexpected ";" [css-syntax-error]
+
+    .pages-dist/tmp-minify-1796731435760.css:6759:1:
+      6759 Γöé };
+           Γò╡  ^
+
+1 warning
+CLI minify css success, output length: 140694
+minifyAsset: css length: 157958 lines: 6760
+Line 6516-6520:
+   6516 : ".page .office-table.stack-table tbody th .status-pill,"
+   6517 : ".page .office-table.stack-table tbody td .status-pill {"
+   6518 : "display: inline-block;"
+   6519 : "margin-top: 2px;"
+   6520 : "}"
+Γû▓ [WARNING] Unexpected ";" [css-syntax-error]
+
+    .pages-dist/tmp-minify-1796731437264.css:6759:1:
+      6759 Γöé };
+           Γò╡  ^
+
+1 warning
+CLI minify css success, output length: 140694
+minifyAsset: css length: 157958 lines: 6760
+Line 6516-6520:
+   6516 : ".page .office-table.stack-table tbody th .status-pill,"
+   6517 : ".page .office-table.stack-table tbody td .status-pill {"
+   6518 : "display: inline-block;"
+   6519 : "margin-top: 2px;"
+   6520 : "}"
+Γû▓ [WARNING] Unexpected ";" [css-syntax-error]
+
+    .pages-dist/tmp-minify-1796731438760.css:6759:1:
+      6759 Γöé };
+           Γò╡  ^
+
+1 warning
+CLI minify css success, output length: 140694
+minifyAsset: css length: 157958 lines: 6760
+Line 6516-6520:
+   6516 : ".page .office-table.stack-table tbody th .status-pill,"
+   6517 : ".page .office-table.stack-table tbody td .status-pill {"
+   6518 : "display: inline-block;"
+   6519 : "margin-top: 2px;"
+   6520 : "}"
+Γû▓ [WARNING] Unexpected ";" [css-syntax-error]
+
+    .pages-dist/tmp-minify-1796731440432.css:6759:1:
+      6759 Γöé };
+           Γò╡  ^
+
+1 warning
+CLI minify css success, output length: 140694
+minifyAsset: css length: 157958 lines: 6760
+Line 6516-6520:
+   6516 : ".page .office-table.stack-table tbody th .status-pill,"
+   6517 : ".page .office-table.stack-table tbody td .status-pill {"
+   6518 : "display: inline-block;"
+   6519 : "margin-top: 2px;"
+   6520 : "}"
+Γû▓ [WARNING] Unexpected ";" [css-syntax-error]
+
+    .pages-dist/tmp-minify-1796731441948.css:6759:1:
+      6759 Γöé };
+           Γò╡  ^
+
+1 warning
+CLI minify css success, output length: 140694
+minifyAsset: css length: 157958 lines: 6760
+Line 6516-6520:
+   6516 : ".page .office-table.stack-table tbody th .status-pill,"
+   6517 : ".page .office-table.stack-table tbody td .status-pill {"
+   6518 : "display: inline-block;"
+   6519 : "margin-top: 2px;"
+   6520 : "}"
+Γû▓ [WARNING] Unexpected ";" [css-syntax-error]
+
+    .pages-dist/tmp-minify-1796731443615.css:6759:1:
+      6759 Γöé };
+           Γò╡  ^
+
+1 warning
+CLI minify css success, output length: 140694
+minifyAsset: css length: 157958 lines: 6760
+Line 6516-6520:
+   6516 : ".page .office-table.stack-table tbody th .status-pill,"
+   6517 : ".page .office-table.stack-table tbody td .status-pill {"
+   6518 : "display: inline-block;"
+   6519 : "margin-top: 2px;"
+   6520 : "}"
+Γû▓ [WARNING] Unexpected ";" [css-syntax-error]
+
+    .pages-dist/tmp-minify-1796731445133.css:6759:1:
+      6759 Γöé };
+           Γò╡  ^
+
+1 warning
+CLI minify css success, output length: 140694
+minifyAsset: css length: 157958 lines: 6760
+Line 6516-6520:
+   6516 : ".page .office-table.stack-table tbody th .status-pill,"
+   6517 : ".page .office-table.stack-table tbody td .status-pill {"
+   6518 : "display: inline-block;"
+   6519 : "margin-top: 2px;"
+   6520 : "}"
+Γû▓ [WARNING] Unexpected ";" [css-syntax-error]
+
+    .pages-dist/tmp-minify-1796731446688.css:6759:1:
+      6759 Γöé };
+           Γò╡  ^
+
+1 warning
+CLI minify css success, output length: 140694
+minifyAsset: css length: 157958 lines: 6760
+Line 6516-6520:
+   6516 : ".page .office-table.stack-table tbody th .status-pill,"
+   6517 : ".page .office-table.stack-table tbody td .status-pill {"
+   6518 : "display: inline-block;"
+   6519 : "margin-top: 2px;"
+   6520 : "}"
+Γû▓ [WARNING] Unexpected ";" [css-syntax-error]
+
+    .pages-dist/tmp-minify-1796731448126.css:6759:1:
+      6759 Γöé };
+           Γò╡  ^
+
+1 warning
+CLI minify css success, output length: 140694
+minifyAsset: css length: 157958 lines: 6760
+Line 6516-6520:
+   6516 : ".page .office-table.stack-table tbody th .status-pill,"
+   6517 : ".page .office-table.stack-table tbody td .status-pill {"
+   6518 : "display: inline-block;"
+   6519 : "margin-top: 2px;"
+   6520 : "}"
+Γû▓ [WARNING] Unexpected ";" [css-syntax-error]
+
+    .pages-dist/tmp-minify-1796731449525.css:6759:1:
+      6759 Γöé };
+           Γò╡  ^
+
+1 warning
+CLI minify css success, output length: 140694
+minifyAsset: css length: 157958 lines: 6760
+Line 6516-6520:
+   6516 : ".page .office-table.stack-table tbody th .status-pill,"
+   6517 : ".page .office-table.stack-table tbody td .status-pill {"
+   6518 : "display: inline-block;"
+   6519 : "margin-top: 2px;"
+   6520 : "}"
+Γû▓ [WARNING] Unexpected ";" [css-syntax-error]
+
+    .pages-dist/tmp-minify-1796731451304.css:6759:1:
+      6759 Γöé };
+           Γò╡  ^
+
+1 warning
+CLI minify css success, output length: 140694
+minifyAsset: css length: 157958 lines: 6760
+Line 6516-6520:
+   6516 : ".page .office-table.stack-table tbody th .status-pill,"
+   6517 : ".page .office-table.stack-table tbody td .status-pill {"
+   6518 : "display: inline-block;"
+   6519 : "margin-top: 2px;"
+   6520 : "}"
+Γû▓ [WARNING] Unexpected ";" [css-syntax-error]
+
+    .pages-dist/tmp-minify-1796731453371.css:6759:1:
+      6759 Γöé };
+           Γò╡  ^
+
+1 warning
+CLI minify css success, output length: 140694
+minifyAsset: css length: 157958 lines: 6760
+Line 6516-6520:
+   6516 : ".page .office-table.stack-table tbody th .status-pill,"
+   6517 : ".page .office-table.stack-table tbody td .status-pill {"
+   6518 : "display: inline-block;"
+   6519 : "margin-top: 2px;"
+   6520 : "}"
+Γû▓ [WARNING] Unexpected ";" [css-syntax-error]
+
+    .pages-dist/tmp-minify-1796731455437.css:6759:1:
+      6759 Γöé };
+           Γò╡  ^
+
+1 warning
+CLI minify css success, output length: 140694
+minifyAsset: css length: 157958 lines: 6760
+Line 6516-6520:
+   6516 : ".page .office-table.stack-table tbody th .status-pill,"
+   6517 : ".page .office-table.stack-table tbody td .status-pill {"
+   6518 : "display: inline-block;"
+   6519 : "margin-top: 2px;"
+   6520 : "}"
+Γû▓ [WARNING] Unexpected ";" [css-syntax-error]
+
+    .pages-dist/tmp-minify-1796731457358.css:6759:1:
+      6759 Γöé };
+           Γò╡  ^
+
+1 warning
+CLI minify css success, output length: 140694
+Inlined styles + font preload: 43 content page(s).
+Inlined homepage styles: 94.0 KiB of first-paint rules; 122.3 KiB deferred to /styles/index-extras-63a2ca80ff.css after load.
+CSP inline style hashes: 2 (also in _headers).
+Discovery audit: 153 sitemap URLs, 69 report permalinks, 29 date pages.
+Build complete! Copied 70 files to .pages-dist
+Output directory: C:\Users\Parth\Desktop\Github\Irish-Visa-Tracker\.pages-dist
+Precompress search_preview.json: 1 KB -> br 0.3 KB / gz 0.3 KB
+Precompress search_fallback.json: 635 KB -> br 84.1 KB / gz 95.9 KB
+Precompress search_index.json: 3294 KB -> br 142.7 KB / gz 233.6 KB
+status: already current
+Data invariants passed for 6 offices.

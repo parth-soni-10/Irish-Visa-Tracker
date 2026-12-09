@@ -22,7 +22,7 @@
   
   <url>
     <loc>https://irishvisaupdatetracker.pages.dev/ankara-visa-decisions</loc>
-    <lastmod>2026-11-29</lastmod>
+    <lastmod>2026-12-06</lastmod>
   </url>
   <url>
     <loc>https://irishvisaupdatetracker.pages.dev/approved-or-refused</loc>
@@ -58,7 +58,7 @@
   </url>
   <url>
     <loc>https://irishvisaupdatetracker.pages.dev/decisions</loc>
-    <lastmod>2026-12-08</lastmod>
+    <lastmod>2026-12-09</lastmod>
   </url>
   <url>
     <loc>https://irishvisaupdatetracker.pages.dev/decisions/2026-09-11</loc>
@@ -166,7 +166,7 @@
   </url>
   <url>
     <loc>https://irishvisaupdatetracker.pages.dev/dublin-visa-decisions</loc>
-    <lastmod>2026-11-30</lastmod>
+    <lastmod>2026-12-09</lastmod>
   </url>
   <url>
     <loc>https://irishvisaupdatetracker.pages.dev/embed</loc>
@@ -452,7 +452,7 @@
   </url>
   <url>
     <loc>https://irishvisaupdatetracker.pages.dev/reports/ankara</loc>
-    <lastmod>2026-11-29</lastmod>
+    <lastmod>2026-12-06</lastmod>
   </url>
   <url>
     <loc>https://irishvisaupdatetracker.pages.dev/reports/ankara/2026-11-01</loc>
@@ -488,7 +488,7 @@
   </url>
   <url>
     <loc>https://irishvisaupdatetracker.pages.dev/reports/dublin</loc>
-    <lastmod>2026-11-30</lastmod>
+    <lastmod>2026-12-09</lastmod>
   </url>
   
   
@@ -670,5 +670,17 @@
   <url>
     <loc>https://irishvisaupdatetracker.pages.dev/decisions/2026-12-08</loc>
     <lastmod>2026-12-08</lastmod>
+  </url>
+  <url>
+    <loc>https://irishvisaupdatetracker.pages.dev/reports/ankara/2026-12-06</loc>
+    <lastmod>2026-12-06</lastmod>
+  </url>
+  <url>
+    <loc>https://irishvisaupdatetracker.pages.dev/reports/dublin/2026-12-09</loc>
+    <lastmod>2026-12-09</lastmod>
+  </url>
+  <url>
+    <loc>https://irishvisaupdatetracker.pages.dev/decisions/2026-12-09</loc>
+    <lastmod>2026-12-09</lastmod>
   </url>
 </urlset>
