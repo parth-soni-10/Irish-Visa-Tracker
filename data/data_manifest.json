@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-09T08:47:08.454Z",
+  "generated_at": "2026-12-09T12:01:09.009Z",
   "offices": [
     {
       "slug": "new-delhi",
@@ -24,7 +24,7 @@
       "approved": 38448,
       "refused": 7461,
       "corrections": 0,
-      "added": 230
+      "added": 0
     },
     {
       "slug": "beijing",
@@ -48,8 +48,8 @@
       ],
       "approved": 12499,
       "refused": 2560,
-      "corrections": 1,
-      "added": 233
+      "corrections": 0,
+      "added": 0
     },
     {
       "slug": "abu-dhabi",
@@ -269,17 +269,21 @@
       "slug": "ankara",
       "name": "Ankara",
       "source_url": "https://www.ireland.ie/en/turkiye/ankara/services/visas/weekly-decision-report/",
-      "source_file": "https://www.ireland.ie/5405/Ankara_Visa_Decisions_21_November_2026_to_29_November_2026.pdf",
+      "source_file": "https://www.ireland.ie/5441/Ankara_Visa_Decisions_28_November_2026_to_06_December_2026.pdf",
       "source_name": "Embassy of Ireland, Ankara",
-      "report_date": "2026-11-29",
-      "as_of": "2026-12-01",
-      "fetched_at": "2026-12-01T23:41:28.868Z",
+      "report_date": "2026-12-06",
+      "as_of": "2026-12-09",
+      "fetched_at": "2026-12-09T11:59:32.054Z",
       "status": "official",
-      "note": "Scanned PDF extracted with poppler+tesseract.js at 300 DPI (5 pages, mean confidence 95.0).",
-      "decisions": 174,
-      "archive_decisions": 1180,
-      "historical_decisions": 1006,
+      "note": "Scanned PDF extracted with poppler+tesseract.js at 300 DPI (4 pages, mean confidence 95.0).",
+      "decisions": 132,
+      "archive_decisions": 1312,
+      "historical_decisions": 1180,
       "archive_reports": [
+        {
+          "report_date": "2026-12-06",
+          "decisions": 132
+        },
         {
           "report_date": "2026-11-29",
           "decisions": 174
@@ -309,10 +313,10 @@
           "decisions": 167
         }
       ],
-      "approved": 142,
-      "refused": 32,
+      "approved": 113,
+      "refused": 19,
       "corrections": 0,
-      "added": 0
+      "added": 132
     },
     {
       "slug": "dublin",
@@ -320,28 +324,32 @@
       "source_url": "https://www.irishimmigration.ie/visa-decisions/",
       "source_file": "https://www.irishimmigration.ie/visa-decisions/",
       "source_name": "Immigration Service Delivery, Dublin Visa Office",
-      "report_date": "2026-11-30",
-      "as_of": "2026-11-30",
-      "fetched_at": "2026-11-30T10:19:32.968Z",
-      "status": "error",
-      "note": "the live page has 10 decision rows but the stored snapshot has 4848; this looks like one page of the paginated table. Check the row count in a browser before ingesting. If the published table really did collapse, confirm that in the browser and re-run with --allow-smaller-capture",
-      "decisions": 4848,
+      "report_date": "2026-12-09",
+      "as_of": "2026-12-09",
+      "fetched_at": "2026-12-09T12:00:33.229Z",
+      "status": "official",
+      "note": null,
+      "decisions": 10,
       "archive_decisions": 4848,
-      "historical_decisions": 0,
+      "historical_decisions": 4838,
       "archive_reports": [
         {
+          "report_date": "2026-12-09",
+          "decisions": 10
+        },
+        {
           "report_date": "2026-11-30",
-          "decisions": 4848
+          "decisions": 4838
         }
       ],
-      "approved": 2985,
-      "refused": 1863,
+      "approved": 2,
+      "refused": 8,
       "corrections": 0,
       "added": 0
     }
   ],
   "dublin_queue": {
-    "as_of": "2026-11-30",
+    "as_of": "2026-12-09",
     "source_url": "https://www.irishimmigration.ie/visa-decisions/",
     "categories": 13
   },

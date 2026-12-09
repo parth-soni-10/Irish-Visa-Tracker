@@ -299,6 +299,34 @@
       "schema_version": 1,
       "file": "source-artifacts/beijing/20261209T084651Z-50ff11328f1b6dc6c4b20c776ad4a86908be54c1799277ff41d2a31f9e331860.ods",
       "first_seen_at": "2026-12-09T08:46:51.418Z"
+    },
+    {
+      "office": "ankara",
+      "sha256": "64c9780c3d5f268f351a2e1bd4537e29b7c83aeebc2a1b50edd00b564668ddc0",
+      "bytes": 412241,
+      "content_type": "application/pdf",
+      "url": "https://www.ireland.ie/5441/Ankara_Visa_Decisions_28_November_2026_to_06_December_2026.pdf",
+      "fetched_at": "2026-12-09T11:59:32.054Z",
+      "report_date": "2026-12-06",
+      "source_checksum": "cdc8442f90b0882c",
+      "parser_version": "scrape-embassies-2026-12-01",
+      "schema_version": 1,
+      "file": "source-artifacts/ankara/20261209T115932Z-64c9780c3d5f268f351a2e1bd4537e29b7c83aeebc2a1b50edd00b564668ddc0.pdf",
+      "first_seen_at": "2026-12-09T11:59:32.054Z"
+    },
+    {
+      "office": "dublin",
+      "sha256": "a3887daaf918ced301da8dc1ea8c298d50eaa15b95e474b63bb454135873b23b",
+      "bytes": 1738869,
+      "content_type": "text/html; charset=UTF-8",
+      "url": "https://www.irishimmigration.ie/visa-decisions/",
+      "fetched_at": "2026-12-09T12:00:33.229Z",
+      "report_date": "2026-12-09",
+      "source_checksum": "76edc10314a3bbdc",
+      "parser_version": "scrape-embassies-2026-12-01",
+      "schema_version": 1,
+      "file": "source-artifacts/dublin/20261209T120033Z-a3887daaf918ced301da8dc1ea8c298d50eaa15b95e474b63bb454135873b23b.html",
+      "first_seen_at": "2026-12-09T12:00:33.229Z"
     }
   ]
 }
