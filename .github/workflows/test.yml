@@ -400,9 +400,10 @@ jobs:
         run: npx playwright test chrome-tests.js --project="Mobile Safari" --timeout=120000 --workers=1
 
   chrome:
-    # One of the two required PR checks. It also runs nightly and on manual
-    # branch dispatches; a main push has already passed it on the merged PR.
-    if: github.event_name == 'pull_request' || github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && github.ref != 'refs/heads/main')
+    # One of the two required PR checks. It also runs nightly, on manual
+    # branch dispatches, and on push to main (the merge commit needs its own
+    # checks because squash-merge creates a new commit).
+    if: github.event_name == 'pull_request' || github.event_name == 'push' || github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
