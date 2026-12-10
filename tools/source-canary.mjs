@@ -93,6 +93,21 @@ async function browserFetch(url) {
   }
 }
 
+/** Turn a browser result into a loud, named failure. HTTP bots get 403 from
+ *  ireland.ie, so the browser render is the only signal that an official page
+ *  still loads. */
+export function browserFailures(report) {
+  const failures = [];
+  for (const result of report?.results || []) {
+    if (!result.browser || result.browser.ok) continue;
+    const got = result.browser.status
+      ? `HTTP ${result.browser.status}`
+      : result.browser.error || 'no response';
+    failures.push(`${result.office}: ${result.url} -> ${got}`);
+  }
+  return failures;
+}
+
 function officeConfig() {
   for (const file of ['embassy-config.json', 'data/embassy-config.json']) {
     try {
@@ -192,6 +207,12 @@ async function main() {
   });
   console.log(`Canary: ${report.summary.live} live, ${report.summary.archive_only} archive-only, ${report.summary.unavailable} unavailable.`);
   if (process.argv.includes('--strict') && report.summary.unavailable) process.exitCode = 1;
+  if (process.argv.includes('--strict-browser')) {
+    if (!process.argv.includes('--browser')) throw new Error('--strict-browser needs --browser');
+    const failures = browserFailures(report);
+    for (const failure of failures) console.error(`Browser check failed: ${failure}`);
+    if (failures.length) process.exitCode = 1;
+  }
 }
 
 if (path.resolve(process.argv[1] || '') === fileURLToPath(import.meta.url)) {
