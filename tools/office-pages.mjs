@@ -312,6 +312,10 @@ const OFFICES = [
     slug: 'dublin',
     name: 'Dublin',
     snapshot: true,
+    // The official Dublin table publishes only its newest rows, while the
+    // stored file keeps the rows read from earlier files. Dublin is the only
+    // office that gets a paged list of every stored decision.
+    decisionsList: true,
     file: 'dublin-visa-decisions.html',
     route: '/dublin-visa-decisions',
     title: OFFICE_SEO.dublin.title,
@@ -656,6 +660,36 @@ function reportHistory(office) {
     </section>`;
 }
 
+function storedDecisionsSection(office) {
+  const label = `Stored ${office.name} decisions, newest first`;
+  return `<section id="${office.slug}-decisions" data-office-decisions="${office.slug}" data-office-decisions-src="${office.dataUrl}">
+      <h2>All ${office.name} decisions in the stored list</h2>
+      <p>The official Dublin table publishes only its newest rows. The tracker also keeps the rows it read from earlier files, and this list shows every one of them. <strong data-office-decisions-summary>The list loads from the public ${office.name} data file.</strong></p>
+      <p class="small-note">Newest first. A number that is missing is <strong>not a refusal</strong>.</p>
+      <div class="office-decisions-controls">
+        <button type="button" class="btn" data-office-decisions-start>Load the list</button>
+        <label class="office-decisions-size">Rows per page
+          <select data-office-decisions-size>
+            <option value="50">50</option>
+            <option value="100" selected>100</option>
+            <option value="250">250</option>
+            <option value="500">500</option>
+          </select>
+        </label>
+        <span class="note2" data-office-decisions-count aria-live="polite"></span>
+      </div>
+      <noscript><p class="small-note">JavaScript is off, so the paged list cannot open. Read <a href="${office.dataUrl}">the ${office.name} data file</a> instead.</p></noscript>
+      <div class="table-wrap" role="region" aria-label="${label}" tabindex="0" hidden data-office-decisions-table>
+        <table class="office-table">
+          <caption>Every stored ${office.name} decision, newest first.</caption>
+          <thead><tr><th scope="col">Decision date</th><th scope="col">Application number</th><th scope="col">Decision</th></tr></thead>
+          <tbody data-office-decisions-rows></tbody>
+        </table>
+      </div>
+      <div class="office-decisions-more" data-office-decisions-more></div>
+    </section>`;
+}
+
 /** The checked-in copy of the analysis block. The deploy replaces it with
  *  figures computed from the whole report archive (tools/office-analysis.mjs),
  *  so this fallback states the file kind and the limits without inventing a
@@ -853,7 +887,7 @@ ${schemaFor(office)}
     </section>
 
     ${reportHistory(office)}
-
+${office.decisionsList ? '    ' + storedDecisionsSection(office) + '\n' : ''}
     <section>
       <h2>Which applications are handled by ${office.name}</h2>
       ${office.scopeHtml}
@@ -924,7 +958,7 @@ ${schemaFor(office)}
   <script src="/scripts/public-channel.js" defer></script>
   <script src="/site-chrome.js" defer></script>
   <script src="/scripts/time-mode.js" defer></script>
-</body>
+${office.decisionsList ? '  <script src="/scripts/office-decisions.js" defer></script>\n' : ''}</body>
 </html>
 `.replace(/[ \t]+$/gm, '');
 }

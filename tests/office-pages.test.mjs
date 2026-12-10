@@ -32,6 +32,20 @@ async function read(name) {
   return readFile(new URL(name, ROOT), "utf8");
 }
 
+test("the Dublin page pages through every stored decision, and other offices do not", async () => {
+  const html = await read("dublin-visa-decisions.html");
+  assert.match(html, /<section id="dublin-decisions" data-office-decisions="dublin" data-office-decisions-src="\/data\/embassy-dublin\.json">/);
+  assert.match(html, /data-office-decisions-start>Load the list</);
+  assert.match(html, /data-office-decisions-size/);
+  assert.match(html, /data-office-decisions-rows/);
+  assert.match(html, /src="\/scripts\/office-decisions\.js" defer/);
+  for (const page of PAGES.filter((item) => item.slug !== "dublin")) {
+    const other = await read(page.file);
+    assert.doesNotMatch(other, /data-office-decisions=/, `${page.file} carries the Dublin list`);
+    assert.doesNotMatch(other, /scripts\/office-decisions\.js/, `${page.file} loads the Dublin list script`);
+  }
+});
+
 test("office pages carry unique crawl metadata and working schema (+2 more)", async () => {
   await (async () => {
   for (const page of PAGES) {
