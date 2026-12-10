@@ -316,6 +316,7 @@ const OFFICES = [
     // stored file keeps the rows read from earlier files. Dublin is the only
     // office that gets a paged list of every stored decision.
     decisionsList: true,
+    decisionsNote: 'In the latest official table',
     file: 'dublin-visa-decisions.html',
     route: '/dublin-visa-decisions',
     title: OFFICE_SEO.dublin.title,
@@ -333,7 +334,7 @@ const OFFICES = [
     aboutName: 'Immigration Service Delivery, Dublin Visa Office',
     coverage: ['Ireland', 'Pakistan', 'Applications transferred from overseas offices'],
     lede: 'The Dublin Visa Office publishes decisions every Tuesday and a queue of processing dates by category. It handles join-family applications from Pakistan and applications transferred from overseas offices for certain categories. This page tracks the latest decision snapshot and how the Tuesday publication works.',
-    historyHtml: 'The tracker holds <strong data-office="history">the latest snapshot</strong>; the Dublin Visa Office publishes decisions every Tuesday.',
+    historyHtml: 'The official table lists only its newest rows. The tracker holds <strong data-office="history">the latest snapshot</strong>, and <a href="#dublin-decisions">the list below holds every stored decision</a>. Dublin publishes decisions every Tuesday.',
     historyNote: 'Dublin publishes a snapshot of its decision list. Repeated checks of an unchanged snapshot are collapsed into one row, so each row is a distinct published list.',
     whatHtml: `
       <p>Dublin publishes a decision list every Tuesday and a separate queue of processing dates by visa category. The decision list is a snapshot of the latest published table, not a full dated archive on this site.</p>
@@ -605,7 +606,7 @@ function stats(office) {
   const f = office.fallback;
   return `<div class="status-grid">
         <div class="status-card"><span class="status-kicker" data-office="latest-label">${office.latestLabel}</span><strong data-office="latest-date">${longDate(f.latest)}</strong><span data-office="latest-note">${office.latestNote}</span></div>
-        <div class="status-card"><span class="status-kicker">Decisions</span><strong data-office="decisions">${f.decisions.toLocaleString('en-IE')}</strong><span>In the latest file</span></div>
+        <div class="status-card"><span class="status-kicker">Decisions</span><strong data-office="decisions">${f.decisions.toLocaleString('en-IE')}</strong><span>${office.decisionsNote || 'In the latest file'}</span></div>
         <div class="status-card"><span class="status-kicker">Approved</span><strong data-office="approved">${f.approved.toLocaleString('en-IE')}</strong><span><span data-office="approval-share">${pct(f.approved, f.decisions)}</span> of decisions</span></div>
         <div class="status-card"><span class="status-kicker">Refused</span><strong data-office="refused">${f.refused.toLocaleString('en-IE')}</strong><span><span data-office="refused-share">${pct(f.refused, f.decisions)}</span> of decisions</span></div>
       </div>`;
