@@ -26,9 +26,9 @@
  * Not covered on purpose:
  *   - assets/social/*.png: canvas renders with the host's fonts, so the bytes
  *     are not portable; refresh them with `npm run social:cards`.
- *   - docs/scorecards, docs/community, docs/newsletter and docs/outreach:
- *     point-in-time publications, regenerated on their own cadence rather than
- *     tracking every data commit.
+ *   - docs/community, docs/newsletter and docs/outreach: point-in-time
+ *     publications, regenerated on their own cadence rather than tracking every
+ *     data commit.
  *
  *   node tools/generated-in-step.mjs          # check; exit 1 when stale
  *   node tools/generated-in-step.mjs --write  # regenerate and leave it in the tree

@@ -89,9 +89,7 @@ cannot press the button. Do one URL at a time, only after the live page returns
 
 **4 December 2026 recheck:** all five are still `URL is unknown to Google`. Googlebot last crawled `/` on 2 December and `/data-study` on 4 December; the five sitemaps remain pending. No Request Indexing was performed because it needs the signed-in Search Console UI.
 
-The weekly coverage run carries the same queue with live coverage states
-(download the `search-coverage-dashboard` artifact from the monitor run),
-so update this table only when a request is actually made. Do not mass-request
+Update this table only when a request is actually made. Do not mass-request
 the 136 sitemap URLs; the target is 8–10 indexed URLs by 15 December 2026.
 
 **Changed-page refresh:** `/data-study` was retitled around the office-approval
@@ -221,12 +219,6 @@ not repeat it as if it were new work.
   Cloudflare firewall-event review. The homepage is deliberately
   `no-store, no-cache, must-revalidate, max-age=0`; the sitemap is
   `public, max-age=3600, must-revalidate`.
-
-The scorecard lives in the `search-coverage-dashboard` artifact attached to the
-weekly monitor run (the committed snapshot is `data/search-coverage.json`). It
-distinguishes a submitted URL from a discovered, crawled or indexed one, and
-breaks the sample down by core page, office hub, report hub, dated report,
-monthly report and date view.
 
 ## Crawl and index trend, 26 November 2026
 
@@ -362,32 +354,6 @@ not an API action in the current integration. Review crawl errors, canonical
 warnings, robots warnings, sitemap status and IndexNow history monthly. Fix only
 reproducible errors; do not chase generic recommendations that would add pages
 or noise to the static site.
-
-## Refresh the weekly scorecard
-
-The dashboard is generated from `data/search-coverage.json`. Each source is
-measured independently: Search Console (Search Analytics, URL Inspection,
-sitemaps), Bing Webmaster crawl stats and Cloudflare Web Analytics (RUM
-traffic and Core Web Vitals). A source whose credential is missing keeps the
-previously committed section and adds a warning, so a run with only one
-credential still produces a fresh snapshot. Credentials come from the
-environment, then from the gitignored `.dev.vars`/`.env`; `--sources=gsc,bing,cloudflare`
-restricts a run and `--days=N` sets the Cloudflare RUM window (default 28).
-
-The cross-engine `indexing_scorecard` object is a small manual
-snapshot because Bing does not expose an indexed count and Yandex has no
-property yet:
-
-1. Replace `indexing_scorecard.checked_at` and `next_check` (one week later).
-2. Refresh the Google and Bing inspection sample. Record `Unknown` or
-   `Not exposed` rather than turning a missing API field into zero.
-3. Count submitted URLs from the live `sitemap.xml`, not from an old seed.
-4. Run `node tools/coverage-dashboard.mjs --html=/tmp/search-coverage.html`; it
-   preserves the scorecard, writes the JSON snapshot and a self-contained
-   dashboard you can open locally.
-5. Commit `data/search-coverage.json` only. The workflow uploads the dashboard
-   as a run artifact; it is operational data and is no longer deployed, and
-   `/search-coverage` redirects to `/status`.
 
 ## Split sitemaps (per-family diagnostics)
 
@@ -580,10 +546,6 @@ was performed.
 | Page checks | 170/170 return 200 with a self-referencing canonical, no `robots` meta and no `X-Robots-Tag: noindex` |
 | Bot access | 48/48 on the pre-change audit; 66/66 after the expansion (4 December) |
 | Internal links | `/` has 141 static anchors; the shared header lists all six office pages |
-
-The committed `data/search-coverage.json` is the 28 November seed and still
-shows 2/18; the live API pass above is the current figure. The weekly monitor
-will refresh it.
 
 **Diagnosis.** There is no on-page or sitemap defect to fix. Google has crawled
 the homepage and data study, but URL Inspection still returns "URL is unknown

@@ -698,7 +698,7 @@ function webVitalsOf(body) {
 }
 
 /**
- * Build the RUM report without printing it, so the weekly coverage snapshot can
+ * Build the RUM report without printing it, so the CLI and other callers can
  * reuse the same queries. The account is resolved from the token when only the
  * token is configured.
  */

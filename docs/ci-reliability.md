@@ -91,7 +91,7 @@ strict about generated files, optional credentials or moving action versions.
 | `status.html`, `functions/_content-dates.js`, `functions/_csp-inline-style.js` | `tools/deploy-pages.mjs`, `tools/status-sync.mjs` | `npm run check:generated`, which runs the build |
 | The shared header and footer in every page | `tools/site-chrome.mjs` | `site-chrome.mjs --check` in the build |
 | `assets/social/*.png` | `tools/social-cards.mjs` | manual `npm run social:cards`; the bytes depend on host fonts |
-| `data/search-coverage.json`, `docs/scorecards`, `docs/community`, `docs/newsletter`, `docs/outreach` | `scorecard`, `community-update`, `newsletter`, `outreach-drafts` | their own cadence, not every data commit |
+| `docs/community`, `docs/newsletter`, `docs/outreach` | `community-update`, `newsletter`, `outreach-drafts` | their own cadence, not every data commit |
 | `data/query-page-map.json` | `tools/query-page-map.mjs` | on demand (`npm run seo:query-map`) |
 | `data/product-metrics.json` | `tools/product-metrics.mjs` | on demand |
 | `data/reconciliations.json`, `data/ingest-baseline.json` | `tools/reconcile-source.mjs` | on demand |

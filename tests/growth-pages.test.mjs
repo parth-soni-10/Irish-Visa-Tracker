@@ -11,7 +11,6 @@ import { buildInsightPages, loadInsightData } from '../tools/insight-pages.mjs';
 import { SNAPSHOT_OFFICES } from '../tools/freshness.mjs';
 import { distinctReports } from '../tools/report-entries.mjs';
 import { buildIndexNowUrls, eligibleDecisionDates, filterIndexNowUrls } from '../tools/indexnow.mjs';
-import { pageFamily, refreshCoverage, renderCoverageDashboard, summariseSearchIntent } from '../tools/coverage-dashboard.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -257,73 +256,5 @@ test("IndexNow covers report permalinks, date pages and growth pages without dup
     'https://irishvisaupdatetracker.pages.dev/help',
     'https://irishvisaupdatetracker.pages.dev/irish-visa-decisions-today',
   ]);
-})();
-  await (async () => {
-  const seed = JSON.parse(await readFile(path.join(ROOT, 'data', 'search-coverage.json'), 'utf8'));
-  const html = renderCoverageDashboard(seed);
-  assert.match(html, /<meta name="robots" content="noindex, follow">/);
-  assert.match(html, /Search coverage dashboard/);
-  assert.match(html, /URL is unknown to Google/);
-  assert.match(html, /Pending/);
-  assert.match(html, /Bing and IndexNow/);
-  assert.match(html, /Cloudflare Web Analytics/);
-  assert.match(html, /Mobile LCP \(p75 \/ p95\)/);
-  assert.match(html, /Core Web Vitals \(p75 \/ p95 \/ p99, human traffic\)/);
-  assert.match(html, /Field gate \(p75 \+ p95\)/);
-  assert.match(html, /Indexing scorecard by engine/);
-  assert.match(html, /By page family/);
-  assert.match(html, /Leading indicators/);
-  assert.match(html, /Manual indexing queue/);
-  assert.match(html, /Office-query pairs/);
-  assert.match(html, /Bing indexed/);
-  assert.match(html, /Office-intent queries landing on the homepage/);
-  assert.match(html, /132/);
-  assert.match(html, /Request indexing/);
-  assert.match(html, /not part of the deployed site/);
-})();
-});
-
-test("leading indicators classify office pages and keep branding narrow (+1 more)", async () => {
-  await (async () => {
-  assert.equal(pageFamily('https://irishvisaupdatetracker.pages.dev/'), 'homepage');
-  assert.equal(pageFamily('/new-delhi-visa-decisions'), 'office');
-  assert.equal(pageFamily('/reports/new-delhi/2026-11-26'), 'report');
-  assert.equal(pageFamily('/data-study'), 'other');
-
-  const intent = summariseSearchIntent({
-    queryPages: [
-      { query: 'delhi ireland embassy visa decisions', page: 'https://tracker.test/new-delhi-visa-decisions', clicks: 2, impressions: 10 },
-      { query: 'irish visa decisions', page: 'https://tracker.test/', clicks: 1, impressions: 20 },
-    ],
-    queries: [
-      { query: 'ireland visa tracking', clicks: 11, impressions: 18 },
-      { query: 'ireland visa tracking weekly decisions', clicks: 2, impressions: 61 },
-    ],
-  }, {
-    engines: [{ engine: 'Bing', indexed: 32 }],
-    families: [{ family: 'Office hub', submitted: 6, google: { indexed: 0 } }],
-  });
-  assert.equal(intent.captured, 2);
-  assert.equal(intent.homepagePairs, 1);
-  assert.equal(intent.officePairs, 1);
-  assert.equal(intent.officeClicks, 2);
-  assert.equal(intent.brandedClicks, 11);
-  assert.equal(intent.nonBrandedClicks, 2);
-  assert.equal(intent.bingIndexed, 32);
-})();
-  await (async () => {
-  const seed = JSON.parse(await readFile(path.join(ROOT, 'data', 'search-coverage.json'), 'utf8'));
-  // No env, and no .dev.vars/.env lookup, so every source is unreachable and
-  // nothing is measured against a live API.
-  const refreshed = await refreshCoverage({ root: ROOT, env: {}, envFiles: false });
-  assert.equal(refreshed.source, 'seed');
-  assert.equal(refreshed.generated_at, seed.generated_at, 'a run that measured nothing must not look fresh');
-  assert.deepEqual(refreshed.gsc, seed.gsc);
-  assert.deepEqual(refreshed.bing, seed.bing);
-  assert.deepEqual(refreshed.cloudflare, seed.cloudflare);
-  const warnings = refreshed.errors.join('\n');
-  assert.match(warnings, /Search Console credentials were not provided/);
-  assert.match(warnings, /Bing Webmaster credentials were not provided/);
-  assert.match(warnings, /CLOUDFLARE_API_TOKEN is not set/);
 })();
 });

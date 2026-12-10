@@ -1912,13 +1912,6 @@ async function main() {
     }
   }
 
-  // styles/coverage.css and data/search-coverage.json only belong to the
-  // search-coverage ops artifact, which is uploaded to the monitoring run
-  // rather than served to visitors.
-  for (const file of ['styles/coverage.css', 'data/search-coverage.json']) {
-    fs.rmSync(path.resolve(distDir, file), { force: true });
-  }
-
   injectLiveSummary();
   injectOfficePages();
   injectOfficeFreshness();

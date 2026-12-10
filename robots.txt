@@ -1,7 +1,7 @@
 # Every published page on this site is meant to be crawled, including the two data landing
 # pages (/daily-summaries and /stamp-1g-processing-dates) and the public JSON files under
-# /data/. The one exception is /search-coverage, an internal weekly snapshot sent with
-# `X-Robots-Tag: noindex` and left out of the sitemap. Nothing else is private, so every
+# /data/. The legacy /search-coverage URLs redirect to /status; they are not separate
+# pages. Nothing else is private, so every
 # crawler - search engines and AI agents alike - may read the rest. The sitemap is below.
 #
 # Markdown alternates (/index.md, /about.md, ...) are the same pages in another format, not

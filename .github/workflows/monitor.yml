@@ -1,44 +1,42 @@
 name: Consolidated Monitor
 
 # One scheduled monitor. The individual jobs keep their existing cadence:
-# uptime/freshness/streams/1G every six hours and on the weekly run, search
-# coverage and the source-contract digest weekly.
+# uptime/freshness/streams/1G every six hours and on the weekly run, and the
+# source-contract digest weekly.
 # Decision alerts stay in alerts.yml; this workflow never runs the
 # decision-alert endpoint.
 #
 # Each check job must fail on a real problem and record nothing itself. The
 # single notify job turns any combination of failed checks into one issue, and
-# the resolve job closes it only when a weekly run proves all three green.
+# the resolve job closes it only when a weekly run proves both green.
 #
 # This workflow was added with a six-hour schedule, but GitHub never created a
 # schedule-triggered run. The explicit hour list is a new cron string so GitHub
 # re-registers the schedule. The uptime job has no schedule guard: it runs on
-# the six-hour watchdog, the weekly checks and manual dispatch. Keep the test in
+# the six-hour watchdog, the weekly run and manual dispatch. Keep the test in
 # sync.
 on:
   workflow_dispatch: {}
   schedule:
     - cron: '17 0,6,12,18 * * *' # uptime, freshness, streams and Stamp 1G
-    - cron: '0 6 * * 1'    # weekly search coverage
+    - cron: '0 6 * * 1'    # weekly source-contract digest
 
 permissions:
   contents: read
 
 # No workflow-wide concurrency group. GitHub keeps only ONE pending run per
 # concurrency group and replaces the older pending one, so a single group would
-# let the 06:17 uptime run cancel the pending weekly coverage run while a
-# 20-minute coverage run holds the group - a skipped check. Every
-# scheduled check here is independent and read-only; the coverage job serialises
-# its data write on its own group instead. If a workflow-level group is ever
-# reintroduced it MUST vary per schedule (`github.event.schedule`) and keep
+# let the 06:17 uptime run cancel the pending weekly digest run while the weekly
+# job holds the group - a skipped check. Every scheduled check here is
+# independent and read-only. If a workflow-level group is ever reintroduced it
+# MUST vary per schedule (`github.event.schedule`) and keep
 # `cancel-in-progress: false`; the monitor contract test enforces that.
 
 jobs:
   uptime:
     name: Uptime, freshness, streams and Stamp 1G
     # Every trigger runs this probe. The weekly run includes it so `resolve`
-    # sees all three checks in one run; the 06:17 watchdog follows 17 minutes
-    # later.
+    # sees both checks in one run; the 06:17 watchdog follows 17 minutes later.
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -113,90 +111,12 @@ jobs:
       - name: Write the digest
         run: node tools/source-contract-digest.mjs
 
-  coverage:
-    name: Weekly search coverage
-    if: github.event_name == 'workflow_dispatch' || github.event.schedule == '0 6 * * 1'
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
-    concurrency:
-      group: data-writer-${{ github.workflow }}-coverage
-      cancel-in-progress: false
-    permissions:
-      contents: write
-      pull-requests: write
-      actions: write
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-
-      - name: Setup Node.js
-        uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
-        with:
-          node-version: '22'
-
-      - name: Install dependencies
-        run: npm ci --ignore-scripts
-
-      # Keep the previous snapshot for the regression comparison. It is
-      # overwritten by the refresh below, so this copy must happen first.
-      - name: Save the previous snapshot
-        run: cp data/search-coverage.json "$RUNNER_TEMP/coverage-before.json"
-
-      # Every source is optional: one that has no credential keeps its seeded
-      # section and adds a warning instead of blocking the others.
-      - name: Refresh Search Console, Bing and Cloudflare snapshot
-        id: refresh
-        env:
-          GSC_SERVICE_ACCOUNT_JSON: ${{ secrets.GSC_SERVICE_ACCOUNT_JSON }}
-          GSC_SITE_URL: ${{ vars.GSC_SITE_URL || 'https://irishvisaupdatetracker.pages.dev/' }}
-          BING_WEBMASTER_API_KEY: ${{ secrets.BING_WEBMASTER_API_KEY }}
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
-        run: node tools/coverage-dashboard.mjs --html="$RUNNER_TEMP/search-coverage.html"
-
-      # The detail view is operational, so it travels with the run instead of
-      # being published on the site. Only the JSON snapshot is committed.
-      - name: Upload the coverage dashboard
-        if: always() && steps.refresh.outcome == 'success'
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
-        with:
-          name: search-coverage-dashboard
-          path: ${{ runner.temp }}/search-coverage.html
-          retention-days: 30
-
-      # Report the regression to the one notify job, but keep the refreshed
-      # dashboard publishable. The job stays failed so the monitor alert fires.
-      - name: Detect coverage regressions
-        run: |
-          set -o pipefail
-          node tools/coverage-alert.mjs \
-            --before "$RUNNER_TEMP/coverage-before.json" \
-            --after data/search-coverage.json \
-            --fail | tee "$RUNNER_TEMP/coverage-alerts.txt"
-
-      - name: Publish the snapshot through the protected gate
-        if: always() && steps.refresh.outcome == 'success'
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: >-
-          bash tools/publish-data-pr.sh
-          "ops: refresh search coverage snapshot"
-          data/search-coverage.json
-
-      # A failed API call must be visible. The script keeps the seed data,
-      # records the error in the dashboard and leaves the run non-zero only
-      # when the dashboard could not be written at all.
-      - name: Show refresh warnings
-        run: |
-          node -e "const d=require('./data/search-coverage.json'); if (d.errors && d.errors.length) for (const e of d.errors) console.warn('warning: '+e);"
-
   notify:
     name: Notify on monitor failure
-    needs: [uptime, contract-digest, coverage]
+    needs: [uptime, contract-digest]
     if: always() && (
       needs.uptime.result == 'failure' ||
-      needs['contract-digest'].result == 'failure' ||
-      needs.coverage.result == 'failure'
+      needs['contract-digest'].result == 'failure'
       )
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -213,7 +133,7 @@ jobs:
           node-version: '22'
 
       # Combine every failed check into one message and one issue. A skipped
-      # check (for example coverage on a non-Monday) is not a failure.
+      # check (for example the weekly digest on a six-hour run) is not a failure.
       - name: Build the failed-check summary
         id: failed
         env:
@@ -232,19 +152,18 @@ jobs:
           ISSUE_TITLE: Monitor failure
         run: node tools/record-failure-issue.mjs
 
-  # Opening an issue is only half the loop. All three checks run together on the
-  # weekly schedule and on manual dispatch, so a green run there proves every
-  # check recovered. A six-hour run has the weekly jobs skipped, and closing on
-  # an uptime-only success would hide a coverage or digest failure from earlier
-  # in the week; requiring all three successes keeps the open list honest.
+  # Opening an issue is only half the loop. Both checks run together on the
+  # weekly schedule and on manual dispatch, so a green run there proves both
+  # checks recovered. A six-hour run has the weekly job skipped, and closing on
+  # an uptime-only success would hide a digest failure from earlier in the week;
+  # requiring both successes keeps the open list honest.
   resolve:
     name: Close the monitor issue on recovery
-    needs: [uptime, contract-digest, coverage]
+    needs: [uptime, contract-digest]
     if: >-
       always() &&
       needs.uptime.result == 'success' &&
-      needs['contract-digest'].result == 'success' &&
-      needs.coverage.result == 'success'
+      needs['contract-digest'].result == 'success'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:

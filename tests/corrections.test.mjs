@@ -160,7 +160,8 @@ test("ledger keeps office, report date, source URL and changed rows (+2 more)", 
   const changedEntry = body.ledger.entries.find((entry) => entry.changed.length > 0);
   assert.ok(changedEntry, 'the real report index has at least one changed row');
   assert.match(changedEntry.report_date, /^\d{4}-\d{2}-\d{2}$/);
-  assert.match(changedEntry.source_url, /^https:\/\/www\.ireland\.ie\//);
+  // Dublin uses irishimmigration.ie, other offices use ireland.ie
+  assert.match(changedEntry.source_url, /^https:\/\/(www\.)?(ireland\.ie|irishimmigration\.ie)\//);
   assert.ok(changedEntry.office_name);
 })();
 });

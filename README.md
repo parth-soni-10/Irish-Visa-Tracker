@@ -94,7 +94,7 @@ Scheduled GitHub Actions cover scraping, Stamp 1G and permit snapshots, the `/wa
 
 ## Monitoring
 
-Sentry was removed. `GET /api/health` is a readiness probe for D1 and static assets, and Pages Functions emit privacy-light JSON request/error logs. Every scheduled check runs on GitHub Actions — nothing on the Cloudflare account uses cron, and there is no monitoring Worker: `monitor.yml` probes production readiness, freshness, stream contracts and Stamp 1G every six hours and runs the weekly search-coverage check. Its single notify job records a failed monitor run in one GitHub issue; `cron-failure-alerts.yml` does the same for the other scheduled workflows. Decision alerts stay separate in `alerts.yml`. See [monitoring](docs/monitoring.md).
+Sentry was removed. `GET /api/health` is a readiness probe for D1 and static assets, and Pages Functions emit privacy-light JSON request/error logs. Every scheduled check runs on GitHub Actions — nothing on the Cloudflare account uses cron, and there is no monitoring Worker: `monitor.yml` probes production readiness, freshness, stream contracts and Stamp 1G every six hours and runs the weekly source-contract digest. Its single notify job records a failed monitor run in one GitHub issue; `cron-failure-alerts.yml` does the same for the other scheduled workflows. Decision alerts stay separate in `alerts.yml`. See [monitoring](docs/monitoring.md).
 
 ## Scope decision: mobile
 

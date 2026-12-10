@@ -353,7 +353,8 @@ Sentry was removed by product decision on 2026-11-12. The supported stack is:
   `tools/replay-source.mjs`; Stamp 1G raw pages are not indexed. They are
   committed for audit but excluded from the published Pages assets.
 - `.github/workflows/monitor.yml` — the consolidated uptime, freshness and
-  weekly coverage monitor, with one `notify` job; there is no monitoring Worker.
+  weekly source-contract digest monitor, with one `notify` job; there is no
+  monitoring Worker.
 - `.github/workflows/alerts.yml` — decision alerts, deliberately separate.
 - `.github/workflows/cron-failure-alerts.yml` — records failed scheduled data and
   decision-alert workflows (not the consolidated monitor) in a GitHub issue.

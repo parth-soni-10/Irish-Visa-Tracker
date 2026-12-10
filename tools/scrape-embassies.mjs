@@ -43,6 +43,7 @@ import { annotateSourceArtifact, archiveSourceArtifact } from './source-artifact
 import { distinctReports, reportSignature } from './report-entries.mjs';
 
 import { isBlockedSourceNote } from './blocked-source.mjs';
+import { scrapeDublin } from './scrape-dublin.mjs';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 // Drills and tests point the tool at a scratch copy; production runs use data/.
 const DATA = process.env.SCRAPE_DATA_DIR
@@ -1097,74 +1098,130 @@ export async function ingestOffice(slug, config, context = {}) {
   let artifactEntry = null;
 
   if (config.kind === 'html') {
-    sourceFile = config.page;
-    const parsed = parseDublin(html);
-    decisions = parsed.decisions;
-    // The site renders the decision table ten rows at a time, so any HTML copy
-    // of it - a browser save, an archive capture, or a live read of a page that
-    // rendered only its first page - can carry one page instead of the table.
-    // Accepting it would publish ten current decisions against a stored 4,848
-    // and mark a blocked office healthy, and the invariants would not see it
-    // because the archive keeps every stored row. Parse before archiving so a
-    // refusal leaves no artifact to replay later. The bar is half the stored
-    // rows, so a genuine recovery that lost a handful of rows still lands.
-    const storedRows = Array.isArray(previous.decisions) ? previous.decisions.length : 0;
-    if (!context.allowSmallerCapture) {
-      const capturedRows = new Set(decisions.map((row) => String(row.number))).size;
-      if (storedRows >= 50 && capturedRows < storedRows * 0.5) {
-        const source = savedPage ? 'saved page' : archiveNote ? 'archive capture' : 'live page';
-        throw new Error(
-          `the ${source} has ${capturedRows} decision rows but the stored snapshot has ${storedRows}; ` +
-          'this looks like one page of the paginated table. ' +
-          (savedPage
-            ? 'Save the page with Ctrl+S ("Webpage, HTML only") so the whole table is in the file, ' +
-              'and check the row count before ingesting. '
-            : 'Check the row count in a browser before ingesting. ') +
-          'If the published table really did collapse, confirm that in the browser and re-run ' +
-          'with --allow-smaller-capture'
-        );
+    // Dublin uses TablePress with DataTables server-side processing.
+    // The HTML only contains the first page (10 rows). Use Playwright to
+    // render the page and extract all rows via the DataTables API.
+    if (slug === 'dublin') {
+      sourceFile = config.page;
+      console.log('[Dublin] Fetching all decisions via Playwright...');
+      const playwrightDecisions = await scrapeDublin();
+      decisions = playwrightDecisions.map(d => ({ number: d.number, decision: d.decision }));
+
+      // Create a minimal HTML artifact for archival (just the page structure)
+      const artifactHtml = `<!DOCTYPE html><html><body><table id="tablepress-22"><thead><tr><th>Application</th><th>Decision</th></tr></thead><tbody>${decisions.map(d => `<tr><td>${d.number}</td><td>${d.decision}</td></tr>`).join('')}</tbody></table></body></html>`;
+      artifactEntry = archiveSourceArtifact({
+        dataDir,
+        office: slug,
+        url: sourceFile,
+        buffer: Buffer.from(artifactHtml, 'utf8'),
+        fetchedAt,
+        contentType: 'text/html',
+      });
+
+      // The Dublin table is a live snapshot; ISD updates it weekly but the page
+      // does not expose a report date, so record when we fetched it.
+      reportDate = fetchedAt.slice(0, 10);
+      if (sameDecisionSet(previous.decisions, previous.report_date, decisions)) {
+        // The list is unchanged, so this capture is a check, not a new report:
+        // keep the stored report date and row dates.
+        reportDate = previous.report_date;
       }
+      sourceFile = config.page;
+      if (archiveNote) note = archiveNote;
+      if (savedPage) {
+        note = `Human-saved copy of ${config.page}, captured ${fetchedAt}; no live request was made.`;
+      }
+      if (!decisions.length) throw new Error('Dublin decision table empty');
+
+      // Also scrape the Dublin visa queue (tablepress-8)
+      const storedQueue = readJSON(path.join(dataDir, 'dublin_queues.json'), {});
+      // The queue table is small and fully rendered in HTML, parse from saved HTML
+      const $queue = cheerio.load(html);
+      const queueParsed = parseDublin(html); // This also parses the queue table
+      const sameQueue = JSON.stringify(storedQueue.categories) === JSON.stringify(queueParsed.queue)
+        && storedQueue.as_of;
+      const queue = {
+        as_of: sameQueue ? storedQueue.as_of : fetchedAt.slice(0, 10),
+        source_url: DUBLIN_QUEUE_URL,
+        categories: queueParsed.queue,
+      };
+      writeJSON(path.join(dataDir, 'dublin_queues.json'), queue);
+      manifestState.dublin_queue = {
+        as_of: queue.as_of,
+        source_url: queue.source_url,
+        categories: queue.categories.length,
+      };
+    } else {
+      // Other HTML offices (if any in future)
+      sourceFile = config.page;
+      const parsed = parseDublin(html);
+      decisions = parsed.decisions;
+      // The site renders the decision table ten rows at a time, so any HTML copy
+      // of it - a browser save, an archive capture, or a live read of a page that
+      // rendered only its first page - can carry one page instead of the table.
+      // Accepting it would publish ten current decisions against a stored 4,848
+      // and mark a blocked office healthy, and the invariants would not see it
+      // because the archive keeps every stored row. Parse before archiving so a
+      // refusal leaves no artifact to replay later. The bar is half the stored
+      // rows, so a genuine recovery that lost a handful of rows still lands.
+      const storedRows = Array.isArray(previous.decisions) ? previous.decisions.length : 0;
+      if (!context.allowSmallerCapture) {
+        const capturedRows = new Set(decisions.map((row) => String(row.number))).size;
+        if (storedRows >= 50 && capturedRows < storedRows * 0.5) {
+          const source = savedPage ? 'saved page' : archiveNote ? 'archive capture' : 'live page';
+          throw new Error(
+            `the ${source} has ${capturedRows} decision rows but the stored snapshot has ${storedRows}; ` +
+            'this looks like one page of the paginated table. ' +
+            (savedPage
+              ? 'Save the page with Ctrl+S ("Webpage, HTML only") so the whole table is in the file, ' +
+                'and check the row count before ingesting. '
+              : 'Check the row count in a browser before ingesting. ') +
+            'If the published table really did collapse, confirm that in the browser and re-run ' +
+            'with --allow-smaller-capture'
+          );
+        }
+      }
+      artifactEntry = archiveSourceArtifact({
+        dataDir,
+        office: slug,
+        url: sourceFile,
+        buffer: Buffer.from(html, 'utf8'),
+        fetchedAt,
+        contentType: pageResponse.headers && pageResponse.headers.get
+          ? pageResponse.headers.get('content-type') || 'text/html'
+          : 'text/html',
+      });
+      // The Dublin table is a live snapshot; ISD updates it weekly but the page
+      // does not expose a report date, so record when we fetched it (or, for an
+      // archive capture, when the archive saw it).
+      reportDate = fetchedAt.slice(0, 10);
+      if (sameDecisionSet(previous.decisions, previous.report_date, decisions)) {
+        // The list is unchanged, so this capture is a check, not a new report:
+        // keep the stored report date and row dates. This applies to a live or
+        // archive read as well as a human-saved page.
+        reportDate = previous.report_date;
+      }
+      sourceFile = config.page;
+      if (archiveNote) note = archiveNote;
+      if (savedPage) {
+        note = `Human-saved copy of ${config.page}, captured ${fetchedAt}; no live request was made.`;
+      }
+      if (!decisions.length) throw new Error('Dublin decision table empty');
+      const storedQueue = readJSON(path.join(dataDir, 'dublin_queues.json'), {});
+      const sameQueue = JSON.stringify(storedQueue.categories) === JSON.stringify(parsed.queue)
+        && storedQueue.as_of;
+      const queue = {
+        as_of: sameQueue ? storedQueue.as_of : fetchedAt.slice(0, 10),
+        source_url: DUBLIN_QUEUE_URL,
+        categories: parsed.queue,
+      };
+      writeJSON(path.join(dataDir, 'dublin_queues.json'), queue);
+      manifestState.dublin_queue = {
+        as_of: queue.as_of,
+        source_url: queue.source_url,
+        categories: queue.categories.length,
+      };
     }
-    artifactEntry = archiveSourceArtifact({
-      dataDir,
-      office: slug,
-      url: sourceFile,
-      buffer: Buffer.from(html, 'utf8'),
-      fetchedAt,
-      contentType: pageResponse.headers && pageResponse.headers.get
-        ? pageResponse.headers.get('content-type') || 'text/html'
-        : 'text/html',
-    });
-    // The Dublin table is a live snapshot; ISD updates it weekly but the page
-    // does not expose a report date, so record when we fetched it (or, for an
-    // archive capture, when the archive saw it).
-    reportDate = fetchedAt.slice(0, 10);
-    if (sameDecisionSet(previous.decisions, previous.report_date, decisions)) {
-      // The list is unchanged, so this capture is a check, not a new report:
-      // keep the stored report date and row dates. This applies to a live or
-      // archive read as well as a human-saved page.
-      reportDate = previous.report_date;
-    }
-    sourceFile = config.page;
-    if (archiveNote) note = archiveNote;
-    if (savedPage) {
-      note = `Human-saved copy of ${config.page}, captured ${fetchedAt}; no live request was made.`;
-    }
-    if (!decisions.length) throw new Error('Dublin decision table empty');
-    const storedQueue = readJSON(path.join(dataDir, 'dublin_queues.json'), {});
-    const sameQueue = JSON.stringify(storedQueue.categories) === JSON.stringify(parsed.queue)
-      && storedQueue.as_of;
-    const queue = {
-      as_of: sameQueue ? storedQueue.as_of : fetchedAt.slice(0, 10),
-      source_url: DUBLIN_QUEUE_URL,
-      categories: parsed.queue,
-    };
-    writeJSON(path.join(dataDir, 'dublin_queues.json'), queue);
-    manifestState.dublin_queue = {
-      as_of: queue.as_of,
-      source_url: queue.source_url,
-      categories: queue.categories.length,
-    };
   } else {
     let link = findLatestFileLink($, config.page, config.kind);
     if (!link) throw new Error('No decision file link found');

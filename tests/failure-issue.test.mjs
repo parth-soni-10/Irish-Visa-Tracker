@@ -22,15 +22,14 @@ const deployed = {
 test('failed-check summary includes only failed monitor jobs', () => {
   const needs = {
     uptime: { result: 'failure' },
-    'contract-digest': { result: 'success' },
-    coverage: { result: 'skipped' }
+    'contract-digest': { result: 'success' }
   };
   assert.deepEqual(summarizeFailedChecks(needs), ['uptime/freshness/1G']);
   assert.equal(formatFailedChecks(summarizeFailedChecks(needs)), 'uptime/freshness/1G');
   assert.equal(CHECK_LABELS.uptime, 'uptime/freshness/1G');
   assert.equal(CHECK_LABELS['contract-digest'], 'source contract digest');
   assert.deepEqual(
-    summarizeFailedChecks({ 'contract-digest': { result: 'failure' }, coverage: { result: 'success' } }),
+    summarizeFailedChecks({ 'contract-digest': { result: 'failure' } }),
     ['source contract digest'],
     'a failed weekly digest must be named in the monitor issue',
   );
@@ -119,13 +118,13 @@ test('a verified deploy closes the open failure issue', () => {
 test('failure issue body names failed checks and the run', () => {
   const body = failureIssueBody({
     workflow: 'Consolidated monitor',
-    failedChecks: 'uptime/freshness/1G, coverage',
+    failedChecks: 'uptime/freshness/1G, source contract digest',
     event: 'schedule',
     runUrl: 'https://example.test/run/1',
     now: new Date('2026-12-03T00:00:00Z')
   });
   assert.match(body, /Consolidated monitor failed\./);
-  assert.match(body, /Failed checks: uptime\/freshness\/1G, coverage/);
+  assert.match(body, /Failed checks: uptime\/freshness\/1G, source contract digest/);
   assert.match(body, /Trigger: schedule/);
   assert.match(body, /Run: https:\/\/example\.test\/run\/1/);
   assert.match(body, /Detected: 2026-12-03 00:00 UTC/);

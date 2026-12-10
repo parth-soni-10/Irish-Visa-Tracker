@@ -10,9 +10,9 @@
   `functions/_router.js`. The Pages app has no separate Worker.
 - Monitoring: GitHub Actions only. `monitor.yml` runs `tools/monitor.mjs` every
   six hours (readiness, per-office freshness, stream contracts, Stamp 1G), and
-  hosts the daily funnel and cost checks, the weekly source-contract digest and
-  weekly coverage; one notify job opens the failure issue and a `resolve` job
-  closes it on a fully green weekly run. `alerts.yml` remains the separate
+  hosts the daily funnel and cost checks and the weekly source-contract digest;
+  one notify job opens the failure issue and a `resolve` job closes it on a
+  fully green weekly run. `alerts.yml` remains the separate
   hourly decision-alert workflow; `cron-failure-alerts.yml` reports other
   failed scheduled workflows, and `tests-failure-alert.yml` reports failed
   `Tests` runs on `main` (the production deploy). There
@@ -118,8 +118,8 @@ not part of the product.
 - `alerts.yml`: hourly decision-alert safety net.
 - `digest.yml`: monthly digest.
 - `track_1g.yml`, `track_permits.yml`: community and queue data.
-- `monitor.yml`: consolidated uptime/freshness, weekly source-contract digest
-  and weekly coverage monitor, with one failure notifier and a resolve job.
+- `monitor.yml`: consolidated uptime/freshness and weekly source-contract
+  digest monitor, with one failure notifier and a resolve job.
 - `perf-field.yml`: weekly Cloudflare field Core Web Vitals gate and snapshot.
 - `replay-archive.yml`: weekly replay of every retained source artifact.
 - `archive-scrub.yml`: monthly checksum, retention and restore test.

@@ -68,7 +68,6 @@ test('raw observations and append-only ledgers are never auto-resolved', () => {
     'data/ocr-review.json',
     'data/search_preview.json',
     'data/search-baseline.json',
-    'data/search-coverage.json',
     'data/known-gaps.json',
     'data/office-transfers.json',
     'refusal-reasons.html',

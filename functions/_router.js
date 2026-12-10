@@ -85,7 +85,7 @@ export const LEGACY_REDIRECTS = new Map([
   ["/comparison.html", "/about#method"],
   ["/vac-transit", "/help#vac"],
   ["/vac-transit.html", "/help#vac"],
-  // The weekly search-coverage dashboard is an ops artifact now, not a page.
+  // The search-coverage dashboard is gone; keep old bookmarks landing on status.
   ["/search-coverage", "/status"],
   ["/search-coverage.html", "/status"],
   ["/community-timelines", "/wait-times"],
@@ -847,7 +847,6 @@ async function handleRequest(request, env, ctx) {
     { path: "/bulk-tools", file: "bulk-tools.html" },
     { path: "/my-case", file: "my-case.html" },
     { path: "/decisions", file: "decisions.html" },
-    { path: "/search-coverage", file: "search-coverage.html" },
   ];
 
   // Quality-gated date archives live in decisions/<YYYY-MM-DD>.html.

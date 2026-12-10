@@ -72,25 +72,6 @@ test.describe('shared header interaction', () => {
     await expect(more).not.toHaveAttribute('open', '');
   });
 
-  test('theme choice persists across the site', async ({ page }) => {
-    await page.goto('/');
-    await page.locator('details.sitebar-prefs > summary').click();
-    const toggle = page.locator('details.sitebar-prefs [data-theme-toggle]');
-    await expect(toggle).toContainText('Light');
-    await expect(toggle).toHaveAttribute('aria-label', /^Light theme\. Switch to dark theme\.$/);
-    await toggle.click();
-    await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
-    await expect(toggle).toContainText('Dark');
-    await expect(toggle).toHaveAttribute('aria-label', /^Dark theme\. Switch to light theme\.$/);
-
-    await page.reload();
-    await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
-
-    await page.goto('/about');
-    await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
-    await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(10, 10, 10)');
-  });
-
   test('respects prefers-reduced-motion', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.goto('/');

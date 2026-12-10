@@ -2,8 +2,8 @@
 
 Sentry was removed from the application; there is no Sentry DSN, SDK or browser
 loader left. One scheduled **Consolidated Monitor** workflow covers uptime,
-freshness, the funnel, search latency and weekly coverage; decision alerts stay
-separate so a monitoring failure cannot suppress them.
+freshness, the funnel and search latency; decision alerts stay separate so a
+monitoring failure cannot suppress them.
 
 ## Readiness endpoint
 
@@ -88,7 +88,6 @@ Actions:
 | Check | Where | Cadence |
 | --- | --- | --- |
 | Readiness, per-office freshness, stream contracts, Stamp 1G | `monitor.yml` → `tools/monitor.mjs` | every six hours |
-| Search coverage | `monitor.yml` → `tools/coverage-dashboard.mjs` + `coverage-alert.mjs` | weekly |
 | Decision alerts | `alerts.yml` → `POST /api/alerts/run` | hourly, separate |
 | Data jobs and the retention purge | `scrape.yml`, `track_1g.yml`, `track_permits.yml` | their own schedules |
 | Failed monitor run | `monitor.yml` notify job | on failure |
@@ -97,9 +96,8 @@ Actions:
 The run log is the persisted record Workers Logs used to hold. The cost of
 that move is cadence: a six-hourly probe cannot see a ten-minute outage, but
 it spends no Cloudflare request, cron or Logpush quota, and `/api/health`
-plus the alert, scrape and failure workflows cover the rest. The four check
-jobs in `monitor.yml` never report on their own: one `notify` job turns any
-combination of failures into one GitHub issue. Decision alerts remain in `alerts.yml`.
+plus the alert, scrape and failure workflows cover the rest. The check jobs in `monitor.yml` never report on their own: one `notify` job
+turns any combination of failures into one GitHub issue. Decision alerts remain in `alerts.yml`.
 
 ## Manual Stamp 1G observation
 
@@ -152,8 +150,8 @@ monitor.
 
 A failed check marks its job failed; the single notify job opens or comments on
 one `Monitor failure` issue with the combined failure, and a `resolve` job
-closes it only on a fully green weekly run (all three checks run together
-there; a six-hour uptime-only success cannot clear the issue). An external
+closes it only on a fully green weekly run (both checks run together there; a
+six-hour uptime-only success cannot clear the issue). An external
 uptime service can watch `/api/health` independently (for example, an HTTP monitor
 every five minutes expecting the body `"status": "healthy"`); no additional
 application code is needed.
@@ -172,7 +170,7 @@ is already red: alerting must not turn one failure into two.
 The consolidated monitor is not listed in `cron-failure-alerts.yml`: its own
 `notify` job is the single notifier for every monitor check, and its `resolve`
 job closes the issue only on a fully green weekly run (a six-hour success
-cannot clear a weekly digest or coverage failure). Both notifiers use
+cannot clear a weekly digest failure). Both notifiers use
 `tools/record-failure-issue.mjs`, and the monitor uses
 `tools/summarize-failed-checks.mjs` for its combined label list.
 

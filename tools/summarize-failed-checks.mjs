@@ -4,16 +4,15 @@
  *
  * The monitor workflow passes `toJSON(needs)` so this stays a pure function
  * instead of embedding the failure expression in shell. Only a failed job
- * contributes to the alert; skipped jobs (for example coverage on a non-Monday)
- * do not.
+ * contributes to the alert; skipped jobs (for example the weekly digest on a
+ * six-hour run) do not.
  */
 import fs from 'node:fs';
 import { pathToFileURL } from 'node:url';
 
 export const CHECK_LABELS = {
   uptime: 'uptime/freshness/1G',
-  'contract-digest': 'source contract digest',
-  coverage: 'coverage'
+  'contract-digest': 'source contract digest'
 };
 
 export function summarizeFailedChecks(needs) {
