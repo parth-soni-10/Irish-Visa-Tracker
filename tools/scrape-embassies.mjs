@@ -1090,6 +1090,7 @@ export async function ingestOffice(slug, config, context = {}) {
   let reportDate = null;
   let status = 'official';
   let note = null;
+  let shortTableNote = null;
   let ocrMetrics = null;
   // Match markers against rendered text: raw HTML puts tags between
   // "Application" and "Decision" in adjacent table cells.
@@ -1100,30 +1101,25 @@ export async function ingestOffice(slug, config, context = {}) {
     sourceFile = config.page;
     const parsed = parseDublin(html);
     decisions = parsed.decisions;
-    // The site renders the decision table ten rows at a time, so any HTML copy
-    // of it - a browser save, an archive capture, or a live read of a page that
-    // rendered only its first page - can carry one page instead of the table.
-    // Accepting it would publish ten current decisions against a stored 4,848
-    // and mark a blocked office healthy, and the invariants would not see it
-    // because the archive keeps every stored row. Parse before archiving so a
-    // refusal leaves no artifact to replay later. The bar is half the stored
-    // rows, so a genuine recovery that lost a handful of rows still lands.
+    // The official Dublin page is a rolling list of its newest decisions, not a
+    // paged full history: its served HTML carries about ten rows and the
+    // rendered page a few more. A short read is therefore normal and must not
+    // be recorded as a failed source. A read with almost no rows is still a
+    // failure, and so is a failed request or a missing table earlier in this
+    // function; those keep the office in the error state. The stored archive
+    // keeps every earlier row, so the visitor's list does not shrink.
     const storedRows = Array.isArray(previous.decisions) ? previous.decisions.length : 0;
-    if (!context.allowSmallerCapture) {
-      const capturedRows = new Set(decisions.map((row) => String(row.number))).size;
-      if (storedRows >= 50 && capturedRows < storedRows * 0.5) {
-        const source = savedPage ? 'saved page' : archiveNote ? 'archive capture' : 'live page';
-        throw new Error(
-          `the ${source} has ${capturedRows} decision rows but the stored snapshot has ${storedRows}; ` +
-          'this looks like one page of the paginated table. ' +
-          (savedPage
-            ? 'Save the page with Ctrl+S ("Webpage, HTML only") so the whole table is in the file, ' +
-              'and check the row count before ingesting. '
-            : 'Check the row count in a browser before ingesting. ') +
-          'If the published table really did collapse, confirm that in the browser and re-run ' +
-          'with --allow-smaller-capture'
-        );
-      }
+    const capturedRows = new Set(decisions.map((row) => String(row.number))).size;
+    if (capturedRows < 5) {
+      throw new Error(
+        `the official Dublin table returned ${capturedRows} decision rows; ` +
+        'the page may not have rendered. Check the source in a browser before ingesting.'
+      );
+    }
+    if (capturedRows < storedRows) {
+      shortTableNote =
+        `The official table lists its newest ${capturedRows} rows; the tracker keeps ` +
+        `${storedRows} stored decisions from earlier reads.`;
     }
     artifactEntry = archiveSourceArtifact({
       dataDir,
@@ -1150,6 +1146,7 @@ export async function ingestOffice(slug, config, context = {}) {
     if (savedPage) {
       note = `Human-saved copy of ${config.page}, captured ${fetchedAt}; no live request was made.`;
     }
+    if (shortTableNote) note = shortTableNote;
     if (!decisions.length) throw new Error('Dublin decision table empty');
     const storedQueue = readJSON(path.join(dataDir, 'dublin_queues.json'), {});
     const sameQueue = JSON.stringify(storedQueue.categories) === JSON.stringify(parsed.queue)
