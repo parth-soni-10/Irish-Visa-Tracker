@@ -2,6 +2,39 @@
   "offices": {
     "new-delhi": [
       {
+        "report_date": "2026-12-09",
+        "fetched_at": "2026-12-10T08:46:20.940Z",
+        "decisions": 46140,
+        "approved": 38624,
+        "refused": 7516,
+        "source_file": "https://www.ireland.ie/5442/20261209_NDVO_Visa_Decisions.ods",
+        "checksum": "2e66aac47bf7fe70",
+        "added": 231,
+        "removed": 0,
+        "changed": [
+          {
+            "number": "84526882",
+            "from": "Refused",
+            "to": "Approved"
+          },
+          {
+            "number": "84551112",
+            "from": "Refused",
+            "to": "Approved"
+          },
+          {
+            "number": "84716022",
+            "from": "Refused",
+            "to": "Approved"
+          },
+          {
+            "number": "84797202",
+            "from": "Refused",
+            "to": "Approved"
+          }
+        ]
+      },
+      {
         "report_date": "2026-12-08",
         "fetched_at": "2026-12-09T08:46:49.339Z",
         "decisions": 45909,
