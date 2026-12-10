@@ -32,6 +32,45 @@ async function read(name) {
   return readFile(new URL(name, ROOT), "utf8");
 }
 
+test("every office page states the counts its stored file holds", async () => {
+  const manifest = JSON.parse(await read("data/data_manifest.json"));
+  const digits = (value) => Number(String(value || "").replace(/[^0-9]/g, ""));
+  for (const page of PAGES) {
+    const html = await read(page.file);
+    const file = JSON.parse(await read(`data/embassy-${page.slug}.json`));
+    const storedRows = Array.isArray(file.decisions) ? file.decisions.length : 0;
+    const record = (manifest.offices || []).find((office) => office.slug === page.slug) || {};
+    const latest = Number(record.decisions);
+    const shownLatest = digits((html.match(/data-office="decisions">([^<]*)/) || [])[1]);
+    assert.equal(
+      shownLatest,
+      latest,
+      `${page.file} shows ${shownLatest} latest decisions; the stored latest file holds ${latest}`,
+    );
+    assert.equal(
+      Number(record.archive_decisions),
+      storedRows,
+      `${page.file}: the manifest says ${record.archive_decisions} stored decisions; data/embassy-${page.slug}.json holds ${storedRows}`,
+    );
+    const archiveText = (html.match(/data-office="archive">([^<]*)/) || [])[1] || "";
+    const archiveCount = archiveText.match(/([0-9,]+)\s+decisions/);
+    if (archiveCount) {
+      assert.equal(
+        digits(archiveCount[1]),
+        storedRows,
+        `${page.file} shows ${digits(archiveCount[1])} stored decisions; data/embassy-${page.slug}.json holds ${storedRows}`,
+      );
+    }
+    if (latest !== storedRows) {
+      assert.match(
+        html,
+        /In the latest (?:official table|file|report)/,
+        `${page.file} shows ${latest} latest decisions beside ${storedRows} stored rows without naming the latest file`,
+      );
+    }
+  }
+});
+
 test("the Dublin page pages through every stored decision, and other offices do not", async () => {
   const html = await read("dublin-visa-decisions.html");
   assert.match(html, /<section id="dublin-decisions" data-office-decisions="dublin" data-office-decisions-src="\/data\/embassy-dublin\.json">/);
