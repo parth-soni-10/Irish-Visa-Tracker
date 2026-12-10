@@ -12,11 +12,11 @@
   "note": "Scanned PDF extracted with poppler+tesseract.js at 300 DPI (4 pages, mean confidence 95.0).",
   "source_sha256": "64c9780c3d5f268f351a2e1bd4537e29b7c83aeebc2a1b50edd00b564668ddc0",
   "ocr_metrics": {
-    "engine": "poppler+tesseract.js",
+    "engine": "poppler+tesseract",
     "dpi": 300,
     "pages": 4,
-    "mean_confidence": 95,
-    "decision_confidence": null,
+    "mean_confidence": 96.54579804878726,
+    "decision_confidence": 95.887745,
     "low_confidence_words": [],
     "low_confidence": false
   },

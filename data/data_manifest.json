@@ -1,30 +1,30 @@
 {
-  "generated_at": "2026-12-09T15:40:31.798Z",
+  "generated_at": "2026-12-10T08:46:42.003Z",
   "offices": [
     {
       "slug": "new-delhi",
       "name": "New Delhi",
       "source_url": "https://www.ireland.ie/en/india/newdelhi/services/visas/processing-times-and-decisions/",
-      "source_file": "https://www.ireland.ie/5438/20261208_NDVO_Visa_Decisions.ods",
+      "source_file": "https://www.ireland.ie/5442/20261209_NDVO_Visa_Decisions.ods",
       "source_name": "Embassy of Ireland, New Delhi",
-      "report_date": "2026-12-08",
-      "as_of": "2026-12-09",
-      "fetched_at": "2026-12-09T08:46:49.339Z",
+      "report_date": "2026-12-09",
+      "as_of": "2026-12-10",
+      "fetched_at": "2026-12-10T08:46:20.940Z",
       "status": "official",
       "note": null,
-      "decisions": 45909,
-      "archive_decisions": 45909,
+      "decisions": 46140,
+      "archive_decisions": 46140,
       "historical_decisions": 0,
       "archive_reports": [
         {
-          "report_date": "2026-12-08",
-          "decisions": 45909
+          "report_date": "2026-12-09",
+          "decisions": 46140
         }
       ],
-      "approved": 38448,
-      "refused": 7461,
-      "corrections": 0,
-      "added": 0
+      "approved": 38624,
+      "refused": 7516,
+      "corrections": 4,
+      "added": 231
     },
     {
       "slug": "beijing",
@@ -316,7 +316,7 @@
       "approved": 113,
       "refused": 19,
       "corrections": 0,
-      "added": 132
+      "added": 0
     },
     {
       "slug": "dublin",
