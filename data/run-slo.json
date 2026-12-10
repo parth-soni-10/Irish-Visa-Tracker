@@ -1,16 +1,16 @@
 {
-  "generated_at": "2026-12-10T08:31:33.233Z",
+  "generated_at": "2026-12-10T08:46:42.087Z",
   "offices": [
     {
       "office": "new-delhi",
-      "due_at": "2026-12-09T00:00:00.000Z",
+      "due_at": "2026-12-10T00:00:00.000Z",
       "overdue": false,
-      "detection_at": "2026-12-09T08:47:08.519Z",
+      "detection_at": "2026-12-10T08:46:42.079Z",
       "detection_hours": 8.8,
-      "first_success_at": "2026-12-09T08:47:08.519Z",
+      "first_success_at": "2026-12-10T08:46:42.079Z",
       "ingest_hours": 8.8,
-      "last_success_at": "2026-12-09T08:46:49.339Z",
-      "last_attempt_at": "2026-12-09T21:33:41.902Z"
+      "last_success_at": "2026-12-10T08:46:20.940Z",
+      "last_attempt_at": "2026-12-10T08:46:42.003Z"
     },
     {
       "office": "beijing",
@@ -21,7 +21,7 @@
       "first_success_at": null,
       "ingest_hours": null,
       "last_success_at": "2026-12-09T08:46:51.418Z",
-      "last_attempt_at": "2026-12-09T21:33:41.902Z"
+      "last_attempt_at": "2026-12-10T08:46:42.003Z"
     },
     {
       "office": "abu-dhabi",
@@ -32,7 +32,7 @@
       "first_success_at": null,
       "ingest_hours": null,
       "last_success_at": "2026-12-04T15:14:57.508Z",
-      "last_attempt_at": "2026-12-09T21:33:41.902Z"
+      "last_attempt_at": "2026-12-10T08:46:42.003Z"
     },
     {
       "office": "abuja",
@@ -43,7 +43,7 @@
       "first_success_at": null,
       "ingest_hours": null,
       "last_success_at": "2026-12-08T13:25:22.765Z",
-      "last_attempt_at": "2026-12-09T21:33:41.902Z"
+      "last_attempt_at": "2026-12-10T08:46:42.003Z"
     },
     {
       "office": "ankara",
@@ -54,7 +54,7 @@
       "first_success_at": null,
       "ingest_hours": null,
       "last_success_at": "2026-12-09T11:59:32.054Z",
-      "last_attempt_at": "2026-12-09T21:33:41.902Z"
+      "last_attempt_at": "2026-12-10T08:46:42.003Z"
     },
     {
       "office": "dublin",
@@ -65,7 +65,7 @@
       "first_success_at": null,
       "ingest_hours": null,
       "last_success_at": "2026-12-09T12:00:33.229Z",
-      "last_attempt_at": "2026-12-09T21:33:41.902Z"
+      "last_attempt_at": "2026-12-10T08:46:42.003Z"
     }
   ],
   "streams": [
