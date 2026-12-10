@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-10T08:46:42.087Z",
+  "generated_at": "2026-12-10T16:52:05.414Z",
   "attempts": [
     {
       "id": "debb4b2a-bb69-49c9-ba35-e23bdc5794f0",
@@ -3381,6 +3381,21 @@
         "decisions": 10,
         "archive_decisions": 4848
       }
+    },
+    {
+      "id": "9969d1c1-7fab-41f4-948b-3a389ac8845e",
+      "stream": "stamp-1g",
+      "office": null,
+      "attempted_at": "2026-12-10T16:52:05.414Z",
+      "source_url": "https://www.irishimmigration.ie/processing-times-and-decisions/",
+      "artifact_sha256": null,
+      "parser_version": null,
+      "outcome": "success",
+      "reason": null,
+      "actor": "parth-soni-10",
+      "run_url": null,
+      "report_date": null,
+      "details": null
     }
   ]
 }
