@@ -48,10 +48,10 @@
   },
   "offices": {
     "embassy-ingest:new-delhi": {
-      "id": "1c64c701-7f37-410e-9051-d7ececf9105c",
+      "id": "94498d87-31aa-46c0-99d7-48b65e99358b",
       "stream": "embassy-ingest",
       "office": "new-delhi",
-      "attempted_at": "2026-12-10T08:46:42.079Z",
+      "attempted_at": "2026-12-10T23:22:48.919Z",
       "source_url": "https://www.ireland.ie/5442/20261209_NDVO_Visa_Decisions.ods",
       "artifact_sha256": null,
       "parser_version": null,
@@ -67,10 +67,10 @@
       }
     },
     "embassy-ingest:beijing": {
-      "id": "56e64731-020a-44fa-8433-e593d6719fba",
+      "id": "bac0d9ee-8219-468d-99b8-6d2d9f8a96b8",
       "stream": "embassy-ingest",
       "office": "beijing",
-      "attempted_at": "2026-12-10T08:46:42.082Z",
+      "attempted_at": "2026-12-10T23:22:48.922Z",
       "source_url": "https://www.ireland.ie/5437/Visa_decision_list_01_Jan_2026_to_08_Dec_2026.ods",
       "artifact_sha256": null,
       "parser_version": null,
@@ -86,10 +86,10 @@
       }
     },
     "embassy-ingest:abu-dhabi": {
-      "id": "790b4171-aa6a-44f3-bc6a-7d2dca8ca3c3",
+      "id": "7629dcb5-2ba6-4dc8-99b0-574287f3e8f4",
       "stream": "embassy-ingest",
       "office": "abu-dhabi",
-      "attempted_at": "2026-12-10T08:46:42.083Z",
+      "attempted_at": "2026-12-10T23:22:48.923Z",
       "source_url": "https://www.ireland.ie/5425/Decisions_for_period_from_29-11-2026_to_04-12-2026.pdf",
       "artifact_sha256": null,
       "parser_version": null,
@@ -105,10 +105,10 @@
       }
     },
     "embassy-ingest:abuja": {
-      "id": "03dcfdf9-0c7d-451d-96b4-b6480f9519fd",
+      "id": "3a6fea9e-727f-4401-966a-df0b565fbb2d",
       "stream": "embassy-ingest",
       "office": "abuja",
-      "attempted_at": "2026-12-10T08:46:42.084Z",
+      "attempted_at": "2026-12-10T23:22:48.925Z",
       "source_url": "https://www.ireland.ie/5436/ApplicationDecisionReport_22.11to06.12.pdf",
       "artifact_sha256": null,
       "parser_version": null,
@@ -124,10 +124,10 @@
       }
     },
     "embassy-ingest:ankara": {
-      "id": "805ec24b-5272-4ff1-bd37-1b9e104b4c11",
+      "id": "979940df-0f2a-4bc9-9b01-8402974b6063",
       "stream": "embassy-ingest",
       "office": "ankara",
-      "attempted_at": "2026-12-10T08:46:42.085Z",
+      "attempted_at": "2026-12-10T23:22:48.937Z",
       "source_url": "https://www.ireland.ie/5441/Ankara_Visa_Decisions_28_November_2026_to_06_December_2026.pdf",
       "artifact_sha256": null,
       "parser_version": null,
@@ -143,20 +143,20 @@
       }
     },
     "embassy-ingest:dublin": {
-      "id": "3927c1b8-e0cb-4e85-98b2-5d1124b9d86e",
+      "id": "88c76041-d879-4b5e-bc85-983a45a54f68",
       "stream": "embassy-ingest",
       "office": "dublin",
-      "attempted_at": "2026-12-10T08:46:42.087Z",
+      "attempted_at": "2026-12-10T23:22:48.938Z",
       "source_url": "https://www.irishimmigration.ie/visa-decisions/",
       "artifact_sha256": null,
       "parser_version": null,
-      "outcome": "source_unavailable",
-      "reason": "the live page has 10 decision rows but the stored snapshot has 4848; this looks like one page of the paginated table. Check the row count in a browser before ingesting. If the published table really did collapse, confirm that in the browser and re-run with --allow-smaller-capture",
+      "outcome": "success",
+      "reason": null,
       "actor": "parth-soni-10",
       "run_url": null,
       "report_date": "2026-12-09",
       "details": {
-        "manifest_status": "error",
+        "manifest_status": "official",
         "decisions": 10,
         "archive_decisions": 4848
       }
