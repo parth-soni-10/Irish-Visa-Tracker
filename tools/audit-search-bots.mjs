@@ -98,9 +98,9 @@ export function defaultAuditPaths(key = findIndexNowKey()) {
     '/sitemap-reports.xml',
     '/sitemap-decisions.xml',
     '/robots.txt',
+    '/all-pages',
     ...PRIORITY_ROUTES,
     '/vfs-tracking',
-    '/all-pages',
   ];
   paths.push(...officeRoutes());
   if (key) paths.push(`/${key}.txt`);
