@@ -126,6 +126,7 @@ export function buildLastmodMap(assetsRoot = ROOT) {
       '/reports',
       '/irish-visa-decision-dates-2026',
       '/page-index',
+      '/decisions-by-office',
     ]) {
       map.set(route, latest);
     }

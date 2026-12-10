@@ -18,6 +18,7 @@ import { buildGrowthPages } from './growth-pages.mjs';
 import { buildMonthlyPages } from './monthly-pages.mjs';
 import { mergePages } from './merge-pages.mjs';
 import { buildHtmlIndex } from './html-index.mjs';
+import { buildDecisionsByOffice } from './decisions-by-office.mjs';
 import { injectTableCitations } from './table-citations.mjs';
 import { injectStatusQuality } from './status-quality.mjs';
 import { injectFeedLinks } from './feed-links.mjs';
@@ -94,6 +95,7 @@ const assetsToCopy = [
   'approved-or-refused.html',
   'methodology.html',
   'decisions.html',
+  'decisions-by-office.html',
 
   'stamp-1g-processing-dates.html',
   'visa-processing-times.html',
@@ -1992,6 +1994,12 @@ async function main() {
 
   const surfaceOg = injectSurfaceOg({ distDir });
   console.log(`Surface OG images: ${surfaceOg.changed}/${surfaceOg.surfaces} page(s) updated.`);
+
+  // Fill the analysis page after the shell is in the tree and before the
+  // sitemap is updated, so its URL survives the lastmod prune.
+  const decisionsByOffice = buildDecisionsByOffice({ assetsRootDir, distDir });
+  console.log(`Decisions by office: ${decisionsByOffice.offices} office(s), ${decisionsByOffice.groups} month group(s), ` +
+    `${decisionsByOffice.hidden} hidden, ${decisionsByOffice.decided.toLocaleString('en-IE')} decided case(s).`);
 
   const lastmod = updateSitemap(
     path.resolve(distDir, 'sitemap.xml'),
