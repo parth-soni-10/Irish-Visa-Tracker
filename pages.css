@@ -1985,10 +1985,11 @@ html[data-theme="dark"] .model-card .model-gate { color: #fbbf24; }
    number that is already in the cell, so it is hidden from assistive tech. */
 .volume-bar {
   display: block;
+  min-width: 120px;
   height: 6px;
   margin-top: 6px;
   border-radius: 99px;
-  background: var(--border);
+  background: var(--border-strong);
   overflow: hidden;
 }
 .volume-bar > span {
