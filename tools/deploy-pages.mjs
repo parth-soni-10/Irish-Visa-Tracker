@@ -17,6 +17,7 @@ import { buildInsightPages } from './insight-pages.mjs';
 import { buildGrowthPages } from './growth-pages.mjs';
 import { buildMonthlyPages } from './monthly-pages.mjs';
 import { mergePages } from './merge-pages.mjs';
+import { buildHtmlIndex } from './html-index.mjs';
 import { injectTableCitations } from './table-citations.mjs';
 import { injectStatusQuality } from './status-quality.mjs';
 import { injectFeedLinks } from './feed-links.mjs';
@@ -1998,6 +1999,9 @@ async function main() {
     distDir,
   );
   console.log(formatLastmodResult(lastmod));
+
+  const htmlIndex = buildHtmlIndex({ distDir });
+  console.log(`HTML index: ${htmlIndex.listed} page(s)${htmlIndex.reason ? ` (${htmlIndex.reason})` : ''}.`);
 
   const sitemapIndex = splitSitemap(distDir, { siteOrigin: SITE_ORIGIN });
   console.log(`Sitemap index: ${sitemapIndex.total} URL(s) — `
