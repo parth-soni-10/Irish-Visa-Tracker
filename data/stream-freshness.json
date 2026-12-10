@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-10T17:58:08.561Z",
+  "generated_at": "2026-12-10T21:03:36.500Z",
   "as_of": "2026-12-10",
   "streams": [
     {
@@ -11,7 +11,7 @@
       "expected_runs_per_day": 7,
       "last_success_at": "2026-12-10T01:02:01.000Z",
       "last_verified_at": "2026-12-10T01:02:01.000Z",
-      "last_attempt_at": "2026-12-10T17:48:45.207Z",
+      "last_attempt_at": "2026-12-10T21:03:36.500Z",
       "next_due_at": "2026-12-17T01:02:01.000Z",
       "age_days": 1,
       "stale": false,
