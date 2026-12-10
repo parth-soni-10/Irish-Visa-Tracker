@@ -129,7 +129,9 @@ jobs:
         run: npx playwright install --with-deps chromium
 
       - name: Probe live, archive and browser paths
-        run: node tools/source-canary.mjs --browser
+        # --strict-browser fails the job when an official page stops loading in
+        # a real browser, and names the page and the HTTP result.
+        run: node tools/source-canary.mjs --browser --strict-browser
 
       - name: Publish canary evidence through the protected gate
         if: always()
