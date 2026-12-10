@@ -550,7 +550,7 @@
       "observation_lag": {
         "sample_size": 4,
         "min_days": 0,
-        "max_days": 0,
+        "max_days": 9,
         "median_days": 0,
         "latest_report_date": "2026-12-09",
         "latest_observed_at": "2026-12-09T15:26:57.388Z",
@@ -563,9 +563,9 @@
           },
           {
             "report_date": "2026-11-30",
-            "observed_at": "2026-11-30T10:19:32.968Z",
+            "observed_at": "2026-12-09T15:26:57.388Z",
             "backfilled": false,
-            "lag_days": 0
+            "lag_days": 9
           },
           {
             "report_date": "2026-11-23",

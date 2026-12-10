@@ -1103,19 +1103,42 @@ export async function ingestOffice(slug, config, context = {}) {
     // render the page and extract all rows via the DataTables API.
     if (slug === 'dublin') {
       sourceFile = config.page;
-      console.log('[Dublin] Fetching all decisions via Playwright...');
-      const playwrightDecisions = await scrapeDublin();
-      decisions = playwrightDecisions.map(d => ({ number: d.number, decision: d.decision }));
+      const parsedDublin = parseDublin(html);
+      const usingStoredHtml = Boolean(savedPage || archiveNote);
+      if (usingStoredHtml) {
+        decisions = parsedDublin.decisions;
+        const storedRows = Array.isArray(previous.decisions) ? previous.decisions.length : 0;
+        const capturedRows = new Set(decisions.map((row) => String(row.number))).size;
+        if (!context.allowSmallerCapture && storedRows >= 50 && capturedRows < storedRows * 0.5) {
+          const source = savedPage ? 'saved page' : 'archive capture';
+          throw new Error(
+            `the ${source} has ${capturedRows} decision rows but the stored snapshot has ${storedRows}; ` +
+            'this looks like one page of the paginated table. ' +
+            (savedPage
+              ? 'Save the page with Ctrl+S ("Webpage, HTML only") so the whole table is in the file. '
+              : '') +
+            'Check the row count in a browser before ingesting. ' +
+            'If the published table really did collapse, confirm that in the browser and re-run ' +
+            'with --allow-smaller-capture'
+          );
+        }
+      } else {
+        console.log('[Dublin] Fetching all decisions via Playwright...');
+        const playwrightDecisions = await scrapeDublin();
+        decisions = playwrightDecisions.map(d => ({ number: d.number, decision: d.decision }));
+      }
 
-      // Create a minimal HTML artifact for archival (just the page structure)
-      const artifactHtml = `<!DOCTYPE html><html><body><table id="tablepress-22"><thead><tr><th>Application</th><th>Decision</th></tr></thead><tbody>${decisions.map(d => `<tr><td>${d.number}</td><td>${d.decision}</td></tr>`).join('')}</tbody></table></body></html>`;
+      // Archive the page that was actually fetched. Never build a table from
+      // parsed rows and call it source evidence.
       artifactEntry = archiveSourceArtifact({
         dataDir,
         office: slug,
         url: sourceFile,
-        buffer: Buffer.from(artifactHtml, 'utf8'),
+        buffer: Buffer.from(html, 'utf8'),
         fetchedAt,
-        contentType: 'text/html',
+        contentType: pageResponse.headers && pageResponse.headers.get
+          ? pageResponse.headers.get('content-type') || 'text/html'
+          : 'text/html',
       });
 
       // The Dublin table is a live snapshot; ISD updates it weekly but the page
@@ -1126,18 +1149,15 @@ export async function ingestOffice(slug, config, context = {}) {
         // keep the stored report date and row dates.
         reportDate = previous.report_date;
       }
-      sourceFile = config.page;
       if (archiveNote) note = archiveNote;
       if (savedPage) {
         note = `Human-saved copy of ${config.page}, captured ${fetchedAt}; no live request was made.`;
       }
       if (!decisions.length) throw new Error('Dublin decision table empty');
 
-      // Also scrape the Dublin visa queue (tablepress-8)
+      // Also scrape the Dublin visa queue (tablepress-8).
       const storedQueue = readJSON(path.join(dataDir, 'dublin_queues.json'), {});
-      // The queue table is small and fully rendered in HTML, parse from saved HTML
-      const $queue = cheerio.load(html);
-      const queueParsed = parseDublin(html); // This also parses the queue table
+      const queueParsed = parsedDublin;
       const sameQueue = JSON.stringify(storedQueue.categories) === JSON.stringify(queueParsed.queue)
         && storedQueue.as_of;
       const queue = {

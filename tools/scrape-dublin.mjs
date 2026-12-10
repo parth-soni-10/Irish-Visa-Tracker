@@ -129,107 +129,10 @@ export async function scrapeDublinWithPlaywright() {
 }
 
 /**
- * Alternative: Scrape by clicking through pagination.
- * Used as fallback if DataTables API approach fails.
- */
-export async function scrapeDublinByPagination() {
-  const browser = await chromium.launch({
-    headless: true,
-    args: ['--no-sandbox', '--disable-setuid-sandbox'],
-  });
-
-  try {
-    const context = await browser.newContext({
-      userAgent: UA,
-      viewport: { width: 1280, height: 720 },
-    });
-
-    const page = await context.newPage();
-
-    await page.goto(DUBLIN_URL, {
-      waitUntil: 'networkidle',
-      timeout: 60000,
-    });
-
-    await page.waitForSelector('#tablepress-22', { timeout: 30000 });
-    await page.waitForTimeout(3000);
-
-    const decisions = [];
-    let hasNextPage = true;
-    let pageNum = 0;
-
-    while (hasNextPage && pageNum < 500) { // Safety limit
-      pageNum++;
-
-      // Extract current page data
-      const pageData = await page.evaluate(() => {
-        const table = document.querySelector('#tablepress-22');
-        if (!table) return [];
-
-        const rows = [];
-        const tbody = table.querySelector('tbody');
-        if (!tbody) return rows;
-
-        tbody.querySelectorAll('tr').forEach(tr => {
-          const cells = tr.querySelectorAll('td');
-          if (cells.length >= 2) {
-            rows.push({
-              number: cells[0].textContent.trim(),
-              decision: cells[1].textContent.trim(),
-            });
-          }
-        });
-        return rows;
-      });
-
-      for (const row of pageData) {
-        const number = String(row.number || '').replace(/\D/g, '').trim();
-        const decision = validDecision(row.decision);
-        if (/^\d{6,}$/.test(number) && decision) {
-          decisions.push({ number, decision });
-        }
-      }
-
-      // Check for next page button
-      const nextButton = await page.$('#tablepress-22_next:not(.disabled)');
-      if (nextButton) {
-        await nextButton.click();
-        await page.waitForTimeout(1000); // Wait for AJAX to load next page
-      } else {
-        hasNextPage = false;
-      }
-    }
-
-    // Deduplicate
-    const byNumber = new Map();
-    for (const row of decisions) {
-      byNumber.set(row.number, row.decision);
-    }
-
-    const uniqueDecisions = [...byNumber.entries()].map(([number, decision]) => ({
-      number,
-      decision,
-    }));
-
-    console.log(`[Dublin Pagination] Extracted ${uniqueDecisions.length} unique decisions after ${pageNum} pages`);
-
-    return uniqueDecisions;
-
-  } finally {
-    await browser.close();
-  }
-}
-
-/**
- * Main entry point - tries DataTables API first, falls back to pagination.
+ * Main entry point for the DataTables pagination path.
  */
 export async function scrapeDublin() {
-  try {
-    return await scrapeDublinWithPlaywright();
-  } catch (error) {
-    console.warn(`[Dublin] DataTables API approach failed: ${error.message}, trying pagination...`);
-    return await scrapeDublinByPagination();
-  }
+  return scrapeDublinWithPlaywright();
 }
 
 // Allow running directly for testing
