@@ -493,6 +493,32 @@
       <p class="small-note date-links" data-report-dates="dublin"><a href="/decisions">All dates in the archive</a></p>
       <p class="small-note">Approval rate is approved decisions divided by the decisions in that report. The latest official file table above remains the authority for the current counts. <a href="/reports/dublin">Open the full Dublin report archive</a> for every dated report with its checksum and official file.</p>
     </section>
+    <section id="dublin-decisions" data-office-decisions="dublin" data-office-decisions-src="/data/embassy-dublin.json">
+      <h2>All Dublin decisions in the stored list</h2>
+      <p>The official Dublin table publishes only its newest rows. The tracker also keeps the rows it read from earlier files, and this list shows every one of them. <strong data-office-decisions-summary>The list loads from the public Dublin data file.</strong></p>
+      <p class="small-note">Newest first. A number that is missing is <strong>not a refusal</strong>.</p>
+      <div class="office-decisions-controls">
+        <button type="button" class="btn" data-office-decisions-start>Load the list</button>
+        <label class="office-decisions-size">Rows per page
+          <select data-office-decisions-size>
+            <option value="50">50</option>
+            <option value="100" selected>100</option>
+            <option value="250">250</option>
+            <option value="500">500</option>
+          </select>
+        </label>
+        <span class="note2" data-office-decisions-count aria-live="polite"></span>
+      </div>
+      <noscript><p class="small-note">JavaScript is off, so the paged list cannot open. Read <a href="/data/embassy-dublin.json">the Dublin data file</a> instead.</p></noscript>
+      <div class="table-wrap" role="region" aria-label="Stored Dublin decisions, newest first" tabindex="0" hidden data-office-decisions-table>
+        <table class="office-table">
+          <caption>Every stored Dublin decision, newest first.</caption>
+          <thead><tr><th scope="col">Decision date</th><th scope="col">Application number</th><th scope="col">Decision</th></tr></thead>
+          <tbody data-office-decisions-rows></tbody>
+        </table>
+      </div>
+      <div class="office-decisions-more" data-office-decisions-more></div>
+    </section>
 
     <section>
       <h2>Which applications are handled by Dublin</h2>
@@ -651,5 +677,6 @@
   <script src="/scripts/public-channel.js" defer></script>
   <script src="/site-chrome.js" defer></script>
   <script src="/scripts/time-mode.js" defer></script>
+  <script src="/scripts/office-decisions.js" defer></script>
 </body>
 </html>
