@@ -34,8 +34,11 @@
   The publisher refreshes generated output for a data branch before the first
   push, syncs current main, then merges the PR after the required checks pass.
   It approves the token-created `pull_request` run when GitHub marks it
-  `action_required`; it never uses `workflow_dispatch`, whose checks are not
-  eligible for branch protection. A failed refresh or raw-data sync stops the
+  `action_required`; the PR gate is never a `workflow_dispatch`, whose checks
+  are not eligible for branch protection. After the merge it dispatches Tests
+  with `deploy_only=true`: the PR gate tested the same tree, so main skips the
+  duplicate `test` and `chrome` jobs, builds in the deploy job, and still runs
+  the artifact compare, smoke and canary guards. A failed refresh or raw-data sync stops the
   publish and the pre-merge branch/PR is retained for review. A `DATA_WRITER_TOKEN` (PAT with
   repo scope) can be set as a fallback for the PR authoring token; otherwise
   `GITHUB_TOKEN` is used. Direct pushes to main are blocked by branch protection.

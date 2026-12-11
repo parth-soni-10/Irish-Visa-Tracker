@@ -144,7 +144,7 @@ test('the publisher approves, checks, merges and deploys', () => {
   assert.match(script, /queued\//);
   assert.match(script, /gh run watch[\s\S]*--exit-status/);
   assert.match(script, /gh pr merge[\s\S]*--squash/);
-  assert.match(script, /gh workflow run Tests[\s\S]*--ref main/);
+  assert.match(script, /gh workflow run Tests[\s\S]*--ref main[\s\S]*-f deploy_only=true/);
   assert.match(script, /gh run list[\s\S]*--event pull_request[\s\S]*--commit/);
   assert.doesNotMatch(script, /dispatch_tests|data_pr/);
   assert.match(script, /main advanced/);

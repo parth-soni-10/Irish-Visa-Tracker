@@ -164,7 +164,9 @@ test('the Tests workflow keeps two required PR checks and the deep suites', () =
   }
   assert.doesNotMatch(tests, /^\s{2}preview:/m, 'preview deployment belongs in preview.yml');
 
-  assert.doesNotMatch(jobBlock('test'), /^    if:/m, 'the fast test job must run on every event');
+  const testIf = jobBlock('test').split('\n').find((line) => line.trim().startsWith('if:')) || '';
+  assert.match(testIf, /!inputs\.deploy_only/, 'only a data publish may skip the duplicate test job');
+  assert.doesNotMatch(testIf, /github\.event_name/, 'the test job must still run on every event except deploy_only');
   assert.match(jobBlock('chrome'), /^    if:.*github\.event_name == 'pull_request'/m, 'chrome must remain a PR check');
   assert.match(
     jobBlock('chrome').split('\n').find((line) => line.trim().startsWith('if:')) || '',

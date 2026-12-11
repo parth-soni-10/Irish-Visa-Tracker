@@ -23,7 +23,10 @@ const BASE = String(
 const DIST = path.resolve(process.env.VERIFY_DIST_DIR || '.pages-dist');
 const COMMIT = String(process.env.VERIFY_COMMIT || process.env.GITHUB_SHA || '').trim();
 const TIMEOUT_MS = Number(process.env.VERIFY_TIMEOUT_MS || 300000);
-const INTERVAL_MS = Number(process.env.VERIFY_INTERVAL_MS || 10000);
+// Poll the build marker often: the upload usually serves the new commit within
+// a second or two. The old ten-second sleep added up to 30 seconds to every
+// deploy after the page was already live. The retry count is unchanged.
+const INTERVAL_MS = Number(process.env.VERIFY_INTERVAL_MS || 2000);
 const ATTEMPTS = Math.max(1, Number(process.env.VERIFY_ATTEMPTS || 3) || 3);
 
 function sleep(ms) {

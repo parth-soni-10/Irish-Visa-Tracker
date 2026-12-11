@@ -23,6 +23,24 @@ function argValue(name, fallback) {
 }
 
 const BASE = argValue('--base', process.env.LINKS_BASE_URL || 'http://127.0.0.1:8788').replace(/\/+$/, '');
+const CONCURRENCY = Math.max(1, Number(process.env.LINKS_CONCURRENCY || 8) || 8);
+
+/** Run an async worker over every item, with at most `limit` in flight. The
+ *  results keep the input order, so the failure list stays deterministic. */
+export async function mapLimit(items, limit, worker) {
+  const results = new Array(items.length);
+  let next = 0;
+  const runners = Array.from({ length: Math.min(limit, items.length) }, async () => {
+    for (;;) {
+      const index = next;
+      next += 1;
+      if (index >= items.length) return;
+      results[index] = await worker(items[index], index);
+    }
+  });
+  await Promise.all(runners);
+  return results;
+}
 
 function internalTarget(href) {
   if (!href || !href.startsWith('/') || href.startsWith('//')) return null;
@@ -54,17 +72,21 @@ async function main() {
   const failures = [];
   const targets = [...links.keys()].sort();
 
-  for (const target of targets) {
-    let response;
+  // Fetch in small batches instead of one at a time. The CI chrome gate is the
+  // long pole before a data merge, and this check was 200+ serial requests.
+  // Every target is still requested and every failure is still reported.
+  const results = await mapLimit(targets, CONCURRENCY, async (target) => {
     try {
-      response = await fetch(BASE + target, { redirect: 'follow' });
+      const response = await fetch(BASE + target, { redirect: 'follow' });
+      return response.status >= 400
+        ? `${target}: HTTP ${response.status} (linked from ${[...links.get(target)].join(', ')})`
+        : null;
     } catch (error) {
-      failures.push(`${target}: request failed (${error.message})`);
-      continue;
+      return `${target}: request failed (${error.message})`;
     }
-    if (response.status >= 400) {
-      failures.push(`${target}: HTTP ${response.status} (linked from ${[...links.get(target)].join(', ')})`);
-    }
+  });
+  for (const failure of results) {
+    if (failure) failures.push(failure);
   }
 
   // A skip link that points at a missing id is just as broken as a missing page.
@@ -89,7 +111,10 @@ async function main() {
   console.log(`Internal links OK: ${targets.length} unique target(s) across ${pages.length} page(s).`);
 }
 
-main().catch((error) => {
-  console.error('Link check failed: ' + error.message);
-  process.exitCode = 1;
-});
+const isMain = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
+if (isMain) {
+  main().catch((error) => {
+    console.error('Link check failed: ' + error.message);
+    process.exitCode = 1;
+  });
+}
