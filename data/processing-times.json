@@ -5,6 +5,16 @@
     "new-delhi": {
       "name": "New Delhi",
       "reference": { "category": "Visit", "low_weeks": 6, "high_weeks": 8, "text": "6-8 weeks" },
+      "history": [
+        {
+          "recorded_at": "2026-12-11",
+          "source_updated": "2026-11-05",
+          "category": "Visit",
+          "text": "6-8 weeks",
+          "low_weeks": 6,
+          "high_weeks": 8
+        }
+      ],
       "categories": [
         { "name": "Employment - Category A", "text": "4-6 weeks" },
         { "name": "Employment - Category B", "text": "8-10 weeks" },
@@ -19,6 +29,16 @@
     "beijing": {
       "name": "Beijing",
       "reference": { "category": "Visit", "low_weeks": 4, "high_weeks": 4, "text": "20 working days" },
+      "history": [
+        {
+          "recorded_at": "2026-12-11",
+          "source_updated": "2026-12-11",
+          "category": "Visit",
+          "text": "20 working days",
+          "low_weeks": 4,
+          "high_weeks": 4
+        }
+      ],
       "categories": [
         { "name": "Business / Conference / Event", "text": "10 working days" },
         { "name": "Employment", "text": "30 working days" },
@@ -35,6 +55,16 @@
     "abu-dhabi": {
       "name": "Abu Dhabi",
       "reference": { "category": "Tourist", "low_weeks": 6, "high_weeks": 8, "text": "6-8 weeks" },
+      "history": [
+        {
+          "recorded_at": "2026-12-11",
+          "source_updated": "2026-12-11",
+          "category": "Tourist",
+          "text": "6-8 weeks",
+          "low_weeks": 6,
+          "high_weeks": 8
+        }
+      ],
       "categories": [
         { "name": "Visit family/friend", "text": "6-8 weeks" },
         { "name": "Tourist", "text": "6-8 weeks" },
@@ -49,6 +79,7 @@
     "abuja": {
       "name": "Abuja",
       "reference": null,
+      "history": [],
       "categories": [],
       "note": "Abuja does not publish a current processing time. The embassy advises applying 12 weeks before travel. That is planning advice, not an average.",
       "source_url": "https://www.ireland.ie/en/nigeria/abuja/services/visas/weekly-decision-reports/",
@@ -57,6 +88,16 @@
     "ankara": {
       "name": "Ankara",
       "reference": { "category": "Visit", "low_weeks": 6, "high_weeks": 8, "text": "6-8 weeks" },
+      "history": [
+        {
+          "recorded_at": "2026-12-11",
+          "source_updated": "2026-12-11",
+          "category": "Visit",
+          "text": "6-8 weeks",
+          "low_weeks": 6,
+          "high_weeks": 8
+        }
+      ],
       "categories": [
         { "name": "Visit", "text": "6-8 weeks" },
         { "name": "Business / Conference", "text": "6-8 weeks" },
@@ -70,6 +111,7 @@
     "dublin": {
       "name": "Dublin",
       "reference": null,
+      "history": [],
       "categories": [],
       "note": "Dublin publishes queue dates, not a processing time in weeks.",
       "queue_url": "https://www.irishimmigration.ie/visa-decisions/",

@@ -881,6 +881,8 @@ ${schemaFor(office)}
 
     ${answerBlock(office)}
 
+    <p class="office-when"><a class="btn primary" href="/when-will-i-hear-${office.slug}">When will I hear from ${office.name}?</a> <span class="small-note">Official time, recorded history, four-week output and a date calculator.</span></p>
+
     ${stats(office)}
     <p class="small-note">${content(office.historyHtml, f)}</p>
 
