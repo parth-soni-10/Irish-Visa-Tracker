@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-10T21:03:36.500Z",
+  "generated_at": "2026-12-11T03:43:28.394Z",
   "offices": [
     {
       "office": "new-delhi",
@@ -10,7 +10,7 @@
       "first_success_at": "2026-12-10T08:46:42.079Z",
       "ingest_hours": 8.8,
       "last_success_at": "2026-12-10T08:46:20.940Z",
-      "last_attempt_at": "2026-12-10T19:04:34.224Z"
+      "last_attempt_at": "2026-12-10T23:22:48.845Z"
     },
     {
       "office": "beijing",
@@ -21,7 +21,7 @@
       "first_success_at": null,
       "ingest_hours": null,
       "last_success_at": "2026-12-09T08:46:51.418Z",
-      "last_attempt_at": "2026-12-10T19:04:34.224Z"
+      "last_attempt_at": "2026-12-10T23:22:48.845Z"
     },
     {
       "office": "abu-dhabi",
@@ -32,7 +32,7 @@
       "first_success_at": null,
       "ingest_hours": null,
       "last_success_at": "2026-12-04T15:14:57.508Z",
-      "last_attempt_at": "2026-12-10T19:04:34.224Z"
+      "last_attempt_at": "2026-12-10T23:22:48.845Z"
     },
     {
       "office": "abuja",
@@ -43,7 +43,7 @@
       "first_success_at": null,
       "ingest_hours": null,
       "last_success_at": "2026-12-08T13:25:22.765Z",
-      "last_attempt_at": "2026-12-10T19:04:34.224Z"
+      "last_attempt_at": "2026-12-10T23:22:48.845Z"
     },
     {
       "office": "ankara",
@@ -54,7 +54,7 @@
       "first_success_at": null,
       "ingest_hours": null,
       "last_success_at": "2026-12-09T11:59:32.054Z",
-      "last_attempt_at": "2026-12-10T19:04:34.224Z"
+      "last_attempt_at": "2026-12-10T23:22:48.845Z"
     },
     {
       "office": "dublin",
@@ -65,13 +65,13 @@
       "first_success_at": null,
       "ingest_hours": null,
       "last_success_at": "2026-12-09T12:00:33.229Z",
-      "last_attempt_at": "2026-12-10T19:04:34.224Z"
+      "last_attempt_at": "2026-12-10T23:22:48.845Z"
     }
   ],
   "streams": [
     {
       "stream": "stamp-1g",
-      "due_at": "2026-12-17T01:02:01.000Z",
+      "due_at": "2026-12-18T00:37:45.000Z",
       "status": "ok",
       "detection_at": null,
       "detection_hours": null,
@@ -80,7 +80,7 @@
     },
     {
       "stream": "work-permits",
-      "due_at": "2026-12-11T17:58:08.561Z",
+      "due_at": "2026-12-12T00:44:20.695Z",
       "status": "ok",
       "detection_at": null,
       "detection_hours": null,
