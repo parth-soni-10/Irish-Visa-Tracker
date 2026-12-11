@@ -1,0 +1,80 @@
+{
+  "checked": "2026-12-11",
+  "note": "Official usual first-instance times quoted from each office. The home watch panel uses the visit or tourist row because the form does not ask for a visa type. Times are usual, not guaranteed.",
+  "offices": {
+    "new-delhi": {
+      "name": "New Delhi",
+      "reference": { "category": "Visit", "low_weeks": 6, "high_weeks": 8, "text": "6-8 weeks" },
+      "categories": [
+        { "name": "Employment - Category A", "text": "4-6 weeks" },
+        { "name": "Employment - Category B", "text": "8-10 weeks" },
+        { "name": "Join Family", "text": "12 months" },
+        { "name": "Study", "text": "4-8 weeks" },
+        { "name": "Business / Conference / Event", "text": "4 weeks" },
+        { "name": "Visit", "text": "6-8 weeks" }
+      ],
+      "source_url": "https://www.ireland.ie/en/india/newdelhi/services/visas/processing-times-and-decisions/",
+      "source_updated": "2026-11-05"
+    },
+    "beijing": {
+      "name": "Beijing",
+      "reference": { "category": "Visit", "low_weeks": 4, "high_weeks": 4, "text": "20 working days" },
+      "categories": [
+        { "name": "Business / Conference / Event", "text": "10 working days" },
+        { "name": "Employment", "text": "30 working days" },
+        { "name": "Join family", "text": "up to 12 months" },
+        { "name": "Study (third level)", "text": "20 working days" },
+        { "name": "Study (English language)", "text": "60 working days" },
+        { "name": "Visit", "text": "20 working days" },
+        { "name": "Visit (ADS)", "text": "5-10 working days" },
+        { "name": "Other", "text": "10 working days" }
+      ],
+      "source_url": "https://www.ireland.ie/en/china/beijing/services/visas/visa-decisions/",
+      "source_updated": "2026-12-11"
+    },
+    "abu-dhabi": {
+      "name": "Abu Dhabi",
+      "reference": { "category": "Tourist", "low_weeks": 6, "high_weeks": 8, "text": "6-8 weeks" },
+      "categories": [
+        { "name": "Visit family/friend", "text": "6-8 weeks" },
+        { "name": "Tourist", "text": "6-8 weeks" },
+        { "name": "Business / Conference", "text": "about 4 weeks" },
+        { "name": "Employment", "text": "4-8 weeks" },
+        { "name": "Study", "text": "4-8 weeks" },
+        { "name": "Join Family", "text": "24 months plus" }
+      ],
+      "source_url": "https://www.ireland.ie/en/uae/abudhabi/services/visas/weekly-decision-reports/",
+      "source_updated": "2026-12-11"
+    },
+    "abuja": {
+      "name": "Abuja",
+      "reference": null,
+      "categories": [],
+      "note": "Abuja does not publish a current processing time. The embassy advises applying 12 weeks before travel. That is planning advice, not an average.",
+      "source_url": "https://www.ireland.ie/en/nigeria/abuja/services/visas/weekly-decision-reports/",
+      "source_updated": "2026-12-11"
+    },
+    "ankara": {
+      "name": "Ankara",
+      "reference": { "category": "Visit", "low_weeks": 6, "high_weeks": 8, "text": "6-8 weeks" },
+      "categories": [
+        { "name": "Visit", "text": "6-8 weeks" },
+        { "name": "Business / Conference", "text": "6-8 weeks" },
+        { "name": "Employment", "text": "6-8 weeks" },
+        { "name": "Study", "text": "6-8 weeks" },
+        { "name": "Join Family", "text": "12+ calendar months" }
+      ],
+      "source_url": "https://www.ireland.ie/en/turkiye/ankara/services/visas/weekly-decision-report/",
+      "source_updated": "2026-12-11"
+    },
+    "dublin": {
+      "name": "Dublin",
+      "reference": null,
+      "categories": [],
+      "note": "Dublin publishes queue dates, not a processing time in weeks.",
+      "queue_url": "https://www.irishimmigration.ie/visa-decisions/",
+      "source_url": "https://www.irishimmigration.ie/visa-decisions/",
+      "source_updated": "2026-12-11"
+    }
+  }
+}

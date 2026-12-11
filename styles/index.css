@@ -2054,6 +2054,107 @@
     }
     .export-btn.tu-btn { margin-left: 8px; }
 
+    /* Home watch panel. The number stays in this browser; the panel only reads
+       public files, so it never needs a personalized API response. */
+    #visa-dash .case-watch {
+        max-width: 1176px;
+        margin: 20px auto 8px;
+        padding: 18px;
+        border: 1px solid var(--border);
+        border-radius: var(--r-container);
+        background: var(--surface-raised);
+    }
+    #visa-dash .case-watch-kicker {
+        margin: 0 0 4px;
+        color: var(--green-deep);
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+    }
+    #visa-dash .case-watch h2 { margin: 0 0 6px; font-size: 18px; color: var(--ink); }
+    #visa-dash .case-watch h2:focus { outline: none; }
+    #visa-dash .case-watch-lede { margin: 0 0 14px; max-width: 720px; color: var(--ink-soft); font-size: 13px; line-height: 1.5; }
+    #visa-dash .case-watch-form {
+        display: grid;
+        grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr) minmax(0, 1fr) auto;
+        gap: 12px;
+        align-items: end;
+    }
+    #visa-dash .case-watch-field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+    #visa-dash .case-watch-field label { color: var(--ink-soft); font-size: 12px; font-weight: 600; }
+    #visa-dash .case-watch-field input,
+    #visa-dash .case-watch-field select {
+        width: 100%;
+        min-height: 44px;
+        padding: 9px 11px;
+        border: 1px solid var(--border);
+        border-radius: var(--r-control);
+        background: var(--surface);
+        color: var(--ink);
+        font: inherit;
+        font-size: 13px;
+        box-sizing: border-box;
+    }
+    #visa-dash .case-watch-field input:focus,
+    #visa-dash .case-watch-field select:focus {
+        outline: 2px solid var(--green);
+        outline-offset: 1px;
+        border-color: var(--green);
+    }
+    #visa-dash .case-watch-actions .btn { min-height: 44px; white-space: nowrap; }
+    #visa-dash .case-watch-privacy { grid-column: 1 / -1; margin: 0; color: var(--ink-muted); font-size: 11.5px; line-height: 1.5; }
+    #visa-dash .case-watch-status { grid-column: 1 / -1; margin: 0; min-height: 1.2em; }
+    #visa-dash .case-watch-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+    #visa-dash .case-watch-top h3 { margin: 0; color: var(--ink); font-size: 15px; }
+    #visa-dash .case-watch-forget {
+        min-height: 44px;
+        padding: 8px 12px;
+        border: 1px solid var(--border);
+        border-radius: var(--r-control);
+        background: var(--surface);
+        color: var(--red-text);
+        font: inherit;
+        font-size: 12px;
+        font-weight: 600;
+        cursor: pointer;
+    }
+    #visa-dash .case-watch-forget:hover { border-color: var(--red); }
+    #visa-dash .case-watch-forget:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
+    #visa-dash .case-watch-change {
+        margin: 12px 0 0;
+        padding: 9px 11px;
+        border-left: 3px solid var(--green);
+        border-radius: 0 8px 8px 0;
+        background: var(--green-soft);
+        color: var(--green-text);
+        font-size: 12.5px;
+        font-weight: 600;
+        line-height: 1.5;
+    }
+    #visa-dash .case-watch-facts {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+        gap: 0 18px;
+        margin: 14px 0 0;
+        padding: 0;
+    }
+    #visa-dash .case-watch-facts > div { padding: 10px 0; border-top: 1px solid var(--border); min-width: 0; }
+    #visa-dash .case-watch-facts dt { color: var(--ink-soft); font-size: 11px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; }
+    #visa-dash .case-watch-facts dd { margin: 4px 0 0; color: var(--ink); font-size: 13.5px; line-height: 1.5; }
+    #visa-dash .case-watch-note { display: block; margin-top: 3px; color: var(--ink-muted); font-size: 11.5px; font-weight: 400; line-height: 1.45; }
+    #visa-dash .case-watch-note a { color: inherit; text-decoration: underline; }
+    #visa-dash .case-watch-disclaimer { margin: 14px 0 0; padding-top: 10px; border-top: 1px solid var(--border); color: var(--ink-soft); font-size: 12px; line-height: 1.5; }
+    #visa-dash .case-watch-privacy { margin: 6px 0 0; color: var(--ink-muted); font-size: 11px; }
+    #visa-dash .case-watch-loading { margin: 0; color: var(--ink-soft); font-size: 12.5px; }
+    @media (max-width: 760px) {
+        #visa-dash .case-watch { margin: 16px 12px 8px; padding: 14px; }
+        #visa-dash .case-watch-form { grid-template-columns: 1fr; }
+        #visa-dash .case-watch-actions .btn { width: 100%; }
+        #visa-dash .case-watch-top { flex-direction: column; }
+        #visa-dash .case-watch-forget { width: 100%; }
+    }
+
     /* Checklist tab */
     .checklist-layout { max-width: 720px; }
     .checklist-title { margin: 0 0 4px; font-size: 22px; }
