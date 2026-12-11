@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-11T00:44:20.695Z",
+  "generated_at": "2026-12-11T03:43:28.394Z",
   "attempts": [
     {
       "id": "debb4b2a-bb69-49c9-ba35-e23bdc5794f0",
@@ -3577,6 +3577,21 @@
       "office": null,
       "attempted_at": "2026-12-11T00:44:20.695Z",
       "source_url": "https://enterprise.gov.ie/en/what-we-do/workplace-and-skills/employment-permits/processing-times/",
+      "artifact_sha256": null,
+      "parser_version": null,
+      "outcome": "success",
+      "reason": null,
+      "actor": "parth-soni-10",
+      "run_url": null,
+      "report_date": null,
+      "details": null
+    },
+    {
+      "id": "f34fe74e-bb7a-4b84-9d5a-b0ab2fe7bd93",
+      "stream": "stamp-1g",
+      "office": null,
+      "attempted_at": "2026-12-11T03:43:28.394Z",
+      "source_url": "https://www.irishimmigration.ie/processing-times-and-decisions/",
       "artifact_sha256": null,
       "parser_version": null,
       "outcome": "success",
