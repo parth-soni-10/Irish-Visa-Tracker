@@ -5200,3 +5200,17 @@ html[data-theme='dark'] #visa-dash .results-table time {
   .sitebar-date { font-size: 10px; gap: 4px; }
   .sitebar-menu > summary { padding: 8px 9px; }
 }
+
+/* These selectors are more specific than the older mobile brand rule, which
+   can arrive in the deferred sheet after the inline first-paint rules. */
+@media (max-width: 360px) {
+  html .sitebar .brand { gap: 6px; font-size: 11px; }
+  html .sitebar .brand span {
+    font-size: 11px;
+    letter-spacing: -0.03em;
+    white-space: nowrap;
+  }
+  html .sitebar .brand img { width: 18px; height: 18px; }
+  html .sitebar-date { font-size: 10px; gap: 4px; }
+  html .sitebar-menu > summary { padding: 8px 9px; }
+}
