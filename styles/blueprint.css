@@ -2034,9 +2034,11 @@ main.wrap .office-table tbody tr:nth-child(even) > * { background: var(--bp-pape
   box-shadow: none;
 }
 #visa-dash .bp-home-cover .landing-search .searchbar svg {
-  width: 17px;
-  height: 17px;
-  flex: 0 0 auto;
+  /* One 18px inline icon size across the site, on the text baseline. */
+  width: 18px;
+  height: 18px;
+  flex: 0 0 18px;
+  vertical-align: -0.2em;
   color: var(--bp-muted);
 }
 #visa-dash .bp-home-cover .landing-search .searchbar input {
@@ -4677,4 +4679,23 @@ body #visa-dash .site-freshness {
     min-height: 44px;
     padding-block: 6px;
   }
+}
+
+/* One 18px inline icon, last word. blueprint.css sets the brand mark to 22px
+ * after site-chrome.css, and the hero search glyph resolves to 17px, so the
+ * single-size rule lives here where it outranks both. */
+.sitebar .brand img,
+.sitebar-footer .brand img {
+  width: 18px;
+  height: 18px;
+  flex: 0 0 18px;
+  align-self: center;
+}
+#visa-dash .searchbar > svg,
+#visa-dash .landing-search svg,
+#visa-dash .bp-home-cover .searchbar svg {
+  width: 18px;
+  height: 18px;
+  flex: 0 0 18px;
+  vertical-align: -0.2em;
 }
