@@ -134,6 +134,7 @@
           </tbody>
         </table>
       </div>
+      <p class="small-note" id="stats-minimum">A median, shortest and longest appear only after enough people share an office and visa type.</p>
     </section>
 
     <section id="submit" class="wait-time-form-section">
@@ -187,6 +188,18 @@
         </div>
         <p id="wt-status" class="wait-time-status" aria-live="polite"></p>
       </form>
+
+      <section id="wt-result" class="wait-share-panel" aria-labelledby="wt-result-title" hidden>
+        <div class="wait-share-head">
+          <h3 id="wt-result-title">Your share compared</h3>
+        </div>
+        <div id="wt-result-body" aria-live="polite"></div>
+        <div class="wait-share-controls">
+          <button type="button" class="wait-share-button" id="wt-retry">Check again</button>
+          <button type="button" class="wait-share-button wait-share-remove" id="wt-remove" hidden>Remove saved share</button>
+        </div>
+        <p class="wait-share-privacy">Saved only in this browser. Removing it does not delete the anonymous report already sent. The comparison never puts your wait in the address, the title or analytics.</p>
+      </section>
     </section>
 
     <section class="wait-time-notes">

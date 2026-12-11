@@ -211,6 +211,21 @@ function officialSection(slug, office) {
     </section>`;
 }
 
+function communitySection(slug, office) {
+  const category = office.reference ? office.reference.category : '';
+  return `<section id="community" class="when-community" data-community-wait data-office="${esc(slug)}" data-category="${esc(category)}">
+      <div class="when-community-head">
+        <h2>What people shared</h2>
+        <button type="button" class="when-community-retry" data-community-retry disabled>Checking…</button>
+      </div>
+      <p class="small-note">Anonymous community shares, separate from the official time above. The page never adds or averages the two.</p>
+      <div class="when-community-body" data-community-body aria-live="polite" aria-busy="true">
+        <p>Checking what people shared…</p>
+      </div>
+      <noscript><p class="small-note">Shared figures need JavaScript. The official time above does not.</p></noscript>
+    </section>`;
+}
+
 function windowSection(slug, office) {
   const name = office.name;
   const inputId = `when-date-${slug}`;
@@ -407,6 +422,7 @@ ${schemaFor(slug, office, title, description)}
     <p class="page-lede">${copy.lede}</p>
 
     ${officialSection(slug, office)}
+    ${communitySection(slug, office)}
     ${windowSection(slug, office)}
     ${throughputSection(slug, office, throughput)}
     ${historySection(office, history)}
