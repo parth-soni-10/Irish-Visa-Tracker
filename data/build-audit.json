@@ -3,8 +3,8 @@
     "build",
     "rebuild:pages"
   ],
-  "steps": 24,
-  "writes": 17,
+  "steps": 25,
+  "writes": 18,
   "gates": 4,
   "publishes": 3,
   "ok": true,
@@ -182,6 +182,15 @@
     },
     {
       "script": "rebuild:pages",
+      "command": "node tools/when-pages.mjs --write",
+      "tool": "tools/when-pages.mjs",
+      "role": "write",
+      "exists": true,
+      "duplicate": false,
+      "ok": true
+    },
+    {
+      "script": "rebuild:pages",
       "command": "node tools/insight-pages.mjs --write",
       "tool": "tools/insight-pages.mjs",
       "role": "write",
@@ -226,5 +235,5 @@
       "ok": true
     }
   ],
-  "generated_at": "2026-12-05T13:48:16.860Z"
+  "generated_at": "2026-12-11T18:10:59.777Z"
 }
