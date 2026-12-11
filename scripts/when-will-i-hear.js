@@ -3,7 +3,8 @@
  *
  * It reads the office's own record from the JSON block in the page, then calls
  * EstimateRule — the same file the home watch panel calls. It never contains
- * its own week arithmetic.
+ * its own week arithmetic. The form asks for a visa type and shows a window
+ * only for the type its published figure names.
  */
 (function () {
   'use strict';
@@ -27,6 +28,7 @@
       return;
     }
     var input = form.querySelector('input[type="date"]');
+    var visaSelect = form.querySelector('[data-when-visa]');
     var result = document.querySelector('[data-when-result]');
     if (!input || !result) return;
     var today = new Date().toISOString().slice(0, 10);
@@ -62,14 +64,9 @@
       return weeks.toLocaleString('en-IE', { maximumFractionDigits: 1 }) + ' weeks';
     }
 
+    // The category-to-type map lives in the shared rule, not here.
     function visaTypeForCategory(category) {
-      var value = String(category || '').toLowerCase();
-      if (value.indexOf('visit') > -1 || value.indexOf('tourist') > -1) return 'visit';
-      if (value.indexOf('study') > -1) return 'study';
-      if (value.indexOf('business') > -1) return 'business';
-      if (value.indexOf('employ') > -1) return 'employment';
-      if (value.indexOf('family') > -1) return 'join-family';
-      return 'other';
+      return window.EstimateRule ? window.EstimateRule.visaTypeFor(category) : 'other';
     }
 
     function communityCard(kind, tag, value, note) {
@@ -191,17 +188,24 @@
       loadCommunity();
     }
 
-    function fail(message) {
+    function fail(message, note) {
       input.setAttribute('aria-invalid', 'true');
       result.innerHTML = '<strong>' + esc(message) + '</strong>' +
-        '<span class="when-result-note">Use the date on your receipt or acknowledgement. It cannot be in the future.</span>';
+        '<span class="when-result-note">' + esc(note || 'Use the date on your receipt or acknowledgement. It cannot be in the future.') + '</span>';
       input.focus();
     }
 
     form.addEventListener('submit', function (event) {
       event.preventDefault();
       var value = input.value;
-      if (!window.EstimateRule || !window.EstimateRule.parseDay(value) || value > today) {
+      var visaType = visaSelect ? visaSelect.value : '';
+      if (!window.EstimateRule || !window.EstimateRule.isVisaType(visaType)) {
+        result.innerHTML = '<strong>Choose your visa type.</strong>' +
+          '<span class="when-result-note">The office publishes a different time for each visa type. The page cannot pick one for you.</span>';
+        if (visaSelect) visaSelect.focus();
+        return;
+      }
+      if (!window.EstimateRule.parseDay(value) || value > today) {
         fail('Enter the date you sent your documents.');
         return;
       }
@@ -231,7 +235,20 @@
         return;
       }
 
-      var estimate = window.EstimateRule.windowFor(value, office);
+      var figure = window.EstimateRule.figureFor(office, visaType);
+      var visaText = window.EstimateRule.visaLabel(visaType);
+      if (figure && !figure.matches) {
+        result.innerHTML = '<strong>No window for ' + esc(visaText) + '.</strong>' +
+          '<span class="when-result-note">The only figure this site holds is ' +
+          esc(window.EstimateRule.figureLabel(office, visaType)) + '. That is not a ' + esc(visaText) +
+          ' time, so the page shows no window for ' + esc(visaText) + '. It does not use one visa type\u2019s time for another.</span>' +
+          '<span class="when-result-note">The official page lists every category. Same rule as the home watch panel. Source: <a href="' +
+          esc(office.sourceUrl) + '" target="_blank" rel="noopener noreferrer">official ' +
+          esc(office.name) + ' page</a>.</span>';
+        return;
+      }
+
+      var estimate = window.EstimateRule.windowFor(value, office, visaType);
       if (!estimate) {
         fail('The published figure could not be used for that date.');
         return;
@@ -242,8 +259,8 @@
       result.innerHTML = '<strong>' + esc(range) + '</strong>' +
         '<span class="when-result-note">If you sent your documents on ' +
         esc(window.EstimateRule.formatDate(value)) + ', this is the published window of ' +
-        esc(office.reference.text) + ' for a ' + esc(office.reference.category.toLowerCase()) +
-        ' visa. It counts whole weeks from that date; the later date is the top of the published range. It is not a guarantee.</span>' +
+        esc(office.reference.text) + ' for ' + esc(office.reference.category) + ' applications (' + esc(visaText) +
+        '). It counts whole weeks from that date; the later date is the top of the published range. It is not a guarantee.</span>' +
         '<span class="when-result-note">Same rule as the home watch panel. Source: <a href="' +
         esc(office.sourceUrl) + '" target="_blank" rel="noopener noreferrer">official ' +
         esc(office.name) + ' page</a>.</span>';

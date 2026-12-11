@@ -98,6 +98,16 @@ test('every office has a source, and each reference is a valid published range',
   }
 });
 
+test('the watch panel asks for a visa type and labels the figure with it', () => {
+  const index = fs.readFileSync(new URL('../scripts/index.js', import.meta.url), 'utf8');
+  assert.match(index, /id="case-watch-visa"/);
+  assert.match(index, /<option value="visit">Visit \/ Tourist<\/option>/);
+  assert.match(source, /if \(!root\.EstimateRule \|\| !root\.EstimateRule\.isVisaType\(visa\)\)/);
+  assert.match(source, /visa: visa,/);
+  assert.match(source, /rule\.figureLabel\(office, item\.visa\)/);
+  assert.match(source, /The office figure is for ' \+\n        esc\(official\.category\)/);
+});
+
 test('the number is never put in a URL, title, history or analytics call', () => {
   assert.doesNotMatch(source, /document\.title/);
   assert.doesNotMatch(source, /location\./);

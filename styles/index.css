@@ -2077,7 +2077,7 @@
     #visa-dash .case-watch-lede { margin: 0 0 14px; max-width: 720px; color: var(--ink-soft); font-size: 13px; line-height: 1.5; }
     #visa-dash .case-watch-form {
         display: grid;
-        grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr) minmax(0, 1fr) auto;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 0.85fr) minmax(0, 0.9fr) minmax(0, 1fr) auto;
         gap: 12px;
         align-items: end;
     }
@@ -2147,9 +2147,15 @@
     #visa-dash .case-watch-disclaimer { margin: 14px 0 0; padding-top: 10px; border-top: 1px solid var(--border); color: var(--ink-soft); font-size: 12px; line-height: 1.5; }
     #visa-dash .case-watch-privacy { margin: 6px 0 0; color: var(--ink-muted); font-size: 11px; }
     #visa-dash .case-watch-loading { margin: 0; color: var(--ink-soft); font-size: 12.5px; }
+    @media (max-width: 980px) {
+        #visa-dash .case-watch-form { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        #visa-dash .case-watch-actions { grid-column: 1 / -1; }
+    }
     @media (max-width: 760px) {
         #visa-dash .case-watch { margin: 16px 12px 8px; padding: 14px; }
         #visa-dash .case-watch-form { grid-template-columns: 1fr; }
+        #visa-dash .case-watch-field input,
+        #visa-dash .case-watch-field select { font-size: 16px; }
         #visa-dash .case-watch-actions .btn { width: 100%; }
         #visa-dash .case-watch-top { flex-direction: column; }
         #visa-dash .case-watch-forget { width: 100%; }

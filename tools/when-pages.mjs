@@ -19,6 +19,7 @@
 
 import fs from 'node:fs';
 import path from 'node:path';
+import vm from 'node:vm';
 import { fileURLToPath } from 'node:url';
 
 import { writeFileIfChanged } from './write-json.mjs';
@@ -34,6 +35,16 @@ const SITE = SITE_ORIGIN;
 const FIGURES = readJson('data/processing-times.json');
 const REPORTS = readJson('data/reports/index.json').offices || {};
 const DAY = 86400000;
+
+// The visa type names come from the shared browser rule, so the select on each
+// page cannot drift from the rule that reads it.
+const ruleSandbox = { window: {} };
+vm.runInNewContext(
+  fs.readFileSync(path.join(ROOT, 'scripts', 'estimate-rule.js'), 'utf8'),
+  ruleSandbox,
+  { filename: 'scripts/estimate-rule.js' }
+);
+const VISA_OPTIONS = ruleSandbox.window.EstimateRule.visaTypes();
 
 const COPY = {
   'new-delhi': {
@@ -205,7 +216,7 @@ function officialSection(slug, office) {
       <h2 id="official-title">The official published time</h2>
       <p class="when-figure">${esc(office.reference.text)}<span> for a ${esc(office.reference.category)} visa</span></p>
       <p>Published on the office’s own page on <time datetime="${esc(sourceDate)}">${longDate(sourceDate)}</time>. Source: ${sourceLink}.</p>
-      <p class="small-note">This is a usual time, not a guarantee. The window below uses the same ${esc(office.reference.category.toLowerCase())} row as the home watch panel, because the form does not ask for a visa type. Other categories are listed further down.</p>
+      <p class="small-note">This is a usual time, not a guarantee. The window below uses this same ${esc(office.reference.category.toLowerCase())} row as the home watch panel. Pick another visa type and the page says plainly that no window is shown. Other categories are listed further down.</p>
       ${publishedNote}
       ${conversion}
     </section>`;
@@ -229,12 +240,23 @@ function communitySection(slug, office) {
 function windowSection(slug, office) {
   const name = office.name;
   const inputId = `when-date-${slug}`;
+  const visaId = `when-visa-${slug}`;
+  const visaOptions = VISA_OPTIONS
+    .map((type) => `<option value="${esc(type.key)}">${esc(type.label)}</option>`)
+    .join('\n            ');
   const initial = office.reference
-    ? `<p><strong>Pick a date to see the window.</strong></p><p class="when-result-note">It uses the office’s official ${esc(office.reference.category.toLowerCase())} time of ${esc(office.reference.text)}. It is a usual time, not a guarantee.</p>`
-    : `<p><strong>Pick a date.</strong></p><p class="when-result-note">${esc(name)} publishes no official average, so no window can be shown. The page will show the office’s real output instead.</p>`;
-  return `<section id="window">
+    ? `<p><strong>Pick your visa type, then a date.</strong></p><p class="when-result-note">${esc(name)} publishes ${esc(office.reference.text)} for ${esc(office.reference.category)} applications. The page shows a window only for that type. For any other type it says that no window is shown and does not reuse this figure.</p>`
+    : `<p><strong>Pick a date.</strong></p><p class="when-result-note">${esc(name)} publishes no official average, so no window can be shown for any visa type. The page will show the office’s real output instead.</p>`;
+  return `    <section id="window">
       <h2>If you sent your documents on a date</h2>
       <form class="office-search when-form" data-when-form novalidate>
+        <label for="${visaId}">Visa type</label>
+        <div class="office-search-row">
+          <select id="${visaId}" name="visaType" data-when-visa required>
+            <option value="">Select visa type</option>
+            ${visaOptions}
+          </select>
+        </div>
         <label for="${inputId}">Date you sent your documents</label>
         <div class="office-search-row">
           <input id="${inputId}" name="applied" type="date" min="2020-01-01" max="${esc(FIGURES.checked)}" required>
