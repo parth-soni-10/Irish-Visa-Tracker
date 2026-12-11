@@ -17,7 +17,7 @@
 import { ensureSchema } from "./db-schema.js";
 import { readJsonBody } from "./_json-body.js";
 import { checkRateLimit, getClientIp } from "./rate-limit.js";
-import { MIN_SHARES, summarise } from "./_wait-stats.js";
+import { MIN_SHARES, SHARE_LIMIT_PER_DAY, summarise } from "./_wait-stats.js";
 
 const WAIT_TIMES_PATH = "/api/wait-times";
 const WAIT_TIMES_COMPARE_PATH = "/api/wait-times/compare";
@@ -189,6 +189,28 @@ async function handlePost(request, env) {
 
   const { errors, data } = validateSubmission(parsed.body || {});
   if (errors.length) return json({ ok: false, error: errors.join("; ") }, 400);
+
+  // One share per office per day. The browser keeps the first copy of this
+  // rule; this gate is the server-side check. The store has no person-level
+  // key, so the connection is the closest subject D1 can count. A fixed UTC
+  // day keeps the counter durable across isolates.
+  const dayGate = await checkRateLimit(env, {
+    bucket: "wait-share-" + data.office,
+    subject: getClientIp(request),
+    limit: SHARE_LIMIT_PER_DAY,
+    windowSeconds: 86400,
+  });
+  if (!dayGate.allowed) {
+    return json(
+      {
+        ok: false,
+        code: "already-shared-today",
+        error: "You have already shared a wait for this office today. One share per office per day. Try again tomorrow.",
+      },
+      429,
+      { "Retry-After": String(dayGate.retryAfter || 3600) }
+    );
+  }
 
   try {
     await ensureSchema(env.DB);

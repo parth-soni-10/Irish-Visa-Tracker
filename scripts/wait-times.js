@@ -5,6 +5,8 @@
  * The submitted wait is compared by POSTing it to /api/wait-times/compare.
  * It never goes in a URL, a title or an analytics event. The browser keeps a
  * small copy under STORE_KEY so a return visit can show the same comparison.
+ * The browser also remembers which offices were shared today (DAY_KEY) and
+ * refuses a second share for the same office until the next local day.
  */
 
 (function () {
@@ -13,6 +15,7 @@
   const API = '/api/wait-times';
   const COMPARE = API + '/compare';
   const STORE_KEY = 'ivt-wait-share-v1';
+  const DAY_KEY = 'ivt-wait-share-day-v1';
   const OFFICES = {
     'new-delhi': 'New Delhi',
     'beijing': 'Beijing',
@@ -107,6 +110,44 @@
     }
   }
 
+  function localDay() {
+    const now = new Date();
+    return now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0') + '-' + String(now.getDate()).padStart(2, '0');
+  }
+
+  function readShareDays() {
+    try {
+      const value = JSON.parse(localStorage.getItem(DAY_KEY) || '{}');
+      return value && typeof value === 'object' ? value : {};
+    } catch {
+      return {};
+    }
+  }
+
+  function sharedToday(office) {
+    return readShareDays()[office] === localDay();
+  }
+
+  function markSharedToday(office) {
+    const days = readShareDays();
+    const today = localDay();
+    const next = {};
+    // Keep only today's offices: the map stays small and cannot grow forever.
+    for (const key of Object.keys(days)) {
+      if (days[key] === today) next[key] = today;
+    }
+    next[office] = today;
+    try {
+      localStorage.setItem(DAY_KEY, JSON.stringify(next));
+    } catch {
+      // The server-side check still applies when storage is blocked.
+    }
+  }
+
+  function shareLimitText(office) {
+    return `You already shared a wait for ${officeLabel(office)} today. The limit is one share per office per day. You can share again tomorrow.`;
+  }
+
   function removeSavedShare() {
     try {
       localStorage.removeItem(STORE_KEY);
@@ -120,7 +161,7 @@
     document.getElementById('wt-remove').hidden = true;
     setStatus(
       document.getElementById('wt-status'),
-      'Your saved share was removed from this browser. The anonymous report already sent stays in the totals.',
+      'Removed the saved copy from this browser. The anonymous report already sent stays in the totals and cannot be taken back.',
       false
     );
   }
@@ -323,6 +364,11 @@
       return;
     }
 
+    if (sharedToday(data.office)) {
+      setStatus(statusEl, shareLimitText(data.office), true);
+      return;
+    }
+
     btn.disabled = true;
     btn.textContent = 'Submitting…';
     statusEl.className = 'wait-time-status';
@@ -336,11 +382,17 @@
       });
       const result = await res.json().catch(() => null);
       if (!res.ok || !result || !result.ok) {
+        if (result && result.code === 'already-shared-today') {
+          markSharedToday(data.office);
+          setStatus(statusEl, shareLimitText(data.office), true);
+          return;
+        }
         const retryAfter = res.headers.get('Retry-After');
         const message = (result && result.error) || 'Submission failed.';
         throw new Error(retryAfter ? `${message} Try again in ${retryAfter}s.` : message);
       }
 
+      markSharedToday(data.office);
       savedShare = {
         office: data.office,
         visaType: data.visaType,

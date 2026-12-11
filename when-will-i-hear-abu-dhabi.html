@@ -173,7 +173,7 @@
       <h2 id="official-title">The official published time</h2>
       <p class="when-figure">6-8 weeks<span> for a Tourist visa</span></p>
       <p>Published on the office’s own page on <time datetime="2026-12-11">11 December 2026</time>. Source: <a href="https://www.ireland.ie/en/uae/abudhabi/services/visas/weekly-decision-reports/" target="_blank" rel="noopener noreferrer">official Abu Dhabi page</a>.</p>
-      <p class="small-note">This is a usual time, not a guarantee. The window below uses the same tourist row as the home watch panel, because the form does not ask for a visa type. Other categories are listed further down.</p>
+      <p class="small-note">This is a usual time, not a guarantee. The window below uses this same tourist row as the home watch panel. Pick another visa type and the page says plainly that no window is shown. Other categories are listed further down.</p>
 
 
     </section>
@@ -188,9 +188,21 @@
       </div>
       <noscript><p class="small-note">Shared figures need JavaScript. The official time above does not.</p></noscript>
     </section>
-    <section id="window">
+        <section id="window">
       <h2>If you sent your documents on a date</h2>
       <form class="office-search when-form" data-when-form novalidate>
+        <label for="when-visa-abu-dhabi">Visa type</label>
+        <div class="office-search-row">
+          <select id="when-visa-abu-dhabi" name="visaType" data-when-visa required>
+            <option value="">Select visa type</option>
+            <option value="study">Study</option>
+            <option value="visit">Visit / Tourist</option>
+            <option value="business">Business / Conference</option>
+            <option value="employment">Employment / Work</option>
+            <option value="join-family">Join Family</option>
+            <option value="other">Other</option>
+          </select>
+        </div>
         <label for="when-date-abu-dhabi">Date you sent your documents</label>
         <div class="office-search-row">
           <input id="when-date-abu-dhabi" name="applied" type="date" min="2020-01-01" max="2026-12-11" required>
@@ -198,7 +210,7 @@
         </div>
         <p class="small-note">Use the date on your receipt or acknowledgement, not the date you attended a VFS centre.</p>
       </form>
-      <div class="when-result" data-when-result role="status" aria-live="polite"><p><strong>Pick a date to see the window.</strong></p><p class="when-result-note">It uses the office’s official tourist time of 6-8 weeks. It is a usual time, not a guarantee.</p></div>
+      <div class="when-result" data-when-result role="status" aria-live="polite"><p><strong>Pick your visa type, then a date.</strong></p><p class="when-result-note">Abu Dhabi publishes 6-8 weeks for Tourist applications. The page shows a window only for that type. For any other type it says that no window is shown and does not reuse this figure.</p></div>
       <noscript><p class="small-note">JavaScript is needed for the date window. The official figure and the four-week count above do not need it.</p></noscript>
       <p class="small-note">Where the number comes from: the official Abu Dhabi page, which publishes 6-8 weeks for a tourist visa. The page counts whole weeks from your date.</p>
     </section>

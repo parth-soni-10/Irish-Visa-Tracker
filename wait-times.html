@@ -139,7 +139,7 @@
 
     <section id="submit" class="wait-time-form-section">
       <h2>Submit your wait time</h2>
-      <p class="small-note">Anonymous. No personal data collected. Your IP is rate-limited (3/hour) to prevent spam.</p>
+      <p class="small-note">Anonymous. No personal data collected. One share per office per day. This browser remembers the office, and the server checks the same rule.</p>
       <form id="wait-time-form" class="wait-time-form" novalidate>
         <div class="form-row">
           <div class="form-field">
@@ -198,7 +198,7 @@
           <button type="button" class="wait-share-button" id="wt-retry">Check again</button>
           <button type="button" class="wait-share-button wait-share-remove" id="wt-remove" hidden>Remove saved share</button>
         </div>
-        <p class="wait-share-privacy">Saved only in this browser. Removing it does not delete the anonymous report already sent. The comparison never puts your wait in the address, the title or analytics.</p>
+        <p class="wait-share-privacy">Saved only in this browser. “Remove saved share” deletes that browser copy, not the anonymous report already sent. The comparison never puts your wait in the address, the title or analytics.</p>
       </section>
     </section>
 
@@ -208,7 +208,8 @@
         <li><strong>Anonymous:</strong> No name, email, application number or passport details are collected.</li>
         <li><strong>Aggregated:</strong> Individual submissions are never published; only percentiles and counts are shown.</li>
         <li><strong>Community-sourced:</strong> These are not official processing times. They reflect what applicants have experienced.</li>
-        <li><strong>Rate limited:</strong> 3 submissions per hour per IP to prevent abuse.</li>
+        <li><strong>One share per office per day:</strong> This browser remembers which offices you shared today. The server refuses a second share for the same office from the same connection until the next day (UTC).</li>
+        <li><strong>Remove a saved copy:</strong> “Remove saved share” deletes the copy in this browser only. The anonymous report already stored stays in the totals and cannot be taken back.</li>
         <li><strong>Official times:</strong> For official published processing times, see <a href="/visa-processing-times">processing times</a>.</li>
       </ul>
     </section>

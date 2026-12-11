@@ -5046,13 +5046,15 @@ async function renderLandingPage() {
                     '<div class="case-watch-intro">' +
                     '<p class="case-watch-kicker">Your application</p>' +
                     '<h2 id="case-watch-title" tabindex="-1">Watch my application</h2>' +
-                    '<p class="case-watch-lede">Save your number, office and posting date. This browser checks the office\u2019s published average and tells you what changed.</p>' +
+                    '<p class="case-watch-lede">Save your number, office, visa type and posting date. This browser checks the office\u2019s published average for your visa type and tells you what changed.</p>' +
                     '</div>' +
                     '<form id="case-watch-form" class="case-watch-form" novalidate autocomplete="off">' +
                     '<div class="case-watch-field"><label for="case-watch-number">Application number</label>' +
                     '<input type="text" id="case-watch-number" inputmode="numeric" autocomplete="off" maxlength="20" placeholder="8-digit number" aria-describedby="case-watch-form-status" required></div>' +
                     '<div class="case-watch-field"><label for="case-watch-office">Visa office</label>' +
                     '<select id="case-watch-office"><option value="new-delhi">New Delhi</option><option value="beijing">Beijing</option><option value="dublin">Dublin</option><option value="abu-dhabi">Abu Dhabi</option><option value="abuja">Abuja</option><option value="ankara">Ankara</option></select></div>' +
+                    '<div class="case-watch-field"><label for="case-watch-visa">Visa type</label>' +
+                    '<select id="case-watch-visa"><option value="">Select visa type</option><option value="visit">Visit / Tourist</option><option value="study">Study</option><option value="business">Business / Conference</option><option value="employment">Employment / Work</option><option value="join-family">Join Family</option><option value="other">Other</option></select></div>' +
                     '<div class="case-watch-field"><label for="case-watch-date">Date you sent your documents</label>' +
                     '<input type="date" id="case-watch-date" required></div>' +
                     '<div class="case-watch-actions"><button class="btn" type="submit" id="case-watch-save">Watch my application</button></div>' +

@@ -186,9 +186,21 @@
       </div>
       <noscript><p class="small-note">Shared figures need JavaScript. The official time above does not.</p></noscript>
     </section>
-    <section id="window">
+        <section id="window">
       <h2>If you sent your documents on a date</h2>
       <form class="office-search when-form" data-when-form novalidate>
+        <label for="when-visa-abuja">Visa type</label>
+        <div class="office-search-row">
+          <select id="when-visa-abuja" name="visaType" data-when-visa required>
+            <option value="">Select visa type</option>
+            <option value="study">Study</option>
+            <option value="visit">Visit / Tourist</option>
+            <option value="business">Business / Conference</option>
+            <option value="employment">Employment / Work</option>
+            <option value="join-family">Join Family</option>
+            <option value="other">Other</option>
+          </select>
+        </div>
         <label for="when-date-abuja">Date you sent your documents</label>
         <div class="office-search-row">
           <input id="when-date-abuja" name="applied" type="date" min="2020-01-01" max="2026-12-11" required>
@@ -196,7 +208,7 @@
         </div>
         <p class="small-note">Use the date on your receipt or acknowledgement, not the date you attended a VFS centre.</p>
       </form>
-      <div class="when-result" data-when-result role="status" aria-live="polite"><p><strong>Pick a date.</strong></p><p class="when-result-note">Abuja publishes no official average, so no window can be shown. The page will show the office’s real output instead.</p></div>
+      <div class="when-result" data-when-result role="status" aria-live="polite"><p><strong>Pick a date.</strong></p><p class="when-result-note">Abuja publishes no official average, so no window can be shown for any visa type. The page will show the office’s real output instead.</p></div>
       <noscript><p class="small-note">JavaScript is needed for the date window. The official figure and the four-week count above do not need it.</p></noscript>
       <p class="small-note">Where the number comes from: the tracker’s own dated files, because Abuja publishes no average. The page does not make up a window.</p>
     </section>
