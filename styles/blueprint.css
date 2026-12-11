@@ -4666,6 +4666,7 @@ body #visa-dash .site-freshness {
   body.home-page .static-alert > a,
   body .office-actions > a,
   body .office-actions > a.btn,
+  body .office-actions > button,
   body .feed-links > a,
   body .feed-links > a.btn,
   body .office-decisions-controls > a,
