@@ -493,10 +493,12 @@ while true; do
 done
 
 # A push made with GITHUB_TOKEN does not start a workflow. Queue the main
-# deploy gate for the new commit so the merged data is actually deployed. This
-# main dispatch re-runs `test` before deploy; `chrome` and the deep suites are
-# skipped, so the browser setup is not repeated here.
-gh workflow run Tests --repo "$GITHUB_REPOSITORY" --ref main
+# deploy for the new commit so the merged data is actually deployed. The PR
+# already ran the required `test` and `chrome` checks on this exact tree, so
+# this dispatch is deploy_only: it skips the duplicate main test, builds the
+# artifact in the deploy job, and still runs the artifact compare, smoke and
+# canary guards. A normal push or PR keeps the full test path.
+gh workflow run Tests --repo "$GITHUB_REPOSITORY" --ref main -f deploy_only=true
 publish_complete=true
 
 echo "committed=true" >> "${GITHUB_OUTPUT:-/dev/null}"

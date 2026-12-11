@@ -54,18 +54,6 @@ jobs:
         with:
           python-version: '3.11'
 
-      - name: Install dependencies
-        run: pip install -r requirements.txt
-
-      - name: Install OCR dependencies
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y poppler-utils tesseract-ocr tesseract-ocr-eng
-
-      - name: Run scraper
-        id: scrape
-        run: python scraper.py
-
       - name: Set up Node
         uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
         with:
@@ -73,8 +61,23 @@ jobs:
           # Keep this in step with the version the Tests workflow uses.
           node-version: '22'
 
-      - name: Install ingestion dependencies
-        run: npm ci --ignore-scripts
+      - name: Install dependencies
+        # Python, OCR and Node installs are independent. Running them at once
+        # takes the longest one instead of the sum, and the scrape starts sooner.
+        run: |
+          pip install -r requirements.txt &
+          pip_pid=$!
+          sudo apt-get update && sudo apt-get install -y poppler-utils tesseract-ocr tesseract-ocr-eng &
+          apt_pid=$!
+          npm ci --ignore-scripts &
+          npm_pid=$!
+          wait "$pip_pid"
+          wait "$apt_pid"
+          wait "$npm_pid"
+
+      - name: Run scraper
+        id: scrape
+        run: python scraper.py
 
       - name: Ingest official office decisions
         id: ingest

@@ -16,7 +16,13 @@ on:
     # The nightly run exercises the deep suites, including the second engine
     # and Lighthouse, without blocking a merge. Chrome also runs here.
     - cron: '0 4 * * *'
-  workflow_dispatch: {}
+  workflow_dispatch:
+    inputs:
+      deploy_only:
+        description: 'Deploy current main without repeating the PR test and chrome jobs'
+        required: false
+        default: false
+        type: boolean
 
 concurrency:
   # A push or deploy dispatch may supersede an older deploy run, but the
@@ -27,6 +33,7 @@ concurrency:
 
 jobs:
   test:
+    if: ${{ !inputs.deploy_only }}
     runs-on: ubuntu-latest
     # Every other job is bounded; without a bound a hung fetch inside
     # `node --test` held this job (and the deploy that needs it) for hours.
@@ -129,6 +136,7 @@ jobs:
     # `npm run rebuild:pages` first, and that regeneration legitimately rewrites
     # date-stamped pages.
     name: Build leaves the tree clean
+    if: ${{ !inputs.deploy_only }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -403,7 +411,7 @@ jobs:
     # One of the two required PR checks. It also runs nightly, on manual
     # branch dispatches, and on push to main (the merge commit needs its own
     # checks because squash-merge creates a new commit).
-    if: github.event_name == 'pull_request' || github.event_name == 'push' || github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    if: (github.event_name == 'pull_request' || github.event_name == 'push' || github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && !inputs.deploy_only
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
@@ -484,8 +492,14 @@ jobs:
     # checks, so the fast test job is the only gate needed here. Branch
     # protection enforces both checks on the PR; main-only dispatches stay on
     # the same fast path.
-    if: (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main'
+    #
+    # A data publish dispatches deploy_only after its PR merged. That PR ran
+    # `test` and `chrome` on the same tree, so the main test job is a duplicate;
+    # this path skips it and builds the artifact here. A normal push still waits
+    # for `test` and deploys its artifact. The deploy guard (artifact compare,
+    # smoke, canary) is unchanged on both paths.
     needs: [test]
+    if: always() && (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main' && (inputs.deploy_only || needs.test.result == 'success')
     runs-on: ubuntu-latest
     timeout-minutes: 20
     permissions:
@@ -506,7 +520,17 @@ jobs:
         # static tree, so the deploy job needs the lockfile install too.
         run: npm ci --ignore-scripts
 
+      - name: Build static assets for a data publish
+        # deploy_only has no test job and therefore no uploaded artifact. The
+        # data publisher refreshes generated files before its PR, so this build
+        # uses the merged tree directly.
+        if: inputs.deploy_only
+        env:
+          SITE_ORIGIN: ${{ vars.SITE_ORIGIN || vars.APP_BASE_URL || '' }}
+        run: npm run build
+
       - name: Download built site
+        if: ${{ !inputs.deploy_only }}
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
         with:
           name: pages-dist
