@@ -393,6 +393,20 @@
       "schema_version": 1,
       "file": "source-artifacts/dublin/20261211T041635Z-30b5fbf09292b4fb903415a51d9f5ad3338240b7a664afc2aecde656ae0ddd83.html",
       "first_seen_at": "2026-12-11T04:16:35.896Z"
+    },
+    {
+      "office": "dublin",
+      "sha256": "448f96b51fe5c53e6d5d1582b45f804b68d2c72a5d04a82354613abbf1650554",
+      "bytes": 1740774,
+      "content_type": "text/html; charset=UTF-8",
+      "url": "https://www.irishimmigration.ie/visa-decisions/",
+      "fetched_at": "2026-12-11T08:46:24.697Z",
+      "report_date": "2026-12-09",
+      "source_checksum": "76edc10314a3bbdc",
+      "parser_version": "scrape-embassies-2026-12-01",
+      "schema_version": 1,
+      "file": "source-artifacts/dublin/20261211T084624Z-448f96b51fe5c53e6d5d1582b45f804b68d2c72a5d04a82354613abbf1650554.html",
+      "first_seen_at": "2026-12-11T08:46:24.697Z"
     }
   ]
 }
