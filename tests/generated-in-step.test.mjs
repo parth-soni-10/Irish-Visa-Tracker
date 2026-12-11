@@ -39,6 +39,7 @@ test('a stale file names the generator that owns it', () => {
   assert.equal(ownerOf('data/wikidata-proposal.json'), 'wikidata-proposal');
   assert.equal(ownerOf('data/anomalies.json'), 'a data generator');
   assert.equal(ownerOf('new-delhi-visa-decisions.html'), 'office-pages');
+  assert.equal(ownerOf('when-will-i-hear-new-delhi.html'), 'when-pages');
   assert.equal(ownerOf('monthly-report/2026-11.html'), 'monthly-pages');
   assert.equal(ownerOf('reports/dublin.html'), 'insight-pages');
   assert.equal(ownerOf('data-study.html'), 'insight-pages');

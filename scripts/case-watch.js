@@ -64,12 +64,6 @@
     return dayKey(value instanceof Date ? value.getTime() : Number(value));
   }
 
-  function addDays(key, days) {
-    var base = parseDay(key);
-    if (base == null || !Number.isFinite(days)) return '';
-    return dayKey(base + Math.round(days) * 86400000);
-  }
-
   function formatDate(key) {
     var match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(key || ''));
     if (!match) return '';
@@ -82,18 +76,11 @@
     return clean.length > 4 ? '\u2022\u2022\u2022\u2022 ' + clean.slice(-4) : clean;
   }
 
+  // One shared rule with the office "when will I hear" pages. Never copy the
+  // arithmetic here; see scripts/estimate-rule.js.
   function estimateDates(submitted, lowWeeks, highWeeks) {
-    var low = Number(lowWeeks);
-    var high = Number(highWeeks);
-    if (!parseDay(submitted) || !Number.isFinite(low) || !Number.isFinite(high)) return null;
-    if (low < 0 || high < low) return null;
-    return {
-      low: addDays(submitted, low * 7),
-      high: addDays(submitted, high * 7),
-      primary: addDays(submitted, high * 7),
-      lowWeeks: low,
-      highWeeks: high
-    };
+    if (!root.EstimateRule) return null;
+    return root.EstimateRule.estimateDates(submitted, lowWeeks, highWeeks);
   }
 
   /* Compare the office view stored in this browser with the one just loaded.
@@ -284,6 +271,7 @@
     if (!reference && office && office.queue_url) {
       timeNote += ' <a href="' + esc(office.queue_url) + '" rel="noopener">Open the queue</a>.';
     }
+    timeNote += ' <a href="/when-will-i-hear-' + esc(item.office) + '">See the full ' + esc(name) + ' time page</a>.';
 
     var estimateHTML = estimate
       ? '<strong>' + esc(formatDate(estimate.low)) +

@@ -42,6 +42,7 @@ export function sitemapFamily(pathname) {
   if (/^\/reports\/[^/]+\/\d{4}-\d{2}-\d{2}$/.test(route)) return 'reports';
   if (/^\/reports(\/[^/]+)?$/.test(route)) return 'offices';
   if (/^\/[a-z0-9-]+-visa-decisions$/.test(route)) return 'offices';
+  if (/^\/when-will-i-hear-[a-z0-9-]+$/.test(route)) return 'offices';
   if (route === '/decisions' || /^\/decisions\/\d{4}-\d{2}-\d{2}$/.test(route)) return 'decisions';
   if (route === '/monthly-report' || /^\/monthly-report\/\d{4}-\d{2}$/.test(route)) return 'decisions';
   return 'pages';

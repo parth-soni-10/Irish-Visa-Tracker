@@ -4,7 +4,14 @@ import vm from 'node:vm';
 import { test } from 'node:test';
 
 const source = fs.readFileSync(new URL('../scripts/case-watch.js', import.meta.url), 'utf8');
-const sandbox = { window: {}, console };
+const ruleSandbox = { window: {}, console };
+ruleSandbox.globalThis = ruleSandbox.window;
+vm.runInNewContext(
+  fs.readFileSync(new URL('../scripts/estimate-rule.js', import.meta.url), 'utf8'),
+  ruleSandbox,
+  { filename: 'scripts/estimate-rule.js' }
+);
+const sandbox = { window: { EstimateRule: ruleSandbox.window.EstimateRule }, console };
 sandbox.globalThis = sandbox.window;
 vm.runInNewContext(source, sandbox, { filename: 'scripts/case-watch.js' });
 const CaseWatch = sandbox.window.CaseWatch;

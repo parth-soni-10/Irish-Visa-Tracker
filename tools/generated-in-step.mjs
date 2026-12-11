@@ -96,6 +96,7 @@ export function ownerOf(file) {
   if (file === 'daily-summaries.html') return 'daily-recent';
   if (file === 'sitemap.xml') return 'sitemap-lastmod';
   if (file.endsWith('-visa-decisions.html')) return 'office-pages';
+  if (file.startsWith('when-will-i-hear-')) return 'when-pages';
   if (file.startsWith('monthly-report')) return 'monthly-pages';
   if (
     file.startsWith('reports/')

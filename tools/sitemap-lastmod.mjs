@@ -100,6 +100,8 @@ export function buildLastmodMap(assetsRoot = ROOT) {
       // date must not hide a copy edit, and a copy edit must not freeze the
       // date when a newer report arrives.
       map.set(route, maxDate([date, editorialDates[route]]) || date);
+      const whenRoute = `/when-will-i-hear-${office.slug}`;
+      map.set(whenRoute, maxDate([date, editorialDates[whenRoute]]) || date);
     }
   }
   for (const [slug, date] of reportDates) {
