@@ -89,8 +89,8 @@
     },
     {
       "stream": "source-contract",
-      "due_at": null,
-      "status": "failed",
+      "due_at": "2026-12-12T04:20:37.689Z",
+      "status": "ok",
       "detection_at": null,
       "detection_hours": null,
       "first_success_at": null,
@@ -106,6 +106,6 @@
   },
   "summary": {
     "overdue_offices": 0,
-    "stalled_streams": 1
+    "stalled_streams": 0
   }
 }
