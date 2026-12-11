@@ -21,7 +21,7 @@
  */
 
 import { handleHealthCheck } from "./health.js";
-import { handleWaitTimes, WAIT_TIMES_PATH, WAIT_TIMES_JSON_PATH } from "./_wait-times.js";
+import { handleWaitTimes, WAIT_TIMES_COMPARE_PATH, WAIT_TIMES_PATH, WAIT_TIMES_JSON_PATH } from "./_wait-times.js";
 import { getRequestId, logEvent, logRequest, withRequestId } from "./monitoring.js";
 import { ensureSchema } from "./db-schema.js";
 export { ensureSchema };
@@ -515,7 +515,9 @@ async function handleRequest(request, env, ctx) {
 
   // Anonymous community wait-time reports. D1-backed and rate-limited inside
   // the handler; no personal data is accepted or stored.
-  if (pathname === WAIT_TIMES_PATH || pathname === WAIT_TIMES_JSON_PATH) return handleWaitTimes(request, env);
+  if (pathname === WAIT_TIMES_PATH || pathname === WAIT_TIMES_JSON_PATH || pathname === WAIT_TIMES_COMPARE_PATH) {
+    return handleWaitTimes(request, env);
+  }
 
   // Public browser configuration. Only publishable values belong here; every
   // secret stays server-side.

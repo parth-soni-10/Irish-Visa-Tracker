@@ -5345,3 +5345,114 @@ html[data-theme='dark'] #visa-dash .results-table time {
 @media (max-width: 360px) {
   .when-page .breadcrumbs li:nth-child(2) { display: none; }
 }
+
+/* Community share block on the six "when will I hear" pages. Two labelled
+   cards keep the official time and the shared middle apart. */
+.when-community {
+  margin: 32px 0;
+  padding-top: 24px;
+  border-top: 1px solid var(--bp-rule);
+}
+.when-community-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 8px;
+}
+.when-community-head h2 { margin: 0; }
+.when-community-retry {
+  min-height: 44px;
+  padding: 8px 14px;
+  border: 1px solid var(--bp-rule);
+  border-radius: 6px;
+  background: var(--bp-paper);
+  color: var(--bp-ink);
+  font: inherit;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.when-community-retry:disabled { cursor: wait; opacity: .65; }
+.when-community-body { font-size: 16px; line-height: 1.55; }
+.when-community-body p { margin: 0 0 12px; }
+.when-community-body .small-note { font-size: 16px; }
+.when-community-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin: 14px 0;
+}
+.when-community-card {
+  min-width: 0;
+  padding: 16px;
+  border: 1px solid var(--bp-rule);
+  border-radius: 8px;
+  background: var(--bp-paper);
+}
+.when-community-card strong {
+  display: block;
+  margin: 6px 0;
+  font-size: 1.45rem;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+.when-community-card > span:last-child {
+  display: block;
+  color: var(--bp-muted);
+  font-size: 16px;
+  line-height: 1.45;
+}
+.when-community-tag {
+  display: block;
+  color: var(--bp-muted);
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+}
+.when-community-shared { border-left: 3px solid var(--bp-accent); }
+.when-community-list { display: grid; gap: 10px; margin: 16px 0; }
+.when-community-list-title {
+  margin: 0;
+  color: var(--bp-muted);
+  font-size: 16px;
+  font-weight: 700;
+}
+.when-community-row {
+  padding: 14px;
+  border: 1px solid var(--bp-rule);
+  border-radius: 8px;
+  background: var(--bp-paper);
+}
+.when-community-row-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px 12px;
+}
+.when-community-row-head strong { font-size: 1.05rem; }
+.when-community-row-head span { color: var(--bp-muted); font-size: 16px; }
+.when-community-row-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(85px, 1fr));
+  gap: 8px;
+  margin-top: 10px;
+}
+.when-community-row-stats span { font-size: 16px; }
+.when-community-row-stats b {
+  display: block;
+  color: var(--bp-muted);
+  font-size: 16px;
+  font-weight: 600;
+}
+.when-community-row-few { margin: 8px 0 0; font-size: 16px; }
+
+@media (max-width: 620px) {
+  .when-community-head { display: block; }
+  .when-community-retry { width: 100%; margin-top: 10px; }
+  .when-community-pair { grid-template-columns: 1fr; }
+  .when-community-card strong { font-size: 1.3rem; }
+}

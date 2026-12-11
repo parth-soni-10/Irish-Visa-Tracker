@@ -32,6 +32,165 @@
     var today = new Date().toISOString().slice(0, 10);
     input.max = today;
 
+    var WAIT_API = '/api/wait-times';
+    var VISA_LABELS = {
+      study: 'Study',
+      visit: 'Visit / Tourist',
+      business: 'Business / Conference',
+      employment: 'Employment / Work',
+      'join-family': 'Join Family',
+      other: 'Other',
+    };
+    var communityBody = document.querySelector('[data-community-body]');
+    var communityRetry = document.querySelector('[data-community-retry]');
+
+    function plural(n, word) {
+      return n + ' ' + word + (n === 1 ? '' : 's');
+    }
+
+    function waitLabel(type) {
+      return VISA_LABELS[type] || 'Other';
+    }
+
+    function fmtWait(value) {
+      var n = Number(value);
+      if (!Number.isFinite(n)) return '—';
+      if (n < 7) return plural(n, 'day');
+      var weeks = n / 7;
+      if (Number.isInteger(n) && n % 7 === 0) return plural(weeks, 'week');
+      if (Number.isInteger(n)) return plural(Math.floor(weeks), 'week') + ' ' + plural(n % 7, 'day');
+      return weeks.toLocaleString('en-IE', { maximumFractionDigits: 1 }) + ' weeks';
+    }
+
+    function visaTypeForCategory(category) {
+      var value = String(category || '').toLowerCase();
+      if (value.indexOf('visit') > -1 || value.indexOf('tourist') > -1) return 'visit';
+      if (value.indexOf('study') > -1) return 'study';
+      if (value.indexOf('business') > -1) return 'business';
+      if (value.indexOf('employ') > -1) return 'employment';
+      if (value.indexOf('family') > -1) return 'join-family';
+      return 'other';
+    }
+
+    function communityCard(kind, tag, value, note) {
+      return '<div class="when-community-card when-community-' + kind + '">' +
+        '<span class="when-community-tag">' + esc(tag) + '</span>' +
+        '<strong>' + esc(value) + '</strong>' +
+        '<span>' + esc(note) + '</span>' +
+        '</div>';
+    }
+
+    function renderCommunity(data) {
+      var groups = (Array.isArray(data.groups) ? data.groups : []).filter(function (group) {
+        return Number(group.count) > 0;
+      });
+      var minimum = Number(data.minimum || (data.summary && data.summary.minimum));
+      var officialType = office.reference ? visaTypeForCategory(office.reference.category) : null;
+      var officialGroup = null;
+      for (var i = 0; i < groups.length; i += 1) {
+        if (groups[i].visaType === officialType) officialGroup = groups[i];
+      }
+      var picked = officialGroup;
+      if (!picked && groups.length) {
+        picked = groups.slice().sort(function (a, b) { return Number(b.count) - Number(a.count); })[0];
+      }
+
+      var officialCard = office.reference
+        ? communityCard('official', 'Official published', office.reference.text, office.reference.category + ' · published by the office')
+        : communityCard('official', 'Official average', 'No figure published', office.name + ' publishes no average');
+
+      var sharedValue;
+      var sharedNote;
+      var sharedTag = 'Community' + (picked ? ' · ' + waitLabel(picked.visaType) : officialType ? ' · ' + waitLabel(officialType) : '') + ' · not official';
+      if (!picked) {
+        sharedValue = 'No shares yet';
+        sharedNote = 'No one has shared a wait for this office and visa type yet.';
+      } else if (picked.status !== 'ok') {
+        sharedValue = 'Too few shares';
+        sharedNote = 'Only ' + plural(Number(picked.count), 'anonymous share') + '. ' +
+          (Number.isFinite(minimum) && minimum > 0
+            ? 'At least ' + minimum + ' are needed before a middle or range is shown.'
+            : 'More shares are needed before a middle or range is shown.');
+      } else {
+        sharedValue = fmtWait(picked.median);
+        sharedNote = 'From ' + plural(Number(picked.count), 'anonymous share') + '. Shortest ' +
+          fmtWait(picked.min) + ' · longest ' + fmtWait(picked.max) + '.';
+        if (!officialGroup && groups.length > 1) sharedNote += ' See every visa type below.';
+      }
+
+      var pair = '<div class="when-community-pair">' + officialCard +
+        communityCard('shared', sharedTag, sharedValue, sharedNote) + '</div>';
+
+      var list = '';
+      if (groups.length) {
+        var rows = groups.slice().sort(function (a, b) { return Number(b.count) - Number(a.count); }).map(function (group) {
+          var enough = group.status === 'ok';
+          var details = enough
+            ? '<div class="when-community-row-stats">' +
+              '<span><b>Middle</b>' + esc(fmtWait(group.median)) + '</span>' +
+              '<span><b>Shortest</b>' + esc(fmtWait(group.min)) + '</span>' +
+              '<span><b>Longest</b>' + esc(fmtWait(group.max)) + '</span>' +
+              '</div>'
+            : '<p class="when-community-row-few">Too few shares' +
+              (Number.isFinite(minimum) && minimum > 0 ? ' (' + Number(group.count) + ' of ' + minimum + ' needed)' : '') +
+              '. No middle or range is shown.</p>';
+          return '<div class="when-community-row" role="listitem">' +
+            '<div class="when-community-row-head"><strong>' + esc(waitLabel(group.visaType)) + '</strong>' +
+            '<span>' + plural(Number(group.count), 'share') + '</span></div>' + details + '</div>';
+        }).join('');
+        list = '<div class="when-community-list" role="list" aria-label="Anonymous shared waits by visa type">' +
+          '<p class="when-community-list-title">All shared visa types</p>' + rows + '</div>';
+      }
+
+      var message = groups.length
+        ? (!groups.some(function (group) { return group.status === 'ok'; })
+          ? 'The shared group is still too small to describe. The official time above is unchanged.'
+          : 'These are anonymous community shares. They are not the office’s official time.')
+        : 'No one has shared a wait for this office yet. The official time above is unchanged.';
+
+      communityBody.innerHTML = pair + list + '<p class="small-note">' + esc(message) + '</p>';
+      communityBody.setAttribute('aria-busy', 'false');
+      communityRetry.disabled = false;
+      communityRetry.textContent = 'Check again';
+    }
+
+    function communityFailed() {
+      communityBody.innerHTML = '<p><strong>We could not load the shared waits.</strong></p>' +
+        '<p class="small-note">The official time above is not affected. Check your connection and try again.</p>';
+      communityBody.setAttribute('aria-busy', 'false');
+      communityRetry.disabled = false;
+      communityRetry.textContent = 'Try again';
+    }
+
+    function loadCommunity() {
+      if (!communityBody) return;
+      communityBody.innerHTML = '<p>Checking what people shared…</p>';
+      communityBody.setAttribute('aria-busy', 'true');
+      communityRetry.disabled = true;
+      communityRetry.textContent = 'Checking…';
+      fetch(WAIT_API + '?office=' + encodeURIComponent(office.slug), {
+        headers: { Accept: 'application/json' },
+        cache: 'no-store',
+      })
+        .then(function (response) {
+          if (!response.ok) throw new Error('Shared waits failed');
+          return response.json();
+        })
+        .then(function (data) {
+          if (!data || !data.ok) throw new Error((data && data.error) || 'Shared waits failed');
+          renderCommunity(data);
+        })
+        .catch(function (error) {
+          console.warn('Community wait comparison failed:', error);
+          communityFailed();
+        });
+    }
+
+    if (communityBody && communityRetry) {
+      communityRetry.addEventListener('click', loadCommunity);
+      loadCommunity();
+    }
+
     function fail(message) {
       input.setAttribute('aria-invalid', 'true');
       result.innerHTML = '<strong>' + esc(message) + '</strong>' +
