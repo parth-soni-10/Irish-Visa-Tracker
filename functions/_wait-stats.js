@@ -11,6 +11,9 @@
 
 export const MIN_SHARES = 10;
 
+/** One anonymous share for one office from one browser per day. */
+export const SHARE_LIMIT_PER_DAY = 1;
+
 function sortedWaits(values) {
   return (Array.isArray(values) ? values : [])
     .map(Number)

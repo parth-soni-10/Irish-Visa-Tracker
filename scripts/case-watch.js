@@ -1,8 +1,8 @@
 /* Watch one application in this browser.
  *
- * The number, office and posting date are stored in localStorage only. The
- * script never puts the number in a URL, the page title, a meta tag or an
- * analytics call. It reads the office's public decision file and the published
+ * The number, office, visa type and posting date are stored in localStorage
+ * only. The script never puts the number in a URL, the page title, a meta tag
+ * or an analytics call. It reads the office's public decision file and the published
  * processing times, compares them with what this browser saw last time, and
  * shows what changed. Nothing is sent to the tracker's server. */
 (function (root) {
@@ -83,6 +83,12 @@
     return root.EstimateRule.estimateDates(submitted, lowWeeks, highWeeks);
   }
 
+  // A window is returned only for the visa type its published figure names.
+  function windowFor(submitted, office, visaType) {
+    if (!root.EstimateRule) return null;
+    return root.EstimateRule.windowFor(submitted, office, visaType);
+  }
+
   /* Compare the office view stored in this browser with the one just loaded.
    * Returns null when nothing a reader should be told about has changed. */
   function detectChange(name, previous, current) {
@@ -160,9 +166,14 @@
       if (!number || number.length < 6 || number.length > 12) return null;
       if (!validOffice(raw.office)) return null;
       if (!parseDay(raw.submitted)) return null;
+      // Older saves did not ask for a visa type. They were always shown the
+      // Visit row, so keep that type and label it plainly.
+      var visa = String(raw.visa || '');
+      if (!root.EstimateRule || !root.EstimateRule.isVisaType(visa)) visa = 'visit';
       return {
         number: number,
         office: raw.office,
+        visa: visa,
         submitted: String(raw.submitted).slice(0, 10),
         weeks: typeof raw.weeks === 'number' ? raw.weeks : null,
         lowWeeks: typeof raw.lowWeeks === 'number' ? raw.lowWeeks : null,
@@ -249,10 +260,12 @@
   function renderPanel(box, item, figures, fresh, status, statusError) {
     var office = figureFor(figures, item.office);
     var name = (office && office.name) || (fresh && fresh.name) || officeName(item.office);
-    var reference = office && office.reference;
-    var weeks = reference && typeof reference.high_weeks === 'number' ? reference.high_weeks : null;
-    var lowWeeks = reference && typeof reference.low_weeks === 'number' ? reference.low_weeks : weeks;
-    var estimate = weeks == null ? null : estimateDates(item.submitted, lowWeeks, weeks);
+    var rule = root.EstimateRule;
+    var visaText = rule ? rule.visaLabel(item.visa) : String(item.visa || '');
+    var official = rule ? rule.figureFor(office, item.visa) : null;
+    var weeks = official ? official.highWeeks : null;
+    var lowWeeks = official ? official.lowWeeks : null;
+    var estimate = rule && official && official.matches ? windowFor(item.submitted, office, item.visa) : null;
     var reportDate = fresh && fresh.report_date ? String(fresh.report_date).slice(0, 10) : '';
 
     var current = { weeks: weeks, reportDate: reportDate };
@@ -262,23 +275,36 @@
     }
     if (!shownChange) shownChange = detectChange(name, item, current);
 
-    var timeText = reference
-      ? esc(reference.text) + ' for a ' + esc(reference.category.toLowerCase()) + ' visa'
-      : 'Not published';
-    var timeNote = reference
-      ? 'Usual time, not a guarantee. <a href="' + esc(office.source_url) + '" rel="noopener">Check every category</a>.'
-      : esc((office && office.note) || 'This office does not publish an average time.');
-    if (!reference && office && office.queue_url) {
-      timeNote += ' <a href="' + esc(office.queue_url) + '" rel="noopener">Open the queue</a>.';
+    var timeText;
+    var timeNote;
+    var categoryLink = office ? ' <a href="' + esc(office.source_url) + '" rel="noopener">Check every category</a>.' : '';
+    if (official && official.matches) {
+      timeText = esc(rule.figureLabel(office, item.visa));
+      timeNote = 'Usual time, not a guarantee.' + categoryLink;
+    } else if (official) {
+      timeText = 'No ' + esc(visaText) + ' time published';
+      timeNote = 'The only figure this site holds is ' + esc(rule.figureLabel(office, item.visa)) +
+        '. That is not a ' + esc(visaText) + ' time, so this page shows no window for ' + esc(visaText) + '.' + categoryLink;
+    } else {
+      timeText = 'Not published';
+      timeNote = esc((office && office.note) || 'This office does not publish an average time.');
+      if (office && office.queue_url) {
+        timeNote += ' <a href="' + esc(office.queue_url) + '" rel="noopener">Open the queue</a>.';
+      }
     }
     timeNote += ' <a href="/when-will-i-hear-' + esc(item.office) + '">See the full ' + esc(name) + ' time page</a>.';
 
-    var estimateHTML = estimate
-      ? '<strong>' + esc(formatDate(estimate.low)) +
+    var estimateHTML;
+    if (estimate) {
+      estimateHTML = '<strong>' + esc(formatDate(estimate.low)) +
         (estimate.low !== estimate.high ? ' to ' + esc(formatDate(estimate.high)) : '') + '</strong>' +
-        '<span class="case-watch-note">Counted from the date you sent your documents, using the top of the published range.</span>'
-      : '<strong>No estimate</strong><span class="case-watch-note">' +
-        (reference ? 'The published time is unavailable.' : 'The office publishes no average to count from.') + '</span>';
+        '<span class="case-watch-note">Counted from the date you sent your documents, using the top of the published range.</span>';
+    } else if (official) {
+      estimateHTML = '<strong>No estimate</strong><span class="case-watch-note">The office figure is for ' +
+        esc(official.category) + ' applications, not ' + esc(visaText) + '. This site does not use one visa type’s time for another.</span>';
+    } else {
+      estimateHTML = '<strong>No estimate</strong><span class="case-watch-note">The office publishes no average to count from.</span>';
+    }
 
     var statusHTML;
     if (statusError) {
@@ -308,6 +334,7 @@
         changeHTML +
         '<dl class="case-watch-facts">' +
           '<div><dt>Office</dt><dd>' + esc(name) + '</dd></div>' +
+          '<div><dt>Visa type</dt><dd>' + esc(visaText) + '</dd></div>' +
           '<div><dt>Documents sent</dt><dd>' + esc(formatDate(item.submitted)) + '</dd></div>' +
           '<div><dt>Published processing time</dt><dd>' + timeText +
             '<span class="case-watch-note">' + timeNote + '</span></dd></div>' +
@@ -429,10 +456,12 @@
       event.preventDefault();
       var numberField = document.getElementById('case-watch-number');
       var officeField = document.getElementById('case-watch-office');
+      var visaField = document.getElementById('case-watch-visa');
       var dateField = document.getElementById('case-watch-date');
       var status = document.getElementById('case-watch-form-status');
       var number = normalizeNumber(numberField && numberField.value);
       var office = officeField ? officeField.value : '';
+      var visa = visaField ? visaField.value : '';
       var submitted = dateField ? dateField.value : '';
       if (!number || number.length < 6 || number.length > 12) {
         if (status) status.textContent = 'Enter the 6 to 12 digits from your application number.';
@@ -444,6 +473,11 @@
         if (officeField) officeField.focus();
         return;
       }
+      if (!root.EstimateRule || !root.EstimateRule.isVisaType(visa)) {
+        if (status) status.textContent = 'Choose your visa type. The time depends on it.';
+        if (visaField) visaField.focus();
+        return;
+      }
       if (!parseDay(submitted) || submitted > todayKey() || submitted < '2020-01-01') {
         if (status) status.textContent = 'Enter the date you sent your documents. It cannot be in the future.';
         if (dateField) dateField.focus();
@@ -452,6 +486,7 @@
       var saved = writeCase({
         number: number,
         office: office,
+        visa: visa,
         submitted: submitted,
         weeks: null,
         lowWeeks: null,
@@ -483,6 +518,7 @@
     mount: mount,
     detectChange: detectChange,
     estimateDates: estimateDates,
+    windowFor: windowFor,
     matchDecision: matchDecision,
     decisionsFromPayload: decisionsFromPayload,
     normalizeNumber: normalizeNumber,

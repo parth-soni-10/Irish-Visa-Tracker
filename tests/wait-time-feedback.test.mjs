@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { test } from 'node:test';
 
-import { calculateStats, MIN_SHARES, summarise } from '../functions/_wait-stats.js';
+import { calculateStats, MIN_SHARES, SHARE_LIMIT_PER_DAY, summarise } from '../functions/_wait-stats.js';
 
 const read = (file) => fs.readFileSync(file, 'utf8');
 const shares = [7, 7, 14, 21, 28, 35, 42, 49, 56, 63];
@@ -117,6 +117,40 @@ test('the office pages ask for and label community shares without mixing them', 
   assert.match(officeScript, /status !== 'ok'/, 'the office pages must use the same minimum gate');
   assert.match(officeScript, /summary\.median|picked\.median/);
   assert.match(read('functions/_router.js'), /WAIT_TIMES_COMPARE_PATH/);
+});
+
+test('one share per office per day is kept in the browser and checked on the server', () => {
+  assert.equal(SHARE_LIMIT_PER_DAY, 1);
+  const client = read('scripts/wait-times.js');
+  const server = read('functions/_wait-times.js');
+
+  assert.match(client, /const DAY_KEY = 'ivt-wait-share-day-v1'/);
+  assert.match(client, /function sharedToday\(office\)/);
+  assert.match(client, /if \(sharedToday\(data\.office\)\)/);
+  assert.match(client, /markSharedToday\(data\.office\)/);
+  assert.match(client, /The limit is one share per office per day\./);
+  assert.match(client, /result\.code === 'already-shared-today'/);
+
+  assert.match(server, /bucket: "wait-share-" \+ data\.office/);
+  assert.match(server, /limit: SHARE_LIMIT_PER_DAY/);
+  assert.match(server, /windowSeconds: 86400/);
+  assert.match(server, /code: "already-shared-today"/);
+  assert.match(server, /Try again tomorrow/);
+
+  const page = read('wait-times.html');
+  assert.match(page, /One share per office per day/);
+  assert.match(page, /server checks the same rule/);
+});
+
+test('the remove control says it clears the browser copy, not the total', () => {
+  const client = read('scripts/wait-times.js');
+  const page = read('wait-times.html');
+
+  assert.match(client, /localStorage\.removeItem\(STORE_KEY\)/);
+  assert.match(client, /Removed the saved copy from this browser\./);
+  assert.match(client, /stays in the totals and cannot be taken back\./);
+  assert.match(page, /“Remove saved share” deletes that browser copy, not the anonymous report already sent\./);
+  assert.match(page, /The anonymous report already stored stays in the totals and cannot be taken back\./);
 });
 
 test('the minimum gate is named once and no page hard-codes its value', () => {

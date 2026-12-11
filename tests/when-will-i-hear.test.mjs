@@ -24,15 +24,73 @@ const SLUGS = Object.keys(figures.offices);
 test('the watch panel and the pages call the same estimate rule', () => {
   for (const [slug, office] of Object.entries(figures.offices)) {
     if (!office.reference) {
-      assert.equal(EstimateRule.windowFor('2026-10-01', office), null, slug);
+      assert.equal(EstimateRule.windowFor('2026-10-01', office, 'visit'), null, slug);
       continue;
     }
+    const type = EstimateRule.visaTypeFor(office.reference.category);
     for (const date of ['2020-01-01', '2026-01-01', '2026-10-01', '2026-12-11']) {
       const shared = EstimateRule.estimateDates(date, office.reference.low_weeks, office.reference.high_weeks);
       const panel = CaseWatch.estimateDates(date, office.reference.low_weeks, office.reference.high_weeks);
       assert.deepEqual(panel, shared, `${slug} ${date}`);
-      assert.deepEqual(EstimateRule.windowFor(date, office), shared, `${slug} ${date}`);
+      assert.deepEqual(EstimateRule.windowFor(date, office, type), shared, `${slug} ${date}`);
     }
+  }
+});
+
+test('an office figure is used only for the visa type it names', () => {
+  const date = '2026-10-01';
+  const types = ['study', 'visit', 'business', 'employment', 'join-family', 'other'];
+  for (const [slug, office] of Object.entries(figures.offices)) {
+    const named = office.reference ? EstimateRule.visaTypeFor(office.reference.category) : null;
+    for (const type of types) {
+      const window = EstimateRule.windowFor(date, office, type);
+      if (!named) {
+        assert.equal(window, null, `${slug} has no figure for ${type}`);
+        continue;
+      }
+      if (type === named) {
+        assert.ok(window, `${slug} ${type} should have a window`);
+      } else {
+        assert.equal(window, null, `${slug} must not show the ${named} figure to ${type}`);
+      }
+    }
+  }
+  assert.equal(EstimateRule.windowFor(date, figures.offices['new-delhi'], 'visit').low, '2026-11-12');
+  assert.equal(EstimateRule.windowFor(date, figures.offices['new-delhi'], 'study'), null);
+  assert.equal(EstimateRule.windowFor(date, figures.offices['abu-dhabi'], 'visit').low, '2026-11-12');
+});
+
+test('the figure is labelled with its own type and the range reads as words', () => {
+  assert.equal(EstimateRule.figureLabel(figures.offices['new-delhi'], 'visit'), 'Visit applications: 6 to 8 weeks');
+  assert.equal(EstimateRule.figureLabel(figures.offices['abu-dhabi'], 'visit'), 'Tourist applications: 6 to 8 weeks');
+  assert.equal(EstimateRule.figureLabel(figures.offices['beijing'], 'visit'), 'Visit applications: 20 working days');
+  assert.equal(EstimateRule.figureLabel(figures.offices['new-delhi'], 'study'), 'Visit applications: 6 to 8 weeks');
+  assert.equal(EstimateRule.figureLabel(figures.offices['abuja'], 'visit'), '');
+  assert.equal(EstimateRule.visaLabel('visit'), 'Visit / Tourist');
+  assert.equal(EstimateRule.isVisaType('made-up'), false);
+});
+
+test('the panel and its office page return the same window for the shared type', () => {
+  const date = '2026-10-01';
+  for (const [slug, office] of Object.entries(figures.offices)) {
+    if (!office.reference) continue;
+    const type = EstimateRule.visaTypeFor(office.reference.category);
+    assert.deepEqual(CaseWatch.windowFor(date, office, type), EstimateRule.windowFor(date, office, type), slug);
+    assert.equal(CaseWatch.windowFor(date, office, 'study'), null, `${slug} panel must not borrow another type`);
+
+    const html = read(`when-will-i-hear-${slug}.html`);
+    assert.match(html, /data-when-visa/, `${slug} has no visa selector`);
+    for (const option of EstimateRule.visaTypes()) {
+      assert.match(html, new RegExp(`<option value="${option.key}">${option.label}</option>`), `${slug} is missing ${option.key}`);
+    }
+  }
+  assert.match(read('scripts/case-watch.js'), /rule\.figureFor\(office, item\.visa\)/);
+  assert.match(read('scripts/case-watch.js'), /windowFor\(item\.submitted, office, item\.visa\)/);
+  assert.doesNotMatch(read('scripts/case-watch.js'), /lowWeeks\s*\*\s*7|86400000/);
+  assert.match(read('scripts/when-will-i-hear.js'), /EstimateRule\.windowFor\(value, office, visaType\)/);
+  assert.doesNotMatch(read('scripts/when-will-i-hear.js'), /indexOf\('visit'\)/);
+  for (const slug of SLUGS) {
+    assert.doesNotMatch(read(`when-will-i-hear-${slug}.html`), /does not ask for a visa type/);
   }
 });
 
@@ -94,7 +152,7 @@ test('an office with no official average has no window and says so', () => {
   for (const slug of ['abuja', 'dublin']) {
     const office = figures.offices[slug];
     assert.equal(office.reference, null);
-    assert.equal(EstimateRule.windowFor('2026-10-01', office), null);
+    assert.equal(EstimateRule.windowFor('2026-10-01', office, 'visit'), null);
     const html = read(`when-will-i-hear-${slug}.html`);
     assert.match(html, /No official average/);
     assert.match(html, /No window can be shown|no window can be shown/);
