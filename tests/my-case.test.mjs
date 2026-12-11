@@ -19,7 +19,7 @@ test('the my-case page is registered, routable and linked from the footer', () =
   assert.match(html, /scripts\/my-case\.js/);
   assert.match(read('functions/_router.js'), /path: "\/my-case"/);
   assert.match(read('tools/site-chrome.mjs'), /file: 'my-case\.html'/);
-  assert.match(read('tools/site-chrome.mjs'), /href="\/my-case"/);
+  assert.match(read('tools/site-chrome.mjs'), /'\/my-case'/);
   assert.match(read('sitemap.xml'), /\/my-case<\/loc>/);
 });
 

@@ -53,8 +53,8 @@ test('/visa bypasses the Function and is never indexed', () => {
 
 test('internal tracker links point at /visa, not the legacy query', () => {
   const chrome = read('tools/site-chrome.mjs');
-  assert.match(chrome, /href="\/visa\?tab=search"/);
-  assert.match(chrome, /href="\/visa\?tab=alerts"/);
+  assert.match(chrome, /'\/visa\?tab=search'/);
+  assert.match(chrome, /'\/visa\?tab=alerts'/);
   assert.doesNotMatch(chrome, /\?tracker=visa/);
   const landing = read('index.html');
   assert.doesNotMatch(landing, /\?tracker=visa/);

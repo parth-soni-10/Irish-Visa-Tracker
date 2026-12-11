@@ -788,6 +788,26 @@ function officeSearch(office) {
     </form>`;
 }
 
+function officeDock(office) {
+  const id = `dock-search-${office.slug}`;
+  const chips = OFFICES.map((item) => `<a href="${item.route}"${item.slug === office.slug ? ' aria-current="page"' : ''}>${item.name}</a>`).join('\n        ');
+  // Phone-only dock: one sticky search line and one chip rail. The cover keeps
+  // the full form for wide screens, where the page never scrolls a long list
+  // past a lost search box. Both forms submit the same tracker query.
+  return `<div class="office-dock no-print">
+      <form class="office-dock-form" action="/" method="get" role="search">
+        <input type="hidden" name="tracker" value="visa">
+        <input type="hidden" name="tab" value="search">
+        <input type="hidden" name="office" value="${office.slug}">
+        <input id="${id}" name="q" type="search" inputmode="numeric" enterkeyhint="search" autocomplete="off" maxlength="200" placeholder="Application number" aria-label="Search by application number" required>
+        <button class="btn primary" type="submit">Search</button>
+      </form>
+      <nav class="office-chips" aria-label="Visa offices">
+        ${chips}
+      </nav>
+    </div>`;
+}
+
 function answerBlock(office) {
   const f = office.fallback;
   const kind = office.snapshot ? 'snapshot' : 'report';
@@ -856,6 +876,8 @@ ${schemaFor(office)}
     <p class="office-freshness" data-freshness="${office.slug}">${office.name} — latest official ${office.snapshot ? 'snapshot' : 'report'}: ${longDate(f.latest)} &middot; ${f.decisions.toLocaleString('en-IE')} decisions &middot; checked ${longDate(f.checked)} &middot; ${office.snapshot ? 'Snapshot' : 'Official'}${f.observation ? ` <span class="office-freshness-observation">${esc(f.observation)}</span>` : ''}</p>
 
     <p class="page-lede">${office.lede}</p>
+
+    ${officeDock(office)}
 
     ${answerBlock(office)}
 

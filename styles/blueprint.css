@@ -4699,3 +4699,496 @@ body #visa-dash .site-freshness {
   flex: 0 0 18px;
   vertical-align: -0.2em;
 }
+
+/* --------------------------------------------------------------------------
+   Phone-first chrome (2026-12-11)
+   One sticky header line, one shared stamp, one four-item bottom bar. These
+   rules come last so they win over the older two-row shell above.
+   -------------------------------------------------------------------------- */
+.sitebar { position: sticky; top: 0; z-index: 90; }
+.sitebar-inner {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  width: 100%;
+  max-width: var(--bp-container);
+  min-height: 56px;
+  margin: 0 auto;
+  padding: 6px var(--bp-gutter);
+  gap: 12px;
+}
+.sitebar .brand { flex: 0 0 auto; min-height: 44px; }
+.brand-short { display: none; }
+.sitebar-date {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 0 auto;
+  color: var(--bp-cover-muted);
+  font-family: var(--bp-font-mono);
+  font-size: 11px;
+  line-height: 1.2;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.sitebar-date time { color: var(--bp-cover-ink); font-weight: 600; }
+.sitebar-date-label { opacity: 0.75; }
+.sitebar-nav {
+  display: flex;
+  flex-wrap: nowrap;
+  width: auto;
+  margin: 0 0 0 auto;
+  padding: 0;
+  gap: 0;
+  border-top: 0;
+}
+.sitebar-nav > a,
+.sitebar-more > summary,
+.sitebar-prefs > summary {
+  min-height: 44px;
+  padding: 10px 11px;
+  font-size: 12px;
+}
+.sitebar-menu { display: none; position: relative; margin-left: 0; }
+.sitebar-menu > summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 8px 10px;
+  border: 1px solid var(--bp-cover-rule-2);
+  background: transparent;
+  color: var(--bp-cover-ink);
+  font: 500 12px/1.2 var(--bp-font-body);
+  list-style: none;
+  cursor: pointer;
+}
+.sitebar-menu > summary::-webkit-details-marker { display: none; }
+.sitebar-menu > summary:focus-visible { outline: 2px solid var(--bp-cover-ink); outline-offset: -3px; }
+.sitebar-menu-bars {
+  position: relative;
+  display: inline-block;
+  width: 16px;
+  height: 2px;
+  background: currentColor;
+}
+.sitebar-menu-bars::before,
+.sitebar-menu-bars::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  width: 16px;
+  height: 2px;
+  background: currentColor;
+}
+.sitebar-menu-bars::before { top: -5px; }
+.sitebar-menu-bars::after { top: 5px; }
+.sitebar-menu:not([open]) > .sitebar-menu-panel { display: none; }
+.sitebar-menu-panel { max-height: 72dvh; overflow-y: auto; overscroll-behavior: contain; }
+.sitebar-menu-panel > a {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+}
+
+.iv-stamp {
+  margin: 0;
+  padding: 7px var(--bp-gutter);
+  border-bottom: 1px solid var(--bp-rule);
+  background: var(--bp-paper);
+  color: var(--bp-muted);
+  font: 400 12px/1.4 var(--bp-font-body);
+  text-align: center;
+}
+.iv-stamp time { color: var(--bp-ink-soft); font-weight: 600; }
+.iv-stamp-label {
+  color: var(--bp-ink-soft);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.mobile-tabbar { display: none; }
+
+@media (max-width: 960px) {
+  .sitebar-nav { display: none; }
+  .sitebar-menu { display: block; margin-left: 0; }
+  .sitebar-date { margin-left: auto; }
+  .brand-full { display: none; }
+  .brand-short { display: inline; }
+  .sitebar-menu-panel {
+    position: fixed;
+    top: auto;
+    right: 0;
+    bottom: calc(56px + env(safe-area-inset-bottom));
+    left: 0;
+    min-width: 0;
+    max-height: 72dvh;
+    padding: 10px 14px calc(18px + env(safe-area-inset-bottom));
+    border-radius: 12px 12px 0 0;
+    border-bottom: 1px solid var(--bp-rule-2);
+  }
+  .mobile-tabbar {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    position: fixed;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 95;
+    padding: 0 4px env(safe-area-inset-bottom);
+    border-top: 1px solid var(--bp-rule);
+    background: var(--bp-paper);
+  }
+  .mobile-tabbar a {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 56px;
+    padding: 6px 2px;
+    color: var(--bp-ink-soft);
+    font: 500 11.5px/1.2 var(--bp-font-body);
+    text-align: center;
+    text-decoration: none;
+  }
+  .mobile-tabbar a[aria-current='page'] {
+    color: var(--bp-ink);
+    font-weight: 700;
+    box-shadow: inset 0 2px 0 var(--bp-ink);
+  }
+  body { padding-bottom: calc(56px + env(safe-area-inset-bottom)); }
+}
+
+@media (max-width: 360px) {
+  .sitebar-inner { gap: 8px; padding: 6px 12px; }
+  .sitebar-date-label { display: none; }
+  .sitebar-menu-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .sitebar-menu > summary { padding: 8px 12px; }
+}
+
+/* Footer: one compact block and one "All pages" sheet. */
+.sitebar-footer-inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 16px 24px;
+  max-width: var(--bp-container);
+  padding: 24px var(--bp-gutter);
+}
+.sitebar-footer-brand { flex: 1 1 240px; min-width: 0; }
+.sitebar-allpages { margin-left: auto; }
+.sitebar-allpages > summary {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 10px 14px;
+  border: 1px solid var(--bp-rule-2);
+  color: var(--bp-ink);
+  font: 600 13px/1.2 var(--bp-font-body);
+  list-style: none;
+  cursor: pointer;
+}
+.sitebar-allpages > summary::-webkit-details-marker { display: none; }
+.sitebar-allpages > summary:focus-visible { outline: 2px solid var(--bp-ink); outline-offset: 2px; }
+.sitebar-allpages-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px 24px;
+  margin-top: 12px;
+  width: 100%;
+}
+.sitebar-allpages-grid a {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--bp-ink-soft);
+  font: 400 13px/1.35 var(--bp-font-body);
+  text-decoration: none;
+}
+.sitebar-allpages-grid a:hover { color: var(--bp-ink); text-decoration: underline; }
+.sitebar-allpages-grid a:focus-visible { outline: 2px solid var(--bp-ink); outline-offset: 2px; }
+.sitebar-footer-bottom { padding-bottom: calc(16px + env(safe-area-inset-bottom)); }
+@media (max-width: 760px) {
+  .sitebar-footer-inner { display: block; padding: 20px var(--bp-gutter); }
+  .sitebar-allpages { margin-top: 14px; }
+  .sitebar-allpages-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .sitebar-footer-bottom { flex-direction: column; align-items: flex-start; }
+}
+
+/* Phone base rules: no sideways scroll, 16px body copy, forms stay at 16px
+   so iOS does not zoom when a field receives focus. */
+html, body { max-width: 100%; overflow-x: clip; }
+@supports not (overflow: clip) { html, body { overflow-x: hidden; } }
+@media (max-width: 760px) {
+  body { font-size: 16px; }
+  input, select, textarea, button { font-size: 16px; }
+  .btn, .office-chips a, .sitebar-allpages a, .sitebar-menu-panel a { min-height: 44px; }
+}
+
+/* Phone-only search dock for the six office pages. The cover keeps the full
+   form on wide screens; on a phone this line and chip rail stay under the
+   sticky header so a long decision table never hides the search box. */
+.office-dock { display: none; }
+@media (max-width: 760px) {
+  .office-dock {
+    display: block;
+    position: sticky;
+    top: 56px;
+    z-index: 70;
+    margin: 0 -24px;
+    padding: 8px 24px;
+    border-bottom: 1px solid var(--bp-rule);
+    background: var(--bp-paper);
+  }
+  .office-dock-form { display: flex; gap: 8px; align-items: stretch; }
+  .office-dock-form input {
+    flex: 1 1 auto;
+    min-width: 0;
+    min-height: 44px;
+    padding: 8px 10px;
+    border: 1px solid var(--bp-form-rule);
+    border-radius: 8px;
+    background: var(--bp-paper);
+    color: var(--bp-ink);
+    font-size: 16px;
+  }
+  .office-dock-form input:focus-visible { outline: 2px solid var(--bp-ink); outline-offset: 2px; }
+  .office-dock-form .btn { flex: 0 0 auto; min-height: 44px; }
+  .office-chips {
+    display: flex;
+    gap: 6px;
+    margin: 8px -24px 0;
+    padding: 0 24px 2px;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+  }
+  .office-chips::-webkit-scrollbar { display: none; }
+  .office-chips a {
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 6px 12px;
+    border: 1px solid var(--bp-rule-2);
+    border-radius: 999px;
+    background: var(--bp-paper);
+    color: var(--bp-ink-soft);
+    font: 500 13px/1.2 var(--bp-font-body);
+    text-decoration: none;
+  }
+  .office-chips a[aria-current='page'] {
+    border-color: var(--bp-ink);
+    background: var(--bp-ink);
+    color: var(--bp-paper);
+    font-weight: 600;
+  }
+}
+
+/* Phone reading size: body paragraphs and list items stay at 16px. Labels,
+   kickers, metadata and small notes keep their smaller size on purpose. */
+@media (max-width: 760px) {
+  .page-lede,
+  .page > p:not(.page-kicker):not(.page-meta):not(.small-note),
+  .page section p:not(.small-note),
+  .page li,
+  .static-fallback p,
+  .static-answer li { font-size: 16px; }
+}
+
+/* Footer contrast is not deferred: the footer can paint before the late sheet. */
+html .sitebar-footer {
+  background: var(--bp-cover-2, #001a4e);
+  color: var(--bp-cover-ink, #f8fbff);
+}
+html .sitebar-footer .brand,
+html .sitebar-footer .sitebar-allpages > summary,
+html .sitebar-footer-bottom a {
+  color: var(--bp-cover-ink, #f8fbff);
+}
+html .sitebar-footer .sitebar-allpages > summary {
+  border-color: var(--bp-cover-rule-2, rgba(255, 255, 255, 0.35));
+}
+html .sitebar-footer-brand > p,
+html .sitebar-footer-bottom,
+html .sitebar-allpages-grid a {
+  color: var(--bp-cover-muted, #c9d6e5);
+}
+html .sitebar-allpages-grid a:hover { color: var(--bp-cover-ink, #f8fbff); }
+
+/* The office dock now sits after the cover. */
+@media (max-width: 760px) {
+  .office-dock {
+    margin: 18px -24px 0;
+    padding: 8px 24px;
+    box-shadow: 0 1px 0 rgba(0, 0, 0, 0.06);
+  }
+  .office-chips a {
+    background: var(--bp-paper);
+    color: var(--bp-ink-soft);
+  }
+  .office-chips a[aria-current='page'] {
+    background: var(--bp-ink);
+    color: var(--bp-paper);
+  }
+}
+
+/* Phone targets that the panel CSS missed, and the search stays one line. */
+@media (max-width: 760px) {
+  button,
+  select,
+  input:not([type='checkbox']):not([type='radio']):not([type='hidden']) {
+    min-height: 44px;
+  }
+  .latest-official-more a,
+  .office-directory-more a,
+  .page-nav a,
+  .home-task-strip a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+  #visa-dash .landing-search { flex-wrap: nowrap; }
+  #visa-dash .landing-search-number { flex: 1 1 auto; min-width: 0; }
+  #visa-dash .landing-search .btn {
+    flex: 0 0 auto;
+    padding-left: 12px;
+    padding-right: 12px;
+    font-size: 13px;
+  }
+  #visa-dash .home-today {
+    padding: 9px 11px;
+    background: var(--surface);
+    color: var(--ink);
+    font-size: 16px;
+    line-height: 1.4;
+  }
+  #visa-dash .home-today .static-summary { color: var(--ink); }
+  #visa-dash .home-today .static-newest { color: var(--ink-soft); font-size: 13px; }
+  #visa-dash .home-today a { color: var(--green-text); }
+  #visa-dash .home-today-label { color: var(--green-text); }
+  #visa-dash .bp-home-cover h1 { font-size: 30px; line-height: 1.08; }
+  #visa-dash .bp-home-cover { padding-top: 22px; }
+  #visa-dash .page-task { font-size: 16px; }
+  #visa-dash .bp-home-meta .landing-search-hint { font-size: 14px; line-height: 1.5; }
+  .page .page-lede { font-size: 16px; }
+  .office-freshness { font-size: 14px; line-height: 1.45; }
+  .btn { min-height: 44px; }
+  summary { min-height: 44px; }
+  #visa-dash .small-note,
+  #visa-dash .page .small-note,
+  .page .small-note { font-size: 13px; }
+}
+
+/* Final phone polish: every standalone control reaches 44px and the header
+   menu keeps an explicit dark background so axe can read its contrast. */
+.sitebar-menu > summary {
+  background: #001a4e;
+  color: #f8fbff;
+  border-color: rgba(255, 255, 255, 0.4);
+}
+@media (max-width: 760px) {
+  .sitebar .brand,
+  .sitebar-footer .brand { min-height: 44px; }
+  .page .btn,
+  #visa-dash .btn,
+  #visa-dash .landing-foot a,
+  .download-menu > summary,
+  #visa-dash .download-menu > summary { min-height: 44px; }
+  .page select { min-height: 44px; }
+  .bp-page-cover .office-freshness { font-size: 14px; line-height: 1.5; }
+  .bp-home-cover .page-task { font-size: 16px; }
+  #visa-dash .bp-home-cover .landing-search-hint { font-size: 14px; line-height: 1.5; }
+}
+/* Dark-mode contrast: a few surfaces used the dark ink on a dark fill. */
+html[data-theme='dark'] .office-dock-form .btn.primary {
+  border-color: #86efac;
+  background: #86efac;
+  color: #071221;
+}
+html[data-theme='dark'] #case-watch-save {
+  border-color: #86efac;
+  background: #86efac;
+  color: #071221;
+}
+html[data-theme='dark'] #visa-dash .results-table tr.is-today td,
+html[data-theme='dark'] #visa-dash .results-table tr.is-today th {
+  background: #16324f;
+  color: #f4f8fc;
+}
+html[data-theme='dark'] #visa-dash .results-table .mono,
+html[data-theme='dark'] #visa-dash .results-table time {
+  color: #f4f8fc;
+}
+
+/* Phone reading text: every main paragraph and list item is 16px. Metadata
+   labels (kicker, byline, section labels) keep their smaller treatment. */
+@media (max-width: 760px) {
+  main p:not(.page-kicker):not(.page-meta):not(.home-today-label):not(.sitebar-date),
+  main li { font-size: 16px; line-height: 1.55; }
+  #visa-dash .latest-official-more a { min-height: 48px; }
+  #visa-dash .tracker-breadcrumbs a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+  #visa-dash .download-menu > summary {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+  }
+}
+
+@media (max-width: 760px) {
+  body.home-page #visa-dash .landing-alert-line a,
+  body.home-page #visa-dash .landing-overview-head a,
+  body.home-page #visa-dash .latest-official-more a,
+  body.home-page #visa-dash .office-directory-more a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+  #visa-dash .landing-search-hint,
+  #visa-dash .landing-freshness,
+  #visa-dash .home-lookup-coverage { font-size: 16px; line-height: 1.5; }
+  .latest-official p,
+  .office-directory p,
+  .latest-official-more,
+  .office-directory-more { font-size: 16px; line-height: 1.55; }
+}
+
+/* Secondary copy keeps the same 16px reading size on a phone; only labels
+   (kicker, section label, header date) stay smaller. */
+@media (max-width: 760px) {
+  .note2,
+  .case-watch-privacy,
+  .page-meta,
+  .office-freshness,
+  .small-note,
+  .static-newest,
+  .landing-freshness,
+  .landing-search-hint,
+  .home-lookup-coverage { font-size: 16px; line-height: 1.5; }
+}
+
+@media (max-width: 760px) {
+  .page .page-meta,
+  .page .small-note,
+  .bp-page-cover .office-freshness,
+  .page .office-freshness,
+  .case-watch .case-watch-privacy,
+  #visa-dash .note2 { font-size: 16px; line-height: 1.5; }
+}
+
+@media (max-width: 760px) {
+  .page-meta,
+  .small-note,
+  .office-freshness,
+  .case-watch-privacy,
+  .note2,
+  .static-newest,
+  .landing-search-hint,
+  .landing-freshness,
+  .home-lookup-coverage { font-size: 16px !important; line-height: 1.5; }
+}

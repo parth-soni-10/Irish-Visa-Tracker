@@ -8,9 +8,11 @@
  * `--write` splices it into the pages between marker comments, and `--check`
  * (run by `npm run build` and CI) fails when a page drifts.
  *
- * The only per-page inputs are the current nav item, the skip-link target and
- * whether the Corrections link is offered. Nothing page-specific belongs in
- * the markup itself.
+ * Phone-first rules:
+ *   - one sticky header line: name, data date, menu;
+ *   - one visible stamp under it, same words and place on every page;
+ *   - one bottom bar with four journey links;
+ *   - every other link in the menu sheet or the footer "All pages" sheet.
  *
  *   node tools/site-chrome.mjs --write   # regenerate the pages
  *   node tools/site-chrome.mjs --check   # fail if a page is stale
@@ -28,50 +30,101 @@ const SKIP_LINKS = {
   content: { href: '#main-content', label: 'Skip to content' },
 };
 
-// Search and Alerts are the two things an applicant comes for, so both sit in
-// the header instead of hiding behind More.
-const PRIMARY_LINKS = [
-  { href: '/', label: 'Search' },
+const DESKTOP_LINKS = [
+  { href: '/', label: 'Today' },
   { href: '/visa?tab=alerts', label: 'Alerts' },
-  { href: '/daily-summaries', label: 'Daily summaries' },
+  { href: '/#offices', label: 'Offices' },
   { href: '/visa-processing-times', label: 'Processing times' },
   { href: '/decisions', label: 'Decisions by date' },
   { href: '/about', label: 'About' },
+  { href: '/page-index', label: 'All pages' },
 ];
 
-// The office hubs are the pages that need internal links most: they are
-// currently footer-only and have no external referrals. A disclosure keeps the
-// desktop row short while putting all six one click from every page.
-const OFFICE_LINKS = [
-  { href: '/new-delhi-visa-decisions', label: 'New Delhi visa decisions' },
-  { href: '/beijing-visa-decisions', label: 'Beijing visa decisions' },
-  { href: '/abu-dhabi-visa-decisions', label: 'Abu Dhabi visa decisions' },
-  { href: '/abuja-visa-decisions', label: 'Abuja visa decisions' },
-  { href: '/ankara-visa-decisions', label: 'Ankara visa decisions' },
-  { href: '/dublin-visa-decisions', label: 'Dublin visa decisions' },
-];
-
-const MORE_LINKS = [
+const MENU_MORE = [
+  { href: '/visa?tab=search', label: 'Search by number' },
+  { href: '/daily-summaries', label: 'Daily summaries' },
+  { href: '/visa-processing-times', label: 'Processing times' },
+  { href: '/decisions', label: 'Decisions by date' },
   { href: '/status', label: 'Data status' },
-  { href: '/monthly-report', label: 'Monthly report' },
-  { href: '/reports', label: 'Report archive' },
-  { href: '/when-are-visa-decisions-published', label: 'Publication schedule' },
-  { href: '/refusal-reasons', label: 'Refusal reasons' },
-  { href: '/wait-times', label: 'Community wait times' },
-  { href: '/stamp-1g-processing-dates', label: 'Stamp 1G' },
-  { href: '/employment-permit-processing-dates', label: 'Employment permits' },
-  { href: '/vfs-tracking', label: 'VFS tracking' },
-  { href: '/help', label: 'Help' },
-  { href: '/contact#feedback', label: 'Feedback' },
-  { href: '/contact', label: 'Contact' },
-  { href: '/privacy', label: 'Privacy' },
-  { href: '/terms', label: 'Terms' },
-  { href: '/seasonal', label: 'Seasonal guides' },
+  { href: '/about', label: 'About' },
+  { href: '/page-index', label: 'All pages' },
 ];
 
-// Pages that offer the corrections ledger in the More panel. The link is
-// deliberately scoped: it belongs with the reporting surfaces, not every page.
-const CORRECTIONS_LINK = { href: '/corrections', label: 'Correction ledger' };
+const FOOTER_GROUPS = [
+  {
+    title: 'Data',
+    links: [
+      { href: '/status', label: 'Data status' },
+      { href: '/reports', label: 'Report archive' },
+      { href: '/monthly-report', label: 'Monthly report' },
+      { href: '/data', label: 'Open data' },
+    ],
+  },
+  {
+    title: 'Offices',
+    links: [
+      { href: '/new-delhi-visa-decisions', label: 'New Delhi' },
+      { href: '/beijing-visa-decisions', label: 'Beijing' },
+      { href: '/abu-dhabi-visa-decisions', label: 'Abu Dhabi' },
+      { href: '/abuja-visa-decisions', label: 'Abuja' },
+      { href: '/ankara-visa-decisions', label: 'Ankara' },
+      { href: '/dublin-visa-decisions', label: 'Dublin' },
+    ],
+  },
+  {
+    title: 'Help',
+    links: [
+      { href: '/help', label: 'Help' },
+      { href: '/find-my-office', label: 'Find my office' },
+      { href: '/my-case', label: 'My case' },
+      { href: '/about', label: 'About the project' },
+      { href: '/privacy', label: 'Privacy' },
+      { href: '/terms', label: 'Terms' },
+    ],
+  },
+];
+
+const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June',
+  'July', 'August', 'September', 'October', 'November', 'December'];
+
+function stampInfo() {
+  let payload = null;
+  try {
+    payload = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'freshness.json'), 'utf8'));
+  } catch (error) {
+    payload = null;
+  }
+  let report = '';
+  let checked = '';
+  for (const office of (payload && payload.offices) || []) {
+    const date = String(office.report_date || '').slice(0, 10);
+    if (/^\d{4}-\d{2}-\d{2}$/.test(date) && date > report) report = date;
+    const at = office.last_attempt_at || office.checked_at || office.last_success_at || '';
+    if (at && String(at) > checked) checked = String(at);
+  }
+  const parts = report.split('-');
+  const long = parts.length === 3
+    ? `${Number(parts[2])} ${MONTHS[Number(parts[1]) - 1]} ${parts[0]}` : '';
+  const short = parts.length === 3
+    ? `${Number(parts[2])} ${MONTHS[Number(parts[1]) - 1].slice(0, 3)}` : '';
+  let checkedLabel = '';
+  const when = checked ? new Date(checked) : null;
+  if (when && !Number.isNaN(when.getTime())) {
+    checkedLabel = when.toLocaleString('en-GB', {
+      day: 'numeric', month: 'short', year: 'numeric',
+      hour: '2-digit', minute: '2-digit', timeZone: 'UTC', hourCycle: 'h23',
+    }) + ' UTC';
+  }
+  return { report, long, short, checked, checkedLabel };
+}
+
+function tabCurrent(page) {
+  if (page.route === '/' || page.route === '/visa') return '/';
+  if (page.route.endsWith('-visa-decisions')) return '/#offices';
+  if (page.route === '/find-my-office') return '/find-my-office';
+  if (page.route === '/help') return '/help';
+  return '';
+}
 
 export const PAGES = [
   { file: 'index.html', route: '/', current: '/', skip: 'tracker' },
@@ -94,42 +147,42 @@ export const PAGES = [
   { file: 'data-study.html', route: '/data-study', current: null, skip: 'content' },
   { file: 'embed.html', route: '/embed', current: null, skip: 'content' },
   { file: 'reports.html', route: '/reports', current: '/reports', skip: 'content' },
-  { file: 'when-are-visa-decisions-published.html', route: '/when-are-visa-decisions-published', current: '/when-are-visa-decisions-published', skip: 'content' },
-  { file: 'contact.html', route: '/contact', current: '/contact', skip: 'content', corrections: true },
-  { file: 'corrections.html', route: '/corrections', current: '/corrections', skip: 'content', corrections: true },
-  { file: 'daily-summaries.html', route: '/daily-summaries', current: '/daily-summaries', skip: 'content' },
-  { file: 'irish-visa-decisions-today.html', route: '/irish-visa-decisions-today', current: '/daily-summaries', skip: 'content' },
+  { file: 'when-are-visa-decisions-published.html', route: '/when-are-visa-decisions-published', current: null, skip: 'content' },
+  { file: 'contact.html', route: '/contact', current: null, skip: 'content' },
+  { file: 'corrections.html', route: '/corrections', current: null, skip: 'content' },
+  { file: 'daily-summaries.html', route: '/daily-summaries', current: null, skip: 'content' },
+  { file: 'irish-visa-decisions-today.html', route: '/irish-visa-decisions-today', current: null, skip: 'content' },
   {
     file: 'employment-permit-processing-dates.html',
     route: '/employment-permit-processing-dates',
-    current: '/employment-permit-processing-dates',
+    current: null,
     skip: 'content',
   },
-  { file: 'help.html', route: '/help', current: '/help', skip: 'content' },
-  { file: 'vfs-tracking.html', route: '/vfs-tracking', current: '/vfs-tracking', skip: 'content' },
-  { file: 'monthly-report.html', route: '/monthly-report', current: '/monthly-report', skip: 'content', corrections: true },
-  { file: 'privacy.html', route: '/privacy', current: '/privacy', skip: 'content' },
+  { file: 'help.html', route: '/help', current: null, skip: 'content' },
+  { file: 'vfs-tracking.html', route: '/vfs-tracking', current: null, skip: 'content' },
+  { file: 'monthly-report.html', route: '/monthly-report', current: null, skip: 'content' },
+  { file: 'privacy.html', route: '/privacy', current: null, skip: 'content' },
   {
     file: 'stamp-1g-processing-dates.html',
     route: '/stamp-1g-processing-dates',
-    current: '/stamp-1g-processing-dates',
+    current: null,
     skip: 'content',
   },
-  { file: 'status.html', route: '/status', current: '/status', skip: 'content' },
-  { file: 'terms.html', route: '/terms', current: '/terms', skip: 'content' },
+  { file: 'status.html', route: '/status', current: null, skip: 'content' },
+  { file: 'terms.html', route: '/terms', current: null, skip: 'content' },
   { file: 'visa-processing-times.html', route: '/visa-processing-times', current: '/visa-processing-times', skip: 'content' },
-  { file: 'refusal-reasons.html', route: '/refusal-reasons', current: '/refusal-reasons', skip: 'content' },
-  { file: 'wait-times.html', route: '/wait-times', current: '/wait-times', skip: 'content' },
-  { file: 'seasonal.html', route: '/seasonal', current: '/seasonal', skip: 'content' },
+  { file: 'refusal-reasons.html', route: '/refusal-reasons', current: null, skip: 'content' },
+  { file: 'wait-times.html', route: '/wait-times', current: null, skip: 'content' },
+  { file: 'seasonal.html', route: '/seasonal', current: null, skip: 'content' },
   { file: 'missing-decision.html', route: '/missing-decision', current: null, skip: 'content' },
   { file: 'find-my-office.html', route: '/find-my-office', current: null, skip: 'content' },
   { file: 'bulk-tools.html', route: '/bulk-tools', current: null, skip: 'content' },
   { file: 'my-case.html', route: '/my-case', current: null, skip: 'content' },
   { file: 'how-to-read-irish-visa-decision-list.html', route: '/how-to-read-irish-visa-decision-list', current: null, skip: 'content' },
   { file: 'approved-or-refused.html', route: '/approved-or-refused', current: null, skip: 'content' },
-  { file: 'methodology.html', route: '/methodology', current: '/about', skip: 'content' },
+  { file: 'methodology.html', route: '/methodology', current: null, skip: 'content' },
   { file: 'decisions.html', route: '/decisions', current: '/decisions', skip: 'content' },
-  { file: 'irish-visa-decision-dates-2026.html', route: '/irish-visa-decision-dates-2026', current: '/decisions', skip: 'content' },
+  { file: 'irish-visa-decision-dates-2026.html', route: '/irish-visa-decision-dates-2026', current: null, skip: 'content' },
   // `wrangler pages dev` answers unknown paths with its own not-found page and
   // ignores the checked-in 404.html, so this page is covered by --check rather
   // than by the live layout/audit matrices.
@@ -149,17 +202,31 @@ function navLink(page, { href, label }, indent) {
   return `${indent}<a href="${href}"${currentAttr(page, href)}>${label}</a>`;
 }
 
+function prefRows(indent) {
+  return [
+    `${indent}<div class="sitebar-pref-row">`,
+    `${indent}  <span class="sitebar-pref-label">Time zone</span>`,
+    `${indent}  <button class="sitebar-pref-button" type="button" data-time-mode-toggle data-mode="local" aria-pressed="true">`,
+    `${indent}    <span data-time-mode-label>Local</span>`,
+    `${indent}  </button>`,
+    `${indent}</div>`,
+    `${indent}<div class="sitebar-pref-row">`,
+    `${indent}  <span class="sitebar-pref-label">Theme</span>`,
+    `${indent}  <button class="sitebar-pref-button" type="button" data-theme-toggle aria-pressed="false">`,
+    `${indent}    <span data-theme-label>Light</span>`,
+    `${indent}  </button>`,
+    `${indent}</div>`,
+  ];
+}
+
 /**
  * The header body, unindented. `render()` applies the page's indentation so a
  * regenerated block keeps the surrounding document layout.
  */
 function headerLines(page) {
-  // Keep the ledger with the other reporting links, before Contact.
-  const moreLinks = page.corrections
-    ? MORE_LINKS.flatMap((link) => (link.href === '/contact' ? [CORRECTIONS_LINK, link] : [link]))
-    : MORE_LINKS;
-  const moreCurrent = moreLinks.some((link) => link.href === page.current);
-  const skip = SKIP_LINKS[page.skip];
+  const skip = SKIP_LINKS[page.skip] || SKIP_LINKS.content;
+  const stamp = stampInfo();
+  const tab = tabCurrent(page);
 
   const lines = [
     HEADER_START,
@@ -168,82 +235,40 @@ function headerLines(page) {
     '  <div class="sitebar-inner">',
     '    <a class="brand" href="/" aria-label="Irish Visa Decision Tracker home">',
     '      <img src="/icon.svg" alt="" width="24" height="24">',
-    '      <span>Irish Visa Decision Tracker</span>',
+    '      <span class="brand-full">Irish Visa Decision Tracker</span>',
+    '      <span class="brand-short" aria-hidden="true">Irish Visa Tracker</span>',
     '    </a>',
+    `    <p class="sitebar-date"><span class="sitebar-date-label">Data</span> <time datetime="${stamp.report}">${stamp.short || 'Today'}</time></p>`,
     '    <nav class="sitebar-nav" aria-label="Site">',
-    ...PRIMARY_LINKS.slice(0, 2).map((link) => navLink(page, link, '      ')),
-    '      <details class="sitebar-more sitebar-offices">',
-    '        <summary>Offices</summary>',
-    '        <div class="sitebar-more-panel">',
-    ...OFFICE_LINKS.map((link) => navLink(page, link, '          ')),
-    '        </div>',
-    '      </details>',
-    ...PRIMARY_LINKS.slice(2).map((link) => navLink(page, link, '      ')),
-    `      <details class="sitebar-more${moreCurrent ? ' is-current' : ''}">`,
-    // The summary is a disclosure control, not the current page. Marking it
-    // aria-current made screen readers announce two current pages in one nav.
-    '        <summary>More</summary>',
-    '        <div class="sitebar-more-panel">',
-    ...moreLinks.map((link) => navLink(page, link, '          ')),
-    '        </div>',
-    '      </details>',
+    ...DESKTOP_LINKS.map((link) => navLink(page, link, '      ')),
     '      <details class="sitebar-prefs">',
     '        <summary>Preferences</summary>',
     '        <div class="sitebar-more-panel sitebar-prefs-panel">',
-    '          <div class="sitebar-pref-row">',
-    '            <span class="sitebar-pref-label">Time zone</span>',
-    '            <button class="sitebar-pref-button" type="button" data-time-mode-toggle data-mode="local" aria-pressed="true">',
-    '              <span data-time-mode-label>Local</span>',
-    '            </button>',
-    '          </div>',
-    '          <div class="sitebar-pref-row">',
-    '            <span class="sitebar-pref-label">Theme</span>',
-    '            <button class="sitebar-pref-button" type="button" data-theme-toggle aria-pressed="false">',
-    '              <span data-theme-label>Light</span>',
-    '            </button>',
-    '          </div>',
+    ...prefRows('          '),
     '        </div>',
     '      </details>',
     '    </nav>',
-    // A real mobile menu. The old header was a nowrap flex row, so at 390px
-    // About, More and Preferences were clipped off-screen with no affordance.
-    // This mirrors the same links (and the two preferences) in a scrollable
-    // sheet, and the desktop nav is hidden below 980px.
-    '    <details class="sitebar-mobile">',
-    '      <summary><span class="sitebar-mobile-bars" aria-hidden="true"></span>Menu</summary>',
-    '      <div class="sitebar-more-panel sitebar-mobile-panel">',
-    '        <p class="sitebar-mobile-title">Tracker</p>',
-    ...PRIMARY_LINKS.slice(0, 2).map((link) => navLink(page, link, '        ')),
-    '        <p class="sitebar-mobile-title">Offices</p>',
-    ...OFFICE_LINKS.map((link) => navLink(page, link, '        ')),
-    ...PRIMARY_LINKS.slice(2).map((link) => navLink(page, link, '        ')),
+    '    <details class="sitebar-menu">',
+    '      <summary aria-label="Open menu"><span class="sitebar-menu-bars" aria-hidden="true"></span><span class="sitebar-menu-label">Menu</span></summary>',
+    '      <div class="sitebar-more-panel sitebar-menu-panel">',
+    '        <a href="/">Today</a>',
+    '        <a href="/#offices">Offices</a>',
+    '        <a href="/find-my-office">Find my office</a>',
+    '        <a href="/help">Help</a>',
     '        <p class="sitebar-mobile-title">More</p>',
-    ...moreLinks.map((link) => navLink(page, link, '        ')),
+    ...MENU_MORE.map((link) => navLink(page, link, '        ')),
     '        <p class="sitebar-mobile-title">Preferences</p>',
-    '        <div class="sitebar-pref-row">',
-    '          <span class="sitebar-pref-label">Time zone</span>',
-        '          <button class="sitebar-pref-button" type="button" data-time-mode-toggle data-mode="local" aria-pressed="true">',
-        '            <span data-time-mode-label>Local</span>',
-    '          </button>',
-    '        </div>',
-    '        <div class="sitebar-pref-row">',
-    '          <span class="sitebar-pref-label">Theme</span>',
-    '          <button class="sitebar-pref-button" type="button" data-theme-toggle aria-pressed="false">',
-    '            <span data-theme-label>Light</span>',
-    '          </button>',
-    '        </div>',
+    ...prefRows('        '),
     '      </div>',
     '    </details>',
     '  </div>',
     '</header>',
-    // On a content page the main task is otherwise several screens and a menu
-    // away. Keep the three applicant actions within thumb reach; the home page
-    // already has the search form and the five tracker tabs, so it opts out in
-    // CSS rather than rendering two navigation systems at once.
-    '<nav class="mobile-quicknav" aria-label="Quick actions">',
-    '  <a href="/visa?tab=search">Search</a>',
-    '  <a href="/daily-summaries">Daily</a>',
-    '  <a href="/visa?tab=alerts">Alerts</a>',
+    `<p class="iv-stamp" data-iv-stamp><span class="iv-stamp-label">Last updated</span> <time datetime="${stamp.report}">${stamp.long || 'No data yet'}</time> <span aria-hidden="true">&middot;</span> checked <time datetime="${stamp.checked}">${stamp.checkedLabel || 'not yet checked'}</time></p>`,
+    '<nav class="mobile-tabbar" aria-label="Main">',
+    `  <a href="/"${tab === '/' ? ' aria-current="page"' : ''}>Today</a>`,
+    `  <a href="/#offices"${tab === '/#offices' ? ' aria-current="page"' : ''}>Offices</a>`,
+    `  <a href="/find-my-office"${tab === '/find-my-office' ? ' aria-current="page"' : ''}>Find office</a>`,
+    `  <a href="/help"${tab === '/help' ? ' aria-current="page"' : ''}>Help</a>`,
     '</nav>',
     HEADER_END,
   ];
@@ -251,7 +276,7 @@ function headerLines(page) {
 }
 
 function footerLines() {
-  return [
+  const lines = [
     FOOTER_START,
     '<footer class="sitebar-footer">',
     '  <div class="sitebar-footer-inner">',
@@ -262,51 +287,33 @@ function footerLines() {
     '      </a>',
     '      <p>Independent and unofficial. Not immigration advice.</p>',
     '    </div>',
-    '    <div class="sitebar-footer-col">',
-    '      <p class="sitebar-footer-title">Data</p>',
-    '      <ul>',
-    '        <li><a href="/status">Data status</a></li>',
-    '        <li><a href="/data">Open data</a></li>',
-    '        <li><a href="/about#method">Method &amp; sources</a></li>',
-    '        <li><a href="/monthly-report">Monthly report</a></li>',
-    '        <li><a href="/reports">Report archive</a></li>',
-    '        <li><a href="/when-are-visa-decisions-published">Publication schedule</a></li>',
-    '        <li><a href="/embed">Embed badge</a></li>',
-    '      </ul>',
-    '    </div>',
-    '    <div class="sitebar-footer-col">',
-    '      <p class="sitebar-footer-title">Trackers</p>',
-    '      <ul>',
-    '        <li><a href="/stamp-1g-processing-dates">Stamp 1G</a></li>',
-    '        <li><a href="/employment-permit-processing-dates">Employment permits</a></li>',
-    '        <li><a href="/status">Latest office reports</a></li>',
-    '      </ul>',
-    '    </div>',
-    '    <div class="sitebar-footer-col">',
-    '      <p class="sitebar-footer-title">Help &amp; legal</p>',
-    '      <ul>',
-    '        <li><a href="/help">Help</a></li>',
-    '        <li><a href="/how-to-read-irish-visa-decision-list">How to read a decision list</a></li>',
-    '        <li><a href="/methodology">Methodology</a></li>',
-    '        <li><a href="/find-my-office">Find my office</a></li>',
-    '        <li><a href="/bulk-tools">Bulk check</a></li>',
-    '        <li><a href="/my-case">My case</a></li>',
-    '        <li><a href="/contact">Contact</a></li>',
-    '        <li><a href="/privacy">Privacy</a></li>',
-    '        <li><a href="/terms">Terms</a></li>',
-    '        <li><a href="https://github.com/parth-soni-10/Irish-Visa-Tracker" rel="noopener">GitHub</a></li>',
-    '      </ul>',
-    '    </div>',
+    '    <details class="sitebar-allpages">',
+    '      <summary>All pages</summary>',
+    '      <div class="sitebar-allpages-grid">',
+  ];
+  for (const group of FOOTER_GROUPS) {
+    lines.push('        <div>');
+    lines.push(`          <p class="sitebar-footer-title">${group.title}</p>`);
+    for (const link of group.links) {
+      lines.push(`          <a href="${link.href}">${link.label}</a>`);
+    }
+    lines.push('        </div>');
+  }
+  lines.push(
+    '      </div>',
+    '    </details>',
     '  </div>',
     '  <div class="sitebar-footer-bottom">',
-    '    <p class="sitebar-footer-index"><strong>Sitemap:</strong> <a href="/sitemap.xml">every office, report and guide</a></p>',
-    '    <p>&copy; 2026 <a href="https://parth-portfolio-wb.pages.dev/" target="_blank" rel="noopener noreferrer">Parth Soni &middot; Portfolio</a> &middot; Dublin, Ireland</p>',
+    '    <p>&copy; 2026 Parth Soni &middot; Dublin, Ireland</p>',
+    '    <p><strong>Sitemap:</strong> <a href="/sitemap.xml">every report and guide</a> &middot; <a href="/page-index">All pages</a></p>',
     '  </div>',
     '</footer>',
+    '<script src="/scripts/state-copy.js" defer></script>',
     '<script src="/scripts/freshness.js" defer></script>',
     '<script src="/scripts/error-reporting.js" defer></script>',
     FOOTER_END,
-  ];
+  );
+  return lines;
 }
 
 function render(lines, indent, eol) {
@@ -351,22 +358,23 @@ function splice(content, page) {
 
 /**
  * Structural checks that the generated output must satisfy. These are cheap
- * invariants, not a second copy of the tests: exactly one current page inside
- * the Site nav, and a skip-link target that actually exists on the page.
+ * invariants, not a second copy of the tests: at most one current page in each
+ * navigation landmark, and a skip-link target that exists.
  */
 function validate(content, page) {
   const problems = [];
-  const nav = content.match(/<nav class="sitebar-nav"[\s\S]*?<\/nav>/);
-  if (!nav) {
-    problems.push('no Site nav');
-  } else {
-    const marked = [...nav[0].matchAll(/aria-current="page"/g)].length;
-    const expected = page.current ? 1 : 0;
-    if (marked !== expected) {
-      problems.push(`expected ${expected} aria-current="page" in nav, found ${marked}`);
+  for (const [label, selector] of [['Site nav', 'sitebar-nav'], ['Main bar', 'mobile-tabbar']]) {
+    const block = content.match(new RegExp(`<nav class="${selector}"[\\s\\S]*?<\\/nav>`));
+    if (!block) {
+      if (label === 'Main bar') continue;
+      problems.push(`no ${label}`);
+      continue;
+    }
+    if ([...block[0].matchAll(/aria-current="page"/g)].length > 1) {
+      problems.push(`more than one aria-current="page" in ${label}`);
     }
   }
-  const target = SKIP_LINKS[page.skip].href.slice(1);
+  const target = (SKIP_LINKS[page.skip] || SKIP_LINKS.content).href.slice(1);
   if (!content.includes(`id="${target}"`)) {
     problems.push(`skip link targets #${target}, which is missing from the page`);
   }
