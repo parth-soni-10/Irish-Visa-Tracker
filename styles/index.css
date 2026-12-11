@@ -5170,3 +5170,49 @@
   #visa-dash .lookup-result-btn,
   #visa-dash .home-noresult-select { min-height: 44px; }
 }
+
+/* ---- Phone tap targets, link states and inline icons --------------------
+ * Twin of the block at the end of pages.css: the homepage inlines its own
+ * bundle and does not load pages.css. Measured on the live site at 390x844:
+ * the quick-link rows were 15px tall. In-sentence links keep their line box
+ * (WCAG 2.2 inline exception).
+ */
+@media (max-width: 760px) {
+  .static-nav > a,
+  .latest-official-more > a,
+  .office-directory-more > a,
+  .landing-freshness a,
+  .landing-search-hint a,
+  .office-actions > a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding-block: 6px;
+  }
+}
+.latest-official-more a,
+.office-directory-more a,
+.static-nav a,
+.static-fallback p a {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+a:hover,
+a:focus-visible {
+  text-decoration-line: underline;
+  text-decoration-thickness: 2px;
+}
+a:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+/* One icon size for the hero search glyph, on the text baseline. */
+.searchbar > svg,
+.landing-search > svg,
+.bp-home-cover .searchbar svg {
+  width: 18px;
+  height: 18px;
+  flex: 0 0 18px;
+  vertical-align: -0.2em;
+}

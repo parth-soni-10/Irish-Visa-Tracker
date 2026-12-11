@@ -2008,3 +2008,57 @@ html[data-theme="dark"] .model-card .model-gate { color: #fbbf24; }
 .office-decisions-size { font-size: 12px; color: var(--ink-muted); white-space: nowrap; }
 .office-decisions-size select { margin-left: 4px; padding: 5px 7px; border: 1px solid var(--border); border-radius: 7px; background: var(--surface); color: var(--ink); }
 .office-decisions-more { margin: 14px 0 24px; text-align: center; }
+
+/* ---- Phone tap targets, link states and inline icons --------------------
+ *
+ * Measured on the live site at 390x844: rows of small links were 15px tall
+ * (a finger needs 44px) and links carried no underline in any state. Links
+ * inside a sentence keep their line box: WCAG 2.2 exempts inline targets, and
+ * padding them to 44px would overlap the line above. Rows, breadcrumbs and
+ * table cells get a real 44px target instead.
+ */
+@media (max-width: 760px) {
+  .small-note > a,
+  .page-nav > a,
+  .page-meta > a,
+  .breadcrumbs a,
+  .answer-list > li > a,
+  .related-pages > a,
+  .office-crosslinks > a,
+  .office-guides > a,
+  .date-links > a,
+  td > a,
+  .office-table a,
+  .compare-table a,
+  .feed-links > a,
+  .office-actions > a,
+  .office-decisions-controls > a,
+  .office-decisions-controls > button {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding-block: 6px;
+  }
+}
+
+/* Links in copy do not rely on colour alone. Nav and buttons stay on their own
+   component styles; they are already visibly controls. */
+.page p a,
+.page li a,
+.page td a,
+.page dd a,
+.page .callout a,
+.page .small-note a {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+a:hover,
+a:focus-visible {
+  text-decoration-line: underline;
+  text-decoration-thickness: 2px;
+}
+a:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}

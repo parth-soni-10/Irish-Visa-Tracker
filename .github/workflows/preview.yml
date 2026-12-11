@@ -19,7 +19,12 @@ permissions:
 jobs:
   build:
     name: Build same-repo PR preview
-    if: github.event.pull_request.head.repo.full_name == github.repository
+    # A data branch changes observations and regenerated pages. There is no
+    # code to preview, and a GITHUB_TOKEN-created pull request holds the run
+    # for approval, so an unapproved data PR reported this check as failed.
+    if: >-
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      !startsWith(github.head_ref, 'data/')
     runs-on: ubuntu-latest
     timeout-minutes: 20
     env:
@@ -106,7 +111,9 @@ jobs:
   deploy:
     name: Deploy same-repo PR preview
     needs: build
-    if: github.event.pull_request.head.repo.full_name == github.repository
+    if: >-
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      !startsWith(github.head_ref, 'data/')
     runs-on: ubuntu-latest
     timeout-minutes: 20
     env:
