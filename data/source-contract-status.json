@@ -1,20 +1,19 @@
 {
-  "generated_at": "2026-12-11T00:26:51.858Z",
-  "attempted_at": "2026-12-11T00:26:51.858Z",
-  "outcome": "contract_violation",
+  "generated_at": "2026-12-11T04:20:37.689Z",
+  "attempted_at": "2026-12-11T04:20:37.690Z",
+  "outcome": "success",
   "baseline_missing": [],
-  "violations": [
-    "dublin: content type changed from text/html to text/html; charset=UTF-8"
-  ],
+  "violations": [],
   "blocked": [],
   "source_fallbacks": [],
   "content_changes": [
     "new-delhi: sha256",
-    "new-delhi: bytes 468749 -> 485305",
-    "new-delhi: rows 44632 -> 46140",
+    "new-delhi: bytes 468749 -> 487982",
+    "new-delhi: rows 44632 -> 46384",
     "beijing: sha256",
     "beijing: bytes 163406 -> 166042",
     "beijing: rows 14826 -> 15064",
+    "dublin: content type parameters text/html -> text/html; charset=UTF-8",
     "dublin: sha256",
     "dublin: bytes 2144591 -> 1740288",
     "dublin: rows 4475 -> 10",
@@ -29,5 +28,6 @@
     "ankara: rows 174 -> 132"
   ],
   "offices": 6,
+  "accepted_at": "2026-12-03T15:13:53.868Z",
   "baseline_accepted": true
 }
