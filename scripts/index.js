@@ -2,6 +2,8 @@
             // Static data files committed by the scraper workflow - no backend,
             // no secrets, no configuration. Same shape the Apps Script API
             // used to serve, so every render path below is untouched.
+            const IV_STATE = window.IVState || {};
+            const stateCopy = function(key, fallback) { return IV_STATE[key] || fallback; };
             const VISA_DATA_URL = 'data/visa_decisions.json';
             // Columnar build of the same rows: a third of the transfer and a
             // much smaller JSON.parse for the History and Saved tabs.
@@ -989,8 +991,9 @@
             function staleBannerHTML() {
                 if (!staleAt) return '';
                 const when = timeNode(staleAt, 'short');
-                return '<div class="stale-banner" aria-live="polite">Showing data from ' + when +
-                    '. Live refresh failed.' +
+                return '<div class="stale-banner" aria-live="polite">' +
+                    stateCopy('stale', 'Showing the last file we received. A newer file could not be checked.') +
+                    ' Last checked ' + when + '.' +
                     '<button type="button" class="stale-retry" id="stale-retry">Retry now</button></div>';
             }
 
@@ -2134,8 +2137,8 @@
                 // is unavailable and offer a reload instead of a false absence.
                 var dataNotice = dataLoadError && !dataComplete && (tabId === 'history' || tabId === 'saved')
                     ? '<p class="note2 data-warning" role="status">' +
-                        (cache && cache.length ? 'Full history could not be loaded. Showing the latest preview.' : 'Decisions could not be loaded.') +
-                        ' <a href="">Reload to try again</a>.</p>'
+                        stateCopy('failed', 'We could not load the latest official files.') +
+                        ' <a href="">' + escapeHtml(stateCopy('retry', 'Try again')) + '</a>.</p>'
                     : '';
                 tabBody.removeAttribute('aria-busy');
                 if (tabId !== 'search' && !tabsModule()) {
@@ -2152,7 +2155,9 @@
                         if (activeTab === tabId) return paintTabBody(tabId, rows);
                     }).catch(function() {
                         tabBody.removeAttribute('aria-busy');
-                        tabBody.innerHTML = '<div class="empty">This section could not load. Reload the page to try again.</div>';
+                        tabBody.innerHTML = '<div class="empty">' +
+                            escapeHtml(stateCopy('failed', 'We could not load the latest official files.')) +
+                            ' <a href="">' + escapeHtml(stateCopy('retry', 'Try again')) + '</a>.</div>';
                     });
                 }
                 if (tabId === 'search') {
@@ -2370,7 +2375,7 @@
                     var status = document.getElementById('search-status');
                     var resultsDiv = document.getElementById('search-results');
                     btn.disabled = true;
-                    status.textContent = 'Searching\u2026';
+                    status.textContent = stateCopy('loading', 'Checking the latest official files\u2026');
                     status.style.color = 'var(--ink)';
                     var fd = new FormData(form);
                     var body = {};
@@ -2599,7 +2604,7 @@
             // the New Delhi history.
             function homeLookupHTML() {
                 var status = homeSearchTerm.trim()
-                    ? 'Searching published decisions\u2026'
+                    ? stateCopy('loading', 'Checking the latest official files\u2026')
                     : 'Enter a number. All six offices are searched by default.';
                 // A deep link with ?q= runs a lookup during the first paint. If
                 // the results panel only reserved height when the answer landed,
@@ -3387,7 +3392,7 @@
                     escapeHtml(number) + '" aria-label="Set up Telegram alerts for application ' + escapeHtml(number) + ' — opens Telegram to link the bot">Telegram alerts</button>' +
                     '</div>' : '';
                 return '<div class="home-lookup-empty">' +
-                    '<h3>No matching decision in the reports we could check</h3>' +
+                    '<h3>' + escapeHtml(stateCopy('empty', 'No published decision matches that number yet.')) + '</h3>' +
                     '<p>We searched ' + escapeHtml(scope) + ' for <strong>' +
                         escapeHtml(term || homeSearchTerm.trim()) + '</strong> using the latest report windows listed below. This is not a refusal: the number is not in the reports we could check.</p>' +
                     '<p class="home-lookup-empty-tip">' + (homeSearchOffice === 'all'
@@ -3489,14 +3494,15 @@
 
             function homeLookupErrorHTML() {
                 return '<div class="home-lookup-empty">' +
-                    '<h3>Search could not be completed</h3>' +
-                    '<p>One or more office files could not be loaded. Check your connection and try again.</p>' +
+                    '<h3>' + escapeHtml(stateCopy('failed', 'We could not load the latest official files.')) + '</h3>' +
+                    '<p>' + escapeHtml(stateCopy('retryNote', 'Check your connection, then try again. Your number is not lost.')) + '</p>' +
                     '<div class="lookup-steps"><h4>What to check next</h4><ol>' +
                     '<li>Check your internet connection and try the search again.</li>' +
                     '<li>If it still fails, open <a href="/status">Data status</a> to see whether the office reports are available.</li>' +
                     '<li>If the official report lists your number, <a href="/contact#feedback">send a correction</a> with the number, office and report date.</li>' +
                     '</ol></div>' +
-                    '<div class="home-lookup-empty-actions"><button type="button" class="btn" data-home-retry>Try again</button>' +
+                    '<div class="home-lookup-empty-actions"><button type="button" class="btn" data-home-retry>' +
+                    escapeHtml(stateCopy('retry', 'Try again')) + '</button>' +
                     '<a class="home-lookup-link" href="/status">See data status</a></div></div>';
             }
 

@@ -412,8 +412,9 @@ function bundleIndexAssets() {
 //
 // The CSP refuses inline <style> elements, so the build hashes the exact text it
 // inlines and writes functions/_csp-inline-style.js; the router adds that one
-// source to style-src-elem. Every targeted page must inline identical text, or
-// the hash cannot match and that page would render unstyled.
+// source to style-src-elem. Each page's inline text gets its own hash: the
+// homepage inlines only its first screen, while visa.html inlines its whole
+// shell, so the two blocks are no longer identical.
 const INLINE_STYLE_PAGES = [
   /^[a-z0-9-]+-visa-decisions\.html$/,
   /^irish-visa-decisions-today\.html$/,
@@ -436,6 +437,7 @@ const INLINE_STYLE_MODULE = path.resolve(rootDir, 'functions', '_csp-inline-styl
 // IIFEs, so one shared, immutably cached bundle can replace four requests on
 // each page without changing execution order or per-page behaviour.
 const CONTENT_BUNDLE_SCRIPTS = [
+  '/scripts/state-copy.js',
   '/scripts/freshness.js',
   '/scripts/error-reporting.js',
   '/scripts/time-mode.js',
@@ -487,6 +489,20 @@ function bundleContentPageScripts() {
   walk(distDir);
   console.log(`Content script bundle: ${sources.length} scripts -> /scripts/site-bundle.js on ${pages} page(s).`);
   return { pages, bytes: Buffer.byteLength(bundle) };
+}
+
+// The shared sheets are served raw and also inlined into content pages. Minify
+// the built copies once, before versioning and inlining, so both the external
+// file and the inline text lose the comments and whitespace. Source files stay
+// readable for review; the CSS checker and token registry still read those.
+function minifySharedStylesheets() {
+  for (const rel of ['pages.css', 'site-chrome.css', 'styles/blueprint.css']) {
+    const file = path.resolve(distDir, rel);
+    if (!fs.existsSync(file)) continue;
+    const css = fs.readFileSync(file, 'utf8');
+    const minified = minifyAsset(css, 'css');
+    if (minified.length < css.length) fs.writeFileSync(file, minified);
+  }
 }
 
 function inlineStyleHash(css) {
@@ -650,10 +666,43 @@ function inlineIndexStyles() {
   // the served document and requesting them after the load event cut first
   // contentful paint on the throttled mobile profile from 928 ms to 728 ms
   // without changing what the static shell paints.
-  const split = splitCssForFirstPaint(css, targets.map((pagePath) => fs.readFileSync(pagePath, 'utf8')));
-  const extrasHash = createHash('sha256').update(split.deferred, 'utf8').digest('hex').slice(0, 10);
+  // Split each page against what it paints before scroll. The homepage marks
+  // the end of its first screen with `first-paint:end`: the office directory,
+  // latest-report list and footer stay below the fold, so their rules travel in
+  // the deferred sheet instead of the document. visa.html has no marker and is
+  // split against its whole served shell.
+  const paintDoc = (html) => {
+    const end = html.indexOf('<!-- first-paint:end -->');
+    if (end === -1) return html;
+    const head = html.match(/<head[\s\S]*?<\/head>/i);
+    const body = html.indexOf('<body');
+    if (!head || body === -1) return html;
+    return head[0] + html.slice(body, end);
+  };
+  const pages = targets.map((pagePath) => ({
+    name: path.basename(pagePath),
+    html: fs.readFileSync(pagePath, 'utf8'),
+  }));
+  // The homepage inlines only its first screen, so it drops substantially more
+  // than visa.html, which keeps its whole shell inline. Each page therefore has
+  // its own critical text; both share the homepage's deferred sheet. That sheet
+  // contains every rule the homepage did not inline, including the few that
+  // visa.html already has inline: a late duplicate of an identical rule is
+  // harmless, and one shared file keeps the styles budget in bounds.
+  const home = pages.find((page) => page.name === 'index.html') || pages[0];
+  const homeSplit = splitCssForFirstPaint(css, [paintDoc(home.html)]);
+  const visa = pages.find((page) => page.name === 'visa.html');
+  const visaSplit = visa ? splitCssForFirstPaint(css, [visa.html]) : homeSplit;
+  const extrasHash = createHash('sha256').update(homeSplit.deferred, 'utf8').digest('hex').slice(0, 10);
   const extrasName = `index-extras-${extrasHash}.css`;
-  fs.writeFileSync(path.resolve(distDir, 'styles', extrasName), split.deferred);
+  // Hashed sheets from earlier builds stay on disk otherwise; they count
+  // against the styles budget and are never requested again.
+  for (const old of fs.readdirSync(path.resolve(distDir, 'styles'))) {
+    if (/^index-extras-[a-f0-9]+\.css$/.test(old) && old !== extrasName) {
+      fs.rmSync(path.resolve(distDir, 'styles', old), { force: true });
+    }
+  }
+  fs.writeFileSync(path.resolve(distDir, 'styles', extrasName), homeSplit.deferred);
   const resourceHints = [
     '<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>',
     '<link rel="dns-prefetch" href="https://cdn.jsdelivr.net">',
@@ -661,22 +710,23 @@ function inlineIndexStyles() {
   ].join('\n    ');
   const newHead = `    ${resourceHints}\n  </head>`;
   let inlined = 0;
-  for (const name of ['index.html', 'visa.html']) {
-    const pagePath = path.resolve(distDir, name);
-    if (!fs.existsSync(pagePath)) continue;
-    const html = fs.readFileSync(pagePath, 'utf8');
-    if (!linkPattern.test(html)) continue;
-    const withStyle = html
+  const hashes = [];
+  for (const page of pages) {
+    if (!linkPattern.test(page.html)) continue;
+    const split = page.name === 'index.html' ? homeSplit : visaSplit;
+    const withStyle = page.html
       .replace(linkPattern, `<style>${split.critical}</style>`)
       .replace(/<html\b([^>]*)>/i, `<html$1 data-late-css="/styles/${extrasName}">`);
-    fs.writeFileSync(pagePath, withStyle.replace('</head>', newHead));
+    fs.writeFileSync(path.resolve(distDir, page.name), withStyle.replace('</head>', newHead));
+    hashes.push(inlineStyleHash(split.critical));
     inlined += 1;
   }
   if (!inlined) return null;
   return {
-    hash: inlineStyleHash(split.critical),
-    bytes: Buffer.byteLength(split.critical, 'utf8'),
-    deferredBytes: Buffer.byteLength(split.deferred, 'utf8'),
+    hash: inlineStyleHash(homeSplit.critical),
+    hashes,
+    bytes: Buffer.byteLength(homeSplit.critical, 'utf8'),
+    deferredBytes: Buffer.byteLength(homeSplit.deferred, 'utf8'),
     deferred: extrasName,
     pages: inlined,
   };
@@ -1000,13 +1050,17 @@ export function injectLiveSummary(options = {}) {
   const summary = `${count} New Delhi decisions in the latest official file (report ${fileDate}` +
     (through && through !== fileDate ? `; official decisions dated through ${through}` : '') +
     `). Checked ${checked}.${observation}`;
+  // The homepage's copy sits in the first screen, so it keeps the count, file
+  // date and check time and drops the observation sentence. That sentence still
+  // appears in full on daily-summaries.html and the tracker.
+  const homeSummary = `${count} New Delhi decisions in the latest official file (report ${fileDate}). Checked ${checked}.`;
 
   for (const page of ['index.html', 'daily-summaries.html']) {
     const file = path.resolve(dist, page);
     if (!fs.existsSync(file)) continue;
     const html = fs.readFileSync(file, 'utf8').replace(
       /(<p[^>]*data-live-summary[^>]*>)[\s\S]*?(<\/p>)/,
-      `$1${summary}$2`
+      `$1${page === 'index.html' ? homeSummary : summary}$2`
     );
     fs.writeFileSync(file, html);
   }
@@ -2121,6 +2175,7 @@ const safeAreaPages = enableSafeAreaViewport();
   // and report pages are written later than the source tree) so they all get
   // the same single shared script instead of four.
   bundleContentPageScripts();
+  minifySharedStylesheets();
   const assetVersion = versionAssets(distDir);
   console.log(`Asset version: ${assetVersion.version} (${assetVersion.htmlFiles} HTML, ${assetVersion.cssFiles} CSS files).`);
 
@@ -2130,7 +2185,10 @@ const safeAreaPages = enableSafeAreaViewport();
   if (indexStyles) {
     console.log(`Inlined homepage styles: ${(indexStyles.bytes / 1024).toFixed(1)} KiB of first-paint rules; ${(indexStyles.deferredBytes / 1024).toFixed(1)} KiB deferred to /styles/${indexStyles.deferred} after load.`);
   }
-  const inlineHashes = writeInlineStyleHashes([contentStyles.hash, indexStyles && indexStyles.hash]);
+  const inlineHashes = writeInlineStyleHashes([
+    contentStyles.hash,
+    ...(indexStyles ? indexStyles.hashes : []),
+  ]);
   const headersPolicy = allowInlineStylesInHeaders(inlineHashes);
   console.log(`CSP inline style hashes: ${inlineHashes.length}${headersPolicy ? ' (also in _headers)' : ''}.`);
   // The hashes above come from the text this run inlined. Anything already
