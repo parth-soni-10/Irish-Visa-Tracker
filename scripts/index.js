@@ -5036,6 +5036,25 @@ async function renderLandingPage() {
                 // fast; the full visa history still loads on tracker entry).
                 // Clicking a card works from the first paint.
                 var sectionsHTML =
+                    '<section class="case-watch" id="case-watch" aria-labelledby="case-watch-title">' +
+                    '<div class="case-watch-intro">' +
+                    '<p class="case-watch-kicker">Your application</p>' +
+                    '<h2 id="case-watch-title" tabindex="-1">Watch my application</h2>' +
+                    '<p class="case-watch-lede">Save your number, office and posting date. This browser checks the office\u2019s published average and tells you what changed.</p>' +
+                    '</div>' +
+                    '<form id="case-watch-form" class="case-watch-form" novalidate autocomplete="off">' +
+                    '<div class="case-watch-field"><label for="case-watch-number">Application number</label>' +
+                    '<input type="text" id="case-watch-number" inputmode="numeric" autocomplete="off" maxlength="20" placeholder="8-digit number" aria-describedby="case-watch-form-status" required></div>' +
+                    '<div class="case-watch-field"><label for="case-watch-office">Visa office</label>' +
+                    '<select id="case-watch-office"><option value="new-delhi">New Delhi</option><option value="beijing">Beijing</option><option value="dublin">Dublin</option><option value="abu-dhabi">Abu Dhabi</option><option value="abuja">Abuja</option><option value="ankara">Ankara</option></select></div>' +
+                    '<div class="case-watch-field"><label for="case-watch-date">Date you sent your documents</label>' +
+                    '<input type="date" id="case-watch-date" required></div>' +
+                    '<div class="case-watch-actions"><button class="btn" type="submit" id="case-watch-save">Watch my application</button></div>' +
+                    '<p class="case-watch-privacy">Saved in this browser only. The number is not sent to a server, a log, analytics or a URL.</p>' +
+                    '<p class="case-watch-status note" id="case-watch-form-status" role="status" aria-live="polite"></p>' +
+                    '</form>' +
+                    '<div class="case-watch-panel" id="case-watch-panel" hidden></div>' +
+                    '</section>' +
                     '<section class="landing-answer" aria-labelledby="landing-answer-title">' +
                     '<h2 id="landing-answer-title">What this page answers</h2>' +
                     '<ul><li><strong>Is my number published?</strong> Search the latest official files from all six offices.</li>' +
@@ -5104,6 +5123,7 @@ async function renderLandingPage() {
                     staticFallback.remove();
                     staticHero.insertAdjacentHTML('beforeend', sectionsHTML);
                     bindLandingCards();
+                    if (window.CaseWatch) window.CaseWatch.mount();
                     if (landingMetaMap) paintLandingMeta(landingMetaMap);
                 }
 
@@ -5147,6 +5167,11 @@ async function renderLandingPage() {
                 } else {
                     root.innerHTML = sectionsHTML;
                     bindLandingCards();
+                }
+                // The case panel paints itself from this browser's storage.
+                // Mount again after a return to Home has rebuilt the hero.
+                if (window.CaseWatch) {
+                    try { window.CaseWatch.mount(); } catch (error) { console.warn('case watch:', error); }
                 }
                 var landingOffice = document.getElementById('landing-office');
                 if (landingOffice) {
