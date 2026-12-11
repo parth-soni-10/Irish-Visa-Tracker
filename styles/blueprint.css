@@ -5192,3 +5192,11 @@ html[data-theme='dark'] #visa-dash .results-table time {
   .landing-freshness,
   .home-lookup-coverage { font-size: 16px !important; line-height: 1.5; }
 }
+
+@media (max-width: 360px) {
+  .sitebar .brand { gap: 6px; font-size: 11px; }
+  .sitebar .brand span { font-size: 11px; letter-spacing: -0.03em; white-space: nowrap; }
+  .sitebar .brand img { width: 18px; height: 18px; }
+  .sitebar-date { font-size: 10px; gap: 4px; }
+  .sitebar-menu > summary { padding: 8px 9px; }
+}
