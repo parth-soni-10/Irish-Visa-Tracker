@@ -314,6 +314,27 @@ fi
 # before asking gh to watch it. GITHUB_TOKEN-created PR updates create these
 # pull_request runs in the approval-required state; a workflow_dispatch run is
 # not eligible for branch protection and is deliberately never used.
+# A GITHUB_TOKEN-created pull request starts every pull_request workflow in
+# the approval-required state. Only the Tests run was approved here, so the
+# other workflows (Security scanning, PR preview, the Dependabot armer) waited
+# until GitHub expired them at merge and recorded a zero-job failure for a
+# check the data branch never needed. Approve every run for this head; the
+# data-only skips in those workflows then conclude green with no jobs spent.
+approve_pending_runs() {
+  local head="$1"
+  local id
+  local ids
+  ids="$(gh run list --repo "$GITHUB_REPOSITORY" --commit "$head" \
+    --event pull_request --limit 30 --json databaseId --jq '.[].databaseId' 2>/dev/null || true)"
+  if [[ -z "$ids" ]]; then
+    return 0
+  fi
+  while IFS= read -r id; do
+    [[ -z "$id" ]] && continue
+    gh api -X POST "repos/$GITHUB_REPOSITORY/actions/runs/$id/approve" >/dev/null 2>&1 || true
+  done <<< "$ids"
+}
+
 find_tests_run() {
   local branch_name="$1"
   local previous_run="${2:-}"
@@ -336,6 +357,7 @@ find_tests_run() {
 approve_and_watch() {
   local run_id="$1"
   local run_state
+  approve_pending_runs "$(git rev-parse HEAD)"
   local watched_state
   run_state="$(gh run view "$run_id" --repo "$GITHUB_REPOSITORY" \
     --json status,conclusion --jq '.status + "/" + (.conclusion // "")')"

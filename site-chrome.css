@@ -516,3 +516,15 @@ html[data-theme="dark"] .skip-link,
   .brand,
   .sitebar-mobile > summary { min-height: 44px; }
 }
+
+/* One inline icon size for the brand mark. It was 20px in the header and
+   22px in the footer, from the same 24px source; 18px matches the 16px text
+   next to it and keeps the baseline of both rows identical. */
+.sitebar .brand img,
+.sitebar-footer .brand img {
+  width: 18px;
+  height: 18px;
+  align-self: center;
+}
+.sitebar .brand,
+.sitebar-footer .brand { gap: 8px; }

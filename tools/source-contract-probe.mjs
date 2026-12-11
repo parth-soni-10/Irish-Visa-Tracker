@@ -159,6 +159,18 @@ async function shapeFor({ office, config, pageResult, fileResult, fileUrl, pageU
   };
 }
 
+/**
+ * The media type without its parameters.
+ *
+ * `text/html` and `text/html; charset=UTF-8` are the same type, and a server
+ * that starts sending the charset is not a contract change. The office PDF and
+ * ODS files are compared the same way: `application/pdf` with or without a
+ * `charset` parameter is one type.
+ */
+export function mediaType(value) {
+  return String(value || '').split(';')[0].trim().toLowerCase();
+}
+
 export function violationsFor(office, config, current, previous, accept = false) {
   const violations = [];
   const changes = [];
@@ -184,8 +196,13 @@ export function violationsFor(office, config, current, previous, accept = false)
     if (!accept && previous.file_extension && current.file_extension && previous.file_extension !== current.file_extension) {
       violations.push(`${office}: file type changed from ${previous.file_extension} to ${current.file_extension}`);
     }
-    if (!accept && previous.content_type && current.content_type && previous.content_type !== current.content_type) {
+    if (!accept && previous.content_type && current.content_type
+      && mediaType(previous.content_type) !== mediaType(current.content_type)) {
       violations.push(`${office}: content type changed from ${previous.content_type} to ${current.content_type}`);
+    } else if (previous.content_type && current.content_type
+      && previous.content_type !== current.content_type) {
+      // Same type, different parameters: record it, never fail on it.
+      changes.push(`${office}: content type parameters ${previous.content_type} -> ${current.content_type}`);
     }
     if (previous.report_date && current.report_date && current.report_date < previous.report_date) {
       violations.push(`${office}: report date moved backwards from ${previous.report_date} to ${current.report_date}`);

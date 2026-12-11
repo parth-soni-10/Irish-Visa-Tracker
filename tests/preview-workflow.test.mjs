@@ -38,7 +38,13 @@ test('preview is a separate pull_request workflow with sticky comments', () => {
   assert.doesNotMatch(previewWithoutComments, /pull_request_target/);
   assert.match(preview, /persist-credentials:\s*false/);
   assert.match(preview, /ref:\s*\$\{\{\s*github\.event\.pull_request\.head\.sha\s*\}\}/);
-  assert.match(preview, /if:\s*github\.event\.pull_request\.head\.repo\.full_name\s*==\s*github\.repository/);
+  // Same-repository PRs only, and never an automated data branch: those carry
+  // observations and generated pages, and a GITHUB_TOKEN-created PR holds the
+  // run for approval until it expires as a failed check.
+  assert.match(
+    preview,
+    /if:\s*>-\s*\n\s+github\.event\.pull_request\.head\.repo\.full_name\s*==\s*github\.repository\s*&&\s*\n\s+!startsWith\(github\.head_ref, 'data\/'\)/,
+  );
   assert.match(preview, /permissions:\s*\n\s+contents:\s*read\s*\n\s+pull-requests:\s*write/);
   assert.match(preview, /concurrency:\s*\n\s+group:\s*preview-pr-\$\{\{\s*github\.event\.pull_request\.number\s*\}\}\s*\n\s+cancel-in-progress:\s*true/);
   assert.match(preview, /cloudflare-pages-preview/);

@@ -21,6 +21,12 @@ concurrency:
 jobs:
   gitleaks:
     name: Secret scan
+    # Automated data branches (data/ci-*) carry observations and regenerated
+    # pages, never code. Scanning them re-checks the tree main already scans,
+    # and a GITHUB_TOKEN-created pull request holds the run for approval, so an
+    # unapproved data PR reported this check as failed. Skip it there; main
+    # pushes, the weekly schedule and every code PR still scan.
+    if: github.event_name != 'pull_request' || !startsWith(github.head_ref, 'data/')
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -36,6 +42,8 @@ jobs:
 
   analyze:
     name: Analyze (${{ matrix.language }})
+    # Same reason as the secret scan: no code change on a data branch.
+    if: github.event_name != 'pull_request' || !startsWith(github.head_ref, 'data/')
     runs-on: ubuntu-latest
     timeout-minutes: 30
     permissions:
