@@ -21,6 +21,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { writeFileIfChanged } from './write-json.mjs';
+import { readStampState } from './last-updated.mjs';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -98,20 +99,28 @@ const FOOTER_GROUPS = [
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June',
   'July', 'August', 'September', 'October', 'November', 'December'];
 
-function stampInfo() {
-  let payload = null;
-  try {
-    payload = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'freshness.json'), 'utf8'));
-  } catch (error) {
-    payload = null;
-  }
-  let report = '';
-  let checked = '';
-  for (const office of (payload && payload.offices) || []) {
-    const date = String(office.report_date || '').slice(0, 10);
-    if (/^\d{4}-\d{2}-\d{2}$/.test(date) && date > report) report = date;
-    const at = office.last_attempt_at || office.checked_at || office.last_success_at || '';
-    if (at && String(at) > checked) checked = String(at);
+export function stampInfo(assetsRoot = ROOT) {
+  const saved = readStampState(assetsRoot);
+  let report = saved && /^\d{4}-\d{2}-\d{2}$/.test(String(saved.report || '').slice(0, 10))
+    ? String(saved.report).slice(0, 10) : '';
+  let checked = saved && saved.checked ? String(saved.checked) : '';
+
+  // Legacy fallback for a checkout before data/last-updated.json exists. The
+  // state above is authoritative because it only moves when the report content
+  // changes; this branch keeps the old pages rendering during the migration.
+  if (!report || !checked) {
+    let payload = null;
+    try {
+      payload = JSON.parse(fs.readFileSync(path.join(assetsRoot, 'data', 'freshness.json'), 'utf8'));
+    } catch (error) {
+      payload = null;
+    }
+    for (const office of (payload && payload.offices) || []) {
+      const date = String(office.report_date || '').slice(0, 10);
+      if (!report && /^\d{4}-\d{2}-\d{2}$/.test(date) && date > report) report = date;
+      const at = office.last_attempt_at || office.checked_at || office.last_success_at || '';
+      if (!checked && at && String(at) > checked) checked = String(at);
+    }
   }
   const parts = report.split('-');
   const long = parts.length === 3
@@ -127,6 +136,16 @@ function stampInfo() {
     }) + ' UTC';
   }
   return { report, long, short, checked, checkedLabel };
+}
+
+/** The report date shown in the site bar; same content-derived date as the stamp. */
+export function sitebarDateMarkup(stamp = stampInfo()) {
+  return `<p class="sitebar-date"><span class="sitebar-date-label">Data</span> <time datetime="${stamp.report}">${stamp.short || 'Today'}</time></p>`;
+}
+
+/** The shared stamp. The build injects this into every served page. */
+export function stampMarkup(stamp = stampInfo()) {
+  return `<p class="iv-stamp" data-iv-stamp><span class="iv-stamp-label">Last updated</span> <time datetime="${stamp.report}">${stamp.long || 'No data yet'}</time> <span aria-hidden="true">&middot;</span> checked <time datetime="${stamp.checked}">${stamp.checkedLabel || 'not yet checked'}</time></p>`;
 }
 
 function tabCurrent(page) {
@@ -256,7 +275,7 @@ function headerLines(page) {
     '      <span class="brand-full">Irish Visa Decision Tracker</span>',
     '      <span class="brand-short" aria-hidden="true">Irish Visa Tracker</span>',
     '    </a>',
-    `    <p class="sitebar-date"><span class="sitebar-date-label">Data</span> <time datetime="${stamp.report}">${stamp.short || 'Today'}</time></p>`,
+    `    ${sitebarDateMarkup(stamp)}`,
     '    <nav class="sitebar-nav" aria-label="Site">',
     ...DESKTOP_LINKS.map((link) => navLink(page, link, '      ')),
     '      <details class="sitebar-prefs">',
@@ -281,7 +300,7 @@ function headerLines(page) {
     '    </details>',
     '  </div>',
     '</header>',
-    `<p class="iv-stamp" data-iv-stamp><span class="iv-stamp-label">Last updated</span> <time datetime="${stamp.report}">${stamp.long || 'No data yet'}</time> <span aria-hidden="true">&middot;</span> checked <time datetime="${stamp.checked}">${stamp.checkedLabel || 'not yet checked'}</time></p>`,
+    `${stampMarkup(stamp)}`,
     '<nav class="mobile-tabbar" aria-label="Main">',
     `  <a href="/"${tab === '/' ? ' aria-current="page"' : ''}>Today</a>`,
     `  <a href="/#offices"${tab === '/#offices' ? ' aria-current="page"' : ''}>Offices</a>`,
@@ -404,6 +423,12 @@ export function spliceChrome(content, page) {
   return splice(content, page);
 }
 
+function withoutSharedStamp(content) {
+  return content
+    .replace(/<p class="sitebar-date"[\s\S]*?<\/p>/i, '<p class="sitebar-date"></p>')
+    .replace(/<p class="iv-stamp"[^>]*>[\s\S]*?<\/p>/i, '<p class="iv-stamp"></p>');
+}
+
 function main() {
   const mode = process.argv.includes('--write') ? 'write' : 'check';
   const failures = [];
@@ -427,10 +452,17 @@ function main() {
     for (const problem of validate(after, page)) failures.push(`${page.file}: ${problem}`);
 
     // Chrome is shared text; a generated page's mixed line endings are not a stale header.
-    if (after.replace(/\r\n/g, '\n') !== before.replace(/\r\n/g, '\n')) {
+    const identical = after.replace(/\r\n/g, '\n') === before.replace(/\r\n/g, '\n');
+    if (!identical) {
       changed += 1;
-      if (mode === 'write') writeFileIfChanged(file, after);
-      else failures.push(`${page.file}: shared header/footer is stale (run npm run chrome:sync)`);
+      if (mode === 'write') {
+        writeFileIfChanged(file, after);
+      } else if (withoutSharedStamp(after) !== withoutSharedStamp(before)) {
+        // The stamp moves only with the report content and is injected by the
+        // build, so a source page that still carries the previous stamp is not
+        // a stale header. A real nav/footer edit still fails.
+        failures.push(`${page.file}: shared header/footer is stale (run npm run chrome:sync)`);
+      }
     }
   }
 

@@ -27,6 +27,7 @@ test('generated pages and derived data can be reset to main and rebuilt', () => 
     'functions/_content-dates.js',
     'functions/_csp-inline-style.js',
     'data/freshness.json',
+    'data/last-updated.json',
     'data/stream-freshness.json',
     'data/run-slo.json',
     'data/anomalies.json',

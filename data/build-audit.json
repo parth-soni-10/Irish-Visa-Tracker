@@ -3,12 +3,21 @@
     "build",
     "rebuild:pages"
   ],
-  "steps": 25,
-  "writes": 18,
-  "gates": 4,
+  "steps": 27,
+  "writes": 19,
+  "gates": 5,
   "publishes": 3,
   "ok": true,
   "results": [
+    {
+      "script": "build",
+      "command": "node tools/last-updated.mjs --check",
+      "tool": "tools/last-updated.mjs",
+      "role": "gate",
+      "exists": true,
+      "duplicate": false,
+      "ok": true
+    },
     {
       "script": "build",
       "command": "node tools/site-chrome.mjs --check",
@@ -94,6 +103,15 @@
       "script": "rebuild:pages",
       "command": "node tools/freshness.mjs --write",
       "tool": "tools/freshness.mjs",
+      "role": "write",
+      "exists": true,
+      "duplicate": false,
+      "ok": true
+    },
+    {
+      "script": "rebuild:pages",
+      "command": "node tools/last-updated.mjs --write",
+      "tool": "tools/last-updated.mjs",
       "role": "write",
       "exists": true,
       "duplicate": false,
@@ -235,5 +253,5 @@
       "ok": true
     }
   ],
-  "generated_at": "2026-12-11T18:10:59.777Z"
+  "generated_at": "2026-12-12T04:58:26.561Z"
 }

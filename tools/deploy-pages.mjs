@@ -24,6 +24,7 @@ import { injectStatusQuality } from './status-quality.mjs';
 import { injectFeedLinks } from './feed-links.mjs';
 import { buildSocialCards } from './social-cards.mjs';
 import { injectSurfaceOg } from './surface-og.mjs';
+import { stampInfo, stampMarkup, sitebarDateMarkup } from './site-chrome.mjs';
 import { buildLastmodMap, formatLastmodResult, updateSitemap } from './sitemap-lastmod.mjs';
 import { splitSitemap } from './sitemap-index.mjs';
 import { officeAnalysis, officeAnalysisHtml } from './office-analysis.mjs';
@@ -2272,6 +2273,43 @@ function injectHreflang({ distDir }) {
   }
 }
 
+/**
+ * Put the shared content-derived stamp into every served page.
+ *
+ * The source tree still carries a stamp for local readers, but it is not the
+ * authority: a data run rewrites generated pages and the state file, not the
+ * hand-maintained source pages. Injecting the stamp into .pages-dist after all
+ * page generators have run makes the served copies use the same state on every
+ * deploy, and a run with unchanged report content keeps the exact old date.
+ */
+function injectSharedStamp(options = {}) {
+  const dist = path.resolve(options.distDir || distDir);
+  const assetsRoot = path.resolve(options.assetsRootDir || assetsRootDir);
+  const stamp = stampInfo(assetsRoot);
+  const date = sitebarDateMarkup(stamp);
+  const card = stampMarkup(stamp);
+  let pages = 0;
+  const walk = (dir) => {
+    for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+      const full = path.join(dir, entry.name);
+      if (entry.isDirectory()) {
+        walk(full);
+      } else if (entry.isFile() && entry.name.endsWith('.html')) {
+        const html = fs.readFileSync(full, 'utf8');
+        const next = html
+          .replace(/<p class="sitebar-date"[\s\S]*?<\/p>/i, date)
+          .replace(/<p class="iv-stamp"[^>]*>[\s\S]*?<\/p>/i, card);
+        if (next !== html) {
+          fs.writeFileSync(full, next);
+          pages += 1;
+        }
+      }
+    }
+  };
+  walk(dist);
+  return { pages, report: stamp.report, checked: stamp.checked };
+}
+
 /** Paginate daily summaries into monthly pages with rel=next/prev. */
 function paginateDailySummaries({ distDir }) {
   const pagePath = path.resolve(distDir, 'daily-summaries.html');
@@ -2306,7 +2344,10 @@ function paginateDailySummaries({ distDir }) {
   }
 }
 
-const safeAreaPages = enableSafeAreaViewport();
+  const sharedStamp = injectSharedStamp({ assetsRootDir, distDir });
+  console.log(`Shared stamp: ${sharedStamp.pages} served page(s), ${sharedStamp.report || 'no report date'} / checked ${sharedStamp.checked || 'not yet checked'}.`);
+
+  const safeAreaPages = enableSafeAreaViewport();
   console.log(`Safe-area viewport: ${safeAreaPages} HTML page(s) updated.`);
   const socialAlt = injectSocialImageAlt(distDir);
   console.log(`Social image alt: ${socialAlt} page(s) gained an og:image:alt.`);

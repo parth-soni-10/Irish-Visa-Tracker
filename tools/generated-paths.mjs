@@ -27,7 +27,7 @@ const GENERATED = [
   /^badges\/[^/]+\.svg$/,
   /^[a-z-]+-visa-decisions\.html$/,
   /^functions\/_(?:content-dates|csp-inline-style)\.js$/,
-  /^data\/(?:freshness|stream-freshness|run-slo|anomalies|source-contract-status|build-audit|wikidata-proposal|cohort-analysis|country-pages|verified-summaries|design-tokens|data-science)\.json$/,
+  /^data\/(?:freshness|last-updated|stream-freshness|run-slo|anomalies|source-contract-status|build-audit|wikidata-proposal|cohort-analysis|country-pages|verified-summaries|design-tokens|data-science)\.json$/,
   /^data\/search_index(?:\.json|\/[^/]+\.json)$/,
 ];
 
