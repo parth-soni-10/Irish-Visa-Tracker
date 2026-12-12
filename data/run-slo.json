@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-11T22:09:37.453Z",
+  "generated_at": "2026-12-12T00:48:25.791Z",
   "offices": [
     {
       "office": "new-delhi",
@@ -71,7 +71,7 @@
   "streams": [
     {
       "stream": "stamp-1g",
-      "due_at": "2026-12-18T00:37:45.000Z",
+      "due_at": "2026-12-19T00:48:13.000Z",
       "status": "ok",
       "detection_at": null,
       "detection_hours": null,

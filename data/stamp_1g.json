@@ -4322,5 +4322,45 @@
     "processing_date": "2026-11-11",
     "lag_days": 30,
     "lag_weeks": 4.29
+  },
+  {
+    "run_date": "2026-12-12",
+    "run_time": "00:48:13",
+    "category": "1, 1H",
+    "processing_date": "2026-10-10",
+    "lag_days": 63,
+    "lag_weeks": 9.0
+  },
+  {
+    "run_date": "2026-12-12",
+    "run_time": "00:48:13",
+    "category": "1G",
+    "processing_date": "2026-10-10",
+    "lag_days": 63,
+    "lag_weeks": 9.0
+  },
+  {
+    "run_date": "2026-12-12",
+    "run_time": "00:48:13",
+    "category": "2, 2A, 1A",
+    "processing_date": "2026-10-05",
+    "lag_days": 68,
+    "lag_weeks": 9.71
+  },
+  {
+    "run_date": "2026-12-12",
+    "run_time": "00:48:13",
+    "category": "4",
+    "processing_date": "2026-10-20",
+    "lag_days": 53,
+    "lag_weeks": 7.57
+  },
+  {
+    "run_date": "2026-12-12",
+    "run_time": "00:48:13",
+    "category": "Other",
+    "processing_date": "2026-11-11",
+    "lag_days": 31,
+    "lag_weeks": 4.43
   }
 ]
