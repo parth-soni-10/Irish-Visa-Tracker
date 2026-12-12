@@ -1367,19 +1367,15 @@ export function injectHomepageSeo(options = {}) {
 
   const reportDate = String(office.report_date).slice(0, 10);
   const count = decisions.toLocaleString('en-IE');
-  // Snippet copy for the six head queries ("ireland visa decisions today",
-  // "visa decisions ireland", "irish visa decisions", ...). All of them land on
-  // this page at position 7-8 with a ~2.8% CTR, so the snippet has to say what
-  // the searcher gets, not who publishes it: the title names the approved and
-  // refused lists, and the description opens with that payoff instead of a
-  // roll-call of six cities that mobile clients cut off. The decision count stays
-  // as substance, but the freshness proof is the check cadence rather than the
-  // file date: the title promises "Today", and a date written into the snippet
-  // is fixed at build time and reads as stale within days on the exact query
-  // this page targets. A cadence claim stays true however long a result sits in
-  // the index. New Delhi publishes and is scraped on weekdays, so say that.
-  const title = 'Ireland Visa Decisions Today — Approved and Refused Lists';
-  const description = `Ireland visa decisions for all six offices — approved and refused — plus search by application number. New Delhi: ${count} decisions, checked every weekday.`;
+  // The head queries ("irish visa decisions", "ireland visa decisions today",
+  // and the New Delhi variants) all need the same answer in the snippet: the
+  // office, the number of published decisions and the newest file date. This
+  // build runs when the data updates, so the date is current rather than stale
+  // boilerplate. The word "today" is not used as a promise; the date says what
+  // the office published.
+  const title = `Irish visa decisions: ${count} New Delhi, ${longDate(reportDate)}`;
+  const description = `The latest New Delhi file has ${count} published decisions to ${longDate(reportDate)}. See all six Irish visa offices. Not an approval rate.`;
+  const headline = `New Delhi visa decisions: ${count} to ${longDate(reportDate)}`;
   const checked = checkedStamp(office.last_success_at) || checkedStamp(reportDate);
   const freshnessLine = `<strong>Last checked:</strong> <time datetime="${escapeHtml(String(office.last_success_at || '').slice(0, 10))}">${escapeHtml(checked)}</time> &middot; <strong>New Delhi publishes each weekday, around 11:00 IST.</strong> <a href="/status">All six offices</a>.`;
   const indiaLine = `<strong>India:</strong> <a href="/new-delhi-visa-decisions">New Delhi Irish visa decisions</a> — latest official file ${longDate(reportDate)}, ${count} decisions.`;
@@ -1391,6 +1387,10 @@ export function injectHomepageSeo(options = {}) {
   html = replaceMetaContent(html, 'property="og:description"', description);
   html = replaceMetaContent(html, 'name="twitter:title"', title);
   html = replaceMetaContent(html, 'name="twitter:description"', description);
+  html = html.replace(
+    /(<h1[^>]*data-home-headline[^>]*>)[\s\S]*?(<\/h1>)/i,
+    `$1${escapeHtml(headline)}$2`,
+  );
   html = html.replace(
     /(<p[^>]*data-india-line[^>]*>)[\s\S]*?(<\/p>)/,
     `$1${indiaLine}$2`,

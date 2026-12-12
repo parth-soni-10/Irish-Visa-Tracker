@@ -262,6 +262,33 @@ button.small-note {
   color: var(--ink-soft);
   text-wrap: pretty;
 }
+.page .page-answer-top {
+  margin: 22px 0 26px;
+}
+.page .answer-figure {
+  margin: 0 0 8px;
+  font-size: 20px;
+  line-height: 1.35;
+  color: var(--ink);
+  font-weight: 600;
+}
+.page .answer-figure strong { font-weight: 750; }
+.page .answer-links {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 12px 0 0;
+  font-size: 14px;
+  line-height: 1.45;
+}
+.page .answer-links a { font-weight: 600; color: #065f46 !important; }
+@media (min-width: 640px) {
+  .page .answer-links {
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 8px 18px;
+  }
+}
 .page section { margin-top: 38px; }
 .page h2 {
   margin: 0;
