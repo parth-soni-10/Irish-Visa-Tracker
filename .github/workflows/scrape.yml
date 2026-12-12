@@ -118,6 +118,11 @@ jobs:
         # backwards aborts here; a bad ingest can never bless itself.
         run: node tools/verify-data-invariants.mjs --write-baseline
 
+      - name: Record office figure history
+        # One entry per office per day from the validated manifest. The file
+        # starts empty, never backfills earlier days, and is not shown on a page.
+        run: node tools/office-figure-history.mjs --write
+
       - name: Record anomaly review candidates
         if: always()
         run: node tools/anomaly-check.mjs --write
@@ -163,10 +168,10 @@ jobs:
         # same files must not open a data PR just because the run stamped
         # freshness or ingest-attempt files; the 8 December no-op scrape did
         # exactly that and was rejected. A new decision row, office file,
-        # source artifact or daily backup is a real publish; the backup is an
-        # archive, not a timestamp. data-changed also sees untracked files,
-        # which `git diff` misses.
-        run: node tools/data-changed.mjs data/visa_decisions.json 'data/embassy-*.json' data/source-artifacts docs/backups/decisions >> "$GITHUB_OUTPUT"
+        # source artifact, daily backup or day's office figure history is a
+        # real publish; the backup and the history are records, not timestamps.
+        # data-changed also sees untracked files, which `git diff` misses.
+        run: node tools/data-changed.mjs data/visa_decisions.json 'data/embassy-*.json' data/source-artifacts data/office-figure-history.json docs/backups/decisions >> "$GITHUB_OUTPUT"
 
       - name: Publish data through the protected gate
         id: commit

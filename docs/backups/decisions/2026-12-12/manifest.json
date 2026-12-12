@@ -1,6 +1,6 @@
 {
   "date": "2026-12-12",
-  "created_at": "2026-12-12T05:31:17.788Z",
+  "created_at": "2026-12-12T05:51:07.890Z",
   "files": [
     {
       "path": "data/visa_decisions.json",
@@ -56,6 +56,11 @@
       "path": "data/last-updated.json",
       "size": 163,
       "sha256": "2bc1f646890325b8fd034b9ea3c292ffcfe337c95b9e07b83e214636ef7ae129"
+    },
+    {
+      "path": "data/office-figure-history.json",
+      "size": 36,
+      "sha256": "7c1051f6e2bc3943b7c1dbe4da229694455681b8875a346c99279e555edb733f"
     },
     {
       "path": "data/stream-freshness.json",
