@@ -1110,7 +1110,9 @@ export async function ingestOffice(slug, config, context = {}) {
     // keeps every earlier row, so the visitor's list does not shrink.
     const storedRows = Array.isArray(previous.decisions) ? previous.decisions.length : 0;
     const capturedRows = new Set(decisions.map((row) => String(row.number))).size;
-    if (capturedRows < 5) {
+    // The override is for the documented case where the published table really
+    // did collapse and a person confirmed that in a browser.
+    if (capturedRows < 5 && !context.allowSmallerCapture) {
       throw new Error(
         `the official Dublin table returned ${capturedRows} decision rows; ` +
         'the page may not have rendered. Check the source in a browser before ingesting.'
@@ -1146,7 +1148,9 @@ export async function ingestOffice(slug, config, context = {}) {
     if (savedPage) {
       note = `Human-saved copy of ${config.page}, captured ${fetchedAt}; no live request was made.`;
     }
-    if (shortTableNote) note = shortTableNote;
+    // Keep the archive or saved-page provenance; the short-table sentence adds
+    // to it instead of replacing where the rows came from.
+    if (shortTableNote) note = note ? `${note} ${shortTableNote}` : shortTableNote;
     if (!decisions.length) throw new Error('Dublin decision table empty');
     const storedQueue = readJSON(path.join(dataDir, 'dublin_queues.json'), {});
     const sameQueue = JSON.stringify(storedQueue.categories) === JSON.stringify(parsed.queue)
