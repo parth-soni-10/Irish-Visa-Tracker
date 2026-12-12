@@ -105,6 +105,12 @@ jobs:
       - name: Verify Ankara OCR decisions
         run: node tools/verify-ankara.mjs
 
+      - name: Record office figure history
+        # One entry per office per day from the validated manifest. This runs
+        # before the page rebuild so /visa-tracking sees the day it just
+        # recorded. The file never backfills earlier days.
+        run: node tools/office-figure-history.mjs --write
+
       - name: Rebuild derived pages
         # The pages under status.html, reports/, monthly-report/ and the
         # freshness line are generated from data/. Rebuild them in the same
@@ -117,11 +123,6 @@ jobs:
         # and freshness agree. A total that fell or a report date that moved
         # backwards aborts here; a bad ingest can never bless itself.
         run: node tools/verify-data-invariants.mjs --write-baseline
-
-      - name: Record office figure history
-        # One entry per office per day from the validated manifest. The file
-        # starts empty, never backfills earlier days, and is not shown on a page.
-        run: node tools/office-figure-history.mjs --write
 
       - name: Record anomaly review candidates
         if: always()
