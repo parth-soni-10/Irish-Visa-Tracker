@@ -663,7 +663,7 @@ function reportHistory(office) {
 
 function storedDecisionsSection(office) {
   const label = `Stored ${office.name} decisions, newest first`;
-  return `<section id="${office.slug}-decisions" data-office-decisions="${office.slug}" data-office-decisions-src="${office.dataUrl}">
+  return `<section id="${office.slug}-decisions" data-office-decisions="${office.slug}" data-office-decisions-src="${office.dataUrl}" data-office-decisions-preview-src="/data/office-recent-decisions.json" data-office-decisions-preview-size="100">
       <h2>All ${office.name} decisions in the stored list</h2>
       <p>The official Dublin table publishes only its newest rows. The tracker also keeps the rows it read from earlier files, and this list shows every one of them. <strong data-office-decisions-summary>The list loads from the public ${office.name} data file.</strong></p>
       <p class="small-note">Newest first. A number that is missing is <strong>not a refusal</strong>.</p>
@@ -678,6 +678,7 @@ function storedDecisionsSection(office) {
           </select>
         </label>
         <span class="note2" data-office-decisions-count aria-live="polite"></span>
+        <a class="small-note" href="${office.dataUrl}">Open the full data file</a>
       </div>
       <noscript><p class="small-note">JavaScript is off, so the paged list cannot open. Read <a href="${office.dataUrl}">the ${office.name} data file</a> instead.</p></noscript>
       <div class="table-wrap" role="region" aria-label="${label}" tabindex="0" hidden data-office-decisions-table>
@@ -879,6 +880,8 @@ ${schemaFor(office)}
 
     ${officeDock(office)}
 
+    <!-- first-paint:end -->
+
     ${answerBlock(office)}
 
     <p class="office-when"><a class="btn primary" href="/when-will-i-hear-${office.slug}">When will I hear from ${office.name}?</a> <span class="small-note">Official time, recorded history, four-week output and a date calculator.</span></p>
@@ -990,6 +993,7 @@ ${office.decisionsList ? '    ' + storedDecisionsSection(office) + '\n' : ''}
   <script src="/scripts/public-channel.js" defer></script>
   <script src="/site-chrome.js" defer></script>
   <script src="/scripts/time-mode.js" defer></script>
+  <script src="/scripts/office-deferred.js" defer></script>
 ${office.decisionsList ? '  <script src="/scripts/office-decisions.js" defer></script>\n' : ''}</body>
 </html>
 `.replace(/[ \t]+$/gm, '');

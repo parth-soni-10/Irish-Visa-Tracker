@@ -20,7 +20,11 @@ export const ASSET_BUDGETS = Object.freeze([
   // 171). Each PNG is ~100 KiB, so the directory sits near 3.3 MiB; 4 MiB
   // leaves room for a new office or month without hiding a real jump.
   { dir: 'assets/social', maxKiB: 4096 },
-  { dir: 'styles', maxKiB: 750 },
+  // The six office pages inline 57 KiB of first-screen CSS and share a
+  // 104 KiB deferred sheet. The sheet replaces the same bytes of inline CSS
+  // on every office page, so the shared directory grows once while each
+  // 100 KiB office page shrinks by about 104 KiB.
+  { dir: 'styles', maxKiB: 900 },
   { dir: 'scripts', maxKiB: 900 },
   { dir: 'data', maxKiB: 32768 },
 ]);
