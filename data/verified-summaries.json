@@ -1,13 +1,13 @@
 {
-  "generated_at": "2026-12-11T04:16:39.774Z",
+  "generated_at": "2026-12-12T08:30:16.274Z",
   "source": "data/data_manifest.json + data/embassy-*.json + the monthly aggregator",
   "overall": {
     "offices": 6,
-    "decisions": 62078,
-    "approved": 51596,
-    "refused": 10482,
+    "decisions": 62227,
+    "approved": 51695,
+    "refused": 10532,
     "approval_rate": 83.1,
-    "statement": "The latest files from 6 offices contain 62,078 decisions: 51,596 approved and 10,482 refused (83.1% approved)."
+    "statement": "The latest files from 6 offices contain 62,227 decisions: 51,695 approved and 10,532 refused (83.1% approved)."
   },
   "offices": [
     {
@@ -39,15 +39,15 @@
     {
       "office": "abu-dhabi",
       "name": "Abu Dhabi",
-      "report_date": "2026-12-04",
-      "decisions": 73,
-      "approved": 59,
-      "refused": 14,
-      "approval_rate": 80.8,
+      "report_date": "2026-12-11",
+      "decisions": 222,
+      "approved": 158,
+      "refused": 64,
+      "approval_rate": 71.2,
       "source_url": "https://www.ireland.ie/en/uae/abudhabi/services/visas/weekly-decision-reports/",
-      "source_file": "https://www.ireland.ie/5425/Decisions_for_period_from_29-11-2026_to_04-12-2026.pdf",
-      "checksum": "080a4c01d68f0396",
-      "statement": "Abu Dhabi published 73 decisions dated 2026-12-04: 59 approved and 14 refused (80.8% approved). Source: https://www.ireland.ie/5425/Decisions_for_period_from_29-11-2026_to_04-12-2026.pdf."
+      "source_file": "https://www.ireland.ie/5444/Decisions_for_period_from_06-12-2026_to_11-12-2026.pdf",
+      "checksum": "bcd76aae23a10b1e",
+      "statement": "Abu Dhabi published 222 decisions dated 2026-12-11: 158 approved and 64 refused (71.2% approved). Source: https://www.ireland.ie/5444/Decisions_for_period_from_06-12-2026_to_11-12-2026.pdf."
     },
     {
       "office": "abuja",
@@ -92,11 +92,11 @@
   "monthly": {
     "month": "2026-12",
     "label": "December 2026",
-    "total": 625,
-    "approved": 278,
-    "refused": 347,
-    "approval_rate": 44.5,
-    "statement": "December 2026 has 625 dated decisions in the published files: 278 approved and 347 refused (44.5% approved)."
+    "total": 847,
+    "approved": 436,
+    "refused": 411,
+    "approval_rate": 51.5,
+    "statement": "December 2026 has 847 dated decisions in the published files: 436 approved and 411 refused (51.5% approved)."
   },
   "disclaimer": "Each statement is a restatement of the cited file. It is not a prediction and not legal advice."
 }

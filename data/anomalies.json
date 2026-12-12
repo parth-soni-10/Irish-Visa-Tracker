@@ -1,17 +1,7 @@
 {
-  "generated_at": "2026-12-12T03:37:02.020Z",
+  "generated_at": "2026-12-12T08:30:46.427Z",
   "as_of": "2026-12-12",
   "findings": [
-    {
-      "id": "abu-dhabi:count_drop:2026-12-04",
-      "office": "abu-dhabi",
-      "kind": "count_drop",
-      "severity": "high",
-      "message": "abu-dhabi published 73 decisions against a recent median of 277.5.",
-      "observed": 73,
-      "expected_median": 277.5,
-      "report_date": "2026-12-04"
-    },
     {
       "id": "abuja:count_jump:2026-12-06",
       "office": "abuja",
@@ -24,9 +14,9 @@
     }
   ],
   "counts": {
-    "total": 2,
-    "high": 2,
+    "total": 1,
+    "high": 1,
     "review": 0,
-    "offices": 2
+    "offices": 1
   }
 }
