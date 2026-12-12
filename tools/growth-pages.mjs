@@ -24,7 +24,7 @@ import { reportSource } from './report-sources.mjs';
 import { breadcrumbNav } from './breadcrumbs.mjs';
 import { fragmentBody } from './merge-pages.mjs';
 import { distinctReports } from './report-entries.mjs';
-import { HISTORY_START, buildVisaTracking, weekLabel } from './visa-tracking.mjs';
+import { HISTORY_START, buildVisaTracking, weekCell, weekLabel } from './visa-tracking.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const SITE = SITE_ORIGIN;
@@ -1030,14 +1030,12 @@ function visaTrackingPage(data) {
   const answerText = tracking.currentCount === 0
     ? 'The six offices have a latest published figure, but the daily history has fewer than two recorded days. A week is not calculated from one day. Each office row shows its latest figure and newest report date until a comparison is possible.'
     : `The current week uses at least two recorded days in ${currentLabel}. Each office row also shows its latest published figure and newest report date.`;
-  const weekCell = (week) => {
-    if (!week.enough) {
-      if (week.days === 0) return '<dd class="tracking-pending">No days recorded yet.</dd>';
-      return `<dd class="tracking-pending">${num(week.days)} ${week.days === 1 ? 'day' : 'days'} recorded — a week needs two.</dd>`;
-    }
-    if (week.revised) return '<dd class="tracking-pending">The published figure was revised lower. No weekly count.</dd>';
-    return `<dd><strong>${num(week.count)} decisions</strong><span class="tracking-days">from ${num(week.days)} recorded days</span></dd>`;
-  };
+  const coverage = tracking.coverage;
+  const coverageLine = coverage.days === 0
+    ? 'The history holds no days yet.'
+    : coverage.days === 1
+      ? `The history holds 1 day so far: ${longDate(coverage.first)}.`
+      : `The history holds ${num(coverage.days)} days so far, from ${longDate(coverage.first)} to ${longDate(coverage.last)}.`;
   const rows = tracking.rows.map((row) => `      <article class="tracking-row">
         <h3><a href="${esc(row.route)}">${esc(row.name)}</a></h3>
         <p class="tracking-latest"><strong>${num(row.latest.decisions)} decisions</strong> in the latest published file, dated <time datetime="${esc(row.latest.reportDate)}">${longDate(row.latest.reportDate)}</time>.</p>
@@ -1074,7 +1072,7 @@ function visaTrackingPage(data) {
       <h2>What the week covers</h2>
       <p>A week runs Monday to Sunday. This week is <strong>${currentLabel}</strong>. The week before is <strong>${previousLabel}</strong>.</p>
       <p>A weekly count is the change between the first and last recorded office figures in that week. It needs at least two recorded days. One recorded day is not a week. The newest report date is the date on the office's latest published file; it can be older than the day it was recorded here.</p>
-      <p class="small-note">The daily office history started on <time datetime="${HISTORY_START}">${longDate(HISTORY_START)}</time>. A day is added only after the tracker records the published office figure.</p>
+      <p class="small-note" id="history-coverage">The daily office history started on <time datetime="${HISTORY_START}">${longDate(HISTORY_START)}</time>. ${coverageLine} Weekly figures get more useful as days are added. A day is added only after the tracker records the published office figure.</p>
     </section>
     <section id="office-figures">
       <h2>Decisions by office</h2>

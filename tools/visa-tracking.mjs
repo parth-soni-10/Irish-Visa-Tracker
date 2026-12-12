@@ -55,6 +55,29 @@ function validEntry(entry) {
     && Number.isFinite(Number(entry.decisions));
 }
 
+/** The days the history holds, and its first and last recorded day. */
+export function historyCoverage(entries) {
+  const days = new Set();
+  for (const entry of Array.isArray(entries) ? entries : []) {
+    if (validEntry(entry)) days.add(isoDay(entry.date));
+  }
+  const ordered = [...days].sort();
+  return { days: ordered.length, first: ordered[0] || '', last: ordered.at(-1) || '' };
+}
+
+const countText = (value) => Number(value).toLocaleString('en-IE');
+
+/** The markup for one week in an office row. A single day is never a count. */
+export function weekCell(week) {
+  if (!week || !week.enough) {
+    if (!week || week.days === 0) return '<dd class="tracking-pending">No days recorded yet.</dd>';
+    if (week.days === 1) return '<dd class="tracking-pending">1 day recorded so far. A week needs two.</dd>';
+    return `<dd class="tracking-pending">${countText(week.days)} days recorded so far. A week needs two.</dd>`;
+  }
+  if (week.revised) return '<dd class="tracking-pending">The published figure was revised lower. No weekly count.</dd>';
+  return `<dd><strong>${countText(week.count)} decisions</strong><span class="tracking-days">from ${countText(week.days)} recorded days</span></dd>`;
+}
+
 /**
  * Count the change in one office's published figure over one week.
  * One day, duplicate days or no days return count: null.
@@ -106,10 +129,15 @@ export function summarizeWeek(entries, office, week) {
 /**
  * Build one row per office. `offices` are the manifest records; their latest
  * published figure is the fallback when the daily history has no newer entry.
+ * With no `today`, the newest recorded day anchors the weeks, so a page built
+ * on a later day still describes the history it carries.
  */
-export function buildVisaTracking({ history, offices, today = new Date().toISOString().slice(0, 10) } = {}) {
-  const day = isoDay(today) || HISTORY_START;
+export function buildVisaTracking({ history, offices, today = '' } = {}) {
   const entries = Array.isArray(history?.entries) ? history.entries.filter(validEntry) : [];
+  const latestRecorded = entries.reduce(
+    (latest, entry) => (isoDay(entry.date) > latest ? isoDay(entry.date) : latest), '',
+  );
+  const day = isoDay(today) || latestRecorded || HISTORY_START;
   const current = weekWindow(day);
   const previous = previousWeekWindow(day);
   const rows = (Array.isArray(offices) ? offices : []).map((office) => {
@@ -147,6 +175,7 @@ export function buildVisaTracking({ history, offices, today = new Date().toISOSt
     current,
     previous,
     rows,
+    coverage: historyCoverage(entries),
     currentCount: rows.filter((row) => row.currentWeek.enough && !row.currentWeek.revised).length,
   };
 }
