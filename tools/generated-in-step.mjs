@@ -71,10 +71,16 @@ const VOLATILE = [
  * Mask the stamps that are run metadata, and normalise line endings so a
  * Windows checkout is not reported as stale.
  */
-export function normalizeGenerated(input) {
+export function normalizeGenerated(input, file = '') {
   let text = String(input).replace(/\r\n/g, '\n');
   for (const [pattern, replacement] of VOLATILE) {
     text = text.replace(pattern, replacement);
+  }
+  // The last-updated state records when the content-derived stamp moved; the
+  // hash and report date are content and still have to match. Only this file
+  // gets the mask: data/processing-times.json has its own real "checked" date.
+  if (file === 'data/last-updated.json') {
+    text = text.replace(/"checked":\s*"[^"]*"/g, '"checked": "<stamp>"');
   }
   return text;
 }
@@ -90,6 +96,7 @@ export function ownerOf(file) {
   if (file === 'README.md') return 'readme-facts';
   if (file === 'data/build-audit.json') return 'build-audit';
   if (file === 'data/wikidata-proposal.json') return 'wikidata-proposal';
+  if (file === 'data/last-updated.json') return 'last-updated';
   if (file.startsWith('data/')) return 'a data generator';
   if (file === 'status.html') return 'status-sync';
   if (file.startsWith('functions/')) return 'deploy-pages';
@@ -140,7 +147,7 @@ function sameAfterNormalizing(file) {
   if (head.equals(worktree)) return true;
   // Binary artifacts have no stamps to mask; a byte difference is a difference.
   if (head.includes(0) || worktree.includes(0)) return false;
-  return normalizeGenerated(head.toString('utf8')) === normalizeGenerated(worktree.toString('utf8'));
+  return normalizeGenerated(head.toString('utf8'), file) === normalizeGenerated(worktree.toString('utf8'), file);
 }
 
 function regenerate() {
