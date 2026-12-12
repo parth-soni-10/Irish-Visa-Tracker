@@ -821,7 +821,7 @@ time {
   border: 0;
   color: var(--bp-cover-muted);
   font-family: var(--bp-font-mono);
-  font-size: 10.5px;
+  font-size: 13px;
   line-height: 1.55;
 }
 .bp-page-cover .page-lede,
@@ -979,7 +979,7 @@ time {
 .page .small-note,
 .small-note {
   color: var(--bp-muted);
-  font-size: 12px;
+  font-size: 13px;
   line-height: 1.55;
 }
 .page .page-nav {
@@ -1917,7 +1917,7 @@ main.wrap .office-table tbody tr:nth-child(even) > * { background: var(--bp-pape
   margin: 10px 0 0;
   color: var(--bp-muted);
   font-family: var(--bp-font-mono);
-  font-size: 10.5px;
+  font-size: 13px;
   line-height: 1.5;
 }
 /* The tracker skeleton's placeholder meta is one line; the settled meta names
@@ -2985,6 +2985,21 @@ main.wrap .office-table tbody tr:nth-child(even) > * { background: var(--bp-pape
   #visa-dash .site-freshness {
     min-height: 73px;
   }
+  /* Give the warning sentence the full row. The count badge and chevron move
+     to a second row instead of squeezing the sentence into one word per line. */
+  #visa-dash .site-freshness-details > summary {
+    flex-wrap: wrap;
+    row-gap: 2px;
+  }
+  #visa-dash .site-freshness-details > summary strong {
+    flex: 1 1 100%;
+  }
+  #visa-dash .site-freshness-count {
+    margin-left: 0;
+  }
+  #visa-dash .site-freshness-details > summary::after {
+    margin-left: auto;
+  }
 }
 #visa-dash .site-freshness.is-unavailable {
   border-color: color-mix(in oklab, var(--bp-pending) 45%, transparent);
@@ -3482,7 +3497,11 @@ main.wrap .story-summary {
     font-size: 15px;
     line-height: 1.5;
   }
-  .bp-page-cover .page-meta,
+  .bp-page-cover .page-meta {
+    margin-top: 10px;
+    font-size: 13px;
+    line-height: 1.45;
+  }
   .bp-page-cover .note {
     margin-top: 10px;
     font-size: 12px;
@@ -3715,7 +3734,7 @@ main.wrap .story-summary {
   margin-top: 14px;
   color: var(--bp-cover-muted);
   font-family: var(--bp-font-mono);
-  font-size: 10.5px;
+  font-size: 13px;
   line-height: 1.55;
 }
 #visa-dash > .page-title-block:not(.landing-wrap) .page-meta a {
@@ -4414,11 +4433,9 @@ body.home-page #visa-dash .bp-home-cover .landing-freshness.is-warn::before {
   main th,
   main dt,
   main dd,
-  main .page-meta,
   main .page-kicker,
   main .note,
   main .note2,
-  main .small-note,
   main .status-metric-label,
   main .status-pill,
   main .office-directory-stat,
@@ -4436,8 +4453,8 @@ body.home-page #visa-dash .bp-home-cover .landing-freshness.is-warn::before {
      selectors (".status-page .status-table details summary", ".page
      .office-table time"). This floor is the one place that has to win on a
      phone, so it wins outright rather than by matching each selector. */
-  main :is(time, caption, th, dt, dd, summary, code, .page-meta, .page-kicker,
-    .note, .note2, .small-note, .status-metric-label, .status-metric > span,
+  main :is(time, caption, th, dt, dd, summary, code, .page-kicker,
+    .note, .note2, .status-metric-label, .status-metric > span,
     .status-pill, .office-directory-stat, .tracker-meta, .tracker-cta,
     .queue-lag-sub, .breadcrumbs, .breadcrumbs a, .page-nav, .page-nav a,
     .page-data-freshness, .page-data-freshness a, .month-nav a,

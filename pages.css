@@ -1456,7 +1456,7 @@ body { letter-spacing: -.005em; }
   background: var(--raised);
   color: var(--ink);
 }
-.page .small-note, .page .muted, .page .page-meta { font-size: 12.5px; }
+.page .small-note, .page .muted, .page .page-meta { font-size: 13px; }
 .page .office-table,
 .page .compare-table,
 .page .correction-table,

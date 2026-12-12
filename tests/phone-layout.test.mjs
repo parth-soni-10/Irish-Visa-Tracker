@@ -36,6 +36,44 @@ test('phone chrome: one sticky header, one stamp, four tab links', () => {
   }
 });
 
+function fontSizesFor(css, needle) {
+  const clean = css.replace(/\/\*[\s\S]*?\*\//g, '');
+  const sizes = [];
+  const blocks = /([^{}]+)\{([^{}]*)\}/g;
+  let match;
+  while ((match = blocks.exec(clean))) {
+    if (!match[1].includes(needle)) continue;
+    const size = /font-size:\s*([\d.]+)px/.exec(match[2]);
+    if (size) sizes.push(Number(size[1]));
+  }
+  return sizes;
+}
+
+test('page meta and small notes stay at 13px or more', () => {
+  for (const file of ['pages.css', 'styles/blueprint.css', 'styles/index.css']) {
+    const css = read(file);
+    for (const needle of ['.page-meta', '.small-note']) {
+      for (const size of fontSizesFor(css, needle)) {
+        assert.ok(size >= 13, `${file} ${needle} is ${size}px`);
+      }
+    }
+  }
+});
+
+test('/visa puts the office strip above the tabs, outside the tab body', () => {
+  const html = read('visa.html');
+  const strip = html.indexOf('id="visa-office-strip"');
+  const tabs = html.indexOf('class="navpills"');
+  const body = html.indexOf('id="tab-body"');
+  assert.ok(strip > -1, 'the office strip is missing');
+  assert.ok(strip < tabs, 'the office strip must come before the tabs');
+  assert.ok(tabs < body, 'the tabs must come before the tab body');
+  assert.equal((html.match(/class="home-office-strip"/g) || []).length, 1, 'the strip is duplicated');
+  const app = read('scripts/index.js');
+  const lookup = app.slice(app.indexOf('function homeLookupHTML'), app.indexOf('function loadOfficeLookupMeta'));
+  assert.doesNotMatch(lookup, /home-office-strip/, 'the Search tab must not rebuild the strip');
+});
+
 test('phone touch and width rules are in the shared chrome sheet', () => {
   // The phone rules live in blueprint.css, which every template loads last.
   const css = read('styles/blueprint.css');
