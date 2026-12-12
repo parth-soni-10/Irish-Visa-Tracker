@@ -105,3 +105,4 @@ The native iOS/Android app is **deferred**. The supported mobile product is the 
 - Unofficial; always confirm a decision on the official source.
 - Community timelines are submissions, not official decisions.
 - A run that finds no new publication fails loudly.
+- Each successful scrape copies the stored decision files to `docs/backups/decisions/<date>/` and keeps 30 days. To restore one, run `node tools/restore-decisions.mjs --from docs/backups/decisions/<date> --to .`. The script checks every file against the manifest hash.
