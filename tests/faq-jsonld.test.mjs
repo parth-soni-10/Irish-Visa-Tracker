@@ -13,8 +13,6 @@ const PAGES = [
 ];
 
 const words = (value) => String(value)
-  .replace(/<script\b[\s\S]*?<\/script>/gi, ' ')
-  .replace(/<style\b[\s\S]*?<\/style>/gi, ' ')
   .replace(/<[^>]+>/g, ' ')
   .replace(/&[a-z0-9#]+;/gi, ' ')
   .toLowerCase()
