@@ -60,6 +60,8 @@ jobs:
           # tests/db-schema-fresh.test.mjs uses node:sqlite, which Node 20 does not ship.
           # Keep this in step with the version the Tests workflow uses.
           node-version: '22'
+          cache: npm
+          cache-dependency-path: package-lock.json
 
       - name: Install dependencies
         # Python, OCR and Node installs are independent. Running them at once
