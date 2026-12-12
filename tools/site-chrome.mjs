@@ -437,6 +437,19 @@ function withoutSharedStamp(content) {
     .replace(/<p class="iv-stamp"[^>]*>[\s\S]*?<\/p>/i, '<p class="iv-stamp"></p>');
 }
 
+/**
+ * True when a page differs from the canonical chrome in something other than
+ * the data-driven stamp. The build injects the current stamp, so a source page
+ * that still carries the previous one is not stale.
+ */
+export function chromeIsStale(before, after) {
+  const normalize = (content) => content.replace(/\r\n/g, '\n');
+  const oldPage = normalize(before);
+  const newPage = normalize(after);
+  if (oldPage === newPage) return false;
+  return withoutSharedStamp(newPage) !== withoutSharedStamp(oldPage);
+}
+
 function main() {
   const mode = process.argv.includes('--write') ? 'write' : 'check';
   const failures = [];
@@ -465,7 +478,7 @@ function main() {
       changed += 1;
       if (mode === 'write') {
         writeFileIfChanged(file, after);
-      } else if (withoutSharedStamp(after) !== withoutSharedStamp(before)) {
+      } else if (chromeIsStale(before, after)) {
         // The stamp moves only with the report content and is injected by the
         // build, so a source page that still carries the previous stamp is not
         // a stale header. A real nav/footer edit still fails.
