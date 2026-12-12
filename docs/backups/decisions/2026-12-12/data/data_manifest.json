@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-12T08:30:13.472Z",
+  "generated_at": "2026-12-12T08:47:04.633Z",
   "offices": [
     {
       "slug": "new-delhi",
@@ -126,7 +126,7 @@
       "approved": 158,
       "refused": 64,
       "corrections": 0,
-      "added": 222
+      "added": 0
     },
     {
       "slug": "abuja",
