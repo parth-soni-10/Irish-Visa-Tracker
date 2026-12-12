@@ -323,6 +323,14 @@ button.small-note {
   color: var(--ink-soft);
 }
 .page .callout strong { color: var(--ink); }
+.page .country-links {
+  margin: 18px 0 0;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.page .country-links strong { color: var(--ink); }
+
 .page .office-actions {
   display: flex;
   flex-wrap: wrap;
