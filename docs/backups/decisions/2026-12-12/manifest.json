@@ -1,6 +1,6 @@
 {
   "date": "2026-12-12",
-  "created_at": "2026-12-12T08:30:34.126Z",
+  "created_at": "2026-12-12T08:47:19.597Z",
   "files": [
     {
       "path": "data/visa_decisions.json",
@@ -30,7 +30,7 @@
     {
       "path": "data/embassy-dublin.json",
       "size": 755011,
-      "sha256": "7a74fab77fb747ac7a72afc0f584111c513ddaafbe832d5aad66a263bec92842"
+      "sha256": "461e8aee22df7d1bc008f093dfcb87d95cf8dcfa2e370ceb259906af94bf55ba"
     },
     {
       "path": "data/embassy-new-delhi.json",
@@ -44,13 +44,13 @@
     },
     {
       "path": "data/data_manifest.json",
-      "size": 9550,
-      "sha256": "a91ca3c955d90c8967ae2ef4588e27bab878d78b3b5dc03232b3db2a576db50b"
+      "size": 9548,
+      "sha256": "245aa9740150c89854a752193e08ba7e42fb0002f76bf07c712777e18f71697f"
     },
     {
       "path": "data/freshness.json",
       "size": 20220,
-      "sha256": "f0fd6525c29140730e8f73298c9ca572bde1ea71500a002bdff24550bbd4a3c7"
+      "sha256": "facb8e494dbfc83ba633df524f8b8c52dda45005de67279a10a02692c9ac1fbc"
     },
     {
       "path": "data/last-updated.json",
@@ -70,7 +70,7 @@
     {
       "path": "data/run-slo.json",
       "size": 3052,
-      "sha256": "5a0328094e281a473afd8dc86ba97c40d7b8a4232bce0521dc172d640d5cd42f"
+      "sha256": "a5f7a6ee76c9ba8e85d9c2e29198e745ab493661346d5dca5f1cd4bf44dfa953"
     },
     {
       "path": "data/reports/index.json",
@@ -79,8 +79,8 @@
     },
     {
       "path": "data/source-artifacts/index.json",
-      "size": 19045,
-      "sha256": "3fec7c7a0e45104c938a476947f83a6e7c75dc6e75ffde7b4210e768dc4dd520"
+      "size": 19694,
+      "sha256": "3426b87502a8712435bad4a1927601a6f3da065ddd3dce32463875a44ad7c52e"
     }
   ]
 }
