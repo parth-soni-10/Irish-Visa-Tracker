@@ -1,11 +1,11 @@
 {
   "date": "2026-12-12",
-  "created_at": "2026-12-12T08:47:19.597Z",
+  "created_at": "2026-12-12T23:43:33.285Z",
   "files": [
     {
       "path": "data/visa_decisions.json",
-      "size": 2317722,
-      "sha256": "4998d0d5bc2f1b425a66b886b0383d00ccb767a23ba451d8a836c9cf8b049926"
+      "size": 2317812,
+      "sha256": "3dd099c1464d1e5906554849aa70f3cb1cb74ea4483777e55f322d93e944b0d8"
     },
     {
       "path": "data/embassy-abu-dhabi.json",
@@ -30,7 +30,7 @@
     {
       "path": "data/embassy-dublin.json",
       "size": 755011,
-      "sha256": "461e8aee22df7d1bc008f093dfcb87d95cf8dcfa2e370ceb259906af94bf55ba"
+      "sha256": "d1e7559a84f0aea92d7137f18798ccd3f13f9deec4a537c144e41940b0b6559d"
     },
     {
       "path": "data/embassy-new-delhi.json",
@@ -55,7 +55,7 @@
     {
       "path": "data/last-updated.json",
       "size": 163,
-      "sha256": "f2afc82e90c6cd0581d7f14c539546e30a204451b4e5075178a8c7be5f43157e"
+      "sha256": "968afceb06342059243c3d8b77efa61b0e9b9bbcc4906380323e85b7b3776f8d"
     },
     {
       "path": "data/office-figure-history.json",
@@ -65,12 +65,12 @@
     {
       "path": "data/stream-freshness.json",
       "size": 2366,
-      "sha256": "bc9e385df770d1340bda41f41f9728b5069885d5d9d30552ab1082f033c1a98d"
+      "sha256": "d0cae5ef1e43dd95fa03b973eaef45b77462ead1c346ffaeb10f2896cde11150"
     },
     {
       "path": "data/run-slo.json",
       "size": 3052,
-      "sha256": "a5f7a6ee76c9ba8e85d9c2e29198e745ab493661346d5dca5f1cd4bf44dfa953"
+      "sha256": "67c3e25220dbad5dc102d17045687d30f4fb99725f0076a8b8f36f4e2ac2891e"
     },
     {
       "path": "data/reports/index.json",
@@ -79,8 +79,8 @@
     },
     {
       "path": "data/source-artifacts/index.json",
-      "size": 19694,
-      "sha256": "3426b87502a8712435bad4a1927601a6f3da065ddd3dce32463875a44ad7c52e"
+      "size": 20343,
+      "sha256": "0c969fd09c4ffd4917c302a70efabce23a6fc6048c2eeee7bd816e810185ca94"
     }
   ]
 }
