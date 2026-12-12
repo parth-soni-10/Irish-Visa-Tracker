@@ -254,12 +254,34 @@ const DUBLIN = {
   official: 'Immigration Service Delivery, Dublin Visa Office'
 };
 
-const DUBLIN_HTML =
+// The live Dublin table is a rolling page of its newest ten decisions. Fixtures
+// carry the same ten rows so a read here is as short as the real page; fewer
+// than five rows is a page that did not render.
+const DUBLIN_ROWS = [
+  ['12345678', 'Approved'],
+  ['87654321', 'Refused'],
+  ['12345679', 'Approved'],
+  ['12345680', 'Refused'],
+  ['12345681', 'Approved'],
+  ['12345682', 'Refused'],
+  ['12345683', 'Approved'],
+  ['12345684', 'Refused'],
+  ['12345685', 'Approved'],
+  ['12345686', 'Refused']
+];
+const dublinTable = (rows) =>
   '<html><body><table>' +
   '<tr><td>Application Number</td><td>Application Decision</td></tr>' +
-  '<tr><td>12345678</td><td>Approved</td></tr>' +
-  '<tr><td>87654321</td><td>Refused</td></tr>' +
+  rows.map(([number, decision]) => `<tr><td>${number}</td><td>${decision}</td></tr>`).join('') +
   '</table></body></html>';
+const DUBLIN_HTML = dublinTable(DUBLIN_ROWS);
+const storedDublinRows = (date) => DUBLIN_ROWS.map(([number, decision]) => ({
+  date,
+  number,
+  decision,
+  embassy: 'dublin',
+  date_basis: 'fetched'
+}));
 
 test('Dublin falls back to a newer archive capture when the live page is blocked', async () => {
   const state = setup();
@@ -287,7 +309,7 @@ test('Dublin falls back to a newer archive capture when the live page is blocked
     assert.equal(summary.status, 'official');
     assert.equal(summary.report_date, '2026-11-29', 'rows are dated by the capture, not the run');
     assert.match(summary.note, /Internet Archive capture from 2026-11-29/);
-    assert.equal(summary.decisions, 2);
+    assert.equal(summary.decisions, 10);
 
     const stored = JSON.parse(fs.readFileSync(path.join(state.dataDir, 'embassy-dublin.json'), 'utf8'));
     assert.equal(stored.fetched_at, '2026-11-29T16:18:33.000Z');
@@ -295,8 +317,8 @@ test('Dublin falls back to a newer archive capture when the live page is blocked
     assert.equal(stored.data_status, 'official');
     assert.match(stored.note, /HTTP 403/);
     // The 22 November row survives the merge; the new rows carry the capture date.
-    assert.equal(stored.decisions.length, 3);
-    assert.equal(stored.decisions.filter((row) => row.date === '2026-11-29').length, 2);
+    assert.equal(stored.decisions.length, 11);
+    assert.equal(stored.decisions.filter((row) => row.date === '2026-11-29').length, 10);
   } finally {
     fs.rmSync(state.dir, { recursive: true, force: true });
   }
@@ -369,10 +391,7 @@ test('Dublin accepts a later capture on the same report date', async () => {
 
 test('an unchanged Dublin snapshot does not add a second report-index date', async () => {
   const state = setup();
-  const rows = [
-    { date: '2026-11-30', number: '12345678', decision: 'Approved', embassy: 'dublin', date_basis: 'fetched' },
-    { date: '2026-11-30', number: '87654321', decision: 'Refused', embassy: 'dublin', date_basis: 'fetched' }
-  ];
+  const rows = storedDublinRows('2026-11-30');
   fs.writeFileSync(
     path.join(state.dataDir, 'embassy-dublin.json'),
     JSON.stringify({
@@ -385,9 +404,9 @@ test('an unchanged Dublin snapshot does not add a second report-index date', asy
   state.reportIndex.offices.dublin = [{
     report_date: '2026-11-30',
     fetched_at: '2026-11-30T10:19:32.968Z',
-    decisions: 2,
-    approved: 1,
-    refused: 1,
+    decisions: 10,
+    approved: 5,
+    refused: 5,
     source_file: DUBLIN.page,
     checksum: '1234567890abcdef'
   }];
@@ -412,10 +431,7 @@ test('an unchanged Dublin snapshot does not add a second report-index date', asy
 
 test('a live unchanged Dublin read keeps one report-index date', async () => {
   const state = setup();
-  const rows = [
-    { date: '2026-11-30', number: '12345678', decision: 'Approved', embassy: 'dublin', date_basis: 'fetched' },
-    { date: '2026-11-30', number: '87654321', decision: 'Refused', embassy: 'dublin', date_basis: 'fetched' }
-  ];
+  const rows = storedDublinRows('2026-11-30');
   fs.writeFileSync(
     path.join(state.dataDir, 'embassy-dublin.json'),
     JSON.stringify({
@@ -428,9 +444,9 @@ test('a live unchanged Dublin read keeps one report-index date', async () => {
   state.reportIndex.offices.dublin = [{
     report_date: '2026-11-30',
     fetched_at: '2026-11-30T10:19:32.968Z',
-    decisions: 2,
-    approved: 1,
-    refused: 1,
+    decisions: 10,
+    approved: 5,
+    refused: 5,
     source_file: DUBLIN.page,
     checksum: '1234567890abcdef'
   }];
@@ -814,7 +830,7 @@ test('a human-saved Dublin page refreshes the snapshot without any request', asy
     assert.match(summary.note, /Human-saved copy/);
     assert.match(summary.note, /2026-12-09T10:30:00\.000Z/);
     assert.match(summary.note, /no live request was made/);
-    assert.equal(summary.decisions, 2);
+    assert.equal(summary.decisions, 10);
 
     const stored = JSON.parse(fs.readFileSync(path.join(state.dataDir, 'embassy-dublin.json'), 'utf8'));
     assert.equal(stored.report_date, '2026-12-09');
@@ -822,8 +838,8 @@ test('a human-saved Dublin page refreshes the snapshot without any request', asy
     assert.equal(stored.capture_mode, 'saved-page');
     assert.ok(stored.source_sha256, 'the exact saved bytes are archived by checksum');
     // The 22 November row survives the merge; the new rows carry the capture date.
-    assert.equal(stored.decisions.length, 3);
-    assert.equal(stored.decisions.filter((row) => row.date === '2026-12-09').length, 2);
+    assert.equal(stored.decisions.length, 11);
+    assert.equal(stored.decisions.filter((row) => row.date === '2026-12-09').length, 10);
   } finally {
     fs.rmSync(state.dir, { recursive: true, force: true });
   }
@@ -1009,10 +1025,7 @@ test('a later same-day saved copy advances the recorded check time', async () =>
 
 test('a newer save of an unchanged list keeps the report date', async () => {
   const state = setup();
-  const rows = [
-    { date: '2026-12-05', number: '12345678', decision: 'Approved', embassy: 'dublin', date_basis: 'fetched' },
-    { date: '2026-12-05', number: '87654321', decision: 'Refused', embassy: 'dublin', date_basis: 'fetched' }
-  ];
+  const rows = storedDublinRows('2026-12-05');
   fs.writeFileSync(
     path.join(state.dataDir, 'embassy-dublin.json'),
     JSON.stringify({
@@ -1034,7 +1047,7 @@ test('a newer save of an unchanged list keeps the report date', async () => {
     const stored = JSON.parse(fs.readFileSync(path.join(state.dataDir, 'embassy-dublin.json'), 'utf8'));
     assert.equal(stored.report_date, '2026-12-05');
     assert.equal(stored.fetched_at, '2026-12-12T09:00:00.000Z');
-    assert.equal(stored.decisions.length, 2, 'rows are not duplicated or re-dated');
+    assert.equal(stored.decisions.length, 10, 'rows are not duplicated or re-dated');
     assert.deepEqual(
       [...new Set(stored.decisions.map((row) => row.date))],
       ['2026-12-05']
@@ -1072,7 +1085,54 @@ test('a no-op still registers the office in the manifest', async () => {
   }
 });
 
-test('a live Dublin read of one table page is refused instead of shrinking the snapshot', async () => {
+test('a live Dublin read of the newest table page keeps every stored decision', async () => {
+  const state = setup();
+  const file = path.join(state.dataDir, 'embassy-dublin.json');
+  const previous = Array.from({ length: 120 }, (_, index) => ({
+    date: '2026-11-22',
+    number: String(40000000 + index),
+    decision: index % 2 === 0 ? 'Approved' : 'Refused',
+    embassy: 'dublin',
+    date_basis: 'fetched'
+  }));
+  fs.writeFileSync(file, JSON.stringify({
+    decisions: previous,
+    report_date: '2026-11-22',
+    fetched_at: '2026-11-22T15:00:00.000Z',
+    data_status: 'official'
+  }));
+  const livePage =
+    '<html><body><table>' +
+    '<tr><td>Application Number</td><td>Application Decision</td></tr>' +
+    Array.from({ length: 10 }, (_, index) =>
+      `<tr><td>${50000000 + index}</td><td>${index % 2 === 0 ? 'Approved' : 'Refused'}</td></tr>`
+    ).join('') +
+    '</table></body></html>';
+
+  try {
+    const summary = await ingestOffice('dublin', DUBLIN, context(state, livePage, {}));
+
+    assert.equal(summary.status, 'official', 'a rolling page is not a failed source');
+    assert.equal(summary.decisions, 10, 'the current page holds its newest ten rows');
+    assert.match(
+      summary.note,
+      /newest 10 rows; the tracker keeps 120 stored decisions/,
+      'the note explains why the current list is shorter than the archive'
+    );
+    const stored = JSON.parse(fs.readFileSync(file, 'utf8'));
+    assert.equal(stored.decisions.length, 130, 'the rolling read does not shrink the archive');
+    assert.equal(stored.decisions.filter((row) => row.date === summary.report_date).length, 10);
+    assert.equal(
+      fs.existsSync(path.join(state.dataDir, 'source-artifacts', 'dublin')),
+      true,
+      'an accepted read is archived for the replay check'
+    );
+  } finally {
+    fs.rmSync(state.dir, { recursive: true, force: true });
+  }
+});
+
+test('a live Dublin read that did not render is refused and leaves the snapshot untouched', async () => {
   const state = setup();
   const file = path.join(state.dataDir, 'embassy-dublin.json');
   const previous = Array.from({ length: 120 }, (_, index) => ({
@@ -1092,13 +1152,13 @@ test('a live Dublin read of one table page is refused instead of shrinking the s
   const livePage =
     '<html><body><table>' +
     '<tr><td>Application Number</td><td>Application Decision</td></tr>' +
-    previous.slice(0, 10).map((row) => `<tr><td>${row.number}</td><td>${row.decision}</td></tr>`).join('') +
+    `<tr><td>${previous[0].number}</td><td>${previous[0].decision}</td></tr>` +
     '</table></body></html>';
 
   try {
     await assert.rejects(
       () => ingestOffice('dublin', DUBLIN, context(state, livePage, {})),
-      /one page of the paginated table/
+      /returned 1 decision rows/
     );
     assert.equal(fs.readFileSync(file, 'utf8'), before, 'a refused live read leaves the snapshot untouched');
     assert.equal(

@@ -131,7 +131,22 @@ test("the growth hub has a plain link path and a quality-gated date archive (+2 
   const dist = await mkdtemp(path.join(tmpdir(), 'iv-growth-'));
   t.after(() => rm(dist, { recursive: true, force: true }));
   const result = buildGrowthPages({ assetsRootDir: ROOT, outDir: dist });
-  assert.equal(result.pages.length, 8);
+  assert.deepEqual([...result.pages].sort(), [
+    'approval-list.html',
+    'approved-or-refused.html',
+    'bulk-tools.html',
+    'decisions.html',
+    'find-my-office.html',
+    'how-to-read-irish-visa-decision-list.html',
+    'india-visa-decisions.html',
+    'irish-visa-decision-dates-2026.html',
+    'methodology.html',
+    'missing-decision.html',
+    'nigeria-visa-decisions.html',
+    'pakistan-visa-decisions.html',
+    'south-africa-visa-decisions.html',
+    'visa-tracking.html',
+  ]);
   assert.ok(result.datePages >= 1);
   // The retired routes are merge sources only; the build must not recreate a
   // standalone HTML file for any of them.

@@ -1192,10 +1192,9 @@ export function injectLiveSummary(options = {}) {
   const summary = `${count} New Delhi decisions in the latest official file (report ${fileDate}` +
     (through && through !== fileDate ? `; official decisions dated through ${through}` : '') +
     `). Checked ${checked}.${observation}`;
-  // The homepage's copy sits in the first screen, so it keeps the count, file
-  // date and check time and drops the observation sentence. That sentence still
-  // appears in full on daily-summaries.html and the tracker.
-  const homeSummary = `${count} New Delhi decisions in the latest official file (report ${fileDate}). Checked ${checked}.`;
+  // The homepage keeps the observation sentence: without it a reader cannot
+  // tell that search covers decisions dated after the official file.
+  const homeSummary = summary;
 
   for (const page of ['index.html', 'daily-summaries.html']) {
     const file = path.resolve(dist, page);

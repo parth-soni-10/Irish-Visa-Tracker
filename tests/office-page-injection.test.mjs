@@ -6,7 +6,7 @@ import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 
 import { injectOfficePages } from "../tools/deploy-pages.mjs";
-import { OFFICE_SEO, officeTitle } from "../tools/office-seo.mjs";
+import { OFFICE_SEO, officeDescription, officeTitle } from "../tools/office-seo.mjs";
 
 const ROOT = fileURLToPath(new URL("../", import.meta.url));
 
@@ -104,12 +104,19 @@ test("deploy office-page injection writes current manifest data into a temporary
     assert.doesNotMatch(html, /STALE-/, `${file}: injector left a stale field`);
     assert.match(
       html,
-      new RegExp(`<title>${escapeRegExp(officeTitle(office.slug, office.report_date).replace(/&/g, "&amp;"))}<\\/title>`),
+      new RegExp(`<title>${escapeRegExp(officeTitle(office.slug, office.report_date, office.decisions).replace(/&/g, "&amp;"))}<\\/title>`),
       `${file}: title is not the office intent title`,
     );
+    const description = officeDescription(
+      office.slug,
+      office.report_date,
+      office.decisions,
+      office.approved,
+      office.refused,
+    ) || OFFICE_SEO[office.slug].description;
     assert.match(
       html,
-      new RegExp(`<meta name="description" content="${escapeRegExp(OFFICE_SEO[office.slug].description)}"`),
+      new RegExp(`<meta name="description" content="${escapeRegExp(description)}"`),
       `${file}: description is not the office intent description`,
     );
     if (office.slug === "beijing" && office.status === "error") {
