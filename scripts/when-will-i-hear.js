@@ -238,6 +238,48 @@
       var figure = window.EstimateRule.figureFor(office, visaType);
       var visaText = window.EstimateRule.visaLabel(visaType);
       if (figure && !figure.matches) {
+        // The reference figure belongs to another type. Before saying no, look
+        // for that type's own row in the office's published category list.
+        var words = window.EstimateRule.wordsWindowFor
+          ? window.EstimateRule.wordsWindowFor(value, office, visaType)
+          : null;
+        var row = window.EstimateRule.categoryFigureFor
+          ? window.EstimateRule.categoryFigureFor(office, visaType)
+          : null;
+        var sourceNote = '<span class="when-result-note">Same rule as the home watch panel. Source: <a href="' +
+          esc(office.sourceUrl) + '" target="_blank" rel="noopener noreferrer">official ' +
+          esc(office.name) + ' page</a>.</span>';
+        if (words) {
+          var range = words.low === words.high
+            ? window.EstimateRule.formatDate(words.low)
+            : window.EstimateRule.formatDate(words.low) + ' to ' + window.EstimateRule.formatDate(words.high);
+          var wordsNote = words.noWeekCount
+            ? 'The office says “' + words.words + '” for ' + words.category +
+              '. This page counts calendar months from the date you sent your documents. Official words, no week count.'
+            : 'The office says “' + words.words + '” for ' + words.category +
+              '. This page counts from the date you sent your documents.';
+          result.innerHTML = '<strong>' + esc(range) + '</strong>' +
+            '<span class="when-result-note">' + esc(wordsNote) + '</span>' + sourceNote;
+          return;
+        }
+        if (row && row.ambiguous) {
+          result.innerHTML = '<strong>No single ' + esc(visaText) + ' window.</strong>' +
+            '<span class="when-result-note">The office lists more than one ' + esc(visaText) +
+            ' figure (' + esc(row.texts.join('; ')) + '). The page does not choose one for you.</span>' + sourceNote;
+          return;
+        }
+        if (row && row.range && row.range.openEnded) {
+          result.innerHTML = '<strong>No ' + esc(visaText) + ' window.</strong>' +
+            '<span class="when-result-note">The office says “' + esc(row.text) +
+            '”. That is a minimum, not a range with an upper date, so the page does not turn it into a window.</span>' + sourceNote;
+          return;
+        }
+        if (row) {
+          result.innerHTML = '<strong>No ' + esc(visaText) + ' window.</strong>' +
+            '<span class="when-result-note">The office lists ' + esc(row.category) +
+            ' as “' + esc(row.text) + '”. Those words name no date range, so the page does not make one up.</span>' + sourceNote;
+          return;
+        }
         result.innerHTML = '<strong>No window for ' + esc(visaText) + '.</strong>' +
           '<span class="when-result-note">The only figure this site holds is ' +
           esc(window.EstimateRule.figureLabel(office, visaType)) + '. That is not a ' + esc(visaText) +

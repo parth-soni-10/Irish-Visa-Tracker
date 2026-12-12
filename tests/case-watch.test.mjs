@@ -11,10 +11,20 @@ vm.runInNewContext(
   ruleSandbox,
   { filename: 'scripts/estimate-rule.js' }
 );
-const sandbox = { window: { EstimateRule: ruleSandbox.window.EstimateRule }, console };
+const store = new Map();
+const sandbox = {
+  window: { EstimateRule: ruleSandbox.window.EstimateRule },
+  console,
+  localStorage: {
+    getItem: (key) => (store.has(key) ? store.get(key) : null),
+    setItem: (key, value) => store.set(key, String(value)),
+    removeItem: (key) => store.delete(key),
+  },
+};
 sandbox.globalThis = sandbox.window;
 vm.runInNewContext(source, sandbox, { filename: 'scripts/case-watch.js' });
 const CaseWatch = sandbox.window.CaseWatch;
+const EstimateRule = ruleSandbox.window.EstimateRule;
 
 const figures = JSON.parse(
   fs.readFileSync(new URL('../data/processing-times.json', import.meta.url), 'utf8')
@@ -96,6 +106,94 @@ test('every office has a source, and each reference is a valid published range',
     assert.ok(office.reference.high_weeks >= office.reference.low_weeks, `${slug} range must be ordered`);
     assert.ok(CaseWatch.estimateDates('2026-10-01', office.reference.low_weeks, office.reference.high_weeks));
   }
+});
+
+test('official words make a date range, and months are not turned into weeks', () => {
+  const within = EstimateRule.parseOfficialWords('within 6 to 8 weeks');
+  assert.equal(within.unit, 'weeks');
+  assert.equal(within.lowAmount, 6);
+  assert.equal(within.highAmount, 8);
+  assert.equal(within.noWeekCount, false);
+  const weeks = EstimateRule.estimateWords('2026-01-15', within);
+  assert.equal(weeks.low, '2026-02-26');
+  assert.equal(weeks.high, '2026-03-12');
+
+  const upTo = EstimateRule.parseOfficialWords('up to 3 months');
+  assert.equal(upTo.unit, 'months');
+  assert.equal(upTo.lowAmount, 0);
+  assert.equal(upTo.highAmount, 3);
+  assert.equal(upTo.noWeekCount, true);
+  const months = EstimateRule.estimateWords('2026-01-15', upTo);
+  assert.equal(months.low, '2026-01-15');
+  assert.equal(months.high, '2026-04-15');
+  assert.equal(months.noWeekCount, true);
+  assert.equal(EstimateRule.addMonths('2026-01-31', 1), '2026-02-28');
+});
+
+test('a real office row gives the other visa type a window from its own words', () => {
+  const newDelhi = figures.offices['new-delhi'];
+  const study = EstimateRule.wordsWindowFor('2026-10-01', newDelhi, 'study');
+  assert.equal(study.words, '4-8 weeks');
+  assert.equal(study.low, '2026-10-29');
+  assert.equal(study.high, '2026-11-26');
+  assert.equal(study.noWeekCount, false);
+
+  const family = EstimateRule.wordsWindowFor('2026-10-01', newDelhi, 'join-family');
+  assert.equal(family.words, '12 months');
+  assert.equal(family.noWeekCount, true);
+  assert.equal(family.low, '2027-10-01');
+  assert.equal(family.high, '2027-10-01');
+
+  // The reference type keeps the existing week rule, and two different figures
+  // for one type are never collapsed into one.
+  assert.equal(EstimateRule.wordsWindowFor('2026-10-01', newDelhi, 'visit'), null);
+  const beijingStudy = EstimateRule.categoryFigureFor(figures.offices['beijing'], 'study');
+  assert.equal(beijingStudy.ambiguous, true);
+  assert.equal(EstimateRule.wordsWindowFor('2026-10-01', figures.offices['beijing'], 'study'), null);
+});
+
+test('text with no range stays a clear no-window and invents no date', () => {
+  assert.equal(EstimateRule.parseOfficialWords(''), null);
+  assert.equal(EstimateRule.parseOfficialWords('Priority processing'), null);
+  assert.equal(EstimateRule.parseOfficialWords('24 months plus').openEnded, true);
+  assert.equal(EstimateRule.wordsWindowFor('2026-10-01', figures.offices['abu-dhabi'], 'join-family'), null);
+  assert.equal(EstimateRule.wordsWindowFor('2026-10-01', figures.offices['ankara'], 'join-family'), null);
+  assert.match(source, /Official words, no week count/);
+  assert.match(source, /Those words name no usable date range/);
+});
+
+test('an edit saves the same case in place and survives a reload', () => {
+  store.clear();
+  store.set('visa-case-watch', JSON.stringify({
+    number: '48850812', office: 'new-delhi', visa: 'visit', submitted: '2026-10-01',
+    weeks: 8, lowWeeks: 6, reportDate: '2026-12-10', checkedAt: '2026-12-10T00:00:00.000Z',
+  }));
+  const saved = CaseWatch.saveEditedCase(CaseWatch.readCase(), {
+    office: 'beijing', visa: 'study', submitted: '2026-11-01',
+  });
+  assert.ok(saved);
+  const reloaded = CaseWatch.readCase();
+  assert.equal(reloaded.number, '48850812');
+  assert.equal(reloaded.office, 'beijing');
+  assert.equal(reloaded.visa, 'study');
+  assert.equal(reloaded.submitted, '2026-11-01');
+  assert.equal(reloaded.weeks, null);
+  assert.equal(store.size, 1);
+  assert.equal(CaseWatch.saveEditedCase(reloaded, { office: 'mars', visa: 'study', submitted: '2026-11-01' }), null);
+  assert.equal(CaseWatch.saveEditedCase(reloaded, { office: 'beijing', visa: 'study', submitted: '2099-01-01' }), null);
+  assert.equal(CaseWatch.saveEditedCase(reloaded, { office: 'beijing', visa: 'made-up', submitted: '2026-11-01' }), null);
+});
+
+test('the saved case has one Edit control and a Save and Cancel form', () => {
+  assert.match(source, /id="case-watch-edit"/);
+  assert.match(source, /id="case-watch-edit-form"/);
+  assert.match(source, /id="case-watch-edit-office"/);
+  assert.match(source, /id="case-watch-edit-visa"/);
+  assert.match(source, /id="case-watch-edit-date"/);
+  assert.match(source, />Save<\/button>/);
+  assert.match(source, />Cancel<\/button>/);
+  assert.match(source, /saveEditedCase\(item/);
+  assert.match(source, /'visa-case-watch'/);
 });
 
 test('the watch panel asks for a visa type and labels the figure with it', () => {

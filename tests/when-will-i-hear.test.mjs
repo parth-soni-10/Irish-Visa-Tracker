@@ -70,6 +70,32 @@ test('the figure is labelled with its own type and the range reads as words', ()
   assert.equal(EstimateRule.isVisaType('made-up'), false);
 });
 
+test('a non-reference type uses its own published words, including months', () => {
+  const date = '2026-10-01';
+  const study = EstimateRule.wordsWindowFor(date, figures.offices['new-delhi'], 'study');
+  assert.equal(study.words, '4-8 weeks');
+  assert.equal(study.low, '2026-10-29');
+  assert.equal(study.high, '2026-11-26');
+  assert.equal(study.noWeekCount, false);
+
+  const family = EstimateRule.wordsWindowFor(date, figures.offices['new-delhi'], 'join-family');
+  assert.equal(family.words, '12 months');
+  assert.equal(family.noWeekCount, true);
+  assert.equal(family.low, '2027-10-01');
+
+  const upTo = EstimateRule.estimateWords(date, EstimateRule.parseOfficialWords('up to 3 months'));
+  assert.equal(upTo.low, '2026-10-01');
+  assert.equal(upTo.high, '2027-01-01');
+  assert.equal(upTo.noWeekCount, true);
+
+  // Two different Study rows at Beijing stay unresolved; an open-ended row at
+  // Abu Dhabi keeps its words but gets no window.
+  assert.equal(EstimateRule.wordsWindowFor(date, figures.offices['beijing'], 'study'), null);
+  assert.equal(EstimateRule.wordsWindowFor(date, figures.offices['abu-dhabi'], 'join-family'), null);
+  assert.match(read('scripts/when-will-i-hear.js'), /Official words, no week count/);
+  assert.match(read('scripts/when-will-i-hear.js'), /wordsWindowFor/);
+});
+
 test('the panel and its office page return the same window for the shared type', () => {
   const date = '2026-10-01';
   for (const [slug, office] of Object.entries(figures.offices)) {
@@ -120,6 +146,7 @@ test('the pages and the home panel load the rule before their own script', () =>
     const payload = JSON.parse((html.match(/id="when-office">([^<]+)</) || [])[1] || 'null');
     assert.ok(payload, `${slug} has no embedded office record`);
     assert.deepEqual(payload.reference, figures.offices[slug].reference, `${slug} embeds a different figure`);
+    assert.deepEqual(payload.categories, figures.offices[slug].categories || [], `${slug} embeds different category words`);
     const throughput = officeThroughput(slug, reports[slug]);
     if (throughput.count != null) {
       assert.match(html, new RegExp(formatNumber(throughput.count)), `${slug} does not show its throughput count`);

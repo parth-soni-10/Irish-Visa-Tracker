@@ -257,6 +257,109 @@
     return office || null;
   }
 
+  function officeOptions(selected) {
+    return OFFICES.map(function (office) {
+      return '<option value="' + esc(office.slug) + '"' +
+        (office.slug === selected ? ' selected' : '') + '>' + esc(office.name) + '</option>';
+    }).join('');
+  }
+
+  function visaOptions(selected) {
+    var types = root.EstimateRule ? root.EstimateRule.visaTypes() : [];
+    return types.map(function (type) {
+      return '<option value="' + esc(type.key) + '"' +
+        (type.key === selected ? ' selected' : '') + '>' + esc(type.label) + '</option>';
+    }).join('');
+  }
+
+  /* The edit form keeps the number: only the office, visa type and date change.
+   * It is rendered inside the saved case, so the saved item stays where it is. */
+  function editFormHTML(item) {
+    return '<form class="case-watch-form case-watch-edit-form" id="case-watch-edit-form" hidden novalidate autocomplete="off">' +
+      '<div class="case-watch-field"><label for="case-watch-edit-office">Visa office</label>' +
+      '<select id="case-watch-edit-office">' + officeOptions(item.office) + '</select></div>' +
+      '<div class="case-watch-field"><label for="case-watch-edit-visa">Visa type</label>' +
+      '<select id="case-watch-edit-visa">' + visaOptions(item.visa) + '</select></div>' +
+      '<div class="case-watch-field"><label for="case-watch-edit-date">Date you sent your documents</label>' +
+      '<input type="date" id="case-watch-edit-date" value="' + esc(item.submitted) + '" min="2020-01-01" max="' + esc(todayKey()) + '" required></div>' +
+      '<div class="case-watch-actions">' +
+        '<button class="btn" type="submit" id="case-watch-edit-save">Save</button>' +
+        '<button class="btn secondary" type="button" id="case-watch-edit-cancel">Cancel</button>' +
+      '</div>' +
+      '<p class="case-watch-status note" id="case-watch-edit-status" role="status" aria-live="polite"></p>' +
+      '</form>';
+  }
+
+  /* Validate an edit and return the updated saved case. It keeps the number
+   * and resets the observed figures, because a new office or visa type starts
+   * a new comparison. Null means the form values are not usable. */
+  function applyEdit(item, values) {
+    if (!item) return null;
+    var office = values && values.office;
+    var visa = values && values.visa;
+    var submitted = values && values.submitted;
+    if (!validOffice(office)) return null;
+    if (!root.EstimateRule || !root.EstimateRule.isVisaType(visa)) return null;
+    if (!parseDay(submitted) || submitted > todayKey() || submitted < '2020-01-01') return null;
+    return {
+      number: item.number,
+      office: office,
+      visa: visa,
+      submitted: submitted,
+      weeks: null,
+      lowWeeks: null,
+      reportDate: '',
+      checkedAt: ''
+    };
+  }
+
+  function saveEditedCase(item, values) {
+    var next = applyEdit(item, values);
+    if (!next) return null;
+    return writeCase(next) ? next : null;
+  }
+
+  function bindEdit(box, item) {
+    var button = box.querySelector('#case-watch-edit');
+    var form = box.querySelector('#case-watch-edit-form');
+    var cancel = box.querySelector('#case-watch-edit-cancel');
+    if (!button || !form) return;
+    button.addEventListener('click', function () {
+      form.hidden = false;
+      var office = form.querySelector('#case-watch-edit-office');
+      if (office) office.focus();
+    });
+    if (cancel) {
+      cancel.addEventListener('click', function () {
+        form.hidden = true;
+        var status = form.querySelector('#case-watch-edit-status');
+        if (status) status.textContent = '';
+        button.focus();
+      });
+    }
+    form.addEventListener('submit', function (event) {
+      event.preventDefault();
+      var status = form.querySelector('#case-watch-edit-status');
+      var office = form.querySelector('#case-watch-edit-office');
+      var visa = form.querySelector('#case-watch-edit-visa');
+      var date = form.querySelector('#case-watch-edit-date');
+      var saved = saveEditedCase(item, {
+        office: office ? office.value : '',
+        visa: visa ? visa.value : '',
+        submitted: date ? date.value : ''
+      });
+      if (!saved) {
+        if (status) status.textContent = 'Choose an office and visa type, and enter a valid date that is not in the future.';
+        return;
+      }
+      shownKey = '';
+      shownChange = null;
+      paint();
+      var heading = document.getElementById('case-watch-title');
+      if (heading) heading.focus();
+    });
+  }
+
   function renderPanel(box, item, figures, fresh, status, statusError) {
     var office = figureFor(figures, item.office);
     var name = (office && office.name) || (fresh && fresh.name) || officeName(item.office);
@@ -266,6 +369,10 @@
     var weeks = official ? official.highWeeks : null;
     var lowWeeks = official ? official.lowWeeks : null;
     var estimate = rule && official && official.matches ? windowFor(item.submitted, office, item.visa) : null;
+    // Other visa types can still have their own published words. Read those
+    // before falling back to "no time published". Months stay months.
+    var words = rule && rule.wordsWindowFor ? rule.wordsWindowFor(item.submitted, office, item.visa) : null;
+    var wordsFigure = rule && rule.categoryFigureFor ? rule.categoryFigureFor(office, item.visa) : null;
     var reportDate = fresh && fresh.report_date ? String(fresh.report_date).slice(0, 10) : '';
 
     var current = { weeks: weeks, reportDate: reportDate };
@@ -281,6 +388,18 @@
     if (official && official.matches) {
       timeText = esc(rule.figureLabel(office, item.visa));
       timeNote = 'Usual time, not a guarantee.' + categoryLink;
+    } else if (words) {
+      timeText = esc(wordsFigure.category) + ' applications: ' + esc(rule.figureText({ text: wordsFigure.text }));
+      timeNote = (words.noWeekCount
+        ? 'The office words are used as published. No week count is added.'
+        : 'The office words are used as published.') + categoryLink;
+    } else if (wordsFigure && wordsFigure.ambiguous) {
+      timeText = 'More than one ' + esc(visaText) + ' time published';
+      timeNote = 'The office lists ' + esc(wordsFigure.texts.join('; ')) +
+        '. This page does not pick one for you.' + categoryLink;
+    } else if (wordsFigure) {
+      timeText = esc(wordsFigure.category) + ' applications: ' + esc(rule.figureText({ text: wordsFigure.text }));
+      timeNote = 'Those words name no usable date range, so this page shows no window.' + categoryLink;
     } else if (official) {
       timeText = 'No ' + esc(visaText) + ' time published';
       timeNote = 'The only figure this site holds is ' + esc(rule.figureLabel(office, item.visa)) +
@@ -299,6 +418,23 @@
       estimateHTML = '<strong>' + esc(formatDate(estimate.low)) +
         (estimate.low !== estimate.high ? ' to ' + esc(formatDate(estimate.high)) : '') + '</strong>' +
         '<span class="case-watch-note">Counted from the date you sent your documents, using the top of the published range.</span>';
+    } else if (words) {
+      estimateHTML = '<strong>' + esc(formatDate(words.low)) +
+        (words.low !== words.high ? ' to ' + esc(formatDate(words.high)) : '') + '</strong>' +
+        '<span class="case-watch-note">The office says “' + esc(words.words) + '”. ' +
+        (words.noWeekCount
+          ? 'Counted in calendar months from the date you sent your documents. Official words, no week count.'
+          : 'Counted from the date you sent your documents.') + '</span>';
+    } else if (wordsFigure && wordsFigure.ambiguous) {
+      estimateHTML = '<strong>No single estimate</strong><span class="case-watch-note">The office lists more than one ' +
+        esc(visaText) + ' figure (' + esc(wordsFigure.texts.join('; ')) +
+        '). This page does not choose one for you.</span>';
+    } else if (wordsFigure && wordsFigure.range && wordsFigure.range.openEnded) {
+      estimateHTML = '<strong>No estimate</strong><span class="case-watch-note">The office says “' +
+        esc(wordsFigure.text) + '”. That is a minimum, not a range with an upper date, so no window is shown.</span>';
+    } else if (wordsFigure) {
+      estimateHTML = '<strong>No estimate</strong><span class="case-watch-note">The office words “' +
+        esc(wordsFigure.text) + '” name no date range, so the page does not make one up.</span>';
     } else if (official) {
       estimateHTML = '<strong>No estimate</strong><span class="case-watch-note">The office figure is for ' +
         esc(official.category) + ' applications, not ' + esc(visaText) + '. This site does not use one visa type’s time for another.</span>';
@@ -329,8 +465,12 @@
         '<div class="case-watch-top">' +
           '<div><p class="case-watch-kicker">Watching</p>' +
           '<h3>' + esc(name) + ' &middot; application ending ' + esc(normalizeNumber(item.number).slice(-4)) + '</h3></div>' +
-          '<button type="button" class="case-watch-forget" id="case-watch-forget">Forget my number</button>' +
+          '<div class="case-watch-top-actions">' +
+            '<button type="button" class="case-watch-edit" id="case-watch-edit">Edit</button>' +
+            '<button type="button" class="case-watch-forget" id="case-watch-forget">Forget my number</button>' +
+          '</div>' +
         '</div>' +
+        editFormHTML(item) +
         changeHTML +
         '<dl class="case-watch-facts">' +
           '<div><dt>Office</dt><dd>' + esc(name) + '</dd></div>' +
@@ -350,6 +490,7 @@
 
     var forget = box.querySelector('#case-watch-forget');
     if (forget) forget.addEventListener('click', forgetAndReset);
+    bindEdit(box, item);
 
     // Only advance the baseline with values that actually loaded. A failed
     // freshness or figures request must not wipe what this browser last saw.
@@ -516,6 +657,9 @@
 
   root.CaseWatch = {
     mount: mount,
+    readCase: readCase,
+    applyEdit: applyEdit,
+    saveEditedCase: saveEditedCase,
     detectChange: detectChange,
     estimateDates: estimateDates,
     windowFor: windowFor,

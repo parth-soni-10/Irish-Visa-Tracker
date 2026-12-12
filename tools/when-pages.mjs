@@ -216,7 +216,7 @@ function officialSection(slug, office) {
       <h2 id="official-title">The official published time</h2>
       <p class="when-figure">${esc(office.reference.text)}<span> for a ${esc(office.reference.category)} visa</span></p>
       <p>Published on the office’s own page on <time datetime="${esc(sourceDate)}">${longDate(sourceDate)}</time>. Source: ${sourceLink}.</p>
-      <p class="small-note">This is a usual time, not a guarantee. The window below uses this same ${esc(office.reference.category.toLowerCase())} row as the home watch panel. Pick another visa type and the page says plainly that no window is shown. Other categories are listed further down.</p>
+      <p class="small-note">This is a usual time, not a guarantee. The window below uses this same ${esc(office.reference.category.toLowerCase())} row as the home watch panel. Pick another visa type and the page uses that type's own published words when the office lists them; if they name no range, it says plainly that no window is shown. Other categories are listed further down.</p>
       ${publishedNote}
       ${conversion}
     </section>`;
@@ -245,7 +245,7 @@ function windowSection(slug, office) {
     .map((type) => `<option value="${esc(type.key)}">${esc(type.label)}</option>`)
     .join('\n            ');
   const initial = office.reference
-    ? `<p><strong>Pick your visa type, then a date.</strong></p><p class="when-result-note">${esc(name)} publishes ${esc(office.reference.text)} for ${esc(office.reference.category)} applications. The page shows a window only for that type. For any other type it says that no window is shown and does not reuse this figure.</p>`
+    ? `<p><strong>Pick your visa type, then a date.</strong></p><p class="when-result-note">${esc(name)} publishes ${esc(office.reference.text)} for ${esc(office.reference.category)} applications. The page uses that type's own published figure. For another type it uses that type's published words when the office lists them, and says plainly when no window can be shown. It never reuses this ${esc(office.reference.category)} figure for another type.</p>`
     : `<p><strong>Pick a date.</strong></p><p class="when-result-note">${esc(name)} publishes no official average, so no window can be shown for any visa type. The page will show the office’s real output instead.</p>`;
   return `    <section id="window">
       <h2>If you sent your documents on a date</h2>
@@ -383,6 +383,7 @@ function render(slug) {
     slug,
     name: office.name,
     reference: office.reference,
+    categories: office.categories || [],
     sourceUrl: office.source_url,
     throughputCount: throughput.count != null ? throughput.count : null,
     throughputStored: throughput.kind === 'newest' ? throughput.stored : null,
