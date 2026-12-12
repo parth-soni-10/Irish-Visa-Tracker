@@ -2646,13 +2646,6 @@
                     '<select id="home-office" name="office" aria-label="Visa office to search">' + officeOptionsHTML(homeSearchOffice) + '</select>' +
                     '<p>All six offices are searched by default. Selecting one narrows the same published-file search.</p>' +
                     '</details>' +
-                    '<nav class="home-office-strip" aria-label="Browse visa decisions by office">' +
-                    '<span class="home-office-strip-label">Browse by office</span>' +
-                    ['new-delhi', 'beijing', 'abu-dhabi', 'abuja', 'ankara', 'dublin'].map(function(slug) {
-                        return '<a href="/' + escapeHtml(slug) + '-visa-decisions">' +
-                            escapeHtml(WATCH_OFFICE_NAMES[slug]) + ' visa decisions</a>';
-                    }).join('') +
-                    '</nav>' +
                     '<p class="home-lookup-coverage" data-lookup-coverage-line><strong>Coverage:</strong> New Delhi: daily decisions &middot; Beijing and Dublin: latest snapshot &middot; Abu Dhabi, Abuja and Ankara: dated reports.</p>' +
                     '<div class="home-lookup-tools">' +
                     '<div id="recent-searches">' + recentSearchesHTML() + '</div>' +
