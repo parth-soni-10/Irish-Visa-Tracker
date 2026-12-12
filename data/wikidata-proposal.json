@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-11T04:17:02.599Z",
+  "generated_at": "2026-12-12T08:30:49.960Z",
   "status": "proposal",
   "note": "No Wikidata edit has been made. Confirm notability, every QID and the conflict-of-interest disclosure before adding the item.",
   "item": {
@@ -46,7 +46,7 @@
     {
       "property": "P577",
       "propertyLabel": "publication date",
-      "value": "2026-12-10",
+      "value": "2026-12-11",
       "source": "https://irishvisaupdatetracker.pages.dev/data/data_manifest.json"
     }
   ],

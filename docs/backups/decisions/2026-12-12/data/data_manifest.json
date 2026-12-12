@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-11T08:46:26.910Z",
+  "generated_at": "2026-12-12T08:30:13.472Z",
   "offices": [
     {
       "slug": "new-delhi",
@@ -55,17 +55,21 @@
       "slug": "abu-dhabi",
       "name": "Abu Dhabi",
       "source_url": "https://www.ireland.ie/en/uae/abudhabi/services/visas/weekly-decision-reports/",
-      "source_file": "https://www.ireland.ie/5425/Decisions_for_period_from_29-11-2026_to_04-12-2026.pdf",
+      "source_file": "https://www.ireland.ie/5444/Decisions_for_period_from_06-12-2026_to_11-12-2026.pdf",
       "source_name": "Embassy of Ireland, Abu Dhabi",
-      "report_date": "2026-12-04",
-      "as_of": "2026-12-04",
-      "fetched_at": "2026-12-04T15:14:57.508Z",
+      "report_date": "2026-12-11",
+      "as_of": "2026-12-12",
+      "fetched_at": "2026-12-12T08:29:55.031Z",
       "status": "official",
       "note": null,
-      "decisions": 73,
-      "archive_decisions": 3154,
-      "historical_decisions": 3081,
+      "decisions": 222,
+      "archive_decisions": 3376,
+      "historical_decisions": 3154,
       "archive_reports": [
+        {
+          "report_date": "2026-12-11",
+          "decisions": 222
+        },
         {
           "report_date": "2026-12-04",
           "decisions": 73
@@ -119,10 +123,10 @@
           "decisions": 311
         }
       ],
-      "approved": 59,
-      "refused": 14,
+      "approved": 158,
+      "refused": 64,
       "corrections": 0,
-      "added": 0
+      "added": 222
     },
     {
       "slug": "abuja",
