@@ -31,5 +31,6 @@ export const CONTENT_DATES = {
   "/approval-list": "12 December 2026",
   "/abu-dhabi-visa-decisions": "12 December 2026",
   "/abuja-visa-decisions": "12 December 2026",
-  "/ankara-visa-decisions": "12 December 2026"
+  "/ankara-visa-decisions": "12 December 2026",
+  "/visa-tracking": "12 December 2026"
 };

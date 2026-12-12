@@ -24,6 +24,7 @@ import { reportSource } from './report-sources.mjs';
 import { breadcrumbNav } from './breadcrumbs.mjs';
 import { fragmentBody } from './merge-pages.mjs';
 import { distinctReports } from './report-entries.mjs';
+import { HISTORY_START, buildVisaTracking, weekLabel } from './visa-tracking.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const SITE = SITE_ORIGIN;
@@ -88,6 +89,7 @@ const BYLINE_ROUTES = new Set([
   '/new-delhi-or-dublin',
   '/vfs-reference-vs-application-number',
   '/methodology',
+  '/visa-tracking',
 ]);
 function pageByline(route) {
   const date = reviewedDate(route);
@@ -183,6 +185,7 @@ export function loadGrowthData(assetsRoot = ROOT) {
   const reports = readJson(path.join(dataDir, 'reports', 'index.json'), { offices: {} });
   const freshness = readJson(path.join(dataDir, 'freshness.json'), { offices: [] });
   const meta = readJson(path.join(dataDir, 'visa_meta.json'), {});
+  const figureHistory = readJson(path.join(dataDir, 'office-figure-history.json'), { version: 1, entries: [] });
   const bySlug = new Map();
   for (const slug of OFFICES) {
     const record = (Array.isArray(manifest.offices) ? manifest.offices : [])
@@ -216,7 +219,7 @@ export function loadGrowthData(assetsRoot = ROOT) {
     .filter(Boolean)
     .sort()
     .at(-1) || '';
-  return { manifest, reports, freshness, meta, bySlug, freshBySlug, reportEntries, generatedReportEntries, asOf, latestPublication };
+  return { manifest, reports, freshness, meta, figureHistory, bySlug, freshBySlug, reportEntries, generatedReportEntries, asOf, latestPublication };
 }
 
 function buildDateArchives(data) {
@@ -993,6 +996,89 @@ function approvalListPage(data) {
   } });
 }
 
+function visaTrackingPage(data) {
+  const offices = OFFICES.map((slug) => data.bySlug.get(slug)).filter(Boolean);
+  const tracking = buildVisaTracking({ history: data.figureHistory, offices });
+  const currentLabel = weekLabel(tracking.current);
+  const previousLabel = weekLabel(tracking.previous);
+  const answer = tracking.currentCount === 0
+    ? 'No weekly count yet.'
+    : `Weekly counts for ${tracking.currentCount} of six offices.`;
+  const answerText = tracking.currentCount === 0
+    ? 'The six offices have a latest published figure, but the daily history has fewer than two recorded days. A week is not calculated from one day. Each office row shows its latest figure and newest report date until a comparison is possible.'
+    : `The current week uses at least two recorded days in ${currentLabel}. Each office row also shows its latest published figure and newest report date.`;
+  const weekCell = (week) => {
+    if (!week.enough) {
+      if (week.days === 0) return '<dd class="tracking-pending">No days recorded yet.</dd>';
+      return `<dd class="tracking-pending">${num(week.days)} ${week.days === 1 ? 'day' : 'days'} recorded — a week needs two.</dd>`;
+    }
+    if (week.revised) return '<dd class="tracking-pending">The published figure was revised lower. No weekly count.</dd>';
+    return `<dd><strong>${num(week.count)} decisions</strong><span class="tracking-days">from ${num(week.days)} recorded days</span></dd>`;
+  };
+  const rows = tracking.rows.map((row) => `      <article class="tracking-row">
+        <h3><a href="${esc(row.route)}">${esc(row.name)}</a></h3>
+        <p class="tracking-latest"><strong>${num(row.latest.decisions)} decisions</strong> in the latest published file, dated <time datetime="${esc(row.latest.reportDate)}">${longDate(row.latest.reportDate)}</time>.</p>
+        <dl class="tracking-weeks">
+          <div>
+            <dt>This week<span class="tracking-window">${currentLabel}</span></dt>
+            ${weekCell(row.currentWeek)}
+          </div>
+          <div>
+            <dt>Week before<span class="tracking-window">${previousLabel}</span></dt>
+            ${weekCell(row.previousWeek)}
+          </div>
+        </dl>
+      </article>`).join('\n');
+  const title = 'Ireland visa tracking: weekly decisions by office';
+  const description = 'Latest published decision counts for six Irish visa offices, with a weekly comparison once two days are recorded. Not an approval rate.';
+  const body = `    <!-- first-paint:start -->
+    <p class="page-kicker">Weekly decision counts</p>
+    <h1>Ireland visa tracking</h1>
+    <p class="page-meta">Decision counts only &bull; Not an approval rate &bull; Six offices</p>
+    <section class="page-answer page-answer-top">
+      <p class="answer-figure"><strong>${answer}</strong></p>
+      <p>${answerText}</p>
+      <p>The weekly comparison fills in as each day is recorded.</p>
+      <p class="answer-links"><a href="#office-figures">Six office figures</a> <a href="/decisions-by-office">All office files and dates</a></p>
+    </section>
+    <!-- first-paint:end -->
+    <section>
+      <h2>What a decision count is</h2>
+      <p>A decision count is the number of application decisions in a published office file. It counts decision rows, not applications approved. It is not an approval rate and it does not predict an outcome.</p>
+      <p>The office files record an application number and an outcome. This page uses the office totals. It does not list applicants or decide a case.</p>
+    </section>
+    <section>
+      <h2>What the week covers</h2>
+      <p>A week runs Monday to Sunday. This week is <strong>${currentLabel}</strong>. The week before is <strong>${previousLabel}</strong>.</p>
+      <p>A weekly count is the change between the first and last recorded office figures in that week. It needs at least two recorded days. One recorded day is not a week. The newest report date is the date on the office's latest published file; it can be older than the day it was recorded here.</p>
+      <p class="small-note">The daily office history started on <time datetime="${HISTORY_START}">${longDate(HISTORY_START)}</time>. A day is added only after the tracker records the published office figure.</p>
+    </section>
+    <section id="office-figures">
+      <h2>Decisions by office</h2>
+      <p>Each row links to the office page with the latest file, count and source. These are decision counts, not an approval rate.</p>
+      <div class="tracking-list">
+${rows}
+      </div>
+    </section>
+    <section>
+      <h2>By country</h2>
+      <p>The office files do not record nationality. These pages name the office that covers each country and explain what the file can and cannot show.</p>
+      <p class="country-links">${COUNTRY_LINKS}</p>
+    </section>
+    <section>
+      <h2>Check an application</h2>
+      <p>Use the eight-digit application number to <a href="/visa?tab=search">search all six offices</a>. A missing number is not a refusal. The <a href="/how-to-read-irish-visa-decision-list">decision-list guide</a> explains the report date and the row.</p>
+      <p class="page-nav"><a href="/decisions-by-office">All office files and dates</a> &middot; <a href="/how-to-read-irish-visa-decision-list">How to read the list</a> &middot; <a href="/approval-list">What an approval list means</a></p>
+    </section>
+    <p class="small-note">Source: the daily office figure history for recorded days and the latest published office files for the newest figures. Independent and unofficial. Not immigration advice.</p>`;
+  return shell({ route: '/visa-tracking', title, description, body, jsonLd: {
+    '@context': 'https://schema.org', '@type': 'Article', headline: 'Ireland visa tracking: weekly decisions by office',
+    description, url: `${SITE}/visa-tracking`, datePublished: '2026-12-12', dateModified: '2026-12-12',
+    inLanguage: 'en', author: { '@type': 'Person', name: 'Parth Soni', url: `${SITE}/about` },
+    publisher: { '@type': 'Organization', name: 'Irish Visa Decision Tracker', url: `${SITE}/` },
+  } });
+}
+
 function howToReadPage(data) {
   const body = `    <p class="page-kicker">New Delhi visa decisions</p>
     <h1>How to read the New Delhi visa decision list</h1>
@@ -1372,6 +1458,7 @@ export function buildGrowthPages(options = {}) {
     'nigeria-visa-decisions.html': countryDecisionPage(COUNTRY_PAGES[1], data),
     'pakistan-visa-decisions.html': countryDecisionPage(COUNTRY_PAGES[2], data),
     'south-africa-visa-decisions.html': southAfricaPage(),
+    'visa-tracking.html': visaTrackingPage(data),
     'approval-list.html': approvalListPage(data),
     'approved-or-refused.html': approvedOrRefusedPage(data),
     'methodology.html': methodologyPage(data),
