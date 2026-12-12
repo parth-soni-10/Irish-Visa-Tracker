@@ -134,6 +134,7 @@ test("the growth hub has a plain link path and a quality-gated date archive (+2 
   assert.deepEqual([...result.pages].sort(), [
     'approval-list.html',
     'approved-or-refused.html',
+    'bangladesh-visa-decisions.html',
     'bulk-tools.html',
     'decisions.html',
     'find-my-office.html',
@@ -142,9 +143,10 @@ test("the growth hub has a plain link path and a quality-gated date archive (+2 
     'irish-visa-decision-dates-2026.html',
     'methodology.html',
     'missing-decision.html',
+    'nepal-visa-decisions.html',
     'nigeria-visa-decisions.html',
-    'pakistan-visa-decisions.html',
     'south-africa-visa-decisions.html',
+    'sri-lanka-visa-decisions.html',
     'visa-tracking.html',
   ]);
   assert.ok(result.datePages >= 1);

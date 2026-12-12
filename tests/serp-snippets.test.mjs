@@ -13,8 +13,10 @@ const FILES = [
   'ankara-visa-decisions.html',
   'dublin-visa-decisions.html',
   'india-visa-decisions.html',
+  'bangladesh-visa-decisions.html',
+  'nepal-visa-decisions.html',
+  'sri-lanka-visa-decisions.html',
   'nigeria-visa-decisions.html',
-  'pakistan-visa-decisions.html',
   'south-africa-visa-decisions.html',
 ];
 
@@ -31,7 +33,7 @@ async function snippets() {
 
 test('office and country titles and descriptions fit the search-result limits', async () => {
   const entries = await snippets();
-  assert.equal(entries.length, 10);
+  assert.equal(entries.length, 12);
   for (const { file, title, description } of entries) {
     assert.ok(title.length > 0 && title.length <= 60, `${file}: title is ${title.length} characters`);
     assert.ok(description.length > 0 && description.length <= 155, `${file}: description is ${description.length} characters`);
