@@ -2,34 +2,45 @@
 // build-time injector read this map so the title/description do not drift.
 export const OFFICE_SEO = {
   'new-delhi': {
-    // India carries the largest impression count in Search Console, so the
-    // country leads the snippet instead of trailing four country names.
-    title: 'New Delhi Ireland Visa Decisions — India',
-    description: 'Latest New Delhi Ireland visa decisions for India, Bangladesh, Nepal and Sri Lanka, with approved and refused counts, processing times and a free number search.',
+    title: 'New Delhi visa decisions',
+    description: 'Published New Delhi visa decisions, with approved and refused counts and a number search.',
+    place: 'New Delhi',
+    kind: 'file',
   },
   beijing: {
-    title: 'Beijing Ireland Visa Decisions — China',
-    description: 'Search Ireland visa decisions for China, Hong Kong, Macau and Mongolia in the latest Beijing snapshot, with approved and refused counts.',
+    title: 'Beijing visa decisions',
+    description: 'Published Beijing visa decisions, with approved and refused counts and a number search.',
+    place: 'Beijing',
+    kind: 'snapshot',
   },
   'abu-dhabi': {
-    title: 'Abu Dhabi Ireland Visa Decisions — UAE',
-    description: 'Search Ireland visa decisions for the UAE and Gulf states in the latest Abu Dhabi report, with approved and refused counts.',
+    title: 'Abu Dhabi visa decisions',
+    description: 'Published Abu Dhabi visa decisions, with approved and refused counts and a number search.',
+    place: 'Abu Dhabi',
+    kind: 'file',
   },
   abuja: {
-    title: 'Abuja Ireland Visa Decisions — Nigeria',
-    description: 'Search Ireland visa decisions for Nigeria, Ghana, Côte d’Ivoire and Senegal in the latest Abuja report, with weekly approved and refused counts.',
+    title: 'Abuja visa decisions',
+    description: 'Published Abuja visa decisions, with approved and refused counts and a number search.',
+    place: 'Abuja',
+    kind: 'file',
   },
   ankara: {
-    title: 'Ankara Ireland Visa Decisions — Türkiye',
-    description: 'Search Ireland visa decisions for Türkiye, Azerbaijan and Saudi residents in the latest Ankara report, with approved, refused and OCR notes.',
+    title: 'Ankara visa decisions',
+    description: 'Published Ankara visa decisions, with approved and refused counts and a number search.',
+    place: 'Ankara',
+    kind: 'file',
   },
   dublin: {
-    title: 'Dublin Ireland Visa Decisions — Pakistan',
-    description: 'Search Ireland visa decisions for Pakistan and files transferred to Dublin, with Tuesday updates, approved and refused counts and scope.',
+    title: 'Dublin visa decisions',
+    description: 'Published Dublin visa decisions, with approved and refused counts and a number search.',
+    place: 'Dublin',
+    kind: 'snapshot',
   },
 };
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const MONTHS_FULL = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 
 /** A compact date for a search-result title, e.g. 27 Nov 2026. */
 export function compactDate(value) {
@@ -39,9 +50,32 @@ export function compactDate(value) {
   return `${Number(match[3])} ${MONTHS[Number(match[2]) - 1]} ${match[1]}`;
 }
 
-/** Office intent plus the latest publication date, capped for a search result. */
-export function officeTitle(slug, latest = '') {
-  const base = (OFFICE_SEO[slug] && OFFICE_SEO[slug].title) || 'Ireland Visa Decisions';
+/** A full date for a description, e.g. 27 November 2026. */
+export function fullDate(value) {
+  const raw = String(value || '').slice(0, 10);
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(raw);
+  if (!match) return '';
+  return `${Number(match[3])} ${MONTHS_FULL[Number(match[2]) - 1]} ${match[1]}`;
+}
+
+/** Office, count and latest date, capped for a search result. */
+export function officeTitle(slug, latest = '', decisions = 0) {
+  const entry = OFFICE_SEO[slug] || { title: 'Irish visa decisions' };
   const date = compactDate(latest);
-  return date ? `${base} — ${date}` : base;
+  const count = Number(decisions);
+  if (date && Number.isFinite(count) && count > 0) {
+    return `${entry.title} — ${count.toLocaleString('en-IE')} — ${date}`;
+  }
+  return date ? `${entry.title} — ${date}` : entry.title;
+}
+
+/** What the latest file holds, its date and its limit, in one description. */
+export function officeDescription(slug, latest = '', decisions = 0, approved = 0, refused = 0) {
+  const entry = OFFICE_SEO[slug] || { description: 'Published Irish visa decisions.' };
+  const date = fullDate(latest);
+  const count = Number(decisions);
+  if (!date || !Number.isFinite(count) || count <= 0) return entry.description;
+  const approvedCount = Number(approved) || 0;
+  const refusedCount = Number(refused) || 0;
+  return `The ${entry.place || 'office'} ${entry.kind || 'file'} for ${date} lists ${count.toLocaleString('en-IE')} decisions: ${approvedCount.toLocaleString('en-IE')} approved and ${refusedCount.toLocaleString('en-IE')} refused. Not an approval rate.`;
 }

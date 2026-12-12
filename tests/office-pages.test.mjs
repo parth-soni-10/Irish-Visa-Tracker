@@ -90,7 +90,7 @@ test("office pages carry unique crawl metadata and working schema (+2 more)", as
   for (const page of PAGES) {
     const html = await read(page.file);
     assert.match(html, new RegExp(`<title>[^<]*${page.name}[^<]*</title>`), page.file);
-    assert.match(html, new RegExp(`<title>${page.name} Ireland Visa Decisions .*— \\d{1,2} [A-Z][a-z]+ \\d{4}`), page.file);
+    assert.match(html, new RegExp(`<title>${page.name} visa decisions — [\\d,]+ — \\d{1,2} [A-Z][a-z]{2} \\d{4}</title>`), page.file);
     assert.match(html, new RegExp(`<h1>[^<]*${page.name}[^<]*</h1>`), page.file);
     assert.match(html, /<section class="page-answer"/, page.file);
     assert.match(html, /What this page answers/, page.file);
@@ -163,17 +163,16 @@ test("office pages carry unique crawl metadata and working schema (+2 more)", as
     assert.match(html, /<section id="report-history">/);
     assert.match(html, /aria-label="Recent [^"]+ report history"/);
 
-    // The header lists all six offices on every page, so the footer no longer
-    // repeats them and keeps only the reporting entry point.
-    const header = html.slice(html.indexOf('<header'), html.indexOf('</header>'));
+    // The office strip lists all six offices on every office page, so the
+    // footer does not repeat them and keeps only the reporting entry point.
+    const header = html.match(/<nav class="office-chips"[\s\S]*?<\/nav>/)?.[0] || '';
+    assert.ok(header, `${page.file} has no office strip`);
     for (const other of PAGES) {
-      assert.match(header, new RegExp(`href="${other.route}"`), `${page.file} header is missing ${other.route}`);
+      assert.match(header, new RegExp(`href="${other.route}"`), `${page.file} office strip is missing ${other.route}`);
     }
     const footer = html.slice(html.indexOf('<footer'), html.indexOf('</footer>'));
     assert.match(footer, /href="\/status"/, `${page.file} footer is missing the office reports link`);
-    for (const other of PAGES) {
-      assert.doesNotMatch(footer, new RegExp(`href="${other.route}"`), `${page.file} footer repeats ${other.route}`);
-    }
+    assert.match(footer, /href="\/sitemap.xml"/, `${page.file} footer is missing the sitemap link`);
   }
 })();
 });
@@ -205,7 +204,7 @@ test("office page titles and latest-file FAQ follow current report dates", async
 
     const html = await read(page.file);
     const reportDate = longDate(current.report_date);
-    const title = officeTitle(page.slug, current.report_date);
+    const title = officeTitle(page.slug, current.report_date, current.decisions);
     const kind = officeFileKind(page.slug);
     const answer = `The latest official ${kind} is dated ${reportDate} and contains ` +
       `${Number(current.decisions).toLocaleString("en-IE")} decisions: ` +

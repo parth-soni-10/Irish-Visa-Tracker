@@ -39,7 +39,7 @@ import { versionAssets } from './version-assets.mjs';
 import { withInlineStyleHashes } from './csp-headers.mjs';
 import { cspModuleSource, findBlockedInlineStyles, styleHashesInHeaders } from './csp-inline-styles.mjs';
 import { auditDiscovery } from './audit-discovery.mjs';
-import { OFFICE_SEO, officeTitle } from './office-seo.mjs';
+import { officeTitle, officeDescription } from './office-seo.mjs';
 import { reportSource } from './report-sources.mjs';
 import { wrapPageCoversInDir } from './page-cover.mjs';
 import { transformSync } from 'esbuild';
@@ -1553,9 +1553,9 @@ export function injectOfficePages(options = {}) {
       ankara: 'Türkiye, Azerbaijan and Saudi residents',
       dublin: 'Pakistan and transferred applications',
     }[office.slug] || 'its published applications';
-    const officeSeo = OFFICE_SEO[office.slug];
-    const seoTitle = officeTitle(office.slug, latestDate) || `${office.name} Ireland Visa Decisions — ${latest}`;
-    const seoDescription = (officeSeo && officeSeo.description) || `Search Irish visa decisions for ${seoCoverage}. Latest official ${isSnapshot ? 'snapshot' : 'report'}: ${latest} — ${decisions.toLocaleString('en-IE')} decisions. Search by application number.`;
+    const seoTitle = officeTitle(office.slug, latestDate, decisions) || `${office.name} visa decisions — ${decisions.toLocaleString('en-IE')} — ${latest}`;
+    const seoDescription = officeDescription(office.slug, latestDate, decisions, approved, refused)
+      || `The ${office.name} ${isSnapshot ? 'snapshot' : 'file'} for ${latest} lists ${decisions.toLocaleString('en-IE')} decisions: ${approved.toLocaleString('en-IE')} approved and ${refused.toLocaleString('en-IE')} refused. Not an approval rate.`;
     html = html.replace(/<title>[\s\S]*?<\/title>/i, `<title>${escapeHtml(seoTitle)}</title>`);
     html = replaceMetaContent(html, 'property="og:title"', seoTitle);
     html = replaceMetaContent(html, 'name="twitter:title"', seoTitle);
