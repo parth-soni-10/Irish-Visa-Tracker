@@ -75,11 +75,16 @@ test('the visa tracking page links every office and country and uses no banned w
     '/ankara-visa-decisions',
     '/dublin-visa-decisions',
     '/india-visa-decisions',
+    '/bangladesh-visa-decisions',
+    '/nepal-visa-decisions',
+    '/sri-lanka-visa-decisions',
     '/nigeria-visa-decisions',
-    '/pakistan-visa-decisions',
     '/south-africa-visa-decisions',
   ]) {
     assert.ok(html.includes(`href="${route}"`), `missing ${route}`);
   }
+  assert.doesNotMatch(html, /href="\/pakistan-visa-decisions"/);
+  assert.match(html, /too short to say anything about Pakistan/);
+  assert.match(html, /id="by-country"/);
   assert.match(html, /No weekly count yet\.|Weekly counts for \d of six offices\./);
 });
