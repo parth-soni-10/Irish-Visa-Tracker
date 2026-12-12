@@ -21,15 +21,15 @@ export const CONTENT_DATES = {
   "/irish-visa-decisions-today": "25 November 2026",
   "/data-study": "25 November 2026",
   "/visa-processing-times": "28 November 2026",
-  "/new-delhi-visa-decisions": "28 November 2026",
-  "/beijing-visa-decisions": "28 November 2026",
-  "/dublin-visa-decisions": "28 November 2026",
+  "/new-delhi-visa-decisions": "12 December 2026",
+  "/beijing-visa-decisions": "12 December 2026",
+  "/dublin-visa-decisions": "12 December 2026",
   "/india-visa-decisions": "12 December 2026",
   "/nigeria-visa-decisions": "12 December 2026",
   "/pakistan-visa-decisions": "12 December 2026",
   "/south-africa-visa-decisions": "12 December 2026",
   "/approval-list": "12 December 2026",
-  "/abu-dhabi-visa-decisions": "28 November 2026",
-  "/abuja-visa-decisions": "28 November 2026",
-  "/ankara-visa-decisions": "28 November 2026"
+  "/abu-dhabi-visa-decisions": "12 December 2026",
+  "/abuja-visa-decisions": "12 December 2026",
+  "/ankara-visa-decisions": "12 December 2026"
 };

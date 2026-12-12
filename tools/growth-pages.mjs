@@ -844,9 +844,9 @@ const shortDate = (value) => {
 };
 
 const COUNTRY_PAGES = [
-  { file: 'india-visa-decisions.html', route: '/india-visa-decisions', country: 'India', office: 'new-delhi', officeName: 'New Delhi', officeRoute: '/new-delhi-visa-decisions', coverage: 'India, Bangladesh, Nepal and Sri Lanka', note: 'New Delhi publishes a cumulative file. The file records outcomes, not reasons or passport return.' },
-  { file: 'nigeria-visa-decisions.html', route: '/nigeria-visa-decisions', country: 'Nigeria', office: 'abuja', officeName: 'Abuja', officeRoute: '/abuja-visa-decisions', coverage: 'Nigeria, Ghana, Côte d’Ivoire and Senegal', note: 'Abuja publishes weekly decision reports. The file records outcomes, not nationality.' },
-  { file: 'pakistan-visa-decisions.html', route: '/pakistan-visa-decisions', country: 'Pakistan', office: 'dublin', officeName: 'Dublin', officeRoute: '/dublin-visa-decisions', coverage: 'Pakistan and applications transferred to Dublin', note: 'Dublin publishes a snapshot. The latest file has only 10 decisions, which is too few to describe Pakistan.' },
+  { file: 'india-visa-decisions.html', route: '/india-visa-decisions', country: 'India', office: 'new-delhi', officeName: 'New Delhi', officeRoute: '/new-delhi-visa-decisions', coverage: 'India, Bangladesh, Nepal and Sri Lanka', coverageCount: 4, note: 'New Delhi publishes a cumulative file. The file records outcomes, not reasons or passport return.' },
+  { file: 'nigeria-visa-decisions.html', route: '/nigeria-visa-decisions', country: 'Nigeria', office: 'abuja', officeName: 'Abuja', officeRoute: '/abuja-visa-decisions', coverage: 'Nigeria, Ghana, Côte d’Ivoire and Senegal', coverageCount: 4, note: 'Abuja publishes weekly decision reports. The file records outcomes, not nationality.' },
+  { file: 'pakistan-visa-decisions.html', route: '/pakistan-visa-decisions', country: 'Pakistan', office: 'dublin', officeName: 'Dublin', officeRoute: '/dublin-visa-decisions', coverage: 'Pakistan and applications transferred to Dublin', tooFew: true, note: 'Dublin publishes a snapshot. The latest file has only 10 decisions, which is too few to describe Pakistan.' },
 ];
 
 function countryDecisionPage(config, data) {
@@ -857,8 +857,10 @@ function countryDecisionPage(config, data) {
   const date = iso(office.report_date);
   const sourceFile = httpUrl(office.source_file);
   const sourceUrl = httpUrl(office.source_url);
-  const title = `${config.country} visa decisions: ${decisions.toLocaleString('en-IE')} ${config.officeName}, ${shortDate(date)}`;
-  const description = `${config.officeName}'s ${longDate(date)} file has ${decisions.toLocaleString('en-IE')} published decisions, not a count for ${config.country} alone. Not an approval rate.`;
+  const title = `${config.country} visa decisions: ${decisions.toLocaleString('en-IE')}, ${config.officeName}, ${shortDate(date)}`;
+  const description = config.tooFew
+    ? `${config.country} uses ${config.officeName}. Its ${longDate(date)} snapshot has ${decisions.toLocaleString('en-IE')} decisions, not a count for ${config.country} alone, and too few to read. Not an approval rate.`
+    : `${config.country} uses ${config.officeName}. Its ${longDate(date)} file has ${decisions.toLocaleString('en-IE')} decisions for ${config.coverageCount} countries, not a count for ${config.country} alone. Not an approval rate.`;
   const body = `    <!-- first-paint:start -->
     <p class="page-kicker">Visa decisions by country</p>
     <h1>${esc(config.country)} visa decisions</h1>
@@ -909,8 +911,8 @@ function countryDecisionPage(config, data) {
 
 function southAfricaPage() {
   const route = '/south-africa-visa-decisions';
-  const title = 'South Africa visa decisions: no country file';
-  const description = 'The six published office files do not show nationality. There is no South Africa count. This is not an approval rate.';
+  const title = 'South Africa visa decisions: no count or file';
+  const description = 'No office file names South Africa, and the files do not record nationality. There is no country count or file date. Not an approval rate.';
   const body = `    <!-- first-paint:start -->
     <p class="page-kicker">Visa decisions by country</p>
     <h1>South Africa visa decisions</h1>

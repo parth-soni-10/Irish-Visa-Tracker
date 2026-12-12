@@ -20,7 +20,7 @@ import { scopeTableHeaders } from './html-tables.mjs';
 
 import { SITE_ORIGIN } from './site-config.mjs';
 import { longDate, SNAPSHOT_OFFICES } from './freshness.mjs';
-import { OFFICE_SEO, officeTitle } from './office-seo.mjs';
+import { OFFICE_SEO, officeTitle, officeDescription } from './office-seo.mjs';
 import { breadcrumbNav } from './breadcrumbs.mjs';
 import { deriveOfficeHistory, officeFileKind, summarizeDecisions } from './office-history.mjs';
 
@@ -503,7 +503,7 @@ function schemaFor(office) {
       '@id': `${SITE}${office.route}#webpage`,
       url: `${SITE}${office.route}`,
       name: office.h1,
-      description: office.description,
+      description: officeDescription(office.slug, f.latest, f.decisions, f.approved, f.refused),
       inLanguage: 'en',
       isPartOf: { '@id': `${SITE}/#website` },
       about: { '@type': 'GovernmentOffice', name: office.aboutName },
@@ -824,14 +824,15 @@ function answerBlock(office) {
 
 function render(office) {
   const f = office.fallback;
-  const pageTitle = officeTitle(office.slug, f.latest);
+  const pageTitle = officeTitle(office.slug, f.latest, f.decisions);
+  const seoDescription = officeDescription(office.slug, f.latest, f.decisions, f.approved, f.refused);
   return `<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>${esc(pageTitle)}</title>
-  <meta name="description" content="${esc(office.description)}">
+  <meta name="description" content="${esc(seoDescription)}">
   <link rel="canonical" href="${SITE}${office.route}">
   <link rel="alternate" type="text/markdown" href="${office.route}.md">
   <link rel="manifest" href="/manifest.json">
@@ -839,7 +840,7 @@ function render(office) {
   <meta name="theme-color" content="#ffffff">
   <meta property="og:type" content="article">
   <meta property="og:title" content="${esc(pageTitle)}">
-  <meta property="og:description" content="${esc(office.description)}">
+  <meta property="og:description" content="${esc(seoDescription)}">
   <meta property="og:url" content="${SITE}${office.route}">
   <meta property="og:image" content="${SITE}/assets/social/office-${office.slug}.png">
   <meta property="og:image:width" content="1200">
@@ -847,7 +848,7 @@ function render(office) {
   <meta property="og:image:alt" content="${esc(office.name)} latest official Irish visa file">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="${esc(pageTitle)}">
-  <meta name="twitter:description" content="${esc(office.description)}">
+  <meta name="twitter:description" content="${esc(seoDescription)}">
   <meta name="twitter:image" content="${SITE}/assets/social/office-${office.slug}.png">
   <meta name="twitter:image:alt" content="${esc(office.name)} latest official Irish visa file">
   <link rel="icon" href="/icon.svg" type="image/svg+xml">
