@@ -86,7 +86,7 @@
     "@lhci/cli": "^0.16.1",
     "@playwright/test": "^1.65.2",
     "esbuild": "^0.28.2",
-    "js-yaml": "^4.1.0",
+    "js-yaml": "^5.5.1",
     "playwright": "^1.65.0",
     "typescript": "^5.7.2",
     "wrangler": "4.170.0"
