@@ -18,19 +18,12 @@ const FILES = [
   'south-africa-visa-decisions.html',
 ];
 
-const decode = (value) => String(value)
-  .replace(/&#39;|&#x27;/g, "'")
-  .replace(/&quot;/g, '"')
-  .replace(/&amp;/g, '&')
-  .replace(/&lt;/g, '<')
-  .replace(/&gt;/g, '>');
-
 async function snippets() {
   const entries = [];
   for (const file of FILES) {
     const html = await readFile(path.join(ROOT, file), 'utf8');
-    const title = decode(html.match(/<title>([\s\S]*?)<\/title>/)?.[1] || '');
-    const description = decode(html.match(/<meta name="description" content="([^"]*)"/)?.[1] || '');
+    const title = html.match(/<title>([\s\S]*?)<\/title>/)?.[1] || '';
+    const description = html.match(/<meta name="description" content="([^"]*)"/)?.[1] || '';
     entries.push({ file, title, description });
   }
   return entries;
