@@ -365,6 +365,8 @@
       </nav>
     </div>
 
+    <!-- first-paint:end -->
+
     <section class="page-answer" aria-labelledby="dublin-answers-title">
       <h2 id="dublin-answers-title">What this page answers</h2>
       <ul class="answer-list">
@@ -469,7 +471,7 @@
       <p class="small-note date-links" data-report-dates="dublin"><a href="/decisions">All dates in the archive</a></p>
       <p class="small-note">Approval rate is approved decisions divided by the decisions in that report. The latest official file table above remains the authority for the current counts. <a href="/reports/dublin">Open the full Dublin report archive</a> for every dated report with its checksum and official file.</p>
     </section>
-    <section id="dublin-decisions" data-office-decisions="dublin" data-office-decisions-src="/data/embassy-dublin.json">
+    <section id="dublin-decisions" data-office-decisions="dublin" data-office-decisions-src="/data/embassy-dublin.json" data-office-decisions-preview-src="/data/office-recent-decisions.json" data-office-decisions-preview-size="100">
       <h2>All Dublin decisions in the stored list</h2>
       <p>The official Dublin table publishes only its newest rows. The tracker also keeps the rows it read from earlier files, and this list shows every one of them. <strong data-office-decisions-summary>The list loads from the public Dublin data file.</strong></p>
       <p class="small-note">Newest first. A number that is missing is <strong>not a refusal</strong>.</p>
@@ -484,6 +486,7 @@
           </select>
         </label>
         <span class="note2" data-office-decisions-count aria-live="polite"></span>
+        <a class="small-note" href="/data/embassy-dublin.json">Open the full data file</a>
       </div>
       <noscript><p class="small-note">JavaScript is off, so the paged list cannot open. Read <a href="/data/embassy-dublin.json">the Dublin data file</a> instead.</p></noscript>
       <div class="table-wrap" role="region" aria-label="Stored Dublin decisions, newest first" tabindex="0" hidden data-office-decisions-table>
@@ -659,6 +662,7 @@
   <script src="/scripts/public-channel.js" defer></script>
   <script src="/site-chrome.js" defer></script>
   <script src="/scripts/time-mode.js" defer></script>
+  <script src="/scripts/office-deferred.js" defer></script>
   <script src="/scripts/office-decisions.js" defer></script>
 </body>
 </html>

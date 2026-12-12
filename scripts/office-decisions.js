@@ -13,6 +13,8 @@
   if (!root) return;
 
   var src = root.getAttribute('data-office-decisions-src') || '';
+  var previewSrc = root.getAttribute('data-office-decisions-preview-src') || '';
+  var officeSlug = root.getAttribute('data-office-decisions') || '';
   var startButton = root.querySelector('[data-office-decisions-start]');
   var sizeSelect = root.querySelector('[data-office-decisions-size]');
   var countNode = root.querySelector('[data-office-decisions-count]');
@@ -23,8 +25,11 @@
   if (!src || !startButton || !sizeSelect || !tbody || !tableWrap) return;
 
   var rows = null;
+  var total = 0;
   var limit = readPageSize();
   var loading = false;
+  var fullLoaded = false;
+  var previewStarted = false;
 
   function readPageSize() {
     var value = Number(sizeSelect.value);
@@ -92,7 +97,7 @@
     tbody.innerHTML = html;
     if (countNode) {
       countNode.textContent = 'Showing ' + group(shown.length) + ' of ' +
-        group(rows.length) + ' stored decisions.';
+        group(total || rows.length) + ' stored decisions.';
     }
     if (moreWrap) {
       var remaining = rows.length - shown.length;
@@ -103,26 +108,30 @@
     }
   }
 
-  function fail() {
+  function fail(background) {
     loading = false;
     startButton.disabled = false;
-    startButton.textContent = 'Load the list';
+    startButton.textContent = rows ? 'Try loading all stored decisions' : 'Load the list';
     if (countNode) {
-      countNode.textContent = 'The stored list could not load. Open ' + src + ' to read the data file.';
+      countNode.textContent = background && rows
+        ? 'Showing the newest stored decisions. The full list did not load; use the button to retry.'
+        : 'The stored list could not load. Open ' + src + ' to read the data file.';
     }
   }
 
-  function load() {
+  function load(background) {
     if (loading) return;
-    if (rows) {
+    if (rows && fullLoaded) {
       tableWrap.hidden = false;
       paint();
       return;
     }
     loading = true;
     startButton.disabled = true;
-    startButton.textContent = 'Loading the list\u2026';
-    if (countNode) countNode.textContent = 'Loading the stored decisions\u2026';
+    if (!background) {
+      startButton.textContent = rows ? 'Loading all stored decisions\u2026' : 'Loading the list\u2026';
+      if (countNode) countNode.textContent = 'Loading the stored decisions\u2026';
+    }
     fetch(src, { headers: { Accept: 'application/json' } })
       .then(function (response) {
         if (!response.ok) throw new Error('HTTP ' + response.status);
@@ -137,16 +146,57 @@
           return;
         }
         limit = readPageSize();
+        total = rows.length;
+        fullLoaded = true;
         tableWrap.hidden = false;
         startButton.hidden = true;
         if (summaryNode) summaryNode.textContent = group(rows.length) + ' stored decisions.';
         paint();
         loading = false;
       })
-      .catch(fail);
+      .catch(function () { fail(background); });
+  }
+
+  function paintPreview(data) {
+    if (loading || fullLoaded || rows) return;
+    var office = data && data.offices ? data.offices[officeSlug] : null;
+    if (!office || !Array.isArray(office.rows)) return;
+    var list = normalize(office.rows);
+    if (!list.length) return;
+    rows = list;
+    total = Number(office.total) || list.length;
+    limit = readPageSize();
+    tableWrap.hidden = false;
+    if (summaryNode) summaryNode.textContent = group(total) + ' stored decisions.';
+    if (rows.length >= total) {
+      fullLoaded = true;
+      startButton.hidden = true;
+    } else {
+      startButton.textContent = 'Load all ' + group(total) + ' stored decisions';
+    }
+    paint();
+    if (!fullLoaded) load(true);
+  }
+
+  function loadPreview() {
+    if (!previewSrc || !officeSlug || previewStarted || loading || fullLoaded || rows) return;
+    previewStarted = true;
+    fetch(previewSrc, { headers: { Accept: 'application/json' } })
+      .then(function (response) {
+        if (!response.ok) throw new Error('HTTP ' + response.status);
+        return response.json();
+      })
+      .then(paintPreview)
+      .catch(function () { /* keep the full-list button as the fallback */ });
+  }
+
+  function afterFirstPaint(callback) {
+    if (document.readyState === 'complete') setTimeout(callback, 0);
+    else window.addEventListener('load', function () { setTimeout(callback, 0); }, { once: true });
   }
 
   startButton.addEventListener('click', load);
+  afterFirstPaint(loadPreview);
 
   sizeSelect.addEventListener('change', function () {
     limit = readPageSize();

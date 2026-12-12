@@ -540,6 +540,141 @@ function allowInlineStylesInHeaders(list) {
   return true;
 }
 
+const OFFICE_PAGE_PATTERN = /^[a-z0-9-]+-visa-decisions\.html$/;
+const OFFICE_RECENT_SLUGS = ['new-delhi', 'beijing', 'dublin', 'abu-dhabi', 'abuja', 'ankara'];
+
+/** The newest 100 rows per office, for the Dublin stored list to show after
+ *  first paint. The full office data file stays the source for "Load all". */
+function readRecentDecisionRows(assetsRoot, slug) {
+  const file = path.resolve(assetsRoot, 'data', slug === 'new-delhi' ? 'visa_decisions.json' : `embassy-${slug}.json`);
+  if (!fs.existsSync(file)) return { total: 0, rows: [] };
+  let parsed;
+  try {
+    parsed = JSON.parse(fs.readFileSync(file, 'utf8'));
+  } catch {
+    return { total: 0, rows: [] };
+  }
+  const list = Array.isArray(parsed) ? parsed : (parsed && Array.isArray(parsed.decisions) ? parsed.decisions : []);
+  const rows = [];
+  for (const row of list) {
+    if (!row) continue;
+    const date = String(Array.isArray(row) ? row[0] : (row.date || '')).slice(0, 10);
+    const number = String(Array.isArray(row) ? row[1] : (row.number || row.irl || ''));
+    const decision = String(Array.isArray(row) ? row[2] : (row.decision || ''));
+    if (!number || !decision) continue;
+    rows.push([date, number, decision]);
+  }
+  rows.sort((a, b) => b[0].localeCompare(a[0]) || b[1].localeCompare(a[1]));
+  return { total: rows.length, rows: rows.slice(0, 100) };
+}
+
+function writeOfficeRecentDecisions() {
+  const offices = {};
+  for (const slug of OFFICE_RECENT_SLUGS) offices[slug] = readRecentDecisionRows(assetsRootDir, slug);
+  const text = `${JSON.stringify({ offices }, null, 2)}\n`;
+  writeFileIfChanged(path.resolve(assetsRootDir, 'data', 'office-recent-decisions.json'), text);
+  const distData = path.resolve(distDir, 'data');
+  fs.mkdirSync(distData, { recursive: true });
+  writeFileIfChanged(path.resolve(distData, 'office-recent-decisions.json'), text);
+  return { bytes: Buffer.byteLength(text), offices: OFFICE_RECENT_SLUGS.length };
+}
+
+function officeFirstPaintDoc(html) {
+  const end = html.indexOf('<!-- first-paint:end -->');
+  if (end === -1) return null;
+  const head = html.match(/<head[\s\S]*?<\/head>/i);
+  const body = html.indexOf('<body');
+  if (!head || body === -1) return null;
+  return head[0] + html.slice(body, end) + '</body></html>';
+}
+
+/** Office pages inline only the rules their first screen paints. The shared
+ *  report, table, FAQ and footer rules travel in one hashed sheet, requested
+ *  by office-deferred.js after load. A <noscript> link keeps the whole page
+ *  styled when scripting is off. */
+function inlineOfficePageStyles() {
+  const sheets = new Map();
+  for (const name of ['pages.css', 'site-chrome.css', 'styles/blueprint.css']) {
+    const file = path.resolve(distDir, name);
+    if (fs.existsSync(file)) sheets.set(name, fs.readFileSync(file, 'utf8'));
+  }
+  if (!sheets.size) return null;
+
+  const pages = fs.readdirSync(distDir)
+    .filter((name) => OFFICE_PAGE_PATTERN.test(name))
+    .map((name) => ({ file: path.resolve(distDir, name), html: fs.readFileSync(path.resolve(distDir, name), 'utf8') }));
+  if (!pages.length) return null;
+
+  const docs = pages.map((page) => officeFirstPaintDoc(page.html));
+  if (docs.some((doc) => !doc)) {
+    throw new Error('office page is missing the first-paint marker');
+  }
+
+  const css = minifyAsset(['pages.css', 'site-chrome.css', 'styles/blueprint.css']
+    .map((name) => sheets.get(name))
+    .filter(Boolean)
+    .join('\n')
+    .replace(/\r\n?/g, '\n')
+    .replace(/\/\*[\s\S]*?\*\//g, '')
+    .replace(/\n[ \t]+/g, '\n'), 'css');
+  if (/<\/style/i.test(css)) {
+    throw new Error('office stylesheet contains a closing </style> sequence and cannot be inlined');
+  }
+  const split = splitCssForFirstPaint(css, docs);
+  const deferredName = `office-extras-${createHash('sha256').update(split.deferred, 'utf8').digest('hex').slice(0, 10)}.css`;
+  const stylesDir = path.resolve(distDir, 'styles');
+  fs.writeFileSync(path.resolve(stylesDir, deferredName), split.deferred);
+  for (const old of fs.readdirSync(stylesDir)) {
+    if (/^office-extras-[a-f0-9]+\.css$/.test(old) && old !== deferredName) {
+      fs.rmSync(path.resolve(stylesDir, old), { force: true });
+    }
+  }
+
+  const displayUrl = (split.critical.match(/url\('?([^')]*chakra-petch-600[^')]*)'?\)/) || [])[1];
+  const monoUrl = (split.critical.match(/url\('?([^')]*ibm-plex-mono-400[^')]*)'?\)/) || [])[1];
+  const bodyUrl = (split.critical.match(/url\('?([^')]*ibm-plex-sans-var[^')]*)'?\)/) || [])[1];
+  const resourceHints = [
+    '<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>',
+    '<link rel="dns-prefetch" href="https://cdn.jsdelivr.net">',
+    '<link rel="preconnect" href="https://irishvisaupdatetracker.pages.dev" crossorigin>',
+  ].join('\n    ');
+  const replacement = [
+    displayUrl ? `<link rel="preload" href="${displayUrl}" as="font" type="font/woff2" crossorigin>` : '',
+    monoUrl ? `<link rel="preload" href="${monoUrl}" as="font" type="font/woff2" crossorigin>` : '',
+    bodyUrl ? `<link rel="preload" href="${bodyUrl}" as="font" type="font/woff2" crossorigin>` : '',
+    `<style>${split.critical}</style>`,
+    `<noscript><link rel="stylesheet" href="/styles/${deferredName}"></noscript>`,
+    resourceHints,
+  ].filter(Boolean).join('\n');
+
+  let inlined = 0;
+  for (const page of pages) {
+    const links = [...page.html.matchAll(/<link\b[^>]*>/gi)]
+      .map((match) => match[0])
+      .filter((tag) => /\brel="stylesheet"/i.test(tag) && /\bhref="\/(?:pages\.css|site-chrome\.css|styles\/blueprint\.css)/i.test(tag));
+    if (!links.length) continue;
+    let inserted = false;
+    const next = page.html.replace(/<link\b[^>]*>/gi, (tag) => {
+      if (!/\brel="stylesheet"/i.test(tag) || !/\bhref="\/(?:pages\.css|site-chrome\.css|styles\/blueprint\.css)/i.test(tag)) return tag;
+      if (inserted) return '';
+      inserted = true;
+      return replacement + '\n    ';
+    }).replace(/<html\b([^>]*)>/i, `<html$1 data-late-css="/styles/${deferredName}">`);
+    fs.writeFileSync(page.file, next);
+    inlined += 1;
+  }
+
+  return {
+    pages: inlined,
+    hash: inlineStyleHash(split.critical),
+    deferred: deferredName,
+    criticalBytes: Buffer.byteLength(split.critical),
+    deferredBytes: Buffer.byteLength(split.deferred),
+    criticalRules: split.criticalRules,
+    deferredRules: split.deferredRules,
+  };
+}
+
 function inlineContentPageStyles() {
   const sheets = new Map();
   for (const name of ['pages.css', 'site-chrome.css', 'styles/blueprint.css']) {
@@ -556,7 +691,7 @@ function inlineContentPageStyles() {
 
   const targets = [];
   for (const name of fs.readdirSync(distDir)) {
-    if (name.endsWith('.html') && INLINE_STYLE_PAGES.some((pattern) => pattern.test(name))) {
+    if (name.endsWith('.html') && !OFFICE_PAGE_PATTERN.test(name) && INLINE_STYLE_PAGES.some((pattern) => pattern.test(name))) {
       targets.push(path.resolve(distDir, name));
     }
   }
@@ -2185,6 +2320,12 @@ const safeAreaPages = enableSafeAreaViewport();
   const assetVersion = versionAssets(distDir);
   console.log(`Asset version: ${assetVersion.version} (${assetVersion.htmlFiles} HTML, ${assetVersion.cssFiles} CSS files).`);
 
+  const recentDecisions = writeOfficeRecentDecisions();
+  console.log(`Office recent rows: ${recentDecisions.offices} office(s), ${(recentDecisions.bytes / 1024).toFixed(1)} KiB.`);
+  const officeStyles = inlineOfficePageStyles();
+  if (officeStyles) {
+    console.log(`Office first-paint styles: ${officeStyles.pages} page(s), ${(officeStyles.criticalBytes / 1024).toFixed(1)} KiB inline; ${(officeStyles.deferredBytes / 1024).toFixed(1)} KiB deferred to /styles/${officeStyles.deferred}.`);
+  }
   const contentStyles = inlineContentPageStyles();
   console.log(`Inlined styles + font preload: ${contentStyles.pages} content page(s).`);
   const indexStyles = inlineIndexStyles();
@@ -2193,6 +2334,7 @@ const safeAreaPages = enableSafeAreaViewport();
   }
   const inlineHashes = writeInlineStyleHashes([
     contentStyles.hash,
+    ...(officeStyles ? [officeStyles.hash] : []),
     ...(indexStyles ? indexStyles.hashes : []),
   ]);
   const headersPolicy = allowInlineStylesInHeaders(inlineHashes);
