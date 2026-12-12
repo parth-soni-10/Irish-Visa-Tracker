@@ -989,10 +989,24 @@ function approvalListPage(data) {
       <p><a href="/visa?tab=search">Search an application number</a> across all six offices, or open the <a href="/decisions-by-office">decisions by office page</a>. A missing number is not a refusal.</p>
     </section>`;
   return shell({ route, title, description, body, jsonLd: {
-    '@context': 'https://schema.org', '@type': 'Article', headline: 'Irish visa approval list',
-    description, url: `${SITE}${route}`, datePublished: '2026-12-12', dateModified: '2026-12-12',
-    inLanguage: 'en', author: { '@type': 'Person', name: 'Parth Soni', url: `${SITE}/about` },
-    publisher: { '@type': 'Organization', name: 'Irish Visa Decision Tracker', url: `${SITE}/` },
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'Article', headline: 'Irish visa approval list',
+        description, url: `${SITE}${route}`, datePublished: '2026-12-12', dateModified: '2026-12-12',
+        inLanguage: 'en', author: { '@type': 'Person', name: 'Parth Soni', url: `${SITE}/about` },
+        publisher: { '@type': 'Organization', name: 'Irish Visa Decision Tracker', url: `${SITE}/` },
+      },
+      {
+        '@type': 'FAQPage',
+        mainEntity: [
+          ['What is an approval list?', 'The list is a table of application numbers and outcomes. Each row records one decision: Approved or Refused.'],
+          ['Is this an approval rate?', 'This is not an approval rate or a promise of an outcome.'],
+          ['Does the file name a country?', 'The files do not record nationality, visa category or reasons. A country page can name the office and the file, but it cannot give a country-only count.'],
+          ['Do the approved and refused figures tell me my own outcome?', 'The approved and refused figures describe the published rows. They do not tell you whether a particular application will be approved.'],
+        ].map(([question, answer]) => ({ '@type': 'Question', name: question, acceptedAnswer: { '@type': 'Answer', text: answer } })),
+      },
+    ],
   } });
 }
 
@@ -1071,11 +1085,29 @@ ${rows}
       <p class="page-nav"><a href="/decisions-by-office">All office files and dates</a> &middot; <a href="/how-to-read-irish-visa-decision-list">How to read the list</a> &middot; <a href="/approval-list">What an approval list means</a></p>
     </section>
     <p class="small-note">Source: the daily office figure history for recorded days and the latest published office files for the newest figures. Independent and unofficial. Not immigration advice.</p>`;
+  const weeklyAnswer = tracking.currentCount === 0
+    ? 'No weekly count yet. The six offices have a latest published figure, but the daily history has fewer than two recorded days.'
+    : `${answer} ${answerText}`;
   return shell({ route: '/visa-tracking', title, description, body, jsonLd: {
-    '@context': 'https://schema.org', '@type': 'Article', headline: 'Ireland visa tracking: weekly decisions by office',
-    description, url: `${SITE}/visa-tracking`, datePublished: '2026-12-12', dateModified: '2026-12-12',
-    inLanguage: 'en', author: { '@type': 'Person', name: 'Parth Soni', url: `${SITE}/about` },
-    publisher: { '@type': 'Organization', name: 'Irish Visa Decision Tracker', url: `${SITE}/` },
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'Article', headline: 'Ireland visa tracking: weekly decisions by office',
+        description, url: `${SITE}/visa-tracking`, datePublished: '2026-12-12', dateModified: '2026-12-12',
+        inLanguage: 'en', author: { '@type': 'Person', name: 'Parth Soni', url: `${SITE}/about` },
+        publisher: { '@type': 'Organization', name: 'Irish Visa Decision Tracker', url: `${SITE}/` },
+      },
+      {
+        '@type': 'FAQPage',
+        mainEntity: [
+          ['How many decisions came out this week?', weeklyAnswer],
+          ['What is a decision count?', 'A decision count is the number of application decisions in a published office file. It counts decision rows, not applications approved.'],
+          ['What does the week cover?', 'A week runs Monday to Sunday.'],
+          ['Why does a week need two recorded days?', 'A weekly count is the change between the first and last recorded office figures in that week. It needs at least two recorded days. One recorded day is not a week.'],
+          ['How do I check an application?', 'Use the eight-digit application number to search all six offices.'],
+        ].map(([question, answer]) => ({ '@type': 'Question', name: question, acceptedAnswer: { '@type': 'Answer', text: answer } })),
+      },
+    ],
   } });
 }
 
@@ -1172,9 +1204,10 @@ function howToReadPage(data) {
         {
           '@type': 'FAQPage',
           mainEntity: [
-            ['Does Approved mean my visa is ready?', 'No. The published report records an approval, but passport return and the visa itself come from the office or VFS.'],
-            ['Is a missing number a refusal?', 'No. The number may be unpublished, handled by another office, or written differently.'],
-            ['Can the tracker change a decision?', 'No. It records published files and cannot change or appeal a decision.'],
+            ['What is an Irish visa decision list?', 'An Irish visa decision list is a table of application numbers and outcomes published by a visa office.'],
+            ['Does Approved mean my visa is ready?', 'A published row is not a promise that a passport has been returned, that a visa has been issued, or that entry will be granted at the border.'],
+            ["What is New Delhi's report date?", 'New Delhi republishes a cumulative file; its report date is the day the file was published.'],
+            ['Can the tracker change a decision?', 'No. It is an independent record of published files. Only the visa office can change or explain a decision.'],
           ].map(([question, answer]) => ({ '@type': 'Question', name: question, acceptedAnswer: { '@type': 'Answer', text: answer } })),
         },
       ],
@@ -1227,9 +1260,9 @@ function approvedOrRefusedPage(data) {
       '@context': 'https://schema.org',
       '@type': 'FAQPage',
       mainEntity: [
-        ['What should I do first after an approval?', 'Wait for the passport and decision letter, then check the visa details before booking travel.'],
-        ['Can I appeal every refusal?', 'No. Appeal rights depend on the visa type and the decision letter. Short-stay refusals have limited appeal rights from 1 June 2026.'],
-        ['Does a refusal prevent me from reapplying?', 'No. A refusal is a decision on one application, not automatically a permanent ban. A new application is a new decision.'],
+        ['What should I do first after an approval?', 'Wait for the office or VFS to tell you how to submit or collect it. A published approval can appear before the passport is returned.'],
+        ['Can I appeal every refusal?', 'Rights depend on the visa type and the letter. From 1 June 2026, short-stay refusals no longer carry a general appeal right except under the EU Free Movement Directive.'],
+        ['Does a refusal prevent me from reapplying?', 'A new application is a new decision with a new fee.'],
       ].map(([question, answer]) => ({ '@type': 'Question', name: question, acceptedAnswer: { '@type': 'Answer', text: answer } })),
     },
   });
