@@ -174,6 +174,7 @@ export const PAGES = [
   { file: 'nigeria-visa-decisions.html', route: '/nigeria-visa-decisions', current: '/', skip: 'content' },
   { file: 'pakistan-visa-decisions.html', route: '/pakistan-visa-decisions', current: '/', skip: 'content' },
   { file: 'south-africa-visa-decisions.html', route: '/south-africa-visa-decisions', current: '/', skip: 'content' },
+  { file: 'visa-tracking.html', route: '/visa-tracking', current: null, skip: 'content' },
   { file: 'approval-list.html', route: '/approval-list', current: '/', skip: 'content' },
   { file: 'when-will-i-hear-new-delhi.html', route: '/when-will-i-hear-new-delhi', current: '/#offices', skip: 'content' },
   { file: 'when-will-i-hear-beijing.html', route: '/when-will-i-hear-beijing', current: '/#offices', skip: 'content' },
