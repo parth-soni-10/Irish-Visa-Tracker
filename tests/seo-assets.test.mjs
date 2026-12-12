@@ -21,6 +21,33 @@ test('the built pages pass the SEO invariants', () => {
   assert.deepEqual(warnings.filter((warning) => /description is \d+ chars/.test(warning)), []);
 });
 
+test('every built page description is 45 to 155 characters', () => {
+  // A search result shows about 155 characters of a description, and a
+  // description under 45 wastes the snippet. The audit warns outside this
+  // range; this test fails the build, so a page cannot drift back over it.
+  assert.ok(fs.existsSync('.pages-dist'), 'run npm run build first');
+  const offenders = [];
+  const walk = (dir) => {
+    for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+      const file = path.join(dir, entry.name);
+      if (entry.isDirectory()) {
+        walk(file);
+        continue;
+      }
+      if (!entry.name.endsWith('.html')) continue;
+      const html = fs.readFileSync(file, 'utf8');
+      const description = (html.match(/<meta name="description" content="([^"]*)"/i) || [])[1];
+      if (description == null) {
+        offenders.push(`${file}: missing description`);
+      } else if (description.length < 45 || description.length > 155) {
+        offenders.push(`${file}: description is ${description.length} characters`);
+      }
+    }
+  };
+  walk('.pages-dist');
+  assert.deepEqual(offenders, []);
+});
+
 test('the audit catches frozen dates, copied descriptions and copied archives', () => {
   // The built-tree test above only proves the current pages pass. These
   // fixtures prove the guards would fail the regressions they exist for: a

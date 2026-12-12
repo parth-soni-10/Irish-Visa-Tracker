@@ -84,13 +84,13 @@ const CONTENT_PAGES = [
     file: 'data.html',
     route: '/data',
     title: 'Irish Visa Open Data | Irish Visa Tracker',
-    description: 'Download the public JSON and CSV files behind the Irish Visa Decision Tracker, with coverage, definitions, update cadence, reuse terms and citation details.',
+    description: 'Download the public JSON and CSV files behind the Irish Visa Decision Tracker, with coverage, definitions, update cadence and citation details.',
   },
   {
     file: 'data-study.html',
     route: '/data-study',
     title: 'Irish Visa Approval Rates by Office — 2026 Data Study',
-    description: 'Irish visa approval rates by office from the latest published 2026 decision files, with New Delhi, Beijing, Abu Dhabi, Abuja, Ankara and Dublin volume and method.',
+    description: 'Irish visa approval rates by office from the latest 2026 decision files, with New Delhi, Beijing, Abu Dhabi, Abuja, Ankara and Dublin volumes and method.',
   },
   {
     file: 'when-are-visa-decisions-published.html',
@@ -129,7 +129,7 @@ const CONTENT_PAGES = [
     file: 'missing-decision.html',
     route: '/missing-decision',
     title: 'My Irish visa number is missing or changed office',
-    description: 'What to check when an Irish visa application number is not in the published decisions, including number format, publication lag, office transfers and corrections.',
+    description: 'What to check when an Irish visa application number is not in the published decisions: number format, publication lag, office transfers and corrections.',
   },
   {
     file: 'find-my-office.html',
@@ -1410,7 +1410,7 @@ function dataPage(data) {
   return shell({
     route: '/data',
     title: 'Irish Visa Open Data | Irish Visa Tracker',
-    description: 'Download the public JSON and CSV files behind the Irish Visa Decision Tracker, with coverage, definitions, update cadence, reuse terms and citation details.',
+    description: 'Download the public JSON and CSV files behind the Irish Visa Decision Tracker, with coverage, definitions, update cadence and citation details.',
     body,
     jsonLd,
     markdown: '/data.md',
@@ -1828,11 +1828,11 @@ function officeReportsPage(data, office) {
   const through = longDate(asOf);
   const n = (noun) => `${num(count)} ${noun}${count === 1 ? '' : 's'}`;
   const reportDescriptions = {
-    'new-delhi': () => `Ireland visa decision reports from New Delhi: ${n('dated cumulative file')} through ${through}, with each file's count, approval rate, checksum and source.`,
+    'new-delhi': () => `Irish visa reports from New Delhi: ${n('dated cumulative file')} through ${through}, with each file's count, approval rate, checksum and source.`,
     beijing: () => `Ireland visa decision reports from Beijing: ${n('snapshot check')} through ${through}, with each check's result, approval share, checksum and source.`,
     'abu-dhabi': () => `Ireland visa decision reports from Abu Dhabi: ${n('weekly file')} through ${through}, with each period's decisions, approval share, checksum and source.`,
-    abuja: () => `Ireland visa decision reports from Abuja: ${n('weekly file')} through ${through}, with report dates, decision counts, approval rates, checksums and sources.`,
-    ankara: () => `Ireland visa decision reports from Ankara: ${n('weekly OCR-extracted file')} through ${through}, each with its decision count, approval rate, checksum and source.`,
+    abuja: () => `Ireland visa decision reports from Abuja: ${n('weekly file')} through ${through}, with decision counts, approval rates, checksums and sources.`,
+    ankara: () => `Ireland visa decision reports from Ankara: ${n('weekly OCR-extracted file')} through ${through}, each with its count, approval rate, checksum and source.`,
     dublin: () => `Ireland visa decision reports from Dublin: ${n('decision snapshot')} through ${through}, with each check's decisions, approval share, checksum and source.`,
   };
   const description = count
@@ -1946,10 +1946,20 @@ function reportDetailPage(data, office, entry, prior, next) {
       <nav class="page-nav related-pages" aria-label="Related pages"><strong>Related pages:</strong> <a href="/reports/${office.slug}">${esc(office.name)} report archive</a> &middot; <a href="${office.route}">${esc(office.name)} office page</a> &middot; <a href="/reports">All reports</a> &middot; <a href="/irish-visa-decisions-today#changes">What changed since the previous report</a> &middot; <a href="/data-study">Data study</a> &middot; <a href="/">All pages</a></nav>
     </section>`;
 
+  // A result snippet shows about 155 characters. The office name and the three
+  // counts set the length, so a long name pushes the sentence over. Drop the
+  // word "Ireland" only for an office that would not fit with it: the title and
+  // body still name the country, and the shorter snippets stay as written.
+  const facts = `${num(decisions)} decisions: ${num(approved)} approved and ${num(refused)} refused, with the official source file.`;
+  const fullDescription = `The ${office.name} Ireland visa decision report dated ${longDate(date)} records ${facts}`;
+  const description = fullDescription.length <= 155
+    ? fullDescription
+    : `The ${office.name} visa decision report dated ${longDate(date)} records ${facts}`;
+
   return shell({
     route,
     title: reportTitle(office, entry),
-    description: `The ${office.name} Ireland visa decision report dated ${longDate(date)} records ${num(decisions)} decisions: ${num(approved)} approved and ${num(refused)} refused, with the official source file.`,
+    description,
     body,
     jsonLd: {
       '@context': 'https://schema.org',
