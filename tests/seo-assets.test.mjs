@@ -152,22 +152,23 @@ test('the recency guard reads the date formats the site emits', () => {
   }
 });
 
-test('the homepage snippet leads with what the head queries ask for', () => {
-  // These six queries are the page's whole search business; the title and the
-  // opening of the description must name the approved/refused lists and the
-  // number search rather than a roll-call of offices, and stay inside the
+test('the homepage snippet leads with the newest New Delhi file', () => {
+  // The head queries ask for the office, the decision count and the newest
+  // published date. The title and the opening of the description say those
+  // first, without the old "Ireland visa tracker" filler, and stay inside the
   // length a result snippet can show.
   const html = fs.readFileSync('.pages-dist/index.html', 'utf8');
   const title = (html.match(/<title>([\s\S]*?)<\/title>/i) || [])[1];
   const description = (html.match(/<meta name="description" content="([^"]*)"/i) || [])[1];
-  assert.equal(title, 'Ireland Visa Decisions Today — Approved and Refused Lists');
-  assert.match(description, /^Ireland visa decisions for all six offices — approved and refused/);
-  assert.match(description, /search by application number/);
+  assert.equal(title, 'Irish visa decisions: 46,384 New Delhi, 10 December 2026');
+  assert.match(description, /^The latest New Delhi file has 46,384 published decisions to 10 December 2026\./);
+  assert.match(description, /See all six Irish visa offices/);
+  assert.match(description, /Not an approval rate/);
   assert.ok(title.length <= 60, `title is ${title.length} chars`);
-  assert.ok(description.length <= 160, `description is ${description.length} chars`);
+  assert.ok(description.length <= 155, `description is ${description.length} chars`);
 });
 
-test('the homepage freshness proof does not rot', () => {
+test('the homepage snippet names the newest file date and count', () => {
   // The title promises "Today". A calendar date in the description is fixed at
   // build time, so it disagrees with that promise within days and the snippet
   // reads stale on the very query it targets. The proof has to be a cadence
@@ -175,11 +176,9 @@ test('the homepage freshness proof does not rot', () => {
   // decision count stays as the substance behind it.
   const html = fs.readFileSync('.pages-dist/index.html', 'utf8');
   const description = (html.match(/<meta name="description" content="([^"]*)"/i) || [])[1];
-  assert.match(description, /New Delhi: [\d,]+ decisions, checked every weekday\./);
-  assert.doesNotMatch(
-    description,
-    /\b\d{1,2} (January|February|March|April|May|June|July|August|September|October|November|December) \d{4}\b/,
-  );
+  assert.match(description, /The latest New Delhi file has [\d,]+ published decisions to \d{1,2} [A-Z][a-z]+ \d{4}\./);
+  assert.match(description, /Not an approval rate\./);
+  assert.doesNotMatch(description, /checked every weekday/);
   assert.doesNotMatch(description, /\b\d{4}-\d{2}-\d{2}\b/);
   // The body line under the "Today" title must not date the build either: it
   // names the newest official publication, which stays true until a newer file

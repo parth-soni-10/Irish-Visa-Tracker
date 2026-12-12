@@ -44,7 +44,7 @@ test("every Dataset declares the site Organization as creator and the terms lice
 })();
   await (async () => {
   const html = await readFile(new URL("index.html", ROOT), "utf8");
-  assert.match(html, /<title>Ireland Visa Decisions Today — Approved and Refused Lists<\/title>/);
-  assert.match(html, /<meta name="description" content="Ireland visa decisions for all six offices — approved and refused/);
+  assert.match(html, /<title>Irish visa decisions: 46,384 New Delhi, 10 December 2026<\/title>/);
+  assert.match(html, /<meta name="description" content="The latest New Delhi file has 46,384 published decisions to 10 December 2026/);
 })();
 });

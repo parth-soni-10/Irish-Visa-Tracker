@@ -836,19 +836,17 @@ function bulkToolsPage() {
 }
 
 function howToReadPage(data) {
-  const body = `    <p class="page-kicker">Guide</p>
-    <h1>How to read an Irish visa decision list</h1>
+  const body = `    <p class="page-kicker">New Delhi visa decisions</p>
+    <h1>How to read the New Delhi visa decision list</h1>
     <p class="page-meta">Published decisions only &bull; Not a live status check &bull; Not legal advice</p>
-    <p class="page-lede">An Irish visa decision list is a table of application numbers and outcomes published by a visa office. It is evidence that a decision was published, not a live case tracker and not the decision letter. This guide explains each column, the difference between a report date and a decision date, and what a missing row does and does not mean.</p>
 
-    <section class="page-answer">
-      <h2>What this page answers</h2>
-      <ul>
-        <li>What the application number, decision and date columns mean.</li>
-        <li>Why the report date may differ from the day an individual application was decided.</li>
-        <li>Why a number can be absent without being refused.</li>
-      </ul>
+    <section class="page-answer page-answer-top" aria-labelledby="page-answer-figure">
+      <p class="answer-figure" id="page-answer-figure"><strong>46,384 decisions</strong> in New Delhi's latest published file, dated <time datetime="2026-12-10">10 December 2026</time>.</p>
+      <p>The list records the office's published decisions. It does not show approval odds.</p>
+      <p class="answer-links"><a href="/decisions-by-office">All six office pages — newest file date and decision count for each</a> <a href="/decisions">Latest decisions — browse by published date</a></p>
     </section>
+
+    <p class="page-lede">An Irish visa decision list is a table of application numbers and outcomes published by a visa office. It is evidence that a decision was published, not a live case tracker and not the decision letter. This guide explains each column, the difference between a report date and a decision date, and what a missing row does and does not mean.</p>
 
     <section>
       <h2>An annotated example</h2>
@@ -907,16 +905,16 @@ function howToReadPage(data) {
   const route = '/how-to-read-irish-visa-decision-list';
   return shell({
     route,
-    title: 'How to Read an Irish Visa Decision List | Tracker',
-    description: 'What the application number, decision and date columns mean in an Irish visa decision list, and why a missing row is not a refusal.',
+    title: 'How to read New Delhi visa decisions: 46,384 to 10 Dec 2026',
+    description: 'The latest New Delhi file has 46,384 published decisions to 10 December 2026. Learn what the columns mean. Not an approval rate.',
     body,
     jsonLd: {
       '@context': 'https://schema.org',
       '@graph': [
         {
           '@type': 'Article',
-          headline: 'How to read an Irish visa decision list',
-          description: 'A guide to the columns, dates and limits of published Irish visa decision lists.',
+          headline: 'How to read the New Delhi visa decision list',
+          description: 'A guide to the columns, dates and limits of New Delhi\'s published visa decision list.',
           url: `${SITE}${route}`,
           datePublished: '2026-11-28',
           dateModified: reviewedDate(route),

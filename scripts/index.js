@@ -5020,7 +5020,7 @@
             }
 
 async function renderLandingPage() {
-                document.title = 'Ireland Visa Decisions Today — Approved and Refused Lists';
+                document.title = 'Irish visa decisions: 46,384 New Delhi, 10 December 2026';
                 if (!_homepageViewTracked) {
                     _homepageViewTracked = true;
                     trackConversion('homepage_view', 'landing');
