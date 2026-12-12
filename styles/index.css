@@ -2121,6 +2121,22 @@
     }
     #visa-dash .case-watch-forget:hover { border-color: var(--red); }
     #visa-dash .case-watch-forget:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
+    #visa-dash .case-watch-top-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+    #visa-dash .case-watch-edit {
+        min-height: 44px;
+        padding: 8px 12px;
+        border: 1px solid var(--border);
+        border-radius: var(--r-control);
+        background: var(--surface);
+        color: var(--ink);
+        font: inherit;
+        font-size: 12px;
+        font-weight: 600;
+        cursor: pointer;
+    }
+    #visa-dash .case-watch-edit:hover { border-color: var(--green); }
+    #visa-dash .case-watch-edit:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
+    #visa-dash .case-watch-edit-form { margin-top: 14px; }
     #visa-dash .case-watch-change {
         margin: 12px 0 0;
         padding: 9px 11px;
@@ -2158,7 +2174,9 @@
         #visa-dash .case-watch-field select { font-size: 16px; }
         #visa-dash .case-watch-actions .btn { width: 100%; }
         #visa-dash .case-watch-top { flex-direction: column; }
-        #visa-dash .case-watch-forget { width: 100%; }
+        #visa-dash .case-watch-top-actions { width: 100%; }
+        #visa-dash .case-watch-edit,
+        #visa-dash .case-watch-forget { flex: 1; }
     }
 
     /* Checklist tab */

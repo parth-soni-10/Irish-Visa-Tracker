@@ -72,6 +72,152 @@
     };
   }
 
+  /* Calendar months keep their day where the month is long enough, and clamp
+   * at the end of a shorter month. One month from 31 January is 28/29 February,
+   * not a week count. */
+  function addMonths(key, months) {
+    var match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(key || ''));
+    var count = Number(months);
+    if (!match || !Number.isFinite(count)) return '';
+    var year = Number(match[1]);
+    var month = Number(match[2]) - 1;
+    var day = Number(match[3]);
+    var base = new Date(Date.UTC(year, month, 1));
+    var target = new Date(Date.UTC(base.getUTCFullYear(), base.getUTCMonth() + Math.round(count), 1));
+    var last = new Date(Date.UTC(target.getUTCFullYear(), target.getUTCMonth() + 1, 0)).getUTCDate();
+    return dayKey(Date.UTC(target.getUTCFullYear(), target.getUTCMonth(), Math.min(day, last)));
+  }
+
+  /* Read the office's own words. A range can be "6-8 weeks", "within 6 to 8
+   * weeks" or "up to 3 months". Months stay months: this function never turns
+   * them into a week count. Open-ended values ("24 months plus", "12+")
+   * return openEnded and produce no window. A text with no numbers returns
+   * null, so the caller can say plainly that no range is published. */
+  function parseOfficialWords(text) {
+    var words = String(text == null ? '' : text).trim();
+    if (!words) return null;
+    var value = words.toLowerCase().replace(/[\u2013\u2014]/g, '-').replace(/\s+/g, ' ').trim();
+    if (/\bplus\b|\d\s*\+/.test(value)) {
+      return { words: words, unit: '', lowAmount: null, highAmount: null, openEnded: true, noWeekCount: false };
+    }
+    var qualifier = '';
+    if (/^up to\s+/.test(value)) qualifier = 'up to';
+    else if (/^within\s+/.test(value)) qualifier = 'within';
+    else if (/^(about|around|approximately|approx\.?)\s+/.test(value)) qualifier = 'about';
+    value = value.replace(/^(up to|within|about|around|approximately|approx\.?)\s+/, '');
+    var match = /^(\d+(?:\.\d+)?)(?:\s*(?:-|to)\s*(\d+(?:\.\d+)?))?\s*(working days?|weeks?|months?|days?)\b/.exec(value);
+    if (!match) return null;
+    var unit = 'days';
+    if (/working/.test(match[3])) unit = 'working-days';
+    else if (/^week/.test(match[3])) unit = 'weeks';
+    else if (/^month/.test(match[3])) unit = 'months';
+    var low = Number(match[1]);
+    var high = match[2] == null ? low : Number(match[2]);
+    if (!Number.isFinite(low) || !Number.isFinite(high) || high < low) return null;
+    if (qualifier === 'up to') low = 0;
+    return {
+      words: words,
+      unit: unit,
+      lowAmount: low,
+      highAmount: high,
+      fromSubmission: qualifier === 'up to',
+      hasRange: qualifier === 'up to' || match[2] != null,
+      noWeekCount: unit === 'months',
+      openEnded: false,
+      qualifier: qualifier
+    };
+  }
+
+  function addAmount(key, amount, unit) {
+    var value = Number(amount);
+    if (parseDay(key) == null || !Number.isFinite(value)) return '';
+    if (unit === 'months') return addMonths(key, value);
+    var days = unit === 'weeks' ? value * 7
+      : unit === 'working-days' ? value / 5 * 7
+        : value;
+    return addDays(key, days);
+  }
+
+  /* A date range from parsed official words. Weeks and working days count in
+   * days; months count in calendar months and keep noWeekCount set. */
+  function estimateWords(submitted, parsed) {
+    if (!parsed || parsed.openEnded) return null;
+    if (parseDay(submitted) == null) return null;
+    var low = addAmount(submitted, parsed.lowAmount, parsed.unit);
+    var high = addAmount(submitted, parsed.highAmount, parsed.unit);
+    if (!low || !high || high < low) return null;
+    return {
+      low: low,
+      high: high,
+      primary: high,
+      words: parsed.words,
+      unit: parsed.unit,
+      lowAmount: parsed.lowAmount,
+      highAmount: parsed.highAmount,
+      noWeekCount: parsed.noWeekCount,
+      single: low === high,
+      fromSubmission: parsed.fromSubmission
+    };
+  }
+
+  /* Find the office's own row for a visa type. The reference row stays the
+   * single Visit figure used by windowFor(). A second figure for the same type
+   * is ambiguous: return it, but never pick one. */
+  function categoryFigureFor(office, visaType) {
+    if (!office) return null;
+    var type = String(visaType || '');
+    if (office.reference && visaTypeFor(office.reference.category) === type) {
+      return {
+        reference: true,
+        ambiguous: false,
+        category: String(office.reference.category || ''),
+        text: String(office.reference.text || ''),
+        range: parseOfficialWords(office.reference.text)
+      };
+    }
+    var rows = Array.isArray(office.categories) ? office.categories : [];
+    var matches = [];
+    rows.forEach(function (row) {
+      if (!row || visaTypeFor(row.name) !== type) return;
+      matches.push({ category: String(row.name || ''), text: String(row.text || '') });
+    });
+    if (!matches.length) return null;
+    var texts = [];
+    matches.forEach(function (row) {
+      if (texts.indexOf(row.text) === -1) texts.push(row.text);
+    });
+    if (texts.length > 1) {
+      return {
+        reference: false,
+        ambiguous: true,
+        category: matches[0].category,
+        text: texts.join('; '),
+        texts: texts,
+        range: null
+      };
+    }
+    return {
+      reference: false,
+      ambiguous: false,
+      category: matches[0].category,
+      text: matches[0].text,
+      range: parseOfficialWords(matches[0].text)
+    };
+  }
+
+  /* A window from the office's own words for a non-reference visa type. It
+   * returns null when the type has no row, the row is open-ended, or the text
+   * names no range. The caller must then say plainly why no window is shown. */
+  function wordsWindowFor(submitted, office, visaType) {
+    var figure = categoryFigureFor(office, visaType);
+    if (!figure || figure.reference || figure.ambiguous || !figure.range) return null;
+    var window = estimateWords(submitted, figure.range);
+    if (!window) return null;
+    window.category = figure.category;
+    window.officialText = figure.text;
+    return window;
+  }
+
   /* The site's visa type for an office's published category name. */
   function visaTypeFor(category) {
     var value = String(category || '').toLowerCase();
@@ -137,7 +283,12 @@
     dayKey: dayKey,
     addDays: addDays,
     formatDate: formatDate,
+    addMonths: addMonths,
     estimateDates: estimateDates,
+    parseOfficialWords: parseOfficialWords,
+    estimateWords: estimateWords,
+    categoryFigureFor: categoryFigureFor,
+    wordsWindowFor: wordsWindowFor,
     windowFor: windowFor,
     visaTypes: function () { return VISA_TYPES.map(function (type) { return { key: type.key, label: type.label }; }); },
     visaTypeFor: visaTypeFor,

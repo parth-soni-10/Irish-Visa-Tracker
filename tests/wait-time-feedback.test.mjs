@@ -140,6 +140,10 @@ test('one share per office per day is kept in the browser and checked on the ser
   const page = read('wait-times.html');
   assert.match(page, /One share per office per day/);
   assert.match(page, /server checks the same rule/);
+  assert.match(page, /The daily limit is per connection, not per person\./);
+  const formAt = page.indexOf('id="wait-time-form"');
+  const limitAt = page.indexOf('The daily limit is per connection, not per person.');
+  assert.ok(formAt > -1 && limitAt > -1 && limitAt < formAt, 'the per-connection note sits above the share form');
 });
 
 test('the remove control says it clears the browser copy, not the total', () => {
