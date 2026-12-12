@@ -52,9 +52,9 @@ test("the VFS handoff page uses one native GET form (+2 more)", async () => {
 })();
 });
 
-test("the homepage Help anchor points at the existing track section", async () => {
-  const [index, help] = await Promise.all([read("index.html"), read("help.html")]);
+test("the VFS tracking page points at the existing help track section", async () => {
+  const [vfs, help] = await Promise.all([read("vfs-tracking.html"), read("help.html")]);
 
-  assert.match(index, /href="\/help#track"/);
+  assert.match(vfs, /href="\/help#track"/);
   assert.match(help, /<section id="track">/);
 });

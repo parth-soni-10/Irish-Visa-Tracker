@@ -148,16 +148,25 @@ jobs:
         # and the build.
         run: node tools/readme-facts.mjs --write
 
+      - name: Back up the stored decision files
+        id: backup
+        # The dated copy lives outside the site output in docs/backups/decisions
+        # and the same run removes copies older than 30 days. The publish below
+        # requires this step, so a failed backup stops the data PR and deploy.
+        if: always() && steps.scrape.outcome == 'success' && steps.build.outcome == 'success'
+        run: node tools/decision-backup.mjs --write
+
       - name: Check whether the scrape changed any source data
         id: changed
         if: always()
         # Telemetry and timestamps are not a release. A poll that fetched the
         # same files must not open a data PR just because the run stamped
         # freshness or ingest-attempt files; the 8 December no-op scrape did
-        # exactly that and was rejected. A new decision row, office file or
-        # source artifact is a real publish. data-changed also sees untracked
-        # source artifacts, which `git diff` misses.
-        run: node tools/data-changed.mjs data/visa_decisions.json 'data/embassy-*.json' data/source-artifacts >> "$GITHUB_OUTPUT"
+        # exactly that and was rejected. A new decision row, office file,
+        # source artifact or daily backup is a real publish; the backup is an
+        # archive, not a timestamp. data-changed also sees untracked files,
+        # which `git diff` misses.
+        run: node tools/data-changed.mjs data/visa_decisions.json 'data/embassy-*.json' data/source-artifacts docs/backups/decisions >> "$GITHUB_OUTPUT"
 
       - name: Publish data through the protected gate
         id: commit
@@ -170,7 +179,7 @@ jobs:
         # tools/publish-data-pr.sh opens a PR, gets the required Tests gate
         # green, merges, and queues the deploy. It is the only writer allowed
         # to update main; direct pushes are rejected by branch protection.
-        if: always() && steps.invariants.outcome == 'success' && steps.build.outcome == 'success' && steps.changed.outputs.changed == 'true'
+        if: always() && steps.invariants.outcome == 'success' && steps.build.outcome == 'success' && steps.backup.outcome == 'success' && steps.changed.outputs.changed == 'true'
         env:
           GH_TOKEN: ${{ secrets.DATA_WRITER_TOKEN || github.token }}
         run: >-
