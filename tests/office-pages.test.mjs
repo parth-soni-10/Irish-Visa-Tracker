@@ -73,7 +73,7 @@ test("every office page states the counts its stored file holds", async () => {
 
 test("the Dublin page pages through every stored decision, and other offices do not", async () => {
   const html = await read("dublin-visa-decisions.html");
-  assert.match(html, /<section id="dublin-decisions" data-office-decisions="dublin" data-office-decisions-src="\/data\/embassy-dublin\.json">/);
+  assert.match(html, /<section id="dublin-decisions" data-office-decisions="dublin" data-office-decisions-src="\/data\/embassy-dublin\.json" data-office-decisions-preview-src="\/data\/office-recent-decisions\.json" data-office-decisions-preview-size="100">/);
   assert.match(html, /data-office-decisions-start>Load the list</);
   assert.match(html, /data-office-decisions-size/);
   assert.match(html, /data-office-decisions-rows/);
