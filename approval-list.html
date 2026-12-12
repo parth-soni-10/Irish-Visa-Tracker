@@ -26,23 +26,64 @@
   <script type="application/ld+json">
 {
   "@context": "https://schema.org",
-  "@type": "Article",
-  "headline": "Irish visa approval list",
-  "description": "The latest New Delhi file has 46,384 published decisions, including approvals and refusals. It is not an approval rate.",
-  "url": "https://irishvisaupdatetracker.pages.dev/approval-list",
-  "datePublished": "2026-12-12",
-  "dateModified": "2026-12-12",
-  "inLanguage": "en",
-  "author": {
-    "@type": "Person",
-    "name": "Parth Soni",
-    "url": "https://irishvisaupdatetracker.pages.dev/about"
-  },
-  "publisher": {
-    "@type": "Organization",
-    "name": "Irish Visa Decision Tracker",
-    "url": "https://irishvisaupdatetracker.pages.dev/"
-  }
+  "@graph": [
+    {
+      "@type": "Article",
+      "headline": "Irish visa approval list",
+      "description": "The latest New Delhi file has 46,384 published decisions, including approvals and refusals. It is not an approval rate.",
+      "url": "https://irishvisaupdatetracker.pages.dev/approval-list",
+      "datePublished": "2026-12-12",
+      "dateModified": "2026-12-12",
+      "inLanguage": "en",
+      "author": {
+        "@type": "Person",
+        "name": "Parth Soni",
+        "url": "https://irishvisaupdatetracker.pages.dev/about"
+      },
+      "publisher": {
+        "@type": "Organization",
+        "name": "Irish Visa Decision Tracker",
+        "url": "https://irishvisaupdatetracker.pages.dev/"
+      }
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "What is an approval list?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "The list is a table of application numbers and outcomes. Each row records one decision: Approved or Refused."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Is this an approval rate?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "This is not an approval rate or a promise of an outcome."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Does the file name a country?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "The files do not record nationality, visa category or reasons. A country page can name the office and the file, but it cannot give a country-only count."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Do the approved and refused figures tell me my own outcome?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "The approved and refused figures describe the published rows. They do not tell you whether a particular application will be approved."
+          }
+        }
+      ]
+    }
+  ]
 }
   </script>
 </head>

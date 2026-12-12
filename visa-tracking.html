@@ -26,23 +26,72 @@
   <script type="application/ld+json">
 {
   "@context": "https://schema.org",
-  "@type": "Article",
-  "headline": "Ireland visa tracking: weekly decisions by office",
-  "description": "Latest published decision counts for six Irish visa offices, with a weekly comparison once two days are recorded. Not an approval rate.",
-  "url": "https://irishvisaupdatetracker.pages.dev/visa-tracking",
-  "datePublished": "2026-12-12",
-  "dateModified": "2026-12-12",
-  "inLanguage": "en",
-  "author": {
-    "@type": "Person",
-    "name": "Parth Soni",
-    "url": "https://irishvisaupdatetracker.pages.dev/about"
-  },
-  "publisher": {
-    "@type": "Organization",
-    "name": "Irish Visa Decision Tracker",
-    "url": "https://irishvisaupdatetracker.pages.dev/"
-  }
+  "@graph": [
+    {
+      "@type": "Article",
+      "headline": "Ireland visa tracking: weekly decisions by office",
+      "description": "Latest published decision counts for six Irish visa offices, with a weekly comparison once two days are recorded. Not an approval rate.",
+      "url": "https://irishvisaupdatetracker.pages.dev/visa-tracking",
+      "datePublished": "2026-12-12",
+      "dateModified": "2026-12-12",
+      "inLanguage": "en",
+      "author": {
+        "@type": "Person",
+        "name": "Parth Soni",
+        "url": "https://irishvisaupdatetracker.pages.dev/about"
+      },
+      "publisher": {
+        "@type": "Organization",
+        "name": "Irish Visa Decision Tracker",
+        "url": "https://irishvisaupdatetracker.pages.dev/"
+      }
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "How many decisions came out this week?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No weekly count yet. The six offices have a latest published figure, but the daily history has fewer than two recorded days."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What is a decision count?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "A decision count is the number of application decisions in a published office file. It counts decision rows, not applications approved."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What does the week cover?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "A week runs Monday to Sunday."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Why does a week need two recorded days?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "A weekly count is the change between the first and last recorded office figures in that week. It needs at least two recorded days. One recorded day is not a week."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How do I check an application?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Use the eight-digit application number to search all six offices."
+          }
+        }
+      ]
+    }
+  ]
 }
   </script>
 </head>
