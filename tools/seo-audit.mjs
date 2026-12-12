@@ -175,7 +175,7 @@ export function auditSeo(distDir = path.join(ROOT, '.pages-dist')) {
       const key = page.description.toLowerCase();
       if (descriptions.has(key)) failures.push(`${page.file}: duplicate description with ${descriptions.get(key)}`);
       else descriptions.set(key, page.file);
-      if (page.description.length < 50 || page.description.length > 175) warnings.push(`${page.file}: description is ${page.description.length} chars`);
+      if (page.description.length < 45 || page.description.length > 155) warnings.push(`${page.file}: description is ${page.description.length} chars`);
     }
     for (const image of page.images) {
       if (!/\balt=/.test(image)) failures.push(`${page.file}: image without alt`);

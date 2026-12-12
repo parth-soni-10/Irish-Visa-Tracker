@@ -666,7 +666,7 @@ function missingDecisionPage(data) {
   return shell({
     route: '/missing-decision',
     title: 'My Irish visa number is missing or changed office',
-    description: 'What to check when an Irish visa application number is not in the published decisions, including number format, publication lag, office transfers and corrections.',
+    description: 'What to check when an Irish visa application number is not in the published decisions: number format, publication lag, office transfers and corrections.',
     body,
     jsonLd: {
       '@context': 'https://schema.org',
