@@ -41,6 +41,7 @@ export const BACKUP_FILES = [
   'data/data_manifest.json',
   'data/freshness.json',
   'data/last-updated.json',
+  'data/office-figure-history.json',
   'data/stream-freshness.json',
   'data/run-slo.json',
   'data/reports/index.json',
@@ -54,7 +55,7 @@ export const BACKUP_FILES = [
 export const STORED_DECISION_PATTERNS = [
   /^data\/embassy-[^/]+\.json$/,
   /^data\/visa_decisions(?:[._-][^/]+)?\.json$/,
-  /^data\/(?:visa_meta|data_manifest|freshness|last-updated|stream-freshness|run-slo)\.json$/,
+  /^data\/(?:visa_meta|data_manifest|freshness|last-updated|office-figure-history|stream-freshness|run-slo)\.json$/,
   /^data\/reports\/(?:[^/]+\/)?index\.json$/,
   /^data\/source-artifacts\/index\.json$/,
 ];

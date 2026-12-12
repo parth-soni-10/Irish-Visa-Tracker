@@ -27,6 +27,7 @@
     "monitoring.test.mjs",
     "monthly-pages.test.mjs",
     "office-analysis.test.mjs",
+    "office-figure-history.test.mjs",
     "office-health-vocabulary.test.mjs",
     "office-history.test.mjs",
     "office-markdown.test.mjs",
