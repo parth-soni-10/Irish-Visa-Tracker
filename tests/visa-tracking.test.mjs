@@ -12,7 +12,7 @@ const read = (file) => readFile(path.join(ROOT, file), 'utf8');
 
 test('the visa tracking page is in the sitemap and its snippet fits', async () => {
   const [html, sitemap] = await Promise.all([read('visa-tracking.html'), read('sitemap.xml')]);
-  assert.match(sitemap, new RegExp(`<loc>${SITE.replace(/\./g, '\\.')}/visa-tracking</loc>`));
+  assert.ok(sitemap.includes(`<loc>${SITE}/visa-tracking</loc>`), 'sitemap lacks /visa-tracking');
   const title = html.match(/<title>([\s\S]*?)<\/title>/)?.[1] || '';
   const description = html.match(/<meta name="description" content="([^"]*)"/)?.[1] || '';
   assert.ok(title.length > 0 && title.length <= 60, `title is ${title.length} characters`);
