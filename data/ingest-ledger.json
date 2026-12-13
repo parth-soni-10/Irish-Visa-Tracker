@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-13T20:06:16.881Z",
+  "generated_at": "2026-12-13T23:06:24.357Z",
   "attempts": [
     {
       "id": "debb4b2a-bb69-49c9-ba35-e23bdc5794f0",
@@ -4590,6 +4590,21 @@
       "stream": "stamp-1g",
       "office": null,
       "attempted_at": "2026-12-13T20:06:16.881Z",
+      "source_url": "https://www.irishimmigration.ie/processing-times-and-decisions/",
+      "artifact_sha256": null,
+      "parser_version": null,
+      "outcome": "success",
+      "reason": null,
+      "actor": "parth-soni-10",
+      "run_url": null,
+      "report_date": null,
+      "details": null
+    },
+    {
+      "id": "5c87b0b3-2d11-49a6-b0fb-415c0cbc5e51",
+      "stream": "stamp-1g",
+      "office": null,
+      "attempted_at": "2026-12-13T23:06:24.357Z",
       "source_url": "https://www.irishimmigration.ie/processing-times-and-decisions/",
       "artifact_sha256": null,
       "parser_version": null,
