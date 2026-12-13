@@ -10,8 +10,6 @@
 import { test, expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 
-const BASE_URL = process.env.E2E_BASE_URL || 'http://127.0.0.1:8788';
-
 async function openTab(page, tab) {
   const mobileSelect = page.locator('#tracker-section');
   if (await mobileSelect.isVisible()) {
@@ -22,9 +20,23 @@ async function openTab(page, tab) {
 }
 
 async function seriousA11yViolations(page, selector) {
-  // The dashboard cards fade in; contrast is measured from the rendered
-  // opacity, so a scan that lands mid-fade reports every string as too faint.
-  await page.waitForFunction(() => document.getAnimations().every((a) => a.playState !== 'running'), null, { timeout: 5000 }).catch(() => {});
+  // The dashboard cards fade in and the tab label changes colour with a short
+  // transition. A scan that lands mid-change reads the old colour as a
+  // contrast fault. Wait for two idle animation frames twice: the first pair
+  // lets a transition that starts after the call actually begin, and the
+  // second proves it has finished.
+  await page.evaluate(async () => {
+    const twoFrames = () => new Promise((resolve) => {
+      requestAnimationFrame(() => requestAnimationFrame(resolve));
+    });
+    const idle = () => document.getAnimations().every((animation) => animation.playState !== 'running');
+    for (let attempt = 0; attempt < 20; attempt += 1) {
+      await twoFrames();
+      if (!idle()) continue;
+      await twoFrames();
+      if (idle()) return;
+    }
+  });
   const results = await new AxeBuilder({ page })
     .include(selector)
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
@@ -72,7 +84,7 @@ test.describe('Mobile product flows', () => {
 
     // Start from the landing page as a real visitor does; the install listener
     // is bound during the landing render before the tracker is opened.
-    await page.goto(`${BASE_URL}/`, { waitUntil: 'domcontentloaded' });
+    await page.goto(`/`, { waitUntil: 'domcontentloaded' });
     await expect(page.locator('.tracker-card').first()).toBeVisible({ timeout: 15000 });
     await page.locator('.tracker-card').first().click();
     const search = page.locator('#home-search');
@@ -121,7 +133,7 @@ test.describe('Mobile product flows', () => {
   });
 
   test('flags an invalid application number before searching', async ({ page }) => {
-    await page.goto(`${BASE_URL}/?tracker=visa&tab=search`, { waitUntil: 'domcontentloaded' });
+    await page.goto(`/?tracker=visa&tab=search`, { waitUntil: 'domcontentloaded' });
     const search = page.locator('#home-search');
     await expect(search).toBeVisible({ timeout: 15000 });
     // The static shell paints before the post-paint bundle binds its input
@@ -166,7 +178,7 @@ test.describe('Mobile product flows', () => {
       }),
     }));
 
-    await page.goto(`${BASE_URL}/?tracker=visa&tab=search`, { waitUntil: 'domcontentloaded' });
+    await page.goto(`/?tracker=visa&tab=search`, { waitUntil: 'domcontentloaded' });
     const search = page.locator('#home-search');
     await expect(search).toBeVisible({ timeout: 15000 });
     await search.fill('99999999');

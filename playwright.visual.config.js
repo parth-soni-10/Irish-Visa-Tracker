@@ -5,12 +5,18 @@
  *
  * This is kept separate from playwright.config.js so the 166-page x 3-width
  * sweep does not run in every PR's focused e2e job; it is a fuller, on-demand
- * layout gate. It serves the built tree the same way Pages does, via wrangler.
+ * layout gate. It serves the built tree the same way Pages does, via wrangler,
+ * on a free port so a stale fixed-port server cannot answer instead.
  */
 import { defineConfig, devices } from '@playwright/test';
+import { freePort } from './tools/playwright-server.mjs';
 
-const baseURL = process.env.E2E_BASE_URL || 'http://127.0.0.1:8788';
-const port = new URL(baseURL).port || '8788';
+const externalBaseURL = process.env.E2E_BASE_URL;
+// One port for every load of this config (runner and workers).
+const chosenPort = process.env.PLAYWRIGHT_SERVER_PORT;
+const port = externalBaseURL ? null : (chosenPort || String(await freePort()));
+if (!externalBaseURL && !chosenPort) process.env.PLAYWRIGHT_SERVER_PORT = port;
+const baseURL = externalBaseURL || `http://127.0.0.1:${port}`;
 
 export default defineConfig({
   testDir: '.',
@@ -20,6 +26,7 @@ export default defineConfig({
   retries: process.env.CI ? 1 : 0,
   workers: process.env.CI ? 2 : 4,
   reporter: [['list']],
+  globalSetup: './tools/playwright-global-setup.mjs',
   use: {
     baseURL,
     trace: 'on-first-retry',
@@ -34,12 +41,12 @@ export default defineConfig({
       use: { ...devices['Desktop Chrome'] },
     },
   ],
-  webServer: process.env.E2E_BASE_URL
+  webServer: externalBaseURL
     ? undefined
     : {
         command: `npx wrangler@4.170.0 pages dev .pages-dist --port ${port} --binding CF_PAGES_BRANCH=main`,
         url: baseURL + '/',
-        reuseExistingServer: !process.env.CI,
+        reuseExistingServer: false,
         timeout: 120000,
         stdout: 'pipe',
         stderr: 'pipe',
