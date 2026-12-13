@@ -2124,6 +2124,11 @@
     padding: 10px 12px;
     border: 1px solid var(--border);
     background: var(--raised);
+    /* The card is light inside a dark cover, so it must carry its own dark ink.
+       Without this the text inherited the cover's near-white ink and measured
+       1.11:1 at desktop width; the phone block below used to be the only place
+       that set it. */
+    color: var(--ink);
     font-size: 12.5px;
     line-height: 1.45;
 }

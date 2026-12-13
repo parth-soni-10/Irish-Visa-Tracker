@@ -81,6 +81,71 @@ test.describe('keyboard, reflow and interaction latency', () => {
     await expect(summary).toHaveAttribute('role', 'alert');
   });
 
+  // The "Latest figures" panel is a light card inside the dark cover. At
+  // desktop width no rule set its text colour, so it inherited the cover's
+  // near-white ink and measured 1.11:1 against its own background (12.69:1 at
+  // 390 px, where the phone block did set the dark ink). The axe colour check
+  // on / did not report it, so this also reads the computed colours itself, at
+  // both widths. It runs in the required chrome job, which greps for "axe".
+  test('latest figures panel keeps readable contrast at desktop and phone width (axe and computed colours)', async ({ page }) => {
+    await page.goto('/');
+    const panel = page.locator('section.home-today');
+    await expect(panel).toBeVisible();
+
+    for (const width of [1280, 390]) {
+      await page.setViewportSize({ width, height: 900 });
+
+      const results = await new AxeBuilder({ page }).include('section.home-today').withTags(['wcag2aa']).analyze();
+      expect(results.violations.map((item) => `${width}px:${item.id}`), 'axe').toEqual([]);
+
+      const measured = await page.evaluate(() => {
+        const canvas = document.createElement('canvas');
+        canvas.width = 1;
+        canvas.height = 1;
+        const context = canvas.getContext('2d');
+        const toRgb = (value) => {
+          context.clearRect(0, 0, 1, 1);
+          context.fillStyle = '#000000';
+          context.fillStyle = value;
+          context.fillRect(0, 0, 1, 1);
+          const [r, g, b] = context.getImageData(0, 0, 1, 1).data;
+          return [r, g, b];
+        };
+        const luminance = ([r, g, b]) => {
+          const channel = (value) => {
+            const c = value / 255;
+            return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+          };
+          return 0.2126 * channel(r) + 0.7152 * channel(g) + 0.0722 * channel(b);
+        };
+        const ratio = (foreground, background) => {
+          const one = luminance(toRgb(foreground));
+          const two = luminance(toRgb(background));
+          return Number(((Math.max(one, two) + 0.05) / (Math.min(one, two) + 0.05)).toFixed(2));
+        };
+
+        const section = document.querySelector('section.home-today');
+        const background = getComputedStyle(section).backgroundColor;
+        const output = { background };
+        for (const [name, element] of [
+          ['summary', section.querySelector('.static-summary')],
+          ['newest', section.querySelector('.static-newest')],
+          ['label', section.querySelector('.home-today-label')],
+        ]) {
+          if (!element) continue;
+          const colour = getComputedStyle(element).color;
+          output[name] = { colour, ratio: ratio(colour, background) };
+        }
+        return output;
+      });
+
+      // 4.5:1 is the WCAG AA floor for body text.
+      expect(measured.summary.ratio, `summary text at ${width}px on ${measured.background}`).toBeGreaterThanOrEqual(4.5);
+      expect(measured.newest.ratio, `newest line at ${width}px on ${measured.background}`).toBeGreaterThanOrEqual(4.5);
+      expect(measured.label.ratio, `label at ${width}px on ${measured.background}`).toBeGreaterThanOrEqual(4.5);
+    }
+  });
+
   test('core pages have no serious or critical axe violations, including the 1G labels', async ({ page }) => {
     for (const path of ['/', '/visa', '/status', '/help', '/stamp-1g-processing-dates']) {
       await page.goto(path);
