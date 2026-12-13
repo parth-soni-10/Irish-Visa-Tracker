@@ -3155,8 +3155,8 @@
                     escapeHtml(number) + '" data-lookup-share-office="' + escapeHtml(office) +
                     '" aria-label="Share result for application ' + escapeHtml(number) + '" aria-describedby="' + privacyId +
                     '">Share result</button>' +
-                    '<button type="button" class="btn secondary lookup-result-btn" data-lookup-share-safe="1" aria-label="Share a summary without the application number">Share summary</button>' +
-                    '<button type="button" class="btn secondary lookup-result-btn" data-lookup-copy="' + escapeHtml(number) + '" aria-label="Copy application number ' + escapeHtml(number) + '">Copy number</button>' +
+                    '<button type="button" class="btn secondary lookup-result-btn" data-lookup-share-safe="1" aria-label="Share summary without the application number">Share summary</button>' +
+                    '<button type="button" class="btn secondary lookup-result-btn" data-lookup-copy="' + escapeHtml(number) + '" aria-label="Copy number ' + escapeHtml(number) + '">Copy number</button>' +
                     // Six equally weighted buttons used to compete here, so the
                     // two that answer "what now?" were lost among them.
                     '<details class="lookup-result-more">' +
