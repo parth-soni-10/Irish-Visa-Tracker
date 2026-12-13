@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-13T02:10:23.905Z",
+  "generated_at": "2026-12-13T08:47:27.783Z",
   "offices": [
     {
       "office": "new-delhi",
@@ -38,10 +38,10 @@
       "office": "abuja",
       "due_at": "2026-12-13T00:00:00.000Z",
       "overdue": false,
-      "detection_at": null,
-      "detection_hours": null,
-      "first_success_at": null,
-      "ingest_hours": null,
+      "detection_at": "2026-12-13T08:47:27.778Z",
+      "detection_hours": 8.8,
+      "first_success_at": "2026-12-13T08:47:27.778Z",
+      "ingest_hours": 8.8,
       "last_success_at": "2026-12-08T13:25:22.765Z",
       "last_attempt_at": "2026-12-12T08:47:04.633Z"
     },
@@ -49,10 +49,10 @@
       "office": "ankara",
       "due_at": "2026-12-13T00:00:00.000Z",
       "overdue": false,
-      "detection_at": null,
-      "detection_hours": null,
-      "first_success_at": null,
-      "ingest_hours": null,
+      "detection_at": "2026-12-13T08:47:27.780Z",
+      "detection_hours": 8.8,
+      "first_success_at": "2026-12-13T08:47:27.780Z",
+      "ingest_hours": 8.8,
       "last_success_at": "2026-12-09T11:59:32.054Z",
       "last_attempt_at": "2026-12-12T08:47:04.633Z"
     },
