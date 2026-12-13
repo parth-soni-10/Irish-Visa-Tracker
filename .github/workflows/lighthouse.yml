@@ -1,0 +1,126 @@
+name: Page speed
+
+# Lighthouse CI on the built tree: the home page and the six office pages at
+# phone settings, plus the home page again at desktop settings. A pull request,
+# a push to main and a manual dispatch all run it. The budgets are absolute
+# floors, measured on 2026-12-13 and held below the real numbers so a normal
+# change passes and a real drop fails.
+#
+# Baseline measured on the tree built from main, 2026-12-13, running the two
+# steps below in order. Scores are performance/accessibility/best practices/SEO,
+# each out of 100. Run-to-run noise is a few points and tens of milliseconds.
+#
+#   phone    Home        99/100/96/100  LCP 0.79 s  TBT 0.14 s
+#            New Delhi   98/100/96/100  LCP 0.79 s  TBT 0.16 s
+#            Beijing    100/100/96/100  LCP 0.94 s  TBT 0.04 s
+#            Dublin     100/100/96/100  LCP 0.84 s  TBT 0.08 s
+#            Abu Dhabi  100/100/96/100  LCP 0.94 s  TBT 0.04 s
+#            Abuja       99/100/96/100  LCP 0.79 s  TBT 0.11 s
+#            Ankara     100/100/96/100  LCP 0.80 s  TBT 0.08 s
+#   desktop  Home       100/100/96/100  LCP 0.21 s  TBT 0.00 s  CLS 0.014
+#
+# Every run measured CLS 0.000 on the phone pages.
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  # The score summary is posted as one comment on the pull request.
+  pull-requests: write
+
+concurrency:
+  # A newer push to the same branch makes the older measurement redundant. The
+  # main run is never cancelled, so a merge always leaves one page-speed record.
+  group: page-speed-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  lighthouse:
+    runs-on: ubuntu-latest
+    # Phone 7 pages + desktop 1 page measured ~75 s locally; the build and the
+    # install account for the rest. The bound is for a hung Chrome, not the
+    # normal path.
+    timeout-minutes: 10
+    steps:
+      - name: Check out repo
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up Node
+        uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: package-lock.json
+
+      - name: Install Node dependencies
+        run: npm ci --ignore-scripts
+
+      - name: Build static assets
+        # Lighthouse measures the tree the deploy uploads, not the source
+        # snapshot: the stylesheet is inlined and the generated data files are
+        # written by this build.
+        env:
+          SITE_ORIGIN: ${{ vars.SITE_ORIGIN || vars.APP_BASE_URL || '' }}
+        run: npm run build
+
+      - name: Measure the phone pages
+        # Keep the assertion exit code, but save the reports first: a red check
+        # still needs its numbers in the artifact and the comment. The phone
+        # results move into a subfolder so the desktop run can collect beside
+        # them without losing them.
+        run: |
+          set +e
+          rm -rf .lighthouseci
+          npx --no-install lhci collect --config=lighthouserc.phone.cjs
+          npx --no-install lhci assert --config=lighthouserc.phone.cjs
+          code=$?
+          mkdir -p .lighthouseci/phone
+          mv .lighthouseci/lhr-* .lighthouseci/phone/ 2>/dev/null || true
+          exit $code
+
+      - name: Measure the desktop home page
+        run: |
+          set +e
+          npx --no-install lhci collect --config=lighthouserc.desktop.cjs
+          npx --no-install lhci assert --config=lighthouserc.desktop.cjs
+          code=$?
+          mkdir -p .lighthouseci/desktop
+          mv .lighthouseci/lhr-* .lighthouseci/desktop/ 2>/dev/null || true
+          exit $code
+
+      - name: Write the score summary
+        if: always()
+        run: |
+          if node tools/lighthouse-summary.mjs --out lighthouse-comment.md; then
+            cat lighthouse-comment.md >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "No Lighthouse result was produced; see the collect step." | tee -a "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Comment the scores on the pull request
+        # Same-repository PRs only: a fork or Dependabot run gets a read-only
+        # token, so the comment is skipped instead of failing the check. The
+        # job summary still carries the table on every run.
+        if: >-
+          always() && github.event_name == 'pull_request' &&
+          github.event.pull_request.head.repo.full_name == github.repository
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ -s lighthouse-comment.md ]; then
+            gh pr comment "${{ github.event.pull_request.number }}" --body-file lighthouse-comment.md
+          fi
+
+      - name: Upload Lighthouse reports
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: lighthouse-results
+          path: .lighthouseci
+          if-no-files-found: ignore
+          include-hidden-files: true
