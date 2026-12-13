@@ -39,7 +39,7 @@ import { versionAssets } from './version-assets.mjs';
 import { withInlineStyleHashes } from './csp-headers.mjs';
 import { cspModuleSource, findBlockedInlineStyles, styleHashesInHeaders } from './csp-inline-styles.mjs';
 import { auditDiscovery } from './audit-discovery.mjs';
-import { officeTitle, officeDescription } from './office-seo.mjs';
+import { officeTitle, officeDescription, compactDate } from './office-seo.mjs';
 import { reportSource } from './report-sources.mjs';
 import { wrapPageCoversInDir } from './page-cover.mjs';
 import { transformSync } from 'esbuild';
@@ -1372,8 +1372,8 @@ export function injectHomepageSeo(options = {}) {
   // build runs when the data updates, so the date is current rather than stale
   // boilerplate. The word "today" is not used as a promise; the date says what
   // the office published.
-  const title = `Irish visa decisions: ${count} New Delhi, ${longDate(reportDate)}`;
-  const description = `The latest New Delhi file has ${count} published decisions to ${longDate(reportDate)}. See all six Irish visa offices. Not an approval rate.`;
+  const title = `Irish visa decision list: ${count} New Delhi, ${compactDate(reportDate)}`;
+  const description = `The latest New Delhi decision list has ${count} published decisions to ${longDate(reportDate)}. See all six Irish visa offices. Not an approval rate.`;
   const headline = `New Delhi visa decisions: ${count} to ${longDate(reportDate)}`;
   const checked = checkedStamp(office.last_success_at) || checkedStamp(reportDate);
   const freshnessLine = `<strong>Last checked:</strong> <time datetime="${escapeHtml(String(office.last_success_at || '').slice(0, 10))}">${escapeHtml(checked)}</time> &middot; <strong>New Delhi publishes each weekday, around 11:00 IST.</strong> <a href="/status">All six offices</a>.`;

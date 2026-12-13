@@ -187,8 +187,8 @@ test('the homepage snippet leads with the newest New Delhi file', () => {
   const html = fs.readFileSync('.pages-dist/index.html', 'utf8');
   const title = (html.match(/<title>([\s\S]*?)<\/title>/i) || [])[1];
   const description = (html.match(/<meta name="description" content="([^"]*)"/i) || [])[1];
-  assert.equal(title, 'Irish visa decisions: 46,384 New Delhi, 10 December 2026');
-  assert.match(description, /^The latest New Delhi file has 46,384 published decisions to 10 December 2026\./);
+  assert.equal(title, 'Irish visa decision list: 46,384 New Delhi, 10 Dec 2026');
+  assert.match(description, /^The latest New Delhi decision list has 46,384 published decisions to 10 December 2026\./);
   assert.match(description, /See all six Irish visa offices/);
   assert.match(description, /Not an approval rate/);
   assert.ok(title.length <= 60, `title is ${title.length} chars`);
@@ -203,7 +203,7 @@ test('the homepage snippet names the newest file date and count', () => {
   // decision count stays as the substance behind it.
   const html = fs.readFileSync('.pages-dist/index.html', 'utf8');
   const description = (html.match(/<meta name="description" content="([^"]*)"/i) || [])[1];
-  assert.match(description, /The latest New Delhi file has [\d,]+ published decisions to \d{1,2} [A-Z][a-z]+ \d{4}\./);
+  assert.match(description, /The latest New Delhi decision list has [\d,]+ published decisions to \d{1,2} [A-Z][a-z]+ \d{4}\./);
   assert.match(description, /Not an approval rate\./);
   assert.doesNotMatch(description, /checked every weekday/);
   assert.doesNotMatch(description, /\b\d{4}-\d{2}-\d{2}\b/);

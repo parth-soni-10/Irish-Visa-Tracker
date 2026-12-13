@@ -336,7 +336,8 @@ test("every archived report gets a source-linked permalink and no duplicate snap
     path.join(dist, "reports", "new-delhi", `${latest.report_date}.html`),
     "utf8",
   );
-  assert.match(page, /<title>New Delhi Ireland Visa Decisions — \d{1,2} [A-Z][a-z]{2} \d{4} — Approved and Refused<\/title>/);
+  assert.match(page, /<title>New Delhi Irish visa decision list — \d{1,2} [A-Z][a-z]{2} \d{4} — [\d,]+<\/title>/);
+  assert.match(page, new RegExp(`<title>New Delhi Irish visa decision list — [^<]* — ${latest.decisions.toLocaleString("en-IE")}<\\/title>`));
   for (const [slug, entries] of Object.entries(archive.offices)) {
     for (const entry of entries) {
       const date = String(entry.report_date).slice(0, 10);

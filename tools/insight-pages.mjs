@@ -1664,7 +1664,11 @@ function signed(value) {
 }
 
 function reportTitle(office, entry) {
-  return `${office.name} Ireland Visa Decisions — ${shortDate(entry.report_date)} — Approved and Refused`;
+  // The dated permalinks rank on page one with no clicks, so the snippet names
+  // the list, its date and its own count inside the 60-character limit.
+  const decisions = Number(entry.decisions) || 0;
+  const count = decisions ? ` — ${decisions.toLocaleString('en-IE')}` : '';
+  return `${office.name} Irish visa decision list — ${shortDate(entry.report_date)}${count}`;
 }
 
 function reportsIndexPage(data) {

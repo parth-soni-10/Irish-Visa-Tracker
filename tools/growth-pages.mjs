@@ -863,13 +863,13 @@ function countryDecisionPage(config, data) {
   const date = iso(office.report_date);
   const sourceFile = httpUrl(office.source_file);
   const sourceUrl = httpUrl(office.source_url);
-  const title = `${config.country} visa decisions: ${decisions.toLocaleString('en-IE')}, ${config.officeName}, ${shortDate(date)}`;
+  const title = `${config.country} Irish visa decision list: ${decisions.toLocaleString('en-IE')}, ${shortDate(date)}`;
   // The office figure is real. The country split does not exist in the file, so
   // a framed page names the office first and never implies a country count.
   const heading = config.h1 || `${config.country} visa decisions`;
   const description = config.officeFramed
-    ? `The New Delhi file for ${longDate(date)} has ${decisions.toLocaleString('en-IE')} decisions for ${config.coverageCount} countries. It is not a ${config.country} count. Not an approval rate.`
-    : `${config.country} uses ${config.officeName}. Its ${longDate(date)} file has ${decisions.toLocaleString('en-IE')} decisions for ${config.coverageCount} countries, not a count for ${config.country} alone. Not an approval rate.`;
+    ? `The New Delhi decision list for ${longDate(date)} has ${decisions.toLocaleString('en-IE')} decisions for ${config.coverageCount} countries. It is not a ${config.country} count. Not an approval rate.`
+    : `${config.country} uses ${config.officeName}. Its decision list for ${longDate(date)} has ${decisions.toLocaleString('en-IE')} decisions for ${config.coverageCount} countries, not a count for ${config.country} alone. Not an approval rate.`;
   const scope = config.officeFramed
     ? `    <p class="country-office-scope">This page is about the ${esc(config.officeName)} office, which serves ${esc(config.country)}. It is not a count of applicants from ${esc(config.country)}.</p>\n`
     : '';
@@ -1132,6 +1132,7 @@ function howToReadPage(data) {
 
     <p class="country-links">${COUNTRY_LINKS}</p>
     <p class="country-note">${COUNTRY_NOTE}</p>
+    <p class="office-links"><strong>By office:</strong> <a href="/new-delhi-visa-decisions">New Delhi</a> &middot; <a href="/beijing-visa-decisions">Beijing</a> &middot; <a href="/abu-dhabi-visa-decisions">Abu Dhabi</a> &middot; <a href="/abuja-visa-decisions">Abuja</a> &middot; <a href="/ankara-visa-decisions">Ankara</a> &middot; <a href="/dublin-visa-decisions">Dublin</a></p>
 
     <p class="page-lede">An Irish visa decision list is a table of application numbers and outcomes published by a visa office. It is evidence that a decision was published, not a live case tracker and not the decision letter. This guide explains each column, the difference between a report date and a decision date, and what a missing row does and does not mean.</p>
 
@@ -1192,8 +1193,8 @@ function howToReadPage(data) {
   const route = '/how-to-read-irish-visa-decision-list';
   return shell({
     route,
-    title: 'How to read New Delhi visa decisions: 46,384 to 10 Dec 2026',
-    description: 'The latest New Delhi file has 46,384 published decisions to 10 December 2026. Learn what the columns mean. Not an approval rate.',
+    title: 'How to read an Irish visa decision list: 46,384, 10 Dec 2026',
+    description: 'The latest New Delhi decision list has 46,384 published decisions to 10 December 2026. Learn what the columns mean. Not an approval rate.',
     body,
     jsonLd: {
       '@context': 'https://schema.org',
