@@ -167,9 +167,11 @@ test("office pages carry unique crawl metadata and working schema (+2 more)", as
     // footer does not repeat them and keeps only the reporting entry point.
     const header = html.match(/<nav class="office-chips"[\s\S]*?<\/nav>/)?.[0] || '';
     assert.ok(header, `${page.file} has no office strip`);
+    assert.equal((header.match(/<a\b/g) || []).length, PAGES.length, `${page.file} office strip must list the six offices once`);
     for (const other of PAGES) {
       assert.match(header, new RegExp(`href="${other.route}"`), `${page.file} office strip is missing ${other.route}`);
     }
+    assert.match(header, new RegExp(`href="${page.route}" aria-current="page"`), `${page.file} office strip does not mark its own page`);
     const footer = html.slice(html.indexOf('<footer'), html.indexOf('</footer>'));
     assert.match(footer, /href="\/status"/, `${page.file} footer is missing the office reports link`);
     assert.match(footer, /href="\/sitemap.xml"/, `${page.file} footer is missing the sitemap link`);
