@@ -2,10 +2,11 @@
 /**
  * Turn Lighthouse CI results into one Markdown table.
  *
- * The page-speed workflow collects three runs into `.lighthouseci/<profile>/`:
+ * The page-speed workflow collects four runs into `.lighthouseci/<profile>/`:
  *
- *   phone    seven pages, performance only, one sample each (the timings)
- *   quality  the same seven pages, accessibility/best-practices/SEO only
+ *   phone    the six office pages, performance only, one sample each
+ *   home     the home page, performance only, three samples (median shown)
+ *   quality  all seven pages, accessibility/best-practices/SEO only
  *   desktop  the home page, performance only
  *
  * Lighthouse CI writes one `lhr-*.json` per run; this reads them and prints the
@@ -21,7 +22,7 @@
  *
  * A plain `npx lhci collect` on the PC writes to `.lighthouseci/` itself, so a
  * profile with no subfolder falls back to that directory and keeps only the
- * runs collected with its own settings.
+ * runs that carry its categories on its form factor.
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -41,10 +42,14 @@ const PAGES = new Map([
   ['/ankara-visa-decisions.html', 'Ankara'],
 ]);
 
+const RANK = ['Home', 'New Delhi', 'Beijing', 'Dublin', 'Abu Dhabi', 'Abuja', 'Ankara'];
+
 const PROFILES = {
-  phone: { dir: 'phone', formFactor: 'mobile', categories: ['performance'] },
-  quality: { dir: 'quality', formFactor: 'mobile', categories: ['accessibility', 'best-practices', 'seo'] },
-  desktop: { dir: 'desktop', formFactor: 'desktop', categories: ['performance'] },
+  // The office pages run once each; the home page runs three times for a
+  // median. Both halves are one table.
+  phone: { dirs: ['phone', 'home'], formFactor: 'mobile', categories: ['performance'] },
+  quality: { dirs: ['quality'], formFactor: 'mobile', categories: ['accessibility', 'best-practices', 'seo'] },
+  desktop: { dirs: ['desktop'], formFactor: 'desktop', categories: ['performance'] },
 };
 
 function arg(name) {
@@ -71,7 +76,9 @@ function hasCategories(run, categories) {
 }
 
 function readRuns(profile) {
-  const own = readRunsFrom(path.join(RESULTS, profile.dir));
+  const own = profile.dirs
+    .flatMap((dir) => readRunsFrom(path.join(RESULTS, dir)))
+    .filter((run) => hasCategories(run, profile.categories));
   if (own.length) return own;
   // A plain local `lhci collect` writes every profile to `.lighthouseci`
   // itself, so fall back to that directory and keep only the runs that carry
@@ -102,72 +109,94 @@ function audit(run, id) {
   return entry && typeof entry.numericValue === 'number' ? entry.numericValue : null;
 }
 
-function ms(value) {
-  return value === null ? '—' : `${(value / 1000).toFixed(2)} s`;
+function median(values) {
+  const numbers = values.filter((value) => typeof value === 'number').sort((a, b) => a - b);
+  if (!numbers.length) return null;
+  const middle = Math.floor(numbers.length / 2);
+  return numbers.length % 2 ? numbers[middle] : (numbers[middle - 1] + numbers[middle]) / 2;
 }
 
-function cell(value) {
-  return value === null ? '—' : String(value);
-}
-
-function byPage(runs) {
-  const map = new Map();
+/** One row per page: the median when a page ran more than once. */
+function pageStats(runs) {
+  const grouped = new Map();
   for (const run of runs) {
-    map.set(pageName(run.finalDisplayedUrl || run.finalUrl || ''), run);
+    const name = pageName(run.finalDisplayedUrl || run.finalUrl || '');
+    if (!grouped.has(name)) grouped.set(name, []);
+    grouped.get(name).push(run);
   }
-  return map;
+  const stats = new Map();
+  for (const [name, list] of grouped) {
+    stats.set(name, {
+      runs: list.length,
+      performance: median(list.map((run) => score(run, 'performance'))),
+      lcp: median(list.map((run) => audit(run, 'largest-contentful-paint'))),
+      tbt: median(list.map((run) => audit(run, 'total-blocking-time'))),
+      cls: median(list.map((run) => audit(run, 'cumulative-layout-shift'))),
+      accessibility: median(list.map((run) => score(run, 'accessibility'))),
+      bestPractices: median(list.map((run) => score(run, 'best-practices'))),
+      seo: median(list.map((run) => score(run, 'seo'))),
+    });
+  }
+  return stats;
 }
 
-function timingRow(name, run, quality) {
-  return [
-    name,
-    cell(score(run, 'performance')),
-    quality ? cell(score(quality, 'accessibility')) : null,
-    quality ? cell(score(quality, 'best-practices')) : null,
-    quality ? cell(score(quality, 'seo')) : null,
-    ms(audit(run, 'largest-contentful-paint')),
-    ms(audit(run, 'total-blocking-time')),
-    audit(run, 'cumulative-layout-shift') === null ? '—' : audit(run, 'cumulative-layout-shift').toFixed(3),
-  ];
+function order(names) {
+  return [...names].sort((a, b) => {
+    const left = RANK.indexOf(a);
+    const right = RANK.indexOf(b);
+    return (left === -1 ? 99 : left) - (right === -1 ? 99 : right) || a.localeCompare(b);
+  });
 }
 
-const phoneRuns = readRuns(PROFILES.phone);
-const qualityRuns = readRuns(PROFILES.quality);
-const desktopRuns = readRuns(PROFILES.desktop);
-const qualityByPage = byPage(qualityRuns);
+function missing(value) {
+  return typeof value !== 'number' || Number.isNaN(value);
+}
+
+function seconds(value) {
+  return missing(value) ? '—' : `${(value / 1000).toFixed(2)} s`;
+}
+
+function number(value) {
+  return missing(value) ? '—' : String(Math.round(value));
+}
+
+function shift(value) {
+  return missing(value) ? '—' : value.toFixed(3);
+}
+
+const phone = pageStats(readRuns(PROFILES.phone));
+const quality = pageStats(readRuns(PROFILES.quality));
+const desktop = pageStats(readRuns(PROFILES.desktop));
 
 const sections = [];
 
-if (phoneRuns.length) {
+if (phone.size) {
   sections.push(
     '**Phone (412×823, simulated 4G)**',
     '',
     '| Page | Performance | Accessibility | Best practices | SEO | LCP | TBT | CLS |',
     '| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |',
   );
-  const phoneByPage = byPage(phoneRuns);
-  for (const name of [...phoneByPage.keys()].sort()) {
-    const row = timingRow(name, phoneByPage.get(name), qualityByPage.get(name));
-    sections.push('| ' + row.map((value) => (value === null ? '—' : value)).join(' | ') + ' |');
+  for (const name of order(phone.keys())) {
+    const row = phone.get(name);
+    const graded = quality.get(name) || {};
+    sections.push(`| ${name} | ${number(row.performance)} | ${number(graded.accessibility)} | ` +
+      `${number(graded.bestPractices)} | ${number(graded.seo)} | ${seconds(row.lcp)} | ` +
+      `${seconds(row.tbt)} | ${shift(row.cls)} |`);
   }
   sections.push('');
 }
 
-if (desktopRuns.length) {
+if (desktop.size) {
   sections.push(
     '**Desktop (1350×940, no throttling)**',
     '',
     '| Page | Performance | LCP | TBT | CLS |',
     '| --- | ---: | ---: | ---: | ---: |',
   );
-  for (const run of desktopRuns) {
-    sections.push('| ' + [
-      pageName(run.finalDisplayedUrl || run.finalUrl || ''),
-      cell(score(run, 'performance')),
-      ms(audit(run, 'largest-contentful-paint')),
-      ms(audit(run, 'total-blocking-time')),
-      audit(run, 'cumulative-layout-shift') === null ? '—' : audit(run, 'cumulative-layout-shift').toFixed(3),
-    ].join(' | ') + ' |');
+  for (const name of order(desktop.keys())) {
+    const row = desktop.get(name);
+    sections.push(`| ${name} | ${number(row.performance)} | ${seconds(row.lcp)} | ${seconds(row.tbt)} | ${shift(row.cls)} |`);
   }
   sections.push('');
 }
@@ -184,7 +213,7 @@ const markdown = [
   'Scores are out of 100. Budgets: performance needs 85 or more, accessibility, best practices and SEO',
   'need 90 or more, largest contentful paint must stay under 4.0 s, total blocking time under 600 ms,',
   'and layout shift under 0.1. Timings come from a performance-only run, so the quality audits do not',
-  'count as page work.',
+  'count as page work. The home page is the median of three runs.',
   '',
   ...sections,
 ].join('\n').trimEnd() + '\n';

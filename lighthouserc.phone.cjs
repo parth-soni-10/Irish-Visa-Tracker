@@ -6,8 +6,9 @@
  *
  *   npx lhci collect --config=lighthouserc.phone.cjs
  *
- * Seven pages: the home page and the six office pages, at phone settings,
- * because most readers arrive on a phone.
+ * The six office pages, at phone settings, because most readers arrive on a
+ * phone. The home page has its own config (`lighthouserc.home.cjs`) because it
+ * needs three runs to smooth a shared runner.
  *
  * Performance only, on purpose. Lighthouse's accessibility, best-practices and
  * SEO categories inject axe-core into the page and run several passes. That
@@ -18,9 +19,9 @@
  * categories separately.
  *
  * Baseline measured on the tree built from main, 2026-12-13: the six office
- * pages scored 100 and painted in 0.76–0.95 s with 1–60 ms blocking time; the
- * home page scored 99 locally and hydrates scripts/index.js. The floors below
- * sit under the nightly job's proven limits (0.85 score, 300 ms blocking).
+ * pages scored 99–100 and painted in 0.76–0.96 s with 0–60 ms blocking time.
+ * The floors below sit under the nightly job's proven limits (0.85 score,
+ * 300 ms blocking).
  */
 module.exports = {
   ci: {
@@ -30,7 +31,6 @@ module.exports = {
       // floors carry the noise margin that a median-of-three would supply.
       numberOfRuns: 1,
       url: [
-        'http://localhost/index.html',
         'http://localhost/new-delhi-visa-decisions.html',
         'http://localhost/beijing-visa-decisions.html',
         'http://localhost/dublin-visa-decisions.html',
@@ -46,33 +46,15 @@ module.exports = {
       },
     },
     assert: {
-      // First matching pattern wins.
-      assertMatrix: [
-        {
-          matchingUrlPattern: '.*/index\\.html$',
-          assertions: {
-            'categories:performance': ['error', { minScore: 0.85 }],
-            'first-contentful-paint': ['error', { maxNumericValue: 3000 }],
-            'largest-contentful-paint': ['error', { maxNumericValue: 4000 }],
-            'total-blocking-time': ['error', { maxNumericValue: 600 }],
-            'cumulative-layout-shift': ['error', { maxNumericValue: 0.1 }],
-            'speed-index': ['error', { maxNumericValue: 4000 }],
-            'resource-summary:document:size': ['error', { maxNumericValue: 320000 }],
-          },
-        },
-        {
-          matchingUrlPattern: '.*',
-          assertions: {
-            'categories:performance': ['error', { minScore: 0.85 }],
-            'first-contentful-paint': ['error', { maxNumericValue: 3000 }],
-            'largest-contentful-paint': ['error', { maxNumericValue: 4000 }],
-            'total-blocking-time': ['error', { maxNumericValue: 600 }],
-            'cumulative-layout-shift': ['error', { maxNumericValue: 0.02 }],
-            'speed-index': ['error', { maxNumericValue: 4000 }],
-            'resource-summary:document:size': ['error', { maxNumericValue: 320000 }],
-          },
-        },
-      ],
+      assertions: {
+        'categories:performance': ['error', { minScore: 0.85 }],
+        'first-contentful-paint': ['error', { maxNumericValue: 3000 }],
+        'largest-contentful-paint': ['error', { maxNumericValue: 4000 }],
+        'total-blocking-time': ['error', { maxNumericValue: 600 }],
+        'cumulative-layout-shift': ['error', { maxNumericValue: 0.02 }],
+        'speed-index': ['error', { maxNumericValue: 4000 }],
+        'resource-summary:document:size': ['error', { maxNumericValue: 320000 }],
+      },
     },
     upload: {
       target: 'filesystem',
