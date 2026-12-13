@@ -48,10 +48,10 @@
   },
   "offices": {
     "embassy-ingest:new-delhi": {
-      "id": "7394fca3-01ed-4f63-9513-9f5e737a0516",
+      "id": "6d61a1f7-c179-4607-a1be-9bd0dc30ac8c",
       "stream": "embassy-ingest",
       "office": "new-delhi",
-      "attempted_at": "2026-12-12T23:43:17.449Z",
+      "attempted_at": "2026-12-13T08:47:27.769Z",
       "source_url": "https://www.ireland.ie/5443/20261210_NDVO_Visa_Decisions.ods",
       "artifact_sha256": null,
       "parser_version": null,
@@ -67,10 +67,10 @@
       }
     },
     "embassy-ingest:beijing": {
-      "id": "eb84f422-2911-49d9-9928-88f684113a3c",
+      "id": "1147935a-7bbd-42d7-8c6a-6c1350111237",
       "stream": "embassy-ingest",
       "office": "beijing",
-      "attempted_at": "2026-12-12T23:43:17.451Z",
+      "attempted_at": "2026-12-13T08:47:27.772Z",
       "source_url": "https://www.ireland.ie/5437/Visa_decision_list_01_Jan_2026_to_08_Dec_2026.ods",
       "artifact_sha256": null,
       "parser_version": null,
@@ -86,10 +86,10 @@
       }
     },
     "embassy-ingest:abu-dhabi": {
-      "id": "e24cd806-cd08-4ca4-8ff9-2355a137ccb7",
+      "id": "fdefc0c0-0b12-4d75-bc8a-8b5eb7a24235",
       "stream": "embassy-ingest",
       "office": "abu-dhabi",
-      "attempted_at": "2026-12-12T23:43:17.453Z",
+      "attempted_at": "2026-12-13T08:47:27.775Z",
       "source_url": "https://www.ireland.ie/5444/Decisions_for_period_from_06-12-2026_to_11-12-2026.pdf",
       "artifact_sha256": null,
       "parser_version": null,
@@ -105,10 +105,10 @@
       }
     },
     "embassy-ingest:abuja": {
-      "id": "5501ec12-7328-43b0-a80c-a27b20f933b0",
+      "id": "0d6e382e-2b82-469d-a2f4-15df07b3617e",
       "stream": "embassy-ingest",
       "office": "abuja",
-      "attempted_at": "2026-12-12T23:43:17.455Z",
+      "attempted_at": "2026-12-13T08:47:27.778Z",
       "source_url": "https://www.ireland.ie/5436/ApplicationDecisionReport_22.11to06.12.pdf",
       "artifact_sha256": null,
       "parser_version": null,
@@ -124,10 +124,10 @@
       }
     },
     "embassy-ingest:ankara": {
-      "id": "98d842c0-9542-4ecb-83a1-2a2a4d6c2a33",
+      "id": "fe949436-9ef9-4ba5-9b66-504f58ac96ca",
       "stream": "embassy-ingest",
       "office": "ankara",
-      "attempted_at": "2026-12-12T23:43:17.457Z",
+      "attempted_at": "2026-12-13T08:47:27.780Z",
       "source_url": "https://www.ireland.ie/5441/Ankara_Visa_Decisions_28_November_2026_to_06_December_2026.pdf",
       "artifact_sha256": null,
       "parser_version": null,
@@ -143,10 +143,10 @@
       }
     },
     "embassy-ingest:dublin": {
-      "id": "afcd805b-10f6-4b4c-9489-f455c4b5afdc",
+      "id": "ef4927b4-e32f-4e97-a6c2-b4857cc309e5",
       "stream": "embassy-ingest",
       "office": "dublin",
-      "attempted_at": "2026-12-12T23:43:17.459Z",
+      "attempted_at": "2026-12-13T08:47:27.783Z",
       "source_url": "https://www.irishimmigration.ie/visa-decisions/",
       "artifact_sha256": null,
       "parser_version": null,
