@@ -4,10 +4,13 @@
  *
  * The page-speed workflow collects four runs into `.lighthouseci/<profile>/`:
  *
- *   phone    the six office pages, performance only, one sample each
+ *   phone    the six office pages, performance only, two samples (best shown)
  *   home     the home page, performance only, three samples (median shown)
  *   quality  all seven pages, accessibility/best-practices/SEO only
  *   desktop  the home page, performance only
+ *
+ * The table shows the number each budget judges: the best of two for a static
+ * office page, the median of three for the hydrated home page.
  *
  * Lighthouse CI writes one `lhr-*.json` per run; this reads them and prints the
  * numbers each budget checks. Splitting timing from quality is deliberate: the
@@ -45,11 +48,12 @@ const PAGES = new Map([
 const RANK = ['Home', 'New Delhi', 'Beijing', 'Dublin', 'Abu Dhabi', 'Abuja', 'Ankara'];
 
 const PROFILES = {
-  // The office pages run once each; the home page runs three times for a
-  // median. Both halves are one table.
-  phone: { dirs: ['phone', 'home'], formFactor: 'mobile', categories: ['performance'] },
-  quality: { dirs: ['quality'], formFactor: 'mobile', categories: ['accessibility', 'best-practices', 'seo'] },
-  desktop: { dirs: ['desktop'], formFactor: 'desktop', categories: ['performance'] },
+  // Office pages and the home page are one table but two steps: the office
+  // pages run twice and the home page three times.
+  office: { dirs: ['phone'], formFactor: 'mobile', categories: ['performance'], aggregation: 'best' },
+  home: { dirs: ['home'], formFactor: 'mobile', categories: ['performance'], aggregation: 'median' },
+  quality: { dirs: ['quality'], formFactor: 'mobile', categories: ['accessibility', 'best-practices', 'seo'], aggregation: 'median' },
+  desktop: { dirs: ['desktop'], formFactor: 'desktop', categories: ['performance'], aggregation: 'median' },
 };
 
 function arg(name) {
@@ -116,25 +120,38 @@ function median(values) {
   return numbers.length % 2 ? numbers[middle] : (numbers[middle - 1] + numbers[middle]) / 2;
 }
 
-/** One row per page: the median when a page ran more than once. */
-function pageStats(runs) {
+function best(values) {
+  const numbers = values.filter((value) => typeof value === 'number');
+  return numbers.length ? Math.max(...numbers) : null;
+}
+
+function worst(values) {
+  const numbers = values.filter((value) => typeof value === 'number');
+  return numbers.length ? Math.min(...numbers) : null;
+}
+
+/** One row per page, aggregated the way its budget asserts it. */
+function pageStats(runs, aggregation = 'median') {
   const grouped = new Map();
   for (const run of runs) {
     const name = pageName(run.finalDisplayedUrl || run.finalUrl || '');
     if (!grouped.has(name)) grouped.set(name, []);
     grouped.get(name).push(run);
   }
+  // A score is better when higher; a timing is better when lower.
+  const up = aggregation === 'best' ? best : median;
+  const down = aggregation === 'best' ? worst : median;
   const stats = new Map();
   for (const [name, list] of grouped) {
     stats.set(name, {
       runs: list.length,
-      performance: median(list.map((run) => score(run, 'performance'))),
-      lcp: median(list.map((run) => audit(run, 'largest-contentful-paint'))),
-      tbt: median(list.map((run) => audit(run, 'total-blocking-time'))),
-      cls: median(list.map((run) => audit(run, 'cumulative-layout-shift'))),
-      accessibility: median(list.map((run) => score(run, 'accessibility'))),
-      bestPractices: median(list.map((run) => score(run, 'best-practices'))),
-      seo: median(list.map((run) => score(run, 'seo'))),
+      performance: up(list.map((run) => score(run, 'performance'))),
+      lcp: down(list.map((run) => audit(run, 'largest-contentful-paint'))),
+      tbt: down(list.map((run) => audit(run, 'total-blocking-time'))),
+      cls: down(list.map((run) => audit(run, 'cumulative-layout-shift'))),
+      accessibility: up(list.map((run) => score(run, 'accessibility'))),
+      bestPractices: up(list.map((run) => score(run, 'best-practices'))),
+      seo: up(list.map((run) => score(run, 'seo'))),
     });
   }
   return stats;
@@ -164,9 +181,12 @@ function shift(value) {
   return missing(value) ? '—' : value.toFixed(3);
 }
 
-const phone = pageStats(readRuns(PROFILES.phone));
-const quality = pageStats(readRuns(PROFILES.quality));
-const desktop = pageStats(readRuns(PROFILES.desktop));
+const office = pageStats(readRuns(PROFILES.office), PROFILES.office.aggregation);
+const home = pageStats(readRuns(PROFILES.home), PROFILES.home.aggregation);
+const quality = pageStats(readRuns(PROFILES.quality), PROFILES.quality.aggregation);
+const desktop = pageStats(readRuns(PROFILES.desktop), PROFILES.desktop.aggregation);
+// The phone table is one list: home first, then the office pages.
+const phone = new Map([...home, ...office]);
 
 const sections = [];
 
