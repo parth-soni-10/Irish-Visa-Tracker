@@ -79,8 +79,9 @@ node --test tests/font-subset.test.mjs
 The `Page speed` workflow runs Lighthouse CI on every pull request and every push to `main`. It measures the built tree in `.pages-dist`, so the numbers come from the same files the deploy uploads.
 
 - Pages: the home page and the six office pages (New Delhi, Beijing, Dublin, Abu Dhabi, Abuja, Ankara).
-- Settings: phone first (412×823, simulated 4G) for all seven pages, then desktop (1350×940, no throttling) for the home page only, which keeps the job near one minute.
-- Budgets live in `lighthouserc.phone.cjs` and `lighthouserc.desktop.cjs`. The measured baseline for every page is a comment at the top of `.github/workflows/lighthouse.yml`.
+- Settings: phone first (412×823, simulated 4G) for all seven pages, then desktop (1350×940, no throttling) for the home page only, which keeps the job short.
+- Budgets live in four configs: `lighthouserc.phone.cjs` (six office pages), `lighthouserc.home.cjs` (home page, three runs, median), `lighthouserc.quality.cjs` (accessibility, best practices and SEO scores) and `lighthouserc.desktop.cjs`. The measured baseline for every page is a comment at the top of `.github/workflows/lighthouse.yml`.
+- Timings and quality scores come from different runs. The quality categories inject axe-core into the page, and that work counts toward blocking time, so the timing runs keep performance only. A shared runner is not a quiet host: each office page runs twice and the budget takes the better run, and the home page runs three times and the budget takes the median.
 - The check is red when performance drops under 85, accessibility, best practices or SEO drops under 90, or a timing passes its floor: largest contentful paint 4.0 s on a phone (3.0 s on desktop), total blocking time 600 ms, layout shift 0.1. The floors sit below the measured baseline, so a normal change passes.
 - Results: the score table is one comment on the pull request and the job summary. The full Lighthouse reports are the `lighthouse-results` artifact.
 
