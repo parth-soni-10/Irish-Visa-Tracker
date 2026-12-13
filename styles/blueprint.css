@@ -405,12 +405,6 @@ time {
 .sitebar-mobile > summary::-webkit-details-marker {
   display: none;
 }
-.sitebar-mobile-bars,
-.sitebar-mobile-bars::before,
-.sitebar-mobile-bars::after {
-  background: currentColor;
-  border-radius: 0;
-}
 .sitebar-mobile-title {
   margin: 10px 10px 4px;
   /* The mobile sheet sits on pale paper, not the dark cover. The cover-muted
@@ -601,25 +595,6 @@ time {
   line-height: 1.4;
   text-transform: uppercase;
 }
-.sitebar-footer-col ul {
-  display: grid;
-  gap: 8px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.sitebar-footer-col a {
-  color: color-mix(in oklab, var(--bp-cover-ink) 74%, var(--bp-cover));
-  font-family: var(--bp-font-body);
-  font-size: 12px;
-  line-height: 1.4;
-  text-decoration: none;
-}
-.sitebar-footer-col a:hover {
-  color: var(--bp-cover-ink);
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
 .sitebar-footer-bottom {
   display: flex;
   align-items: baseline;
@@ -658,15 +633,11 @@ time {
   .sitebar-footer-brand {
     grid-column: 1 / -1;
   }
-}
-@media (max-width: 760px) {
+}@media (max-width: 760px){
   .sitebar-footer-inner {
     grid-template-columns: 1fr;
     gap: 24px;
     padding: 32px 18px 22px;
-  }
-  .sitebar-footer-col:last-child {
-    display: block;
   }
   .sitebar-footer-bottom {
     padding: 16px 18px 18px;
@@ -679,22 +650,10 @@ time {
   .sitebar-footer-bottom {
     font-size: 12px;
   }
-  .sitebar-footer-col ul { gap: 0; }
-  .sitebar-footer-col a {
-    display: inline-flex;
-    align-items: center;
-    min-height: 44px;
-    padding-block: 8px;
-  }
   .sitebar-pref-button { min-height: 44px; }
-}
-@media (max-width: 480px) {
+}@media (max-width: 480px){
   .sitebar-footer-inner {
     grid-template-columns: 1fr;
-  }
-  .sitebar-footer-col:last-child ul {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 8px 16px;
   }
   .sitebar-footer-bottom {
     display: block;
@@ -1889,28 +1848,6 @@ main.wrap .office-table tbody tr:nth-child(even) > * { background: var(--bp-pape
   color: var(--bp-cover-2);
   text-decoration-color: currentColor;
 }
-#visa-dash .back-btn {
-  display: block;
-  max-width: 1080px;
-  margin: 0 auto;
-  padding: 20px 0 0;
-  border: 0;
-  background: transparent;
-  color: var(--bp-muted);
-  font-family: var(--bp-font-mono);
-  font-size: 10.5px;
-  font-weight: 400;
-  text-align: left;
-  text-transform: uppercase;
-  letter-spacing: 0.03em;
-  cursor: pointer;
-}
-#visa-dash .back-btn:hover {
-  color: var(--bp-accent);
-  text-decoration: underline;
-  text-underline-offset: 3px;
-  background: transparent;
-}
 #visa-dash .page-title-block:not(.landing-wrap) {
   padding: 30px 0 8px;
 }
@@ -2200,13 +2137,6 @@ main.wrap .office-table tbody tr:nth-child(even) > * { background: var(--bp-pape
 }
 #visa-dash .bp-home-cover .landing-freshness.is-warn {
   color: var(--bp-pending);
-}
-#visa-dash .bp-signal {
-  width: 6px;
-  height: 6px;
-  flex: 0 0 auto;
-  background: var(--bp-cover-muted);
-  border-radius: 50%;
 }
 
 /* The three tracker entries become one register, with the visa lead block
@@ -3139,10 +3069,6 @@ main.wrap .office-table tbody tr:nth-child(even) > * { background: var(--bp-pape
 #visa-dash .heat-2 { background: color-mix(in oklab, var(--bp-accent) 42%, transparent); }
 #visa-dash .heat-3 { background: color-mix(in oklab, var(--bp-accent) 68%, transparent); }
 #visa-dash .heat-4 { background: var(--bp-accent); }
-#visa-dash .accent,
-#visa-dash .text-green {
-  color: var(--bp-accent);
-}
 
 /* The monthly report has its own sheet; align its header and controls with
    the cover while leaving the report tables to their existing script. */
@@ -3643,12 +3569,8 @@ main.wrap .story-summary {
   .notfound-search-row button {
     width: 100%;
   }
-}
-@media (max-width: 380px) {
+}@media (max-width: 380px){
   .sitebar-footer-inner {
-    grid-template-columns: 1fr;
-  }
-  .sitebar-footer-col:last-child ul {
     grid-template-columns: 1fr;
   }
   #visa-dash .bp-home-cover h1 {
@@ -3689,25 +3611,6 @@ main.wrap .story-summary {
 .sitebar :focus-visible,
 .sitebar-footer :focus-visible {
   outline-color: var(--bp-cover-ink);
-}
-
-/* Tracker workspaces share the cover language too. The back control and the
-   title block are consecutive direct children, so together they form one
-   full-bleed cover above the working paper. The landing screen is excluded
-   because it already has .bp-home-cover. */
-#visa-dash > .back-btn {
-  width: 100vw;
-  max-width: none;
-  margin-left: calc(50% - 50vw);
-  margin-right: 0;
-  padding: 22px max(18px, calc((100vw - var(--bp-container)) / 2 + 32px)) 0;
-  border: 0;
-  background: var(--bp-cover);
-  color: var(--bp-cover-muted);
-}
-#visa-dash > .back-btn:hover {
-  background: var(--bp-cover);
-  color: var(--bp-cover-ink);
 }
 #visa-dash > .page-title-block:not(.landing-wrap) {
   position: relative;
@@ -3757,11 +3660,7 @@ main.wrap .story-summary {
 }
 #visa-dash > .page-title-block:not(.landing-wrap) .page-meta a {
   color: var(--bp-cover-ink);
-}
-@media (max-width: 760px) {
-  #visa-dash > .back-btn {
-    padding: 16px 18px 0;
-  }
+}@media (max-width: 760px){
   #visa-dash > .page-title-block:not(.landing-wrap) {
     padding: 4px 18px 34px;
   }
@@ -3806,10 +3705,6 @@ main.wrap .story-summary {
   color: inherit;
   font-family: var(--bp-font-mono);
   font-size: inherit;
-}
-#visa-dash > .back-btn:focus-visible {
-  outline-color: var(--bp-cover-ink);
-  outline-offset: -4px;
 }
 
 /* Monthly report controls follow the same square, ink-on-paper controls. */
@@ -5474,7 +5369,6 @@ html[data-theme='dark'] #visa-dash .results-table time {
   letter-spacing: .04em;
   text-transform: uppercase;
 }
-.when-community-shared { border-left: 3px solid var(--bp-accent); }
 .when-community-list { display: grid; gap: 10px; margin: 16px 0; }
 .when-community-list-title {
   margin: 0;

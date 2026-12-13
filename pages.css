@@ -1502,15 +1502,6 @@ html[data-theme="dark"] .page .contact-error-summary {
   line-height: 1.7;
   white-space: pre-wrap;
 }
-.community-empty {
-  margin: 18px 0 10px;
-  padding: 20px 22px;
-  border: 1px dashed var(--border);
-  border-radius: 10px;
-  background: var(--raised);
-}
-.community-empty p { margin: 0 0 8px; color: var(--ink-soft); }
-.community-empty p:last-child { margin-bottom: 0; }
 @media (max-width: 560px) {
   .study-stat strong { font-size: 20px; }
 }
