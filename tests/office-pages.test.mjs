@@ -90,7 +90,7 @@ test("office pages carry unique crawl metadata and working schema (+2 more)", as
   for (const page of PAGES) {
     const html = await read(page.file);
     assert.match(html, new RegExp(`<title>[^<]*${page.name}[^<]*</title>`), page.file);
-    assert.match(html, new RegExp(`<title>${page.name} visa decisions — [\\d,]+ — \\d{1,2} [A-Z][a-z]{2} \\d{4}</title>`), page.file);
+    assert.match(html, new RegExp(`<title>${page.name} Irish visa decision list — [\\d,]+ \\d{1,2} [A-Z][a-z]{2} \\d{4}</title>`), page.file);
     assert.match(html, new RegExp(`<h1>[^<]*${page.name}[^<]*</h1>`), page.file);
     assert.match(html, /<section class="page-answer"/, page.file);
     assert.match(html, /What this page answers/, page.file);

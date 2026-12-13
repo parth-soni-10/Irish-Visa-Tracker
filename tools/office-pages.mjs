@@ -642,6 +642,30 @@ function latestTable(office) {
       </div>`;
 }
 
+/**
+ * The newest published list as a plain table, before anything else on the
+ * page. A searcher who lands from Google sees one dated row: decisions,
+ * approved and refused. It is a list, not a dashboard card, and every figure
+ * comes from the office's own file.
+ */
+function latestListTable(office) {
+  const f = office.fallback;
+  const kind = office.snapshot ? 'snapshot' : 'file';
+  return `<section class="latest-list" aria-labelledby="${office.slug}-latest-list-title">
+      <h2 id="${office.slug}-latest-list-title">Newest ${office.name} visa decision list</h2>
+      <div class="table-wrap" role="region" aria-label="Newest ${office.name} visa decision list" tabindex="0">
+        <table class="office-table latest-list-table">
+          <caption>${office.name} official ${kind}, published list</caption>
+          <thead><tr><th scope="col">Date</th><th scope="col">Decisions</th><th scope="col">Approved</th><th scope="col">Refused</th></tr></thead>
+          <tbody>
+            <tr><td><time datetime="${f.latest}"><span data-office="latest-date">${longDate(f.latest)}</span></time></td><td data-office="decisions">${f.decisions.toLocaleString('en-IE')}</td><td data-office="approved">${f.approved.toLocaleString('en-IE')}</td><td data-office="refused">${f.refused.toLocaleString('en-IE')}</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="small-note">In the latest file, these are the published rows. Not an approval rate. <a href="#report-history">Earlier report dates</a></p>
+    </section>`;
+}
+
 function reportHistory(office) {
   const f = office.fallback;
   return `<section id="report-history">
@@ -874,6 +898,8 @@ ${schemaFor(office)}
     <p class="page-subhead">${office.subhead}</p>
     <p class="page-meta">Independent and unofficial &bull; Not immigration advice &bull; By <a href="/about">Parth Soni</a> &bull; Last reviewed: <time datetime="${reviewedDate(office.route)}">${longDate(reviewedDate(office.route))}</time></p>
 
+    ${latestListTable(office)}
+
     ${officeSearch(office)}
     <p class="office-freshness" data-freshness="${office.slug}">${office.name} — latest official ${office.snapshot ? 'snapshot' : 'report'}: ${longDate(f.latest)} &middot; ${f.decisions.toLocaleString('en-IE')} decisions &middot; checked ${longDate(f.checked)} &middot; ${office.snapshot ? 'Snapshot' : 'Official'}${f.observation ? ` <span class="office-freshness-observation">${esc(f.observation)}</span>` : ''}</p>
 
@@ -887,7 +913,6 @@ ${schemaFor(office)}
 
     <p class="office-when"><a class="btn primary" href="/when-will-i-hear-${office.slug}">When will I hear from ${office.name}?</a> <span class="small-note">Official time, recorded history, four-week output and a date calculator.</span></p>
 
-    ${stats(office)}
     <p class="small-note">${content(office.historyHtml, f)}</p>
 
     <section id="what-changed">
@@ -908,7 +933,7 @@ ${schemaFor(office)}
     </section>
 
     <section>
-      <h2>Latest official file</h2>
+      <h2>Latest official file details</h2>
       ${latestTable(office)}
       <p class="small-note">Source: <a href="${office.sourceUrl}" target="_blank" rel="noopener noreferrer">${office.sourceName}</a>. The table links the latest ingested source file.</p>
       <p class="small-note">The tracker checked the source on <span data-office="checked-date">${longDate(f.checked)}</span>. The approval share describes the published rows, not the chance that a particular application will be approved.</p>

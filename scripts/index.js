@@ -5020,7 +5020,7 @@
             }
 
 async function renderLandingPage() {
-                document.title = 'Irish visa decisions: 46,384 New Delhi, 10 December 2026';
+                document.title = 'Irish visa decision list: 46,384 New Delhi, 10 Dec 2026';
                 if (!_homepageViewTracked) {
                     _homepageViewTracked = true;
                     trackConversion('homepage_view', 'landing');
