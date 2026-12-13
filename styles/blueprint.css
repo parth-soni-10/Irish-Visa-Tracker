@@ -4955,8 +4955,11 @@ html, body { max-width: 100%; overflow-x: clip; }
     position: sticky;
     top: 56px;
     z-index: 70;
-    margin: 0 -24px;
-    padding: 8px 24px;
+    /* The page gutter is 18px on a phone, so a -24px bleed pushed the dock
+       6px past each viewport edge. overflow-x: clip hid the scroll, but the
+       document still measured 6px wider than the screen. Match the gutter. */
+    margin: 0 -18px;
+    padding: 8px 18px;
     border-bottom: 1px solid var(--bp-rule);
     background: var(--bp-paper);
   }
@@ -4977,8 +4980,8 @@ html, body { max-width: 100%; overflow-x: clip; }
   .office-chips {
     display: flex;
     gap: 6px;
-    margin: 8px -24px 0;
-    padding: 0 24px 2px;
+    margin: 8px -18px 0;
+    padding: 0 18px 2px;
     overflow-x: auto;
     overscroll-behavior-x: contain;
     scrollbar-width: none;
@@ -5039,8 +5042,8 @@ html .sitebar-allpages-grid a:hover { color: var(--bp-cover-ink, #f8fbff); }
 /* The office dock now sits after the cover. */
 @media (max-width: 760px) {
   .office-dock {
-    margin: 18px -24px 0;
-    padding: 8px 24px;
+    margin: 18px -18px 0;
+    padding: 8px 18px;
     box-shadow: 0 1px 0 rgba(0, 0, 0, 0.06);
   }
   .office-chips a {
