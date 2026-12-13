@@ -6,20 +6,29 @@ name: Page speed
 # floors, measured on 2026-12-13 and held below the real numbers so a normal
 # change passes and a real drop fails.
 #
-# Baseline measured on the tree built from main, 2026-12-13, running the two
-# steps below in order. Scores are performance/accessibility/best practices/SEO,
-# each out of 100. Run-to-run noise is a few points and tens of milliseconds.
+# Timings and quality scores are measured in separate runs. Lighthouse's
+# accessibility, best-practices and SEO categories inject axe-core into the
+# page, and that work counts toward blocking time: the same home page read
+# 1155 ms with every category on and under 300 ms with performance alone on
+# this runner class (the Tests nightly job proves the latter). So the timing
+# run is performance-only and the quality run asserts the three scores.
 #
-#   phone    Home        99/100/96/100  LCP 0.79 s  TBT 0.14 s
-#            New Delhi   98/100/96/100  LCP 0.79 s  TBT 0.16 s
-#            Beijing    100/100/96/100  LCP 0.94 s  TBT 0.04 s
-#            Dublin     100/100/96/100  LCP 0.84 s  TBT 0.08 s
-#            Abu Dhabi  100/100/96/100  LCP 0.94 s  TBT 0.04 s
-#            Abuja       99/100/96/100  LCP 0.79 s  TBT 0.11 s
-#            Ankara     100/100/96/100  LCP 0.80 s  TBT 0.08 s
-#   desktop  Home       100/100/96/100  LCP 0.21 s  TBT 0.00 s  CLS 0.014
+# Baseline measured on the tree built from main, 2026-12-13, running the three
+# steps below in order. Scores are out of 100; run-to-run noise is a few points
+# and tens of milliseconds.
 #
-# Every run measured CLS 0.000 on the phone pages.
+#   phone timings (performance only)
+#     Home       perf 99   LCP 0.78 s  TBT 0.13 s  CLS 0.000
+#     New Delhi  perf 99   LCP 0.80 s  TBT 0.12 s  CLS 0.000
+#     Beijing    perf 100  LCP 0.92 s  TBT 0.00 s  CLS 0.000
+#     Dublin     perf 100  LCP 0.96 s  TBT 0.00 s  CLS 0.000
+#     Abu Dhabi  perf 100  LCP 0.80 s  TBT 0.04 s  CLS 0.000
+#     Abuja      perf 99   LCP 0.79 s  TBT 0.11 s  CLS 0.000
+#     Ankara     perf 99   LCP 0.79 s  TBT 0.13 s  CLS 0.000
+#   phone quality (all seven pages)
+#     accessibility 100, best practices 96, SEO 100
+#   desktop home (performance only)
+#     perf 100, LCP 0.21 s, TBT 0.00 s, CLS 0.000
 
 on:
   pull_request:
@@ -67,11 +76,11 @@ jobs:
           SITE_ORIGIN: ${{ vars.SITE_ORIGIN || vars.APP_BASE_URL || '' }}
         run: npm run build
 
-      - name: Measure the phone pages
+      - name: Measure the phone timings
         # Keep the assertion exit code, but save the reports first: a red check
-        # still needs its numbers in the artifact and the comment. The phone
-        # results move into a subfolder so the desktop run can collect beside
-        # them without losing them.
+        # still needs its numbers in the artifact and the comment. Each run
+        # moves its results into a subfolder so the next profile can collect
+        # beside them without losing them.
         run: |
           set +e
           rm -rf .lighthouseci
@@ -80,6 +89,18 @@ jobs:
           code=$?
           mkdir -p .lighthouseci/phone
           mv .lighthouseci/lhr-* .lighthouseci/phone/ 2>/dev/null || true
+          exit $code
+
+      - name: Score the phone pages
+        # Accessibility, best practices and SEO only. The timings from this run
+        # are ignored on purpose; see the header comment.
+        run: |
+          set +e
+          npx --no-install lhci collect --config=lighthouserc.quality.cjs
+          npx --no-install lhci assert --config=lighthouserc.quality.cjs
+          code=$?
+          mkdir -p .lighthouseci/quality
+          mv .lighthouseci/lhr-* .lighthouseci/quality/ 2>/dev/null || true
           exit $code
 
       - name: Measure the desktop home page

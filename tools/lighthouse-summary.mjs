@@ -2,19 +2,26 @@
 /**
  * Turn Lighthouse CI results into one Markdown table.
  *
- * The page-speed workflow collects two runs (phone and desktop) into
- * `.lighthouseci/<profile>/`. Lighthouse CI writes one `lhr-*.json` per run;
- * this reads them and prints the score and the four timing numbers that the
- * budget checks. It is the summary the pull request comment and the job
- * summary both use, so a reader sees the numbers without opening an artifact.
+ * The page-speed workflow collects three runs into `.lighthouseci/<profile>/`:
+ *
+ *   phone    seven pages, performance only, one sample each (the timings)
+ *   quality  the same seven pages, accessibility/best-practices/SEO only
+ *   desktop  the home page, performance only
+ *
+ * Lighthouse CI writes one `lhr-*.json` per run; this reads them and prints the
+ * numbers each budget checks. Splitting timing from quality is deliberate: the
+ * quality categories inject axe-core into the page, which inflates blocking
+ * time, so the two are measured apart. It is the summary the pull request
+ * comment and the job summary both use, so a reader sees the numbers without
+ * opening an artifact.
  *
  * Usage:
  *   node tools/lighthouse-summary.mjs
  *   node tools/lighthouse-summary.mjs --out comment.md
  *
- * A plain `npx lhci collect` on the PC writes to `.lighthouseci/` itself, so
- * the phone profile falls back to that directory when the workflow's
- * subfolder is missing.
+ * A plain `npx lhci collect` on the PC writes to `.lighthouseci/` itself, so a
+ * profile with no subfolder falls back to that directory and keeps only the
+ * runs collected with its own settings.
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -34,10 +41,11 @@ const PAGES = new Map([
   ['/ankara-visa-decisions.html', 'Ankara'],
 ]);
 
-const PROFILES = [
-  { dir: 'phone', title: 'Phone (412×823, simulated 4G)', formFactor: 'mobile' },
-  { dir: 'desktop', title: 'Desktop (1350×940, no throttling)', formFactor: 'desktop' },
-];
+const PROFILES = {
+  phone: { dir: 'phone', formFactor: 'mobile', categories: ['performance'] },
+  quality: { dir: 'quality', formFactor: 'mobile', categories: ['accessibility', 'best-practices', 'seo'] },
+  desktop: { dir: 'desktop', formFactor: 'desktop', categories: ['performance'] },
+};
 
 function arg(name) {
   const index = process.argv.indexOf(name);
@@ -58,14 +66,19 @@ function readRunsFrom(dir) {
     .filter(Boolean);
 }
 
+function hasCategories(run, categories) {
+  return categories.every((name) => run.categories && run.categories[name]);
+}
+
 function readRuns(profile) {
   const own = readRunsFrom(path.join(RESULTS, profile.dir));
   if (own.length) return own;
   // A plain local `lhci collect` writes every profile to `.lighthouseci`
-  // itself, so fall back to that directory and keep only the runs collected
-  // with this profile's form factor.
-  return readRunsFrom(RESULTS)
-    .filter((run) => (run.configSettings && run.configSettings.formFactor) === profile.formFactor);
+  // itself, so fall back to that directory and keep only the runs that carry
+  // this profile's categories on its form factor.
+  return readRunsFrom(RESULTS).filter((run) =>
+    (run.configSettings && run.configSettings.formFactor) === profile.formFactor &&
+    hasCategories(run, profile.categories));
 }
 
 function pageName(url) {
@@ -97,40 +110,69 @@ function cell(value) {
   return value === null ? '—' : String(value);
 }
 
-function table(runs) {
-  const lines = [
-    '| Page | Performance | Accessibility | Best practices | SEO | LCP | TBT | CLS |',
-    '| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |',
-  ];
-  const ordered = [...runs].sort((a, b) =>
-    pageName(a.finalDisplayedUrl || a.finalUrl).localeCompare(pageName(b.finalDisplayedUrl || b.finalUrl)));
-  for (const run of ordered) {
-    const url = run.finalDisplayedUrl || run.finalUrl || '';
-    const shift = audit(run, 'cumulative-layout-shift');
-    lines.push([
-      pageName(url),
-      cell(score(run, 'performance')),
-      cell(score(run, 'accessibility')),
-      cell(score(run, 'best-practices')),
-      cell(score(run, 'seo')),
-      ms(audit(run, 'largest-contentful-paint')),
-      ms(audit(run, 'total-blocking-time')),
-      shift === null ? '—' : shift.toFixed(3),
-    ].join(' | ').replace(/^/, '| ').replace(/$/, ' |'));
+function byPage(runs) {
+  const map = new Map();
+  for (const run of runs) {
+    map.set(pageName(run.finalDisplayedUrl || run.finalUrl || ''), run);
   }
-  return lines;
+  return map;
 }
+
+function timingRow(name, run, quality) {
+  return [
+    name,
+    cell(score(run, 'performance')),
+    quality ? cell(score(quality, 'accessibility')) : null,
+    quality ? cell(score(quality, 'best-practices')) : null,
+    quality ? cell(score(quality, 'seo')) : null,
+    ms(audit(run, 'largest-contentful-paint')),
+    ms(audit(run, 'total-blocking-time')),
+    audit(run, 'cumulative-layout-shift') === null ? '—' : audit(run, 'cumulative-layout-shift').toFixed(3),
+  ];
+}
+
+const phoneRuns = readRuns(PROFILES.phone);
+const qualityRuns = readRuns(PROFILES.quality);
+const desktopRuns = readRuns(PROFILES.desktop);
+const qualityByPage = byPage(qualityRuns);
 
 const sections = [];
-let total = 0;
-for (const profile of PROFILES) {
-  const runs = readRuns(profile);
-  if (!runs.length) continue;
-  total += runs.length;
-  sections.push(`**${profile.title}**`, '', ...table(runs), '');
+
+if (phoneRuns.length) {
+  sections.push(
+    '**Phone (412×823, simulated 4G)**',
+    '',
+    '| Page | Performance | Accessibility | Best practices | SEO | LCP | TBT | CLS |',
+    '| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |',
+  );
+  const phoneByPage = byPage(phoneRuns);
+  for (const name of [...phoneByPage.keys()].sort()) {
+    const row = timingRow(name, phoneByPage.get(name), qualityByPage.get(name));
+    sections.push('| ' + row.map((value) => (value === null ? '—' : value)).join(' | ') + ' |');
+  }
+  sections.push('');
 }
 
-if (!total) {
+if (desktopRuns.length) {
+  sections.push(
+    '**Desktop (1350×940, no throttling)**',
+    '',
+    '| Page | Performance | LCP | TBT | CLS |',
+    '| --- | ---: | ---: | ---: | ---: |',
+  );
+  for (const run of desktopRuns) {
+    sections.push('| ' + [
+      pageName(run.finalDisplayedUrl || run.finalUrl || ''),
+      cell(score(run, 'performance')),
+      ms(audit(run, 'largest-contentful-paint')),
+      ms(audit(run, 'total-blocking-time')),
+      audit(run, 'cumulative-layout-shift') === null ? '—' : audit(run, 'cumulative-layout-shift').toFixed(3),
+    ].join(' | ') + ' |');
+  }
+  sections.push('');
+}
+
+if (!sections.length) {
   console.error('No Lighthouse results found under .lighthouseci/. Run the collect step first.');
   process.exit(1);
 }
@@ -141,7 +183,8 @@ const markdown = [
   'Lighthouse CI ran against the built tree (`.pages-dist`), the same files this deploy uploads.',
   'Scores are out of 100. Budgets: performance needs 85 or more, accessibility, best practices and SEO',
   'need 90 or more, largest contentful paint must stay under 4.0 s, total blocking time under 600 ms,',
-  'and layout shift under 0.1.',
+  'and layout shift under 0.1. Timings come from a performance-only run, so the quality audits do not',
+  'count as page work.',
   '',
   ...sections,
 ].join('\n').trimEnd() + '\n';
@@ -149,7 +192,7 @@ const markdown = [
 const out = arg('--out');
 if (out) {
   fs.writeFileSync(path.resolve(ROOT, out), markdown);
-  console.log(`Wrote ${out} (${total} run(s)).`);
+  console.log(`Wrote ${out}.`);
 } else {
   console.log(markdown);
 }
