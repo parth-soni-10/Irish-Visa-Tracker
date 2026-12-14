@@ -90,7 +90,7 @@ test("office pages carry unique crawl metadata and working schema (+2 more)", as
   for (const page of PAGES) {
     const html = await read(page.file);
     assert.match(html, new RegExp(`<title>[^<]*${page.name}[^<]*</title>`), page.file);
-    assert.match(html, new RegExp(`<title>${page.name} Irish visa decision list — [\\d,]+ \\d{1,2} [A-Z][a-z]{2} \\d{4}</title>`), page.file);
+    assert.match(html, new RegExp(`<title>${page.name} Irish visa decision list — (?:[\\d.]+% refused|[\\d,]+ decisions, no firm rate)</title>`), page.file);
     assert.match(html, new RegExp(`<h1>[^<]*${page.name}[^<]*</h1>`), page.file);
     assert.match(html, /<section class="page-answer"/, page.file);
     assert.match(html, /What this page answers/, page.file);
@@ -206,7 +206,7 @@ test("office page titles and latest-file FAQ follow current report dates", async
 
     const html = await read(page.file);
     const reportDate = longDate(current.report_date);
-    const title = officeTitle(page.slug, current.report_date, current.decisions);
+    const title = officeTitle(page.slug, current.report_date, current.decisions, current.refused);
     const kind = officeFileKind(page.slug);
     const answer = `The latest official ${kind} is dated ${reportDate} and contains ` +
       `${Number(current.decisions).toLocaleString("en-IE")} decisions: ` +

@@ -21,6 +21,7 @@ import { scopeTableHeaders } from './html-tables.mjs';
 import { SITE_ORIGIN } from './site-config.mjs';
 import { longDate, SNAPSHOT_OFFICES } from './freshness.mjs';
 import { OFFICE_SEO, officeTitle, officeDescription } from './office-seo.mjs';
+import { refusalFigure } from './office-refusal.mjs';
 import { breadcrumbNav } from './breadcrumbs.mjs';
 import { deriveOfficeHistory, officeFileKind, summarizeDecisions } from './office-history.mjs';
 
@@ -612,6 +613,33 @@ function stats(office) {
       </div>`;
 }
 
+const refusalFor = (office) => refusalFigure({
+  slug: office.slug,
+  decisions: office.fallback.decisions,
+  refused: office.fallback.refused,
+  latest: office.fallback.latest,
+});
+
+/**
+ * The office's own refusal rate in the first screen: decisions, refused, the
+ * rate and the report month, built only from the stored list. A small list is
+ * named as too small instead of being given a firm rate.
+ */
+function refusalBlock(office) {
+  const r = refusalFor(office);
+  return `<section class="office-refusal" aria-labelledby="${office.slug}-refusal-title">
+      <h2 id="${office.slug}-refusal-title">Refusal rate in the newest ${office.name} list</h2>
+      <div class="status-grid">
+        <div class="status-card"><span class="status-kicker">Refusal rate</span><strong data-office="refusal-rate">${r.rateText}</strong><span>of published decisions</span></div>
+        <div class="status-card"><span class="status-kicker">Decisions</span><strong data-office="decisions">${r.total.toLocaleString('en-IE')}</strong><span>in the latest list</span></div>
+        <div class="status-card"><span class="status-kicker">Refused</span><strong data-office="refused">${r.refused.toLocaleString('en-IE')}</strong><span>published rows</span></div>
+        <div class="status-card"><span class="status-kicker">Month</span><strong data-office="refusal-month">${esc(r.month)}</strong><span>report month</span></div>
+      </div>
+      <p class="small-note"><strong>Not an approval rate.</strong> A refusal rate is not the chance that a person is refused. It counts the published decisions in the list, not one application. <span data-office="refusal-sample">${esc(r.sample)}</span></p>
+      <p class="small-note" data-office="refusal-scope">${esc(r.scope)}</p>
+    </section>`;
+}
+
 function officeChecksum(slug) {
   try {
     const data = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', `embassy-${slug}.json`), 'utf8'));
@@ -848,7 +876,7 @@ function answerBlock(office) {
 
 function render(office) {
   const f = office.fallback;
-  const pageTitle = officeTitle(office.slug, f.latest, f.decisions);
+  const pageTitle = officeTitle(office.slug, f.latest, f.decisions, f.refused);
   const seoDescription = officeDescription(office.slug, f.latest, f.decisions, f.approved, f.refused);
   return `<!DOCTYPE html>
 <html lang="en">
@@ -895,8 +923,10 @@ ${schemaFor(office)}
     ])}
     <p class="page-kicker">${office.kicker}</p>
     <h1>${office.h1}</h1>
-    <p class="page-subhead">${office.subhead}</p>
+    <p class="page-subhead"><span data-office="refusal-line">${esc(refusalFor(office).line)}</span> ${office.subhead}.</p>
     <p class="page-meta">Independent and unofficial &bull; Not immigration advice &bull; By <a href="/about">Parth Soni</a> &bull; Last reviewed: <time datetime="${reviewedDate(office.route)}">${longDate(reviewedDate(office.route))}</time></p>
+
+    ${refusalBlock(office)}
 
     ${latestListTable(office)}
 

@@ -40,6 +40,7 @@ import { withInlineStyleHashes } from './csp-headers.mjs';
 import { cspModuleSource, findBlockedInlineStyles, styleHashesInHeaders } from './csp-inline-styles.mjs';
 import { auditDiscovery } from './audit-discovery.mjs';
 import { officeTitle, officeDescription, compactDate } from './office-seo.mjs';
+import { refusalFigure } from './office-refusal.mjs';
 import { reportSource } from './report-sources.mjs';
 import { wrapPageCoversInDir } from './page-cover.mjs';
 import { transformSync } from 'esbuild';
@@ -1496,8 +1497,14 @@ export function injectOfficePages(options = {}) {
     const checkedHTML = canonical
       ? timeHTML(canonical.last_success_at || canonical.checked_at)
       : escapeHtml(checked);
+    const refusal = refusalFigure({ slug: office.slug, decisions, refused, latest: latestDate });
     const fields = {
       'latest-date': latest,
+      'refusal-rate': escapeHtml(refusal.rateText),
+      'refusal-month': escapeHtml(refusal.month),
+      'refusal-sample': escapeHtml(refusal.sample),
+      'refusal-scope': escapeHtml(refusal.scope),
+      'refusal-line': escapeHtml(refusal.line),
       'checked-date': checkedHTML,
       decisions: decisions.toLocaleString('en-IE'),
       approved: approved.toLocaleString('en-IE'),
@@ -1552,7 +1559,7 @@ export function injectOfficePages(options = {}) {
       ankara: 'Türkiye, Azerbaijan and Saudi residents',
       dublin: 'Pakistan and transferred applications',
     }[office.slug] || 'its published applications';
-    const seoTitle = officeTitle(office.slug, latestDate, decisions) || `${office.name} visa decisions — ${decisions.toLocaleString('en-IE')} — ${latest}`;
+    const seoTitle = officeTitle(office.slug, latestDate, decisions, refused) || `${office.name} visa decisions — ${decisions.toLocaleString('en-IE')} — ${latest}`;
     const seoDescription = officeDescription(office.slug, latestDate, decisions, approved, refused)
       || `The ${office.name} ${isSnapshot ? 'snapshot' : 'file'} for ${latest} lists ${decisions.toLocaleString('en-IE')} decisions: ${approved.toLocaleString('en-IE')} approved and ${refused.toLocaleString('en-IE')} refused. Not an approval rate.`;
     html = html.replace(/<title>[\s\S]*?<\/title>/i, `<title>${escapeHtml(seoTitle)}</title>`);
