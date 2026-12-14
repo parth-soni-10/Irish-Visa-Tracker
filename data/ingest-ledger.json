@@ -4919,6 +4919,21 @@
       "details": null
     },
     {
+      "id": "d5093556-1053-4655-83db-add491a95419",
+      "stream": "stamp-1g",
+      "office": null,
+      "attempted_at": "2026-12-14T11:27:35.928Z",
+      "source_url": "https://www.irishimmigration.ie/processing-times-and-decisions/",
+      "artifact_sha256": null,
+      "parser_version": null,
+      "outcome": "success",
+      "reason": null,
+      "actor": "parth-soni-10",
+      "run_url": null,
+      "report_date": null,
+      "details": null
+    },
+    {
       "id": "de443202-888c-4cef-a6a0-ba24baa72ae2",
       "stream": "embassy-ingest",
       "office": "new-delhi",
