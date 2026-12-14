@@ -53,6 +53,8 @@
 /seasonal/holiday-season.html /seasonal#holiday-season 301
 /community-timelines /wait-times 301
 /community-timelines.html /wait-times 301
+# The accuracy page is served by the Function; the static shell is not a page.
+/accuracy.html /accuracy 301
 
 # Pakistan has too few Dublin rows for a country page; the country list says so.
 /pakistan-visa-decisions /check#by-country 301

@@ -600,7 +600,7 @@ ${monthlySchemaBlock(report, route, title, description)}
       <p class="note">Every month is rebuilt from the official files, so a correction or a late report can change a figure quoted from an earlier copy.</p>
       <p><a class="button" href="/monthly-report?utm_source=monthly_archive&amp;utm_medium=referral&amp;utm_campaign=monthly_report">Open the latest report</a></p>
     </section>
-    <p class="note"><a href="/monthly-report">Latest monthly report</a> · <a href="/api/reports/monthly?month=${report.month}">Download this month’s JSON</a> · <a href="/data">Open data</a></p>
+    <p class="note"><a href="/monthly-report">Latest monthly report</a> · <a href="/api/reports/monthly?month=${report.month}">Download this month’s JSON</a> · <a href="/accuracy">How accurate is the site’s wait estimate?</a> · <a href="/data">Open data</a></p>
     ${freshnessFooterHTML(freshness)}
   </main>
   <!-- site-footer:start -->

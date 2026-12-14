@@ -89,6 +89,7 @@ export const LEGACY_REDIRECTS = new Map([
   ["/search-coverage", "/status"],
   ["/search-coverage.html", "/status"],
   ["/community-timelines", "/wait-times"],
+  ["/accuracy.html", "/accuracy"],
   // Pakistan has too few Dublin rows for a country page; the country list says so.
   ["/pakistan-visa-decisions", "/check#by-country"],
   ["/pakistan-visa-decisions.html", "/check#by-country"],
@@ -529,6 +530,13 @@ async function handleRequest(request, env, ctx) {
   if ((request.method === "GET" || request.method === "HEAD") && pathname === "/check") {
     const { checkPageResponse } = await import("./_check-page.js");
     return addSecurityHeaders(await checkPageResponse(request, env));
+  }
+
+  // How often the site's wait estimate covered a reported wait. The table is
+  // written into the served HTML, so it works with JavaScript off.
+  if ((request.method === "GET" || request.method === "HEAD") && pathname === "/accuracy") {
+    const { accuracyPageResponse } = await import("./_accuracy-page.js");
+    return addSecurityHeaders(await accuracyPageResponse(request, env));
   }
 
   // Health check endpoint (no rate limiting)
