@@ -39,9 +39,20 @@ test('office and country titles and descriptions fit the search-result limits', 
     assert.ok(description.length > 0 && description.length <= 155, `${file}: description is ${description.length} characters`);
     assert.match(description, /not an approval rate/i, `${file}: description lacks the limit`);
   }
-  for (const { file, title, description } of entries.filter((entry) => entry.file !== 'south-africa-visa-decisions.html')) {
+  const COUNTRY_FILES = new Set([
+    'india-visa-decisions.html', 'bangladesh-visa-decisions.html', 'nepal-visa-decisions.html',
+    'sri-lanka-visa-decisions.html', 'nigeria-visa-decisions.html',
+  ]);
+  for (const { file, title, description } of entries.filter((entry) => !COUNTRY_FILES.has(entry.file) && entry.file !== 'south-africa-visa-decisions.html')) {
     assert.match(title, /\d[\d,]*/, `${file}: title lacks a count`);
     assert.match(description, /\d[\d,]*/, `${file}: description lacks a count`);
+    assert.match(`${title} ${description}`, /(?:Dec|December) 2026/, `${file}: snippet lacks the newest date`);
+  }
+  for (const { file, title, description } of entries.filter((entry) => COUNTRY_FILES.has(entry.file))) {
+    assert.doesNotMatch(title, /\d[\d,]*/, `${file}: title still carries a figure`);
+    assert.match(title, /no count by nationality/, `${file}: title does not say the files lack a country count`);
+    assert.match(description, /\d[\d,]*/, `${file}: description lacks the office count`);
+    assert.match(description, /not an? .* count/i, `${file}: description does not separate the office count`);
     assert.match(`${title} ${description}`, /(?:Dec|December) 2026/, `${file}: snippet lacks the newest date`);
   }
   const southAfrica = entries.find((entry) => entry.file === 'south-africa-visa-decisions.html');

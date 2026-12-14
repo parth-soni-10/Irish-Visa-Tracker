@@ -158,8 +158,9 @@ test('Bangladesh, Nepal and Sri Lanka pages follow the New Delhi file and claim 
     const description = html.match(/<meta name="description" content="([^"]+)"/)?.[1] || '';
     assert.ok(title.length > 0 && title.length <= 60, `${country} title is ${title.length} characters`);
     assert.ok(description.length > 0 && description.length <= 155, `${country} description is ${description.length} characters`);
-    assert.ok(title.includes(count), `${country} title lacks the count`);
-    assert.ok(description.includes(count), `${country} description lacks the count`);
+    assert.ok(title.includes('no count by nationality'), `${country} title does not say the files lack a country count`);
+    assert.doesNotMatch(title, /\d[\d,]*/, `${country} title still carries a figure`);
+    assert.ok(description.includes(count), `${country} description lacks the office count`);
     assert.ok(`${title} ${description}`.includes(date), `${country} snippet lacks the file date`);
     assert.match(`${title} ${description}`, /New Delhi/, `${country} snippet lacks the office`);
   }

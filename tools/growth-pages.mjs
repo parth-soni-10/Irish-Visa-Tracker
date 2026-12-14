@@ -917,13 +917,13 @@ function countryDecisionPage(config, data) {
   const date = iso(office.report_date);
   const sourceFile = httpUrl(office.source_file);
   const sourceUrl = httpUrl(office.source_url);
-  const title = `${config.country} Irish visa decision list: ${decisions.toLocaleString('en-IE')}, ${shortDate(date)}`;
-  // The office figure is real. The country split does not exist in the file, so
-  // a framed page names the office first and never implies a country count.
+  // The files do not record nationality, so the title must not promise a
+  // country count. The page and the description name the office whose figure
+  // the files actually publish.
+  const title = `${config.country} Irish visa decisions: no count by nationality`;
   const heading = config.h1 || `${config.country} visa decisions`;
-  const description = config.officeFramed
-    ? `The New Delhi decision list for ${longDate(date)} has ${decisions.toLocaleString('en-IE')} decisions for ${config.coverageCount} countries. It is not a ${config.country} count. Not an approval rate.`
-    : `${config.country} uses ${config.officeName}. Its decision list for ${longDate(date)} has ${decisions.toLocaleString('en-IE')} decisions for ${config.coverageCount} countries, not a count for ${config.country} alone. Not an approval rate.`;
+  const countryArticle = /^[aeiou]/i.test(config.country) ? 'an' : 'a';
+  const description = `No count by nationality. ${config.country} uses the ${config.officeName} office: ${decisions.toLocaleString('en-IE')} decisions on ${longDate(date)}. Not ${countryArticle} ${config.country} count. Not an approval rate.`;
   const scope = config.officeFramed
     ? `    <p class="country-office-scope">This page is about the ${esc(config.officeName)} office, which serves ${esc(config.country)}. It is not a count of applicants from ${esc(config.country)}.</p>\n`
     : '';
@@ -936,6 +936,12 @@ ${scope}    <section class="page-answer page-answer-top">
       <p>${esc(config.officeName)} covers ${esc(config.coverage)}. Each published row has an application number and one outcome. The file does not record nationality or country. So ${decisions.toLocaleString('en-IE')} is the office's published count, not a count for ${esc(config.country)} alone.</p>
       <p>This is not an approval rate or a promise of an outcome.</p>
       <p class="answer-links"><a href="${config.officeRoute}">${esc(config.officeName)} office page — latest file and counts</a> <a href="/approval-list">What an approval list means</a></p>
+    </section>
+    <section>
+      <h2>What the data does and does not say</h2>
+      <p>The published files do not record nationality. They do not say how many people from ${esc(config.country)} were approved or refused.</p>
+      <p>Applications from ${esc(config.country)} are handled by the ${esc(config.officeName)} office. The latest ${esc(config.officeName)} file is dated ${longDate(date)} and has ${decisions.toLocaleString('en-IE')} decisions. That is the office's count, not ${countryArticle} ${esc(config.country)} count.</p>
+      <p>The file shows outcomes for the office. It does not show the applicant's country, visa type or a reason for the decision.</p>
     </section>
     <!-- first-paint:end -->
     <div class="status-grid">
