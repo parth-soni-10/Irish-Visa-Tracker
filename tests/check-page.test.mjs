@@ -8,6 +8,15 @@ import { checkAnswer, checkPageResponse, classifyQuery, parseDate } from '../fun
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const read = (file) => fs.readFileSync(path.join(ROOT, file), 'utf8');
+const longDate = (value) => new Intl.DateTimeFormat('en-IE', {
+  day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC',
+}).format(new Date(`${value}T00:00:00Z`));
+// The check page reads the latest office file, where New Delhi restates each
+// application against the current report date. Read the same file instead of
+// pinning one report date that moves with every official publication.
+const newDelhi = JSON.parse(read('data/embassy-new-delhi.json'));
+const numberRow = newDelhi.decisions.find((row) => String(row.number) === '48850812');
+assert.ok(numberRow, 'fixture application 48850812 is missing from the New Delhi file');
 
 // The page reads its data and its HTML through the Pages asset binding.
 const env = {
@@ -41,8 +50,8 @@ test('one box classifies a number, a date and a name', () => {
 
 test('a decided number gives one dated answer from the stored files', async () => {
   const html = await ask('48850812');
-  assert.match(html, /Decided on 10 December 2026\./);
-  assert.match(html, /Approved|Refused/);
+  assert.match(html, new RegExp(`Decided on ${longDate(numberRow.date)}\\.`));
+  assert.match(html, new RegExp(`<strong>${numberRow.decision}</strong>`));
   assert.doesNotMatch(html, /chance|odds|guarantee/i);
 });
 
@@ -58,7 +67,8 @@ test('a country names its office and an unknown name says there is no match', as
 });
 
 test('a date gives the office counts for that day', async () => {
-  assert.match(await ask('2026-12-10'), /10 December 2026: [\d,]+ decisions\./);
+  const date = newDelhi.report_date;
+  assert.match(await ask(date), new RegExp(`${longDate(date)}: [\\d,]+ decisions\\.`));
 });
 
 test('the answer is in the served HTML, not only in script', async () => {
@@ -66,8 +76,8 @@ test('the answer is in the served HTML, not only in script', async () => {
   assert.equal(response.status, 200);
   assert.equal(response.headers.get('content-type'), 'text/html; charset=utf-8');
   const html = await response.text();
-  assert.match(html, /Decided on 10 December 2026\./);
-  assert.match(html, /id="check-answer"[\s\S]*Decided on 10 December 2026\.[\s\S]*<\/div>/);
+  assert.match(html, new RegExp(`Decided on ${longDate(numberRow.date)}\\.`));
+  assert.match(html, new RegExp(`id="check-answer"[\\s\\S]*Decided on ${longDate(numberRow.date)}\\.[\\s\\S]*<\\/div>`));
   assert.match(html, /id="check-q"[^>]*value="48850812"/);
   assert.doesNotMatch(html, /<meta name="robots" content="noindex"/);
 });
