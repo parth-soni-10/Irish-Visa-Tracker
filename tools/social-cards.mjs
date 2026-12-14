@@ -10,6 +10,11 @@
  *
  *   node tools/social-cards.mjs --write   # refresh checked-in cards
  *   node tools/social-cards.mjs           # build cards into .pages-dist
+ *
+ * Each office card records the figures it was drawn from in a PNG text chunk.
+ * tools/verify-social-cards.mjs reads that record back and compares it with
+ * the figures the site serves, so a card left behind by a data change fails
+ * the refresh job instead of shipping stale numbers.
  */
 
 import fs from 'node:fs';
@@ -32,6 +37,7 @@ function getCanvasFactory() {
 import { buildMonthlyReport } from '../functions/report-data.js';
 import { loadMonthlyData } from './monthly-pages.mjs';
 import { SITE_ORIGIN } from './site-config.mjs';
+import { addTextChunk, readTextChunk } from './png-text.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const SITE = SITE_ORIGIN;
@@ -42,6 +48,38 @@ const HEIGHT = 630;
 
 const num = (value) => Number(value || 0).toLocaleString('en-IE');
 const pct = (value) => `${Number(value || 0).toFixed(1)}%`;
+
+/** The PNG text keyword that carries an office card's figures. */
+export const CARD_FIGURES_KEYWORD = 'IrishVisaTracker';
+
+/** The figures an office card is drawn from, in the form it records them. */
+export function officeCardFigures(office) {
+  return {
+    office: String(office?.slug || ''),
+    name: String(office?.name || ''),
+    report_date: String(office?.report_date || '').slice(0, 10),
+    decisions: Number(office?.decisions || 0),
+    approved: Number(office?.approved || 0),
+    refused: Number(office?.refused || 0),
+  };
+}
+
+/** Draw the figures into the card and record them in the same buffer. */
+export function embedOfficeFigures(png, office) {
+  return addTextChunk(png, CARD_FIGURES_KEYWORD, JSON.stringify(officeCardFigures(office)));
+}
+
+/** The figures a card was drawn from, or null when it records none. */
+export function readCardFigures(png) {
+  const text = readTextChunk(png, CARD_FIGURES_KEYWORD);
+  if (!text) return null;
+  try {
+    const parsed = JSON.parse(text);
+    return parsed && typeof parsed === 'object' ? parsed : null;
+  } catch {
+    return null;
+  }
+}
 
 function longDate(iso) {
   const raw = String(iso || '').slice(0, 10);
@@ -86,26 +124,26 @@ function background(ctx) {
 
 function footer(ctx) {
   ctx.fillStyle = 'rgba(255,255,255,0.66)';
-  ctx.font = '500 20px "Segoe UI", Arial, sans-serif';
+  ctx.font = '500 20px "Liberation Sans", "Segoe UI", Arial, sans-serif';
   ctx.fillText('Independent and unofficial  ·  not immigration advice', 72, 566);
   ctx.textAlign = 'right';
   ctx.fillStyle = 'rgba(255,255,255,0.85)';
-  ctx.font = '600 20px "Segoe UI", Arial, sans-serif';
+  ctx.font = '600 20px "Liberation Sans", "Segoe UI", Arial, sans-serif';
   ctx.fillText(SITE.replace(/^https?:\/\//, ''), WIDTH - 72, 566);
   ctx.textAlign = 'left';
 }
 
 function brand(ctx, kicker) {
   ctx.fillStyle = '#a7f3d0';
-  ctx.font = '700 20px "Segoe UI", Arial, sans-serif';
+  ctx.font = '700 20px "Liberation Sans", "Segoe UI", Arial, sans-serif';
   ctx.fillText(kicker.toUpperCase(), 72, 76);
   ctx.fillStyle = '#ffffff';
-  ctx.font = '700 26px "Segoe UI", Arial, sans-serif';
+  ctx.font = '700 26px "Liberation Sans", "Segoe UI", Arial, sans-serif';
   ctx.fillText('Irish Visa Decision Tracker', 72, 112);
 }
 
 function pill(ctx, text, x, y) {
-  ctx.font = '700 24px "Segoe UI", Arial, sans-serif';
+  ctx.font = '700 24px "Liberation Sans", "Segoe UI", Arial, sans-serif';
   const width = ctx.measureText(text).width + 44;
   ctx.fillStyle = 'rgba(52, 211, 153, 0.18)';
   roundRect(ctx, x, y, width, 48, 24);
@@ -117,7 +155,7 @@ function pill(ctx, text, x, y) {
   ctx.fillText(text, x + 22, y + 32);
 }
 
-function fitFont(ctx, text, maxWidth, start, weight = '700', family = '"Segoe UI", Arial, sans-serif') {
+function fitFont(ctx, text, maxWidth, start, weight = '700', family = '"Liberation Sans", "Segoe UI", Arial, sans-serif') {
   let size = start;
   do {
     ctx.font = `${weight} ${size}px ${family}`;
@@ -137,29 +175,29 @@ function drawOfficeCard(office) {
 
   ctx.fillStyle = '#ffffff';
   const nameSize = fitFont(ctx, office.name, 980, 76);
-  ctx.font = `700 ${nameSize}px "Segoe UI", Arial, sans-serif`;
+  ctx.font = `700 ${nameSize}px "Liberation Sans", "Segoe UI", Arial, sans-serif`;
   ctx.fillText(office.name, 72, 232);
 
   ctx.fillStyle = '#a7f3d0';
-  ctx.font = '600 28px "Segoe UI", Arial, sans-serif';
+  ctx.font = '600 28px "Liberation Sans", "Segoe UI", Arial, sans-serif';
   ctx.fillText(longDate(office.report_date), 72, 286);
 
   ctx.fillStyle = '#ffffff';
-  ctx.font = '800 108px "Segoe UI", Arial, sans-serif';
+  ctx.font = '800 108px "Liberation Sans", "Segoe UI", Arial, sans-serif';
   ctx.fillText(num(office.decisions), 72, 414);
   ctx.fillStyle = 'rgba(255,255,255,0.72)';
-  ctx.font = '500 26px "Segoe UI", Arial, sans-serif';
+  ctx.font = '500 26px "Liberation Sans", "Segoe UI", Arial, sans-serif';
   const countWidth = ctx.measureText(`${num(office.decisions)}`).width;
   ctx.fillText('decisions in the latest file', 72 + Math.max(360, countWidth + 24), 410);
 
   const rate = office.decisions ? pct((Number(office.approved) / Number(office.decisions)) * 100) : '—';
   pill(ctx, `${rate} approved`, 72, 452);
   ctx.fillStyle = 'rgba(255,255,255,0.76)';
-  ctx.font = '500 24px "Segoe UI", Arial, sans-serif';
+  ctx.font = '500 24px "Liberation Sans", "Segoe UI", Arial, sans-serif';
   ctx.fillText(`${num(office.approved)} approved  ·  ${num(office.refused)} refused`, 72, 536);
 
   footer(ctx);
-  return canvas.toBuffer('image/png');
+  return embedOfficeFigures(canvas.toBuffer('image/png'), office);
 }
 
 function drawMonthCard(report) {
@@ -171,23 +209,23 @@ function drawMonthCard(report) {
   brand(ctx, 'Monthly report');
 
   ctx.fillStyle = '#ffffff';
-  ctx.font = '700 70px "Segoe UI", Arial, sans-serif';
+  ctx.font = '700 70px "Liberation Sans", "Segoe UI", Arial, sans-serif';
   ctx.fillText(monthLabel(report.month), 72, 232);
 
   ctx.fillStyle = '#a7f3d0';
-  ctx.font = '600 28px "Segoe UI", Arial, sans-serif';
+  ctx.font = '600 28px "Liberation Sans", "Segoe UI", Arial, sans-serif';
   ctx.fillText('Dated decisions in the published files', 72, 282);
 
   ctx.fillStyle = '#ffffff';
-  ctx.font = '800 108px "Segoe UI", Arial, sans-serif';
+  ctx.font = '800 108px "Liberation Sans", "Segoe UI", Arial, sans-serif';
   ctx.fillText(num(report.totals.total), 72, 414);
   ctx.fillStyle = 'rgba(255,255,255,0.72)';
-  ctx.font = '500 26px "Segoe UI", Arial, sans-serif';
+  ctx.font = '500 26px "Liberation Sans", "Segoe UI", Arial, sans-serif';
   ctx.fillText('dated decisions this month', 72 + Math.max(320, ctx.measureText(num(report.totals.total)).width + 24), 410);
 
   pill(ctx, `${pct(report.totals.approval_rate)} approved`, 72, 452);
   ctx.fillStyle = 'rgba(255,255,255,0.76)';
-  ctx.font = '500 24px "Segoe UI", Arial, sans-serif';
+  ctx.font = '500 24px "Liberation Sans", "Segoe UI", Arial, sans-serif';
   ctx.fillText(`${num(report.totals.approved)} approved  ·  ${num(report.totals.refused)} refused`, 72, 536);
 
   footer(ctx);
@@ -223,17 +261,17 @@ export function drawSurfaceCard(surface) {
 
   ctx.fillStyle = '#ffffff';
   const size = fitFont(ctx, surface.title, 1010, 84);
-  ctx.font = `700 ${size}px "Segoe UI", Arial, sans-serif`;
+  ctx.font = `700 ${size}px "Liberation Sans", "Segoe UI", Arial, sans-serif`;
   ctx.fillText(surface.title, 72, 262);
 
   ctx.fillStyle = '#a7f3d0';
-  ctx.font = '600 28px "Segoe UI", Arial, sans-serif';
+  ctx.font = '600 28px "Liberation Sans", "Segoe UI", Arial, sans-serif';
   ctx.fillText(surface.subtitle, 72, 320);
 
   if (surface.badge) pill(ctx, surface.badge, 72, 400);
 
   ctx.fillStyle = 'rgba(255,255,255,0.76)';
-  ctx.font = '500 24px "Segoe UI", Arial, sans-serif';
+  ctx.font = '500 24px "Liberation Sans", "Segoe UI", Arial, sans-serif';
   ctx.fillText(surface.note || '', 72, 520);
 
   footer(ctx);
