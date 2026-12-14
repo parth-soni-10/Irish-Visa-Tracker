@@ -943,6 +943,8 @@ ${schemaFor(office)}
 
     <p class="office-when"><a class="btn primary" href="/when-will-i-hear-${office.slug}">When will I hear from ${office.name}?</a> <span class="small-note">Official time, recorded history, four-week output and a date calculator.</span></p>
 
+    <p class="small-note"><a href="/visa-list-dates.ics">Next list dates calendar (.ics)</a> — one all-day event per office with a known schedule; Beijing has no fixed date, so it has no event.</p>
+
     <p class="small-note">${content(office.historyHtml, f)}</p>
 
     <section id="what-changed">
