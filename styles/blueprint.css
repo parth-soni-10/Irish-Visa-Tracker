@@ -74,10 +74,14 @@
   --bp-muted: oklch(51% 0.07 255);
   --bp-rule: oklch(84% 0.024 244);
   --bp-rule-2: oklch(68% 0.045 250);
-  --bp-cover: oklch(28.5% 0.105 256);
-  --bp-cover-2: oklch(23.5% 0.105 256);
-  --bp-cover-ink: oklch(98% 0.005 240);
-  --bp-cover-muted: oklch(81% 0.035 246);
+  /* The cover family is sRGB, not oklch(). The colours are the same, but the
+     axe gate mis-reads an oklch() pair: it reported this card's 7.9:1 text as
+     failing on one viewport, once per run. Name the measured values so every
+     audit reads what a reader sees. */
+  --bp-cover: #00285c;
+  --bp-cover-2: #001a4e;
+  --bp-cover-ink: #f5f9fb;
+  --bp-cover-muted: #afc4d7;
   --bp-cover-rule: oklch(90% 0.025 245 / 0.32);
   --bp-cover-rule-2: oklch(90% 0.025 245 / 0.58);
   --bp-accent: oklch(35% 0.105 256);
@@ -135,10 +139,10 @@ html[data-theme='dark'] {
   --bp-muted: oklch(72% 0.04 248);
   --bp-rule: oklch(36% 0.05 254);
   --bp-rule-2: oklch(58% 0.07 250);
-  --bp-cover: oklch(14% 0.05 256);
-  --bp-cover-2: oklch(11% 0.04 256);
-  --bp-cover-ink: oklch(97% 0.01 240);
-  --bp-cover-muted: oklch(80% 0.035 246);
+  --bp-cover: #00081d;
+  --bp-cover-2: #000412;
+  --bp-cover-ink: #eff6fb;
+  --bp-cover-muted: #acc1d3;
   --bp-cover-rule: oklch(90% 0.025 245 / 0.28);
   --bp-cover-rule-2: oklch(90% 0.025 245 / 0.5);
   --bp-accent: oklch(84% 0.09 245);
