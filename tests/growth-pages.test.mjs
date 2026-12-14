@@ -247,7 +247,7 @@ test("IndexNow covers report permalinks, date pages and growth pages without dup
   for (const retired of ['/all-pages', '/press', '/after-approval', '/after-refusal']) {
     assert.ok(!urls.some((url) => url.endsWith(retired)), `IndexNow must not include retired ${retired}`);
   }
-  assert.ok(urls.includes('https://irishvisaupdatetracker.pages.dev/check'));
+  assert.ok(urls.some((url) => url === 'https://irishvisaupdatetracker.pages.dev/check'));
   assert.ok(urls.includes('https://irishvisaupdatetracker.pages.dev/irish-visa-decisions-today'));
   assert.ok(urls.includes('https://irishvisaupdatetracker.pages.dev/vfs-tracking'));
   assert.ok(urls.includes('https://irishvisaupdatetracker.pages.dev/help'));
