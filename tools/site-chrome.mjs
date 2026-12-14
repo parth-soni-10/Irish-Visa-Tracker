@@ -217,6 +217,7 @@ export const PAGES = [
   { file: 'visa-processing-times.html', route: '/visa-processing-times', current: '/visa-processing-times', skip: 'content' },
   { file: 'refusal-reasons.html', route: '/refusal-reasons', current: null, skip: 'content' },
   { file: 'wait-times.html', route: '/wait-times', current: null, skip: 'content' },
+  { file: 'accuracy.html', route: '/accuracy', current: null, skip: 'content' },
   { file: 'seasonal.html', route: '/seasonal', current: null, skip: 'content' },
   { file: 'check.html', route: '/check', current: null, skip: 'content' },
   { file: 'how-to-read-irish-visa-decision-list.html', route: '/how-to-read-irish-visa-decision-list', current: null, skip: 'content' },

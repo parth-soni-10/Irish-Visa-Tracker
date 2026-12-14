@@ -756,4 +756,8 @@
     <loc>https://irishvisaupdatetracker.pages.dev/check</loc>
     <lastmod>2026-12-12</lastmod>
   </url>
+  <url>
+    <loc>https://irishvisaupdatetracker.pages.dev/accuracy</loc>
+    <lastmod>2026-12-12</lastmod>
+  </url>
 </urlset>

@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>How accurate is the wait estimate? | Irish Visa Decision Tracker</title>
+  <meta name="description" content="How many community-reported Irish visa cases got a decision within the site's wait estimate, by office and month. Base counts shown.">
+  <link rel="canonical" href="https://irishvisaupdatetracker.pages.dev/accuracy">
+  <link rel="manifest" href="/manifest.json">
+  <link rel="describedby" href="/llms.txt" type="text/plain">
+  <meta name="theme-color" content="#ffffff">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="How accurate is the wait estimate? | Irish Visa Decision Tracker">
+  <meta property="og:description" content="How many community-reported Irish visa cases got a decision within the site's wait estimate, by office and month. Base counts shown.">
+  <meta property="og:url" content="https://irishvisaupdatetracker.pages.dev/accuracy">
+  <meta property="og:image" content="https://irishvisaupdatetracker.pages.dev/assets/social/surface-wait-times.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="How accurate is the wait estimate? | Irish Visa Decision Tracker">
+  <meta name="twitter:description" content="Community-reported cases compared with the site's wait estimate, by office and month. Base counts and limits shown.">
+  <meta name="twitter:image" content="https://irishvisaupdatetracker.pages.dev/assets/social/surface-wait-times.png">
+  <link rel="icon" href="/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="stylesheet" href="/pages.css">
+  <link rel="stylesheet" href="/site-chrome.css">
+  <link rel="stylesheet" href="/styles/blueprint.css">
+  <link rel="stylesheet" href="/styles/monthly-report.css">
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebPage",
+  "name": "How accurate is the site's wait estimate?",
+  "url": "https://irishvisaupdatetracker.pages.dev/accuracy",
+  "description": "Community-reported Irish visa cases compared with the site's published wait estimate, by office and month.",
+  "isAccessibleForFree": true,
+  "inLanguage": "en",
+  "author": {
+    "@type": "Person",
+    "name": "Parth Soni",
+    "url": "https://irishvisaupdatetracker.pages.dev/about"
+  },
+  "dateModified": "2026-12-14"
+}
+  </script>
+</head>
+<body>
+  <!-- site-chrome:start -->
+  <a class="skip-link" href="#main-content">Skip to content</a>
+  <header class="sitebar">
+    <div class="sitebar-inner">
+      <a class="brand" href="/" aria-label="Irish Visa Decision Tracker home">
+        <img src="/icon.svg" alt="" width="24" height="24">
+        <span class="brand-full">Irish Visa Decision Tracker</span>
+        <span class="brand-short" aria-hidden="true">Irish Visa Tracker</span>
+      </a>
+      <p class="sitebar-date"><span class="sitebar-date-label">Data</span> <time datetime="2026-12-11">11 Dec</time></p>
+      <nav class="sitebar-nav" aria-label="Site">
+        <a href="/">Today</a>
+        <a href="/visa?tab=alerts">Alerts</a>
+        <a href="/#offices">Offices</a>
+        <a href="/visa-processing-times">Processing times</a>
+        <a href="/decisions">Decisions by date</a>
+        <a href="/about">About</a>
+        <a href="/page-index">All pages</a>
+        <details class="sitebar-prefs">
+          <summary>Preferences</summary>
+          <div class="sitebar-more-panel sitebar-prefs-panel">
+            <div class="sitebar-pref-row">
+              <span class="sitebar-pref-label">Time zone</span>
+              <button class="sitebar-pref-button" type="button" data-time-mode-toggle data-mode="local" aria-pressed="true">
+                <span data-time-mode-label>Local</span>
+              </button>
+            </div>
+            <div class="sitebar-pref-row">
+              <span class="sitebar-pref-label">Theme</span>
+              <button class="sitebar-pref-button" type="button" data-theme-toggle aria-pressed="false">
+                <span data-theme-label>Light</span>
+              </button>
+            </div>
+          </div>
+        </details>
+      </nav>
+      <details class="sitebar-menu">
+        <summary aria-label="Open menu"><span class="sitebar-menu-bars" aria-hidden="true"></span><span class="sitebar-menu-label">Menu</span></summary>
+        <div class="sitebar-more-panel sitebar-menu-panel">
+          <a href="/">Today</a>
+          <a href="/#offices">Offices</a>
+          <a href="/check">Check a case</a>
+          <a href="/help">Help</a>
+          <p class="sitebar-mobile-title">More</p>
+          <a href="/visa?tab=search">Search by number</a>
+          <a href="/daily-summaries">Daily summaries</a>
+          <a href="/visa-processing-times">Processing times</a>
+          <a href="/decisions">Decisions by date</a>
+          <a href="/status">Data status</a>
+          <a href="/about">About</a>
+          <a href="/page-index">All pages</a>
+          <p class="sitebar-mobile-title">Preferences</p>
+          <div class="sitebar-pref-row">
+            <span class="sitebar-pref-label">Time zone</span>
+            <button class="sitebar-pref-button" type="button" data-time-mode-toggle data-mode="local" aria-pressed="true">
+              <span data-time-mode-label>Local</span>
+            </button>
+          </div>
+          <div class="sitebar-pref-row">
+            <span class="sitebar-pref-label">Theme</span>
+            <button class="sitebar-pref-button" type="button" data-theme-toggle aria-pressed="false">
+              <span data-theme-label>Light</span>
+            </button>
+          </div>
+        </div>
+      </details>
+    </div>
+  </header>
+  <p class="iv-stamp" data-iv-stamp><span class="iv-stamp-label">Last updated</span> <time datetime="2026-12-11">11 December 2026</time> <span aria-hidden="true">&middot;</span> checked <time datetime="2026-12-12T23:43:18.252Z">12 Dec 2026, 23:43 UTC</time></p>
+  <nav class="mobile-tabbar" aria-label="Main">
+    <a href="/">Today</a>
+    <a href="/#offices">Offices</a>
+    <a href="/check">Check case</a>
+    <a href="/help">Help</a>
+  </nav>
+  <!-- site-chrome:end -->
+  <main id="main-content" tabindex="-1" class="wrap">
+    <p class="kicker">Site accuracy</p>
+    <h1>How accurate is the site's wait estimate?</h1>
+    <p class="note page-byline">By <a href="/about">Parth Soni</a> &bull; Last reviewed: <time datetime="2026-12-14">14 December 2026</time></p>
+    <p class="lede">This page compares the wait the site estimated with the days people reported waiting. It uses only reports shared through the community wait-time form.</p>
+    <p class="note">Not an official figure &middot; What people reported &middot; Works without JavaScript</p>
+
+    <section class="panel" aria-labelledby="accuracy-summary-heading">
+      <h2 id="accuracy-summary-heading">The figure</h2>
+      <div id="accuracy-summary"><!-- accuracy-summary:start --><p class="note">No case reports yet. Share your wait time to add the first one.</p><!-- accuracy-summary:end --></div>
+      <p class="note">A decision counts as within the estimate when the reported days from application to decision are equal to or less than the site's estimate for the same office, visa type and application date.</p>
+      <p class="note">The estimate is computed with the model the site publishes now. It may not be the exact number a person saw earlier, because the model can change.</p>
+    </section>
+
+    <section class="panel" aria-labelledby="accuracy-months-heading">
+      <h2 id="accuracy-months-heading">By month and office</h2>
+      <p class="note note-tight">The month is the month of the decision date.</p>
+      <div id="accuracy-months"><!-- accuracy-months:start --><p class="note">No case reports yet.</p><!-- accuracy-months:end --></div>
+    </section>
+
+    <section class="panel" aria-labelledby="accuracy-offices-heading">
+      <h2 id="accuracy-offices-heading">By office, all months</h2>
+      <div id="accuracy-offices"><!-- accuracy-offices:start --><p class="note">No case reports yet.</p><!-- accuracy-offices:end --></div>
+    </section>
+
+    <section class="panel" aria-labelledby="accuracy-limits-heading">
+      <h2 id="accuracy-limits-heading">What this shows and what it does not</h2>
+      <p>It shows what people chose to report. It is not an official figure, and the site cannot check a report against an office file.</p>
+      <p>People may report late, report only after a good or bad result, or not report at all. The counts can be biased, and a change from one month to the next can come from who reported, not from the offices.</p>
+      <p>A share is shown only when at least 10 cases have an estimate. Below that, the page says &ldquo;Too few to say&rdquo; and shows the count. The count is the base: the number of reported cases the share is computed from.</p>
+      <p>The estimate is a planning baseline. It adds the office base wait, a visa-type adjustment and a season and weekend adjustment. It is not a personal prediction.</p>
+      <p><a href="/status#prediction-model">How the estimate is made</a> &middot; <a href="/wait-times#submit">Share your wait time</a> &middot; <a href="/methodology">How the site uses data</a></p>
+    </section>
+  </main>
+  <!-- site-footer:start -->
+  <footer class="sitebar-footer">
+    <div class="sitebar-footer-inner">
+      <div class="sitebar-footer-brand">
+        <a class="brand" href="/" aria-label="Irish Visa Decision Tracker home">
+          <img src="/icon.svg" alt="" width="24" height="24">
+          <span>Irish Visa Decision Tracker</span>
+        </a>
+        <p>Independent and unofficial. Not immigration advice.</p>
+      </div>
+      <details class="sitebar-allpages">
+        <summary>All pages</summary>
+        <div class="sitebar-allpages-grid">
+          <div>
+            <p class="sitebar-footer-title">Data</p>
+            <a href="/status">Data status</a>
+            <a href="/reports">Report archive</a>
+            <a href="/monthly-report">Monthly report</a>
+            <a href="/data">Open data</a>
+          </div>
+          <div>
+            <p class="sitebar-footer-title">Offices</p>
+            <a href="/new-delhi-visa-decisions">New Delhi</a>
+            <a href="/beijing-visa-decisions">Beijing</a>
+            <a href="/abu-dhabi-visa-decisions">Abu Dhabi</a>
+            <a href="/abuja-visa-decisions">Abuja</a>
+            <a href="/ankara-visa-decisions">Ankara</a>
+            <a href="/dublin-visa-decisions">Dublin</a>
+          </div>
+          <div>
+            <p class="sitebar-footer-title">When will I hear</p>
+            <a href="/when-will-i-hear-new-delhi">New Delhi</a>
+            <a href="/when-will-i-hear-beijing">Beijing</a>
+            <a href="/when-will-i-hear-abu-dhabi">Abu Dhabi</a>
+            <a href="/when-will-i-hear-abuja">Abuja</a>
+            <a href="/when-will-i-hear-ankara">Ankara</a>
+            <a href="/when-will-i-hear-dublin">Dublin</a>
+          </div>
+          <div>
+            <p class="sitebar-footer-title">Help</p>
+            <a href="/help">Help</a>
+            <a href="/check">Check a case</a>
+            <a href="/check#saved">Saved cases</a>
+            <a href="/about">About the project</a>
+            <a href="/privacy">Privacy</a>
+            <a href="/terms">Terms</a>
+          </div>
+        </div>
+      </details>
+    </div>
+    <div class="sitebar-footer-bottom">
+      <p>&copy; 2026 Parth Soni &middot; Dublin, Ireland</p>
+      <p><strong>Sitemap:</strong> <a href="/sitemap.xml">every report and guide</a> &middot; <a href="/page-index">All pages</a></p>
+    </div>
+  </footer>
+  <script src="/scripts/state-copy.js" defer></script>
+  <script src="/scripts/freshness.js" defer></script>
+  <script src="/scripts/error-reporting.js" defer></script>
+  <!-- site-footer:end -->
+  <script src="/scripts/state-copy.js" defer></script>
+  <script src="/scripts/freshness.js" defer></script>
+  <script src="/scripts/error-reporting.js" defer></script>
+  <script src="/scripts/time-mode.js" defer></script>
+  <script src="/site-chrome.js" defer></script>
+</body>
+</html>

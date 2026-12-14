@@ -156,6 +156,7 @@ export function buildLastmodMap(assetsRoot = ROOT) {
     '/refusal-reasons',
     '/wait-times',
     '/check',
+    '/accuracy',
     '/seasonal',
   ];
   for (const route of newPages) {

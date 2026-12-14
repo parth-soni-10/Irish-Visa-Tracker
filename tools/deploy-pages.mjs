@@ -96,6 +96,7 @@ const assetsToCopy = [
   'terms.html',
   'monthly-report.html',
   'check.html',
+  'accuracy.html',
   'how-to-read-irish-visa-decision-list.html',
   'approved-or-refused.html',
   'methodology.html',
