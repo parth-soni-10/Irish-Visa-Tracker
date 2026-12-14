@@ -60,6 +60,7 @@ const PREDICT_FEEDBACK_PATH = "/api/predict/feedback";
 const TELEGRAM_BROADCAST_PATH = "/api/telegram/broadcast";
 const CALENDAR_PATH = "/api/calendar/next-update.ics";
 const OFFICES_CALENDAR_PATH = "/api/calendar/offices.ics";
+const LIST_DATES_PATH = "/visa-list-dates.ics";
 const OFFICIAL_FEED_PATHS = new Set(["/feed.xml", "/official-file-feed.json"]);
 const CHECKLIST_PATH = "/api/checklist";
 const VFS_APPOINTMENTS_PATH = "/api/vfs/appointments";
@@ -596,6 +597,14 @@ async function handleRequest(request, env, ctx) {
     }
     const { officesCalendarResponse } = await import('./calendar.js');
     return officesCalendarResponse(env, request);
+  }
+
+  if (pathname === LIST_DATES_PATH) {
+    if (request.method !== 'GET' && request.method !== 'HEAD') {
+      return new Response('Method not allowed', { status: 405 });
+    }
+    const { listDatesCalendarResponse } = await import('./_visa-list-dates.js');
+    return listDatesCalendarResponse(env, request);
   }
 
   // Rate limiting for API endpoints. D1 is the shared counter, so one client

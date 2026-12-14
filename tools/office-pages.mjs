@@ -28,13 +28,6 @@ import { deriveOfficeHistory, officeFileKind, summarizeDecisions } from './offic
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const SITE = SITE_ORIGIN;
 const REPOSITORY_URL = 'https://github.com/parth-soni-10/Irish-Visa-Tracker';
-// A DOI only exists after a deposit. The markup emits an identifier when the
-// checked-in identity file carries one and stays silent when it does not, so a
-// missing DOI is visible as a pending deposit rather than invented data.
-const DATASET_IDENTITY = (() => {
-  try { return JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'dataset-identity.json'), 'utf8')); }
-  catch { return {}; }
-})();
 const CONTENT_DATES = (() => {
   try { return JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'content-dates.json'), 'utf8')).pages || {}; }
   catch { return {}; }
@@ -496,8 +489,6 @@ function schemaFor(office) {
     name: question,
     acceptedAnswer: { '@type': 'Answer', text: answer },
   }));
-  const doi = String(DATASET_IDENTITY.doi || '').trim();
-  const doiUrl = String(DATASET_IDENTITY.doiUrl || '').trim();
   const graph = [
     {
       '@type': 'WebPage',
@@ -543,55 +534,6 @@ function schemaFor(office) {
         { '@type': 'ListItem', position: 1, name: 'Tracker', item: `${SITE}/` },
         { '@type': 'ListItem', position: 2, name: 'Visa offices', item: `${SITE}/` },
         { '@type': 'ListItem', position: 3, name: `${office.name} visa decisions`, item: `${SITE}${office.route}` },
-      ],
-    },
-    {
-      '@type': 'Dataset',
-      '@id': `${SITE}${office.route}#dataset`,
-      name: `Irish Visa Decision Tracker — ${office.name} visa decisions`,
-      description: `Published ${office.name} visa decisions, searchable by application number and updated from the office’s official reports.`,
-      url: `${SITE}/data-study`,
-      sameAs: `${SITE}/data-study`,
-      encodingFormat: 'application/json',
-      isAccessibleForFree: true,
-      dateModified: f.checked,
-      spatialCoverage: office.coverage,
-      variableMeasured: ['Approved', 'Refused', 'Report date'],
-      creator: {
-        '@type': 'Organization',
-        '@id': `${SITE}/#organization`,
-        name: 'Irish Visa Decision Tracker',
-        url: `${SITE}/`,
-      },
-      author: { '@id': `${SITE}/#author` },
-      publisher: { '@id': `${SITE}/#organization` },
-      isBasedOn: office.sourceUrl,
-      license: `${SITE}/terms`,
-      citation: doiUrl
-        ? `${DATASET_IDENTITY.creator || 'Parth Soni'}. Irish Visa Decision Tracker: published visa decisions by office [Data set]. ${doiUrl}`
-        : `Parth Soni. Irish Visa Decision Tracker: published visa decisions by office [Data set]. ${SITE}/data-study`,
-      identifier: doi
-        ? { '@type': 'PropertyValue', propertyID: 'DOI', value: doi, url: doiUrl || `https://doi.org/${doi}` }
-        : undefined,
-      distribution: [
-        {
-          '@type': 'DataDownload',
-          name: `${office.name} decision rows (JSON)`,
-          contentUrl: `${SITE}${office.dataUrl}`,
-          encodingFormat: 'application/json',
-        },
-        {
-          '@type': 'DataDownload',
-          name: 'File metadata for all six offices (JSON)',
-          contentUrl: `${SITE}/data/data_manifest.json`,
-          encodingFormat: 'application/json',
-        },
-        {
-          '@type': 'DataDownload',
-          name: 'Office summary and monthly volume (CSV)',
-          contentUrl: `${SITE}/data/study/office-summary.csv`,
-          encodingFormat: 'text/csv',
-        },
       ],
     },
     {
@@ -942,6 +884,8 @@ ${schemaFor(office)}
     ${answerBlock(office)}
 
     <p class="office-when"><a class="btn primary" href="/when-will-i-hear-${office.slug}">When will I hear from ${office.name}?</a> <span class="small-note">Official time, recorded history, four-week output and a date calculator.</span></p>
+
+    <p class="small-note"><a href="/visa-list-dates.ics">Next list dates calendar (.ics)</a> — one all-day event per office with a known schedule; Beijing has no fixed date, so it has no event.</p>
 
     <p class="small-note">${content(office.historyHtml, f)}</p>
 

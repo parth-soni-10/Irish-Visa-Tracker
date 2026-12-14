@@ -1999,48 +1999,6 @@ export function injectDailyToday(options = {}) {
   console.log(`Daily summary: official file ${official}; latest observation ${observed}.`);
 }
 
-function latestDataDate(assetsRoot, fileName, key = 'run_date') {
-  const file = path.resolve(assetsRoot, 'data', fileName);
-  if (!fs.existsSync(file)) return '';
-  try {
-    const payload = JSON.parse(fs.readFileSync(file, 'utf8'));
-    const rows = Array.isArray(payload) ? payload : payload.rows || payload.data || [];
-    return rows
-      .map((row) => String((row && row[key]) || '').slice(0, 10))
-      .filter((date) => /^\d{4}-\d{2}-\d{2}$/.test(date))
-      .sort()
-      .pop() || '';
-  } catch {
-    return '';
-  }
-}
-
-function setDatasetDateModified(html, id, date) {
-  if (!date) return html;
-  const pattern = new RegExp(`("@id":\\s*"[^"]*#${id}"[\\s\\S]*?"dateModified":\\s*")[^"]*(")`);
-  return html.replace(pattern, `$1${date}$2`);
-}
-
-/** Keep the homepage's three Dataset dateModified values tied to their own
- *  data files instead of a hand-written date that drifts behind the build. */
-export function injectHomepageDates(options = {}) {
-  const assetsRoot = path.resolve(options.assetsRootDir || assetsRootDir);
-  const dist = path.resolve(options.distDir || distDir);
-  const pagePath = path.resolve(dist, 'index.html');
-  if (!fs.existsSync(pagePath)) return;
-  const freshness = loadFreshness(assetsRoot);
-  const visaDate = String(
-    freshness.bySlug['new-delhi']?.last_success_at || freshness.as_of || '',
-  ).slice(0, 10);
-  const stampDate = latestDataDate(assetsRoot, 'stamp_1g.json');
-  const permitDate = latestDataDate(assetsRoot, 'work_permits.json');
-  let html = fs.readFileSync(pagePath, 'utf8');
-  html = setDatasetDateModified(html, 'dataset-visa-decisions', visaDate);
-  html = setDatasetDateModified(html, 'dataset-stamp-1g', stampDate);
-  html = setDatasetDateModified(html, 'dataset-work-permits', permitDate);
-  fs.writeFileSync(pagePath, html);
-}
-
 function localDistPath(href) {
   if (!href || /^(?:[a-z]+:)?\/\//i.test(href) || href.startsWith('data:')) return null;
   const pathname = decodeURIComponent(href.split(/[?#]/)[0]).replace(/^\/+/, '');
@@ -2141,7 +2099,6 @@ async function main() {
     ? (staticFreshness.offices.length ? `${staticFreshness.offices.join(', ')} in the first paint` : 'no office behind schedule')
     : `skipped (${staticFreshness.reason})`}.`);
   bundleIndexAssets();
-  injectHomepageDates();
   
   const fallback = buildSearchFallback({
     dataDir: path.resolve(assetsRootDir, 'data'),
