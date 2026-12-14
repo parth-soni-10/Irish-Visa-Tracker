@@ -477,6 +477,46 @@
       "schema_version": 1,
       "file": "source-artifacts/dublin/20261213T084621Z-cf15ad2e2130196831b6f9c2fdc8065d70f87f01f9d0665668acceac4a08be4f.html",
       "first_seen_at": "2026-12-13T08:46:21.247Z"
+    },
+    {
+      "office": "new-delhi",
+      "sha256": "3f29cc90d9554016798d06b15a8fc5e03850bef5770a0acb515e1354e88c3ac6",
+      "bytes": 489863,
+      "content_type": "application/vnd.oasis.opendocument.spreadsheet",
+      "url": "https://www.ireland.ie/5449/20261213_NDVO_Visa_Decisions.ods",
+      "fetched_at": "2026-12-14T08:46:02Z",
+      "report_date": "2026-12-13",
+      "source_checksum": "da587c18fa9a1ad2",
+      "file": "source-artifacts/new-delhi/20261214T084602Z-3f29cc90d9554016798d06b15a8fc5e03850bef5770a0acb515e1354e88c3ac6.ods",
+      "first_seen_at": "2026-12-14T08:46:02Z"
+    },
+    {
+      "office": "beijing",
+      "sha256": "a72ec6fafd5a949a3c9c8258bb0921be16da151a6549fcc399c62b7ca99e90d8",
+      "bytes": 168017,
+      "content_type": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+      "url": "https://www.ireland.ie/5448/Visa_decision_list_01_Jan_2026_to_13_Dec_2026.ods",
+      "fetched_at": "2026-12-14T08:46:19.144Z",
+      "report_date": "2026-12-13",
+      "source_checksum": "5b2339403367d9cf",
+      "parser_version": "scrape-embassies-2026-12-01",
+      "schema_version": 1,
+      "file": "source-artifacts/beijing/20261214T084619Z-a72ec6fafd5a949a3c9c8258bb0921be16da151a6549fcc399c62b7ca99e90d8.ods",
+      "first_seen_at": "2026-12-14T08:46:19.144Z"
+    },
+    {
+      "office": "dublin",
+      "sha256": "7f47e111aa041d043b85130d75965df39c7db18f340d1442e554b98fe9a73477",
+      "bytes": 1740774,
+      "content_type": "text/html; charset=UTF-8",
+      "url": "https://www.irishimmigration.ie/visa-decisions/",
+      "fetched_at": "2026-12-14T08:46:36.346Z",
+      "report_date": "2026-12-09",
+      "source_checksum": "76edc10314a3bbdc",
+      "parser_version": "scrape-embassies-2026-12-01",
+      "schema_version": 1,
+      "file": "source-artifacts/dublin/20261214T084636Z-7f47e111aa041d043b85130d75965df39c7db18f340d1442e554b98fe9a73477.html",
+      "first_seen_at": "2026-12-14T08:46:36.346Z"
     }
   ]
 }

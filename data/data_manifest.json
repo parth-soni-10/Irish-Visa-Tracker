@@ -1,55 +1,55 @@
 {
-  "generated_at": "2026-12-12T08:47:04.633Z",
+  "generated_at": "2026-12-14T08:47:12.731Z",
   "offices": [
     {
       "slug": "new-delhi",
       "name": "New Delhi",
       "source_url": "https://www.ireland.ie/en/india/newdelhi/services/visas/processing-times-and-decisions/",
-      "source_file": "https://www.ireland.ie/5443/20261210_NDVO_Visa_Decisions.ods",
+      "source_file": "https://www.ireland.ie/5449/20261213_NDVO_Visa_Decisions.ods",
       "source_name": "Embassy of Ireland, New Delhi",
-      "report_date": "2026-12-10",
-      "as_of": "2026-12-11",
-      "fetched_at": "2026-12-11T04:16:23.476Z",
+      "report_date": "2026-12-13",
+      "as_of": "2026-12-14",
+      "fetched_at": "2026-12-14T08:46:16.057Z",
       "status": "official",
       "note": null,
-      "decisions": 46384,
-      "archive_decisions": 46384,
+      "decisions": 46579,
+      "archive_decisions": 46579,
       "historical_decisions": 0,
       "archive_reports": [
         {
-          "report_date": "2026-12-10",
-          "decisions": 46384
+          "report_date": "2026-12-13",
+          "decisions": 46579
         }
       ],
-      "approved": 38817,
-      "refused": 7567,
+      "approved": 38968,
+      "refused": 7611,
       "corrections": 0,
-      "added": 0
+      "added": 195
     },
     {
       "slug": "beijing",
       "name": "Beijing",
       "source_url": "https://www.ireland.ie/en/china/beijing/services/visas/visa-decisions/",
-      "source_file": "https://www.ireland.ie/5437/Visa_decision_list_01_Jan_2026_to_08_Dec_2026.ods",
+      "source_file": "https://www.ireland.ie/5448/Visa_decision_list_01_Jan_2026_to_13_Dec_2026.ods",
       "source_name": "Embassy of Ireland, Beijing",
-      "report_date": "2026-12-08",
-      "as_of": "2026-12-09",
-      "fetched_at": "2026-12-09T08:46:51.418Z",
+      "report_date": "2026-12-13",
+      "as_of": "2026-12-14",
+      "fetched_at": "2026-12-14T08:46:19.144Z",
       "status": "official",
       "note": null,
-      "decisions": 15059,
-      "archive_decisions": 15059,
+      "decisions": 15234,
+      "archive_decisions": 15234,
       "historical_decisions": 0,
       "archive_reports": [
         {
-          "report_date": "2026-12-08",
-          "decisions": 15059
+          "report_date": "2026-12-13",
+          "decisions": 15234
         }
       ],
-      "approved": 12499,
-      "refused": 2560,
-      "corrections": 0,
-      "added": 0
+      "approved": 12641,
+      "refused": 2593,
+      "corrections": 4,
+      "added": 175
     },
     {
       "slug": "abu-dhabi",

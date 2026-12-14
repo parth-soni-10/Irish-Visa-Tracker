@@ -183,12 +183,24 @@ test('the homepage snippet leads with the newest New Delhi file', () => {
   // The head queries ask for the office, the decision count and the newest
   // published date. The title and the opening of the description say those
   // first, without the old "Ireland visa tracker" filler, and stay inside the
-  // length a result snippet can show.
+  // length a result snippet can show. Read the count and date from the same
+  // manifest the build reads, so a new official file does not look like a
+  // regression.
+  const manifest = JSON.parse(fs.readFileSync('data/data_manifest.json', 'utf8'));
+  const newDelhi = manifest.offices.find((office) => office.slug === 'new-delhi');
+  assert.ok(newDelhi, 'data_manifest.json must contain New Delhi');
+  const count = Number(newDelhi.decisions).toLocaleString('en-IE');
+  const longDate = new Intl.DateTimeFormat('en-IE', {
+    day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC',
+  }).format(new Date(`${newDelhi.report_date}T00:00:00Z`));
+  const shortDate = new Intl.DateTimeFormat('en-IE', {
+    day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC',
+  }).format(new Date(`${newDelhi.report_date}T00:00:00Z`));
   const html = fs.readFileSync('.pages-dist/index.html', 'utf8');
   const title = (html.match(/<title>([\s\S]*?)<\/title>/i) || [])[1];
   const description = (html.match(/<meta name="description" content="([^"]*)"/i) || [])[1];
-  assert.equal(title, 'Irish visa decision list: 46,384 New Delhi, 10 Dec 2026');
-  assert.match(description, /^The latest New Delhi decision list has 46,384 published decisions to 10 December 2026\./);
+  assert.equal(title, `Irish visa decision list: ${count} New Delhi, ${shortDate}`);
+  assert.match(description, new RegExp(`^The latest New Delhi decision list has ${count} published decisions to ${longDate}\\.`));
   assert.match(description, /See all six Irish visa offices/);
   assert.match(description, /Not an approval rate/);
   assert.ok(title.length <= 60, `title is ${title.length} chars`);

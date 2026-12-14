@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-14T08:31:28.070Z",
+  "generated_at": "2026-12-14T08:47:12.826Z",
   "attempts": [
     {
       "id": "debb4b2a-bb69-49c9-ba35-e23bdc5794f0",
@@ -4674,6 +4674,120 @@
       "run_url": null,
       "report_date": null,
       "details": null
+    },
+    {
+      "id": "9a04b314-3877-4773-875d-1b4fa1e8eb4c",
+      "stream": "embassy-ingest",
+      "office": "new-delhi",
+      "attempted_at": "2026-12-14T08:47:12.812Z",
+      "source_url": "https://www.ireland.ie/5449/20261213_NDVO_Visa_Decisions.ods",
+      "artifact_sha256": null,
+      "parser_version": null,
+      "outcome": "success",
+      "reason": null,
+      "actor": "parth-soni-10",
+      "run_url": null,
+      "report_date": "2026-12-13",
+      "details": {
+        "manifest_status": "official",
+        "decisions": 46579,
+        "archive_decisions": 46579
+      }
+    },
+    {
+      "id": "36ad0162-4bbc-470b-8427-4edbac939de1",
+      "stream": "embassy-ingest",
+      "office": "beijing",
+      "attempted_at": "2026-12-14T08:47:12.816Z",
+      "source_url": "https://www.ireland.ie/5448/Visa_decision_list_01_Jan_2026_to_13_Dec_2026.ods",
+      "artifact_sha256": null,
+      "parser_version": null,
+      "outcome": "success",
+      "reason": null,
+      "actor": "parth-soni-10",
+      "run_url": null,
+      "report_date": "2026-12-13",
+      "details": {
+        "manifest_status": "official",
+        "decisions": 15234,
+        "archive_decisions": 15234
+      }
+    },
+    {
+      "id": "1bab6d30-dbb7-4f5c-b378-ffaee0bccdfb",
+      "stream": "embassy-ingest",
+      "office": "abu-dhabi",
+      "attempted_at": "2026-12-14T08:47:12.818Z",
+      "source_url": "https://www.ireland.ie/5444/Decisions_for_period_from_06-12-2026_to_11-12-2026.pdf",
+      "artifact_sha256": null,
+      "parser_version": null,
+      "outcome": "success",
+      "reason": null,
+      "actor": "parth-soni-10",
+      "run_url": null,
+      "report_date": "2026-12-11",
+      "details": {
+        "manifest_status": "official",
+        "decisions": 222,
+        "archive_decisions": 3376
+      }
+    },
+    {
+      "id": "3862aeb3-1e5c-4315-a05b-697227833525",
+      "stream": "embassy-ingest",
+      "office": "abuja",
+      "attempted_at": "2026-12-14T08:47:12.821Z",
+      "source_url": "https://www.ireland.ie/5436/ApplicationDecisionReport_22.11to06.12.pdf",
+      "artifact_sha256": null,
+      "parser_version": null,
+      "outcome": "success",
+      "reason": null,
+      "actor": "parth-soni-10",
+      "run_url": null,
+      "report_date": "2026-12-06",
+      "details": {
+        "manifest_status": "official",
+        "decisions": 420,
+        "archive_decisions": 2989
+      }
+    },
+    {
+      "id": "177ccc34-07c9-48ba-8d3a-bff7fcd2dc70",
+      "stream": "embassy-ingest",
+      "office": "ankara",
+      "attempted_at": "2026-12-14T08:47:12.823Z",
+      "source_url": "https://www.ireland.ie/5441/Ankara_Visa_Decisions_28_November_2026_to_06_December_2026.pdf",
+      "artifact_sha256": null,
+      "parser_version": null,
+      "outcome": "success",
+      "reason": "Scanned PDF extracted with poppler+tesseract.js at 300 DPI (4 pages, mean confidence 95.0).",
+      "actor": "parth-soni-10",
+      "run_url": null,
+      "report_date": "2026-12-06",
+      "details": {
+        "manifest_status": "official",
+        "decisions": 132,
+        "archive_decisions": 1312
+      }
+    },
+    {
+      "id": "300f7573-3fdc-4ee3-84de-e606bb031392",
+      "stream": "embassy-ingest",
+      "office": "dublin",
+      "attempted_at": "2026-12-14T08:47:12.826Z",
+      "source_url": "https://www.irishimmigration.ie/visa-decisions/",
+      "artifact_sha256": null,
+      "parser_version": null,
+      "outcome": "success",
+      "reason": null,
+      "actor": "parth-soni-10",
+      "run_url": null,
+      "report_date": "2026-12-09",
+      "details": {
+        "manifest_status": "official",
+        "decisions": 10,
+        "archive_decisions": 4848
+      }
     }
   ]
 }

@@ -36,6 +36,12 @@ test('country and approval pages use only published figures and carry the requir
   t.after(() => rm(temp, { recursive: true, force: true }));
   buildGrowthPages({ assetsRootDir: ROOT, outDir: temp });
 
+  const manifest = await readJson('data/data_manifest.json');
+  const newDelhiOffice = manifest.offices.find((office) => office.slug === 'new-delhi');
+  const abujaOffice = manifest.offices.find((office) => office.slug === 'abuja');
+  assert.ok(newDelhiOffice, 'data_manifest.json must contain New Delhi');
+  assert.ok(abujaOffice, 'data_manifest.json must contain Abuja');
+  const number = (value) => Number(value).toLocaleString('en-IE');
   const pages = {
     '/india-visa-decisions': 'india-visa-decisions.html',
     '/bangladesh-visa-decisions': 'bangladesh-visa-decisions.html',
@@ -46,13 +52,13 @@ test('country and approval pages use only published figures and carry the requir
     '/approval-list': 'approval-list.html',
   };
   const expected = {
-    '/india-visa-decisions': ['46,384', '10 December 2026', 'New Delhi', 'not a count for India alone'],
-    '/bangladesh-visa-decisions': ['46,384', '10 December 2026', 'New Delhi', 'not a count for Bangladesh alone'],
-    '/nepal-visa-decisions': ['46,384', '10 December 2026', 'New Delhi', 'not a count for Nepal alone'],
-    '/sri-lanka-visa-decisions': ['46,384', '10 December 2026', 'New Delhi', 'not a count for Sri Lanka alone'],
-    '/nigeria-visa-decisions': ['420', '6 December 2026', 'Abuja', 'not a count for Nigeria alone'],
+    '/india-visa-decisions': [number(newDelhiOffice.decisions), longDate(newDelhiOffice.report_date), 'New Delhi', 'not a count for India alone'],
+    '/bangladesh-visa-decisions': [number(newDelhiOffice.decisions), longDate(newDelhiOffice.report_date), 'New Delhi', 'not a count for Bangladesh alone'],
+    '/nepal-visa-decisions': [number(newDelhiOffice.decisions), longDate(newDelhiOffice.report_date), 'New Delhi', 'not a count for Nepal alone'],
+    '/sri-lanka-visa-decisions': [number(newDelhiOffice.decisions), longDate(newDelhiOffice.report_date), 'New Delhi', 'not a count for Sri Lanka alone'],
+    '/nigeria-visa-decisions': [number(abujaOffice.decisions), longDate(abujaOffice.report_date), 'Abuja', 'not a count for Nigeria alone'],
     '/south-africa-visa-decisions': ['No country figure', 'do not record nationality'],
-    '/approval-list': ['46,384', '38,817', '7,567', '10 December 2026', 'not an approval list'],
+    '/approval-list': [number(newDelhiOffice.decisions), number(newDelhiOffice.approved), number(newDelhiOffice.refused), longDate(newDelhiOffice.report_date), 'not an approval list'],
   };
 
   for (const [route, file] of Object.entries(pages)) {
@@ -94,7 +100,7 @@ test('country and approval pages use only published figures and carry the requir
   }
 
   const india = await readFile(path.join(temp, 'india-visa-decisions.html'), 'utf8');
-  assert.match(india, /<time datetime="2026-12-10">10 December 2026<\/time>/, 'India page lacks the file date');
+  assert.ok(india.includes(`<time datetime="${newDelhiOffice.report_date}">${longDate(newDelhiOffice.report_date)}</time>`), 'India page lacks the file date');
   assert.match(india, /not a count for India alone/, 'India page implies a country-only count');
   const southAfrica = await readFile(path.join(temp, 'south-africa-visa-decisions.html'), 'utf8');
   assert.doesNotMatch(southAfrica, /\b\d[\d,]* (?:decisions|applications)\b/, 'South Africa page invents a count');
