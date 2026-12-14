@@ -89,7 +89,7 @@ Actions:
 | --- | --- | --- |
 | Readiness, per-office freshness, stream contracts, Stamp 1G | `monitor.yml` → `tools/monitor.mjs` | every six hours |
 | Search coverage | `monitor.yml` → `tools/coverage-dashboard.mjs` + `coverage-alert.mjs` | weekly |
-| Daily Search Console read | `monitor.yml` → `tools/search-console-daily.mjs` | weekdays at 10:00 UTC |
+| Daily Search Console read (off) | `tools/search-console-daily.mjs`, no schedule | none — the repo has no `GSC_SERVICE_ACCOUNT_JSON` secret |
 | Official data publish | `monitor.yml` → `tools/check-data-publish.mjs` | every monitor run |
 | Decision alerts | `alerts.yml` → `POST /api/alerts/run` | hourly, separate |
 | Data jobs and the retention purge | `scrape.yml`, `track_1g.yml`, `track_permits.yml` | their own schedules |
@@ -105,16 +105,21 @@ combination of failures into one GitHub issue. Decision alerts remain in `alerts
 
 ## Daily Search Console read
 
-The 10:00 UTC weekday job reads one finished Search Console day and appends it
+This read is off on purpose. It needs a `GSC_SERVICE_ACCOUNT_JSON` secret, the
+repository has none, and Parth will not add one, so a scheduled run could only
+fail with `Search Console token: missing`. The tool and its history file stay
+in the repo; run it by hand once the secret exists. The weekly search-coverage
+snapshot runs without it (`--sources=bing,cloudflare`).
+
+When it runs, the read takes one finished Search Console day and appends it
 to `data/search-console-daily.json`: one row per day with clicks, impressions,
 click-through rate, average position and the 7-day median, plus one row per
 page in the day's top ten. The read is three days behind today because Search
 Console finalises a day two to three days late; comparing a half-filled day with
 finished ones is how a reporting lag becomes a false drop.
 
-A day more than 30% below the 7-day median fails the check, so the notifier
-above reports it with one line that names the number, the median and the
-change. A weekend day, a median under 5 clicks and a baseline under four days
+A day more than 30% below the 7-day median fails the read, so a manual run
+reports it with one line that names the number, the median and the change. A weekend day, a median under 5 clicks and a baseline under four days
 never warn. Each known failure prints one labelled line and fails the check:
 `Search Console token: missing`, `Search Console token: refused`,
 `Search Console rate limit` and `Search Console empty day`. When the day's data

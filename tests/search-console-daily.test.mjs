@@ -9,6 +9,8 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { test } from 'node:test';
 
+import yaml from 'js-yaml';
+
 import {
   DEFAULT_LAG_DAYS,
   KEEP_DAYS,
@@ -161,26 +163,33 @@ test('a page is stored as a path when it belongs to this site', () => {
   assert.equal(pagePath('https://example.com/x'), 'https://example.com/x');
 });
 
-test('the workflow runs the read on weekday mornings, publishes the row, and fails on a drop', () => {
+test('the daily read stays in the repo but nothing schedules it', () => {
+  // Parth's decision: the repository has no GSC_SERVICE_ACCOUNT_JSON secret and
+  // will not get one, so a scheduled read can only fail with "token: missing".
+  // The tool and its history stay for a hand run; the schedule and the job go.
   const monitor = fs.readFileSync(new URL('.github/workflows/monitor.yml', root), 'utf8').replace(/\r\n/g, '\n');
-  assert.match(monitor, /- cron: '0 10 \* \* 1-5'/);
-  assert.match(monitor, /name: Daily Search Console read/);
-  assert.match(monitor, /github\.event\.schedule == '0 10 \* \* 1-5'/);
-  assert.match(monitor, /node tools\/search-console-daily\.mjs --write/);
-  assert.match(monitor, /publish-data-pr\.sh[\s\S]*data\/search-console-daily\.json/);
-  assert.match(monitor, /steps\.read\.outcome != 'success'[\s\S]*exit 1/);
-  assert.match(monitor, /GSC_SERVICE_ACCOUNT_JSON: \$\{\{ secrets\.GSC_SERVICE_ACCOUNT_JSON \}\}/);
+  const config = yaml.load(monitor);
+  assert.equal(config.jobs['search-console'], undefined, 'the read must not be a monitor job');
+  const jobText = JSON.stringify(config.jobs);
+  assert.doesNotMatch(jobText, /search-console-daily\.mjs/, 'no step may run the read');
+  assert.doesNotMatch(jobText, /GSC_SERVICE_ACCOUNT_JSON/, 'no step may ask for the missing secret');
+  const crons = [...monitor.matchAll(/^\s+- cron: '([^']+)'/gm)].map((match) => match[1]);
+  assert.ok(!crons.includes('0 10 * * 1-5'), 'the weekday schedule must be off');
+  assert.ok(fs.existsSync(new URL('../tools/search-console-daily.mjs', import.meta.url)));
+  assert.ok(fs.existsSync(new URL('../data/search-console-daily.json', import.meta.url)));
+  assert.match(
+    fs.readFileSync(new URL('../tools/search-console-daily.mjs', import.meta.url), 'utf8'),
+    /It is off on purpose/,
+    'the tool must say it is unscheduled on purpose',
+  );
 });
 
-test('the daily read is part of the monitor alert and recovery loop', () => {
+test('the daily read is out of the monitor alert and recovery loop', () => {
   const monitor = fs.readFileSync(new URL('.github/workflows/monitor.yml', root), 'utf8').replace(/\r\n/g, '\n');
   const notify = monitor.split('  notify:')[1].split('  resolve:')[0];
-  // The list also carries every later check (data-publish); the daily read must
-  // stay in it, so assert on its membership rather than the whole line.
-  assert.match(notify, /needs: \[uptime, contract-digest, coverage, search-console[,\]]/);
-  assert.match(notify, /needs\['search-console'\]\.result == 'failure'/);
-  const resolve = monitor.split('  resolve:')[1].split('  deploy')[0];
-  assert.match(resolve, /needs\['search-console'\]\.result == 'success' \|\| needs\['search-console'\]\.result == 'skipped'/);
+  assert.doesNotMatch(notify, /search-console/);
+  const resolve = monitor.split('  resolve:')[1];
+  assert.doesNotMatch(resolve, /search-console/);
 });
 
 test('a lag of three days keeps a half-finished day out of the read', () => {
