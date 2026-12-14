@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-12T08:30:18.654Z",
+  "generated_at": "2026-12-14T08:47:18.082Z",
   "offices": {
     "abu-dhabi": {
       "total": 3376,
@@ -17,9 +17,9 @@
       "checksum": "9bf4ba2780141181"
     },
     "beijing": {
-      "total": 15059,
-      "report_date": "2026-12-08",
-      "checksum": "56ee1089e60d8ccf"
+      "total": 15234,
+      "report_date": "2026-12-13",
+      "checksum": "5b2339403367d9cf"
     },
     "dublin": {
       "total": 4848,
@@ -27,9 +27,9 @@
       "checksum": "bcefedf1a39f8722"
     },
     "new-delhi": {
-      "total": 46384,
-      "report_date": "2026-12-10",
-      "checksum": "9e39afca25d5bb0a"
+      "total": 46579,
+      "report_date": "2026-12-13",
+      "checksum": "da587c18fa9a1ad2"
     }
   }
 }
