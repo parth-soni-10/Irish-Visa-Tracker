@@ -145,7 +145,7 @@ test('the notifier and resolve jobs always run after their dependencies', () => 
 
 test('one notify job opens the issue for any failed check', () => {
   const notify = config.jobs.notify;
-  assert.deepEqual(notify.needs, ['uptime', 'contract-digest', 'coverage', 'search-console']);
+  assert.deepEqual(notify.needs, ['uptime', 'contract-digest', 'coverage', 'search-console', 'data-publish']);
   assert.equal(
     (monitor.match(/name: Notify on monitor failure/g) || []).length,
     1,
@@ -165,14 +165,16 @@ test('one notify job opens the issue for any failed check', () => {
   assert.equal(run({ uptime: 'success', 'contract-digest': 'failure', coverage: 'skipped', ...quiet }), true);
   assert.equal(run({ uptime: 'success', 'contract-digest': 'skipped', coverage: 'failure', ...quiet }), true);
   assert.equal(run({ uptime: 'success', 'contract-digest': 'skipped', coverage: 'skipped', 'search-console': 'failure' }), true);
+  // A stalled official data publish must reach the issue, not just the log.
+  assert.equal(run({ uptime: 'success', 'contract-digest': 'skipped', coverage: 'skipped', 'data-publish': 'failure', ...quiet }), true);
   assert.equal(run({ uptime: 'success', 'contract-digest': 'skipped', coverage: 'skipped', ...quiet }), false);
-  assert.equal(run({ uptime: 'success', 'contract-digest': 'success', coverage: 'success', 'search-console': 'success' }), false);
+  assert.equal(run({ uptime: 'success', 'contract-digest': 'success', coverage: 'success', 'search-console': 'success', 'data-publish': 'success' }), false);
 });
 
 test('the monitor issue closes only on a fully green weekly run', () => {
   const resolve = config.jobs.resolve;
   assert.ok(resolve, 'the monitor needs a resolve job, or its issue never closes');
-  assert.deepEqual(resolve.needs, ['uptime', 'contract-digest', 'coverage', 'search-console']);
+  assert.deepEqual(resolve.needs, ['uptime', 'contract-digest', 'coverage', 'search-console', 'data-publish']);
   assert.match(resolve.steps.map((step) => step.run || '').join('\n'), /close-failure-issue\.mjs/);
   const env = Object.assign({}, ...resolve.steps.map((step) => step.env || {}));
   assert.equal(env.WORKFLOW_NAME, 'Consolidated monitor');
@@ -181,10 +183,10 @@ test('the monitor issue closes only on a fully green weekly run', () => {
   assert.equal(resolve.permissions.contents, 'read');
   assert.equal(resolve.permissions['pull-requests'], undefined);
 
-  const allGreen = { uptime: 'success', 'contract-digest': 'success', coverage: 'success', 'search-console': 'success' };
+  const allGreen = { uptime: 'success', 'contract-digest': 'success', coverage: 'success', 'search-console': 'success', 'data-publish': 'success' };
   const run = (results) => evaluate(resolve.if, results);
   assert.equal(run(allGreen), true);
-  for (const failing of ['uptime', 'contract-digest', 'coverage', 'search-console']) {
+  for (const failing of ['uptime', 'contract-digest', 'coverage', 'search-console', 'data-publish']) {
     assert.equal(run({ ...allGreen, [failing]: 'failure' }), false, `${failing} must block the close`);
   }
   // The Monday weekly run does not run the weekday-only daily read. A skipped

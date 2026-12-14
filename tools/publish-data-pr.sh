@@ -390,6 +390,7 @@ approve_and_watch() {
       completed/success) return 0 ;;
     esac
     echo "::error::the Tests gate failed for run ${run_id} (${watched_state}); the observation was not published" >&2
+    explain_blocked_merge "${pr_number:-}" "$run_id" "$watched_state"
     exit 1
   fi
 }
@@ -411,6 +412,63 @@ run_conclusion() {
     sleep 10
   done
   return 1
+}
+
+# Say which check failed and on which step, in one log line. On 2026-12-14 the
+# 08:45 data PR (#475) failed five tests pinned to the old New Delhi file and
+# the log said only "could not merge": the stall then sat open with no clue in
+# it. This only reads GitHub and never fails the caller, so a missing answer
+# still leaves one line and the merge decision unchanged.
+explain_blocked_merge() {
+  local pr="${1:-}"
+  local run_hint="${2:-}"
+  local merge_state="${3:-}"
+  local check=""
+  local details=""
+  local line=""
+  local run_id=""
+  local job=""
+  local step=""
+  local where=""
+
+  if [[ -n "$pr" && -n "${GITHUB_REPOSITORY:-}" ]]; then
+    line="$(gh pr view "$pr" --repo "$GITHUB_REPOSITORY" --json statusCheckRollup \
+      --jq '(.statusCheckRollup // [])
+        | map(select((.conclusion // .state // "") | test("^(FAILURE|failure|CANCELLED|cancelled|TIMED_OUT|STARTUP_FAILURE|ACTION_REQUIRED|ERROR)$")))
+        | .[0]
+        | [(.name // .context // "unnamed check"), (.detailsUrl // .targetUrl // "")] | @tsv' \
+      2>/dev/null || true)"
+    IFS=$'\t' read -r check details <<< "$line"
+  fi
+  if [[ -n "$details" && "$details" =~ /runs/([0-9]+) ]]; then
+    run_id="${BASH_REMATCH[1]}"
+  fi
+  if [[ -z "$run_id" ]]; then
+    run_id="$run_hint"
+  fi
+  if [[ -n "$run_id" && -n "${GITHUB_REPOSITORY:-}" ]]; then
+    line="$(gh run view "$run_id" --repo "$GITHUB_REPOSITORY" --json jobs \
+      --jq '(.jobs // []) | map(select((.conclusion // "") == "failure")) | .[0]
+        | [(.name // ""), ([(.steps // [])[] | select((.conclusion // "") == "failure") | .name] | .[0] // "")] | @tsv' \
+      2>/dev/null || true)"
+    IFS=$'\t' read -r job step <<< "$line"
+  fi
+  if [[ -n "$job" ]]; then
+    where="job \"$job\""
+  fi
+  if [[ -n "$step" ]]; then
+    where="${where:+$where, }step \"$step\""
+  fi
+  if [[ -z "$where" && -n "$run_id" ]]; then
+    where="run $run_id"
+  fi
+  if [[ -n "$check" ]]; then
+    echo "::error::merge blocked for PR #${pr:-?}: check \"$check\" failed${where:+ in $where}." >&2
+  elif [[ -n "$where" ]]; then
+    echo "::error::merge blocked for PR #${pr:-?}: no failed check was reported, but $where failed." >&2
+  else
+    echo "::error::merge blocked for PR #${pr:-?}: GitHub reports merge state \"${merge_state:-unknown}\" and no failed check." >&2
+  fi
 }
 
 run_id="$(find_tests_run "$branch")" || {
@@ -484,6 +542,7 @@ while true; do
     break
   fi
   merge_attempts=$((merge_attempts + 1))
+  explain_blocked_merge "$pr_number" "" "$merge_state"
   if (( merge_attempts >= 3 )); then
     echo "::error::could not merge PR #$pr_number after three attempts" >&2
     exit 1

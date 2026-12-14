@@ -175,7 +175,9 @@ test('the workflow runs the read on weekday mornings, publishes the row, and fai
 test('the daily read is part of the monitor alert and recovery loop', () => {
   const monitor = fs.readFileSync(new URL('.github/workflows/monitor.yml', root), 'utf8').replace(/\r\n/g, '\n');
   const notify = monitor.split('  notify:')[1].split('  resolve:')[0];
-  assert.match(notify, /needs: \[uptime, contract-digest, coverage, search-console\]/);
+  // The list also carries every later check (data-publish); the daily read must
+  // stay in it, so assert on its membership rather than the whole line.
+  assert.match(notify, /needs: \[uptime, contract-digest, coverage, search-console[,\]]/);
   assert.match(notify, /needs\['search-console'\]\.result == 'failure'/);
   const resolve = monitor.split('  resolve:')[1].split('  deploy')[0];
   assert.match(resolve, /needs\['search-console'\]\.result == 'success' \|\| needs\['search-console'\]\.result == 'skipped'/);
