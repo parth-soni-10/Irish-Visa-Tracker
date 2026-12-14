@@ -186,8 +186,10 @@ application code is needed.
 ## Official data publish
 
 `monitor.yml` → `tools/check-data-publish.mjs` reports two silent stalls. One is
-an open `data: record ...` pull request that has waited longer than 12 hours,
-which is two monitor cycles. The other is a weekday the scraper was due with no
+an open official-data pull request that has waited longer than 12 hours, which
+is two monitor cycles. Every workflow that publishes through the protected gate
+is watched: a `data:*` title (the scrape record, a backfill) and a `permits:*`
+title (the permit tracker). The other is a weekday the scraper was due with no
 `data: record` commit on `main`. Each finding is one plain line that names the
 pull request number or the missing date, the job fails, and the notifier puts
 that line in the `Monitor failure` issue. A weekend, and a weekday the scrape

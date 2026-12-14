@@ -5,10 +5,14 @@
  *
  * Two silent stalls are reported, in plain words:
  *
- *   1. An open `data: record ...` pull request older than one run cycle (12
- *      hours by default). The scrape opens its pull request at about 08:45 UTC
- *      and the protected gate either merges it or leaves it open. On
- *      2026-12-14 PR #475 sat open for an hour after a pinned test failed.
+ *   1. An open official-data pull request older than one run cycle (12 hours
+ *      by default). Every workflow that records data through the protected
+ *      gate opens one with a `data:` or `permits:` title - the scrape, the
+ *      permit tracker, the source probe, the canary, the archive replay and
+ *      the monthly report - so all of them are watched. The scrape opens its
+ *      pull request at about 08:45 UTC and the gate either merges it or leaves
+ *      it open. On 2026-12-14 PR #475 sat open for an hour after a pinned test
+ *      failed, and #347, #363 and #406 sat open for days.
  *   2. A weekday the scraper is due with no `data: record` commit on main.
  *
  * Weekends and days the scraper is not scheduled are never reported, so the
@@ -32,8 +36,15 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
-/** Every official-data commit and pull request starts with this prefix. */
+/** Every daily official-data commit starts with this prefix. */
 export const DATA_RECORD_PREFIX = 'data: record ';
+/**
+ * Every title prefix a data-writing workflow gives its pull request. The
+ * scrape and the daily record use `data:`, the permit tracker uses
+ * `permits:`; a `data:` title that is not `data: record` is watched too,
+ * because it records data just the same.
+ */
+export const RECORD_PULL_REQUEST_PREFIXES = ['data:', 'permits:'];
 /** The monitor runs every six hours; a data pull request gets two cycles. */
 export const DEFAULT_MAX_PR_AGE_HOURS = 12;
 export const DEFAULT_LOOKBACK_DAYS = 7;
@@ -152,19 +163,24 @@ export function recordCommitWindow(date) {
   return { start, end: start + DAY_MS + 6 * HOUR_MS };
 }
 
-/** Open `data: record ...` pull requests only. */
-export function openDataPullRequests(pullRequests) {
-  return (Array.isArray(pullRequests) ? pullRequests : []).filter((pull) => pull
-    && typeof pull.title === 'string'
-    && pull.title.startsWith(DATA_RECORD_PREFIX));
+/** True for a pull request title a data-writing workflow opens. */
+export function isRecordPullRequest(title) {
+  return typeof title === 'string'
+    && RECORD_PULL_REQUEST_PREFIXES.some((prefix) => title.startsWith(prefix));
 }
 
-/** Open data pull requests that waited longer than the limit. */
+/** Open `data:*` and `permits:*` pull requests only. */
+export function openRecordPullRequests(pullRequests) {
+  return (Array.isArray(pullRequests) ? pullRequests : [])
+    .filter((pull) => pull && isRecordPullRequest(pull.title));
+}
+
+/** Open `data:*` and `permits:*` pull requests that waited longer than the limit. */
 export function stalePullRequests(pullRequests, {
   now = Date.now(),
   maxAgeHours = DEFAULT_MAX_PR_AGE_HOURS
 } = {}) {
-  return openDataPullRequests(pullRequests)
+  return openRecordPullRequests(pullRequests)
     .map((pull) => {
       const createdAt = Date.parse(pull.createdAt || '');
       const ageHours = Number.isFinite(createdAt) ? (now - createdAt) / HOUR_MS : null;
@@ -365,7 +381,7 @@ function main() {
   const judged = result.days.length
     ? `every weekday the scraper was due since ${result.days[0].date} has a record on main`
     : 'no weekday scrape was due in the last lookback window';
-  console.log(`PASS data publish (no "data: record" pull request has waited more than `
+  console.log(`PASS data publish (no "data:" or "permits:" pull request has waited more than `
     + `${maxAgeHours} hours; ${judged}).`);
 }
 

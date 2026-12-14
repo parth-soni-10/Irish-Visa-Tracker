@@ -258,10 +258,11 @@ jobs:
   # opens a `data: record ...` pull request and the protected gate merges it;
   # on 2026-12-14 a pinned test failed on PR #475 and the pull request sat open
   # for an hour with no alert, next to two older data pull requests. This job
-  # reports a data pull request that waits longer than one run cycle and a
-  # weekday the scraper was due with no `data: record` commit on main, and it
-  # fails the way every other monitor check does, so `notify` records it. A
-  # weekend or a day the scraper is not scheduled never fails this job.
+  # reports any `data:*` or `permits:*` pull request that waits longer than one
+  # run cycle and a weekday the scraper was due with no `data: record` commit on
+  # main, and it fails the way every other monitor check does, so `notify`
+  # records it. A weekend or a day the scraper is not scheduled never fails
+  # this job.
   data-publish:
     name: Official data publish
     runs-on: ubuntu-latest
