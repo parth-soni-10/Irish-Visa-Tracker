@@ -183,6 +183,25 @@ test('the Tests workflow keeps two required PR checks and the deep suites', () =
   }
 });
 
+test('the nightly browser suites build the tree their Playwright server serves', () => {
+  // playwright.config.js serves `.pages-dist`. The e2e and webkit jobs used to
+  // start the server on an unbuilt tree, so every request was a 404 and the run
+  // died on "Timed out waiting 180000ms from config.webServer".
+  const runs = { e2e: 'Run Chromium E2E', webkit: 'Run WebKit chrome tests' };
+  for (const [job, step] of Object.entries(runs)) {
+    const block = jobBlock(job);
+    const build = block.indexOf('Build static assets');
+    assert.ok(build >= 0, `${job} must build .pages-dist before Playwright serves it`);
+    assert.ok(block.indexOf('npm run build') > build, `${job} must run npm run build`);
+    assert.ok(build < block.indexOf(step), `${job} must build before it runs the tests`);
+    assert.match(
+      block,
+      /SITE_ORIGIN: \$\{\{ vars\.SITE_ORIGIN \|\| vars\.APP_BASE_URL \|\| '' \}\}/,
+      `${job} must build with the same site origin as the other jobs`
+    );
+  }
+});
+
 test('main pushes deploy on the fast test job without repeating browser suites', () => {
   const deploy = jobBlock('deploy');
   const deployIf = deploy.split('\n').find((line) => line.trim().startsWith('if:')) || '';

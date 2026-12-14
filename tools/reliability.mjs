@@ -29,7 +29,7 @@ import { reviewableKnownGaps, stamp1gIsStale, STAMP_1G_CADENCE_DAYS } from './de
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const DATA = path.join(ROOT, 'data');
 const DAY_MS = 86400000;
-const LEDGER_LIMIT = 1000;
+export const LEDGER_LIMIT = 1000;
 
 export const STREAMS = [
   {

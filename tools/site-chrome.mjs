@@ -143,9 +143,16 @@ export function sitebarDateMarkup(stamp = stampInfo()) {
   return `<p class="sitebar-date"><span class="sitebar-date-label">Data</span> <time datetime="${stamp.report}">${stamp.short || 'Today'}</time></p>`;
 }
 
-/** The shared stamp. The build injects this into every served page. */
+/**
+ * The shared stamp. The build injects this into every served page.
+ *
+ * The stamp sits between the header and the tab bar, outside every landmark, so
+ * it carries its own named region role. Without it the axe `region` rule marks
+ * every page (559 findings on 2026-12-14): a paragraph of page content in no
+ * landmark.
+ */
 export function stampMarkup(stamp = stampInfo()) {
-  return `<p class="iv-stamp" data-iv-stamp><span class="iv-stamp-label">Last updated</span> <time datetime="${stamp.report}">${stamp.long || 'No data yet'}</time> <span aria-hidden="true">&middot;</span> checked <time datetime="${stamp.checked}">${stamp.checkedLabel || 'not yet checked'}</time></p>`;
+  return `<p class="iv-stamp" data-iv-stamp role="region" aria-label="Data freshness"><span class="iv-stamp-label">Last updated</span> <time datetime="${stamp.report}">${stamp.long || 'No data yet'}</time> <span aria-hidden="true">&middot;</span> checked <time datetime="${stamp.checked}">${stamp.checkedLabel || 'not yet checked'}</time></p>`;
 }
 
 function tabCurrent(page) {
@@ -275,10 +282,14 @@ function headerLines(page) {
     `<a class="skip-link" href="${skip.href}">${skip.label}</a>`,
     '<header class="sitebar">',
     '  <div class="sitebar-inner">',
-    '    <a class="brand" href="/" aria-label="Irish Visa Decision Tracker home">',
+    // No aria-label here: the visible text is the name. The stylesheet hides
+    // one of the two spans at a time, and axe compares the name against the
+    // visible text, so a fixed label cannot match both "Irish Visa Decision
+    // Tracker" and "Irish Visa Tracker" (182 findings on 2026-12-14).
+    '    <a class="brand" href="/">',
     '      <img src="/icon.svg" alt="" width="24" height="24">',
     '      <span class="brand-full">Irish Visa Decision Tracker</span>',
-    '      <span class="brand-short" aria-hidden="true">Irish Visa Tracker</span>',
+    '      <span class="brand-short">Irish Visa Tracker</span>',
     '    </a>',
     `    ${sitebarDateMarkup(stamp)}`,
     '    <nav class="sitebar-nav" aria-label="Site">',
@@ -323,7 +334,7 @@ function footerLines() {
     '<footer class="sitebar-footer">',
     '  <div class="sitebar-footer-inner">',
     '    <div class="sitebar-footer-brand">',
-    '      <a class="brand" href="/" aria-label="Irish Visa Decision Tracker home">',
+    '      <a class="brand" href="/">',
     '        <img src="/icon.svg" alt="" width="24" height="24">',
     '        <span>Irish Visa Decision Tracker</span>',
     '      </a>',
