@@ -5,8 +5,12 @@
  * Reads one finished day of Google Search results - clicks, impressions,
  * click-through rate and average position for the whole site, plus the top ten
  * pages - and appends it to data/search-console-daily.json so a trend is
- * visible. The morning check runs it on weekdays; it is also safe to run by
- * hand.
+ * visible.
+ *
+ * It is off on purpose: nothing schedules it. The read needs a
+ * GSC_SERVICE_ACCOUNT_JSON secret, and the repository has none, so a scheduled
+ * run could only fail with "Search Console token: missing". Run it by hand
+ * once that secret exists.
  *
  * The day it reads is fixed at `SEARCH_CONSOLE_LAG_DAYS` (default 3) behind
  * today, because Search Console finalises a day two to three days late. A day
