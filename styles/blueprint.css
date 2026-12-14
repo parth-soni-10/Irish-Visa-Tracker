@@ -791,6 +791,56 @@ time {
   font-size: clamp(1rem, 1.35vw, 1.17rem);
   line-height: 1.58;
 }
+/* The refusal-rate block sits on the dark cover, so it uses the cover ink
+   instead of the page ink its status cards inherit elsewhere. */
+.bp-page-cover .office-refusal {
+  max-width: 1080px;
+  margin: 26px 0 4px;
+  color: var(--bp-cover-ink);
+}
+.bp-page-cover .office-refusal > h2 {
+  margin: 0;
+  color: var(--bp-cover-muted);
+  font-family: var(--bp-font-mono);
+  font-size: 10.5px;
+  font-weight: 400;
+  letter-spacing: 0.035em;
+  line-height: 1.4;
+  text-transform: uppercase;
+}
+.bp-page-cover .office-refusal .status-grid {
+  margin: 10px 0 12px;
+  border-color: var(--bp-cover-rule);
+}
+.bp-page-cover .office-refusal .status-card {
+  min-height: 0;
+  padding: 10px 16px 10px 0;
+  border-right-color: var(--bp-cover-rule);
+}
+.bp-page-cover .office-refusal .status-card + .status-card { padding-left: 16px; }
+.bp-page-cover .office-refusal .status-kicker,
+.bp-page-cover .office-refusal .status-card span:last-child {
+  color: var(--bp-cover-muted);
+}
+.bp-page-cover .office-refusal .status-card strong {
+  color: var(--bp-cover-ink);
+  font-family: var(--bp-font-display);
+  font-size: clamp(1.4rem, 2.2vw, 1.9rem);
+}
+.bp-page-cover .office-refusal .small-note {
+  max-width: 80ch;
+  margin: 8px 0 0;
+  color: var(--bp-cover-muted);
+}
+@media (max-width: 700px) {
+  /* Two columns keep all four figures inside the first screen on a phone. */
+  .bp-page-cover .office-refusal .status-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .bp-page-cover .office-refusal .status-card:nth-child(2n) { border-right: 0; }
+  .bp-page-cover .office-refusal .status-card:nth-child(3) { padding-left: 0; }
+  .bp-page-cover .office-refusal .status-card strong { font-size: 1.3rem; }
+}
 .bp-page-cover .note {
   max-width: 80ch;
   margin: 14px 0 0;
