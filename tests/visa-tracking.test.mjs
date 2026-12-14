@@ -17,14 +17,14 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const SITE = 'https://irishvisaupdatetracker.pages.dev';
 const read = (file) => readFile(path.join(ROOT, file), 'utf8');
 
-test('the visa tracking page is in the sitemap and its snippet fits', async () => {
-  const [html, sitemap] = await Promise.all([read('visa-tracking.html'), read('sitemap.xml')]);
-  assert.ok(sitemap.includes(`<loc>${SITE}/visa-tracking</loc>`), 'sitemap lacks /visa-tracking');
+test('the check page is in the sitemap and its snippet fits', async () => {
+  const [html, sitemap] = await Promise.all([read('check.html'), read('sitemap.xml')]);
+  assert.ok(sitemap.includes(`<loc>${SITE}/check</loc>`), 'sitemap lacks /check');
   const title = html.match(/<title>([\s\S]*?)<\/title>/)?.[1] || '';
   const description = html.match(/<meta name="description" content="([^"]*)"/)?.[1] || '';
   assert.ok(title.length > 0 && title.length <= 60, `title is ${title.length} characters`);
   assert.ok(description.length > 0 && description.length <= 155, `description is ${description.length} characters`);
-  assert.match(description, /not an approval rate/i);
+  assert.match(description, /one answer/i);
 });
 
 test('a weekly count is never made from fewer than two recorded days', () => {
@@ -145,8 +145,8 @@ test('a full week compares its first and last day, and an office with no history
   assert.deepEqual(withoutBuildDate.current, weekWindow('2026-12-10'));
 });
 
-test('the visa tracking page links every office and country and uses no banned word', async () => {
-  const html = await read('visa-tracking.html');
+test('the visa tracking section links every office and country and uses no banned word', async () => {
+  const html = await read('.pages-dist/check.html');
   assert.doesNotMatch(html, /\b(?:chance|odds|guarantee)\b/i);
   assert.match(html, /not an approval rate/i);
   assert.match(html, /The weekly comparison fills in as each day is recorded\./);

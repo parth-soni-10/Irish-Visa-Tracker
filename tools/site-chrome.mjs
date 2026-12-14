@@ -87,8 +87,8 @@ const FOOTER_GROUPS = [
     title: 'Help',
     links: [
       { href: '/help', label: 'Help' },
-      { href: '/find-my-office', label: 'Find my office' },
-      { href: '/my-case', label: 'My case' },
+      { href: '/check', label: 'Check a case' },
+      { href: '/check#saved', label: 'Saved cases' },
       { href: '/about', label: 'About the project' },
       { href: '/privacy', label: 'Privacy' },
       { href: '/terms', label: 'Terms' },
@@ -152,7 +152,7 @@ function tabCurrent(page) {
   if (page.route === '/' || page.route === '/visa') return '/';
   if (page.route.endsWith('-visa-decisions')) return '/#offices';
   if (page.route.startsWith('/when-will-i-hear-')) return '/#offices';
-  if (page.route === '/find-my-office') return '/find-my-office';
+  if (page.route === '/check') return '/check';
   if (page.route === '/help') return '/help';
   return '';
 }
@@ -176,7 +176,6 @@ export const PAGES = [
   { file: 'nepal-visa-decisions.html', route: '/nepal-visa-decisions', current: '/', skip: 'content' },
   { file: 'sri-lanka-visa-decisions.html', route: '/sri-lanka-visa-decisions', current: '/', skip: 'content' },
   { file: 'south-africa-visa-decisions.html', route: '/south-africa-visa-decisions', current: '/', skip: 'content' },
-  { file: 'visa-tracking.html', route: '/visa-tracking', current: null, skip: 'content' },
   { file: 'approval-list.html', route: '/approval-list', current: '/', skip: 'content' },
   { file: 'when-will-i-hear-new-delhi.html', route: '/when-will-i-hear-new-delhi', current: '/#offices', skip: 'content' },
   { file: 'when-will-i-hear-beijing.html', route: '/when-will-i-hear-beijing', current: '/#offices', skip: 'content' },
@@ -219,10 +218,7 @@ export const PAGES = [
   { file: 'refusal-reasons.html', route: '/refusal-reasons', current: null, skip: 'content' },
   { file: 'wait-times.html', route: '/wait-times', current: null, skip: 'content' },
   { file: 'seasonal.html', route: '/seasonal', current: null, skip: 'content' },
-  { file: 'missing-decision.html', route: '/missing-decision', current: null, skip: 'content' },
-  { file: 'find-my-office.html', route: '/find-my-office', current: null, skip: 'content' },
-  { file: 'bulk-tools.html', route: '/bulk-tools', current: null, skip: 'content' },
-  { file: 'my-case.html', route: '/my-case', current: null, skip: 'content' },
+  { file: 'check.html', route: '/check', current: null, skip: 'content' },
   { file: 'how-to-read-irish-visa-decision-list.html', route: '/how-to-read-irish-visa-decision-list', current: null, skip: 'content' },
   { file: 'approved-or-refused.html', route: '/approved-or-refused', current: null, skip: 'content' },
   { file: 'methodology.html', route: '/methodology', current: null, skip: 'content' },
@@ -298,7 +294,7 @@ function headerLines(page) {
     '      <div class="sitebar-more-panel sitebar-menu-panel">',
     '        <a href="/">Today</a>',
     '        <a href="/#offices">Offices</a>',
-    '        <a href="/find-my-office">Find my office</a>',
+    '        <a href="/check">Check a case</a>',
     '        <a href="/help">Help</a>',
     '        <p class="sitebar-mobile-title">More</p>',
     ...MENU_MORE.map((link) => navLink(page, link, '        ')),
@@ -312,7 +308,7 @@ function headerLines(page) {
     '<nav class="mobile-tabbar" aria-label="Main">',
     `  <a href="/"${tab === '/' ? ' aria-current="page"' : ''}>Today</a>`,
     `  <a href="/#offices"${tab === '/#offices' ? ' aria-current="page"' : ''}>Offices</a>`,
-    `  <a href="/find-my-office"${tab === '/find-my-office' ? ' aria-current="page"' : ''}>Find office</a>`,
+    `  <a href="/check"${tab === '/check' ? ' aria-current="page"' : ''}>Check case</a>`,
     `  <a href="/help"${tab === '/help' ? ' aria-current="page"' : ''}>Help</a>`,
     '</nav>',
     HEADER_END,

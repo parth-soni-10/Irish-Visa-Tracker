@@ -62,6 +62,14 @@ export const MERGES = [
     sources: ['press.html', 'whats-new.html'],
     ids: ['press', 'whats-new'],
   },
+  {
+    // The five case tools are one page with one box now. Each old URL lands
+    // on its own section of /check.
+    target: 'check.html',
+    sources: ['my-case.html', 'bulk-tools.html', 'visa-tracking.html',
+      'find-my-office.html', 'missing-decision.html'],
+    ids: ['saved', 'bulk', 'offices', 'office', 'missing'],
+  },
 ];
 
 // Paths that stop existing as standalone URLs. Keep this in sync with
@@ -85,6 +93,11 @@ export const RETIRED = new Set([
   '/seasonal/summer-work-permits',
   '/seasonal/autumn-intake',
   '/seasonal/holiday-season',
+  '/my-case',
+  '/missing-decision',
+  '/visa-tracking',
+  '/find-my-office',
+  '/bulk-tools',
 ]);
 
 const LINK_MAP = [
@@ -107,6 +120,12 @@ const LINK_MAP = [
   ['/seasonal/holiday-season', '/seasonal#holiday-season'],
   // Keep last: /all-pages is the HTML index, the footer already links the XML one.
   ['/all-pages', '/'],
+  ['/my-case', '/check#saved'],
+  ['/bulk-tools', '/check#bulk'],
+  ['/visa-tracking#by-country', '/check#by-country'],
+  ['/visa-tracking', '/check#offices'],
+  ['/find-my-office', '/check#office'],
+  ['/missing-decision', '/check#missing'],
 ];
 
 const read = (file) => fs.readFileSync(file, 'utf8');
@@ -156,7 +175,9 @@ function pointerSection(id, { href, heading, label }) {
 function rewriteLinks(value) {
   let out = value;
   for (const [from, to] of LINK_MAP) {
-    const pattern = new RegExp(`${from.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![\\w-])`, 'g');
+    // A dot must not continue the match: /my-case is also the stem of
+    // /scripts/my-case.js, and rewriting a script src breaks the page.
+    const pattern = new RegExp(`${from.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![\\w.-])`, 'g');
     out = out.replace(pattern, to);
   }
   return out;

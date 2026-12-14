@@ -79,9 +79,7 @@ const reviewedDate = (route) => String(CONTENT_DATES.pages && CONTENT_DATES.page
 const BYLINE_ROUTES = new Set([
   '/after-approval',
   '/after-refusal',
-  '/missing-decision',
-  '/find-my-office',
-  '/bulk-tools',
+  '/check',
   '/decisions',
   '/irish-visa-decision-dates-2026',
   '/how-to-read-irish-visa-decision-list',
@@ -89,7 +87,6 @@ const BYLINE_ROUTES = new Set([
   '/new-delhi-or-dublin',
   '/vfs-reference-vs-application-number',
   '/methodology',
-  '/visa-tracking',
 ]);
 function pageByline(route) {
   const date = reviewedDate(route);
@@ -126,8 +123,6 @@ function pageDescriptor(route) {
 const MARKDOWN_ROUTES = new Set([
   '/after-approval',
   '/after-refusal',
-  '/missing-decision',
-  '/find-my-office'
 ]);
 
 function shell({ route, title, description, body, jsonLd, robots, extraHead = '', extraScripts = '' }) {
@@ -617,6 +612,66 @@ export function afterRefusalPage(data) {
         name: question,
         acceptedAnswer: { '@type': 'Answer', text: answer },
       })),
+    },
+  });
+}
+
+/**
+ * The one case-check page. Its five merged sections (saved cases, bulk check,
+ * office figures, office finder and the missing-number guide) are appended by
+ * tools/merge-pages.mjs from the retired tools, so their copy exists once.
+ */
+function checkPage() {
+  const body = `    <p class="page-kicker">One place to check a case</p>
+    <h1>Check your Irish visa case</h1>
+    <p class="page-meta">Published decisions only &bull; Not a live status &bull; Not legal advice</p>
+    <p class="page-lede">Put in an application number, a date or a country name. The page gives one answer from the published files. It does not predict an outcome and it cannot see a live application.</p>
+
+    <nav class="check-tabs no-print" aria-label="Case tools">
+      <a href="#case">Check a case</a>
+      <a href="#saved">Saved cases</a>
+      <a href="#bulk">Bulk check</a>
+      <a href="#offices">Office figures</a>
+      <a href="#office">Find the office</a>
+      <a href="#missing">Number missing</a>
+    </nav>
+
+    <section id="case" class="check-hero">
+      <h2>One box, one answer</h2>
+      <form class="check-form" action="/check" method="get" role="search">
+        <label for="check-q">Application number, date or country</label>
+        <div class="check-row">
+          <input id="check-q" name="q" type="search" maxlength="120" autocomplete="off" placeholder="e.g. 12345678, 10 December 2026, India" required>
+          <button class="btn primary" type="submit">Check</button>
+        </div>
+      </form>
+      <div id="check-answer" data-check-answer role="status" aria-live="polite">
+        <p class="check-empty">Enter an 8-digit application number, a date, or a country or office name.</p>
+      </div>
+      <p class="small-note">The answer is in the page itself, so it works with JavaScript off. A number that is not in a list is not a refusal. Read <a href="#missing">what a missing number means</a>.</p>
+    </section>
+
+    <section>
+      <h2>What the answer can and cannot say</h2>
+      <p>A found number gives the published outcome and its decision date. A date gives the decision rows recorded on that day. A country or office name gives the office that covers it and the date of its latest file.</p>
+      <p>The page reads published files only. It cannot see a live application, give a reason for a refusal or estimate your own decision date. A missing number is a publication gap, not a refusal.</p>
+    </section>`;
+  return shell({
+    route: '/check',
+    title: 'Check your Irish visa case | Irish Visa Decision Tracker',
+    description: 'One box to check an Irish visa case: a number, a date or a country gives one answer from six office files. Works without JavaScript.',
+    body,
+    extraHead: '  <link rel="stylesheet" href="/styles/bulk.css">\n',
+    extraScripts: '  <script src="/scripts/my-case.js" defer></script>\n  <script src="/scripts/bulk.js" defer></script>\n  <script src="/scripts/find-office.js" defer></script>\n',
+    jsonLd: {
+      '@context': 'https://schema.org',
+      '@type': 'WebApplication',
+      name: 'Check your Irish visa case',
+      url: `${SITE}/check`,
+      applicationCategory: 'UtilitiesApplication',
+      operatingSystem: 'Any',
+      isAccessibleForFree: true,
+      description: 'One box to check an Irish visa application number, a decision date or a country against six published office files.',
     },
   });
 }
@@ -1491,15 +1546,12 @@ export function buildGrowthPages(options = {}) {
   const data = loadGrowthData(assetsRoot);
   const archives = buildDateArchives(data);
   const pages = {
-    'missing-decision.html': missingDecisionPage(data),
-    'find-my-office.html': findMyOfficePage(data),
-    'bulk-tools.html': bulkToolsPage(data),
+    'check.html': checkPage(),
     'decisions.html': decisionsIndexPage(data, archives),
     'irish-visa-decision-dates-2026.html': irishVisaDecisionDates2026Page(data, archives),
     'how-to-read-irish-visa-decision-list.html': howToReadPage(data),
     ...Object.fromEntries(COUNTRY_PAGES.map((config) => [config.file, countryDecisionPage(config, data)])),
     'south-africa-visa-decisions.html': southAfricaPage(),
-    'visa-tracking.html': visaTrackingPage(data),
     'approval-list.html': approvalListPage(data),
     'approved-or-refused.html': approvedOrRefusedPage(data),
     'methodology.html': methodologyPage(data),
@@ -1512,6 +1564,10 @@ export function buildGrowthPages(options = {}) {
     'after-refusal.html': afterRefusalPage(data),
     'new-delhi-or-dublin.html': newDelhiOrDublinPage(data),
     'vfs-reference-vs-application-number.html': vfsReferencePage(),
+    'missing-decision.html': missingDecisionPage(data),
+    'find-my-office.html': findMyOfficePage(data),
+    'bulk-tools.html': bulkToolsPage(data),
+    'visa-tracking.html': visaTrackingPage(data),
   };
   const shouldWrite = (file) => !only || only.has(file) || only.has('all');
   for (const [file, html] of Object.entries(pages)) {

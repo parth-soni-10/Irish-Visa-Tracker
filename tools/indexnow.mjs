@@ -190,9 +190,7 @@ export function buildIndexNowUrls(root = ROOT, site = DEFAULT_SITE) {
 
   for (const date of eligibleDecisionDates(root)) urls.add(`/decisions/${date}`);
   for (const route of [
-    '/missing-decision',
-    '/find-my-office',
-    '/bulk-tools',
+    '/check',
     '/irish-visa-decisions-today',
     '/vfs-tracking',
     '/help',
