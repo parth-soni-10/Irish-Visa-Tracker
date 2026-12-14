@@ -62,6 +62,9 @@ const CALENDAR_PATH = "/api/calendar/next-update.ics";
 const OFFICES_CALENDAR_PATH = "/api/calendar/offices.ics";
 const LIST_DATES_PATH = "/visa-list-dates.ics";
 const OFFICIAL_FEED_PATHS = new Set(["/feed.xml", "/official-file-feed.json"]);
+// The newest decision list per office, newest first. Kept at /feed so it cannot
+// be mistaken for the official-file feed at /feed.xml.
+const NEW_LISTS_FEED_PATHS = new Set(["/feed", "/feed/"]);
 const CHECKLIST_PATH = "/api/checklist";
 const VFS_APPOINTMENTS_PATH = "/api/vfs/appointments";
 const SEARCH_PATH = "/api/search";
@@ -581,6 +584,14 @@ async function handleRequest(request, env, ctx) {
     }
     const { officialFeedResponse } = await import('./official-feed.js');
     return officialFeedResponse(env, request);
+  }
+
+  if (NEW_LISTS_FEED_PATHS.has(pathname)) {
+    if (request.method !== 'GET' && request.method !== 'HEAD') {
+      return new Response('Method not allowed', { status: 405 });
+    }
+    const { newListsFeedResponse } = await import('./new-lists-feed.js');
+    return newListsFeedResponse(env, request);
   }
 
   if (pathname === CALENDAR_PATH) {

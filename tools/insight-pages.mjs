@@ -636,6 +636,8 @@ function studyPage(data) {
 
     <p class="page-lede">Six Irish visa offices publish decision files, each in a different shape: New Delhi a cumulative daily spreadsheet, three embassies weekly PDF reports, Dublin a Tuesday snapshot and Beijing an irregular cumulative file. This study measures what those files actually contain — published decisions, not the probability that any one application will be approved.</p>
 
+    <p class="small-note author-line">By <a href="/about">Parth Soni</a> in Dublin. Independent and unofficial: not an Irish government or visa service page.</p>
+
     <p class="small-note">This study uses the same six-office files as the tracker. For the live New Delhi count and checked time, see <a href="/status">Data status</a>; to query the underlying rows, use <a href="/visa?tab=history">History</a>.</p>
 
     <section>
@@ -1436,7 +1438,7 @@ function pressPage(data) {
     <section>
       <h2>DOI-backed snapshots and data catalogs</h2>
       <p>A DOI is minted by depositing a dated snapshot with a repository such as Zenodo; it cannot be created by the site itself. The tracker publishes the snapshot files, <a href="/data/snapshots/${esc(asOf)}/CITATION.cff">CITATION.cff</a> and <a href="/data/snapshots/${esc(asOf)}/zenodo.json">Zenodo deposit metadata</a>, so a deposit can point at an immutable version and the study can cite the DOI once it exists.</p>
-      <p>The office pages already carry Dataset markup with a licence, a landing page and download URLs, which is what Google Dataset Search reads; the <a href="/data-study">data study</a> is the human-readable version of the same definition. The markup gains a DOI identifier when a deposit returns one; the Dataset record is then registrable with DataCite, OpenAIRE and re3data. None of those registrations exist yet, and this page does not claim otherwise.</p>
+      <p>The office pages and the dated report pages publish a decision table per office and per date, built from the published decision lists: each table carries its decision count and the report date of the file it came from, and the <a href="/data-study">data study</a> is the human-readable version of the same data. The site publishes no Dataset structured data; a DOI can be added when a repository deposit returns one, but no DataCite, OpenAIRE or re3data registration exists yet, and this page does not claim otherwise.</p>
       <p class="small-note">Publishing the DOI requires the maintainer's Zenodo account. Until then, cite the study URL and the data date above. Corrections are logged in the <a href="/corrections">correction ledger</a>.</p>
     </section>
 

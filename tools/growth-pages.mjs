@@ -449,7 +449,7 @@ function dateArchivePage(data, archive, archives) {
         &middot; <a href="/decisions">All dates</a> &middot;
         ${older ? `<a href="/decisions/${older.date}">Older: ${esc(longDate(older.date))}</a>` : 'Older date: none'}
       </p>
-      <p class="page-nav"><a href="/reports">Official report archive</a> &middot; <a href="/">All pages</a></p>
+      <p class="page-nav"><a href="/irish-visa-decisions-today">Newest file from every office</a> &middot; <a href="/reports">Official report archive</a> &middot; <a href="/monthly-report">Monthly report</a> &middot; <a href="/">All pages</a></p>
     </section>`;
   return shell({
     route: `/decisions/${archive.date}`,
@@ -1459,6 +1459,7 @@ function methodologyPage(data) {
     <h1>Methodology and revision log</h1>
     <p class="page-meta">Independent and unofficial &bull; Source-linked &bull; Not immigration advice</p>
     <p class="page-lede">This page records how the tracker reads the six offices’ public files, what it refuses to infer, and the dated changes made to the public method and page structure. The underlying decision files remain the authority.</p>
+    <p class="small-note author-line">By <a href="/about">Parth Soni</a> in Dublin. Independent and unofficial: not an Irish government or visa service page.</p>
 
     <section>
       <h2>Sources</h2>
