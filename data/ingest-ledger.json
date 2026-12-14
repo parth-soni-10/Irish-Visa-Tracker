@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-14T09:56:11.675Z",
+  "generated_at": "2026-12-14T10:58:55.559Z",
   "attempts": [
     {
       "id": "debb4b2a-bb69-49c9-ba35-e23bdc5794f0",
@@ -4889,6 +4889,120 @@
       "stream": "embassy-ingest",
       "office": "dublin",
       "attempted_at": "2026-12-14T09:56:11.675Z",
+      "source_url": "https://www.irishimmigration.ie/visa-decisions/",
+      "artifact_sha256": null,
+      "parser_version": null,
+      "outcome": "success",
+      "reason": null,
+      "actor": "parth-soni-10",
+      "run_url": null,
+      "report_date": "2026-12-09",
+      "details": {
+        "manifest_status": "official",
+        "decisions": 10,
+        "archive_decisions": 4848
+      }
+    },
+    {
+      "id": "bc561240-9747-43b2-82b8-19862054c17d",
+      "stream": "embassy-ingest",
+      "office": "new-delhi",
+      "attempted_at": "2026-12-14T10:58:55.547Z",
+      "source_url": "https://www.ireland.ie/5449/20261213_NDVO_Visa_Decisions.ods",
+      "artifact_sha256": null,
+      "parser_version": null,
+      "outcome": "success",
+      "reason": null,
+      "actor": "parth-soni-10",
+      "run_url": null,
+      "report_date": "2026-12-13",
+      "details": {
+        "manifest_status": "official",
+        "decisions": 46579,
+        "archive_decisions": 46579
+      }
+    },
+    {
+      "id": "73c28997-df88-4ea7-aac2-8154528e8784",
+      "stream": "embassy-ingest",
+      "office": "beijing",
+      "attempted_at": "2026-12-14T10:58:55.550Z",
+      "source_url": "https://www.ireland.ie/5448/Visa_decision_list_01_Jan_2026_to_13_Dec_2026.ods",
+      "artifact_sha256": null,
+      "parser_version": null,
+      "outcome": "success",
+      "reason": null,
+      "actor": "parth-soni-10",
+      "run_url": null,
+      "report_date": "2026-12-13",
+      "details": {
+        "manifest_status": "official",
+        "decisions": 15234,
+        "archive_decisions": 15234
+      }
+    },
+    {
+      "id": "22196988-8215-4764-a508-eba2b8379ccb",
+      "stream": "embassy-ingest",
+      "office": "abu-dhabi",
+      "attempted_at": "2026-12-14T10:58:55.553Z",
+      "source_url": "https://www.ireland.ie/5444/Decisions_for_period_from_06-12-2026_to_11-12-2026.pdf",
+      "artifact_sha256": null,
+      "parser_version": null,
+      "outcome": "success",
+      "reason": null,
+      "actor": "parth-soni-10",
+      "run_url": null,
+      "report_date": "2026-12-11",
+      "details": {
+        "manifest_status": "official",
+        "decisions": 222,
+        "archive_decisions": 3376
+      }
+    },
+    {
+      "id": "623e9e24-3221-427d-92b2-21b50b6fb85e",
+      "stream": "embassy-ingest",
+      "office": "abuja",
+      "attempted_at": "2026-12-14T10:58:55.555Z",
+      "source_url": "https://www.ireland.ie/5436/ApplicationDecisionReport_22.11to06.12.pdf",
+      "artifact_sha256": null,
+      "parser_version": null,
+      "outcome": "success",
+      "reason": null,
+      "actor": "parth-soni-10",
+      "run_url": null,
+      "report_date": "2026-12-06",
+      "details": {
+        "manifest_status": "official",
+        "decisions": 420,
+        "archive_decisions": 2989
+      }
+    },
+    {
+      "id": "badccb4f-5caa-4a7c-84e9-0c58535aa2e8",
+      "stream": "embassy-ingest",
+      "office": "ankara",
+      "attempted_at": "2026-12-14T10:58:55.557Z",
+      "source_url": "https://www.ireland.ie/5441/Ankara_Visa_Decisions_28_November_2026_to_06_December_2026.pdf",
+      "artifact_sha256": null,
+      "parser_version": null,
+      "outcome": "success",
+      "reason": "Scanned PDF extracted with poppler+tesseract.js at 300 DPI (4 pages, mean confidence 95.0).",
+      "actor": "parth-soni-10",
+      "run_url": null,
+      "report_date": "2026-12-06",
+      "details": {
+        "manifest_status": "official",
+        "decisions": 132,
+        "archive_decisions": 1312
+      }
+    },
+    {
+      "id": "12e1251b-3101-473c-9cbe-fe029a1f1a64",
+      "stream": "embassy-ingest",
+      "office": "dublin",
+      "attempted_at": "2026-12-14T10:58:55.559Z",
       "source_url": "https://www.irishimmigration.ie/visa-decisions/",
       "artifact_sha256": null,
       "parser_version": null,
