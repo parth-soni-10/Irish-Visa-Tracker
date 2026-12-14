@@ -130,15 +130,64 @@ test('the CLI writes the merged ledger and its latest-attempt index', () => {
   }
 });
 
-test('the publisher merges this one raw file and no other', () => {
+test('the publisher merges the ledger and its index, and no other raw file', () => {
+  assert.match(SCRIPT, /LEDGER_FILE="data\/ingest-ledger\.json"/);
+  assert.match(SCRIPT, /LEDGER_INDEX="data\/ingest-attempts\.json"/);
   assert.match(
     SCRIPT,
-    /elif \[\[ "\$file" == "data\/ingest-ledger\.json" \]\]; then\n\s+if merge_ingest_ledger_conflict "\$file"; then/,
+    /elif \[\[ "\$file" == "\$LEDGER_FILE" \|\| "\$file" == "\$LEDGER_INDEX" \]\]; then[\s\S]*?if merge_ingest_ledger_conflict; then/,
     'the resolver must merge the append-only ledger instead of failing on it'
   );
   assert.match(SCRIPT, /node tools\/merge-ingest-ledger\.mjs/);
   assert.match(SCRIPT, /"::error::main and this data branch both changed \$\{file\}; only generated files can be auto-resolved\./,
     'every other raw conflict must still stop the publish');
+});
+
+test('an index-only conflict is rebuilt from the ledger on disk', () => {
+  const { dir } = conflictedRepo({
+    file: 'data/ingest-attempts.json',
+    branchText: JSON.stringify(latestAttempts([ATTEMPT_A, ATTEMPT_B])),
+    mainText: JSON.stringify(latestAttempts([ATTEMPT_A, ATTEMPT_C]))
+  });
+  try {
+    execFileSync('bash', ['-c', resolverScript()], { cwd: dir, encoding: 'utf8' });
+
+    const latest = JSON.parse(fs.readFileSync(path.join(dir, 'data', 'ingest-attempts.json'), 'utf8'));
+    assert.equal(latest.streams['stamp-1g'].id, ATTEMPT_A.id,
+      'the index follows the ledger on disk, not either side of the conflict');
+    const staged = execFileSync('git', ['diff', '--cached', '--name-only'], { cwd: dir, encoding: 'utf8' });
+    assert.match(staged, /data\/ingest-attempts\.json/, 'the rebuilt index must be staged');
+    const unresolved = execFileSync('git', ['diff', '--name-only', '--diff-filter=U'], { cwd: dir, encoding: 'utf8' });
+    assert.equal(unresolved.trim(), '', 'no conflict is left behind');
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('the rebuild mode rewrites the latest-attempt index from the ledger', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'merge-rebuild-'));
+  try {
+    fs.mkdirSync(path.join(dir, 'data'));
+    fs.writeFileSync(
+      path.join(dir, 'data', 'ingest-ledger.json'),
+      JSON.stringify(ledger([ATTEMPT_A, ATTEMPT_C]))
+    );
+    fs.writeFileSync(
+      path.join(dir, 'data', 'ingest-attempts.json'),
+      JSON.stringify(latestAttempts([ATTEMPT_A]))
+    );
+
+    const out = execFileSync(process.execPath, [
+      path.join(ROOT, 'tools', 'merge-ingest-ledger.mjs'), '--rebuild', `--data-dir=${dir}`
+    ], { encoding: 'utf8' });
+    assert.match(out, /Rebuilt the latest-attempt index/);
+
+    const latest = JSON.parse(fs.readFileSync(path.join(dir, 'data', 'ingest-attempts.json'), 'utf8'));
+    assert.equal(latest.streams['stamp-1g'].id, ATTEMPT_A.id);
+    assert.equal(latest.offices['embassy-ingest:ankara'].id, ATTEMPT_C.id);
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
 });
 
 /**
@@ -181,10 +230,11 @@ function conflictedRepo({ file, branchText, mainText }) {
 }
 
 function resolverScript() {
+  const constants = SCRIPT.match(/LEDGER_FILE="[^"]*"\nLEDGER_INDEX="[^"]*"\n/);
   const merger = SCRIPT.match(/merge_ingest_ledger_conflict\(\) \{[\s\S]*?\n\}\n/);
   const resolver = SCRIPT.match(/resolve_generated_conflicts\(\) \{[\s\S]*?\n\}\n/);
-  assert.ok(merger && resolver, 'the publisher still defines both resolver functions');
-  return `set -euo pipefail\n${merger[0]}\n${resolver[0]}\nresolve_generated_conflicts\n`;
+  assert.ok(constants && merger && resolver, 'the publisher still defines both resolver functions');
+  return `set -euo pipefail\n${constants[0]}${merger[0]}\n${resolver[0]}\nresolve_generated_conflicts\n`;
 }
 
 test('a real conflicted ledger is resolved with both rows staged', () => {
