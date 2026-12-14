@@ -55,8 +55,12 @@ strict about generated files, optional credentials or moving action versions.
 - Committed pipeline and build output must pass `npm run check:generated`.
   Refresh a stale file with `node tools/generated-in-step.mjs --write` (the
   pipeline plus the build) and commit it; never edit a generated page by hand.
-- `assets/social/*.png` are refreshed with `npm run social:cards`. Canvas output
-  depends on the host's fonts, so the cards are not byte-gated.
+- `assets/social/*.png` are refreshed by the scrape job with
+  `npm run social:cards`, in the same run that new data lands. Canvas output
+  depends on the host's fonts, so the cards are not byte-gated; instead each
+  card records the figures it was drawn from and
+  `node tools/verify-social-cards.mjs` fails the run when a card disagrees with
+  `data/data_manifest.json`, naming the office and the figure.
 - Only the npm `patch` group can be auto-merged. `dependabot-patch-merge.yml`
   verifies the group and update type with `dependabot/fetch-metadata`, never
   checks out PR code, and asks GitHub for squash auto-merge; the required
@@ -90,7 +94,7 @@ strict about generated files, optional credentials or moving action versions.
 | `data/source-contract-status.json` | `tools/reliability.mjs` | `npm run check:generated` |
 | `status.html`, `functions/_content-dates.js`, `functions/_csp-inline-style.js` | `tools/deploy-pages.mjs`, `tools/status-sync.mjs` | `npm run check:generated`, which runs the build |
 | The shared header and footer in every page | `tools/site-chrome.mjs` | `site-chrome.mjs --check` in the build |
-| `assets/social/*.png` | `tools/social-cards.mjs` | manual `npm run social:cards`; the bytes depend on host fonts |
+| `assets/social/*.png` | `tools/social-cards.mjs` | the scrape job runs `npm run social:cards`, then `tools/verify-social-cards.mjs` compares each card's recorded figures with the manifest; the bytes depend on host fonts, so that check replaces a byte gate |
 | `data/search-coverage.json`, `docs/scorecards`, `docs/community`, `docs/newsletter`, `docs/outreach` | `scorecard`, `community-update`, `newsletter`, `outreach-drafts` | their own cadence, not every data commit |
 | `data/query-page-map.json` | `tools/query-page-map.mjs` | on demand (`npm run seo:query-map`) |
 | `data/product-metrics.json` | `tools/product-metrics.mjs` | on demand |

@@ -69,13 +69,21 @@ jobs:
         run: |
           pip install -r requirements.txt &
           pip_pid=$!
-          sudo apt-get update && sudo apt-get install -y poppler-utils tesseract-ocr tesseract-ocr-eng &
+          # The canvas headers let the share-card build fall back to a source
+          # build when no prebuilt binary matches the runner. Liberation Sans
+          # is the card font: it is metric-compatible with Arial, so a card
+          # drawn here looks like one drawn on a machine that has Arial.
+          sudo apt-get update && sudo apt-get install -y poppler-utils tesseract-ocr tesseract-ocr-eng fonts-liberation libcairo2-dev libpango1.0-dev libjpeg-dev libgif-dev librsvg2-dev &
           apt_pid=$!
           npm ci --ignore-scripts &
           npm_pid=$!
           wait "$pip_pid"
           wait "$apt_pid"
           wait "$npm_pid"
+          # --ignore-scripts leaves canvas without its native binding, and the
+          # share-card step below cannot draw without it. Rebuild that one
+          # package; every other install script stays skipped.
+          npm rebuild canvas
 
       - name: Run scraper
         id: scrape
@@ -110,6 +118,28 @@ jobs:
         # before the page rebuild so /visa-tracking sees the day it just
         # recorded. The file never backfills earlier days.
         run: node tools/office-figure-history.mjs --write
+
+      - name: Rebuild the office share cards
+        id: cards
+        # The cards are committed PNGs and the deploy serves the committed
+        # files, so a data change without this step left the previous report
+        # date and counts on every share preview. Draw them in the same run
+        # that new data lands. A failure does not stop the rest of the run: the
+        # deploy keeps the last committed cards, and the gate below turns the
+        # run red so the failure is not silent.
+        continue-on-error: true
+        run: npm run social:cards
+
+      - name: Verify the share cards match the served figures
+        # Fails when a card shows a figure the site no longer serves for that
+        # office, and names the office and the figure in the failure line.
+        run: node tools/verify-social-cards.mjs
+
+      - name: Fail when the share cards could not be rebuilt
+        if: always() && steps.cards.outcome != 'success'
+        run: |
+          echo "::error::The office share cards could not be rebuilt, so the deploy keeps the last committed cards. See the 'Rebuild the office share cards' step."
+          exit 1
 
       - name: Rebuild derived pages
         # The pages under status.html, reports/, monthly-report/ and the
