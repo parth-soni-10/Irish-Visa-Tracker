@@ -123,7 +123,13 @@ export function isIgnored(name) {
   // These are platform files, not served as ordinary static assets. Pages
   // consumes _redirects/_headers/_routes.json during deployment, so probing
   // them would always return the 404 page even when the deployment is correct.
-  return name === '_headers' || name === '_redirects' || name === '_routes.json' || name === '404.html';
+  if (name === '_headers' || name === '_redirects' || name === '_routes.json' || name === '404.html') {
+    return true;
+  }
+  // accuracy.html is only a shell. _redirects sends /accuracy.html to the
+  // Function-rendered /accuracy page, so comparing the shell with the rendered
+  // HTML would always differ. The page is checked live after the deploy.
+  return name === 'accuracy.html';
 }
 
 async function fetchAsset(name) {
