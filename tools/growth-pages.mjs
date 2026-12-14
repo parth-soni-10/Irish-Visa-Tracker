@@ -645,9 +645,7 @@ function checkPage() {
           <button class="btn primary" type="submit">Check</button>
         </div>
       </form>
-      <div id="check-answer" data-check-answer role="status" aria-live="polite">
-        <p class="check-empty">Enter an 8-digit application number, a date, or a country or office name.</p>
-      </div>
+      <div id="check-answer" data-check-answer role="status" aria-live="polite"><p class="check-empty">Enter an 8-digit application number, a date, or a country or office name.</p></div>
       <p class="small-note">The answer is in the page itself, so it works with JavaScript off. A number that is not in a list is not a refusal. Read <a href="#missing">what a missing number means</a>.</p>
     </section>
 
