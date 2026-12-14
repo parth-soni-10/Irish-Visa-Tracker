@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-14T08:47:12.731Z",
+  "generated_at": "2026-12-14T09:56:11.603Z",
   "offices": [
     {
       "slug": "new-delhi",
@@ -24,7 +24,7 @@
       "approved": 38968,
       "refused": 7611,
       "corrections": 0,
-      "added": 195
+      "added": 0
     },
     {
       "slug": "beijing",
@@ -48,8 +48,8 @@
       ],
       "approved": 12641,
       "refused": 2593,
-      "corrections": 4,
-      "added": 175
+      "corrections": 0,
+      "added": 0
     },
     {
       "slug": "abu-dhabi",
