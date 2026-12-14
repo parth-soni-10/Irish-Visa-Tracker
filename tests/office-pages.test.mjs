@@ -32,6 +32,39 @@ async function read(name) {
   return readFile(new URL(name, ROOT), "utf8");
 }
 
+test("every office page has a share card of the size its markup declares", async () => {
+  const manifest = JSON.parse(await read("data/data_manifest.json"));
+  for (const page of PAGES) {
+    const html = await read(page.file);
+    assert.match(
+      html,
+      new RegExp(`<meta property="og:image" content="${SITE}/assets/social/office-${page.slug}\\.png">`),
+      page.file,
+    );
+    assert.match(html, /<meta property="og:image:width" content="1200">/, page.file);
+    assert.match(html, /<meta property="og:image:height" content="630">/, page.file);
+    assert.match(html, /<meta name="twitter:card" content="summary_large_image">/, page.file);
+    const png = await readFile(new URL(`assets/social/office-${page.slug}.png`, ROOT));
+    assert.equal(png.subarray(1, 4).toString(), "PNG", page.file);
+    assert.equal(png.readUInt32BE(16), 1200, page.file);
+    assert.equal(png.readUInt32BE(20), 630, page.file);
+    assert.match(html, /href="\/visa-list-dates\.ics"/, page.file);
+    assert.match(html, /one all-day event per office/, page.file);
+
+    const office = manifest.offices.find((item) => item.slug === page.slug);
+    assert.ok(office, page.file);
+    assert.ok(html.includes(office.name), page.file);
+    assert.ok(html.includes(Number(office.decisions).toLocaleString("en-IE")), page.file);
+    assert.ok(html.includes(longDate(office.report_date)), page.file);
+  }
+});
+
+test("the case-check page links the calendar in its static HTML", async () => {
+  const html = await read("check.html");
+  assert.match(html, /href="\/visa-list-dates\.ics"/);
+  assert.match(html, /one all-day event per office/);
+});
+
 test("every office page states the counts its stored file holds", async () => {
   const manifest = JSON.parse(await read("data/data_manifest.json"));
   const digits = (value) => Number(String(value || "").replace(/[^0-9]/g, ""));

@@ -625,6 +625,7 @@ function checkPage() {
   const body = `    <p class="page-kicker">One place to check a case</p>
     <h1>Check your Irish visa case</h1>
     <p class="page-meta">Published decisions only &bull; Not a live status &bull; Not legal advice</p>
+    <p class="page-meta"><a href="/visa-list-dates.ics">Next list dates calendar (.ics)</a> — one all-day event per office with a known schedule.</p>
     <p class="page-lede">Put in an application number, a date or a country name. The page gives one answer from the published files. It does not predict an outcome and it cannot see a live application.</p>
 
     <nav class="check-tabs no-print" aria-label="Case tools">
