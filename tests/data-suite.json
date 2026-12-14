@@ -38,7 +38,7 @@
     "report-entries.test.mjs",
     "reports.test.mjs",
     "resilience.test.mjs",
-    "schema-datasets.test.mjs",
+    "no-dataset-structured-data.test.mjs",
     "schema-inventory.test.mjs",
     "schemas.test.mjs",
     "scrape-dispatch.test.mjs",

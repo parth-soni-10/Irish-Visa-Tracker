@@ -5,7 +5,7 @@ import path from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 
-import { injectHomepageDates, injectLatestReports, injectNewestPublicationLine, newestPublicationLine } from "../tools/deploy-pages.mjs";
+import { injectLatestReports, injectNewestPublicationLine, newestPublicationLine } from "../tools/deploy-pages.mjs";
 import { loadFreshness } from "../tools/freshness.mjs";
 import { DEFAULT_SITE_ORIGIN, siteOrigin } from "../tools/site-config.mjs";
 import { buildLastmodMap, updateSitemap } from "../tools/sitemap-lastmod.mjs";
@@ -18,11 +18,6 @@ function longDate(value) {
   const raw = String(value).slice(0, 10);
   const [year, month, day] = raw.split("-");
   return `${Number(day)} ${MONTHS[Number(month) - 1]} ${year}`;
-}
-
-async function latestRunDate(name) {
-  const rows = JSON.parse(await readFile(path.join(ROOT, "data", name), "utf8"));
-  return rows.map((row) => String(row.run_date).slice(0, 10)).sort().at(-1);
 }
 
 test("custom origins are https-only bare origins (+2 more)", async (t) => {
@@ -152,25 +147,7 @@ test("the homepage newest-publication line stays true past the build day", () =>
   assert.equal(newestPublicationLine({ offices: [] }), "");
 });
 
-test("the homepage Dataset dates come from their own data files (+2 more)", async (t) => {
-  await (async (t) => {
-  const temp = await mkdtemp(path.join(os.tmpdir(), "homepage-dates-"));
-  t.after(() => rm(temp, { recursive: true, force: true }));
-  const source = await readFile(path.join(ROOT, "index.html"), "utf8");
-  // Simulate the stale checked-in value the injection must replace.
-  const stale = source.replace(/"dateModified": "\d{4}-\d{2}-\d{2}"/g, '"dateModified": "2026-11-07"');
-  await writeFile(path.join(temp, "index.html"), stale);
-  injectHomepageDates({ assetsRootDir: ROOT, distDir: temp });
-  const html = await readFile(path.join(temp, "index.html"), "utf8");
-  assert.doesNotMatch(html, /"dateModified": "2026-11-07"/);
-  const freshness = loadFreshness(ROOT);
-  const visaDate = String(freshness.bySlug["new-delhi"].last_success_at).slice(0, 10);
-  const stampDate = await latestRunDate("stamp_1g.json");
-  const permitDate = await latestRunDate("work_permits.json");
-  assert.match(html, new RegExp(`#dataset-visa-decisions"[\\s\\S]*?"dateModified": "${visaDate}"`));
-  assert.match(html, new RegExp(`#dataset-stamp-1g"[\\s\\S]*?"dateModified": "${stampDate}"`));
-  assert.match(html, new RegExp(`#dataset-work-permits"[\\s\\S]*?"dateModified": "${permitDate}"`));
-})(t);
+test("the sitemap lastmod and redirect map stay in step (+1 more)", async () => {
   await (async () => {
   const map = buildLastmodMap(ROOT);
   const manifest = JSON.parse(await readFile(path.join(ROOT, "data", "data_manifest.json"), "utf8"));
