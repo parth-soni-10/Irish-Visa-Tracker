@@ -386,7 +386,7 @@ function detectIndent(content) {
   return match ? match[1] : '  ';
 }
 
-function splice(content, page) {
+export function splice(content, page) {
   const eol = eolFor(content);
   const indent = detectIndent(content);
   const header = render(headerLines(page), indent, eol);
@@ -437,10 +437,6 @@ function validate(content, page) {
 }
 
 /** Splice the canonical header and footer into a page (used by build-time generators). */
-export function spliceChrome(content, page) {
-  return splice(content, page);
-}
-
 function withoutSharedStamp(content) {
   return content
     .replace(/<p class="sitebar-date"[\s\S]*?<\/p>/i, '<p class="sitebar-date"></p>')

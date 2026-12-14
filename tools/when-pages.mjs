@@ -27,7 +27,7 @@ import { SITE_ORIGIN } from './site-config.mjs';
 import { longDate } from './freshness.mjs';
 import { breadcrumbNav } from './breadcrumbs.mjs';
 import { figureHistory, formatNumber, officeThroughput } from './when-data.mjs';
-import { PAGES, spliceChrome } from './site-chrome.mjs';
+import { PAGES, splice } from './site-chrome.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const SITE = SITE_ORIGIN;
@@ -466,7 +466,7 @@ ${schemaFor(slug, office, title, description)}
 
   const page = PAGES.find((entry) => entry.file === fileFor(slug));
   if (!page) throw new Error(`when-pages: ${fileFor(slug)} is not registered in site-chrome.mjs`);
-  return spliceChrome(raw, page);
+  return splice(raw, page);
 }
 
 function main() {

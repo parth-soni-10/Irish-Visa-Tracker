@@ -31,6 +31,7 @@ import {
   scheduleFor,
 } from '../shared/publication-schedule.js';
 import { officeHealth } from '../shared/office-health.js';
+import { longDate } from '../shared/dates.js';
 import { officeGapActive } from './dead-man.mjs';
 import { writeJSONIfChanged } from './write-json.mjs';
 
@@ -38,14 +39,7 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
 export const SNAPSHOT_OFFICES = new Set(['beijing', 'dublin']);
 
-const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July',
-  'August', 'September', 'October', 'November', 'December'];
-
-export function longDate(value) {
-  const match = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(value || ''));
-  if (!match) return '';
-  return `${Number(match[3])} ${MONTHS[Number(match[2]) - 1]} ${match[1]}`;
-}
+export { longDate };
 
 function shortDate(value) {
   const match = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(value || ''));

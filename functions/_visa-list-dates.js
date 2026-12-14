@@ -11,23 +11,15 @@
  */
 
 import { expectedAfter, scheduleLabel, scheduleFor } from '../shared/publication-schedule.js';
+import { longDate } from '../shared/dates.js';
+import { officeName } from '../shared/office-names.js';
 
 const SITE = 'https://irishvisaupdatetracker.pages.dev';
 const UID_DOMAIN = 'irishvisaupdatetracker.pages.dev';
 const DEFAULT_BASE_URL = SITE;
-const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July',
-  'August', 'September', 'October', 'November', 'December'];
-
 function isoDate(value) {
   const raw = String(value || '').slice(0, 10);
   return /^\d{4}-\d{2}-\d{2}$/.test(raw) ? raw : '';
-}
-
-function longDate(value) {
-  const raw = isoDate(value);
-  if (!raw) return '';
-  const [year, month, day] = raw.split('-');
-  return `${Number(day)} ${MONTHS[Number(month) - 1]} ${year}`;
 }
 
 function icsDate(value) {
@@ -75,12 +67,6 @@ function latestReportDate(reports, slug) {
   return dates.at(-1) || '';
 }
 
-function officeName(manifest, slug) {
-  const offices = manifest && Array.isArray(manifest.offices) ? manifest.offices : [];
-  const match = offices.find((office) => office && office.slug === slug);
-  return (match && match.name) || (scheduleFor(slug) && scheduleFor(slug).name) || slug;
-}
-
 /**
  * Build the calendar from stored report dates and the published schedule.
  * Pass `asOf` in tests to pin the rolling date.
@@ -98,7 +84,7 @@ export function buildListDatesCalendar(asOf = new Date(), options = {}) {
     if (!latest) continue;
     const next = expectedAfter(latest, slug, todayKey);
     if (!next) continue;
-    const name = officeName(manifest, slug);
+    const name = officeName(slug, manifest);
     const schedule = scheduleFor(slug);
     const page = `${baseUrl}/${slug}-visa-decisions`;
     const summary = `${name}: next visa list expected`;

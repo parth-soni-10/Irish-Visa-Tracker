@@ -20,14 +20,14 @@ function longDate(value) {
   return `${Number(day)} ${MONTHS[Number(month) - 1]} ${year}`;
 }
 
-test("custom origins are https-only bare origins (+2 more)", async (t) => {
+test("custom origins are https-only bare origins and a bad one fails (+2 more)", async (t) => {
   await (async () => {
   assert.equal(siteOrigin({}), DEFAULT_SITE_ORIGIN);
   assert.equal(siteOrigin({ SITE_ORIGIN: "https://example.ie" }), "https://example.ie");
   assert.equal(siteOrigin({ SITE_ORIGIN: "https://example.ie/" }), "https://example.ie");
-  assert.equal(siteOrigin({ SITE_ORIGIN: "http://example.ie" }), DEFAULT_SITE_ORIGIN);
-  assert.equal(siteOrigin({ SITE_ORIGIN: "https://example.ie/path" }), DEFAULT_SITE_ORIGIN);
-  assert.equal(siteOrigin({ SITE_ORIGIN: "https://user:pass@example.ie" }), DEFAULT_SITE_ORIGIN);
+  assert.throws(() => siteOrigin({ SITE_ORIGIN: "http://example.ie" }), /SITE_ORIGIN/);
+  assert.throws(() => siteOrigin({ SITE_ORIGIN: "https://example.ie/path" }), /SITE_ORIGIN/);
+  assert.throws(() => siteOrigin({ SITE_ORIGIN: "https://user:pass@example.ie" }), /SITE_ORIGIN/);
 })();
   await (async (t) => {
   const temp = await mkdtemp(path.join(os.tmpdir(), "status-latest-"));

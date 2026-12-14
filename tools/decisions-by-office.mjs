@@ -50,12 +50,9 @@ const readJson = (file, fallback) => {
   }
 };
 
-export function longDate(value) {
-  const raw = String(value || '').slice(0, 10);
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(raw)) return '';
-  const [year, month, day] = raw.split('-');
-  return `${Number(day)} ${MONTHS[Number(month) - 1]} ${year}`;
-}
+import { longDate } from '../shared/dates.js';
+
+export { longDate };
 
 export function monthLabel(month) {
   const raw = String(month || '');

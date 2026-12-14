@@ -27,7 +27,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { PAGES, spliceChrome } from './site-chrome.mjs';
+import { PAGES, splice } from './site-chrome.mjs';
 import { SITE_ORIGIN } from './site-config.mjs';
 import { distinctReports } from './report-entries.mjs';
 import { eligibleDecisionDates } from './indexnow.mjs';
@@ -834,7 +834,7 @@ ${bing.issues && bing.issues.error ? `<p class="small-note">Bing crawl issues re
       <p class="page-nav"><a href="/status">Data status</a> &middot; <a href="/sitemap.xml">Sitemap</a> &middot; <a href="/reports">Report archive</a></p>
     </section>`;
   const descriptor = pageDescriptor('/search-coverage');
-  return spliceChrome(`<!DOCTYPE html>
+  return splice(`<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">

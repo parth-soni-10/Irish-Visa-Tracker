@@ -16,10 +16,11 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { PAGES, spliceChrome } from './site-chrome.mjs';
+import { PAGES, splice } from './site-chrome.mjs';
 import { SITE_ORIGIN } from './site-config.mjs';
 import { loadFreshness, SNAPSHOT_OFFICES, timeHTML } from './freshness.mjs';
 import { expectedAfter, expectedDate } from '../shared/publication-schedule.js';
+import { longDate } from '../shared/dates.js';
 import { freshnessFooterHTML, freshnessHistoryHTML } from './freshness-ui.mjs';
 import { OFFICE_SERIES_KIND } from './office-analysis.mjs';
 import { reportSource } from './report-sources.mjs';
@@ -411,12 +412,6 @@ export function reportArchiveStats(data) {
 const pct = (part, total) => (total ? `${((part / total) * 100).toFixed(1)}%` : '0.0%');
 const num = (value) => (Number(value) || 0).toLocaleString('en-IE');
 
-function longDate(iso) {
-  const [year, month, day] = String(iso || '').slice(0, 10).split('-');
-  const name = MONTHS[Number(month) - 1];
-  return year && name && day ? `${Number(day)} ${name} ${year}` : '';
-}
-
 function shortDate(iso) {
   const [year, month, day] = String(iso || '').slice(0, 10).split('-');
   const name = MONTHS[Number(month) - 1];
@@ -485,7 +480,7 @@ ${body}
 </body>
 </html>
 `;
-  return spliceChrome(html, page);
+  return splice(html, page);
 }
 
 function svgBarChart({ id, title, rows, barFill = '#059669', valueWidth = 70 }) {

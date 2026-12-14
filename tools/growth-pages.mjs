@@ -17,7 +17,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { PAGES, spliceChrome } from './site-chrome.mjs';
+import { PAGES, splice } from './site-chrome.mjs';
 import { SITE_ORIGIN } from './site-config.mjs';
 import { SNAPSHOT_OFFICES } from './freshness.mjs';
 import { reportSource } from './report-sources.mjs';
@@ -171,7 +171,7 @@ ${bodyWithByline}
 ${extraScripts}</body>
 </html>
 `;
-  return spliceChrome(html, pageDescriptor(route));
+  return splice(html, pageDescriptor(route));
 }
 
 export function loadGrowthData(assetsRoot = ROOT) {

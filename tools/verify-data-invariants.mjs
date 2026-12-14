@@ -21,14 +21,14 @@ import { decisionChecksum } from './embassy-checksum.mjs';
 import { writeJSONIfChanged } from './write-json.mjs';
 import { isBlockedSourceNote } from './blocked-source.mjs';
 
+import { longDate } from '../shared/dates.js';
+
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const DATA = path.join(ROOT, 'data');
 const BASELINE_FILE = path.join(DATA, 'ingest-baseline.json');
 const EXPECTED_SLUGS = ['new-delhi', 'beijing', 'dublin', 'abu-dhabi', 'abuja', 'ankara'];
 const DECISIONS = new Set(['Approved', 'Refused']);
 
-const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July',
-  'August', 'September', 'October', 'November', 'December'];
 
 function readJSON(file) {
   try {
@@ -36,12 +36,6 @@ function readJSON(file) {
   } catch (error) {
     throw new Error(`cannot read ${path.relative(ROOT, file)}: ${error.message}`);
   }
-}
-
-function longDate(value) {
-  const match = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(value || ''));
-  if (!match) return '';
-  return `${Number(match[3])} ${MONTHS[Number(match[2]) - 1]} ${match[1]}`;
 }
 
 function isDate(value) {

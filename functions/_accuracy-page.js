@@ -12,6 +12,7 @@
  */
 
 import { ensureSchema } from './db-schema.js';
+import { longDate } from '../shared/dates.js';
 import { MODEL_METADATA, estimateBaseline } from './api/predict.js';
 
 /** Below this base a share says nothing useful: show the count only. */
@@ -48,12 +49,6 @@ function monthLabel(month) {
   if (!match) return '';
   const index = Number(match[2]) - 1;
   return index >= 0 && index < 12 ? `${MONTHS[index]} ${match[1]}` : '';
-}
-
-function longDate(value) {
-  const match = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(value || ''));
-  if (!match) return '';
-  return `${Number(match[3])} ${MONTHS[Number(match[2]) - 1]} ${match[1]}`;
 }
 
 function dayNumber(value) {

@@ -13,6 +13,7 @@ import {
   PUBLICATION_SCHEDULES,
   expectedDate,
 } from '../shared/publication-schedule.js';
+import { officeName } from '../shared/office-names.js';
 import { reportSource } from './_report-sources.js';
 import { OFFICE_PAGES } from './_office-pages.js';
 
@@ -230,12 +231,6 @@ function foldIcsLine(line) {
 
 function icsDocument(lines) {
   return lines.map(foldIcsLine).join('\r\n') + '\r\n';
-}
-
-function officeName(slug, manifest) {
-  const offices = Array.isArray(manifest && manifest.offices) ? manifest.offices : [];
-  const match = offices.find((office) => office && office.slug === slug);
-  return (match && match.name) || OFFICE_SCHEDULES[slug].name || slug;
 }
 
 function officePage(slug, manifest) {
