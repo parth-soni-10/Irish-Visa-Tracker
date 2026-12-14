@@ -5318,5 +5318,61 @@
     "processing_date": "2026-06-14",
     "lag_days": 182,
     "lag_weeks": 26.0
+  },
+  {
+    "run_date": "2026-12-14",
+    "run_time": "10:58:16",
+    "category": "Critical Skills",
+    "processing_date": "2026-12-02",
+    "lag_days": 12,
+    "lag_weeks": 1.71
+  },
+  {
+    "run_date": "2026-12-14",
+    "run_time": "10:58:16",
+    "category": "General (New)",
+    "processing_date": "2026-11-29",
+    "lag_days": 15,
+    "lag_weeks": 2.14
+  },
+  {
+    "run_date": "2026-12-14",
+    "run_time": "10:58:16",
+    "category": "ICT (New)",
+    "processing_date": "2026-12-02",
+    "lag_days": 12,
+    "lag_weeks": 1.71
+  },
+  {
+    "run_date": "2026-12-14",
+    "run_time": "10:58:16",
+    "category": "ICT (Renewal)",
+    "processing_date": "2026-12-01",
+    "lag_days": 13,
+    "lag_weeks": 1.86
+  },
+  {
+    "run_date": "2026-12-14",
+    "run_time": "10:58:16",
+    "category": "Other New",
+    "processing_date": "2026-11-29",
+    "lag_days": 15,
+    "lag_weeks": 2.14
+  },
+  {
+    "run_date": "2026-12-14",
+    "run_time": "10:58:16",
+    "category": "Renewals",
+    "processing_date": "2026-11-29",
+    "lag_days": 15,
+    "lag_weeks": 2.14
+  },
+  {
+    "run_date": "2026-12-14",
+    "run_time": "10:58:16",
+    "category": "Reviews",
+    "processing_date": "2026-06-14",
+    "lag_days": 183,
+    "lag_weeks": 26.14
   }
 ]
