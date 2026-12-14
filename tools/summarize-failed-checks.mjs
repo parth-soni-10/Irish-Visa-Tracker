@@ -16,14 +16,33 @@ export const CHECK_LABELS = {
   coverage: 'coverage',
   // A dropped Search Console day is the alert Parth asked for; if it is not in
   // this map, the monitor issue names every other check and silently omits it.
-  'search-console': 'Search Console read'
+  'search-console': 'Search Console read',
+  // A stalled data publish: the label alone would not tell Parth which pull
+  // request or which day, so the job's own detail line travels with it.
+  'data-publish': 'official data publish'
 };
+
+/** Keep the issue body one readable line per failed check. */
+const DETAIL_LIMIT = 300;
+
+/**
+ * A failed job's own plain detail, when it publishes one as a job output.
+ * `needs` carries `outputs` for a failed job, so the data-publish check can
+ * name the pull request number or the missing date in the issue.
+ */
+export function checkDetail(needs, job) {
+  const detail = needs && needs[job] && needs[job].outputs && needs[job].outputs.detail;
+  return String(detail || '').replace(/\s+/g, ' ').trim().slice(0, DETAIL_LIMIT);
+}
 
 export function summarizeFailedChecks(needs) {
   if (!needs || typeof needs !== 'object') return [];
   return Object.entries(CHECK_LABELS)
     .filter(([job]) => needs[job] && needs[job].result === 'failure')
-    .map(([, label]) => label);
+    .map(([job, label]) => {
+      const detail = checkDetail(needs, job);
+      return detail ? `${label}: ${detail}` : label;
+    });
 }
 
 export function formatFailedChecks(checks) {

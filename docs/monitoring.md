@@ -90,6 +90,7 @@ Actions:
 | Readiness, per-office freshness, stream contracts, Stamp 1G | `monitor.yml` → `tools/monitor.mjs` | every six hours |
 | Search coverage | `monitor.yml` → `tools/coverage-dashboard.mjs` + `coverage-alert.mjs` | weekly |
 | Daily Search Console read | `monitor.yml` → `tools/search-console-daily.mjs` | weekdays at 10:00 UTC |
+| Official data publish | `monitor.yml` → `tools/check-data-publish.mjs` | every monitor run |
 | Decision alerts | `alerts.yml` → `POST /api/alerts/run` | hourly, separate |
 | Data jobs and the retention purge | `scrape.yml`, `track_1g.yml`, `track_permits.yml` | their own schedules |
 | Failed monitor run | `monitor.yml` notify job | on failure |
@@ -181,6 +182,27 @@ there; a six-hour uptime-only success cannot clear the issue). An external
 uptime service can watch `/api/health` independently (for example, an HTTP monitor
 every five minutes expecting the body `"status": "healthy"`); no additional
 application code is needed.
+
+## Official data publish
+
+`monitor.yml` → `tools/check-data-publish.mjs` reports two silent stalls. One is
+an open `data: record ...` pull request that has waited longer than 12 hours,
+which is two monitor cycles. The other is a weekday the scraper was due with no
+`data: record` commit on `main`. Each finding is one plain line that names the
+pull request number or the missing date, the job fails, and the notifier puts
+that line in the `Monitor failure` issue. A weekend, and a weekday the scrape
+schedule does not cover, never fails the job. The due weekdays are read from
+`scrape.yml`, so a schedule edit moves the check with it. A day is judged only
+after its scrape and a four-hour publish window have passed.
+
+If the check cannot read GitHub, it fails: a check that cannot see the state
+must not report it as healthy.
+
+```bash
+node tools/check-data-publish.mjs                    # live state
+node tools/check-data-publish.mjs --now=2026-12-14T18:17:00Z \
+  --pr-list=prs.json --commit-list=commits.json      # a made-up state
+```
 
 ## Failed cron runs
 

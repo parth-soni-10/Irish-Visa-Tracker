@@ -254,14 +254,54 @@ jobs:
           echo "::error::the Search Console read did not pass; see the labelled line above."
           exit 1
 
+  # A new official data file must never stall in silence. The 08:45 UTC scrape
+  # opens a `data: record ...` pull request and the protected gate merges it;
+  # on 2026-12-14 a pinned test failed on PR #475 and the pull request sat open
+  # for an hour with no alert, next to two older data pull requests. This job
+  # reports a data pull request that waits longer than one run cycle and a
+  # weekday the scraper was due with no `data: record` commit on main, and it
+  # fails the way every other monitor check does, so `notify` records it. A
+  # weekend or a day the scraper is not scheduled never fails this job.
+  data-publish:
+    name: Official data publish
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      pull-requests: read
+    # The plain detail (the pull request number, or the missing date) travels to
+    # the notifier so the monitor issue says what to fix, not just which job
+    # failed.
+    outputs:
+      detail: ${{ steps.publish.outputs.detail }}
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up Node
+        uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
+        with:
+          node-version: '22'
+
+      - name: Check the daily official data record
+        # Reads the open data pull requests and the commits on main, and takes
+        # the due days from scrape.yml itself, so a schedule edit moves this
+        # check with it.
+        id: publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+        run: node tools/check-data-publish.mjs
+
   notify:
     name: Notify on monitor failure
-    needs: [uptime, contract-digest, coverage, search-console]
+    needs: [uptime, contract-digest, coverage, search-console, data-publish]
     if: always() && (
       needs.uptime.result == 'failure' ||
       needs['contract-digest'].result == 'failure' ||
       needs.coverage.result == 'failure' ||
-      needs['search-console'].result == 'failure'
+      needs['search-console'].result == 'failure' ||
+      needs['data-publish'].result == 'failure'
       )
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -304,13 +344,14 @@ jobs:
   # in the week; requiring all three successes keeps the open list honest.
   resolve:
     name: Close the monitor issue on recovery
-    needs: [uptime, contract-digest, coverage, search-console]
+    needs: [uptime, contract-digest, coverage, search-console, data-publish]
     if: >-
       always() &&
       needs.uptime.result == 'success' &&
       needs['contract-digest'].result == 'success' &&
       needs.coverage.result == 'success' &&
-      (needs['search-console'].result == 'success' || needs['search-console'].result == 'skipped')
+      (needs['search-console'].result == 'success' || needs['search-console'].result == 'skipped') &&
+      needs['data-publish'].result == 'success'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:

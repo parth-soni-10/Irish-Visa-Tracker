@@ -2,6 +2,7 @@
   "files": [
     "ankara-checksum.test.mjs",
     "ankara-ocr.test.mjs",
+    "check-data-publish.test.mjs",
     "cohort-analysis.test.mjs",
     "country-pages.test.mjs",
     "daily-recent.test.mjs",
