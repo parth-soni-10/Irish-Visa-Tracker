@@ -20,6 +20,7 @@ on:
   schedule:
     - cron: '17 0,6,12,18 * * *' # uptime, freshness, streams and Stamp 1G
     - cron: '0 6 * * 1'    # weekly search coverage
+    - cron: '0 10 * * 1-5' # daily Search Console read, after the data settles
 
 permissions:
   contents: read
@@ -192,13 +193,75 @@ jobs:
         run: |
           node -e "const d=require('./data/search-coverage.json'); if (d.errors && d.errors.length) for (const e of d.errors) console.warn('warning: '+e);"
 
+  # One row per day plus one row per top page, committed through the protected
+  # data gate so the trend survives a runner. A drop of more than 30% below the
+  # 7-day median fails this job, which is what makes the notifier below report
+  # it; "not ready" does not fail, because a short reporting lag is normal.
+  search-console:
+    name: Daily Search Console read
+    if: github.event_name == 'workflow_dispatch' || github.event.schedule == '0 10 * * 1-5'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    concurrency:
+      group: data-writer-${{ github.workflow }}-search-console
+      cancel-in-progress: false
+    permissions:
+      contents: write
+      pull-requests: write
+      actions: write
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Setup Node.js
+        uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: package-lock.json
+
+      - name: Install dependencies
+        # The publisher regenerates generated output, which runs the page
+        # generators and the build; without node_modules that refresh fails.
+        run: npm ci --ignore-scripts
+
+      # The failures are labelled lines in the log, and the job is marked
+      # failed by the gate below so the notifier reports them. The history row
+      # is written before the step exits, so a drop is recorded as well as
+      # reported.
+      - name: Read the last finished day
+        id: read
+        continue-on-error: true
+        env:
+          GSC_SERVICE_ACCOUNT_JSON: ${{ secrets.GSC_SERVICE_ACCOUNT_JSON }}
+          GSC_SITE_URL: ${{ vars.GSC_SITE_URL || 'https://irishvisaupdatetracker.pages.dev/' }}
+        run: node tools/search-console-daily.mjs --write
+
+      - name: Publish the new row
+        # A failed read that still wrote its row (a drop, an empty day) must
+        # publish that row before the gate turns the job red.
+        if: always() && steps.read.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.DATA_WRITER_TOKEN || github.token }}
+        run: >-
+          bash tools/publish-data-pr.sh
+          "search: record $(date -u +%F) Search Console numbers"
+          data/search-console-daily.json
+
+      - name: Fail the check when the read did not pass
+        if: always() && steps.read.outcome != 'success'
+        run: |
+          echo "::error::the Search Console read did not pass; see the labelled line above."
+          exit 1
+
   notify:
     name: Notify on monitor failure
-    needs: [uptime, contract-digest, coverage]
+    needs: [uptime, contract-digest, coverage, search-console]
     if: always() && (
       needs.uptime.result == 'failure' ||
       needs['contract-digest'].result == 'failure' ||
-      needs.coverage.result == 'failure'
+      needs.coverage.result == 'failure' ||
+      needs['search-console'].result == 'failure'
       )
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -241,12 +304,13 @@ jobs:
   # in the week; requiring all three successes keeps the open list honest.
   resolve:
     name: Close the monitor issue on recovery
-    needs: [uptime, contract-digest, coverage]
+    needs: [uptime, contract-digest, coverage, search-console]
     if: >-
       always() &&
       needs.uptime.result == 'success' &&
       needs['contract-digest'].result == 'success' &&
-      needs.coverage.result == 'success'
+      needs.coverage.result == 'success' &&
+      (needs['search-console'].result == 'success' || needs['search-console'].result == 'skipped')
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:

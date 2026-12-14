@@ -145,7 +145,7 @@ test('the notifier and resolve jobs always run after their dependencies', () => 
 
 test('one notify job opens the issue for any failed check', () => {
   const notify = config.jobs.notify;
-  assert.deepEqual(notify.needs, ['uptime', 'contract-digest', 'coverage']);
+  assert.deepEqual(notify.needs, ['uptime', 'contract-digest', 'coverage', 'search-console']);
   assert.equal(
     (monitor.match(/name: Notify on monitor failure/g) || []).length,
     1,
@@ -160,17 +160,19 @@ test('one notify job opens the issue for any failed check', () => {
   assert.doesNotMatch(monitor, /gh issue list|gh issue create|gh issue comment/);
 
   const run = (results) => evaluate(notify.if, results);
-  assert.equal(run({ uptime: 'failure', 'contract-digest': 'skipped', coverage: 'skipped' }), true);
-  assert.equal(run({ uptime: 'success', 'contract-digest': 'failure', coverage: 'skipped' }), true);
-  assert.equal(run({ uptime: 'success', 'contract-digest': 'skipped', coverage: 'failure' }), true);
-  assert.equal(run({ uptime: 'success', 'contract-digest': 'skipped', coverage: 'skipped' }), false);
-  assert.equal(run({ uptime: 'success', 'contract-digest': 'success', coverage: 'success' }), false);
+  const quiet = { 'search-console': 'skipped' };
+  assert.equal(run({ uptime: 'failure', 'contract-digest': 'skipped', coverage: 'skipped', ...quiet }), true);
+  assert.equal(run({ uptime: 'success', 'contract-digest': 'failure', coverage: 'skipped', ...quiet }), true);
+  assert.equal(run({ uptime: 'success', 'contract-digest': 'skipped', coverage: 'failure', ...quiet }), true);
+  assert.equal(run({ uptime: 'success', 'contract-digest': 'skipped', coverage: 'skipped', 'search-console': 'failure' }), true);
+  assert.equal(run({ uptime: 'success', 'contract-digest': 'skipped', coverage: 'skipped', ...quiet }), false);
+  assert.equal(run({ uptime: 'success', 'contract-digest': 'success', coverage: 'success', 'search-console': 'success' }), false);
 });
 
 test('the monitor issue closes only on a fully green weekly run', () => {
   const resolve = config.jobs.resolve;
   assert.ok(resolve, 'the monitor needs a resolve job, or its issue never closes');
-  assert.deepEqual(resolve.needs, ['uptime', 'contract-digest', 'coverage']);
+  assert.deepEqual(resolve.needs, ['uptime', 'contract-digest', 'coverage', 'search-console']);
   assert.match(resolve.steps.map((step) => step.run || '').join('\n'), /close-failure-issue\.mjs/);
   const env = Object.assign({}, ...resolve.steps.map((step) => step.env || {}));
   assert.equal(env.WORKFLOW_NAME, 'Consolidated monitor');
@@ -179,12 +181,15 @@ test('the monitor issue closes only on a fully green weekly run', () => {
   assert.equal(resolve.permissions.contents, 'read');
   assert.equal(resolve.permissions['pull-requests'], undefined);
 
-  const allGreen = { uptime: 'success', 'contract-digest': 'success', coverage: 'success' };
+  const allGreen = { uptime: 'success', 'contract-digest': 'success', coverage: 'success', 'search-console': 'success' };
   const run = (results) => evaluate(resolve.if, results);
   assert.equal(run(allGreen), true);
-  for (const failing of ['uptime', 'contract-digest', 'coverage']) {
+  for (const failing of ['uptime', 'contract-digest', 'coverage', 'search-console']) {
     assert.equal(run({ ...allGreen, [failing]: 'failure' }), false, `${failing} must block the close`);
   }
+  // The Monday weekly run does not run the weekday-only daily read. A skipped
+  // daily job must not stop the issue from closing on an otherwise green run.
+  assert.equal(run({ ...allGreen, 'search-console': 'skipped' }), true);
   // The six-hour run: the weekly jobs are skipped, so an uptime success must
   // not clear a coverage or digest failure from earlier in the week.
   assert.equal(run({ uptime: 'success', 'contract-digest': 'skipped', coverage: 'skipped' }), false);
