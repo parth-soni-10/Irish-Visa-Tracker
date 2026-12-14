@@ -137,7 +137,7 @@ test("office pages carry unique crawl metadata and working schema (+2 more)", as
     assert.match(html, new RegExp(`<link rel="canonical" href="${SITE}${page.route}">`), page.file);
     assert.doesNotMatch(html, /<meta name="robots"[^>]*noindex/i, page.file);
     assert.doesNotMatch(html, /X-Robots-Tag/i, page.file);
-    assert.match(html, /"@type": "Dataset"/);
+    assert.doesNotMatch(html, /"@type": "Dataset"/);
     assert.match(html, /"@type": "FAQPage"/);
     assert.match(html, /"@type": "BreadcrumbList"/);
     assert.match(html, COUNTRY_INTENT[page.slug], `${page.file}: country intent missing from visible copy`);

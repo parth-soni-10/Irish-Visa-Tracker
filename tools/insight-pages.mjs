@@ -746,34 +746,6 @@ function studyPage(data) {
           inLanguage: 'en',
           dateModified: asOf,
           isPartOf: { '@id': `${SITE}/#website` },
-          about: { '@id': `${SITE}/data-study#dataset` },
-        },
-        {
-          '@type': 'Dataset',
-          '@id': `${SITE}/data-study#dataset`,
-          name: 'Irish visa decision files',
-          description: 'Published Irish visa decision files from six offices, used to calculate approval rates, publication volume and file growth.',
-          dateModified: asOf || undefined,
-          url: `${SITE}/data-study`,
-          creator: {
-            '@type': 'Organization',
-            '@id': `${SITE}/#organization`,
-            name: 'Irish Visa Decision Tracker',
-            url: `${SITE}/`,
-          },
-          license: `${SITE}/terms`,
-          distribution: [
-            {
-              '@type': 'DataDownload',
-              contentUrl: `${SITE}/data/data_manifest.json`,
-              encodingFormat: 'application/json',
-            },
-            {
-              '@type': 'DataDownload',
-              contentUrl: `${SITE}/data/study/office-summary.csv`,
-              encodingFormat: 'text/csv',
-            },
-          ],
         },
       ],
     },
@@ -1058,28 +1030,6 @@ ${crossOfficeDates.map((date) => `        <li><a href="/decisions/${date}">${esc
           ],
         },
         {
-          '@type': 'Dataset',
-          '@id': `${SITE}${page.route}#dataset`,
-          name: 'Irish visa decision totals by office',
-          description,
-          url: `${SITE}${page.route}`,
-          dateModified: today,
-          isAccessibleForFree: true,
-          spatialCoverage: fresh.map((office) => office.name),
-          variableMeasured: ['Official report date', 'Decisions', 'Approved', 'Refused'],
-          distribution: [
-            { '@type': 'DataDownload', contentUrl: `${SITE}/data/data_manifest.json`, encodingFormat: 'application/json' },
-            { '@type': 'DataDownload', contentUrl: `${SITE}/data/reports/index.json`, encodingFormat: 'application/json' },
-          ],
-          creator: {
-            '@type': 'Organization',
-            '@id': `${SITE}/#organization`,
-            name: 'Irish Visa Decision Tracker',
-            url: `${SITE}/`,
-          },
-          license: `${SITE}/terms`,
-        },
-        {
           '@type': 'ItemList',
           '@id': `${SITE}${page.route}#offices`,
           name: 'Six Irish visa offices',
@@ -1285,34 +1235,6 @@ function dataPage(data) {
     ['/data/study/monthly-volume.csv', 'Monthly volume CSV', 'Dated publication volume by office and month.', 'Each deploy'],
     ['/official-file-feed.json', 'Official file feed', 'JSON Feed of newly published official files, or new snapshots for offices that publish only a page. No applicant rows.', 'Each data refresh'],
   ];
-  const jsonLd = {
-    '@context': 'https://schema.org',
-    '@type': 'Dataset',
-    '@id': `${SITE}/data#dataset`,
-    name: 'Irish visa decisions published by six Irish visa offices',
-    description: 'Decision counts and dated official reports published by the Irish visa offices in New Delhi, Beijing, Abu Dhabi, Abuja, Ankara and Dublin, compiled by an independent tracker.',
-    url: `${SITE}/data`,
-    identifier: `${SITE}/data#dataset`,
-    creator: {
-      '@type': 'Organization',
-      '@id': `${SITE}/#organization`,
-      name: 'Irish Visa Decision Tracker',
-      url: `${SITE}/`,
-    },
-    license: `${SITE}/terms`,
-    isAccessibleForFree: true,
-    dateModified: asOf,
-    temporalCoverage: `${earliest}/${asOf}`,
-    spatialCoverage: 'New Delhi, Beijing, Abu Dhabi, Abuja, Ankara and Dublin visa offices',
-    keywords: ['Irish visa decisions', 'Ireland visa', 'visa statistics', 'immigration data'],
-    distribution: files.filter(([url]) => url.endsWith('.json')).map(([url, name, description]) => ({
-      '@type': 'DataDownload',
-      name,
-      description,
-      contentUrl: `${SITE}${url}`,
-      encodingFormat: 'application/json',
-    })),
-  };
   const rows = files.map(([url, name, description, cadence]) => `<tr><th scope="row"><a href="${url}"><code>${url}</code></a><br><span class="small-note">${esc(name)}</span></th><td>${esc(description)}</td><td>${esc(cadence)}</td></tr>`).join('\n          ');
   const newDelhi = data.freshness && data.freshness.bySlug && data.freshness.bySlug['new-delhi'];
   const newDelhiReport = newDelhi && newDelhi.report_date ? longDate(newDelhi.report_date) : '';
@@ -1412,7 +1334,6 @@ function dataPage(data) {
     title: 'Irish Visa Open Data | Irish Visa Tracker',
     description: 'Download the public JSON and CSV files behind the Irish Visa Decision Tracker, with coverage, definitions, update cadence and citation details.',
     body,
-    jsonLd,
     markdown: '/data.md',
   });
 }
