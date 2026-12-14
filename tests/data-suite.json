@@ -35,6 +35,7 @@
     "office-markdown.test.mjs",
     "office-page-injection.test.mjs",
     "office-pages.test.mjs",
+    "office-gap.test.mjs",
     "office-transfers.test.mjs",
     "readme-facts.test.mjs",
     "report-entries.test.mjs",

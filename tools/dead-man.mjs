@@ -31,6 +31,25 @@ export function officeLimitDays(office) {
 }
 
 /**
+ * Does a reviewed source gap cover this office's latest report?
+ *
+ * The gap names one office and one report date, so it excuses only the report
+ * that could not be checked: a newer official file moves `report_date` and the
+ * entry stops matching. An expired or future-dated review never applies, in
+ * the same way as the Stamp 1G gap ledger.
+ */
+export function officeGapActive(office, now = Date.now()) {
+  const gap = office && office.reviewed_gap;
+  if (!gap || typeof gap !== 'object') return false;
+  const report = isoDate(office.report_date);
+  if (!report || isoDate(gap.report_date) !== report) return false;
+  const today = new Date(now).toISOString().slice(0, 10);
+  if (gap.reviewed_at && String(gap.reviewed_at).slice(0, 10) > today) return false;
+  if (gap.expires_at && String(gap.expires_at).slice(0, 10) < today) return false;
+  return true;
+}
+
+/**
  * An office whose latest dated report is past due at probe time.
  *
  * `due_at` is derived from the report date and the office's publication
@@ -45,6 +64,10 @@ export function officePublicationOverdue(office, now = Date.now()) {
   // by the operational read-age path, not as a missing dated report.
   if (office.snapshot === true || office.status === 'error') return false;
   if (office.publication_status === 'error' || office.publication_status === 'snapshot') return false;
+  // A reviewed gap names this exact report date. The page still shows the
+  // overdue window, but the monitor must not call a report missed when the
+  // source itself could not be read or ruled out.
+  if (officeGapActive(office, now)) return false;
 
   const dueAt = isoDate(office.due_at);
   const today = new Date(now).toISOString().slice(0, 10);
