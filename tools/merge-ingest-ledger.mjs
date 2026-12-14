@@ -20,6 +20,10 @@
  *   node tools/merge-ingest-ledger.mjs --branch=ours.json --main=theirs.json
  *   node tools/merge-ingest-ledger.mjs --branch=ours.json --main=theirs.json \
  *     --data-dir=/tmp/repo --dry-run
+ *   node tools/merge-ingest-ledger.mjs --rebuild --data-dir=/tmp/repo
+ *
+ * `--rebuild` settles a conflict in the latest-attempt index alone: the ledger
+ * on disk is already the whole truth, so the index is rewritten from it.
  *
  * Any other conflicting file still stops the publish: this tool is called for
  * this one path only.
@@ -126,8 +130,16 @@ function main() {
   const branchFile = argValue(args, 'branch');
   const mainFile = argValue(args, 'main');
   const dataDir = argValue(args, 'data-dir', '.');
+  if (args.includes('--rebuild')) {
+    const ledgerFile = path.join(dataDir, 'data', 'ingest-ledger.json');
+    const latest = latestAttempts(ledgerAttempts(readLedger(ledgerFile)));
+    fs.writeFileSync(path.join(dataDir, 'data', 'ingest-attempts.json'), `${JSON.stringify(latest, null, 2)}\n`);
+    console.log(`Rebuilt the latest-attempt index from the ledger: ${Object.keys(latest.streams).length} stream(s) and ${Object.keys(latest.offices).length} office stream(s).`);
+    return;
+  }
   if (!branchFile || !mainFile) {
     console.error('Usage: node tools/merge-ingest-ledger.mjs --branch=<ours.json> --main=<theirs.json> [--data-dir=.] [--dry-run]');
+    console.error('       node tools/merge-ingest-ledger.mjs --rebuild [--data-dir=.]');
     process.exit(2);
   }
   const { ledger, latest } = mergeIngestLedger(readLedger(branchFile), readLedger(mainFile));

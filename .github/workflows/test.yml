@@ -248,6 +248,17 @@ jobs:
           cat /tmp/wrangler-a11y.log
           exit 1
 
+      - name: Upload the axe report
+        # The gate log names only the page, the viewport and the rule. The
+        # report carries the failing node, so keep it for the next finding.
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: accessibility-report
+          path: accessibility-report.md
+          if-no-files-found: warn
+          retention-days: 7
+
   lighthouse:
     # Deep check, not a PR gate: performance budgets run nightly and on manual
     # branch dispatches. Their condition excludes pull_request.

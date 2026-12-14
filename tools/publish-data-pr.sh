@@ -65,34 +65,40 @@ stage_generated() {
 # rebuilds the latest-attempt index. Without this, two workflows that publish at
 # once (scrape 49270455729 and 1G 49270459539 on 2026-12-14) failed the publish
 # and lost the observation.
+#
+# The latest-attempt index, data/ingest-attempts.json, is written from the same
+# rows. When both sides changed it, a conflict there is settled by rebuilding it
+# from the merged ledger, never by choosing one side.
+LEDGER_FILE="data/ingest-ledger.json"
+LEDGER_INDEX="data/ingest-attempts.json"
 merge_ingest_ledger_conflict() {
-  local file="$1"
   local dir
   dir="$(mktemp -d)"
-  if ! git show ":2:${file}" > "${dir}/ours.json" 2>/dev/null; then
-    rm -rf "$dir"
-    return 1
-  fi
-  if ! git show ":3:${file}" > "${dir}/theirs.json" 2>/dev/null; then
-    rm -rf "$dir"
-    return 1
-  fi
-  if ! node tools/merge-ingest-ledger.mjs \
-    --branch="${dir}/ours.json" --main="${dir}/theirs.json" --data-dir "$PWD"; then
+  if git show ":2:${LEDGER_FILE}" > "${dir}/ours.json" 2>/dev/null \
+    && git show ":3:${LEDGER_FILE}" > "${dir}/theirs.json" 2>/dev/null; then
+    if ! node tools/merge-ingest-ledger.mjs \
+      --branch="${dir}/ours.json" --main="${dir}/theirs.json" --data-dir "$PWD"; then
+      rm -rf "$dir"
+      return 1
+    fi
+  elif ! node tools/merge-ingest-ledger.mjs --rebuild --data-dir "$PWD"; then
+    # Only the index conflicted: the ledger on disk is already the whole truth,
+    # so rebuild the index from it and keep every stream's latest attempt.
     rm -rf "$dir"
     return 1
   fi
   rm -rf "$dir"
-  git add -- "$file" data/ingest-attempts.json || return 1
+  git add -- "$LEDGER_FILE" "$LEDGER_INDEX" || return 1
 }
 
 # A generated-file conflict can be resolved to main because
-# generated-in-step rebuilds it from the data. The append-only ingest ledger is
-# merged row by row. A conflict in any other raw observation must stop for a
-# human.
+# generated-in-step rebuilds it from the data. The append-only ingest ledger and
+# its latest-attempt index are merged row by row. A conflict in any other raw
+# observation must stop for a human.
 resolve_generated_conflicts() {
   local file
   local failed=0
+  local ledger_merged=false
   while IFS= read -r file; do
     [[ -z "$file" ]] && continue
     if node tools/generated-paths.mjs "$file"; then
@@ -101,8 +107,14 @@ resolve_generated_conflicts() {
       else
         git rm -f -- "$file" 2>/dev/null || failed=1
       fi
-    elif [[ "$file" == "data/ingest-ledger.json" ]]; then
-      if merge_ingest_ledger_conflict "$file"; then
+    elif [[ "$file" == "$LEDGER_FILE" || "$file" == "$LEDGER_INDEX" ]]; then
+      # Both paths settle with one merge: the ledger union also rebuilds the
+      # index, so the second file is already resolved when the loop reaches it.
+      if [[ "${ledger_merged:-false}" == "true" ]]; then
+        continue
+      fi
+      if merge_ingest_ledger_conflict; then
+        ledger_merged=true
         echo "::notice::merged both sides of the append-only ingest ledger ${file}."
       else
         echo "::error::could not merge ${file}; the two ledgers need review." >&2
