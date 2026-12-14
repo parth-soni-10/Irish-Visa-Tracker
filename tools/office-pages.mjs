@@ -621,9 +621,13 @@ function latestTable(office) {
 function latestListTable(office) {
   const f = office.fallback;
   const kind = office.snapshot ? 'snapshot' : 'file';
+  // The section is a landmark named by its heading, and the scroll wrapper
+  // inside it is a second one. Two landmarks with the same name break the axe
+  // `landmark-unique` rule on every office page, so the table region says what
+  // it holds instead of repeating the section name.
   return `<section class="latest-list" aria-labelledby="${office.slug}-latest-list-title">
       <h2 id="${office.slug}-latest-list-title">Newest ${office.name} visa decision list</h2>
-      <div class="table-wrap" role="region" aria-label="Newest ${office.name} visa decision list" tabindex="0">
+      <div class="table-wrap" role="region" aria-label="Newest ${office.name} visa decision table" tabindex="0">
         <table class="office-table latest-list-table">
           <caption>${office.name} official ${kind}, published list</caption>
           <thead><tr><th scope="col">Date</th><th scope="col">Decisions</th><th scope="col">Approved</th><th scope="col">Refused</th></tr></thead>

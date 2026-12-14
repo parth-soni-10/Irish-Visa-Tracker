@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
-import { chromeIsStale } from '../tools/site-chrome.mjs';
+import { PAGES, chromeIsStale, spliceChrome, stampMarkup } from '../tools/site-chrome.mjs';
 
 const PAGE = [
   '<header>',
@@ -10,6 +10,52 @@ const PAGE = [
   '<nav><a href="/about">About</a></nav>',
   '</header>',
 ].join('\n');
+
+// A page shell with the markers the build splices into. It keeps this test on
+// the generator, not on a checked-in page that a data publish may rewrite.
+const SHELL = [
+  '<html><body>',
+  '<!-- site-chrome:start -->',
+  '<!-- site-chrome:end -->',
+  '<main id="main-content">x</main>',
+  '<!-- site-footer:start -->',
+  '<!-- site-footer:end -->',
+  '</body></html>',
+].join('\n');
+
+test('the stamp is a named landmark, so no page content sits outside one', () => {
+  const stamp = stampMarkup({
+    report: '2026-12-14',
+    long: '14 December 2026',
+    short: '14 Dec',
+    checked: '2026-12-14T09:00:00.000Z',
+    checkedLabel: '14 Dec 2026, 09:00 UTC',
+  });
+  assert.match(stamp, /^<p class="iv-stamp"[^>]*role="region"[^>]*aria-label="Data freshness"/);
+  assert.match(stamp, /Last updated/);
+  assert.match(stamp, /checked/);
+
+  const html = spliceChrome(SHELL, PAGES[0]);
+  assert.match(html, /<p class="iv-stamp"[^>]*role="region"[^>]*aria-label="Data freshness"/,
+    'the served stamp must carry the landmark role');
+  assert.equal((html.match(/class="iv-stamp"/g) || []).length, 1, 'one stamp per page');
+});
+
+test('the brand link is named by its visible text, not by a fixed label', () => {
+  const html = spliceChrome(SHELL, PAGES[0]);
+  const headerBrand = html.match(/<a class="brand"[^>]*>[\s\S]*?<\/a>/);
+  assert.ok(headerBrand, 'the header brand link is missing');
+  assert.doesNotMatch(headerBrand[0], /aria-label=/,
+    'a fixed label cannot match both visible brand texts, so axe reports a mismatch');
+  assert.match(headerBrand[0], /<span class="brand-full">Irish Visa Decision Tracker<\/span>/);
+  assert.match(headerBrand[0], /<span class="brand-short">Irish Visa Tracker<\/span>/,
+    'the short brand text must be exposed, or a phone reader hears no link name');
+  assert.doesNotMatch(html, /Irish Visa Decision Tracker home/);
+
+  const footerBrand = html.match(/<div class="sitebar-footer-brand">[\s\S]*?<\/a>/);
+  assert.ok(footerBrand, 'the footer brand link is missing');
+  assert.doesNotMatch(footerBrand[0], /aria-label=/);
+});
 
 test('a moved data stamp is not stale chrome, but a shared link edit is', () => {
   const moved = PAGE

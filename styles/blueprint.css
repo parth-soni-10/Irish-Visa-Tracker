@@ -1469,6 +1469,14 @@ html[data-theme="dark"] .status-pill.is-warn {
   scrollbar-width: thin;
   scrollbar-color: var(--bp-rule-2) transparent;
 }
+/* The copyable badge snippet is long by nature. It scrolls inside its own card
+   so the page body never grows wider than a phone viewport: the /embed sweep
+   measured a 585px body at 375px while the <pre> had no scroll container. */
+.embed-code {
+  max-width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
 /* The wrapper is a keyboard-scrollable region; it needs a visible ring. */
 .table-wrap:focus-visible,
 .compare-table-wrap:focus-visible {

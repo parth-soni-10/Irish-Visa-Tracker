@@ -24,6 +24,7 @@
     "insight-pages.test.mjs",
     "json-schema-files.test.mjs",
     "known-gaps.test.mjs",
+    "merge-ingest-ledger.test.mjs",
     "monitor-workflow.test.mjs",
     "monitoring.test.mjs",
     "monthly-pages.test.mjs",

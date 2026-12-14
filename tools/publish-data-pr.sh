@@ -11,7 +11,9 @@
 # Main can advance before the PR opens or while the required checks are running.
 # The helper merges current main, resets conflicted generated files to main,
 # reruns generated-in-step from the merged data, pushes, and retries. Raw
-# observations and append-only ledgers are never auto-resolved. Current main is
+# observations are never auto-resolved; the append-only ingest ledger is the one
+# exception and is merged row by row, because both sides' attempts really
+# happened. Current main is
 # synced before the first push; if the refresh or sync fails, the pre-merge
 # branch and PR are still published for review. A second sync after the PR
 # exists catches a main advance during creation. GITHUB_TOKEN-created PR updates produce
@@ -57,9 +59,37 @@ stage_generated() {
   return "$failed"
 }
 
+# The ingest ledger is append-only, so a conflict in it is not a choice between
+# two versions: both sides appended real attempts, and the union is the truth.
+# tools/merge-ingest-ledger.mjs keeps every row by its id, order by time and
+# rebuilds the latest-attempt index. Without this, two workflows that publish at
+# once (scrape 49270455729 and 1G 49270459539 on 2026-12-14) failed the publish
+# and lost the observation.
+merge_ingest_ledger_conflict() {
+  local file="$1"
+  local dir
+  dir="$(mktemp -d)"
+  if ! git show ":2:${file}" > "${dir}/ours.json" 2>/dev/null; then
+    rm -rf "$dir"
+    return 1
+  fi
+  if ! git show ":3:${file}" > "${dir}/theirs.json" 2>/dev/null; then
+    rm -rf "$dir"
+    return 1
+  fi
+  if ! node tools/merge-ingest-ledger.mjs \
+    --branch="${dir}/ours.json" --main="${dir}/theirs.json" --data-dir "$PWD"; then
+    rm -rf "$dir"
+    return 1
+  fi
+  rm -rf "$dir"
+  git add -- "$file" data/ingest-attempts.json || return 1
+}
+
 # A generated-file conflict can be resolved to main because
-# generated-in-step rebuilds it from the data. A conflict in a raw observation
-# or an append-only ledger must stop for a human.
+# generated-in-step rebuilds it from the data. The append-only ingest ledger is
+# merged row by row. A conflict in any other raw observation must stop for a
+# human.
 resolve_generated_conflicts() {
   local file
   local failed=0
@@ -70,6 +100,13 @@ resolve_generated_conflicts() {
         git add -- "$file" || failed=1
       else
         git rm -f -- "$file" 2>/dev/null || failed=1
+      fi
+    elif [[ "$file" == "data/ingest-ledger.json" ]]; then
+      if merge_ingest_ledger_conflict "$file"; then
+        echo "::notice::merged both sides of the append-only ingest ledger ${file}."
+      else
+        echo "::error::could not merge ${file}; the two ledgers need review." >&2
+        failed=1
       fi
     else
       echo "::error::main and this data branch both changed ${file}; only generated files can be auto-resolved." >&2

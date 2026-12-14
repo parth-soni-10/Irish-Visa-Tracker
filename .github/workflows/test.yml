@@ -394,6 +394,14 @@ jobs:
         # system libraries that are not part of the browser cache.
         run: npx playwright install --with-deps chromium
 
+      - name: Build static assets
+        # playwright.config.js serves `.pages-dist`; without this build the
+        # server answers 404 for every page and Playwright waits out its 180 s
+        # webServer timeout (the nightly e2e and webkit jobs failed that way).
+        env:
+          SITE_ORIGIN: ${{ vars.SITE_ORIGIN || vars.APP_BASE_URL || '' }}
+        run: npm run build
+
       - name: Run Chromium E2E
         run: npx playwright test --project=chromium --timeout=120000 --workers=1
 
@@ -439,6 +447,13 @@ jobs:
         # partial cache it repairs the install. --with-deps still installs the
         # system libraries that are not part of the browser cache.
         run: npx playwright install --with-deps webkit
+
+      - name: Build static assets
+        # Same reason as the e2e job: the Playwright webServer serves
+        # `.pages-dist`, so an unbuilt tree is a 404 and a webServer timeout.
+        env:
+          SITE_ORIGIN: ${{ vars.SITE_ORIGIN || vars.APP_BASE_URL || '' }}
+        run: npm run build
 
       - name: Run WebKit chrome tests
         # details markers and scrollbars differ between engines; the chrome
