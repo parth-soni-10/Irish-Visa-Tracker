@@ -25,6 +25,7 @@ const GENERATED = [
   /^decisions\/[^/]+\.html$/,
   /^reports\/[^/]+\.html$/,
   /^badges\/[^/]+\.svg$/,
+  /^content\/merged\/[^/]+\.html$/,
   /^[a-z-]+-visa-decisions\.html$/,
   /^functions\/_(?:content-dates|csp-inline-style)\.js$/,
   /^data\/(?:freshness|last-updated|stream-freshness|run-slo|anomalies|source-contract-status|build-audit|wikidata-proposal|cohort-analysis|country-pages|verified-summaries|design-tokens|data-science)\.json$/,

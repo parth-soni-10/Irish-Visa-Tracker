@@ -650,11 +650,17 @@ def push_new_rows(rows, new_rows):
         existing.add(key)
 
 
-def validate_source_shape(source_rows, fetch_date, existing_rows, today_dt):
+def validate_source_shape(source_rows, fetch_date, existing_rows, today_dt,
+                          stored_report_date=None):
     """Reject a 200 response that cannot be the official cumulative file.
 
     The existing rows are passed so a future check can compare identity, but
     the hard total/date checks live in validate_cumulative_source().
+
+    stored_report_date is the report date of the snapshot already on record.
+    A late file that is still the newest file on offer is a quiet office, not
+    a bad one: its snapshot stays and the gap is recorded. Only a file that
+    went backwards, or one that cannot be compared, fails the late window.
     """
     if len(source_rows) < MIN_SOURCE_ROWS:
         raise ValueError(
@@ -674,9 +680,23 @@ def validate_source_shape(source_rows, fetch_date, existing_rows, today_dt):
         raise ValueError(f"source shape: future report date {fetch_date}")
     latest_allowed = today_dt.date() - timedelta(days=MAX_LATE_BUSINESS_DAYS)
     if fetch_date < latest_allowed.isoformat():
-        raise ValueError(
+        # An older file that is still the newest on offer is not a fault: the
+        # office has published nothing newer, so the last good snapshot stays
+        # and the run records the gap instead of failing the morning. A file
+        # that went backwards is a real fault and is refused by
+        # validate_cumulative_source(); with no stored date there is nothing
+        # to compare, so the window still applies.
+        if not stored_report_date or fetch_date < stored_report_date:
+            raise ValueError(
+                f"source shape: report {fetch_date} is older than the allowed "
+                f"window ({latest_allowed.isoformat()})"
+            )
+        print(
             f"source shape: report {fetch_date} is older than the allowed "
-            f"window ({latest_allowed.isoformat()})"
+            f"window ({latest_allowed.isoformat()}) but is still the newest "
+            f"file on offer (stored {stored_report_date}); keeping the last "
+            "snapshot.",
+            flush=True,
         )
 
 
@@ -1071,9 +1091,11 @@ def _run(existing_rows):
 
         # Validate before reconcile_rows mutates existing_rows. A failure keeps
         # the last good snapshot and marks the run failed in meta.
-        validate_source_shape(source_rows, fetch_date, existing_rows, today_dt)
+        stored_report_date = _stored_file_date()
+        validate_source_shape(source_rows, fetch_date, existing_rows, today_dt,
+                              stored_report_date)
         validate_cumulative_source(
-            existing_rows, source_rows, fetch_date, _stored_file_date())
+            existing_rows, source_rows, fetch_date, stored_report_date)
 
         new_rows, corrected, removed, prune_skipped = reconcile_rows(
             existing_rows, source_rows, today_ist,
