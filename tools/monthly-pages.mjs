@@ -28,6 +28,7 @@ import {
 import { spliceChrome } from './site-chrome.mjs';
 import { scopeTableHeaders } from './html-tables.mjs';
 import { OFFICE_SERIES_KIND } from './office-analysis.mjs';
+import { MIN_REFUSAL_SAMPLE } from './office-refusal.mjs';
 import { SITE_ORIGIN } from './site-config.mjs';
 import { loadFreshness, timeHTML } from './freshness.mjs';
 import { freshnessFooterHTML } from './freshness-ui.mjs';
@@ -88,6 +89,60 @@ function monthEnd(month) {
   return new Date(Date.UTC(year, number, 0)).toISOString().slice(0, 10);
 }
 
+function previousMonth(month) {
+  const [year, number] = month.split('-').map(Number);
+  return new Date(Date.UTC(year, number - 2, 1)).toISOString().slice(0, 7);
+}
+
+const DAY_MS = 86400000;
+
+function daysBetween(from, to) {
+  const start = Date.parse(`${String(from || '').slice(0, 10)}T00:00:00Z`);
+  const end = Date.parse(`${String(to || '').slice(0, 10)}T00:00:00Z`);
+  if (!Number.isFinite(start) || !Number.isFinite(end)) return null;
+  return Math.round((end - start) / DAY_MS);
+}
+
+function median(values) {
+  const sorted = values.slice().sort((a, b) => a - b);
+  if (!sorted.length) return null;
+  const middle = Math.floor(sorted.length / 2);
+  return sorted.length % 2 ? sorted[middle] : (sorted[middle - 1] + sorted[middle]) / 2;
+}
+
+function dayWord(value) {
+  const count = Number(value);
+  return `${Number.isInteger(count) ? count : count.toFixed(1)} ${count === 1 ? 'day' : 'days'}`;
+}
+
+/**
+ * The only wait the stored files support: from the date printed on a list to
+ * the day the tracker first read that list. The files carry no application
+ * date, so this is never presented as an application wait.
+ */
+export function waitSummary(month, reports = {}, officeList = []) {
+  const rows = officeList.map((office) => {
+    const days = ((reports.offices && reports.offices[office.slug]) || [])
+      .filter((entry) => String(entry.report_date || '').startsWith(month))
+      .map((entry) => daysBetween(entry.report_date, entry.fetched_at))
+      .filter((value) => Number.isFinite(value) && value >= 0);
+    return {
+      slug: office.slug,
+      name: office.name,
+      lists: days.length,
+      days,
+      median: median(days),
+      longest: days.length ? Math.max(...days) : null,
+      shortest: days.length ? Math.min(...days) : null,
+    };
+  });
+  const days = rows.flatMap((row) => row.days);
+  return {
+    rows,
+    total: { lists: days.length, median: median(days), longest: days.length ? Math.max(...days) : null },
+  };
+}
+
 function isPartialMonth(report) {
   const latest = String(report.latest_date || '').slice(0, 10);
   if (!latest || !report.month) return false;
@@ -145,8 +200,23 @@ function summaryCards(report) {
       <div class="card"><div class="label">Busiest day</div><div class="value small">${report.busiest_day ? esc(longDate(report.busiest_day.date)) : 'No data'}</div><div class="hint">${report.busiest_day ? `${num(report.busiest_day.total)} decisions` : ''}</div></div>`;
 }
 
+function changeWords(current, previous, noun) {
+  const delta = (Number(current) || 0) - (Number(previous) || 0);
+  if (!delta) return 'no change';
+  const word = Math.abs(delta) === 1 ? noun : `${noun}s`;
+  return `${num(Math.abs(delta))} ${delta > 0 ? 'more' : 'fewer'} ${word}`;
+}
+
+function officeHead() {
+  return '<thead><tr><th scope="col">Office</th><th scope="col" class="num">Dated decisions</th><th scope="col" class="num">Refused</th><th scope="col" class="num">Refused share</th><th scope="col">Change vs previous month</th><th scope="col" class="num">Latest report</th><th scope="col" class="num">Report date</th></tr></thead>';
+}
+
+function officeNote() {
+  return 'Dated counts use the office\u2019s report-period date for Abu Dhabi, Abuja and Ankara. New Delhi\u2019s additions are observation-dated and excluded from dated totals. New Delhi, Beijing and Dublin publish cumulative lists or snapshots; their “Latest report” cell shows the file size and refused count, not a month count. Refused share is refused decisions divided by the dated decisions in the same row, and the base is printed with it. A share is shown only when the dated count is at least 50; a smaller count says “Too few to say” and names the count. <strong>Not an approval rate.</strong> A refusal share is not the chance that one person is refused; it counts the published decisions in the list.';
+}
+
 function officeRows(report) {
-  if (!report.offices.length) return '<tr><td colspan="5" class="empty">No office data for this month.</td></tr>';
+  if (!report.offices.length) return '<tr><td colspan="7" class="empty">No office data for this month.</td></tr>';
   return report.offices.map((office) => {
     const status = office.status === 'ocr_required' ? ' <span class="pill missing">OCR required</span>' : '';
     // A cumulative list or a snapshot has no dated rows for the month, so its
@@ -155,12 +225,54 @@ function officeRows(report) {
     // gets no share, because a rate over no rows means nothing.
     const dated = Number(office.total) || 0;
     const periodOffice = (OFFICE_SERIES_KIND[office.slug] || 'weekly') === 'weekly';
+    const refused = Number(office.refused) || 0;
+    const firm = dated >= MIN_REFUSAL_SAMPLE;
+    const share = !periodOffice || !dated
+      ? '&mdash;'
+      : firm
+        ? `${pct((refused / dated) * 100)} of ${num(dated)}`
+        : `Too few to say (${num(dated)} decisions)`;
+    const change = periodOffice ? changeWords(dated, Number(office.previous_total) || 0, 'dated decision') : '&mdash;';
+    const latest = `${num(office.reported_total)}${Number(office.reported_refused) ? ` &middot; ${num(office.reported_refused)} refused` : ''}`;
     return `<tr><td data-label="Office"><strong>${esc(office.name)}</strong>${status}</td>
-          <td class="num" data-label="Dated">${periodOffice ? num(dated) : '&mdash;'}</td>
-          <td class="num" data-label="Dated approval">${dated ? pct(office.approval_rate) : '&mdash;'}</td>
-          <td class="num" data-label="Latest report">${num(office.reported_total)}</td>
+          <td class="num" data-label="Dated decisions">${periodOffice ? num(dated) : '&mdash;'}</td>
+          <td class="num" data-label="Refused">${periodOffice ? num(refused) : '&mdash;'}</td>
+          <td class="num" data-label="Refused share">${share}</td>
+          <td data-label="Change">${change}</td>
+          <td class="num" data-label="Latest report">${latest}</td>
           <td class="num" data-label="Report date">${esc(office.report_date ? longDate(office.report_date) : '—')}</td></tr>`;
   }).join('\n        ');
+}
+
+function waitSection(report) {
+  const wait = report.wait || { rows: [], total: { lists: 0, median: null, longest: null } };
+  const total = wait.total;
+  const totalCopy = total.lists >= 2 && total.median !== null
+    ? `Across ${num(total.lists)} lists dated in ${esc(monthLabel(report.month))}, the median wait from the list date to the tracker\u2019s first read was ${dayWord(total.median)}. The longest was ${dayWord(total.longest)}.`
+    : total.lists === 1
+      ? `Only one list is dated in ${esc(monthLabel(report.month))}, so there is too little to give a month wait.`
+      : `No list is dated in ${esc(monthLabel(report.month))}, so there is no month wait to show.`;
+  const rows = wait.rows.map((office) => {
+    const medianCell = office.lists === 0
+      ? '&mdash;'
+      : office.lists === 1
+        ? `Too few to say (1 list)`
+        : dayWord(office.median);
+    return `<tr><td data-label="Office"><strong>${esc(office.name)}</strong></td>
+          <td class="num" data-label="Lists in month">${num(office.lists)}</td>
+          <td class="num" data-label="Median wait">${medianCell}</td>
+          <td class="num" data-label="Longest wait">${office.lists ? dayWord(office.longest) : '&mdash;'}</td></tr>`;
+  }).join('\n        ');
+  return `<section class="panel" id="wait" aria-labelledby="wait-heading">
+      <h2 id="wait-heading">Wait from list date to decision</h2>
+      <p class="note">The official files carry no application date. This figure shows how long after the date printed on a list the tracker first read that list. It is not an application wait, and it cannot say how long one person waited.</p>
+      <p>${totalCopy}</p>
+      <div class="table-wrap" role="region" aria-label="Wait from list date table" tabindex="0"><table>
+        <thead><tr><th>Office</th><th class="num">Lists in month</th><th class="num">Median wait</th><th class="num">Longest wait</th></tr></thead>
+        <tbody>${rows}</tbody>
+      </table></div>
+      <p class="note">The Lists in month column is the base for each median. Fewer than two lists is too few to give a median, and the table says so with the count.</p>
+    </section>`;
 }
 
 function dailyRows(report) {
@@ -271,14 +383,46 @@ function monthPager(months, current, latest) {
     </nav>`;
 }
 
+function shareChangeCopy(report) {
+  const totals = report.totals || {};
+  const previous = report.previous_totals || {};
+  const earlier = monthLabel(report.previous_month);
+  if ((Number(totals.total) || 0) < MIN_REFUSAL_SAMPLE) return `too few decisions this month to compare`;
+  if ((Number(previous.total) || 0) < MIN_REFUSAL_SAMPLE) return `too few decisions in ${earlier} to compare`;
+  const currentRate = ((Number(totals.refused) || 0) / (Number(totals.total) || 1)) * 100;
+  const previousRate = ((Number(previous.refused) || 0) / (Number(previous.total) || 1)) * 100;
+  const delta = currentRate - previousRate;
+  if (Math.abs(delta) < 0.05) return 'the same share';
+  return `${Math.abs(delta).toFixed(1)} points ${delta > 0 ? 'higher' : 'lower'}`;
+}
+
+function waitChangeCopy(report) {
+  const current = (report.wait && report.wait.total) || {};
+  const previous = (report.previous_wait && report.previous_wait.total) || {};
+  if ((Number(current.lists) || 0) < 2 || !Number.isFinite(current.median)) return 'too few lists this month to compare';
+  if ((Number(previous.lists) || 0) < 2 || !Number.isFinite(previous.median)) return `too few lists in ${monthLabel(report.previous_month)} to compare`;
+  const delta = current.median - previous.median;
+  if (!delta) return 'the same median';
+  return `${dayWord(Math.abs(delta))} ${delta > 0 ? 'more' : 'less'}`;
+}
+
 function monthChangeHtml(report) {
   const totals = report.totals || {};
-  const change = report.change || {};
+  const previous = report.previous_totals || {};
   const total = Number(totals.total) || 0;
-  const delta = Number(change.total) || 0;
-  const previous = report.previous_month ? monthLabel(report.previous_month) : 'the previous month';
+  const refused = Number(totals.refused) || 0;
+  const earlier = report.previous_month ? monthLabel(report.previous_month) : 'the previous month';
   const partial = isPartialMonth(report);
-  const direction = delta === 0 ? `unchanged from ${previous}` : `${delta > 0 ? 'rose by' : 'fell by'} ${num(Math.abs(delta))} against ${previous}`;
+  const firm = total >= MIN_REFUSAL_SAMPLE;
+  const shareCell = !total
+    ? 'No decisions this month'
+    : firm
+      ? `${pct((refused / total) * 100)} of ${num(total)}`
+      : `Too few to say (${num(total)} decisions)`;
+  const waitTotal = (report.wait && report.wait.total) || {};
+  const waitCell = (Number(waitTotal.lists) || 0) >= 2 && Number.isFinite(waitTotal.median)
+    ? `${dayWord(waitTotal.median)} median (${num(waitTotal.lists)} lists)`
+    : `Too few to say (${num(Number(waitTotal.lists) || 0)} lists)`;
   const offices = Array.isArray(report.offices) ? report.offices : [];
   const shifts = offices
     .map((office) => ({
@@ -293,13 +437,24 @@ function monthChangeHtml(report) {
   const shiftsCopy = shifts.length
     ? shifts.map((office) => `${esc(office.name)} ${office.delta > 0 ? '+' : '−'}${num(Math.abs(office.delta))} (${num(office.total)} vs ${num(office.previous)})`).join('; ')
     : 'No office changed its dated total against the previous month.';
+  const row = (label, value, change) => `<tr><td data-label="Figure">${label}</td><td class="num" data-label="This month">${value}</td><td data-label="Against previous month">${change}</td></tr>`;
   return `<section class="panel" id="month-change" aria-labelledby="month-change-heading">
-      <h2 id="month-change-heading">What changed in ${esc(partial ? `${monthName(report.month)} to date` : monthLabel(report.month))}</h2>
-      <p><strong>${num(total)} dated decisions</strong> ${esc(direction)}, with ${num(totals.approved)} approved (${pct(totals.approval_rate)}) and ${num(totals.refused)} refused.</p>
+      <h2 id="month-change-heading">Change against ${esc(earlier)}</h2>
+      <p class="note">Each figure is compared with ${esc(earlier)}. A dash means there is no earlier figure to compare.${partial ? ` ${esc(monthLabel(report.month))} is a partial month, so the comparison is against a full month.` : ''}</p>
+      <div class="table-wrap" role="region" aria-label="Change against the previous month" tabindex="0"><table>
+        <thead><tr><th>Figure</th><th class="num">This month</th><th>Against previous month</th></tr></thead>
+        <tbody>
+          ${row('Dated decisions', num(total), changeWords(total, Number(previous.total) || 0, 'dated decision'))}
+          ${row('Approved', num(totals.approved), changeWords(Number(totals.approved) || 0, Number(previous.approved) || 0, 'approval'))}
+          ${row('Refused', num(refused), changeWords(refused, Number(previous.refused) || 0, 'refusal'))}
+          ${row('Refused share (not an approval rate)', shareCell, shareChangeCopy(report))}
+          ${row('Wait from list date', waitCell, waitChangeCopy(report))}
+        </tbody>
+      </table></div>
       <ul class="study-list">
         <li><strong>Biggest office shifts:</strong> ${shiftsCopy}.</li>
         <li>${report.busiest_day ? `The busiest day was ${esc(longDate(report.busiest_day.date))}, with ${num(report.busiest_day.total)} dated decisions.` : 'No single busiest day is recorded for this month.'}</li>
-        <li>${partial ? 'This is a partial month, so the comparison is against a full previous month.' : 'These totals cover the complete month as published at the data date.'} Counts can change after an office correction.</li>
+        <li>Counts can change after an office correction.</li>
       </ul>
     </section>`;
 }
@@ -418,10 +573,10 @@ ${monthlySchemaBlock(report, route, title, description)}
       <section class="panel" aria-labelledby="office-heading">
         <h2 id="office-heading">By visa office</h2>
         <div class="table-wrap" role="region" aria-label="Visa office report table" tabindex="0"><table>
-          <thead><tr><th>Office</th><th class="num">Dated</th><th class="num">Dated approval</th><th class="num">Latest report</th><th class="num">Report date</th></tr></thead>
+          ${officeHead()}
           <tbody>${officeRows(report)}</tbody>
         </table></div>
-        <p class="note">Dated approval uses the Dated count in the same row. Dated counts use official report-period dates for Abu Dhabi, Abuja and Ankara. New Delhi tracker additions are observation-dated and excluded from dated monthly totals. New Delhi, Beijing and Dublin are shown under “Latest report” only; that column is the size of each file, not a month count. Their dated cells stay empty because a cumulative list or snapshot has no dated rows to divide; a period office with no report that month shows 0 dated and no share.</p>
+        <p class="note">${officeNote()}</p>
         ${officialSourcesHtml()}
       </section>
       <section class="panel" aria-labelledby="changes-heading">
@@ -429,6 +584,7 @@ ${monthlySchemaBlock(report, route, title, description)}
         ${changesHtml(report.changes)}
       </section>
     </div>
+    ${waitSection(report)}
     <section class="panel" aria-labelledby="activity-heading">
       <h2 id="activity-heading">Daily dated decisions</h2>
       <p class="note note-tight">Abu Dhabi, Abuja and Ankara publish official report-period dates. New Delhi’s tracker records additions when they are scraped, not their official decision dates; Beijing and Dublin publish running totals. The latest cumulative totals are shown separately in the office table.</p>
@@ -497,6 +653,8 @@ function injectLatest(shell, report, months, latestMonth, freshness) {
   html = html.replace(/(<p class="note" id="report-data-through">)[\s\S]*?(<\/p>)/, `$1${dataThroughCopy}$2`);
   html = html.replace(/(<p class="lede">[\s\S]*?<\/p>)/, `$1\n  ${bylineHtml(report)}`);
   html = html.replace(/(<div class="cards" id="summary-cards"[^>]*>)[\s\S]*?(<\/div>\s*<div class="grid">)/, `$1${summaryCards(report)}$2`);
+  html = html.replace(/<thead><tr><th scope="col">Office<\/th>[\s\S]*?<\/thead>/, officeHead());
+  html = html.replace(/(<p class="note" id="office-note">)[\s\S]*?(<\/p>)/, `$1${officeNote()}$2`);
   html = html.replace(/(<tbody id="office-rows">)[\s\S]*?(<\/tbody>)/, `$1${officeRows(report)}$2`);
   html = html.replace(/(<tbody id="daily-rows">)[\s\S]*?(<\/tbody>)/, `$1${dailyRows(report)}$2`);
   html = html.replace(/<div id="changes-body">[\s\S]*?<\/div>/, `<div id="changes-body">${changesHtml(report.changes)}</div>`);
@@ -516,12 +674,17 @@ function injectLatest(shell, report, months, latestMonth, freshness) {
   html = html.replace('  <div class="cards" id="summary-cards"', `  ${archiveNav(months, report.month, latestMonth)}\n\n  <div class="cards" id="summary-cards"`);
   html = html.replace(/(<nav class="month-nav"[\s\S]*?<\/nav>)/, `$1\n  ${monthPager(months, report.month, latestMonth)}`);
   html = html.replace('  <div class="grid">', `  ${monthChangeHtml(report)}\n\n  <div class="grid">`);
-  html = html.replace(/(<p class="note">Dated approval uses the Dated count[\s\S]*?<\/p>)/, `$1\n        ${officialSourcesHtml()}`);
-  html = html.replace(/(<p class="note" id="office-note"><\/p>)/, `$1\n      ${officialSourcesHtml()}`);
+  html = html.replace(/(<p class="note" id="office-note">[\s\S]*?<\/p>)/, `$1\n      ${officialSourcesHtml()}`);
   html = html.replace(/(<div class="table-wrap" role="region" aria-label="Daily dated decisions table"[\s\S]*?<\/table><\/div>)/, `$1\n      ${officialSourcesHtml()}`);
   // The interactive shell is also a checked-in generated page, so a previous
   // build may already carry a footer. Replace it rather than stacking copies.
   html = html.replace(/<section class="freshness-footer"[\s\S]*?<\/section>/g, '');
+  html = html.replace(/<section class="panel" id="wait"[\s\S]*?<\/section>\s*/g, '');
+  if (html.includes('id="story-package"')) {
+    html = html.replace(/(\s*<section class="panel" id="story-package")/, `\n    ${waitSection(report)}$1`);
+  } else {
+    html = html.replace('</main>', `${waitSection(report)}\n</main>`);
+  }
   html = html.replace('</main>', `${freshnessFooterHTML(freshness)}</main>`);
   if (!html.includes('src="/scripts/public-channel.js"')) {
     html = html.replace('<script src="/scripts/monthly-report-1.js" defer></script>', '<script src="/scripts/public-channel.js" defer></script>\n  <script src="/scripts/monthly-report-1.js" defer></script>');
@@ -550,6 +713,8 @@ export async function buildMonthlyPages(options = {}) {
     report.changes = month === latestMonth
       ? buildWeeklyChanges(data.rows, data.latestDate, data.officeList, data.reports, 7)
       : null;
+    report.wait = waitSummary(month, data.reports, data.officeList);
+    report.previous_wait = waitSummary(previousMonth(month), data.reports, data.officeList);
     reports.set(month, report);
   }
 
@@ -585,7 +750,29 @@ export async function buildMonthlyPages(options = {}) {
     }
   }
 
+  injectMonthLinks(distDir, months, latestMonth);
   return { latestMonth, months, pages };
+}
+
+const MONTH_LINKS_START = '<!-- monthly-links:start -->';
+const MONTH_LINKS_END = '<!-- monthly-links:end -->';
+
+/** Every month is linked from the home page, latest first. */
+function injectMonthLinks(distDir, months, latestMonth) {
+  const target = path.join(distDir, 'index.html');
+  if (!fs.existsSync(target)) return;
+  const links = months
+    .map((month) => {
+      const href = month === latestMonth ? '/monthly-report' : `/monthly-report/${month}`;
+      return `<a href="${href}">${esc(monthLabel(month))}</a>`;
+    })
+    .join(' &middot; ');
+  let html = fs.readFileSync(target, 'utf8');
+  const start = html.indexOf(MONTH_LINKS_START);
+  const end = html.indexOf(MONTH_LINKS_END);
+  if (start === -1 || end <= start) return;
+  html = html.slice(0, start + MONTH_LINKS_START.length) + links + html.slice(end);
+  fs.writeFileSync(target, html);
 }
 
 const isMain = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
