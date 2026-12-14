@@ -10,6 +10,8 @@
  * `#check-answer` block when the request carries `?q=`.
  */
 
+import { longDate } from '../shared/dates.js';
+
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July',
   'August', 'September', 'October', 'November', 'December'];
 
@@ -83,12 +85,6 @@ const COUNTRY_LABEL = {
 const ESCAPES = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
 const esc = (value) => String(value == null ? '' : value).replace(/[&<>"']/g, (char) => ESCAPES[char]);
 const num = (value) => (Number(value) || 0).toLocaleString('en-IE');
-
-function longDate(value) {
-  const match = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(value || ''));
-  if (!match) return '';
-  return `${Number(match[3])} ${MONTHS[Number(match[2]) - 1]} ${match[1]}`;
-}
 
 function isoDate(year, month, day) {
   const y = Number(year);

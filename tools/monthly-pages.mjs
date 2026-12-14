@@ -25,12 +25,13 @@ import {
   buildWeeklyChanges,
   loadReportData,
 } from '../functions/report-data.js';
-import { spliceChrome } from './site-chrome.mjs';
+import { splice } from './site-chrome.mjs';
 import { scopeTableHeaders } from './html-tables.mjs';
 import { OFFICE_SERIES_KIND } from './office-analysis.mjs';
 import { MIN_REFUSAL_SAMPLE } from './office-refusal.mjs';
 import { SITE_ORIGIN } from './site-config.mjs';
 import { loadFreshness, timeHTML } from './freshness.mjs';
+import { longDate } from '../shared/dates.js';
 import { freshnessFooterHTML } from './freshness-ui.mjs';
 import { breadcrumbNav } from './breadcrumbs.mjs';
 
@@ -60,13 +61,6 @@ const HTML_ESCAPES = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'
 const esc = (value) => String(value == null ? '' : value).replace(/[&<>"']/g, (char) => HTML_ESCAPES[char]);
 const num = (value) => Number(value || 0).toLocaleString('en-IE');
 const pct = (value) => `${Number(value || 0).toFixed(1)}%`;
-
-function longDate(iso) {
-  const raw = String(iso || '').slice(0, 10);
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(raw)) return '';
-  const [year, month, day] = raw.split('-');
-  return `${Number(day)} ${MONTHS[Number(month) - 1]} ${year}`;
-}
 
 function monthLabel(month) {
   const [year, number] = String(month || '').split('-');
@@ -611,7 +605,7 @@ ${monthlySchemaBlock(report, route, title, description)}
 </body>
 </html>
 `;
-  return spliceChrome(html, {
+  return splice(html, {
     route,
     current: '/monthly-report',
     skip: 'content',

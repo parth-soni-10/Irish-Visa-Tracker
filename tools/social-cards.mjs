@@ -38,6 +38,7 @@ import { buildMonthlyReport } from '../functions/report-data.js';
 import { loadMonthlyData } from './monthly-pages.mjs';
 import { SITE_ORIGIN } from './site-config.mjs';
 import { addTextChunk, readTextChunk } from './png-text.mjs';
+import { longDate } from '../shared/dates.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const SITE = SITE_ORIGIN;
@@ -79,13 +80,6 @@ export function readCardFigures(png) {
   } catch {
     return null;
   }
-}
-
-function longDate(iso) {
-  const raw = String(iso || '').slice(0, 10);
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(raw)) return '';
-  const [year, month, day] = raw.split('-');
-  return `${Number(day)} ${MONTHS[Number(month) - 1]} ${year}`;
 }
 
 function monthLabel(month) {

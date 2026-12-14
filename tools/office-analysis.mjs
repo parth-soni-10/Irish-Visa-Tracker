@@ -18,8 +18,6 @@ import { fileURLToPath } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const DAY = 86400000;
-const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July',
-  'August', 'September', 'October', 'November', 'December'];
 
 /** How each office's file accumulates. This decides which arithmetic is
  *  honest: summing cumulative New Delhi files would multiply the same rows. */
@@ -39,12 +37,9 @@ const pct = (part, total) => (total ? `${((part / total) * 100).toFixed(1)}%` : 
 const esc = (value) => String(value == null ? '' : value)
   .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
-export function longDate(value) {
-  const raw = iso(value);
-  if (!isDate(raw)) return '';
-  const [year, month, day] = raw.split('-');
-  return `${Number(day)} ${MONTHS[Number(month) - 1]} ${year}`;
-}
+import { longDate } from '../shared/dates.js';
+
+export { longDate };
 
 const daysBetween = (from, to) => Math.round((Date.parse(`${iso(to)}T00:00:00Z`) - Date.parse(`${iso(from)}T00:00:00Z`)) / DAY);
 

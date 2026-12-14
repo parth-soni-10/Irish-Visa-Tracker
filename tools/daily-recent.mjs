@@ -16,20 +16,15 @@ import { writeFileIfChanged } from './write-json.mjs';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July',
-  'August', 'September', 'October', 'November', 'December'];
 
 const iso = (value) => String(value || '').slice(0, 10);
 const num = (value) => (Number(value) || 0).toLocaleString('en-IE');
 const esc = (value) => String(value == null ? '' : value)
   .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
-export function longDate(value) {
-  const raw = iso(value);
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(raw)) return '';
-  const [year, month, day] = raw.split('-');
-  return `${Number(day)} ${MONTHS[Number(month) - 1]} ${year}`;
-}
+import { longDate } from '../shared/dates.js';
+
+export { longDate };
 
 /**
  * Group New Delhi decision rows by tracker-observed day.

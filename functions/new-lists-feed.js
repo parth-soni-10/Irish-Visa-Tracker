@@ -9,15 +9,9 @@
  * page it links to.
  */
 
-const DEFAULT_SITE = 'https://irishvisaupdatetracker.pages.dev';
-const LONG_DATE = new Intl.DateTimeFormat('en-IE', {
-  day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC',
-});
+import { longDate } from '../shared/dates.js';
 
-function longDate(value) {
-  const date = new Date(`${String(value).slice(0, 10)}T00:00:00Z`);
-  return Number.isNaN(date.getTime()) ? String(value) : LONG_DATE.format(date);
-}
+const DEFAULT_SITE = 'https://irishvisaupdatetracker.pages.dev';
 
 function num(value) {
   return Number(value || 0).toLocaleString('en-IE');
@@ -57,11 +51,11 @@ export function buildNewListsFeed(freshness, { baseUrl = DEFAULT_SITE } = {}) {
 }
 
 function itemTitle(entry) {
-  return `${entry.office}: ${num(entry.decisions)} decisions, report dated ${longDate(entry.report_date)}`;
+  return `${entry.office}: ${num(entry.decisions)} decisions, report dated ${longDate(entry.report_date) || String(entry.report_date)}`;
 }
 
 function itemDescription(entry) {
-  return `Office: ${entry.office}. Report date: ${longDate(entry.report_date)}. `
+  return `Office: ${entry.office}. Report date: ${longDate(entry.report_date) || String(entry.report_date)}. `
     + `Decisions in the list: ${num(entry.decisions)}. `
     + `Open the ${entry.office} office page: ${entry.url}`;
 }

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
-import { PAGES, chromeIsStale, spliceChrome, stampMarkup } from '../tools/site-chrome.mjs';
+import { PAGES, chromeIsStale, splice, stampMarkup } from '../tools/site-chrome.mjs';
 
 const PAGE = [
   '<header>',
@@ -35,14 +35,14 @@ test('the stamp is a named landmark, so no page content sits outside one', () =>
   assert.match(stamp, /Last updated/);
   assert.match(stamp, /checked/);
 
-  const html = spliceChrome(SHELL, PAGES[0]);
+  const html = splice(SHELL, PAGES[0]);
   assert.match(html, /<p class="iv-stamp"[^>]*role="complementary"[^>]*aria-label="Data freshness"/,
     'the served stamp must carry the landmark role');
   assert.equal((html.match(/class="iv-stamp"/g) || []).length, 1, 'one stamp per page');
 });
 
 test('the brand link is named by its visible text, not by a fixed label', () => {
-  const html = spliceChrome(SHELL, PAGES[0]);
+  const html = splice(SHELL, PAGES[0]);
   const headerBrand = html.match(/<a class="brand"[^>]*>[\s\S]*?<\/a>/);
   assert.ok(headerBrand, 'the header brand link is missing');
   assert.doesNotMatch(headerBrand[0], /aria-label=/,
