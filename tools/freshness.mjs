@@ -31,6 +31,7 @@ import {
   scheduleFor,
 } from '../shared/publication-schedule.js';
 import { officeHealth } from '../shared/office-health.js';
+import { officeGapActive } from './dead-man.mjs';
 import { writeJSONIfChanged } from './write-json.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -70,6 +71,22 @@ function readJson(file) {
   } catch {
     return null;
   }
+}
+
+/**
+ * The reviewed gap entry that names this office and this exact report date.
+ *
+ * The entry is attached, not applied here: the page keeps showing the overdue
+ * window, and `officeGapActive` decides from the review dates whether the
+ * monitor may still treat the report as missed.
+ */
+export function officeReviewedGap(ledger, slug, reportDate) {
+  const entries = ledger && Array.isArray(ledger.offices) ? ledger.offices : [];
+  const date = String(reportDate || '').slice(0, 10);
+  if (!date) return null;
+  return entries.find(
+    (entry) => entry && entry.slug === slug && String(entry.report_date || '').slice(0, 10) === date,
+  ) || null;
 }
 
 function readOfficeRows(file) {
@@ -171,7 +188,10 @@ function freshnessWarning(office) {
       (report ? `; the latest official report shown is ${report}.` : '.');
   }
   if (office.overdue) {
+    const gap = officeGapActive(office) ? office.reviewed_gap : null;
+    const reviewed = gap && gap.reason ? ` Reviewed source gap: ${gap.reason}` : '';
     return `This office report is overdue: expected since ${longDate(office.due_at)}.` +
+      reviewed +
       (office.next_due_label ? ` ${office.next_due_label}.` : '');
   }
   if (office.stale) {
@@ -229,10 +249,12 @@ function observationHistory(assetsRoot, slug) {
 /** Build the canonical freshness record from the manifest + published rows. */
 export function loadFreshness(assetsRoot = ROOT) {
   const manifest = readJson(path.join(assetsRoot, 'data', 'data_manifest.json')) || {};
+  const gapLedger = readJson(path.join(assetsRoot, 'data', 'known-gaps.json')) || {};
   const asOf = String(manifest.generated_at || '').slice(0, 10);
   const offices = (Array.isArray(manifest.offices) ? manifest.offices : []).map((office) => {
     const slug = office.slug;
     const reportDate = String(office.report_date || '').slice(0, 10);
+    const reviewedGap = officeReviewedGap(gapLedger, slug, reportDate);
     const officialDates = officialRows(assetsRoot, slug).filter(isDecisionRow).map(rowDate).filter(Boolean).sort();
     const observedDates = trackerRows(assetsRoot, slug).filter(isDecisionRow).map(rowDate).filter(Boolean).sort();
     const officialThrough = officialDates[officialDates.length - 1] || reportDate;
@@ -325,6 +347,7 @@ export function loadFreshness(assetsRoot = ROOT) {
       status_tone: statusTone,
       attention: Boolean(statusTone),
       note: office.note || '',
+      reviewed_gap: reviewedGap,
       capture_mode: office.capture_mode || null,
       snapshot,
       stale,

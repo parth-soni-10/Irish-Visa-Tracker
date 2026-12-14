@@ -31,6 +31,7 @@
       "status_tone": "",
       "attention": false,
       "note": "",
+      "reviewed_gap": null,
       "capture_mode": null,
       "snapshot": false,
       "stale": false,
@@ -134,6 +135,7 @@
       "status_tone": "",
       "attention": false,
       "note": "",
+      "reviewed_gap": null,
       "capture_mode": null,
       "snapshot": true,
       "stale": false,
@@ -231,6 +233,7 @@
       "status_tone": "",
       "attention": false,
       "note": "",
+      "reviewed_gap": null,
       "capture_mode": null,
       "snapshot": false,
       "stale": false,
@@ -334,6 +337,15 @@
       "status_tone": "warn",
       "attention": true,
       "note": "",
+      "reviewed_gap": {
+        "slug": "abuja",
+        "report_date": "2026-12-06",
+        "reason": "The official Abuja page answers HTTP 403 to the cloud machine, so a newer weekly report could be neither read nor ruled out. The last successful read was 9 December. Reviewed source gap: no report is invented, and the next official file clears this entry.",
+        "owner": "parth-soni-10",
+        "reviewed_at": "2026-12-14",
+        "expires_at": "2026-12-28",
+        "source_url": "https://www.ireland.ie/en/nigeria/abuja/services/visas/weekly-decision-reports/"
+      },
       "capture_mode": null,
       "snapshot": false,
       "stale": false,
@@ -404,9 +416,9 @@
       "search_scope": "dated reports",
       "observation_note": "",
       "summary_at_build": "Abuja — report 6 December 2026 · 420 decisions · 8 days old at last build · checked 8 Dec 2026, 13:25 UTC",
-      "warning_at_build": "This office report is overdue: expected since 13 December 2026. Next expected 20 December 2026.",
+      "warning_at_build": "This office report is overdue: expected since 13 December 2026. Reviewed source gap: The official Abuja page answers HTTP 403 to the cloud machine, so a newer weekly report could be neither read nor ruled out. The last successful read was 9 December. Reviewed source gap: no report is invented, and the next official file clears this entry. Next expected 20 December 2026.",
       "summary": "Abuja — report 6 December 2026 · 420 decisions · 8 days old at last build · checked 8 Dec 2026, 13:25 UTC",
-      "warning": "This office report is overdue: expected since 13 December 2026. Next expected 20 December 2026."
+      "warning": "This office report is overdue: expected since 13 December 2026. Reviewed source gap: The official Abuja page answers HTTP 403 to the cloud machine, so a newer weekly report could be neither read nor ruled out. The last successful read was 9 December. Reviewed source gap: no report is invented, and the next official file clears this entry. Next expected 20 December 2026."
     },
     {
       "slug": "ankara",
@@ -437,6 +449,15 @@
       "status_tone": "warn",
       "attention": true,
       "note": "Scanned PDF extracted with poppler+tesseract.js at 300 DPI (4 pages, mean confidence 95.0).",
+      "reviewed_gap": {
+        "slug": "ankara",
+        "report_date": "2026-12-06",
+        "reason": "The official Ankara page answers HTTP 403 to the cloud machine, so a newer weekly report could be neither read nor ruled out. The last successful read was 9 December. Reviewed source gap: no report is invented, and the next official file clears this entry.",
+        "owner": "parth-soni-10",
+        "reviewed_at": "2026-12-14",
+        "expires_at": "2026-12-28",
+        "source_url": "https://www.ireland.ie/en/turkiye/ankara/services/visas/weekly-decision-report/"
+      },
       "capture_mode": null,
       "snapshot": false,
       "stale": false,
@@ -501,9 +522,9 @@
       "search_scope": "dated reports",
       "observation_note": "",
       "summary_at_build": "Ankara — report 6 December 2026 · 132 decisions · 8 days old at last build · checked 9 Dec 2026, 11:59 UTC",
-      "warning_at_build": "This office report is overdue: expected since 13 December 2026. Next expected 20 December 2026.",
+      "warning_at_build": "This office report is overdue: expected since 13 December 2026. Reviewed source gap: The official Ankara page answers HTTP 403 to the cloud machine, so a newer weekly report could be neither read nor ruled out. The last successful read was 9 December. Reviewed source gap: no report is invented, and the next official file clears this entry. Next expected 20 December 2026.",
       "summary": "Ankara — report 6 December 2026 · 132 decisions · 8 days old at last build · checked 9 Dec 2026, 11:59 UTC",
-      "warning": "This office report is overdue: expected since 13 December 2026. Next expected 20 December 2026."
+      "warning": "This office report is overdue: expected since 13 December 2026. Reviewed source gap: The official Ankara page answers HTTP 403 to the cloud machine, so a newer weekly report could be neither read nor ruled out. The last successful read was 9 December. Reviewed source gap: no report is invented, and the next official file clears this entry. Next expected 20 December 2026."
     },
     {
       "slug": "dublin",
@@ -534,6 +555,7 @@
       "status_tone": "error",
       "attention": true,
       "note": "HTTP 504 for https://www.irishimmigration.ie/visa-decisions/?_cb=1797247668980; the Internet Archive has no capture of the page; Save Page Now also failed: Save Page Now job spn2-e695f379b5ef1ed10c1116358744d1c2407e0e1a failed (error:bad-gateway; The target server returned a bad gateway error for https://www.irishimmigration.ie/favicon.ico. (HTTP status=502)).",
+      "reviewed_gap": null,
       "capture_mode": null,
       "snapshot": true,
       "stale": false,
