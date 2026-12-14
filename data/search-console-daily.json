@@ -1,0 +1,365 @@
+{
+  "site": "https://irishvisaupdatetracker.pages.dev/",
+  "metric": "Google Search results, web, one finished day per row; page rows are the top ten by clicks",
+  "lag_days": 3,
+  "updated_at": "2026-12-14T06:07:31.718Z",
+  "days": [
+    {
+      "date": "2026-12-12",
+      "clicks": 7,
+      "impressions": 137,
+      "ctr": 0.0511,
+      "position": 10.37,
+      "median_7d": 28,
+      "baseline_days": 7,
+      "change": null,
+      "status": "weekend"
+    },
+    {
+      "date": "2026-12-11",
+      "clicks": 8,
+      "impressions": 362,
+      "ctr": 0.0221,
+      "position": 10.26,
+      "median_7d": 42,
+      "baseline_days": 7,
+      "change": -81,
+      "status": "drop"
+    },
+    {
+      "date": "2026-12-10",
+      "clicks": 16,
+      "impressions": 353,
+      "ctr": 0.0453,
+      "position": 11.85,
+      "median_7d": 43,
+      "baseline_days": 7,
+      "change": -63,
+      "status": "drop"
+    },
+    {
+      "date": "2026-12-09",
+      "clicks": 11,
+      "impressions": 274,
+      "ctr": 0.0401,
+      "position": 12.56,
+      "median_7d": 72,
+      "baseline_days": 7,
+      "change": -85,
+      "status": "drop"
+    },
+    {
+      "date": "2026-12-08",
+      "clicks": 156,
+      "impressions": 2300,
+      "ctr": 0.0678,
+      "position": 7.36,
+      "median_7d": 43,
+      "baseline_days": 7,
+      "change": 263,
+      "status": "ok"
+    },
+    {
+      "date": "2026-12-07",
+      "clicks": 105,
+      "impressions": 1565,
+      "ctr": 0.0671,
+      "position": 7.21,
+      "median_7d": 42,
+      "baseline_days": 7,
+      "change": 150,
+      "status": "ok"
+    },
+    {
+      "date": "2026-12-06",
+      "clicks": 43,
+      "impressions": 728,
+      "ctr": 0.0591,
+      "position": 7.51,
+      "median_7d": 40,
+      "baseline_days": 7,
+      "change": null,
+      "status": "weekend"
+    },
+    {
+      "date": "2026-12-05",
+      "clicks": 28,
+      "impressions": 498,
+      "ctr": 0.0562,
+      "position": 7.74,
+      "median_7d": 40,
+      "baseline_days": 7,
+      "change": null,
+      "status": "weekend"
+    },
+    {
+      "date": "2026-12-04",
+      "clicks": 42,
+      "impressions": 763,
+      "ctr": 0.055,
+      "position": 7.08,
+      "median_7d": 34,
+      "baseline_days": 7,
+      "change": 24,
+      "status": "ok"
+    },
+    {
+      "date": "2026-12-03",
+      "clicks": 72,
+      "impressions": 1010,
+      "ctr": 0.0713,
+      "position": 6.84,
+      "median_7d": 21,
+      "baseline_days": 7,
+      "change": 243,
+      "status": "ok"
+    },
+    {
+      "date": "2026-12-02",
+      "clicks": 80,
+      "impressions": 1201,
+      "ctr": 0.0666,
+      "position": 7.19,
+      "median_7d": 19,
+      "baseline_days": 7,
+      "change": 321,
+      "status": "ok"
+    },
+    {
+      "date": "2026-12-01",
+      "clicks": 40,
+      "impressions": 1080,
+      "ctr": 0.037,
+      "position": 7.96,
+      "median_7d": 19,
+      "baseline_days": 7,
+      "change": 111,
+      "status": "ok"
+    },
+    {
+      "date": "2026-11-30",
+      "clicks": 34,
+      "impressions": 1042,
+      "ctr": 0.0326,
+      "position": 7.88,
+      "median_7d": 14,
+      "baseline_days": 7,
+      "change": 143,
+      "status": "ok"
+    },
+    {
+      "date": "2026-11-29",
+      "clicks": 21,
+      "impressions": 635,
+      "ctr": 0.0331,
+      "position": 8.2,
+      "median_7d": 13,
+      "baseline_days": 7,
+      "change": null,
+      "status": "weekend"
+    },
+    {
+      "date": "2026-11-28",
+      "clicks": 9,
+      "impressions": 371,
+      "ctr": 0.0243,
+      "position": 7.94,
+      "median_7d": 13,
+      "baseline_days": 7,
+      "change": null,
+      "status": "weekend"
+    },
+    {
+      "date": "2026-11-27",
+      "clicks": 19,
+      "impressions": 585,
+      "ctr": 0.0325,
+      "position": 8.9,
+      "median_7d": 11,
+      "baseline_days": 7,
+      "change": 73,
+      "status": "ok"
+    },
+    {
+      "date": "2026-11-26",
+      "clicks": 14,
+      "impressions": 378,
+      "ctr": 0.037,
+      "position": 9.07,
+      "median_7d": 6,
+      "baseline_days": 7,
+      "change": 133,
+      "status": "ok"
+    },
+    {
+      "date": "2026-11-25",
+      "clicks": 13,
+      "impressions": 370,
+      "ctr": 0.0351,
+      "position": 10.29,
+      "median_7d": 6,
+      "baseline_days": 7,
+      "change": 117,
+      "status": "ok"
+    },
+    {
+      "date": "2026-11-24",
+      "clicks": 20,
+      "impressions": 440,
+      "ctr": 0.0455,
+      "position": 9.44,
+      "median_7d": 5,
+      "baseline_days": 6,
+      "change": 300,
+      "status": "ok"
+    },
+    {
+      "date": "2026-11-23",
+      "clicks": 11,
+      "impressions": 492,
+      "ctr": 0.0224,
+      "position": 12.86,
+      "median_7d": 4,
+      "baseline_days": 5,
+      "change": null,
+      "status": "low-volume"
+    },
+    {
+      "date": "2026-11-22",
+      "clicks": 4,
+      "impressions": 353,
+      "ctr": 0.0113,
+      "position": 9.46,
+      "median_7d": 3,
+      "baseline_days": 4,
+      "change": null,
+      "status": "weekend"
+    },
+    {
+      "date": "2026-11-21",
+      "clicks": 6,
+      "impressions": 159,
+      "ctr": 0.0377,
+      "position": 12.49,
+      "median_7d": null,
+      "baseline_days": 3,
+      "change": null,
+      "status": "weekend"
+    },
+    {
+      "date": "2026-11-20",
+      "clicks": 6,
+      "impressions": 219,
+      "ctr": 0.0274,
+      "position": 11.51,
+      "median_7d": null,
+      "baseline_days": 2,
+      "change": null,
+      "status": "no-baseline"
+    },
+    {
+      "date": "2026-11-19",
+      "clicks": 0,
+      "impressions": 88,
+      "ctr": 0,
+      "position": 17.43,
+      "median_7d": null,
+      "baseline_days": 1,
+      "change": null,
+      "status": "no-baseline"
+    },
+    {
+      "date": "2026-11-18",
+      "clicks": 0,
+      "impressions": 12,
+      "ctr": 0,
+      "position": 56.75,
+      "median_7d": null,
+      "baseline_days": 0,
+      "change": null,
+      "status": "no-baseline"
+    }
+  ],
+  "pages": [
+    {
+      "date": "2026-12-11",
+      "page": "/",
+      "clicks": 7,
+      "impressions": 323,
+      "ctr": 0.0217,
+      "position": 9.54
+    },
+    {
+      "date": "2026-12-11",
+      "page": "/data-study",
+      "clicks": 1,
+      "impressions": 21,
+      "ctr": 0.0476,
+      "position": 19.14
+    },
+    {
+      "date": "2026-12-11",
+      "page": "/dublin-visa-decisions",
+      "clicks": 0,
+      "impressions": 13,
+      "ctr": 0,
+      "position": 29.46
+    },
+    {
+      "date": "2026-12-11",
+      "page": "/how-to-read-irish-visa-decision-list",
+      "clicks": 0,
+      "impressions": 7,
+      "ctr": 0,
+      "position": 35
+    },
+    {
+      "date": "2026-12-11",
+      "page": "/reports/abuja/2026-12-06",
+      "clicks": 0,
+      "impressions": 5,
+      "ctr": 0,
+      "position": 8.4
+    },
+    {
+      "date": "2026-12-11",
+      "page": "/daily-summaries",
+      "clicks": 0,
+      "impressions": 2,
+      "ctr": 0,
+      "position": 11
+    },
+    {
+      "date": "2026-12-11",
+      "page": "/decisions",
+      "clicks": 0,
+      "impressions": 2,
+      "ctr": 0,
+      "position": 11
+    },
+    {
+      "date": "2026-12-11",
+      "page": "/new-delhi-visa-decisions",
+      "clicks": 0,
+      "impressions": 2,
+      "ctr": 0,
+      "position": 11
+    },
+    {
+      "date": "2026-12-11",
+      "page": "/visa?tab=alerts",
+      "clicks": 0,
+      "impressions": 2,
+      "ctr": 0,
+      "position": 11
+    },
+    {
+      "date": "2026-12-11",
+      "page": "/about",
+      "clicks": 0,
+      "impressions": 1,
+      "ctr": 0,
+      "position": 11
+    }
+  ]
+}
