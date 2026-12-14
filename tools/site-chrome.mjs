@@ -147,12 +147,14 @@ export function sitebarDateMarkup(stamp = stampInfo()) {
  * The shared stamp. The build injects this into every served page.
  *
  * The stamp sits between the header and the tab bar, outside every landmark, so
- * it carries its own named region role. Without it the axe `region` rule marks
- * every page (559 findings on 2026-12-14): a paragraph of page content in no
- * landmark.
+ * it carries its own named complementary role. Without it the axe `region` rule
+ * marks every page (559 findings on 2026-12-14): a paragraph of page content in
+ * no landmark. It is `complementary`, not `region`: the tracker page already
+ * has a results region, and a named region there made axe report the stamp as a
+ * duplicated landmark.
  */
 export function stampMarkup(stamp = stampInfo()) {
-  return `<p class="iv-stamp" data-iv-stamp role="region" aria-label="Data freshness"><span class="iv-stamp-label">Last updated</span> <time datetime="${stamp.report}">${stamp.long || 'No data yet'}</time> <span aria-hidden="true">&middot;</span> checked <time datetime="${stamp.checked}">${stamp.checkedLabel || 'not yet checked'}</time></p>`;
+  return `<p class="iv-stamp" data-iv-stamp role="complementary" aria-label="Data freshness"><span class="iv-stamp-label">Last updated</span> <time datetime="${stamp.report}">${stamp.long || 'No data yet'}</time> <span aria-hidden="true">&middot;</span> checked <time datetime="${stamp.checked}">${stamp.checkedLabel || 'not yet checked'}</time></p>`;
 }
 
 function tabCurrent(page) {

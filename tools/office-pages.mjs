@@ -774,7 +774,10 @@ function related(office) {
 
 function officeSearch(office) {
   const id = `office-search-${office.slug}`;
-  return `<form class="office-search" action="/" method="get" role="search">
+  // Two search landmarks share this page (this form and the phone dock below),
+  // so each needs its own name or axe reports `landmark-unique` at phone and
+  // tablet widths.
+  return `<form class="office-search" action="/" method="get" role="search" aria-label="Search ${office.name} decisions by application number">
       <input type="hidden" name="tracker" value="visa">
       <input type="hidden" name="tab" value="search">
       <input type="hidden" name="office" value="${office.slug}">
@@ -794,7 +797,7 @@ function officeDock(office) {
   // the full form for wide screens, where the page never scrolls a long list
   // past a lost search box. Both forms submit the same tracker query.
   return `<div class="office-dock no-print">
-      <form class="office-dock-form" action="/" method="get" role="search">
+      <form class="office-dock-form" action="/" method="get" role="search" aria-label="Quick search of ${office.name} decisions">
         <input type="hidden" name="tracker" value="visa">
         <input type="hidden" name="tab" value="search">
         <input type="hidden" name="office" value="${office.slug}">

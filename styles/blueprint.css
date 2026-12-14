@@ -1469,9 +1469,16 @@ html[data-theme="dark"] .status-pill.is-warn {
   scrollbar-width: thin;
   scrollbar-color: var(--bp-rule-2) transparent;
 }
+/* The html/body clip stops a reader scrolling sideways, but Chrome still
+   reports the width of a wide table through the un-clipped main box, and the
+   QA sweep reads body.scrollWidth: /embed measured a 602px body at a 375px
+   viewport because of it. Clip the reading column as well. */
+.page {
+  overflow-x: clip;
+}
+
 /* The copyable badge snippet is long by nature. It scrolls inside its own card
-   so the page body never grows wider than a phone viewport: the /embed sweep
-   measured a 585px body at 375px while the <pre> had no scroll container. */
+   so the page body never grows wider than a phone viewport. */
 .embed-code {
   max-width: 100%;
   overflow-x: auto;
@@ -5100,7 +5107,9 @@ html[data-theme='dark'] .office-dock-form .btn.primary {
   background: #86efac;
   color: #071221;
 }
-html[data-theme='dark'] #case-watch-save {
+/* Two ids, so the dashboard's `#visa-dash .btn` dark rule cannot repaint this
+   button's background green under the dark text and drop it to 3.4:1. */
+html[data-theme='dark'] #visa-dash #case-watch-save {
   border-color: #86efac;
   background: #86efac;
   color: #071221;

@@ -31,12 +31,12 @@ test('the stamp is a named landmark, so no page content sits outside one', () =>
     checked: '2026-12-14T09:00:00.000Z',
     checkedLabel: '14 Dec 2026, 09:00 UTC',
   });
-  assert.match(stamp, /^<p class="iv-stamp"[^>]*role="region"[^>]*aria-label="Data freshness"/);
+  assert.match(stamp, /^<p class="iv-stamp"[^>]*role="complementary"[^>]*aria-label="Data freshness"/);
   assert.match(stamp, /Last updated/);
   assert.match(stamp, /checked/);
 
   const html = spliceChrome(SHELL, PAGES[0]);
-  assert.match(html, /<p class="iv-stamp"[^>]*role="region"[^>]*aria-label="Data freshness"/,
+  assert.match(html, /<p class="iv-stamp"[^>]*role="complementary"[^>]*aria-label="Data freshness"/,
     'the served stamp must carry the landmark role');
   assert.equal((html.match(/class="iv-stamp"/g) || []).length, 1, 'one stamp per page');
 });
