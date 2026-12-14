@@ -12,8 +12,8 @@ import path from 'node:path';
 const FEED_LINKS = [
   '<link rel="alternate" type="application/rss+xml" title="Irish visa official file feed" href="/feed.xml">',
   '<link rel="alternate" type="application/feed+json" title="Irish visa official file feed (JSON)" href="/official-file-feed.json">',
-  '',
-].join('\n');
+  '<link rel="alternate" type="application/rss+xml" title="Newest decision list per office" href="/feed">',
+];
 
 function walk(dir, out = []) {
   for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
@@ -28,8 +28,12 @@ export function injectFeedLinks(distDir) {
   let changed = 0;
   for (const file of walk(distDir)) {
     const html = fs.readFileSync(file, 'utf8');
-    if (html.includes('href="/feed.xml"') || !html.includes('</head>')) continue;
-    fs.writeFileSync(file, html.replace('</head>', `${FEED_LINKS}</head>`));
+    if (!html.includes('</head>')) continue;
+    // Compare the whole tag, not the href: a page that prints a download
+    // link to the same file does not advertise it as an alternate feed.
+    const missing = FEED_LINKS.filter((link) => !html.includes(link));
+    if (!missing.length) continue;
+    fs.writeFileSync(file, html.replace('</head>', `${missing.join('\n')}\n</head>`));
     changed += 1;
   }
   return { changed };

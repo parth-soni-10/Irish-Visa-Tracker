@@ -178,6 +178,14 @@
         its latest observation.
       </p>
 
+      <p>
+        A scheduled job runs twice on weekdays: once at 06:30 UTC, just after the New Delhi office
+        closes its publication window, and again at 08:00 UTC, which catches the Dublin Tuesday
+        snapshot, the Abu Dhabi Friday and Abuja Saturday reports and the Ankara Sunday report.
+        A source that has published nothing newer is recorded as a gap, and the previous snapshot
+        stays in place.
+      </p>
+
 
       <p>
         The underlying data is public:
@@ -244,6 +252,12 @@
       </div>
 
       <h3>How a record is checked</h3>
+      <p>
+        Before a row is published, the decision count and the report date of the file are
+        cross-checked against the office's own file: a file that is smaller than the last one, or
+        that goes back to an earlier report date, is refused. The <a href="/accuracy">accuracy
+        page</a> reports the result of those checks.
+      </p>
       <ol class="method-steps">
         <li><strong>Fetch the published source.</strong> The scheduled job downloads the office page or file and keeps its source URL.</li>
         <li><strong>Preserve the report date.</strong> Each file keeps the date the office published it, separately from the decision date on a row.</li>
@@ -276,7 +290,8 @@
         This is a personal project by <strong>Parth Soni</strong>, a data analyst in Dublin. It
         started as a way to answer a simple question – has my application been decided yet? –
         without opening a different spreadsheet every morning. The code and data are public so
-        the record can be checked and reused.
+        the record can be checked and reused. It is an independent data project: it is not an
+        official Irish government or visa service page.
       </p>
 
       <p>

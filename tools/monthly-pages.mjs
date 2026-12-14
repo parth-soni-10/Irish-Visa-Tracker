@@ -76,7 +76,7 @@ function monthLabel(month) {
 
 function bylineHtml(report) {
   const date = String(report.latest_date || report.report_date || '').slice(0, 10);
-  return `<p class="note page-byline">By <a href="/about">Parth Soni</a>${date ? ` &bull; Last reviewed: <time datetime="${date}">${longDate(date)}</time>` : ''}</p>`;
+  return `<p class="note page-byline">By <a href="/about">Parth Soni</a> in Dublin${date ? ` &bull; Last reviewed: <time datetime="${date}">${longDate(date)}</time>` : ''} &bull; Independent and unofficial: not an Irish government or visa service page.</p>`;
 }
 
 function monthName(month) {
