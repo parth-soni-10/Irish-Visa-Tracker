@@ -134,6 +134,7 @@ test("deploy verifier skips Pages-consumed platform files (+2 more)", async () =
   assert.equal(isIgnored('_routes.json'), true);
   assert.equal(isIgnored('_headers'), true);
   assert.equal(isIgnored('404.html'), true);
+  assert.equal(isIgnored('accuracy.html'), true);
   assert.equal(isIgnored('index.html'), false);
 })();
   await (async () => {
