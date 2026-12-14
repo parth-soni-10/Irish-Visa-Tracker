@@ -9,9 +9,6 @@ export const CONTENT_DATES = {
   "/corrections": "21 November 2026",
   "/privacy": "21 November 2026",
   "/terms": "21 November 2026",
-  "/missing-decision": "28 November 2026",
-  "/find-my-office": "28 November 2026",
-  "/bulk-tools": "28 November 2026",
   "/decisions": "28 November 2026",
   "/irish-visa-decision-dates-2026": "28 November 2026",
   "/how-to-read-irish-visa-decision-list": "28 November 2026",
@@ -34,5 +31,5 @@ export const CONTENT_DATES = {
   "/abu-dhabi-visa-decisions": "12 December 2026",
   "/abuja-visa-decisions": "12 December 2026",
   "/ankara-visa-decisions": "12 December 2026",
-  "/visa-tracking": "12 December 2026"
+  "/check": "14 December 2026"
 };

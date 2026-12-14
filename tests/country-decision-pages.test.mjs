@@ -107,7 +107,7 @@ test('country and approval pages use only published figures and carry the requir
 
   const home = await read('index.html');
   const guide = await readFile(path.join(temp, 'how-to-read-irish-visa-decision-list.html'), 'utf8');
-  const tracking = await readFile(path.join(temp, 'visa-tracking.html'), 'utf8');
+  const tracking = await readFile(path.join(ROOT, '.pages-dist', 'check.html'), 'utf8');
   const sitemap = await read('sitemap.xml');
   for (const route of Object.keys(pages)) {
     assert.ok(home.includes(`href="${route}"`), `home does not link ${route}`);
@@ -124,11 +124,11 @@ test('country and approval pages use only published figures and carry the requir
   assert.doesNotMatch(sitemap, /pakistan-visa-decisions/, 'sitemap still lists Pakistan');
 
   const redirects = await read('_redirects');
-  assert.match(redirects, /\/pakistan-visa-decisions \/visa-tracking#by-country 301/);
-  assert.match(redirects, /\/pakistan-visa-decisions\.html \/visa-tracking#by-country 301/);
+  assert.match(redirects, /\/pakistan-visa-decisions \/check#by-country 301/);
+  assert.match(redirects, /\/pakistan-visa-decisions\.html \/check#by-country 301/);
   const router = await read('functions/_router.js');
-  assert.match(router, /\["\/pakistan-visa-decisions", "\/visa-tracking#by-country"\]/);
-  assert.match(router, /\["\/pakistan-visa-decisions\.html", "\/visa-tracking#by-country"\]/);
+  assert.match(router, /\["\/pakistan-visa-decisions", "\/check#by-country"\]/);
+  assert.match(router, /\["\/pakistan-visa-decisions\.html", "\/check#by-country"\]/);
 });
 
 test('Bangladesh, Nepal and Sri Lanka pages follow the New Delhi file and claim no national rate', async (t) => {

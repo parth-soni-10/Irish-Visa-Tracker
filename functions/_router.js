@@ -90,8 +90,21 @@ export const LEGACY_REDIRECTS = new Map([
   ["/search-coverage.html", "/status"],
   ["/community-timelines", "/wait-times"],
   // Pakistan has too few Dublin rows for a country page; the country list says so.
-  ["/pakistan-visa-decisions", "/visa-tracking#by-country"],
-  ["/pakistan-visa-decisions.html", "/visa-tracking#by-country"],
+  ["/pakistan-visa-decisions", "/check#by-country"],
+  ["/pakistan-visa-decisions.html", "/check#by-country"],
+  // Five case tools merged into one page. Each old URL keeps its own part.
+  ["/my-case", "/check#saved"],
+  ["/my-case.html", "/check#saved"],
+  ["/missing-decision", "/check#missing"],
+  ["/missing-decision.html", "/check#missing"],
+  ["/missing-decision.md", "/check#missing"],
+  ["/visa-tracking", "/check#offices"],
+  ["/visa-tracking.html", "/check#offices"],
+  ["/find-my-office", "/check#office"],
+  ["/find-my-office.html", "/check#office"],
+  ["/find-my-office.md", "/check#office"],
+  ["/bulk-tools", "/check#bulk"],
+  ["/bulk-tools.html", "/check#bulk"],
   ["/feedback", "/contact#feedback"],
   ["/feedback.html", "/contact#feedback"],
   ["/community-timelines.html", "/wait-times"],
@@ -511,6 +524,13 @@ async function handleRequest(request, env, ctx) {
     }));
   }
 
+  // One case-check page. The answer is written into the served HTML, so the
+  // box returns a real page when JavaScript is off.
+  if ((request.method === "GET" || request.method === "HEAD") && pathname === "/check") {
+    const { checkPageResponse } = await import("./_check-page.js");
+    return addSecurityHeaders(await checkPageResponse(request, env));
+  }
+
   // Health check endpoint (no rate limiting)
   if (pathname === '/api/health' || pathname === '/health') {
     return handleHealthCheck(env, request);
@@ -847,10 +867,7 @@ async function handleRequest(request, env, ctx) {
     { path: "/when-are-visa-decisions-published", file: "when-are-visa-decisions-published.html" },
     { path: "/embed", file: "embed.html" },
     { path: "/reports", file: "reports.html" },
-    { path: "/missing-decision", file: "missing-decision.html" },
-    { path: "/find-my-office", file: "find-my-office.html" },
-    { path: "/bulk-tools", file: "bulk-tools.html" },
-    { path: "/my-case", file: "my-case.html" },
+    { path: "/check", file: "check.html" },
     { path: "/decisions", file: "decisions.html" },
     { path: "/search-coverage", file: "search-coverage.html" },
   ];

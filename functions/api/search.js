@@ -390,6 +390,15 @@ async function loadAllDecisions(request, env, filters) {
   return { decisions: allDecisions, offices };
 }
 
+/**
+ * The loaded corpus for the /check page. It reuses the search cache and the
+ * same normalised rows, so a number has one definition across the site.
+ */
+export async function checkDecisionData(request, env) {
+  const loaded = await loadAllDecisions(request, env, {});
+  return { decisions: loaded.decisions, offices: loaded.offices };
+}
+
 // Search endpoint - supports multiple search modes.
 // The timing wrapper lives here because Pages routes /api/search directly to
 // this module; the catch-all router never sees the request.

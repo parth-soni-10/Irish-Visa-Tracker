@@ -155,7 +155,7 @@ export function buildLastmodMap(assetsRoot = ROOT) {
   const newPages = [
     '/refusal-reasons',
     '/wait-times',
-    '/my-case',
+    '/check',
     '/seasonal',
   ];
   for (const route of newPages) {

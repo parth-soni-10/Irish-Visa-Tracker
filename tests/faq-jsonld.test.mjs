@@ -9,7 +9,6 @@ const PAGES = [
   'how-to-read-irish-visa-decision-list.html',
   'approved-or-refused.html',
   'approval-list.html',
-  'visa-tracking.html',
 ];
 
 const words = (value) => String(value)
