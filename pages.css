@@ -2111,6 +2111,7 @@ html[data-theme="dark"] .model-card .model-gate { color: #fbbf24; }
 .check-hero .small-note { margin-top: 12px; }
 @media (max-width: 560px) {
   .check-row { flex-direction: column; }
+  .check-row input { flex: 0 0 auto; width: 100%; }
   .check-row .btn { width: 100%; }
 }
 .case-saved-list { list-style: none; padding: 0; margin: 12px 0 0; display: grid; gap: 8px; }
