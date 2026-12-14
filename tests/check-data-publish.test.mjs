@@ -19,8 +19,10 @@ import yaml from 'js-yaml';
 
 import {
   DEFAULT_MAX_PR_AGE_HOURS,
+  RECORD_PULL_REQUEST_PREFIXES,
   evaluateDataPublish,
   formatDetail,
+  isRecordPullRequest,
   parseCrons,
   settledDueDays,
   stalePullRequests
@@ -197,6 +199,48 @@ test('an older data pull request is reported whatever the day', () => {
   });
   assert.deepEqual(result.problems.map((problem) => problem.number), [406, 347]);
   assert.match(formatDetail(result.problems), /PR #406 open .*; PR #347 open /);
+});
+
+test('a stale permits pull request is named, not only the scrape record', () => {
+  // PR #406 sat open from 12 December and never reached the monitor issue,
+  // because the check only matched `data: record`. The permit tracker writes
+  // through the same protected gate, so it is watched the same way.
+  const result = runCheck({
+    now: '2026-12-12T18:17:00Z',
+    pullRequests: [{
+      number: 406,
+      title: 'permits: record 2026-12-12 processing dates',
+      createdAt: '2026-12-12T00:51:30Z',
+    }],
+    commits: recordsUntil('2026-12-12'),
+  });
+  assert.equal(result.status, 1, `stdout:\n${result.stdout}`);
+  assert.match(result.stderr, /data pull request #406 \("permits: record 2026-12-12 processing dates"\)/);
+  assert.match(result.stderr, /more than the 12-hour limit/);
+  assert.match(result.output, /detail=PR #406 open /, 'the issue must carry the permit pull request number');
+});
+
+test('a data label other than "data: record" is watched too', () => {
+  // The gate publishes more than the scrape record. Any `data:` title that
+  // records a file is reported, and a label nobody records with is not.
+  const result = runCheck({
+    now: '2026-12-14T12:17:00Z',
+    pullRequests: [{
+      number: 500,
+      title: 'data: backfill 2026-12-09 official decisions',
+      createdAt: '2026-12-13T20:00:00Z',
+    }],
+    commits: recordsUntil('2026-12-14'),
+  });
+  assert.equal(result.status, 1, `stdout:\n${result.stdout}`);
+  assert.match(result.stderr, /data pull request #500/);
+  assert.match(result.output, /detail=PR #500 open /);
+
+  assert.deepEqual(RECORD_PULL_REQUEST_PREFIXES, ['data:', 'permits:']);
+  assert.equal(isRecordPullRequest('data: backfill 2026-12-09 official decisions'), true);
+  assert.equal(isRecordPullRequest('permits: record 2026-12-12 processing dates'), true);
+  assert.equal(isRecordPullRequest('ops: refresh search coverage snapshot'), false,
+    'a title that records no data file is not a data pull request');
 });
 
 test('the monitor issue names the pull request or the missing date', () => {
