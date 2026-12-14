@@ -821,6 +821,25 @@ class SourceShapeGuardTests(unittest.TestCase):
                 scraper.validate_source_shape(
                     {"123456": "Approved"}, "2026-11-20", [], self.TODAY)
 
+    def test_accepts_a_late_file_that_is_still_the_newest_on_offer(self):
+        # Item 238: an older file that is still the newest on offer is a quiet
+        # office, not a fault. The run keeps the last snapshot and records the
+        # gap instead of failing the morning.
+        with patch("scraper.MIN_SOURCE_ROWS", 1):
+            scraper.validate_source_shape(
+                {"123456": "Approved"}, "2026-11-20", [], self.TODAY,
+                stored_report_date="2026-11-20")
+            scraper.validate_source_shape(
+                {"123456": "Approved"}, "2026-11-20", [], self.TODAY,
+                stored_report_date="2026-11-19")
+
+    def test_rejects_a_late_file_that_went_backwards(self):
+        with patch("scraper.MIN_SOURCE_ROWS", 1):
+            with self.assertRaisesRegex(ValueError, "older than the allowed"):
+                scraper.validate_source_shape(
+                    {"123456": "Approved"}, "2026-11-20", [], self.TODAY,
+                    stored_report_date="2026-11-30")
+
     def test_rejects_a_smaller_cumulative_file(self):
         existing = [["2026-11-30", "123456", "Approved"],
                     ["2026-11-30", "123457", "Refused"]]
