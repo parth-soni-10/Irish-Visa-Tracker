@@ -165,7 +165,7 @@ function monthsHtml(summary) {
     return `<h3>${esc(monthLabel(month))}</h3>
       <div class="table-wrap" role="region" aria-label="Accuracy in ${esc(monthLabel(month))}" tabindex="0">
         <table>
-          <caption>Reported cases with an estimate in ${esc(monthLabel(month))}</caption>
+          <caption class="accuracy-caption">Reported cases with an estimate in ${esc(monthLabel(month))}</caption>
           <thead><tr><th scope="col">Office</th><th scope="col" class="num">Cases with an estimate</th><th scope="col" class="num">Within the estimate</th><th scope="col">Share of cases</th></tr></thead>
           <tbody>${rows}</tbody>
         </table>
@@ -185,7 +185,7 @@ function officesHtml(summary) {
         </tr>`).join('');
   return `<div class="table-wrap" role="region" aria-label="Accuracy by office" tabindex="0">
         <table>
-          <caption>Reported cases with an estimate, all months</caption>
+          <caption class="accuracy-caption">Reported cases with an estimate, all months</caption>
           <thead><tr><th scope="col">Office</th><th scope="col" class="num">Cases with an estimate</th><th scope="col" class="num">Within the estimate</th><th scope="col">Share of cases</th></tr></thead>
           <tbody>${rows}</tbody>
         </table>
