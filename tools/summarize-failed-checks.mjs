@@ -13,7 +13,10 @@ import { pathToFileURL } from 'node:url';
 export const CHECK_LABELS = {
   uptime: 'uptime/freshness/1G',
   'contract-digest': 'source contract digest',
-  coverage: 'coverage'
+  coverage: 'coverage',
+  // A dropped Search Console day is the alert Parth asked for; if it is not in
+  // this map, the monitor issue names every other check and silently omits it.
+  'search-console': 'Search Console read'
 };
 
 export function summarizeFailedChecks(needs) {

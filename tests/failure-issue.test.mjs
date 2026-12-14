@@ -34,6 +34,12 @@ test('failed-check summary includes only failed monitor jobs', () => {
     ['source contract digest'],
     'a failed weekly digest must be named in the monitor issue',
   );
+  assert.equal(CHECK_LABELS['search-console'], 'Search Console read');
+  assert.deepEqual(
+    summarizeFailedChecks({ 'search-console': { result: 'failure' } }),
+    ['Search Console read'],
+    'a failed daily Search Console read must be named in the monitor issue',
+  );
   assert.deepEqual(summarizeFailedChecks(null), []);
 });
 
