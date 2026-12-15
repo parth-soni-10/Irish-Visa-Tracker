@@ -726,3 +726,36 @@ with the date shortened to `3 Dec 2026`. The previous long-date suffix pushed
 approved/refused query words, and give `node tools/qa/seo-audit.mjs` no title length
 warnings. This is built locally but not deployed; the live report pages keep
 the old titles until the next production deploy.
+
+## 15 December 2026: dated pages moved to noindex, follow (item 182)
+
+The index held four child sitemaps and **182 URLs** before this change. It now
+lists three children and **57 URLs** (offices 25, decisions 2, pages 30). The
+reports child is omitted because every URL in it was a dated report page; the
+family is empty, so no empty sitemap is published.
+
+Exactly 125 dated URLs left the sitemap:
+
+| Family | URLs removed |
+| --- | ---: |
+| `/decisions/<date>` | 34 |
+| `/reports/<office>/<date>` | 80 |
+| `/monthly-report/<year>-<month>` | 11 |
+
+All 125 dated pages now carry `<meta name="robots" content="noindex, follow">`.
+They remain reachable by real links: each office page carries a date picker
+and the complete list of that office's dated report links, and `/decisions`,
+`/reports/<office>` and the monthly report navigation keep their links. The
+57 real-text pages stay in the sitemap and keep their existing robots tags. No
+data was deleted and no published figure changed.
+
+Before any page changed status, `tools/qa/record-date-referrers.mjs` wrote
+`data/date-page-referrers.json` at commit `1074d49d` on 2026-12-15. For every
+dated URL it records the in-site pages that linked it, its sitemap status
+before the change and any Search Console page figures already committed in the
+repository. It is the baseline for later checks of where dated-page traffic
+came from.
+
+The bot audit no longer requests `/sitemap-reports.xml` because that child is
+not published now. `node tools/qa/audit-discovery.mjs` fails if a dated page is
+in the sitemap, lacks `noindex, follow`, or is not linked from its office page.

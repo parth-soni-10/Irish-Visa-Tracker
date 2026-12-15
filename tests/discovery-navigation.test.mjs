@@ -75,6 +75,7 @@ test("the rendered homepage keeps task-first links after hydration (+1 more)", a
   const result = auditDiscovery({ distDir: PAGES });
   assert.deepEqual(result.failures, []);
   assert.ok(result.maxDepth <= 3, `crawl depth is ${result.maxDepth}`);
-  assert.ok(result.checked > 100, 'the audit did not read the full sitemap');
+  assert.equal(result.checked, 57, 'the audit did not read the full sitemap');
+  assert.equal(result.datePages, 125, 'the audit did not read every dated page');
 })();
 });

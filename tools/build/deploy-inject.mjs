@@ -25,6 +25,7 @@ import { buildLastmodMap, formatLastmodResult, updateSitemap } from './sitemap-l
 import { splitSitemap } from './sitemap-index.mjs';
 import { officeAnalysis, officeAnalysisHtml } from './office-analysis.mjs';
 import { distinctReports } from './report-entries.mjs';
+import { officeDatePickerHtml } from './office-dates.mjs';
 import { injectDailyRecent } from '../lib/daily-recent.mjs';
 import { loadFreshness, writeFreshness, longDate, checkedStamp, timeHTML, SNAPSHOT_OFFICES } from '../data/freshness.mjs';
 import { deriveOfficeHistory, summarizeDecisions } from '../data/office-history.mjs';
@@ -45,7 +46,7 @@ import { OFFICE_SLUGS } from '../../shared/offices.js';
 
 import { __dirname, args, assetsDir, outDir, rootDir, assetsRootDir, distDir, assetsToCopy, dirsToCopy } from './deploy-config.mjs';
 import { copyFile, copyDir, rewriteSiteOrigin, withSafeAreaViewport, enableSafeAreaViewport, addAsyncImageDecoding, buildCommit, minifyAsset, bundleIndexAssets, INLINE_STYLE_PAGES, INLINE_STYLE_MODULE, CONTENT_BUNDLE_SCRIPTS, bundleContentPageScripts, minifySharedStylesheets, stripAssetVersion, inlineStyleHash, writeInlineStyleHashes, allowInlineStylesInHeaders, OFFICE_PAGE_PATTERN, OFFICE_RECENT_SLUGS, readRecentDecisionRows, writeOfficeRecentDecisions, officeFirstPaintDoc, inlineOfficePageStyles, inlineContentPageStyles, inlineIndexStyles, matchingClose, replaceFields , localDistPath } from './deploy-assets.mjs';
-import { REPORT_HISTORY_LIMIT, HTML_ESCAPES, escapeHtml, officeUpdateLabel, replaceMetaContent, httpUrl, loadReportArchive, summarizeOfficeDecisions, loadOfficeDecisionSummary, buildReportHistory, isWeekday, addDays, reportDateLinks, nextExpectedDate, share, whatChangedHtml, injectLiveSummary, newestPublicationLine, injectNewestPublicationLine, shortDateLabel, staticOfficeImpact, staticFreshnessBannerHTML, injectStaticFreshness, injectHomepageSeo } from './deploy-inject-base.mjs';
+import { REPORT_HISTORY_LIMIT, HTML_ESCAPES, escapeHtml, officeUpdateLabel, replaceMetaContent, httpUrl, loadReportArchive, summarizeOfficeDecisions, loadOfficeDecisionSummary, buildReportHistory, isWeekday, addDays, nextExpectedDate, share, whatChangedHtml, injectLiveSummary, newestPublicationLine, injectNewestPublicationLine, shortDateLabel, staticOfficeImpact, staticFreshnessBannerHTML, injectStaticFreshness, injectHomepageSeo } from './deploy-inject-base.mjs';
 
 export function injectOfficePages(options = {}) {
   const assetsRoot = path.resolve(options.assetsRootDir || assetsRootDir);
@@ -174,8 +175,8 @@ export function injectOfficePages(options = {}) {
     html = replaceFields(html, 'data-report-history', {
       [office.slug]: reportHistory.html,
     });
-    html = replaceFields(html, 'data-report-dates', {
-      [office.slug]: reportDateLinks(reportHistory.rows),
+    html = replaceFields(html, 'data-office-date-picker-block', {
+      [office.slug]: officeDatePickerHtml(assetsRoot, office.slug, office.name),
     });
     html = replaceFields(html, 'data-office-change', {
       [office.slug]: whatChangedHtml(office, reports),

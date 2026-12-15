@@ -426,7 +426,55 @@
           </tbody>
         </table>
       </div>
-      <p class="small-note date-links" data-report-dates="abuja"><a href="/decisions">All dates in the archive</a></p>
+      <div data-office-date-picker-block="abuja">
+        <div class="office-date-picker" data-office-date-picker="abuja" data-office-report-base="/reports/abuja">
+        <h3 id="abuja-date-picker-title">Open a Abuja report by date</h3>
+        <p class="small-note">Choose a date to open the Abuja report for that day. Every dated report stays linked below, so the page works without JavaScript.</p>
+        <form class="office-search" action="/reports/abuja" method="get" data-office-date-form>
+          <label for="abuja-report-date">Report date</label>
+          <div class="office-search-row">
+            <input id="abuja-report-date" name="date" type="date" min="2026-01-04" max="2026-12-06" value="2026-12-06" data-office-date-input>
+            <button class="btn primary" type="submit">Open that date</button>
+          </div>
+          <p class="small-note" data-office-date-status role="status" aria-live="polite"></p>
+        </form>
+        <details class="office-date-list">
+          <summary>All 30 Abuja report dates</summary>
+          <ul class="study-list">
+            <li><a href="/reports/abuja/2026-12-06"><time datetime="2026-12-06">6 December 2026</time></a></li>
+            <li><a href="/reports/abuja/2026-11-21"><time datetime="2026-11-21">21 November 2026</time></a></li>
+            <li><a href="/reports/abuja/2026-11-07"><time datetime="2026-11-07">7 November 2026</time></a></li>
+            <li><a href="/reports/abuja/2026-10-18"><time datetime="2026-10-18">18 October 2026</time></a></li>
+            <li><a href="/reports/abuja/2026-10-11"><time datetime="2026-10-11">11 October 2026</time></a></li>
+            <li><a href="/reports/abuja/2026-10-04"><time datetime="2026-10-04">4 October 2026</time></a></li>
+            <li><a href="/reports/abuja/2026-09-27"><time datetime="2026-09-27">27 September 2026</time></a></li>
+            <li><a href="/reports/abuja/2026-09-20"><time datetime="2026-09-20">20 September 2026</time></a></li>
+            <li><a href="/reports/abuja/2026-09-13"><time datetime="2026-09-13">13 September 2026</time></a></li>
+            <li><a href="/reports/abuja/2026-09-06"><time datetime="2026-09-06">6 September 2026</time></a></li>
+            <li><a href="/reports/abuja/2026-08-30"><time datetime="2026-08-30">30 August 2026</time></a></li>
+            <li><a href="/reports/abuja/2026-08-23"><time datetime="2026-08-23">23 August 2026</time></a></li>
+            <li><a href="/reports/abuja/2026-08-16"><time datetime="2026-08-16">16 August 2026</time></a></li>
+            <li><a href="/reports/abuja/2026-08-09"><time datetime="2026-08-09">9 August 2026</time></a></li>
+            <li><a href="/reports/abuja/2026-08-02"><time datetime="2026-08-02">2 August 2026</time></a></li>
+            <li><a href="/reports/abuja/2026-07-26"><time datetime="2026-07-26">26 July 2026</time></a></li>
+            <li><a href="/reports/abuja/2026-07-19"><time datetime="2026-07-19">19 July 2026</time></a></li>
+            <li><a href="/reports/abuja/2026-06-07"><time datetime="2026-06-07">7 June 2026</time></a></li>
+            <li><a href="/reports/abuja/2026-05-31"><time datetime="2026-05-31">31 May 2026</time></a></li>
+            <li><a href="/reports/abuja/2026-05-10"><time datetime="2026-05-10">10 May 2026</time></a></li>
+            <li><a href="/reports/abuja/2026-05-03"><time datetime="2026-05-03">3 May 2026</time></a></li>
+            <li><a href="/reports/abuja/2026-04-26"><time datetime="2026-04-26">26 April 2026</time></a></li>
+            <li><a href="/reports/abuja/2026-04-19"><time datetime="2026-04-19">19 April 2026</time></a></li>
+            <li><a href="/reports/abuja/2026-04-05"><time datetime="2026-04-05">5 April 2026</time></a></li>
+            <li><a href="/reports/abuja/2026-03-29"><time datetime="2026-03-29">29 March 2026</time></a></li>
+            <li><a href="/reports/abuja/2026-03-22"><time datetime="2026-03-22">22 March 2026</time></a></li>
+            <li><a href="/reports/abuja/2026-02-01"><time datetime="2026-02-01">1 February 2026</time></a></li>
+            <li><a href="/reports/abuja/2026-01-25"><time datetime="2026-01-25">25 January 2026</time></a></li>
+            <li><a href="/reports/abuja/2026-01-18"><time datetime="2026-01-18">18 January 2026</time></a></li>
+            <li><a href="/reports/abuja/2026-01-04"><time datetime="2026-01-04">4 January 2026</time></a></li>
+          </ul>
+        </details>
+      </div>
+      </div>
       <p class="small-note">Approval rate is approved decisions divided by the decisions in that report. The latest official file table above remains the authority for the current counts. <a href="/reports/abuja">Open the full Abuja report archive</a> for every dated report with its checksum and official file.</p>
     </section>
 
@@ -591,5 +639,6 @@
   <script src="/site-chrome.js" defer></script>
   <script src="/scripts/time-mode.js" defer></script>
   <script src="/scripts/office-deferred.js" defer></script>
+  <script src="/scripts/office-date-picker.js" defer></script>
 </body>
 </html>
