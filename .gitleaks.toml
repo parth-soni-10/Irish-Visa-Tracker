@@ -1,0 +1,26 @@
+# Gitleaks configuration.
+#
+# The default rules stay on. Test fixtures, documentation and generated test
+# output contain deliberately fake tokens and keys; they are not credentials.
+[extend]
+useDefault = true
+
+[allowlist]
+description = 'Fake credentials in tests and documentation, and raw page captures'
+paths = [
+  '''tests/''',
+  '''docs/''',
+  '''test-results/''',
+  '''playwright-report/''',
+  # Raw captures of public office pages are replay evidence, not code. They are
+  # stored byte-for-byte and never executed, and their embedded page scripts can
+  # carry strings that look like tokens (the Dublin capture matched a
+  # Sourcegraph-token pattern inside the page's own JSON).
+  '''data/source-artifacts/''',
+]
+regexes = [
+  '''test[-_]?token''',
+  '''test[-_]?secret''',
+  '''abc123''',
+  '''not-a-real''',
+]

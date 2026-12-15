@@ -1,0 +1,135 @@
+/* Refusal reason guides — shared styles */
+
+.refusal-intro {
+  margin: 24px 0;
+  padding: 16px;
+  background: var(--bp-wash);
+  border: 1px solid var(--bp-rule);
+}
+.refusal-intro h2 { margin-top: 0; }
+.refusal-intro p { margin: 8px 0 0; }
+
+.refusal-reasons-list {
+  display: grid;
+  gap: 12px;
+  margin: 24px 0;
+}
+.refusal-reason {
+  border: 1px solid var(--bp-rule);
+  border-radius: 8px;
+  background: var(--bp-paper);
+  overflow: hidden;
+}
+.refusal-reason summary {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px;
+  cursor: pointer;
+  list-style: none;
+  font-weight: 600;
+}
+.refusal-reason summary::-webkit-details-marker { display: none; }
+.refusal-code {
+  font-family: var(--bp-font-mono);
+  font-size: 12px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border: 1px solid var(--bp-rule);
+  border-radius: 4px;
+  background: var(--bp-wash);
+}
+.refusal-frequency {
+  font-family: var(--bp-font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+/* Frequency pills used fixed pastels, which stayed bright on the dark theme.
+   They now follow the same approved/pending/refused tokens as the rest of the
+   site, so both themes get a legible chip. */
+.freq-very-high { background: var(--bp-refused-soft); color: var(--bp-refused); border: 1px solid color-mix(in oklab, var(--bp-refused) 45%, transparent); }
+.freq-high { background: var(--bp-pending-soft); color: var(--bp-pending); border: 1px solid color-mix(in oklab, var(--bp-pending) 45%, transparent); }
+.freq-medium { background: color-mix(in oklab, var(--bp-pending-soft) 55%, var(--bp-paper)); color: var(--bp-pending); border: 1px solid color-mix(in oklab, var(--bp-pending) 30%, transparent); }
+.freq-low { background: var(--bp-approved-soft); color: var(--bp-approved); border: 1px solid color-mix(in oklab, var(--bp-approved) 45%, transparent); }
+.refusal-body {
+  padding: 0 16px 16px;
+  border-top: 1px solid var(--bp-rule);
+}
+.refusal-body > p:first-child { margin-top: 12px; }
+.refusal-body h4 { margin: 16px 0 8px; font-size: 14px; }
+.refusal-steps { margin: 8px 0 0; padding-left: 18px; }
+.refusal-steps li { margin: 6px 0; line-height: 1.5; }
+.refusal-office-note { margin: 10px 0; padding: 8px 12px; background: var(--bp-wash); border-radius: 6px; font-size: 13.5px; }
+/* The blue-print page rule (`.page section p`) is more specific than a single
+   class, so the callout has to match that weight or its text came out as
+   ink-soft on the pale box - unreadable in the dark theme. */
+.page .refusal-body .refusal-no-appeal {
+  margin-top: 12px;
+  padding: 10px 12px;
+  background: var(--bp-pending-soft);
+  border: 1px solid color-mix(in oklab, var(--bp-pending) 45%, transparent);
+  border-radius: 6px;
+  color: var(--bp-ink);
+}
+.page .refusal-body .refusal-no-appeal strong { color: var(--bp-pending); }
+
+.country-notes details {
+  margin: 8px 0;
+  padding: 12px 16px;
+  border: 1px solid var(--bp-rule);
+  border-radius: 6px;
+}
+.country-notes summary { cursor: pointer; font-weight: 600; }
+.country-notes summary::-webkit-details-marker { display: none; }
+
+.appeal-guidance { margin: 24px 0; }
+.appeal-guidance details { margin-top: 12px; padding: 12px 16px; border: 1px solid var(--bp-rule); border-radius: 6px; }
+.appeal-guidance summary { cursor: pointer; font-weight: 600; }
+.appeal-guidance ul { margin: 8px 0 0 18px; }
+.appeal-guidance li { margin: 6px 0; }
+
+.office-index {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 16px;
+  margin: 24px 0;
+}
+.office-refusal-card {
+  padding: 20px;
+  border: 1px solid var(--bp-rule);
+  border-radius: 8px;
+  background: var(--bp-paper);
+  display: flex;
+  flex-direction: column;
+}
+.office-refusal-card h2 { margin: 0 0 8px; font-size: 18px; }
+.office-refusal-card h2 a { color: var(--bp-ink); text-decoration: none; }
+.office-refusal-card h2 a:hover { text-decoration: underline; }
+.office-refusal-meta { margin: 0 0 8px; color: var(--bp-muted); font-size: 13px; font-family: var(--bp-font-mono); }
+.office-refusal-preview { margin: 0 0 16px; flex: 1; font-size: 14px; color: var(--bp-ink-soft); }
+.refusal-card-cta { align-self: flex-start; font-weight: 600; text-decoration: none; color: var(--bp-accent); }
+.refusal-card-cta:hover { text-decoration: underline; }
+
+.cross-office-summary { margin: 32px 0; }
+.cross-office-summary .office-table th { text-align: left; }
+.cross-office-summary .office-table td { font-family: var(--bp-font-mono); }
+
+@media (max-width: 760px) {
+  /* Card CTAs are the only link in the card, so give them a real touch box
+     instead of a 26px line of text. */
+  .refusal-card-cta {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+  .refusal-reason summary {
+    grid-template-columns: auto 1fr;
+    grid-template-rows: auto auto;
+  }
+  .refusal-frequency { grid-column: 2; justify-self: end; }
+  .office-index { grid-template-columns: 1fr; }
+}

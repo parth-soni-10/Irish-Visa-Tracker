@@ -1,0 +1,89 @@
+{
+  "title": "Irish Visa Decision Tracker: published visa decisions by office",
+  "version": "2026-12-02",
+  "data_date": "2026-12-02",
+  "generated_from": [
+    "/data/data_manifest.json",
+    "/data/reports/index.json",
+    "/data/embassy-new-delhi.json",
+    "/data/embassy-beijing.json",
+    "/data/embassy-abu-dhabi.json",
+    "/data/embassy-abuja.json",
+    "/data/embassy-ankara.json",
+    "/data/embassy-dublin.json"
+  ],
+  "totals": {
+    "offices": 6,
+    "decisions": 65219,
+    "approved": 53462,
+    "refused": 11757,
+    "approval_rate": "82.0%"
+  },
+  "offices": [
+    {
+      "slug": "new-delhi",
+      "name": "New Delhi",
+      "report_date": "2026-12-02",
+      "decisions": 44973,
+      "approved": 37789,
+      "refused": 7184,
+      "approval_rate": "84.0%",
+      "source_url": "https://www.ireland.ie/en/india/newdelhi/services/visas/processing-times-and-decisions/"
+    },
+    {
+      "slug": "beijing",
+      "name": "Beijing",
+      "report_date": "2026-12-01",
+      "decisions": 14826,
+      "approved": 12312,
+      "refused": 2514,
+      "approval_rate": "83.0%",
+      "source_url": "https://www.ireland.ie/en/china/beijing/services/visas/visa-decisions/"
+    },
+    {
+      "slug": "abu-dhabi",
+      "name": "Abu Dhabi",
+      "report_date": "2026-11-27",
+      "decisions": 182,
+      "approved": 144,
+      "refused": 38,
+      "approval_rate": "79.1%",
+      "source_url": "https://www.ireland.ie/en/uae/abudhabi/services/visas/weekly-decision-reports/"
+    },
+    {
+      "slug": "abuja",
+      "name": "Abuja",
+      "report_date": "2026-11-21",
+      "decisions": 216,
+      "approved": 90,
+      "refused": 126,
+      "approval_rate": "41.7%",
+      "source_url": "https://www.ireland.ie/en/nigeria/abuja/services/visas/weekly-decision-reports/"
+    },
+    {
+      "slug": "ankara",
+      "name": "Ankara",
+      "report_date": "2026-11-29",
+      "decisions": 174,
+      "approved": 142,
+      "refused": 32,
+      "approval_rate": "81.6%",
+      "source_url": "https://www.ireland.ie/en/turkiye/ankara/services/visas/weekly-decision-report/"
+    },
+    {
+      "slug": "dublin",
+      "name": "Dublin",
+      "report_date": "2026-11-30",
+      "decisions": 4848,
+      "approved": 2985,
+      "refused": 1863,
+      "approval_rate": "61.6%",
+      "source_url": "https://www.irishimmigration.ie/visa-decisions/"
+    }
+  ],
+  "licence": "Charts and compiled tables may be reused with attribution. Underlying decisions remain the publications of the Irish embassies and the Immigration Service Delivery. Source code is MIT licensed.",
+  "citation_file": "/data/snapshots/2026-12-02/CITATION.cff",
+  "zenodo_metadata": "/data/snapshots/2026-12-02/zenodo.json",
+  "doi": null,
+  "doi_note": "A DOI requires deposit with Zenodo using the maintainer's account. This snapshot, CITATION.cff and zenodo.json are the deposit-ready record."
+}

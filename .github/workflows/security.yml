@@ -1,0 +1,72 @@
+name: Security scanning
+
+# Static analysis and secret scanning in one workflow. They share the same
+# triggers and the same review path; keeping them together means one place to
+# check the security schedule and one concurrency group.
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  schedule:
+    - cron: '0 4 * * 1'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: security-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  gitleaks:
+    name: Secret scan
+    # Automated data branches (data/ci-*) carry observations and regenerated
+    # pages, never code. Scanning them re-checks the tree main already scans,
+    # and a GITHUB_TOKEN-created pull request holds the run for approval, so an
+    # unapproved data PR reported this check as failed. Skip it there; main
+    # pushes, the weekly schedule and every code PR still scan.
+    if: github.event_name != 'pull_request' || !startsWith(github.head_ref, 'data/')
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+
+      - name: Scan for secrets
+        uses: gitleaks/gitleaks-action@ff98106e4c7b2bc287b24eaf42907196329070c7 # v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  analyze:
+    name: Analyze (${{ matrix.language }})
+    # Same reason as the secret scan: no code change on a data branch.
+    if: github.event_name != 'pull_request' || !startsWith(github.head_ref, 'data/')
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      actions: read
+      contents: read
+      security-events: write
+    strategy:
+      fail-fast: false
+      matrix:
+        language: ['javascript-typescript', 'python']
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Initialize CodeQL
+        uses: github/codeql-action/init@915412ff23e8b7659517e607487dbeae018f2934 # v4
+        with:
+          languages: ${{ matrix.language }}
+
+      - name: Autobuild
+        uses: github/codeql-action/autobuild@915412ff23e8b7659517e607487dbeae018f2934 # v4
+
+      - name: Analyze
+        uses: github/codeql-action/analyze@915412ff23e8b7659517e607487dbeae018f2934 # v4
+        with:
+          category: '/language:${{ matrix.language }}'

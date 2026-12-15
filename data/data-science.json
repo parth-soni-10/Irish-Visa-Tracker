@@ -1,0 +1,170 @@
+{
+  "generated_at": "2026-12-12T08:30:16.698Z",
+  "sources": {
+    "volume": "dated rows in the official decision files",
+    "survival": "community wait-time submissions (application date and decision date)",
+    "excluded": "No synthetic training set ships; the published numbers use dated rows only"
+  },
+  "seasonality": {
+    "samples": 7677,
+    "status": "ok",
+    "months": [
+      {
+        "month": "2026-01",
+        "decisions": 270,
+        "per_day": 8.71,
+        "index": 41.4
+      },
+      {
+        "month": "2026-02",
+        "decisions": 131,
+        "per_day": 4.68,
+        "index": 22.3
+      },
+      {
+        "month": "2026-03",
+        "decisions": 146,
+        "per_day": 4.71,
+        "index": 22.4
+      },
+      {
+        "month": "2026-04",
+        "decisions": 385,
+        "per_day": 12.83,
+        "index": 61
+      },
+      {
+        "month": "2026-05",
+        "decisions": 366,
+        "per_day": 11.81,
+        "index": 56.2
+      },
+      {
+        "month": "2026-06",
+        "decisions": 99,
+        "per_day": 3.3,
+        "index": 15.7
+      },
+      {
+        "month": "2026-07",
+        "decisions": 181,
+        "per_day": 5.84,
+        "index": 27.8
+      },
+      {
+        "month": "2026-08",
+        "decisions": 313,
+        "per_day": 10.1,
+        "index": 48
+      },
+      {
+        "month": "2026-09",
+        "decisions": 1158,
+        "per_day": 38.6,
+        "index": 183.5
+      },
+      {
+        "month": "2026-10",
+        "decisions": 1814,
+        "per_day": 58.52,
+        "index": 278.2
+      },
+      {
+        "month": "2026-11",
+        "decisions": 1967,
+        "per_day": 65.57,
+        "index": 311.8
+      },
+      {
+        "month": "2026-12",
+        "decisions": 847,
+        "per_day": 27.32,
+        "index": 129.9
+      }
+    ],
+    "weekdays": [
+      {
+        "weekday": "Sunday",
+        "decisions": 4006,
+        "share": 52.2
+      },
+      {
+        "weekday": "Monday",
+        "decisions": 0,
+        "share": 0
+      },
+      {
+        "weekday": "Tuesday",
+        "decisions": 0,
+        "share": 0
+      },
+      {
+        "weekday": "Wednesday",
+        "decisions": 0,
+        "share": 0
+      },
+      {
+        "weekday": "Thursday",
+        "decisions": 0,
+        "share": 0
+      },
+      {
+        "weekday": "Friday",
+        "decisions": 3376,
+        "share": 44
+      },
+      {
+        "weekday": "Saturday",
+        "decisions": 295,
+        "share": 3.8
+      }
+    ]
+  },
+  "change_points": {
+    "samples": 49,
+    "points": [
+      {
+        "date": "2026-08-23",
+        "before_per_day": 99.2,
+        "after_per_day": 149.7,
+        "change": 50.5,
+        "change_pct": 50.9
+      },
+      {
+        "date": "2026-09-06",
+        "before_per_day": 96,
+        "after_per_day": 181.4,
+        "change": 85.4,
+        "change_pct": 89
+      },
+      {
+        "date": "2026-09-20",
+        "before_per_day": 112.9,
+        "after_per_day": 188.7,
+        "change": 75.8,
+        "change_pct": 67.1
+      },
+      {
+        "date": "2026-10-04",
+        "before_per_day": 120.1,
+        "after_per_day": 205.7,
+        "change": 85.6,
+        "change_pct": 71.2
+      },
+      {
+        "date": "2026-10-18",
+        "before_per_day": 149.7,
+        "after_per_day": 210.3,
+        "change": 60.6,
+        "change_pct": 40.5
+      }
+    ]
+  },
+  "survival": {
+    "samples": 0,
+    "status": "insufficient",
+    "minimum_sample": 10,
+    "note": "Official files carry no application date. This needs community wait-time reports.",
+    "at": {}
+  }
+}

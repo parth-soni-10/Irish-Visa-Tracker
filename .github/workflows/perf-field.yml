@@ -1,0 +1,194 @@
+name: Field Core Web Vitals
+
+# Lab budgets (lighthouserc.cjs) cannot see INP and cannot see real devices.
+# This job gates the field Core Web Vitals of the build that is live: it reads
+# the deployed /build-info.json, takes the window that build owns, and fails when
+# a device or path is outside Google's Good band at p75 or p95 inside it.
+#
+# The trailing week and the 28-day trend are printed for context and never gate.
+# After a deploy they mix the live build with the one before it, so a red row
+# could belong to code that no longer serves anyone; that is how a replaced
+# build's desktop INP p95 of 1,384 ms failed every run until it aged out.
+#
+# A build younger than the two-day Web Analytics lag has no final rows, so it is
+# reported as unmeasured and skipped. An unreadable build marker is unknown and
+# fails: an unjudged build must not read as a pass. p75 and p95 are still both
+# required, for every device aggregate and every path x device row.
+#
+# It reads CLOUDFLARE_ANALYTICS_TOKEN (Account -> Account Analytics -> Read,
+# plus Account -> Account Settings -> Read for the Web Analytics site list) and
+# CLOUDFLARE_ACCOUNT_ID. CLOUDFLARE_API_TOKEN is the Pages/D1 deploy token and
+# carries no analytics scope, so it is only a fallback for a repository that
+# keeps one token: never overwrite it with an analytics-only value, or the
+# production deploy fails.
+#
+# Without a token the job says so in the run summary and skips instead of
+# failing on every schedule; a gate nobody can satisfy is not a gate.
+
+on:
+  schedule:
+    # Mondays 06:17 UTC: after the weekend's publications, before the week.
+    - cron: '17 6 * * 1'
+  workflow_dispatch:
+    inputs:
+      since:
+        description: 'Gate this window start (YYYY-MM-DD) instead of the live build'
+        required: false
+        default: ''
+
+concurrency:
+  group: perf-field
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  field:
+    name: Field p75 + p95 gate
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Setup Node.js
+        uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
+        with:
+          node-version: '22'
+
+      - name: Check Cloudflare credentials
+        id: creds
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_ANALYTICS_TOKEN || secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID || vars.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then
+            echo "available=false" >> "$GITHUB_OUTPUT"
+            {
+              echo "### Field Core Web Vitals skipped"
+              echo ""
+              echo "Set CLOUDFLARE_ANALYTICS_TOKEN (Account Analytics: Read) and CLOUDFLARE_ACCOUNT_ID as a repository secret or variable, then re-run this job."
+              echo "Until then only the lab budgets in lighthouserc.cjs are checked."
+            } >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "available=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Check the Web Analytics beacon
+        # A missing beacon starves this gate: Pages stops injecting it when the
+        # Pages project's Web Analytics toggle is off, and no field row can
+        # arrive after that. Fail here, before the gate, so the run names the
+        # cause instead of reporting an unmeasured build. The deploy smoke check
+        # only warns on a missing beacon, because a dashboard switch must not
+        # redden every release; a duplicate beacon still fails there.
+        if: steps.creds.outputs.available == 'true'
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_ANALYTICS_TOKEN || secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID || vars.CLOUDFLARE_ACCOUNT_ID }}
+          # Follow the canonical origin the other workflows use, so a domain
+          # move cannot leave this alarm probing an old host.
+          SITE_ORIGIN: ${{ vars.SITE_ORIGIN || vars.APP_BASE_URL }}
+        run: |
+          set -o pipefail
+          node tools/ops/cloudflare-analytics.mjs --check 2>&1 | tee beacon-check.txt
+
+      - name: Gate the live build
+        id: field
+        if: steps.creds.outputs.available == 'true'
+        continue-on-error: true
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_ANALYTICS_TOKEN || secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID || vars.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          set -o pipefail
+          # The gate follows the deployed /build-info.json, so it judges the
+          # build that is serving rather than a trailing week that still holds
+          # the build it replaced. A manual since overrides that for backfills.
+          since="${{ inputs.since }}"
+          if [ -n "$since" ]; then
+            echo "Gating the explicit window since $since"
+            node tools/ops/cloudflare-analytics.mjs --since="$since" --by=all --gate --write-field --markdown | tee field-report.txt
+          else
+            echo "Gating the window the live build owns"
+            node tools/ops/cloudflare-analytics.mjs --deploy-window --gate --by=all --write-field --markdown | tee field-report.txt
+          fi
+
+      - name: Report the trailing week
+        # Context, not a gate: this window spans the live build and the one
+        # before it, so a red row here may belong to replaced code.
+        if: always() && steps.creds.outputs.available == 'true'
+        continue-on-error: true
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_ANALYTICS_TOKEN || secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID || vars.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          since=$(date -u -d '7 days ago' +%F)
+          until=$(date -u -d '2 days ago' +%F)
+          node tools/ops/cloudflare-analytics.mjs --since="$since" --until="$until" --by=all --write-field --markdown > field-week.txt 2>&1 || true
+          cat field-week.txt
+
+      - name: Record the 28-day trend
+        # The live-build window answers "did this build regress?"; the month is
+        # the trend a single deploy cannot show. It never gates.
+        if: always() && steps.creds.outputs.available == 'true'
+        continue-on-error: true
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_ANALYTICS_TOKEN || secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID || vars.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          node tools/ops/cloudflare-analytics.mjs --days=28 --by=all --write-field --markdown > field-trend.txt 2>&1 || true
+
+      - name: Write the run summary
+        if: always() && steps.creds.outputs.available == 'true'
+        run: |
+          {
+            if [ -s beacon-check.txt ]; then
+              echo "### Web Analytics beacon"
+              echo ""
+              echo '```'
+              cat beacon-check.txt
+              echo '```'
+              echo ""
+            fi
+            echo "### Field Core Web Vitals (live build, p75 + p95)"
+            echo ""
+            echo '```'
+            cat field-report.txt 2>/dev/null || echo 'No report was produced.'
+            echo '```'
+            if [ -s field-week.txt ]; then
+              echo ""
+              echo "### Trailing week (not gated)"
+              echo ""
+              echo '```'
+              cat field-week.txt
+              echo '```'
+            fi
+            if [ -s field-trend.txt ]; then
+              echo ""
+              echo "### 28-day trend (not gated)"
+              echo ""
+              echo '```'
+              cat field-trend.txt
+              echo '```'
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload the field snapshot
+        if: always() && steps.creds.outputs.available == 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: field-web-vitals
+          path: |
+            perf/field-*.json
+            beacon-check.txt
+            field-report.txt
+            field-week.txt
+            field-trend.txt
+          if-no-files-found: warn
+
+      - name: Fail on a regression
+        if: steps.field.outcome == 'failure'
+        run: |
+          echo "The live build's field p75 or p95 is outside the Good band; see the run summary for the device/path, metric and percentile."
+          exit 1

@@ -1,0 +1,214 @@
+name: Track Stamp 1G Processing Date
+
+on:
+  workflow_dispatch:
+    inputs:
+      processing_date:
+        description: 'Manual only: processing date read on the ISD page (YYYY-MM-DD). Leave empty for a normal scrape.'
+        required: false
+        type: string
+      category:
+        description: 'Manual only: stamp category for the observation.'
+        required: false
+        default: '1G'
+        type: string
+      note:
+        description: 'Manual only: where/how the date was observed (optional).'
+        required: false
+        type: string
+      run_date:
+        description: 'Manual only: date the observation belongs to (YYYY-MM-DD). Defaults to today; a past date requires note evidence.'
+        required: false
+        type: string
+  schedule:
+    # One observation per day for the dashboard's advancement-rate + ETA
+    # projections. track_1g.py skips when the run date is already recorded, so
+    # re-runs and overlap are safe.
+    #
+    # Seven attempts spread across the day, and deliberately off the hour.
+    # GitHub's scheduled runs are low priority: on this repo the 03:00 UTC slot
+    # has been landing 6-9 hours late (2026-10-05..10-12), and on 2026-10-13
+    # nothing had run by mid-morning - the observation for that day had to be
+    # backfilled by hand. A single cron entry is therefore not a reliable daily
+    # observation. Only the first attempt of the day writes a row; the rest are
+    # quick no-ops, which is a cheap price for never losing a day.
+    #
+    # The 10:30 slot lands after the Internet Archive's ~09:00 UTC capture and
+    # the 17:40 slot after its ~17:00 capture, so a challenged day can still be
+    # recorded from a same-day capture instead of waiting for the next morning.
+    # The 18:10 slot is the final attempt after the 18:00 alert hour; if CDX
+    # still has no capture for today, it asks an authenticated Save Page Now
+    # job for one and polls until the capture is readable. These GitHub
+    # schedules are the only 1G scheduler; the monitoring Worker does not
+    # dispatch this workflow. The evening slots also cover a morning whose
+    # crawl never ran (2026-12-01 had no 09:00 capture at all). A skipped
+    # final attempt is only recorded from 18:00 UTC, so a recoverable morning
+    # never becomes an alert.
+    - cron: '17 2 * * *'
+    - cron: '0 3 * * *'   # the original 08:30 IST slot, kept as the nominal one
+    - cron: '23 5 * * *'
+    - cron: '41 7 * * *'
+    - cron: '30 10 * * *'
+    - cron: '40 17 * * *' # recovery attempt after the archive's ~17:00 capture
+    - cron: '10 18 * * *' # after the 18:00 alert hour: the last attempt of the day
+
+jobs:
+  track-1g:
+    concurrency:
+      group: data-writer-${{ github.workflow }}
+      cancel-in-progress: false
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write      # needed to commit data/stamp_1g.json back to the repo
+      pull-requests: write # needed to open and merge the checked data PR
+      actions: write       # needed to queue the deploy gate after a data commit
+    steps:
+      - name: Check out repo
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          token: ${{ secrets.DATA_WRITER_TOKEN || github.token }}
+
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.11'
+
+      - name: Install dependencies
+        run: pip install requests beautifulsoup4 pytest
+
+      # A manual dispatch is an operator observation, not a scrape. The date
+      # must be the date shown on the page; the row records github.actor and
+      # the time it was entered, and never overwrites a real automated row.
+      - name: Record manual observation
+        id: manual
+        if: github.event_name == 'workflow_dispatch' && inputs.processing_date != ''
+        env:
+          MANUAL_PROCESSING_DATE: ${{ inputs.processing_date }}
+          MANUAL_CATEGORY: ${{ inputs.category || '1G' }}
+          MANUAL_NOTE: ${{ inputs.note }}
+          MANUAL_RUN_DATE: ${{ inputs.run_date }}
+        run: >-
+          python track_1g.py
+          --manual-processing-date "$MANUAL_PROCESSING_DATE"
+          --manual-category "$MANUAL_CATEGORY"
+          --manual-operator "$GITHUB_ACTOR"
+          --manual-note "$MANUAL_NOTE"
+          --manual-run-date "$MANUAL_RUN_DATE"
+
+      # track_1g.py uses the newest crawler capture when the ISD page answers
+      # with Cloudflare's bot challenge. At/after 18:00 UTC, if that capture is
+      # not from today, it submits an authenticated Save Page Now job, polls
+      # the job, then reads the new capture through latest_archive_capture().
+      # The capture uses SPN's default 200-only mode; capture_all is never set,
+      # so a challenge page cannot become the day's data. A copy that is merely
+      # older than today and already recorded is a quiet skip before 18:00 UTC.
+      # After 18:00, a blocked final attempt (including Save Page Now being
+      # unavailable or refused) is recorded as a skipped attempt with a
+      # warning, so a red run means real breakage. This job does not go red for
+      # an upstream block, however long it lasts; the monitor alerts when the
+      # last verified read is older than the weekly cadence plus one day.
+      - name: Run Stamp 1G tracker
+        id: track
+        if: github.event_name != 'workflow_dispatch' || inputs.processing_date == ''
+        env:
+          IA_ACCESS_KEY: ${{ secrets.IA_ACCESS_KEY }}
+          IA_SECRET_KEY: ${{ secrets.IA_SECRET_KEY }}
+          TRACK_OUTCOME_FILE: ${{ runner.temp }}/track-1g-skip-reason.txt
+        run: python track_1g.py --outcome-file "$TRACK_OUTCOME_FILE"
+
+      - name: Test the Stamp 1G tracker
+        id: tests
+        if: always()
+        run: python -m pytest test_track_1g.py -q
+
+      - name: Set up Node
+        uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: package-lock.json
+
+      - name: Install dependencies
+        # publish-data-pr.sh runs generated-in-step --write, which invokes the
+        # page generators and the build. Without node_modules the refresh
+        # crashed and the publisher pushed a raw branch with no checks.
+        run: npm ci --ignore-scripts
+
+      # The seven daily attempts are deliberately redundant. Once today's row
+      # exists, later runs are no-ops; do not turn each one into a data PR just
+      # because the retry ledger's timestamp moved. A failed run with no new row
+      # still records the failure so the alert trail is preserved.
+      - name: Check whether the source produced a new observation
+        id: changed
+        if: always()
+        # data-changed sees untracked source artifacts, which git diff misses.
+        run: node tools/data/data-changed.mjs data/stamp_1g.json data/source-artifacts >> "$GITHUB_OUTPUT"
+
+      # Any blocked attempt exits 0 and writes its reason to the outcome file;
+      # that marks the ledger entry `skipped` and shows a warning, even when a
+      # carried row already existed and made no data diff. Genuine failures
+      # keep the step's own outcome and stay red.
+      - name: Check whether the tracker recorded a skipped attempt
+        id: skip
+        if: always()
+        run: |
+          if [ -s "$RUNNER_TEMP/track-1g-skip-reason.txt" ]; then
+            echo "present=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Record ingestion attempt
+        if: always() && (steps.changed.outputs.changed == 'true' || steps.track.outcome != 'success' || steps.skip.outputs.present == 'true' || steps.manual.outcome != 'skipped')
+        env:
+          TRACK_OUTCOME: ${{ steps.track.outcome }}
+          MANUAL_STEP_OUTCOME: ${{ steps.manual.outcome }}
+          TRACK_OUTCOME_FILE: ${{ runner.temp }}/track-1g-skip-reason.txt
+        run: |
+          OUTCOME="$TRACK_OUTCOME"
+          REASON=""
+          if [ "$MANUAL_STEP_OUTCOME" = "success" ]; then
+            OUTCOME="success"
+            REASON="manual observation recorded by ${GITHUB_ACTOR:-operator}"
+          elif [ "$MANUAL_STEP_OUTCOME" = "failure" ]; then
+            OUTCOME="failure"
+            REASON="manual observation failed; see run log"
+          elif [ -f "$TRACK_OUTCOME_FILE" ]; then
+            OUTCOME="skipped"
+            REASON=$(cat "$TRACK_OUTCOME_FILE")
+          fi
+          if [ "$OUTCOME" = "failure" ] && [ -z "$REASON" ]; then
+            REASON="track_1g step failed; see run log"
+          fi
+          if [ "$OUTCOME" = "skipped" ]; then
+            echo "::warning::Stamp 1G attempt skipped${REASON:+: $REASON}"
+          fi
+          node tools/data/record-attempt.mjs \
+            --stream stamp-1g \
+            --outcome "$OUTCOME" \
+            --reason "$REASON" \
+            --source-url "https://www.irishimmigration.ie/processing-times-and-decisions/"
+
+      # Regenerate derived pages from the updated data before publishing.
+      # This mirrors the scrape workflow: rebuild:pages refreshes all
+      # generated pages (status.html, office pages, etc.) so the data PR
+      # includes the current state and the build-clean gate passes.
+      - name: Regenerate derived pages
+        if: always() && (steps.changed.outputs.changed == 'true' || steps.track.outcome != 'success' || steps.skip.outputs.present == 'true' || steps.manual.outcome == 'success' || steps.manual.outcome == 'failure') && steps.tests.outcome != 'failure'
+        run: npm run rebuild:pages
+
+      - name: Build static assets
+        if: always() && (steps.changed.outputs.changed == 'true' || steps.track.outcome != 'success' || steps.skip.outputs.present == 'true' || steps.manual.outcome == 'success' || steps.manual.outcome == 'failure') && steps.tests.outcome != 'failure'
+        env:
+          SITE_ORIGIN: ${{ vars.SITE_ORIGIN || vars.APP_BASE_URL || '' }}
+        run: npm run build
+
+      # Commit even when the tracker step failed: a blocked day writes a flagged
+      # carried-forward row, and a fetched-but-unparseable page is archived
+      # before parsing. Both must reach the repo before the failure alert is
+      # worth anything. A genuine failure still fails the job, so the alert
+      # fires.
+      - name: Publish updated history through the protected gate
+        if: always() && (steps.changed.outputs.changed == 'true' || steps.track.outcome != 'success' || steps.skip.outputs.present == 'true' || steps.manual.outcome == 'success' || steps.manual.outcome == 'failure') && steps.tests.outcome != 'failure'
+        env:
+          GH_TOKEN: ${{ secrets.DATA_WRITER_TOKEN || github.token }}
+        run: |
+          bash tools/ops/publish-data-pr.sh "1G: record $(date -u +%F) processing date"

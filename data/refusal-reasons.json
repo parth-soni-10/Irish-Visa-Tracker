@@ -1,0 +1,339 @@
+{
+  "version": "2026-12-01",
+  "source": "ISD public refusal reason taxonomy + community submissions",
+  "lastUpdated": "2026-12-01",
+  "offices": {
+    "new-delhi": {
+      "topRefusals": [
+        {
+          "code": "FIN",
+          "label": "Insufficient financial evidence",
+          "description": "Bank statements did not show sufficient funds for the stated duration and purpose of the visit, or funds were not held for the required period.",
+          "frequency": "high",
+          "nextSteps": [
+            "Provide 6 months of bank statements showing regular income and sufficient closing balance",
+            "Include a sponsorship letter if someone else is funding the trip, with their bank statements and employment proof",
+            "Show evidence of funds being available in an accessible account (not fixed deposits that cannot be withdrawn)",
+            "Explain any large recent deposits with a written statement and supporting documents"
+          ],
+          "appealRelevant": true,
+          "officeSpecific": "New Delhi commonly cites 'insufficient financial evidence' for both Study and Visit visas. The embassy expects funds to be held for at least 28 days before the application date."
+        },
+        {
+          "code": "GEN",
+          "label": "Genuineness of purpose not established",
+          "description": "The decision maker was not satisfied that the stated reason for travel matches the applicant's circumstances and documentation.",
+          "frequency": "high",
+          "nextSteps": [
+            "Submit a detailed personal statement explaining the purpose of travel and how it fits your personal and professional situation",
+            "Include an itinerary with confirmed bookings (or refundable reservations) showing planned activities",
+            "Provide employment letter stating approved leave dates and confirming return to current role",
+            "For Study: include acceptance letter, course details, and explanation of career progression"
+          ],
+          "appealRelevant": true,
+          "officeSpecific": "This is the most common Study visa refusal at New Delhi. The embassy looks for a clear link between the course and the applicant's academic/professional history."
+        },
+        {
+          "code": "DOC",
+          "label": "Documentary evidence incomplete or unreliable",
+          "description": "Required documents were missing, inconsistent, or appeared altered.",
+          "frequency": "medium",
+          "nextSteps": [
+            "Review the refusal letter for the specific document cited",
+            "Provide the original or a certified true copy of the missing document",
+            "If a document was questioned, include a letter from the issuing authority confirming authenticity",
+            "Ensure all translations are certified and include the translator's credentials"
+          ],
+          "appealRelevant": true,
+          "officeSpecific": "Common for property documents, employment letters, and educational certificates at New Delhi. The embassy verifies documents with issuing bodies."
+        },
+        {
+          "code": "ITN",
+          "label": "Intention to leave not established",
+          "description": "The decision maker was not satisfied that the applicant intends to leave Ireland before the visa expires.",
+          "frequency": "high",
+          "nextSteps": [
+            "Provide strong ties evidence: employment contract, property ownership, family dependants in home country",
+            "Include return flight booking (even if refundable) showing departure before visa expiry",
+            "Submit a letter from employer confirming approved leave and expected return date",
+            "For students: letter from university confirming enrolment for next semester"
+          ],
+          "appealRelevant": true,
+          "officeSpecific": "New Delhi applies this frequently to Visit and Business visas where the applicant has limited travel history or is applying for a long duration."
+        },
+        {
+          "code": "MED",
+          "label": "Medical grounds",
+          "description": "Medical insurance was insufficient or medical condition posed a risk to public health.",
+          "frequency": "low",
+          "nextSteps": [
+            "Obtain travel medical insurance meeting Irish requirements (minimum €30,000 coverage, valid for entire stay)",
+            "If a medical condition was cited, provide a specialist report stating the condition is managed and not a public health risk"
+          ],
+          "appealRelevant": false
+        }
+      ],
+      "countryNotes": {
+        "India": "New Delhi handles the highest volume. Financial evidence and genuineness are the top two refusal reasons.",
+        "Bangladesh": "Similar profile to India. Employment letters and property documents are closely scrutinised.",
+        "Nepal": "Genuineness of purpose is frequently cited for Study and Visit visas.",
+        "Sri Lanka": "Intention to leave is a common refusal ground; strong ties to Sri Lanka are essential."
+      }
+    },
+    "beijing": {
+      "topRefusals": [
+        {
+          "code": "FIN",
+          "label": "Insufficient financial evidence",
+          "description": "Bank statements did not demonstrate sufficient and stable funds for the visit.",
+          "frequency": "high",
+          "nextSteps": [
+            "Provide 6 months of bank statements from a major Chinese bank showing regular salary deposits",
+            "Include proof of assets (property, investments) in China",
+            "If sponsored, sponsor's bank statements and relationship proof required"
+          ],
+          "appealRelevant": true
+        },
+        {
+          "code": "GEN",
+          "label": "Genuineness of purpose not established",
+          "description": "The stated purpose of travel was not supported by the submitted documents.",
+          "frequency": "high",
+          "nextSteps": [
+            "Detailed itinerary with hotel and transport bookings",
+            "Business: invitation letter from Irish company with meeting schedule",
+            "Visit: evidence of family/friend ties in Ireland or clear tourism plan"
+          ],
+          "appealRelevant": true
+        },
+        {
+          "code": "ITN",
+          "label": "Intention to leave not established",
+          "description": "Insufficient evidence of return to country of residence.",
+          "frequency": "medium",
+          "nextSteps": [
+            "Employment contract and approved leave letter from Chinese employer",
+            "Property deeds or rental agreement in China",
+            "Family registration (hukou) evidence"
+          ],
+          "appealRelevant": true
+        }
+      ],
+      "countryNotes": {
+        "China": "Beijing publishes snapshots, not daily files. Refusal reasons are not published in the snapshot; these are based on published ISD guidance and community patterns.",
+        "Hong Kong": "Same office, similar patterns. Financial evidence from HK banks accepted.",
+        "Macau": "Lower volume; same refusal grounds apply.",
+        "Mongolia": "Very low volume; limited data on refusal patterns."
+      }
+    },
+    "abu-dhabi": {
+      "topRefusals": [
+        {
+          "code": "FIN",
+          "label": "Insufficient financial evidence",
+          "description": "Bank statements did not show sufficient funds for the stated duration.",
+          "frequency": "high",
+          "nextSteps": [
+            "3 months of bank statements from a UAE bank showing salary credits",
+            "Salary certificate from employer on company letterhead",
+            "If self-employed: trade licence and audited accounts"
+          ],
+          "appealRelevant": true
+        },
+        {
+          "code": "GEN",
+          "label": "Genuineness of purpose not established",
+          "description": "Purpose of visit not sufficiently supported by documentation.",
+          "frequency": "high",
+          "nextSteps": [
+            "Detailed itinerary with hotel and flight reservations",
+            "Business: invitation from Irish host company",
+            "Visit: evidence of family in Ireland or confirmed tourism plans"
+          ],
+          "appealRelevant": true
+        },
+        {
+          "code": "DOC",
+          "label": "Documentary evidence incomplete",
+          "description": "Required supporting documents missing or inconsistent.",
+          "frequency": "medium",
+          "nextSteps": [
+            "Review refusal letter for specific missing document",
+            "Provide original or certified copy",
+            "Ensure translations are certified (Arabic/English)"
+          ],
+          "appealRelevant": true
+        }
+      ],
+      "countryNotes": {
+        "UAE": "Abu Dhabi covers UAE residents. Weekly reports do not include refusal reasons; these are based on ISD published guidance.",
+        "Other Gulf": "Residents of covered countries apply through Abu Dhabi. Similar document requirements."
+      }
+    },
+    "abuja": {
+      "topRefusals": [
+        {
+          "code": "FIN",
+          "label": "Insufficient financial evidence",
+          "description": "Bank statements did not demonstrate sufficient and regular income.",
+          "frequency": "very high",
+          "nextSteps": [
+            "6 months of bank statements showing regular salary deposits",
+            "Employment letter with salary breakdown",
+            "If business owner: CAC registration and business bank statements"
+          ],
+          "appealRelevant": true
+        },
+        {
+          "code": "GEN",
+          "label": "Genuineness of purpose not established",
+          "description": "Stated purpose not consistent with applicant's circumstances.",
+          "frequency": "high",
+          "nextSteps": [
+            "Personal statement linking travel purpose to personal/professional background",
+            "Verifiable itinerary and accommodation",
+            "For Study: admission letter, fee payment proof, career progression explanation"
+          ],
+          "appealRelevant": true
+        },
+        {
+          "code": "ITN",
+          "label": "Intention to leave not established",
+          "description": "Insufficient ties to Nigeria/Ghana/Côte d'Ivoire/Senegal.",
+          "frequency": "high",
+          "nextSteps": [
+            "Employment contract and leave approval",
+            "Property documents in home country",
+            "Family ties evidence (spouse/children in home country)"
+          ],
+          "appealRelevant": true
+        }
+      ],
+      "countryNotes": {
+        "Nigeria": "Abuja handles the highest volume for West Africa. Financial evidence is the dominant refusal reason.",
+        "Ghana": "Similar patterns. Employment verification is strictly checked.",
+        "Côte d'Ivoire": "Lower volume; same refusal grounds.",
+        "Senegal": "French-language documents must be translated by certified translator."
+      }
+    },
+    "ankara": {
+      "topRefusals": [
+        {
+          "code": "FIN",
+          "label": "Insufficient financial evidence",
+          "description": "Bank statements from Turkish or Saudi banks did not show sufficient funds.",
+          "frequency": "high",
+          "nextSteps": [
+            "6 months Turkish bank statements (TL or foreign currency accounts)",
+            "Salary slip and employer letter",
+            "If Saudi resident: Saudi bank statements + iqama copy"
+          ],
+          "appealRelevant": true
+        },
+        {
+          "code": "GEN",
+          "label": "Genuineness of purpose not established",
+          "description": "Purpose of travel not adequately documented.",
+          "frequency": "high",
+          "nextSteps": [
+            "Detailed itinerary with bookings",
+            "Business: Turkish/Saudi company invitation letter",
+            "Visit: family invitation or tourism plan with bookings"
+          ],
+          "appealRelevant": true
+        },
+        {
+          "code": "OCR",
+          "label": "OCR extraction uncertainty",
+          "description": "The decision was extracted from a scanned PDF and may contain errors.",
+          "frequency": "medium",
+          "nextSteps": [
+            "Check the official PDF for the report period",
+            "If the decision looks wrong, the PDF is the authority",
+            "Report suspected OCR errors via the correction ledger"
+          ],
+          "appealRelevant": false,
+          "officeSpecific": "Ankara publishes scanned PDFs. The tracker uses OCR; verify any refusal reason against the official PDF before acting."
+        }
+      ],
+      "countryNotes": {
+        "Türkiye": "Ankara covers Türkiye and Azerbaijan. Scanned PDFs mean refusal reasons may have OCR errors.",
+        "Azerbaijan": "Same office, lower volume.",
+        "Saudi Arabia residents": "Visa-required nationals resident in Saudi Arabia are processed by Ankara."
+      }
+    },
+    "dublin": {
+      "topRefusals": [
+        {
+          "code": "FIN",
+          "label": "Insufficient financial evidence",
+          "description": "Financial documents did not meet the requirements for the visa category.",
+          "frequency": "high",
+          "nextSteps": [
+            "6 months bank statements from Irish or EU bank",
+            "Employment contract and payslips if working in Ireland",
+            "Sponsorship: sponsor's Irish bank statements and employment proof"
+          ],
+          "appealRelevant": true
+        },
+        {
+          "code": "GEN",
+          "label": "Genuineness of purpose not established",
+          "description": "Purpose of application not sufficiently evidenced.",
+          "frequency": "high",
+          "nextSteps": [
+            "Detailed cover letter explaining the application",
+            "Supporting documents specific to the visa category",
+            "For transferred applications: evidence of why transfer was necessary"
+          ],
+          "appealRelevant": true
+        },
+        {
+          "code": "ITN",
+          "label": "Intention to leave not established",
+          "description": "Applicant did not demonstrate intention to leave Ireland on time.",
+          "frequency": "medium",
+          "nextSteps": [
+            "Return travel booking",
+            "Evidence of ties to country of residence",
+            "Employment/education confirmation for return"
+          ],
+          "appealRelevant": true
+        },
+        {
+          "code": "PAK",
+          "label": "Pakistan join-family specific grounds",
+          "description": "Refusal reasons specific to join-family applications from Pakistan residents.",
+          "frequency": "high",
+          "nextSteps": [
+            "Review the specific refusal code in the decision letter",
+            "Common: relationship evidence insufficient, sponsor's status not proven, financial dependency not shown",
+            "Provide additional relationship evidence (photos, communication records, joint documents)"
+          ],
+          "appealRelevant": true,
+          "officeSpecific": "Dublin handles join-family from Pakistan. These have distinct refusal patterns around relationship proof and sponsor eligibility."
+        }
+      ],
+      "countryNotes": {
+        "Pakistan": "Join-family applications from Pakistan residents are decided in Dublin. Relationship evidence is the key differentiator.",
+        "Transferred applications": "Applications transferred from overseas offices follow the refusal patterns of the original office but are decided in Dublin."
+      }
+    }
+  },
+  "appealGuidance": {
+    "general": [
+      "You have 2 months from the decision date to appeal to the International Protection Appeals Tribunal (for protection cases) or seek judicial review (for other visas).",
+      "An appeal is not a re-submission. You must show the original decision was wrong in law or fact.",
+      "New evidence is generally not accepted on appeal unless it could not have been provided earlier.",
+      "Consider a fresh application if the refusal was on documentary grounds that can be fixed, rather than appealing."
+    ],
+    "byOffice": {
+      "new-delhi": "Appeals for New Delhi decisions go through the same Irish appeals process. The embassy does not have a local appeals mechanism.",
+      "beijing": "No local appeal. Judicial review in Ireland is the route.",
+      "abu-dhabi": "No local appeal. Judicial review in Ireland.",
+      "abuja": "No local appeal. Judicial review in Ireland.",
+      "ankara": "No local appeal. Judicial review in Ireland. OCR errors: report via correction ledger first.",
+      "dublin": "ISD decisions can be appealed to the International Protection Appeals Tribunal (protection) or judicial review (other). Fresh application often faster for documentary refusals."
+    }
+  }
+}

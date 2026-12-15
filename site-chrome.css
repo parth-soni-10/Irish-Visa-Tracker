@@ -1,0 +1,471 @@
+/* Shared site chrome.
+ *
+ * One header, one footer, one navigation model for every page. The shell is
+ * deliberately native: a <details> disclosure for the secondary links keeps
+ * the menu keyboard-accessible without a CDN, a framework or a JS bundle.
+ *
+ * This file is namespaced under .sitebar / .sitebar-footer so it can sit
+ * alongside both the dashboard's inline styles and pages.css.
+ */
+
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 400 800;
+  font-display: swap;
+  src: url('/fonts/inter-latin.woff2') format('woff2');
+}
+/* Metric-matched fallback: Arial scaled to Inter's advance widths, so text
+   wraps the same way before and after the swap. Without this the h1 gains a
+   second line only when Inter arrives, shifting the page by a line height. */
+@font-face {
+  font-family: 'Inter Fallback';
+  src: local('Arial'), local('Helvetica Neue'), local('Liberation Sans');
+  size-adjust: 109.3%;
+  ascent-override: 90.2%;
+  descent-override: 22.48%;
+  line-gap-override: 0%;
+}
+:root {
+  --sc-ink: #171717;
+  --sc-ink-soft: #525252;
+  --sc-muted: #737373;
+  --sc-surface: #ffffff;
+  --sc-raised: #fafafa;
+  --sc-hover: #f5f5f5;
+  --sc-border: #e5e5e5;
+  --sc-accent: #171717;
+  --sc-sans: 'Inter', 'Inter Fallback', -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;
+}
+
+/* The dashboard stores its theme on both #visa-dash and the document root.
+   These variables keep the shared header and footer in the same dark shell.
+   Also honour prefers-color-scheme so the dark palette applies immediately
+   when the browser context requests dark mode (e.g. accessibility audits),
+   before the JavaScript theme controller runs. */
+html[data-theme="dark"],
+@media (prefers-color-scheme: dark) {
+  --sc-ink: #ededed;
+  --sc-ink-soft: #a3a3a3;
+  --sc-muted: #8f8f8f;
+  --sc-surface: #0a0a0a;
+  --sc-raised: #141414;
+  --sc-hover: #1c1c1c;
+  --sc-border: #2a2a2a;
+  --sc-accent: #ededed;
+  color-scheme: dark;
+  background: #0a0a0a;
+}
+html[data-theme="dark"] body,
+@media (prefers-color-scheme: dark) body { background: #0a0a0a; }
+
+.sitebar {
+  position: relative;
+  z-index: 50;
+  border-bottom: 1px solid var(--sc-border);
+  background: var(--sc-surface);
+  color: var(--sc-ink);
+  font-family: var(--sc-sans);
+}
+/* The dashboard scopes its reset to #visa-dash, so the shared chrome sets
+   its own box model instead of inheriting the page's. */
+.sitebar,
+.sitebar *,
+.sitebar-footer,
+.sitebar-footer * { box-sizing: border-box; }
+.sitebar-inner {
+  display: flex;
+  align-items: center;
+  flex-wrap: nowrap;
+  width: 100%;
+  max-width: 1128px;
+  margin: 0 auto;
+  min-height: 64px;
+  padding: 0 24px;
+  gap: 12px 16px;
+}
+.sitebar .brand,
+.sitebar-footer .brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  color: var(--sc-ink);
+  text-decoration: none;
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: -.01em;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+.sitebar .brand img,
+.sitebar-footer .brand img {
+  width: 22px;
+  height: 22px;
+  flex: 0 0 auto;
+}
+html[data-theme="dark"] .sitebar .brand img,
+html[data-theme="dark"] .sitebar-footer .brand img,
+@media (prefers-color-scheme: dark) .sitebar .brand img,
+@media (prefers-color-scheme: dark) .sitebar-footer .brand img {
+  border-radius: 6px;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.16);
+}
+
+/* Ensure header navigation links and skip link use the dark-mode ink colour
+   even when the browser default link style would otherwise win. */
+html[data-theme="dark"] .sitebar-nav > a,
+html[data-theme="dark"] .sitebar-more > summary,
+html[data-theme="dark"] .sitebar-prefs > summary,
+html[data-theme="dark"] .skip-link,
+@media (prefers-color-scheme: dark) .sitebar-nav > a,
+@media (prefers-color-scheme: dark) .sitebar-more > summary,
+@media (prefers-color-scheme: dark) .sitebar-prefs > summary,
+@media (prefers-color-scheme: dark) .skip-link {
+  color: var(--sc-ink);
+}
+
+.sitebar .brand:hover,
+.sitebar-footer .brand:hover { color: var(--sc-ink); }
+.skip-link {
+  position: absolute;
+  left: 16px;
+  top: -100px;
+  z-index: 1000;
+  padding: 10px 15px;
+  border: 1px solid var(--sc-border);
+  border-radius: 6px;
+  background: var(--sc-surface);
+  color: var(--sc-ink);
+  font: 500 13px/1.2 var(--sc-sans);
+  text-decoration: none;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, .08);
+}
+.skip-link:focus,
+.skip-link:focus-visible {
+  top: 12px;
+  outline: 2px solid var(--sc-accent);
+  outline-offset: 2px;
+}
+
+/* ---- Brand, primary navigation, More and Preferences -------------------- */
+
+.sitebar .brand { flex: 0 0 auto; }
+.sitebar-nav {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 2px;
+  min-width: 0;
+  align-items: center;
+  justify-content: flex-end;
+  margin-left: auto;
+}
+.sitebar-nav > a,
+.sitebar-more > summary,
+.sitebar-prefs > summary {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 40px;
+  padding: 8px 10px;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--sc-ink-soft);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.2;
+  text-decoration: none;
+  cursor: pointer;
+  list-style: none;
+  transition: background-color .15s ease, color .15s ease;
+}
+.sitebar-nav > a:hover,
+.sitebar-more > summary:hover,
+.sitebar-prefs > summary:hover {
+  background: var(--sc-hover);
+  color: var(--sc-ink);
+}
+.sitebar-nav > a:focus-visible,
+.sitebar-more > summary:focus-visible,
+.sitebar-prefs > summary:focus-visible {
+  outline: 2px solid var(--sc-accent);
+  outline-offset: 2px;
+}
+.sitebar-nav > a[aria-current="page"],
+.sitebar-more.is-current > summary {
+  background: transparent;
+  color: var(--sc-ink);
+  font-weight: 600;
+}
+.sitebar-prefs[open] > summary {
+  background: var(--sc-hover);
+  color: var(--sc-ink);
+}
+.sitebar-more,
+.sitebar-prefs { position: relative; }
+
+/* ---- Mobile menu ------------------------------------------------------- */
+/* The desktop nav is a nowrap flex row; below 980px it was clipped rather
+   than wrapped, so About/More/Preferences were unreachable on a phone. */
+.sitebar-mobile { display: none; position: relative; margin-left: auto; }
+.sitebar-mobile > summary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 8px 12px;
+  border-radius: 6px;
+  color: var(--sc-ink-soft);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.2;
+  cursor: pointer;
+  list-style: none;
+}
+.sitebar-mobile > summary::-webkit-details-marker { display: none; }
+.sitebar-mobile > summary:hover { background: var(--sc-hover); color: var(--sc-ink); }
+.sitebar-mobile > summary:focus-visible { outline: 2px solid var(--sc-accent); outline-offset: 2px; }
+.sitebar-mobile:not([open]) > .sitebar-mobile-panel { display: none; }
+.sitebar-mobile-title {
+  margin: 10px 10px 4px;
+  color: var(--sc-muted);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
+}
+.sitebar-mobile-panel .sitebar-pref-row { margin-top: 2px; }
+
+@media (max-width: 960px) {
+  /* One menu button replaces the clipped row. */
+  .sitebar-nav { display: none; }
+  .sitebar-mobile { display: block; }
+}
+.sitebar-more > summary::-webkit-details-marker,
+.sitebar-prefs > summary::-webkit-details-marker { display: none; }
+.sitebar-more > summary::after,
+.sitebar-prefs > summary::after {
+  content: '';
+  width: 6px;
+  height: 6px;
+  margin-left: 6px;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  transform: rotate(45deg) translateY(-1px);
+  transition: transform .16s ease;
+  flex-shrink: 0;
+}
+.sitebar-more[open] > summary::after,
+.sitebar-prefs[open] > summary::after { transform: rotate(-135deg) translateY(-1px); }
+.sitebar-more-panel {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  z-index: 60;
+  min-width: 240px;
+  padding: 8px;
+  border: 1px solid var(--sc-border);
+  border-radius: 8px;
+  background: var(--sc-surface);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, .08), 0 0 0 1px rgba(0, 0, 0, .03);
+  display: grid;
+  gap: 2px;
+}
+@keyframes sitebar-panel-in {
+  from { opacity: 0; transform: translateY(-6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+/* The rest of the site already honours this preference; the chrome did not. */
+@media (prefers-reduced-motion: reduce) {
+  .sitebar-nav > a,
+  .sitebar-more > summary,
+  .sitebar-prefs > summary,
+  .sitebar-more > summary::after,
+  .sitebar-prefs > summary::after,
+  .sitebar-more-panel a,
+  .sitebar-pref-button { transition: none; }
+  .sitebar-more-panel { animation: none; }
+}
+.sitebar-more:not([open]) > .sitebar-more-panel { display: none; }
+.sitebar-more-panel a {
+  display: block;
+  padding: 9px 10px;
+  border-radius: 4px;
+  color: var(--sc-ink-soft);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.3;
+  text-decoration: none;
+  transition: background-color .15s ease, color .15s ease;
+}
+.sitebar-more-panel a:hover { color: var(--sc-ink); background: var(--sc-hover); }
+.sitebar-more-panel a[aria-current="page"] { color: var(--sc-ink); background: var(--sc-hover); font-weight: 500; }
+/* The panel shares .sitebar-more-panel in the markup; only its size differs. */
+.sitebar-prefs-panel {
+  min-width: 260px;
+  padding: 12px;
+  gap: 8px;
+}
+.sitebar-prefs:not([open]) > .sitebar-prefs-panel { display: none; }
+.sitebar-pref-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 38px;
+  color: var(--sc-ink);
+  font-size: 13px;
+  font-weight: 600;
+}
+.sitebar-pref-label { color: var(--sc-ink-soft); font-weight: 650; }
+.sitebar-pref-button {
+  min-height: 36px;
+  padding: 6px 12px;
+  border: 1px solid var(--sc-border);
+  border-radius: 6px;
+  background: var(--sc-surface);
+  color: var(--sc-ink);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  transition: border-color .15s ease, background-color .15s ease;
+}
+.sitebar-pref-button { cursor: pointer; }
+.sitebar-pref-button:hover { border-color: #a3a3a3; background: var(--sc-hover); }
+.sitebar-pref-button:focus-visible { outline: 2px solid var(--sc-accent); outline-offset: 2px; }
+.sitebar-pref-row[hidden] { display: none; }
+
+/* Below the desktop width the brand and the links no longer fit on one line:
+   the navigation becomes its own scrollable row. */
+@media (max-width: 960px) {
+  .sitebar-inner { flex-wrap: wrap; }
+  .sitebar-nav {
+    width: 100%;
+    overflow-x: auto;
+    padding-bottom: 4px;
+    scrollbar-width: thin;
+    scrollbar-color: var(--sc-border) transparent;
+    gap: 4px;
+    justify-content: flex-start;
+  }
+  .sitebar-nav::-webkit-scrollbar { height: 6px; }
+  .sitebar-nav::-webkit-scrollbar-track { background: transparent; }
+  .sitebar-nav::-webkit-scrollbar-thumb { background: var(--sc-border); border-radius: 3px; }
+  .sitebar-nav > a, .sitebar-more > summary, .sitebar-prefs > summary { white-space: nowrap; }
+}@media (max-width: 760px){
+  .sitebar-inner { min-height: 56px; padding: 6px 16px; gap: 8px 12px; }
+  .sitebar-mobile-title,
+  .sitebar-mobile-panel .sitebar-pref-row { grid-column: 1 / -1; }
+  .sitebar-more { position: static; }
+  .sitebar-more-panel { position: fixed; top: auto; bottom: 0; left: 0; right: 0; min-width: auto; max-width: none; border-radius: 12px 12px 0 0; border-bottom: none; box-shadow: 0 -8px 32px rgba(0, 0, 0, .12); padding: 12px 16px 24px; }
+  .sitebar-prefs-panel { padding: 16px; }
+  /* The sheet is viewport-fixed, so a short window (a phone in landscape, or a
+     split-screen desktop) would push its first links off the top with no way
+     to reach them. Bound it and let it scroll, and keep the last row clear of
+     the home indicator. */
+  .sitebar-more-panel,
+  .sitebar-prefs-panel {
+    max-height: calc(100dvh - 12px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding-bottom: max(24px, env(safe-area-inset-bottom));
+  }
+}
+
+.sitebar-footer {
+  margin-top: 0;
+  border-top: 1px solid var(--sc-border);
+  background: var(--sc-raised);
+  color: var(--sc-ink-soft);
+  font-family: var(--sc-sans);
+}
+.sitebar-footer-inner {
+  max-width: 1128px;
+  margin: 0 auto;
+  padding: 32px 24px 24px;
+  display: grid;
+  grid-template-columns: minmax(240px, 1.5fr) repeat(3, minmax(0, 1fr));
+  gap: 40px 32px;
+}
+.sitebar-footer-brand { min-width: 0; }
+.sitebar-footer-brand .brand { margin-bottom: 10px; }
+.sitebar-footer-brand p {
+  max-width: 320px;
+  margin: 0;
+  color: var(--sc-muted);
+  font-size: 13px;
+  line-height: 1.6;
+}
+.sitebar-footer-title {
+  margin: 0 0 12px;
+  color: var(--sc-ink);
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: 0;
+  line-height: 1.3;
+  text-transform: none;
+}
+.sitebar-footer-bottom {
+  max-width: 1128px;
+  margin: 0 auto;
+  padding: 20px 24px 16px;
+  border-top: 1px solid var(--sc-border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  color: var(--sc-muted);
+  font-size: 12px;
+  line-height: 1.5;
+}
+.sitebar-footer-bottom p { margin: 0; }
+.sitebar-footer-bottom a { color: var(--sc-ink-soft); text-decoration: none; }
+.sitebar-footer-bottom a:hover { color: var(--sc-ink); text-decoration: underline; }
+.sitebar-footer-bottom a:focus-visible { outline: 2px solid var(--sc-accent); outline-offset: 2px; border-radius: 3px; }
+.sitebar-footer-bottom p a + a { margin-left: 8px; padding-left: 8px; border-left: 1px solid var(--sc-border); }
+
+@media (max-width: 960px) {
+  .sitebar-footer-inner { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px 24px; }
+}@media (max-width: 760px){
+  .sitebar-footer-inner { grid-template-columns: 1fr; gap: 24px; padding: 24px 16px 16px; }
+  .sitebar-footer-brand p { max-width: 100%; }
+  .sitebar-footer-bottom { padding: 16px 16px 12px; }
+}
+
+/* Tap targets: chrome links stand alone, so they get a full 44px box on
+   touch-sized screens and 32px on wide ones. */
+.sitebar-footer-col a,
+.sitebar-footer-index a,
+.sitebar-footer-bottom a,
+.sitebar-mobile a,
+.sitebar-nav > a,
+.brand {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+}
+.sitebar-mobile > summary { min-height: 32px; align-content: center; }
+@media (max-width: 760px) {
+  .sitebar-footer-col a,
+  .sitebar-footer-index a,
+  .sitebar-footer-bottom a,
+  .sitebar-mobile a,
+  .sitebar-nav > a,
+  .brand,
+  .sitebar-mobile > summary { min-height: 44px; }
+}
+
+/* One inline icon size for the brand mark. It was 20px in the header and
+   22px in the footer, from the same 24px source; 18px matches the 16px text
+   next to it and keeps the baseline of both rows identical. */
+.sitebar .brand img,
+.sitebar-footer .brand img {
+  width: 18px;
+  height: 18px;
+  align-self: center;
+}
+.sitebar .brand,
+.sitebar-footer .brand { gap: 8px; }

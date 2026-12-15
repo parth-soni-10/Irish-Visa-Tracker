@@ -1,0 +1,175 @@
+# Response headers for the Cloudflare deployment.
+#
+# These are the same directives the site carried in netlify.toml, moved to the
+# `_headers` convention the static-assets layer reads. netlify.toml was
+# Netlify-only and Cloudflare ignored it, so this file was always the one
+# served - which is why the twin is gone now that every directive it carried
+# lives here. This is the only copy: what is written here is the whole policy.
+#
+# Inline executable scripts and style elements are extracted into /scripts
+# and /styles. Inline style attributes remain for generated chart/table
+# geometry, so style-src-attr is the one deliberate exception. Data files ship
+# with the site itself; connect-src stays self-only except for Web Push and
+# Cloudflare's analytics beacon. The beacon is not optional decoration: Pages
+# injects it, the RUM POST below is what tools/cloudflare-analytics.mjs and the
+# weekly perf-field gate read, and tests/csp-cloudflare-insights.test.mjs keeps
+# both directives from being dropped again.
+#
+# Cache-Control deliberately does not appear on /*: Cloudflare combines the
+# headers of every matching block, so a broad no-cache rule here would be
+# joined with the immutable asset rule below. HTML, assets and data get
+# non-overlapping rules instead. The homepage keeps a browser revalidation
+# rule but may be reused from the edge for a minute, and the service-worker
+# URLs remain no-store; their narrower rules detach the broader HTML/asset
+# Cache-Control values.
+/
+  Cache-Control: no-cache, must-revalidate, max-age=0
+  Pragma: no-cache
+  Expires: 0
+  CDN-Cache-Control: public, s-maxage=60, stale-while-revalidate=300
+
+/employer
+  Cache-Control: no-store
+
+/visa
+  X-Robots-Tag: noindex, follow
+  Cache-Control: no-cache, must-revalidate, max-age=0
+  CDN-Cache-Control: no-cache
+
+/visa.html
+  X-Robots-Tag: noindex, follow
+  Cache-Control: no-cache, must-revalidate, max-age=0
+  CDN-Cache-Control: no-cache
+
+/404-internal
+  Cache-Control: no-store
+  X-Robots-Tag: noindex
+
+/404-internal.html
+  X-Robots-Tag: noindex
+
+/build-info.json
+  Cache-Control: no-store
+  X-Robots-Tag: noindex
+
+/feed
+  X-Robots-Tag: noindex
+
+/feed/
+  X-Robots-Tag: noindex
+
+/*.html
+  Cache-Control: no-cache, must-revalidate, max-age=0
+  Pragma: no-cache
+  Expires: 0
+  CDN-Cache-Control: no-cache
+
+/index.html
+  ! Cache-Control
+  ! CDN-Cache-Control
+  Cache-Control: no-cache, must-revalidate, max-age=0
+  CDN-Cache-Control: public, s-maxage=60, stale-while-revalidate=300
+
+/manifest.json
+  Cache-Control: no-cache, must-revalidate, max-age=0
+  CDN-Cache-Control: no-cache
+
+/sw.js
+  Cache-Control: no-store, no-cache, must-revalidate, max-age=0
+  Pragma: no-cache
+  Expires: 0
+  CDN-Cache-Control: no-store
+
+/sitemap.xml
+  Cache-Control: no-cache, must-revalidate, max-age=0
+  CDN-Cache-Control: no-cache
+
+/robots.txt
+  Cache-Control: no-cache, must-revalidate, max-age=0
+  CDN-Cache-Control: no-cache
+
+/llms.txt
+  Cache-Control: no-cache, must-revalidate, max-age=0
+  CDN-Cache-Control: no-cache
+
+# The site is HTTPS-only. One year, and every subdomain of the host follows.
+/*
+  Strict-Transport-Security: max-age=31536000; includeSubDomains
+  X-Frame-Options: DENY
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: geolocation=(), microphone=(), camera=(), payment=()
+  Content-Security-Policy: default-src 'self'; script-src 'self' https://cdn.jsdelivr.net https://static.cloudflareinsights.com; script-src-attr 'none'; style-src 'self'; style-src-attr 'unsafe-inline'; style-src-elem 'self'; font-src 'self' data:; img-src 'self' data: https:; connect-src 'self' https://fcm.googleapis.com https://cloudflareinsights.com; base-uri 'self'; form-action 'self' https://visa.vfsglobal.com; frame-ancestors 'none'; object-src 'none'
+
+# Static assets are referenced with ?v=<build hash> in the built HTML/CSS.
+# The hash changes whenever any of these files changes, so the URL can safely
+# be cached for a year. The router applies the same policy to requests that
+# reach the Pages Function rather than the assets layer.
+/styles/*
+  Cache-Control: public, max-age=31536000, immutable
+  CDN-Cache-Control: public, max-age=31536000, immutable
+
+/scripts/*
+  Cache-Control: public, max-age=31536000, immutable
+  CDN-Cache-Control: public, max-age=31536000, immutable
+
+# The registration script is part of the update path, not an immutable app
+# asset. Detach the broad /scripts/* values before setting no-store.
+/scripts/index-sw.js
+  ! Cache-Control
+  ! CDN-Cache-Control
+  Cache-Control: no-store, no-cache, must-revalidate, max-age=0
+  Pragma: no-cache
+  Expires: 0
+  CDN-Cache-Control: no-store
+
+/fonts/*
+  Cache-Control: public, max-age=31536000, immutable
+  CDN-Cache-Control: public, max-age=31536000, immutable
+
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable
+  CDN-Cache-Control: public, max-age=31536000, immutable
+
+/analytics-chart.css
+  Cache-Control: public, max-age=31536000, immutable
+  CDN-Cache-Control: public, max-age=31536000, immutable
+
+/analytics-chart.js
+  Cache-Control: public, max-age=31536000, immutable
+  CDN-Cache-Control: public, max-age=31536000, immutable
+
+/pages.css
+  Cache-Control: public, max-age=31536000, immutable
+  CDN-Cache-Control: public, max-age=31536000, immutable
+
+/site-chrome.css
+  Cache-Control: public, max-age=31536000, immutable
+  CDN-Cache-Control: public, max-age=31536000, immutable
+
+/site-chrome.js
+  Cache-Control: public, max-age=31536000, immutable
+  CDN-Cache-Control: public, max-age=31536000, immutable
+
+# Root icons are served by the router as immutable assets (it lists them in
+# IMMUTABLE_ROOTS); the static layer must not undercut that with a revalidating
+# default, or the same URL would carry two different policies.
+/icon.svg
+  Cache-Control: public, max-age=31536000, immutable
+  CDN-Cache-Control: public, max-age=31536000, immutable
+
+/apple-touch-icon.png
+  Cache-Control: public, max-age=31536000, immutable
+  CDN-Cache-Control: public, max-age=31536000, immutable
+
+# The error page is only reachable by mistake; keep both names out of the index.
+/404.html
+  X-Robots-Tag: noindex
+  Cache-Control: no-store
+
+# Data files change with each scrape/deploy; never serve a stale decision list.
+/data/*
+  Cache-Control: no-store, no-cache, must-revalidate, max-age=0
+  Pragma: no-cache
+  Expires: 0
+  CDN-Cache-Control: no-store

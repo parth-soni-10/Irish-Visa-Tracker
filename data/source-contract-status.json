@@ -1,0 +1,33 @@
+{
+  "generated_at": "2026-12-15T03:55:09.496Z",
+  "attempted_at": "2026-12-15T03:55:09.497Z",
+  "outcome": "success",
+  "baseline_missing": [],
+  "violations": [],
+  "blocked": [],
+  "source_fallbacks": [],
+  "content_changes": [
+    "new-delhi: sha256",
+    "new-delhi: bytes 468749 -> 489863",
+    "new-delhi: rows 44632 -> 46579",
+    "beijing: sha256",
+    "beijing: bytes 163406 -> 168017",
+    "beijing: rows 14826 -> 15239",
+    "dublin: content type parameters text/html -> text/html; charset=UTF-8",
+    "dublin: sha256",
+    "dublin: bytes 2144591 -> 1740288",
+    "dublin: rows 4475 -> 10",
+    "abu-dhabi: sha256",
+    "abu-dhabi: bytes 102431 -> 111342",
+    "abu-dhabi: rows 182 -> 222",
+    "abuja: sha256",
+    "abuja: bytes 24544 -> 40260",
+    "abuja: rows 216 -> 420",
+    "ankara: sha256",
+    "ankara: bytes 539131 -> 412241",
+    "ankara: rows 174 -> 132"
+  ],
+  "offices": 6,
+  "accepted_at": "2026-12-03T15:13:53.868Z",
+  "baseline_accepted": true
+}

@@ -1,0 +1,41 @@
+name: Bug report
+description: Something on the site is broken, inaccessible or shows the wrong page.
+title: '[bug] '
+labels: ['bug']
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Do not include an application number, passport number or other personal data.
+        For a wrong or missing decision row, use the Data correction template instead.
+  - type: input
+    id: page
+    attributes:
+      label: Page URL
+      placeholder: https://irishvisaupdatetracker.pages.dev/...
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did you expect?
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: What happened?
+      description: Include the browser, device and whether it also happens with JavaScript disabled.
+    validations:
+      required: true
+  - type: dropdown
+    id: severity
+    attributes:
+      label: Severity
+      options:
+        - Blocks a search or alert
+        - Wrong copy or layout
+        - Accessibility barrier
+        - Other
+    validations:
+      required: true

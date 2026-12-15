@@ -1,0 +1,187 @@
+{
+  "generated_at": "2026-12-10T20:07:16.990Z",
+  "mode": "live+archive+browser",
+  "results": [
+    {
+      "office": "new-delhi",
+      "url": "https://www.ireland.ie/en/india/newdelhi/services/visas/processing-times-and-decisions/",
+      "live": {
+        "ok": true,
+        "status": 200,
+        "bytes": 306805,
+        "ms": 199,
+        "challenge": false,
+        "markers": true,
+        "sample": " <!doctype html> <html lang=\"en\"> <head> <title>Visa Information, times and decisions | Embassy of Ireland, India | Ireland.ie | Ireland."
+      },
+      "archive": {
+        "ok": false,
+        "error": "archive copy HTTP 429 for https://www.ireland.ie/en/india/newdelhi/services/visas/processing-times-and-decisions/"
+      },
+      "browser": {
+        "ok": true,
+        "status": 200,
+        "bytes": 306326,
+        "challenge": false,
+        "markers": true
+      },
+      "alternate": null,
+      "save_page_now": null,
+      "healthy": true,
+      "recoverable": false,
+      "status": "live"
+    },
+    {
+      "office": "beijing",
+      "url": "https://www.ireland.ie/en/china/beijing/services/visas/visa-decisions/",
+      "live": {
+        "ok": true,
+        "status": 200,
+        "bytes": 301191,
+        "ms": 9,
+        "challenge": false,
+        "markers": false,
+        "sample": " <!doctype html> <html lang=\"en\"> <head> <title>Visa Decisions and Processing Times | Embassy of Ireland in China | Ireland.ie | Ireland."
+      },
+      "archive": {
+        "ok": false,
+        "error": "archive copy HTTP 429 for https://www.ireland.ie/en/china/beijing/services/visas/visa-decisions/"
+      },
+      "browser": {
+        "ok": true,
+        "status": 200,
+        "bytes": 300555,
+        "challenge": false,
+        "markers": false
+      },
+      "alternate": null,
+      "save_page_now": null,
+      "healthy": false,
+      "recoverable": false,
+      "status": "unavailable"
+    },
+    {
+      "office": "dublin",
+      "url": "https://www.irishimmigration.ie/visa-decisions/",
+      "live": {
+        "ok": true,
+        "status": 200,
+        "bytes": 1740288,
+        "ms": 18015,
+        "challenge": true,
+        "markers": false,
+        "sample": "<!DOCTYPE html> <html class=\"avada-html-layout-wide avada-html-header-position-top avada-is-100-percent-template\" lang=\"en-US\" prefix=\"og: http://ogp.me/ns# fb:"
+      },
+      "archive": {
+        "ok": false,
+        "captured_at": null,
+        "markers": false
+      },
+      "browser": {
+        "ok": true,
+        "status": 200,
+        "bytes": 1755180,
+        "challenge": true,
+        "markers": false
+      },
+      "alternate": null,
+      "save_page_now": null,
+      "healthy": false,
+      "recoverable": false,
+      "status": "unavailable"
+    },
+    {
+      "office": "abu-dhabi",
+      "url": "https://www.ireland.ie/en/uae/abudhabi/services/visas/weekly-decision-reports/",
+      "live": {
+        "ok": true,
+        "status": 200,
+        "bytes": 282616,
+        "ms": 36,
+        "challenge": false,
+        "markers": false,
+        "sample": " <!doctype html> <html lang=\"en\"> <head> <title>Visa Decisions | Embassy of Ireland in UAE | Ireland.ie | Ireland.ie</title> "
+      },
+      "archive": {
+        "ok": false,
+        "error": "archive copy HTTP 429 for https://www.ireland.ie/en/uae/abudhabi/services/visas/weekly-decision-reports/"
+      },
+      "browser": {
+        "ok": true,
+        "status": 200,
+        "bytes": 282277,
+        "challenge": false,
+        "markers": false
+      },
+      "alternate": null,
+      "save_page_now": null,
+      "healthy": false,
+      "recoverable": false,
+      "status": "unavailable"
+    },
+    {
+      "office": "abuja",
+      "url": "https://www.ireland.ie/en/nigeria/abuja/services/visas/weekly-decision-reports/",
+      "live": {
+        "ok": true,
+        "status": 200,
+        "bytes": 274116,
+        "ms": 12,
+        "challenge": false,
+        "markers": false,
+        "sample": " <!doctype html> <html lang=\"en\"> <head> <title>Visa Processing Times and Decisions | Embassy of Ireland In Nigeria | | Ireland.ie</title"
+      },
+      "archive": {
+        "ok": false,
+        "error": "archive copy HTTP 429 for https://www.ireland.ie/en/nigeria/abuja/services/visas/weekly-decision-reports/"
+      },
+      "browser": {
+        "ok": true,
+        "status": 200,
+        "bytes": 273816,
+        "challenge": false,
+        "markers": false
+      },
+      "alternate": null,
+      "save_page_now": null,
+      "healthy": false,
+      "recoverable": false,
+      "status": "unavailable"
+    },
+    {
+      "office": "ankara",
+      "url": "https://www.ireland.ie/en/turkiye/ankara/services/visas/weekly-decision-report/",
+      "live": {
+        "ok": true,
+        "status": 200,
+        "bytes": 286039,
+        "ms": 12,
+        "challenge": false,
+        "markers": false,
+        "sample": " <!doctype html> <html lang=\"en\"> <head> <title>Visa Decisions | Embassy of Ireland in Türkiye | Ireland.ie | Ireland.ie</title> "
+      },
+      "archive": {
+        "ok": false,
+        "error": "archive copy HTTP 429 for https://www.ireland.ie/en/turkiye/ankara/services/visas/weekly-decision-report/"
+      },
+      "browser": {
+        "ok": true,
+        "status": 200,
+        "bytes": 285664,
+        "challenge": false,
+        "markers": false
+      },
+      "alternate": null,
+      "save_page_now": null,
+      "healthy": false,
+      "recoverable": false,
+      "status": "unavailable"
+    }
+  ],
+  "summary": {
+    "offices": 6,
+    "live": 1,
+    "archive_only": 0,
+    "unavailable": 5
+  }
+}

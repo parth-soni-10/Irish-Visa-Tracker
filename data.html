@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Irish Visa Open Data | Irish Visa Tracker</title>
+  <meta name="description" content="Download the public JSON and CSV files behind the Irish Visa Decision Tracker, with coverage, definitions, update cadence and citation details.">
+  <link rel="canonical" href="https://irishvisaupdatetracker.pages.dev/data">
+  <link rel="alternate" type="text/markdown" href="/data.md">
+  <link rel="manifest" href="/manifest.json">
+  <link rel="describedby" href="/llms.txt" type="text/plain">
+  <meta name="theme-color" content="#ffffff">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Irish Visa Open Data | Irish Visa Tracker">
+  <meta property="og:description" content="Download the public JSON and CSV files behind the Irish Visa Decision Tracker, with coverage, definitions, update cadence and citation details.">
+  <meta property="og:url" content="https://irishvisaupdatetracker.pages.dev/data">
+  <meta property="og:image" content="https://irishvisaupdatetracker.pages.dev/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="stylesheet" href="/pages.css">
+  <link rel="stylesheet" href="/site-chrome.css">
+  <link rel="stylesheet" href="/styles/blueprint.css">
+</head>
+<body>
+  <!-- site-chrome:start -->
+  <a class="skip-link" href="#main-content">Skip to content</a>
+  <header class="sitebar">
+    <div class="sitebar-inner">
+      <a class="brand" href="/">
+        <img src="/icon.svg" alt="" width="24" height="24">
+        <span class="brand-full">Irish Visa Decision Tracker</span>
+        <span class="brand-short">Irish Visa Tracker</span>
+      </a>
+      <p class="sitebar-date"><span class="sitebar-date-label">Data</span> <time datetime="2026-12-13">13 Dec</time></p>
+      <nav class="sitebar-nav" aria-label="Site">
+        <a href="/">Today</a>
+        <a href="/visa?tab=alerts">Alerts</a>
+        <a href="/#offices">Offices</a>
+        <a href="/visa-processing-times">Processing times</a>
+        <a href="/decisions">Decisions by date</a>
+        <a href="/about">About</a>
+        <a href="/page-index">All pages</a>
+        <details class="sitebar-prefs">
+          <summary>Preferences</summary>
+          <div class="sitebar-more-panel sitebar-prefs-panel">
+            <div class="sitebar-pref-row">
+              <span class="sitebar-pref-label">Time zone</span>
+              <button class="sitebar-pref-button" type="button" data-time-mode-toggle data-mode="local" aria-pressed="true">
+                <span data-time-mode-label>Local</span>
+              </button>
+            </div>
+            <div class="sitebar-pref-row">
+              <span class="sitebar-pref-label">Theme</span>
+              <button class="sitebar-pref-button" type="button" data-theme-toggle aria-pressed="false">
+                <span data-theme-label>Light</span>
+              </button>
+            </div>
+          </div>
+        </details>
+      </nav>
+      <details class="sitebar-menu">
+        <summary aria-label="Open menu"><span class="sitebar-menu-bars" aria-hidden="true"></span><span class="sitebar-menu-label">Menu</span></summary>
+        <div class="sitebar-more-panel sitebar-menu-panel">
+          <a href="/">Today</a>
+          <a href="/#offices">Offices</a>
+          <a href="/check">Check a case</a>
+          <a href="/help">Help</a>
+          <p class="sitebar-mobile-title">More</p>
+          <a href="/visa?tab=search">Search by number</a>
+          <a href="/daily-summaries">Daily summaries</a>
+          <a href="/visa-processing-times">Processing times</a>
+          <a href="/decisions">Decisions by date</a>
+          <a href="/status">Data status</a>
+          <a href="/about">About</a>
+          <a href="/page-index">All pages</a>
+          <p class="sitebar-mobile-title">Preferences</p>
+          <div class="sitebar-pref-row">
+            <span class="sitebar-pref-label">Time zone</span>
+            <button class="sitebar-pref-button" type="button" data-time-mode-toggle data-mode="local" aria-pressed="true">
+              <span data-time-mode-label>Local</span>
+            </button>
+          </div>
+          <div class="sitebar-pref-row">
+            <span class="sitebar-pref-label">Theme</span>
+            <button class="sitebar-pref-button" type="button" data-theme-toggle aria-pressed="false">
+              <span data-theme-label>Light</span>
+            </button>
+          </div>
+        </div>
+      </details>
+    </div>
+  </header>
+  <p class="iv-stamp" data-iv-stamp role="complementary" aria-label="Data freshness"><span class="iv-stamp-label">Last updated</span> <time datetime="2026-12-13">13 December 2026</time> <span aria-hidden="true">&middot;</span> checked <time datetime="2026-12-15T02:29:58.527Z">15 Dec 2026, 02:29 UTC</time></p>
+  <nav class="mobile-tabbar" aria-label="Main">
+    <a href="/">Today</a>
+    <a href="/#offices">Offices</a>
+    <a href="/check">Check case</a>
+    <a href="/help">Help</a>
+  </nav>
+  <!-- site-chrome:end -->
+  <main id="main-content" tabindex="-1" class="page">
+
+    <p class="page-kicker">Open data</p>
+    <h1>Irish visa decision data</h1>
+    <p class="page-meta">Independent and unofficial &bull; Six offices</p>
+    <p class="page-freshness small-note"><strong>Data freshness:</strong> six offices — latest publications dated 6 December 2026 to 13 December 2026 · offices last successfully checked 8 December 2026 to 14 December 2026 · New Delhi official decisions through 13 December 2026 · tracker observed through 14 December 2026 (not in the official file) · 2 offices need attention: Abuja, Ankara. <a href="/status">All six offices</a>.</p>
+    <p class="page-lede">The tracker publishes the public files it uses: dated decision rows, the latest official snapshot for each office, the report archive and a coverage manifest. The files are plain JSON or CSV, need no key and are free to read.</p>
+
+    <div class="status-grid">
+      <div class="status-card"><span class="status-kicker">Offices</span><strong>6</strong><span>New Delhi, Beijing, Abu Dhabi, Abuja, Ankara, Dublin</span></div>
+      <div class="status-card"><span class="status-kicker">Latest-file decisions</span><strong>62,597</strong><span>Across the latest official files</span></div>
+      <div class="status-card"><span class="status-kicker">Dated reports</span><strong>80</strong><span>Source-linked official reports</span></div>
+      <div class="status-card"><span class="status-kicker">Newest office file</span><strong>13 Dec 2026</strong><span>Office dates differ; see the manifest</span></div>
+    </div>
+
+    <section>
+      <h2>Files and endpoints</h2>
+      <div class="table-wrap" role="region" aria-label="Open data files" tabindex="0">
+        <table class="office-table">
+          <caption>Public data files, what they contain and how often they change</caption>
+          <thead><tr><th scope="col">File</th><th scope="col">Contents</th><th scope="col">Update cadence</th></tr></thead>
+          <tbody><tr><th scope="row"><a href="/data/visa_decisions.json"><code>/data/visa_decisions.json</code></a><br><span class="small-note">New Delhi decision rows</span></th><td>JSON array of [date, application number, &quot;Approved&quot; | &quot;Refused&quot;]. The tracker’s dated New Delhi record; observation-dated, not official decision dates.</td><td>Daily when the embassy publishes</td></tr>
+          <tr><th scope="row"><a href="/data/embassy-new-delhi.json"><code>/data/embassy-new-delhi.json</code></a><br><span class="small-note">New Delhi office file</span></th><td>Latest official New Delhi snapshot with report metadata and decisions.</td><td>Each successful scrape</td></tr>
+          <tr><th scope="row"><a href="/data/embassy-beijing.json"><code>/data/embassy-beijing.json</code></a><br><span class="small-note">Beijing office file</span></th><td>Latest Beijing snapshot with report metadata and decisions.</td><td>When a newer file is found</td></tr>
+          <tr><th scope="row"><a href="/data/embassy-abu-dhabi.json"><code>/data/embassy-abu-dhabi.json</code></a><br><span class="small-note">Abu Dhabi office file</span></th><td>Latest Abu Dhabi weekly report with report-period dates.</td><td>Weekly</td></tr>
+          <tr><th scope="row"><a href="/data/embassy-abuja.json"><code>/data/embassy-abuja.json</code></a><br><span class="small-note">Abuja office file</span></th><td>Latest Abuja weekly report with report-period dates.</td><td>Weekly</td></tr>
+          <tr><th scope="row"><a href="/data/embassy-ankara.json"><code>/data/embassy-ankara.json</code></a><br><span class="small-note">Ankara office file</span></th><td>Latest Ankara weekly report; some rows are OCR-extracted.</td><td>Weekly</td></tr>
+          <tr><th scope="row"><a href="/data/embassy-dublin.json"><code>/data/embassy-dublin.json</code></a><br><span class="small-note">Dublin office file</span></th><td>Latest Dublin decision snapshot.</td><td>Tuesday publication</td></tr>
+          <tr><th scope="row"><a href="/data/data_manifest.json"><code>/data/data_manifest.json</code></a><br><span class="small-note">Coverage manifest</span></th><td>One record per office: status, report date, counts, archive dates and source links.</td><td>Each data refresh</td></tr>
+          <tr><th scope="row"><a href="/data/freshness.json"><code>/data/freshness.json</code></a><br><span class="small-note">Freshness and search window</span></th><td>Per office: report date, status, and the earliest and latest date a search can match, with the scope of that history.</td><td>Each data refresh</td></tr>
+          <tr><th scope="row"><a href="/data/search_index.json"><code>/data/search_index.json</code></a><br><span class="small-note">Compact search index</span></th><td>Trimmed rows used by /api/search: office, application number, decision date, outcome, report date and source. The office archives remain authoritative.</td><td>Each deploy</td></tr>
+          <tr><th scope="row"><a href="/data/search_fallback.json"><code>/data/search_fallback.json</code></a><br><span class="small-note">Browser fallback index</span></th><td>The compact index the tracker falls back to when the live search endpoint is unavailable.</td><td>Each deploy</td></tr>
+          <tr><th scope="row"><a href="/data/reports/index.json"><code>/data/reports/index.json</code></a><br><span class="small-note">Official report archive</span></th><td>Dated official reports with counts, approval shares, checksums and source files.</td><td>Each data refresh</td></tr>
+          <tr><th scope="row"><a href="/data/study/office-summary.csv"><code>/data/study/office-summary.csv</code></a><br><span class="small-note">Office summary CSV</span></th><td>Latest-file totals by office for the data study.</td><td>Each deploy</td></tr>
+          <tr><th scope="row"><a href="/data/study/monthly-volume.csv"><code>/data/study/monthly-volume.csv</code></a><br><span class="small-note">Monthly volume CSV</span></th><td>Dated publication volume by office and month.</td><td>Each deploy</td></tr>
+          <tr><th scope="row"><a href="/official-file-feed.json"><code>/official-file-feed.json</code></a><br><span class="small-note">Official file feed</span></th><td>JSON Feed of newly published official files, or new snapshots for offices that publish only a page. No applicant rows.</td><td>Each data refresh</td></tr></tbody>
+        </table>
+      </div>
+      <p class="small-note">Every file is served with <code>Cache-Control: no-store</code>. Read <a href="/status">Data status</a> for the latest successful check, <a href="/status.md">its Markdown version</a> for an agent-readable summary, and <a href="/data/data_manifest.json">the manifest</a> for machine-readable coverage.</p>
+    </section>
+
+    <section>
+      <h2>Definitions</h2>
+      <ul class="study-list">
+        <li><strong>Published decision.</strong> One application number and the outcome printed in an official file: Approved or Refused. It is not a prediction and not a legal status check.</li>
+        <li><strong>Report date.</strong> The date on the official file or the end of its reporting period. It is not necessarily the date an individual decision was made, and each office has its own report date.</li>
+        <li><strong>Approval share.</strong> Approved decisions divided by all decisions in the same file or period. It describes published rows, not the chance that a particular application is approved.</li>
+        <li><strong>Dated decision.</strong> A row whose office publishes an official decision or report-period date. New Delhi tracker rows are observation-dated and excluded from dated monthly totals; New Delhi, Beijing and Dublin latest files are reported separately.</li>
+        <li><strong>Missing row.</strong> A number absent from a file has not necessarily been refused. It may be unpublished, handled by another office, or affected by a file gap or OCR error.</li>
+      </ul>
+      <h3>Field reference</h3>
+      <div class="table-wrap" role="region" aria-label="Field reference" tabindex="0">
+        <table class="office-table">
+          <caption>Fields in the public files, their units and where each value comes from</caption>
+          <thead><tr><th scope="col">Field</th><th scope="col">Unit or format</th><th scope="col">Source</th></tr></thead>
+          <tbody>
+            <tr><th scope="row"><code>date</code></th><td>YYYY-MM-DD</td><td>The decision date printed in a dated official file; for New Delhi tracker rows, the date the tracker observed the row.</td></tr>
+            <tr><th scope="row"><code>application_number</code></th><td>8 digits</td><td>The number printed in the office file. It is not a passport, PPS or client number.</td></tr>
+            <tr><th scope="row"><code>decision</code></th><td>Approved / Refused</td><td>The outcome printed in the office file. A missing number is not a refusal.</td></tr>
+            <tr><th scope="row"><code>report_date</code></th><td>YYYY-MM-DD</td><td>The date on the official file or the end of its reporting period.</td></tr>
+            <tr><th scope="row"><code>approved</code>, <code>refused</code></th><td>Row counts</td><td>Counted from the rows in the same file or period; the two add up to <code>decisions</code>.</td></tr>
+            <tr><th scope="row"><code>checksum</code></th><td>16 hex characters</td><td>A digest of the decision rows, so a citation can be checked against the archived file.</td></tr>
+            <tr><th scope="row"><code>source_file</code></th><td>https URL</td><td>The official file the rows came from; page-only offices link to the office page instead.</td></tr>
+            <tr><th scope="row"><code>fetched_at</code></th><td>ISO 8601 UTC</td><td>When the tracker observed the file. It is not the office's upload time.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="small-note">Every archive entry carries its own <code>checksum</code>, <code>source_file</code> and <code>fetched_at</code> in <a href="/data/reports/index.json"><code>reports/index.json</code></a>, so a row can be traced to the official artifact that produced it. Visa type and nationality are deliberately absent: no office decision file prints them per application, so the tracker never infers a category from an application number.</p>
+    </section>
+
+    <section>
+      <h2>Coverage and freshness</h2>
+      <p>Coverage starts with the oldest report currently archived (4 January 2026). The newest office publication is dated 13 December 2026, but that is not a shared cutoff. For example, New Delhi's latest file is dated 13 December 2026 and its official decisions are dated through 13 December 2026; the tracker has observed decisions dated through 14 December 2026 in a partial day not in that file. The six offices publish on different schedules: New Delhi on business days, Abu Dhabi, Abuja and Ankara weekly, Dublin on Tuesdays and Beijing irregularly. A missing office report is a gap, not a zero. Read <a href="/data/data_manifest.json">the manifest</a> for every office's report date and <a href="/data/freshness.json">freshness.json</a> for its official data-through date and any trailing tracker observation.</p>
+      <p>The data is refreshed by a scheduled scraper and committed to the public repository. GitHub Actions can run late; offices do not publish on weekends or public holidays. Read <code>lastRunAt</code> and <code>ok</code> in <a href="/data/visa_meta.json"><code>visa_meta.json</code></a> before describing the data as current.</p>
+    </section>
+
+    <section>
+      <h2>How quickly decisions arrive</h2>
+      <p>Community wait-time reports let us show the share of applications decided within 30, 60 and 90 days. Official decision files carry no application date, so this is community data, not an official duration. A group is shown only when it has at least 10 reports.</p>
+      <div class="table-wrap" role="region" aria-label="Share of applications decided within 30, 60 and 90 days" tabindex="0">
+        <table class="office-table stack-table" id="cohort-table">
+          <caption>Share of applications decided within 30, 60 and 90 days, by office</caption>
+          <thead><tr><th scope="col">Office</th><th scope="col">Reports</th><th scope="col">Within 30 days</th><th scope="col">Within 60 days</th><th scope="col">Within 90 days</th></tr></thead>
+          <tbody><tr><td colspan="5">Loading community cohorts&hellip;</td></tr></tbody>
+        </table>
+      </div>
+      <p class="small-note" id="cohort-note">A group with fewer than 10 reports is shown as insufficient data, never as zero.</p>
+      <script src="/scripts/cohort.js" defer></script>
+    </section>
+
+    <section>
+      <h2>Reuse and citation</h2>
+      <p>The underlying decisions are the publications of the Irish embassies and the Immigration Service Delivery and remain subject to their own re-use terms. The tracker’s compilation, charts and tables may be reused with attribution to the Irish Visa Decision Tracker and a link to this page. The source code is MIT licensed.</p>
+      <p><strong>Cite this data:</strong> Parth Soni, <em>Irish Visa Decision Tracker: published Irish visa decisions</em> (latest office publications dated 6 December 2026 to 13 December 2026; offices last successfully checked 8 December 2026 to 14 December 2026), https://irishvisaupdatetracker.pages.dev/data.</p>
+      <p>For the full method, limits and downloadable study tables, see <a href="/data-study">the data study</a> and <a href="/about#method">Method &amp; sources</a>. For press use, see the <a href="/about#press">press and citation kit</a>.</p>
+    </section>
+  
+  <section class="freshness-footer" data-freshness-footer aria-labelledby="freshness-footer-title">
+      <h2 id="freshness-footer-title">Dates and provenance</h2>
+      <p class="small-note"><strong>Latest office publications:</strong> 6 December 2026 to 13 December 2026 &middot;
+        <strong>Last office file check:</strong> <time datetime="2026-12-14T08:46:19.144Z" data-iv-time="2026-12-14T08:46:19.144Z" data-iv-time-format="full">14 Dec 2026, 08:46 UTC</time> &middot;
+        <strong>Last attempt:</strong> <time datetime="2026-12-14T16:37:27.377Z" data-iv-time="2026-12-14T16:37:27.377Z" data-iv-time-format="full">14 Dec 2026, 16:37 UTC</time>.</p>
+      <div class="table-wrap" role="region" aria-label="Official publication and check provenance" tabindex="0">
+        <table class="office-table stack-table">
+          <caption>Each office keeps its report date, official data-through date and tracker observations separate</caption>
+          <thead><tr><th scope="col">Office</th><th scope="col">Latest official report</th><th scope="col">Official data through</th><th scope="col">Last office file check</th><th scope="col">Last attempt</th><th scope="col">Next expected</th></tr></thead>
+          <tbody>
+            <tr>
+          <th scope="row"><a href="/new-delhi-visa-decisions">New Delhi</a></th>
+          <td data-label="Latest official report"><time datetime="2026-12-13">13 December 2026</time></td>
+          <td data-label="Official data through"><time datetime="2026-12-13">13 December 2026</time><br><span class="small-note" data-observation="tracker">Tracker observed through 14 December 2026</span></td>
+          <td data-label="Last office file check"><time datetime="2026-12-14T08:46:16.057Z" data-iv-time="2026-12-14T08:46:16.057Z" data-iv-time-format="full">14 Dec 2026, 08:46 UTC</time></td>
+          <td data-label="Last attempt"><time datetime="2026-12-14T16:37:27.377Z" data-iv-time="2026-12-14T16:37:27.377Z" data-iv-time-format="full">14 Dec 2026, 16:37 UTC</time></td>
+          <td data-label="Next expected">Expected 15 December 2026</td>
+        </tr>
+        <tr>
+          <th scope="row"><a href="/beijing-visa-decisions">Beijing</a></th>
+          <td data-label="Latest official report"><time datetime="2026-12-13">13 December 2026</time></td>
+          <td data-label="Official data through"><time datetime="2026-12-13">13 December 2026</time></td>
+          <td data-label="Last office file check"><time datetime="2026-12-14T08:46:19.144Z" data-iv-time="2026-12-14T08:46:19.144Z" data-iv-time-format="full">14 Dec 2026, 08:46 UTC</time></td>
+          <td data-label="Last attempt"><time datetime="2026-12-14T16:37:27.377Z" data-iv-time="2026-12-14T16:37:27.377Z" data-iv-time-format="full">14 Dec 2026, 16:37 UTC</time></td>
+          <td data-label="Next expected">No fixed date</td>
+        </tr>
+        <tr>
+          <th scope="row"><a href="/abu-dhabi-visa-decisions">Abu Dhabi</a></th>
+          <td data-label="Latest official report"><time datetime="2026-12-11">11 December 2026</time></td>
+          <td data-label="Official data through"><time datetime="2026-12-11">11 December 2026</time></td>
+          <td data-label="Last office file check"><time datetime="2026-12-12T08:29:55.031Z" data-iv-time="2026-12-12T08:29:55.031Z" data-iv-time-format="full">12 Dec 2026, 08:29 UTC</time></td>
+          <td data-label="Last attempt"><time datetime="2026-12-14T16:37:27.377Z" data-iv-time="2026-12-14T16:37:27.377Z" data-iv-time-format="full">14 Dec 2026, 16:37 UTC</time></td>
+          <td data-label="Next expected">Expected 18 December 2026</td>
+        </tr>
+        <tr>
+          <th scope="row"><a href="/abuja-visa-decisions">Abuja</a></th>
+          <td data-label="Latest official report"><time datetime="2026-12-06">6 December 2026</time></td>
+          <td data-label="Official data through"><time datetime="2026-12-06">6 December 2026</time></td>
+          <td data-label="Last office file check"><time datetime="2026-12-08T13:25:22.765Z" data-iv-time="2026-12-08T13:25:22.765Z" data-iv-time-format="full">8 Dec 2026, 13:25 UTC</time></td>
+          <td data-label="Last attempt"><time datetime="2026-12-14T16:37:27.377Z" data-iv-time="2026-12-14T16:37:27.377Z" data-iv-time-format="full">14 Dec 2026, 16:37 UTC</time></td>
+          <td data-label="Next expected">Due since 13 December 2026; next 20 December 2026</td>
+        </tr>
+        <tr>
+          <th scope="row"><a href="/ankara-visa-decisions">Ankara</a></th>
+          <td data-label="Latest official report"><time datetime="2026-12-06">6 December 2026</time></td>
+          <td data-label="Official data through"><time datetime="2026-12-06">6 December 2026</time></td>
+          <td data-label="Last office file check"><time datetime="2026-12-09T11:59:32.054Z" data-iv-time="2026-12-09T11:59:32.054Z" data-iv-time-format="full">9 Dec 2026, 11:59 UTC</time></td>
+          <td data-label="Last attempt"><time datetime="2026-12-14T16:37:27.377Z" data-iv-time="2026-12-14T16:37:27.377Z" data-iv-time-format="full">14 Dec 2026, 16:37 UTC</time></td>
+          <td data-label="Next expected">Due since 13 December 2026; next 20 December 2026</td>
+        </tr>
+        <tr>
+          <th scope="row"><a href="/dublin-visa-decisions">Dublin</a></th>
+          <td data-label="Latest official report"><time datetime="2026-12-09">9 December 2026</time></td>
+          <td data-label="Official data through"><time datetime="2026-12-09">9 December 2026</time></td>
+          <td data-label="Last office file check"><time datetime="2026-12-09T12:00:33.229Z" data-iv-time="2026-12-09T12:00:33.229Z" data-iv-time-format="full">9 Dec 2026, 12:00 UTC</time></td>
+          <td data-label="Last attempt"><time datetime="2026-12-14T16:37:27.377Z" data-iv-time="2026-12-14T16:37:27.377Z" data-iv-time-format="full">14 Dec 2026, 16:37 UTC</time></td>
+          <td data-label="Next expected">Expected 15 December 2026</td>
+        </tr>
+          </tbody>
+        </table>
+        <p class="table-cite">Source: the official office decision files and the tracker's own checks. Cite: Parth Soni, <em>Irish Visa Decision Tracker</em>, https://irishvisaupdatetracker.pages.dev/data.</p>
+      </div>
+      <details class="freshness-glossary">
+        <summary>What these dates mean</summary>
+        <dl>
+          <dt>Report date</dt><dd>The date printed on the office file, or the end of its reporting period. It is not necessarily the date an individual decision was made.</dd>
+          <dt>Official data through</dt><dd>The newest decision date inside the latest official file. The decision count belongs to this file only.</dd>
+          <dt>Tracker observation</dt><dd>A decision row seen by the tracker outside the latest official file. It is shown separately and is not part of the official count.</dd>
+          <dt>Last office file check</dt><dd>The most recent check that successfully read the office file. A later failed attempt does not replace this timestamp.</dd>
+          <dt>Last attempt</dt><dd>The most recent scheduled run for the office, whether it succeeded or failed.</dd>
+          <dt>Expected next file</dt><dd>Calculated from the latest report date and the office's usual publication rhythm. It is an expectation, not a guarantee.</dd>
+        </dl>
+      </details>
+      <p class="small-note"><a href="/status#office-coverage">Office coverage and checks</a> &middot; <a href="/data/freshness.json">freshness.json</a> &middot; <a href="/when-are-visa-decisions-published">Publication schedule</a></p>
+    </section></main>
+  <!-- site-footer:start -->
+  <footer class="sitebar-footer">
+    <div class="sitebar-footer-inner">
+      <div class="sitebar-footer-brand">
+        <a class="brand" href="/">
+          <img src="/icon.svg" alt="" width="24" height="24">
+          <span>Irish Visa Decision Tracker</span>
+        </a>
+        <p>Independent and unofficial. Not immigration advice.</p>
+      </div>
+      <details class="sitebar-allpages">
+        <summary>All pages</summary>
+        <div class="sitebar-allpages-grid">
+          <div>
+            <p class="sitebar-footer-title">Data</p>
+            <a href="/status">Data status</a>
+            <a href="/reports">Report archive</a>
+            <a href="/monthly-report">Monthly report</a>
+            <a href="/data">Open data</a>
+          </div>
+          <div>
+            <p class="sitebar-footer-title">Offices</p>
+            <a href="/new-delhi-visa-decisions">New Delhi</a>
+            <a href="/beijing-visa-decisions">Beijing</a>
+            <a href="/abu-dhabi-visa-decisions">Abu Dhabi</a>
+            <a href="/abuja-visa-decisions">Abuja</a>
+            <a href="/ankara-visa-decisions">Ankara</a>
+            <a href="/dublin-visa-decisions">Dublin</a>
+          </div>
+          <div>
+            <p class="sitebar-footer-title">When will I hear</p>
+            <a href="/when-will-i-hear-new-delhi">New Delhi</a>
+            <a href="/when-will-i-hear-beijing">Beijing</a>
+            <a href="/when-will-i-hear-abu-dhabi">Abu Dhabi</a>
+            <a href="/when-will-i-hear-abuja">Abuja</a>
+            <a href="/when-will-i-hear-ankara">Ankara</a>
+            <a href="/when-will-i-hear-dublin">Dublin</a>
+          </div>
+          <div>
+            <p class="sitebar-footer-title">Help</p>
+            <a href="/help">Help</a>
+            <a href="/check">Check a case</a>
+            <a href="/check#saved">Saved cases</a>
+            <a href="/about">About the project</a>
+            <a href="/privacy">Privacy</a>
+            <a href="/terms">Terms</a>
+          </div>
+        </div>
+      </details>
+    </div>
+    <div class="sitebar-footer-bottom">
+      <p>&copy; 2026 Parth Soni &middot; Dublin, Ireland</p>
+      <p><strong>Sitemap:</strong> <a href="/sitemap.xml">every report and guide</a> &middot; <a href="/page-index">All pages</a></p>
+    </div>
+  </footer>
+  <script src="/scripts/state-copy.js" defer></script>
+  <script src="/scripts/freshness.js" defer></script>
+  <script src="/scripts/error-reporting.js" defer></script>
+  <!-- site-footer:end -->
+  <script src="/scripts/time-mode.js" defer></script>
+  <script src="/site-chrome.js" defer></script>
+</body>
+</html>

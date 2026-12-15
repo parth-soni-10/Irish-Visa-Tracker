@@ -1,0 +1,695 @@
+name: Tests
+
+on:
+  # Pull requests are the fast gate: only `test` and `chrome` are required.
+  # The deeper accessibility, QA, E2E, WebKit and Lighthouse suites run
+  # nightly and on manual branch dispatches, so a skipped deep job is never a
+  # required check. A main push is the deploy event: the merged PR already ran
+  # the required checks, so main runs the fast test job and deploy only.
+  push:
+    branches: [main]
+  pull_request:
+  # Lets the same required checks run in a GitHub merge queue if the repo
+  # enables one; without this trigger a queued merge would sit forever.
+  merge_group:
+  schedule:
+    # The nightly run exercises the deep suites, including the second engine
+    # and Lighthouse, without blocking a merge. Chrome also runs here.
+    - cron: '0 4 * * *'
+  workflow_dispatch:
+    inputs:
+      deploy_only:
+        description: 'Deploy current main without repeating the PR test and chrome jobs'
+        required: false
+        default: false
+        type: boolean
+
+concurrency:
+  # A push or deploy dispatch may supersede an older deploy run, but the
+  # nightly schedule must never cancel one: schedule runs do not deploy, so
+  # cancelling a push here would leave production on the previous commit.
+  group: tests-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name != 'schedule' }}
+
+jobs:
+  test:
+    if: ${{ !inputs.deploy_only }}
+    runs-on: ubuntu-latest
+    # Every other job is bounded; without a bound a hung fetch inside
+    # `node --test` held this job (and the deploy that needs it) for hours.
+    timeout-minutes: 20
+    steps:
+      - name: Check out repo
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up Python
+        # Only the standalone HTML/CSP checker needs Python in the PR gate.
+        # Scraper, 1G and permit tests run in the scheduled/manual Data tests
+        # workflow, never as a PR check.
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.11'
+
+      - name: Set up Node
+        uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: package-lock.json
+
+      - name: Install Node dependencies
+        # The test files import the Worker modules, which import runtime
+        # packages (cheerio, xlsx, canvas, pdf-parse, tesseract.js, zod). Without this step the suite died
+        # on ERR_MODULE_NOT_FOUND rather than on a real assertion.
+        run: npm ci --ignore-scripts
+
+      - name: Regenerate derived pages
+        # The scrape job runs this before its tests. Without it the PR gate
+        # tests the committed copy of a generated page, so a generator that
+        # drops a manual edit only fails later in the scrape job.
+        run: npm run rebuild:pages
+
+      - name: Build static assets
+        # Some suites compare the pages the build produces (injected freshness
+        # lines, generated snippets) rather than the checked-in snapshot. A
+        # data commit updates the source data without rewriting every derived
+        # page, so testing the built tree is the same rule the scrape workflow
+        # uses.
+        env:
+          SITE_ORIGIN: ${{ vars.SITE_ORIGIN || vars.APP_BASE_URL || '' }}
+        run: npm run build
+
+      - name: Upload built site for deployment
+        # This artifact is the exact tree the deploy job uploads, so the
+        # production build is the same one the tests just exercised.
+        if: (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: pages-dist
+          path: .pages-dist
+          if-no-files-found: error
+          include-hidden-files: true
+
+      - name: Run the site Node test suite
+        # Ingestion, publisher and data-consistency tests live in the scheduled
+        # Data tests workflow, not this required PR gate: a source fixture or a
+        # data-row assertion must not block an unrelated code PR. This suite
+        # covers the served site and the CI contracts. The site-only coverage
+        # floor is 60/65/63 (measured 61.2 lines / 66.2 branches / 64.2
+        # functions on 2026-12-08, with a cross-platform margin); the data suite
+        # has its own 66/58/65 floor and `npm run test:coverage` still measures
+        # the combined suite locally. The site floor is a ratchet, not a target:
+        # it fails a regression below the measured scope and is lowered
+        # deliberately, not drifted.
+        env:
+          SITE_HTML_BASE: .pages-dist
+        run: npm run test:site:coverage
+
+      - name: Type-check the documented tool surfaces
+        # jsconfig checkJs covers the MCP server, canary, latency probe and the
+        # other tools with a public contract. It is a scoped ratchet, not a
+        # whole-repository TypeScript migration.
+        run: npm run typecheck
+
+      - name: Audit served HTML for inline assets
+        # The deployed CSP has no unsafe-inline for scripts or <style> elements;
+        # every executable byte must come from /scripts or /styles. This also
+        # rejects non-UTF-8 source files with a file:line:column diagnostic.
+        run: python tools/qa/check_html_scripts.py
+
+      - name: Verify shared header and footer are generated
+        # One partial owns the chrome; a page that drifts is stale markup.
+        run: node tools/build/site-chrome.mjs --check
+
+      - name: Syntax-check served CSS
+        run: node tools/qa/check-css.mjs
+
+      - name: Syntax-check served JavaScript
+        run: node tools/qa/check-js-syntax.mjs
+
+      - name: Check for dead named exports
+        run: node tools/qa/check-dead-code.mjs
+
+  build-clean:
+    # The build is content-derived: a no-op build must leave the checkout
+    # byte-identical. It used to stamp the clock into status.html,
+    # data/run-slo.json and the CSP module, so every run produced a diff that
+    # only a reviewer would notice. Separate from `test` because that job runs
+    # `npm run rebuild:pages` first, and that regeneration legitimately rewrites
+    # date-stamped pages.
+    name: Build leaves the tree clean
+    if: ${{ !inputs.deploy_only }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out repo
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up Node
+        uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: package-lock.json
+
+      - name: Install Node dependencies
+        run: npm ci --ignore-scripts
+
+      - name: Build static assets
+        env:
+          SITE_ORIGIN: ${{ vars.SITE_ORIGIN || vars.APP_BASE_URL || '' }}
+        run: npm run build
+
+      - name: Fail if the build changed tracked files
+        # Any entry is a regression: a timestamp, a line-ending difference, or a
+        # generator that started writing on every run. A stale committed output
+        # shows up here too, which is why the message names both fixes.
+        # data/freshness.json is allowed to change because it embeds the current
+        # time in operational_status; it is refreshed by rebuild:pages before
+        # data PRs are published.
+        run: |
+          # Collect all changes except data/freshness.json
+          changes=$(git status --porcelain | grep -v '^ M data/freshness.json$' | grep -v '^?? data/freshness.json$' || true)
+          if [ -n "$changes" ]; then
+            echo "::error::npm run build changed tracked files (excluding data/freshness.json), so the build is not deterministic. Run npm run build and commit the result; if only data/*.json freshness rows moved, refresh them with npm run rebuild:pages."
+            echo "$changes"
+            echo
+            echo '--- diff (first 200 lines) ---'
+            git diff --unified=2 | head -200
+            exit 1
+          fi
+          echo "Build left the tree clean (data/freshness.json changes are allowed)."
+
+  accessibility:
+    # Deep check, not a PR gate: run it nightly and on manual branch
+    # dispatches. Its condition excludes pull_request, and branch protection
+    # does not require it, so a skipped job cannot pass falsely.
+    if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && github.ref != 'refs/heads/main')
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Check out repo
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up Node
+        uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: package-lock.json
+
+      - name: Install dependencies
+        run: npm ci --ignore-scripts
+
+      - name: Read the Playwright version
+        id: playwright-version
+        run: |
+          version=$(node -p "require('./package-lock.json').packages['node_modules/playwright'].version")
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+      - name: Cache Playwright Chromium
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+        with:
+          path: ~/.cache/ms-playwright
+          # The Playwright package version pins the Chromium revision. A new
+          # version is a cache miss, so a stale browser is never restored.
+          key: ${{ runner.os }}-playwright-chromium-${{ steps.playwright-version.outputs.version }}
+
+      - name: Install Chromium
+        # On a cache hit Playwright skips the browser download; on a miss or a
+        # partial cache it repairs the install. --with-deps still installs the
+        # system libraries that are not part of the browser cache.
+        run: npx playwright install --with-deps chromium
+
+      - name: Build static assets
+        # The audited pages inline their styles at build time, so audit the
+        # tree production serves rather than the stale checked-in snapshot.
+        run: npm run build
+
+      - name: Run axe accessibility gate
+        run: |
+          # Retry wrapper for flaky CI infrastructure
+          for attempt in 1 2 3; do
+            npx --no-install wrangler pages dev .pages-dist --port 8794 --binding CF_PAGES_BRANCH=main > /tmp/wrangler-a11y.log 2>&1 &
+            server_pid=$!
+            trap 'kill $server_pid 2>/dev/null || true' EXIT
+            for i in $(seq 1 90); do
+              if curl -fsS http://127.0.0.1:8794/ > /dev/null; then
+                AUDIT_BASE_URL=http://127.0.0.1:8794 node accessibility-audit.js
+                kill $server_pid 2>/dev/null || true
+                exit $?
+              fi
+              sleep 2
+            done
+            kill $server_pid 2>/dev/null || true
+            echo "Attempt $attempt failed, retrying..." >&2
+            sleep 10
+          done
+          cat /tmp/wrangler-a11y.log
+          exit 1
+
+      - name: Upload the axe report
+        # The gate log names only the page, the viewport and the rule. The
+        # report carries the failing node, so keep it for the next finding.
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: accessibility-report
+          path: accessibility-report.md
+          if-no-files-found: warn
+          retention-days: 7
+
+  lighthouse:
+    # Deep check, not a PR gate: performance budgets run nightly and on manual
+    # branch dispatches. Their condition excludes pull_request.
+    if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && github.ref != 'refs/heads/main')
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out repo
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up Node
+        uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: package-lock.json
+
+      - name: Install dependencies
+        run: npm ci --ignore-scripts
+
+      - name: Build static assets
+        run: npm run build
+
+      - name: Run Lighthouse CI budgets
+        run: npm run lighthouse
+
+      - name: Upload Lighthouse reports
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: lighthouse-reports
+          path: .lighthouseci
+          if-no-files-found: ignore
+
+  qa-sweep:
+    # Deep check, not a PR gate: the full-route pass covers every sitemap URL
+    # at both target widths nightly and on manual branch dispatches. Its
+    # condition excludes pull_request, and it is not a required check.
+    if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && github.ref != 'refs/heads/main')
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Check out repo
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up Node
+        uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: package-lock.json
+
+      - name: Install dependencies
+        run: npm ci --ignore-scripts
+
+      - name: Read the Playwright version
+        id: playwright-version
+        run: |
+          version=$(node -p "require('./package-lock.json').packages['node_modules/playwright'].version")
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+      - name: Cache Playwright Chromium
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+        with:
+          path: ~/.cache/ms-playwright
+          # The Playwright package version pins the Chromium revision. A new
+          # version is a cache miss, so a stale browser is never restored.
+          key: ${{ runner.os }}-playwright-chromium-${{ steps.playwright-version.outputs.version }}
+
+      - name: Install Chromium
+        # On a cache hit Playwright skips the browser download; on a miss or a
+        # partial cache it repairs the install. --with-deps still installs the
+        # system libraries that are not part of the browser cache.
+        run: npx playwright install --with-deps chromium
+
+      - name: Build static assets
+        # Sweep the tree production serves, including the generated sitemaps,
+        # rather than the checked-in source snapshot.
+        run: npm run build
+
+      - name: Run full-route QA sweep
+        run: |
+          # Retry wrapper for flaky CI infrastructure
+          # This is a local production-mode fixture, not a preview branch. The
+          # preview D1 guard would otherwise skip schema bootstrap on an empty
+          # local D1, and every DB-backed route in the sweep would return 500.
+          for attempt in 1 2 3; do
+            npx --no-install wrangler pages dev .pages-dist --port 8796 --binding CF_PAGES_BRANCH=main > /tmp/wrangler-qa.log 2>&1 &
+            server_pid=$!
+            trap 'kill $server_pid 2>/dev/null || true' EXIT
+            for i in $(seq 1 90); do
+              if curl -fsS http://127.0.0.1:8796/ > /dev/null; then
+                node tools/qa/qa-sweep.mjs --base http://127.0.0.1:8796
+                kill $server_pid 2>/dev/null || true
+                exit $?
+              fi
+              sleep 2
+            done
+            kill $server_pid 2>/dev/null || true
+            echo "Attempt $attempt failed, retrying..." >&2
+            sleep 10
+          done
+          cat /tmp/wrangler-qa.log
+          exit 1
+
+  e2e:
+    # Deep check, not a PR gate: interaction tests run nightly and on manual
+    # branch dispatches, so they do not add Chromium time to every PR. The
+    # condition excludes pull_request, and branch protection does not require it.
+    if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && github.ref != 'refs/heads/main')
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Check out repo
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up Node
+        uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: package-lock.json
+
+      - name: Install dependencies
+        run: npm ci --ignore-scripts
+
+      - name: Read the Playwright version
+        id: playwright-version
+        run: |
+          version=$(node -p "require('./package-lock.json').packages['node_modules/playwright'].version")
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+      - name: Cache Playwright Chromium
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+        with:
+          path: ~/.cache/ms-playwright
+          # The Playwright package version pins the Chromium revision. A new
+          # version is a cache miss, so a stale browser is never restored.
+          key: ${{ runner.os }}-playwright-chromium-${{ steps.playwright-version.outputs.version }}
+
+      - name: Install Chromium
+        # On a cache hit Playwright skips the browser download; on a miss or a
+        # partial cache it repairs the install. --with-deps still installs the
+        # system libraries that are not part of the browser cache.
+        run: npx playwright install --with-deps chromium
+
+      - name: Build static assets
+        # playwright.config.js serves `.pages-dist`; without this build the
+        # server answers 404 for every page and Playwright waits out its 180 s
+        # webServer timeout (the nightly e2e and webkit jobs failed that way).
+        env:
+          SITE_ORIGIN: ${{ vars.SITE_ORIGIN || vars.APP_BASE_URL || '' }}
+        run: npm run build
+
+      - name: Run Chromium E2E
+        run: npx playwright test --project=chromium --timeout=120000 --workers=1
+
+  webkit:
+    # macOS hosted runners can sit unassigned past the job timeout; this job
+    # produced no steps and was cancelled at 15 minutes twice in a row. Ubuntu
+    # runners are plentiful, and --with-deps installs WebKit's system libraries
+    # before the test. It runs nightly and on manual branch dispatches, not on
+    # pull requests, a main push or a main dispatch.
+    if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && github.ref != 'refs/heads/main')
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Check out repo
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up Node
+        uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: package-lock.json
+
+      - name: Install dependencies
+        run: npm ci --ignore-scripts
+
+      - name: Read the Playwright version
+        id: playwright-version
+        run: |
+          version=$(node -p "require('./package-lock.json').packages['node_modules/playwright'].version")
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+      - name: Cache Playwright WebKit
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+        with:
+          path: ~/.cache/ms-playwright
+          # The Playwright package version pins the WebKit revision. A new
+          # version is a cache miss, so a stale browser is never restored.
+          key: ${{ runner.os }}-playwright-webkit-${{ steps.playwright-version.outputs.version }}
+
+      - name: Install WebKit
+        # On a cache hit Playwright skips the browser download; on a miss or a
+        # partial cache it repairs the install. --with-deps still installs the
+        # system libraries that are not part of the browser cache.
+        run: npx playwright install --with-deps webkit
+
+      - name: Build static assets
+        # Same reason as the e2e job: the Playwright webServer serves
+        # `.pages-dist`, so an unbuilt tree is a 404 and a webServer timeout.
+        env:
+          SITE_ORIGIN: ${{ vars.SITE_ORIGIN || vars.APP_BASE_URL || '' }}
+        run: npm run build
+
+      - name: Run WebKit chrome tests
+        # details markers and scrollbars differ between engines; the chrome
+        # behaviour is the part worth checking on a second engine.
+        run: npx playwright test chrome-tests.js --project="Mobile Safari" --timeout=120000 --workers=1
+
+  chrome:
+    # One of the two required PR checks. It also runs nightly, on manual
+    # branch dispatches, and on push to main (the merge commit needs its own
+    # checks because squash-merge creates a new commit).
+    if: (github.event_name == 'pull_request' || github.event_name == 'push' || github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && !inputs.deploy_only
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Check out repo
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up Node
+        uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: package-lock.json
+
+      - name: Install dependencies
+        run: npm ci --ignore-scripts
+
+      - name: Read the Playwright version
+        id: playwright-version
+        run: |
+          version=$(node -p "require('./package-lock.json').packages['node_modules/playwright'].version")
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+      - name: Cache Playwright Chromium
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+        with:
+          path: ~/.cache/ms-playwright
+          # The Playwright package version pins the Chromium revision. A new
+          # version is a cache miss, so a stale browser is never restored.
+          key: ${{ runner.os }}-playwright-chromium-${{ steps.playwright-version.outputs.version }}
+
+      - name: Install Chromium
+        # On a cache hit Playwright skips the browser download; on a miss or a
+        # partial cache it repairs the install. --with-deps still installs the
+        # system libraries that are not part of the browser cache.
+        run: npx playwright install --with-deps chromium
+
+      - name: Build static assets
+        # /data/search_fallback.json is generated by the build, so the link
+        # checker must run against the built tree rather than the source tree.
+        run: npm run build
+
+      - name: Report bundle sizes
+        # A per-PR record of what the build actually ships. The Lighthouse
+        # budgets are absolute; this makes a regression visible in the diff of
+        # the job summary even when the lab score still passes.
+        run: |
+          {
+            echo "### Bundle sizes"
+            echo ""
+            echo '```'
+            du -sb .pages-dist/scripts .pages-dist/styles .pages-dist/fonts .pages-dist/data \
+              | sort -k2
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Check internal links and header layout
+        # Link targets and the header-height invariant need the site served by
+        # the same static layer production uses.
+        run: |
+          # Retry wrapper for flaky CI infrastructure
+          for attempt in 1 2 3; do
+            npx --no-install wrangler pages dev .pages-dist --port 8795 --binding CF_PAGES_BRANCH=main > /tmp/wrangler-chrome.log 2>&1 &
+            server_pid=$!
+            trap 'kill $server_pid 2>/dev/null || true' EXIT
+            for i in $(seq 1 90); do
+              if curl -fsS http://127.0.0.1:8795/ > /dev/null; then
+                node tools/qa/check-links.mjs --base http://127.0.0.1:8795 &&
+                node tools/qa/check-chrome-layout.mjs --base http://127.0.0.1:8795 &&
+                E2E_BASE_URL=http://127.0.0.1:8795 npx playwright test a11y-interaction-tests.js --project=chromium --grep "axe" --workers=1
+                kill $server_pid 2>/dev/null || true
+                exit $?
+              fi
+              sleep 2
+            done
+            kill $server_pid 2>/dev/null || true
+            echo "Attempt $attempt failed, retrying..." >&2
+            sleep 10
+          done
+          cat /tmp/wrangler-chrome.log
+          exit 1
+
+  deploy:
+    name: Deploy production (main only)
+    # Direct upload replaces the Cloudflare Git integration. A push to main is
+    # the deploy event: its PR already passed the required `test` and `chrome`
+    # checks, so the fast test job is the only gate needed here. Branch
+    # protection enforces both checks on the PR; main-only dispatches stay on
+    # the same fast path.
+    #
+    # A data publish dispatches deploy_only after its PR merged. That PR ran
+    # `test` and `chrome` on the same tree, so the main test job is a duplicate;
+    # this path skips it and builds the artifact here. A normal push still waits
+    # for `test` and deploys its artifact. The deploy guard (artifact compare,
+    # smoke, canary) is unchanged on both paths.
+    needs: [test]
+    if: always() && (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main' && (inputs.deploy_only || needs.test.result == 'success')
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - name: Check out repo
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up Node
+        uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: package-lock.json
+
+      - name: Install Node dependencies
+        # Wrangler bundles the Pages Functions at upload time and resolves
+        # their runtime imports from node_modules (web-push, cheerio, xlsx,
+        # pdfjs-dist, tesseract.js and canvas). The artifact is only the
+        # static tree, so the deploy job needs the lockfile install too.
+        run: npm ci --ignore-scripts
+
+      - name: Build static assets for a data publish
+        # deploy_only has no test job and therefore no uploaded artifact. The
+        # data publisher refreshes generated files before its PR, so this build
+        # uses the merged tree directly.
+        if: inputs.deploy_only
+        env:
+          SITE_ORIGIN: ${{ vars.SITE_ORIGIN || vars.APP_BASE_URL || '' }}
+        run: npm run build
+
+      - name: Download built site
+        if: ${{ !inputs.deploy_only }}
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: pages-dist
+          path: .pages-dist
+
+      - name: Align the CSP style hashes with the tree being deployed
+        # The hash list lives in functions/_lib/http/_csp-inline-style.js, which the build
+        # regenerates locally but CI never commits. The deploy job checks out a
+        # fresh tree, so without this step the router ships the previous build's
+        # hashes and every page with an inlined stylesheet loses its CSS
+        # (40 pages did, 2026-12-03). The artifact's _headers is the same build
+        # as its HTML, so take the list from there and verify every page against
+        # it before uploading.
+        run: node tools/build/csp-inline-styles.mjs --dist .pages-dist --write-module functions/_lib/http/_csp-inline-style.js
+
+      - name: Deploy to Cloudflare Pages
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID || vars.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          set -euo pipefail
+          if [ -z "${CLOUDFLARE_API_TOKEN:-}" ] || [ -z "${CLOUDFLARE_ACCOUNT_ID:-}" ]; then
+            echo "::error::CI deploy needs CLOUDFLARE_API_TOKEN (Pages:Edit) and CLOUDFLARE_ACCOUNT_ID as a repository secret or variable."
+            exit 1
+          fi
+          # Pin the uploader. npx otherwise resolves the latest release at run
+          # time, so a new Wrangler major could break production uploads with no
+          # repository change. 4.170.0 completed the last successful deploy.
+          npx --no-install wrangler pages deploy .pages-dist \
+            --project-name=irishvisaupdatetracker \
+            --branch=main \
+            --commit-dirty=true
+
+      - name: Prepare IndexNow state path
+        run: mkdir -p .cache && touch .cache/indexnow-state.json
+
+      - name: Restore IndexNow state
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+        with:
+          path: .cache/indexnow-state.json
+          key: indexnow-state-${{ github.ref_name }}-${{ github.sha }}
+          restore-keys: |
+            indexnow-state-${{ github.ref_name }}-
+
+      - name: Seed IndexNow state from the checked-in baseline
+        run: |
+          if [ ! -s .cache/indexnow-state.json ] && [ -s .indexnow-state.json ]; then
+            cp .indexnow-state.json .cache/indexnow-state.json
+          fi
+
+      - name: Wait for production and compare artifacts
+        id: verify
+        env:
+          VERIFY_BASE_URL: ${{ vars.APP_BASE_URL || 'https://irishvisaupdatetracker.pages.dev' }}
+          VERIFY_COMMIT: ${{ github.sha }}
+        run: node tools/qa/verify-deploy.mjs
+
+      - name: Smoke-test production
+        if: steps.verify.outputs.superseded != 'true'
+        env:
+          SMOKE_BASE_URL: ${{ vars.APP_BASE_URL || 'https://irishvisaupdatetracker.pages.dev' }}
+          SMOKE_EXPECT_COMMIT: ${{ github.sha }}
+          SMOKE_CRON_SECRET: ${{ secrets.SCRAPER_CRON_SECRET }}
+        run: node tools/qa/smoke-deploy.mjs
+
+      # An independent canary for the rollback decision: the served build, a
+      # page, the search advert, the manifest and one asset the page references.
+      # A deploy that uploaded HTML without its bundle or data fails here.
+      - name: Canary the deployed tree
+        if: steps.verify.outputs.superseded != 'true'
+        env:
+          CANARY_BASE_URL: ${{ vars.APP_BASE_URL || 'https://irishvisaupdatetracker.pages.dev' }}
+          CANARY_EXPECT_COMMIT: ${{ github.sha }}
+        run: node tools/build/deploy-canary.mjs
+
+      - name: Announce new official files
+        if: steps.verify.outputs.superseded != 'true'
+        env:
+          OFFICIAL_FEED_BASE_URL: ${{ vars.APP_BASE_URL || 'https://irishvisaupdatetracker.pages.dev' }}
+          BROADCAST_SECRET: ${{ secrets.ALERTS_CRON_SECRET || secrets.SCRAPER_CRON_SECRET }}
+        run: node tools/ops/broadcast-official-feed.mjs
+
+      - name: Submit new or changed URLs to IndexNow
+        if: steps.verify.outputs.superseded != 'true'
+        env:
+          SITE_ORIGIN: ${{ vars.SITE_ORIGIN || vars.APP_BASE_URL || 'https://irishvisaupdatetracker.pages.dev' }}
+          INDEXNOW_STATE_FILE: .cache/indexnow-state.json
+        run: node tools/search/indexnow.mjs --send --changed

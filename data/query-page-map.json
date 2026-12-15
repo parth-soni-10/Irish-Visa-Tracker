@@ -1,0 +1,378 @@
+{
+  "generated_at": "2026-11-28T23:33:44.414Z",
+  "source": "search-console-2026-10-30_2026-11-26.csv",
+  "rows": 40,
+  "byPage": {
+    "/irish-visa-decisions-today": 3,
+    "/": 12,
+    "/new-delhi-visa-decisions": 13,
+    "/dublin-visa-decisions": 3,
+    "/vfs-tracking": 1,
+    "/stamp-1g-processing-dates": 3,
+    "/abuja-visa-decisions": 3,
+    "/abu-dhabi-visa-decisions": 1,
+    "/visa-processing-times": 1
+  },
+  "entries": [
+    {
+      "query": "ireland visa decisions today",
+      "clicks": 2,
+      "impressions": 236,
+      "ctr": 0.0084745763,
+      "position": 9.1313559322,
+      "suggestedPage": "/irish-visa-decisions-today",
+      "reason": "Recency intent"
+    },
+    {
+      "query": "ireland visa decision",
+      "clicks": 2,
+      "impressions": 223,
+      "ctr": 0.0089686099,
+      "position": 9.0582959641,
+      "suggestedPage": "/",
+      "reason": "General tracker intent"
+    },
+    {
+      "query": "ireland visa decisions",
+      "clicks": 0,
+      "impressions": 183,
+      "ctr": 0,
+      "position": 12.6174863388,
+      "suggestedPage": "/",
+      "reason": "General tracker intent"
+    },
+    {
+      "query": "visa decision ireland",
+      "clicks": 2,
+      "impressions": 131,
+      "ctr": 0.0152671756,
+      "position": 11.8015267176,
+      "suggestedPage": "/",
+      "reason": "General tracker intent"
+    },
+    {
+      "query": "irish visa decisions",
+      "clicks": 0,
+      "impressions": 65,
+      "ctr": 0,
+      "position": 19.8461538462,
+      "suggestedPage": "/",
+      "reason": "General tracker intent"
+    },
+    {
+      "query": "ireland visa tracking weekly decisions india",
+      "clicks": 2,
+      "impressions": 61,
+      "ctr": 0.0327868852,
+      "position": 14.606557377,
+      "suggestedPage": "/new-delhi-visa-decisions",
+      "reason": "New Delhi office intent"
+    },
+    {
+      "query": "visa decisions new delhi",
+      "clicks": 0,
+      "impressions": 46,
+      "ctr": 0,
+      "position": 6.3913043478,
+      "suggestedPage": "/new-delhi-visa-decisions",
+      "reason": "New Delhi office intent"
+    },
+    {
+      "query": "irish visa decision",
+      "clicks": 0,
+      "impressions": 43,
+      "ctr": 0,
+      "position": 13.6279069767,
+      "suggestedPage": "/",
+      "reason": "General tracker intent"
+    },
+    {
+      "query": "ireland visa decision new delhi",
+      "clicks": 0,
+      "impressions": 40,
+      "ctr": 0,
+      "position": 8.6,
+      "suggestedPage": "/new-delhi-visa-decisions",
+      "reason": "New Delhi office intent"
+    },
+    {
+      "query": "ireland visa decisions delhi",
+      "clicks": 2,
+      "impressions": 38,
+      "ctr": 0.0526315789,
+      "position": 9,
+      "suggestedPage": "/",
+      "reason": "General tracker intent"
+    },
+    {
+      "query": "ireland visa decisions india",
+      "clicks": 0,
+      "impressions": 33,
+      "ctr": 0,
+      "position": 10.5454545455,
+      "suggestedPage": "/new-delhi-visa-decisions",
+      "reason": "New Delhi office intent"
+    },
+    {
+      "query": "irish visa decisions delhi",
+      "clicks": 0,
+      "impressions": 28,
+      "ctr": 0,
+      "position": 9.4642857143,
+      "suggestedPage": "/",
+      "reason": "General tracker intent"
+    },
+    {
+      "query": "visa decisions ireland india",
+      "clicks": 0,
+      "impressions": 27,
+      "ctr": 0,
+      "position": 9.2222222222,
+      "suggestedPage": "/new-delhi-visa-decisions",
+      "reason": "New Delhi office intent"
+    },
+    {
+      "query": "ireland embassy india visa decision",
+      "clicks": 0,
+      "impressions": 25,
+      "ctr": 0,
+      "position": 12.16,
+      "suggestedPage": "/new-delhi-visa-decisions",
+      "reason": "New Delhi office intent"
+    },
+    {
+      "query": "irish embassy new delhi visa decisions",
+      "clicks": 0,
+      "impressions": 24,
+      "ctr": 0,
+      "position": 5.375,
+      "suggestedPage": "/new-delhi-visa-decisions",
+      "reason": "New Delhi office intent"
+    },
+    {
+      "query": "irish visa decisions new delhi",
+      "clicks": 0,
+      "impressions": 24,
+      "ctr": 0,
+      "position": 6,
+      "suggestedPage": "/new-delhi-visa-decisions",
+      "reason": "New Delhi office intent"
+    },
+    {
+      "query": "ireland visa decisions new delhi",
+      "clicks": 2,
+      "impressions": 22,
+      "ctr": 0.0909090909,
+      "position": 8.2272727273,
+      "suggestedPage": "/new-delhi-visa-decisions",
+      "reason": "New Delhi office intent"
+    },
+    {
+      "query": "ireland visa tracking",
+      "clicks": 11,
+      "impressions": 18,
+      "ctr": 0.6111111111,
+      "position": 43,
+      "suggestedPage": "/",
+      "reason": "General tracker intent"
+    },
+    {
+      "query": "visa decision ireland new delhi",
+      "clicks": 0,
+      "impressions": 16,
+      "ctr": 0,
+      "position": 9.0625,
+      "suggestedPage": "/new-delhi-visa-decisions",
+      "reason": "New Delhi office intent"
+    },
+    {
+      "query": "visa decisions ireland new delhi",
+      "clicks": 0,
+      "impressions": 12,
+      "ctr": 0,
+      "position": 7.5,
+      "suggestedPage": "/new-delhi-visa-decisions",
+      "reason": "New Delhi office intent"
+    },
+    {
+      "query": "dublin visa decisions",
+      "clicks": 0,
+      "impressions": 11,
+      "ctr": 0,
+      "position": 19.2727272727,
+      "suggestedPage": "/dublin-visa-decisions",
+      "reason": "Dublin office intent"
+    },
+    {
+      "query": "new delhi ireland visa decisions",
+      "clicks": 0,
+      "impressions": 9,
+      "ctr": 0,
+      "position": 6.4444444444,
+      "suggestedPage": "/new-delhi-visa-decisions",
+      "reason": "New Delhi office intent"
+    },
+    {
+      "query": "visa decisions delhi",
+      "clicks": 0,
+      "impressions": 5,
+      "ctr": 0,
+      "position": 5.8,
+      "suggestedPage": "/",
+      "reason": "General tracker intent"
+    },
+    {
+      "query": "ireland vfs tracking",
+      "clicks": 0,
+      "impressions": 5,
+      "ctr": 0,
+      "position": 73,
+      "suggestedPage": "/vfs-tracking",
+      "reason": "VFS tracking intent"
+    },
+    {
+      "query": "stamp 1g visa decisions",
+      "clicks": 1,
+      "impressions": 3,
+      "ctr": 0.3333333333,
+      "position": 5,
+      "suggestedPage": "/stamp-1g-processing-dates",
+      "reason": "Stamp 1G intent"
+    },
+    {
+      "query": "new delhi visa decisions",
+      "clicks": 0,
+      "impressions": 3,
+      "ctr": 0,
+      "position": 6.3333333333,
+      "suggestedPage": "/new-delhi-visa-decisions",
+      "reason": "New Delhi office intent"
+    },
+    {
+      "query": "track irish visa application",
+      "clicks": 0,
+      "impressions": 3,
+      "ctr": 0,
+      "position": 60.3333333333,
+      "suggestedPage": "/",
+      "reason": "General tracker intent"
+    },
+    {
+      "query": "stamp 1g visa decisions",
+      "clicks": 1,
+      "impressions": 3,
+      "ctr": 0.3333333333,
+      "position": 5,
+      "suggestedPage": "/stamp-1g-processing-dates",
+      "reason": "Stamp 1G intent"
+    },
+    {
+      "query": "ireland visa decisions today india",
+      "clicks": 0,
+      "impressions": 3,
+      "ctr": 0,
+      "position": 9.3333333333,
+      "suggestedPage": "/irish-visa-decisions-today",
+      "reason": "Recency intent"
+    },
+    {
+      "query": "abuja visa decisions ireland",
+      "clicks": 0,
+      "impressions": 2,
+      "ctr": 0,
+      "position": 68.5,
+      "suggestedPage": "/abuja-visa-decisions",
+      "reason": "Abuja office intent"
+    },
+    {
+      "query": "irish visa decisions abu dhabi",
+      "clicks": 0,
+      "impressions": 2,
+      "ctr": 0,
+      "position": 29,
+      "suggestedPage": "/abu-dhabi-visa-decisions",
+      "reason": "Abu Dhabi office intent"
+    },
+    {
+      "query": "irish visa application status",
+      "clicks": 0,
+      "impressions": 2,
+      "ctr": 0,
+      "position": 43,
+      "suggestedPage": "/",
+      "reason": "General tracker intent"
+    },
+    {
+      "query": "irish visa application tracking",
+      "clicks": 0,
+      "impressions": 2,
+      "ctr": 0,
+      "position": 57.5,
+      "suggestedPage": "/",
+      "reason": "General tracker intent"
+    },
+    {
+      "query": "abuja visa decisions",
+      "clicks": 0,
+      "impressions": 1,
+      "ctr": 0,
+      "position": 42,
+      "suggestedPage": "/abuja-visa-decisions",
+      "reason": "Abuja office intent"
+    },
+    {
+      "query": "visa decisions ireland abuja",
+      "clicks": 0,
+      "impressions": 1,
+      "ctr": 0,
+      "position": 6,
+      "suggestedPage": "/abuja-visa-decisions",
+      "reason": "Abuja office intent"
+    },
+    {
+      "query": "visa decision dublin",
+      "clicks": 0,
+      "impressions": 1,
+      "ctr": 0,
+      "position": 9,
+      "suggestedPage": "/dublin-visa-decisions",
+      "reason": "Dublin office intent"
+    },
+    {
+      "query": "visa processing times ireland",
+      "clicks": 0,
+      "impressions": 1,
+      "ctr": 0,
+      "position": 63,
+      "suggestedPage": "/visa-processing-times",
+      "reason": "Processing-time intent"
+    },
+    {
+      "query": "track stamp 1g application",
+      "clicks": 0,
+      "impressions": 1,
+      "ctr": 0,
+      "position": 9,
+      "suggestedPage": "/stamp-1g-processing-dates",
+      "reason": "Stamp 1G intent"
+    },
+    {
+      "query": "ireland visa decisions today dublin",
+      "clicks": 0,
+      "impressions": 1,
+      "ctr": 0,
+      "position": 8,
+      "suggestedPage": "/irish-visa-decisions-today",
+      "reason": "Recency intent"
+    },
+    {
+      "query": "visa decisions ireland dublin",
+      "clicks": 0,
+      "impressions": 1,
+      "ctr": 0,
+      "position": 9,
+      "suggestedPage": "/dublin-visa-decisions",
+      "reason": "Dublin office intent"
+    }
+  ]
+}

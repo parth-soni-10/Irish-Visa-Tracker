@@ -1,0 +1,213 @@
+/**
+ * Data publication contract.
+ *
+ * Every workflow that changes data/ must go through the protected-main PR
+ * publisher. Direct pushes fail branch protection because the required PR
+ * checks are missing, which loses observations. Pin the publisher and the
+ * approval/merge/deploy steps here; each workflow serializes only its own runs
+ * so GitHub cannot replace a pending run from another schedule.
+ */
+import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { test } from 'node:test';
+import { fileURLToPath } from 'node:url';
+
+const root = new URL('../', import.meta.url);
+const workflows = new URL('.github/workflows/', root);
+const script = fs.readFileSync(new URL('tools/ops/publish-data-pr.sh', root), 'utf8');
+
+const DATA_WORKFLOWS = [
+  'scrape.yml',
+  'track_1g.yml',
+  'track_permits.yml',
+  'source-health.yml',
+  'monitor.yml',
+];
+
+test('every data writer publishes through the checked PR helper', () => {
+  for (const name of DATA_WORKFLOWS) {
+    const body = fs.readFileSync(new URL(name, workflows), 'utf8');
+    assert.match(body, /tools\/ops\/publish-data-pr\.sh/, `${name} must use the protected publisher`);
+    assert.doesNotMatch(body, /git push|git commit/, `${name} must not bypass branch protection`);
+    assert.match(body, /group:\s*data-writer-/, `${name} must serialize its own data writes`);
+    assert.doesNotMatch(body, /group:\s*main-data-writer/, `${name} must not share a cross-workflow lock`);
+    assert.match(body, /pull-requests:\s*write/, `${name} needs pull-requests: write`);
+    assert.match(body, /actions:\s*write/, `${name} needs actions: write`);
+  }
+});
+
+test('every reliability writer regenerates derived files before publishing', () => {
+  // The build regenerates stream-freshness.json and run-slo.json from the
+  // attempt ledger. A workflow that publishes only its raw data leaves the
+  // build-clean gate with a diff it can never clear, which blocked the 1G and
+  // permit observations on 6 December 2026.
+  for (const name of ['track_1g.yml', 'track_permits.yml', 'source-health.yml']) {
+    const body = fs.readFileSync(new URL(name, workflows), 'utf8');
+    // Each workflow must run rebuild:pages and build before publishing,
+    // so the data PR includes the regenerated derived files.
+    assert.match(body, /npm run rebuild:pages/, `${name} must regenerate derived pages`);
+    assert.match(body, /npm run build/, `${name} must build static assets`);
+    assert.match(body, /publish-data-pr\.sh/, `${name} must publish through the protected gate`);
+  }
+
+  const sourceHealth = fs.readFileSync(new URL('source-health.yml', workflows), 'utf8');
+  assert.match(
+    sourceHealth,
+    /Refresh reliability state[\s\S]*?node tools\/data\/reliability\.mjs --write/,
+    'source-health must rebuild reliability state after the probe',
+  );
+  assert.match(sourceHealth, /workflow_dispatch:[\s\S]*?job:/, 'source-health must let a dispatch select one job');
+  assert.match(sourceHealth, /inputs\.job == 'probe'/, 'the probe must still run on dispatch');
+
+  const track1g = fs.readFileSync(new URL('track_1g.yml', workflows), 'utf8');
+  assert.match(track1g, /--manual-run-date/, 'manual 1G observations must be able to target a reviewed day');
+  assert.match(track1g, /id: manual/, 'the manual step must expose its outcome');
+  assert.match(
+    track1g,
+    /Publish updated history[\s\S]*?steps\.skip\.outputs\.present == 'true'/,
+    'a recorded skipped attempt must be published even without a data diff',
+  );
+});
+
+test('the publisher refreshes before the first push and syncs again after the PR', () => {
+  assert.match(script, /git merge --no-commit --no-ff origin\/main/);
+  assert.match(script, /node tools\/build\/generated-in-step\.mjs --write/);
+  assert.match(script, /git checkout --theirs/);
+  assert.match(script, /tools\/build\/generated-paths\.mjs/);
+  assert.match(script, /--unshallow/);
+  assert.match(script, /stage_generated/);
+  assert.match(script, /git add -- "\$@"[\s\S]*stage_generated/);
+  assert.match(script, /git diff --quiet origin\/main -- "\$@"/);
+  assert.match(script, /git commit -m "\$message"[\s\S]*data_refreshed=false[\s\S]*refresh_generated[\s\S]*git commit --amend --no-edit/);
+  assert.match(script, /if ! sync_main_and_refresh "" "\$data_refreshed"; then[\s\S]*publish_branch/);
+  assert.match(script, /publish_branch\(\) \{[\s\S]*git push origin[\s\S]*gh pr create/);
+  assert.match(script, /sync_main_and_refresh "" "\$data_refreshed"/);
+  assert.match(script, /No data changes remain after syncing main/);
+  assert.match(script, /gh pr close/);
+  assert.match(script, /main advanced; merging it/);
+  assert.match(script, /sync_main_and_refresh force/);
+  assert.match(script, /branch_touches_data/);
+  assert.match(script, /needs_refresh/);
+  assert.match(script, /git merge-base --is-ancestor origin\/main HEAD[\s\S]*needs_refresh[\s\S]*refresh_generated/);
+  assert.match(script, /Refresh generated files before the data PR checks/);
+  assert.match(script, /MERGE_HEAD/);
+  assert.doesNotMatch(script, /gh pr update-branch/);
+});
+
+test('a README refresh failure stops the publisher with its output visible', () => {
+  assert.match(script, /^node tools\/lib\/readme-facts\.mjs --write$/m);
+  assert.doesNotMatch(script, /readme-facts\.mjs --write[^\n]*(?:\|\||>\s*\/dev\/null|2>&1)/,
+    'the README refresh must not hide its output or ignore a failure');
+  assert.doesNotMatch(script, /git add README\.md \|\| true/);
+});
+
+test('generated refresh never stages an untracked raw artifact', () => {
+  const refresh = script.slice(script.indexOf('refresh_generated()'), script.indexOf('# actions/checkout'));
+  assert.doesNotMatch(refresh, /git add -A/, 'the refresh must leave raw untracked files unstaged');
+  assert.match(script, /node tools\/build\/generated-paths\.mjs "\$file"/);
+});
+
+test('stage_generated stages rebuilt output and leaves an untracked source artifact', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'publish-stage-'));
+  try {
+    fs.mkdirSync(path.join(dir, 'tools', 'build'), { recursive: true });
+    fs.mkdirSync(path.join(dir, 'data', 'source-artifacts', 'new-delhi'), { recursive: true });
+    fs.copyFileSync(
+      fileURLToPath(new URL('../tools/build/generated-paths.mjs', import.meta.url)),
+      path.join(dir, 'tools', 'build/generated-paths.mjs'),
+    );
+    const git = (...args) => execFileSync('git', args, { cwd: dir, encoding: 'utf8' });
+    git('init', '-q');
+    git('config', 'user.email', 'test@example.com');
+    git('config', 'user.name', 'Test');
+    fs.writeFileSync(path.join(dir, 'status.html'), 'old status');
+    fs.writeFileSync(path.join(dir, 'data', 'stamp_1g.json'), '[]\n');
+    git('add', '.');
+    git('commit', '-qm', 'base');
+
+    fs.writeFileSync(path.join(dir, 'status.html'), 'rebuilt status');
+    fs.writeFileSync(path.join(dir, 'data', 'stamp_1g.json'), '[{"date":"2026-12-07"}]\n');
+    fs.writeFileSync(path.join(dir, 'data', 'source-artifacts', 'new-delhi', 'report.xlsx'), 'raw evidence');
+    git('add', 'data/stamp_1g.json');
+
+    const definition = script.match(/stage_generated\(\) \{[\s\S]*?\n\}/)[0];
+    execFileSync('bash', ['-c', `${definition}\nstage_generated`], { cwd: dir, stdio: 'pipe' });
+
+    const staged = git('diff', '--cached', '--name-only');
+    assert.match(staged, /status\.html/, 'the regenerated page must be staged');
+    assert.match(staged, /data\/stamp_1g\.json/, 'the named raw observation stays staged');
+    assert.doesNotMatch(staged, /source-artifacts/, 'an untracked source artifact must stay out of the PR');
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('the publisher approves, checks, merges and deploys', () => {
+  assert.match(script, /gh pr create/);
+  assert.match(script, /actions\/runs\/\$run_id\/approve/);
+  assert.match(script, /queued\//);
+  assert.match(script, /gh run watch[\s\S]*--exit-status/);
+  assert.match(script, /gh pr merge[\s\S]*--squash/);
+  assert.match(script, /gh workflow run Tests[\s\S]*--ref main[\s\S]*-f deploy_only=true/);
+  assert.match(script, /gh run list[\s\S]*--event pull_request[\s\S]*--commit/);
+  assert.doesNotMatch(script, /dispatch_tests|data_pr/);
+  assert.match(script, /main advanced/);
+  assert.match(script, /gh pr comment "\$pr_number"/);
+});
+
+test('a transient API error while watching the Tests gate does not strand the data', () => {
+  // `gh run watch` polls the job list. A 502 exits non-zero with no test
+  // result: on 2026-12-08 that failed the source-health publish while its
+  // chrome job later passed, and PR #332 stayed open. The publisher must
+  // re-read the conclusion and only a real failure may stop the publish.
+  assert.match(script, /run_conclusion\(\) \{/);
+  assert.match(
+    script,
+    /run_conclusion\(\)[\s\S]*gh run view "\$run_id"[\s\S]*--json status,conclusion[\s\S]*seq 1 6/,
+    'the conclusion read must retry a transient API error',
+  );
+  const watch = script.slice(script.indexOf('if ! gh run watch'), script.indexOf('run_conclusion() {'));
+  assert.match(watch, /run_conclusion "\$run_id"/, 'a watch failure must re-read the conclusion');
+  assert.match(watch, /completed\/success\) return 0/, 'a green run must continue the publish');
+  assert.match(
+    watch,
+    /could not read the conclusion[\s\S]*return 0/,
+    'an unreadable run must hand the decision to branch protection, not drop the data',
+  );
+  assert.match(watch, /the Tests gate failed for run[\s\S]*exit 1/, 'a real failure still fails the publish');
+});
+
+test('the repository does not rely on an ineligible dispatch gate', () => {
+  const body = fs.readFileSync(new URL('test.yml', workflows), 'utf8');
+  assert.doesNotMatch(body, /data_pr/, 'workflow_dispatch checks never satisfy a PR required check');
+  assert.doesNotMatch(body, /inputs\.data_pr/, 'workflow_dispatch checks never satisfy a PR required check');
+});
+
+test('a data PR closed by a person exits cleanly without raising an alert', () => {
+  const closed = script.slice(
+    script.indexOf('if [[ "$pr_state" == "CLOSED" ]]'),
+    script.indexOf('if [[ "$pr_state" == "MERGED" ]]'),
+  );
+  assert.match(closed, /exit 0/, 'a deliberate human close must not fail the workflow or alert');
+  assert.doesNotMatch(closed, /exit 1/, 'a human close must not raise a failure alert');
+  assert.match(closed, /committed=false/, 'a closed PR did not publish');
+  assert.doesNotMatch(closed, /publish_complete=true/, 'a rejected PR is not a completed publish');
+  assert.doesNotMatch(closed, /break/, 'the loop must not continue as if the publish finished');
+});
+
+test('a blocked merge retries longer than a single quick check', () => {
+  assert.match(script, /MERGE_MAX_ATTEMPTS=(\d+)/);
+  assert.ok(Number(script.match(/MERGE_MAX_ATTEMPTS=(\d+)/)[1]) > 3, 'a blocked merge must retry more than three times');
+  assert.match(script, /MERGE_RETRY_SECONDS=(\d+)/);
+  assert.ok(Number(script.match(/MERGE_RETRY_SECONDS=(\d+)/)[1]) >= 30, 'the retry delay must be longer than ten seconds');
+  assert.match(script, /if \(\( merge_attempts >= MERGE_MAX_ATTEMPTS \)\); then/);
+  assert.match(script, /sleep "\$MERGE_RETRY_SECONDS"/);
+});
+
+test('retired direct-push examples are gone', () => {
+  assert.doesNotMatch(script, /git push origin main/);
+  assert.doesNotMatch(script, /git push\s*$/m);
+});

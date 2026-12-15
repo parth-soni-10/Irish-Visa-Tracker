@@ -1,0 +1,102 @@
+{
+  "generated_at": "2026-12-14T08:47:15.640Z",
+  "source": "data/data_manifest.json + data/embassy-*.json + the monthly aggregator",
+  "overall": {
+    "offices": 6,
+    "decisions": 62597,
+    "approved": 51988,
+    "refused": 10609,
+    "approval_rate": 83.1,
+    "statement": "The latest files from 6 offices contain 62,597 decisions: 51,988 approved and 10,609 refused (83.1% approved)."
+  },
+  "offices": [
+    {
+      "office": "new-delhi",
+      "name": "New Delhi",
+      "report_date": "2026-12-13",
+      "decisions": 46579,
+      "approved": 38968,
+      "refused": 7611,
+      "approval_rate": 83.7,
+      "source_url": "https://www.ireland.ie/en/india/newdelhi/services/visas/processing-times-and-decisions/",
+      "source_file": "https://www.ireland.ie/5449/20261213_NDVO_Visa_Decisions.ods",
+      "checksum": "da587c18fa9a1ad2",
+      "statement": "New Delhi published 46,579 decisions dated 2026-12-13: 38,968 approved and 7,611 refused (83.7% approved). Source: https://www.ireland.ie/5449/20261213_NDVO_Visa_Decisions.ods."
+    },
+    {
+      "office": "beijing",
+      "name": "Beijing",
+      "report_date": "2026-12-13",
+      "decisions": 15234,
+      "approved": 12641,
+      "refused": 2593,
+      "approval_rate": 83,
+      "source_url": "https://www.ireland.ie/en/china/beijing/services/visas/visa-decisions/",
+      "source_file": "https://www.ireland.ie/5448/Visa_decision_list_01_Jan_2026_to_13_Dec_2026.ods",
+      "checksum": "5b2339403367d9cf",
+      "statement": "Beijing published 15,234 decisions dated 2026-12-13: 12,641 approved and 2,593 refused (83.0% approved). Source: https://www.ireland.ie/5448/Visa_decision_list_01_Jan_2026_to_13_Dec_2026.ods."
+    },
+    {
+      "office": "abu-dhabi",
+      "name": "Abu Dhabi",
+      "report_date": "2026-12-11",
+      "decisions": 222,
+      "approved": 158,
+      "refused": 64,
+      "approval_rate": 71.2,
+      "source_url": "https://www.ireland.ie/en/uae/abudhabi/services/visas/weekly-decision-reports/",
+      "source_file": "https://www.ireland.ie/5444/Decisions_for_period_from_06-12-2026_to_11-12-2026.pdf",
+      "checksum": "bcd76aae23a10b1e",
+      "statement": "Abu Dhabi published 222 decisions dated 2026-12-11: 158 approved and 64 refused (71.2% approved). Source: https://www.ireland.ie/5444/Decisions_for_period_from_06-12-2026_to_11-12-2026.pdf."
+    },
+    {
+      "office": "abuja",
+      "name": "Abuja",
+      "report_date": "2026-12-06",
+      "decisions": 420,
+      "approved": 106,
+      "refused": 314,
+      "approval_rate": 25.2,
+      "source_url": "https://www.ireland.ie/en/nigeria/abuja/services/visas/weekly-decision-reports/",
+      "source_file": "https://www.ireland.ie/5436/ApplicationDecisionReport_22.11to06.12.pdf",
+      "checksum": "6ea2583d995be6df",
+      "statement": "Abuja published 420 decisions dated 2026-12-06: 106 approved and 314 refused (25.2% approved). Source: https://www.ireland.ie/5436/ApplicationDecisionReport_22.11to06.12.pdf."
+    },
+    {
+      "office": "ankara",
+      "name": "Ankara",
+      "report_date": "2026-12-06",
+      "decisions": 132,
+      "approved": 113,
+      "refused": 19,
+      "approval_rate": 85.6,
+      "source_url": "https://www.ireland.ie/en/turkiye/ankara/services/visas/weekly-decision-report/",
+      "source_file": "https://www.ireland.ie/5441/Ankara_Visa_Decisions_28_November_2026_to_06_December_2026.pdf",
+      "checksum": "9bf4ba2780141181",
+      "statement": "Ankara published 132 decisions dated 2026-12-06: 113 approved and 19 refused (85.6% approved). Source: https://www.ireland.ie/5441/Ankara_Visa_Decisions_28_November_2026_to_06_December_2026.pdf."
+    },
+    {
+      "office": "dublin",
+      "name": "Dublin",
+      "report_date": "2026-12-09",
+      "decisions": 10,
+      "approved": 2,
+      "refused": 8,
+      "approval_rate": 20,
+      "source_url": "https://www.irishimmigration.ie/visa-decisions/",
+      "source_file": "https://www.irishimmigration.ie/visa-decisions/",
+      "checksum": "bcefedf1a39f8722",
+      "statement": "Dublin published 10 decisions dated 2026-12-09: 2 approved and 8 refused (20.0% approved). Source: https://www.irishimmigration.ie/visa-decisions/."
+    }
+  ],
+  "monthly": {
+    "month": "2026-12",
+    "label": "December 2026",
+    "total": 847,
+    "approved": 436,
+    "refused": 411,
+    "approval_rate": 51.5,
+    "statement": "December 2026 has 847 dated decisions in the published files: 436 approved and 411 refused (51.5% approved)."
+  },
+  "disclaimer": "Each statement is a restatement of the cited file. It is not a prediction and not legal advice."
+}

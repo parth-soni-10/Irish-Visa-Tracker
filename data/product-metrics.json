@@ -1,0 +1,34 @@
+{
+  "generated_at": "2026-12-05T13:29:41.318Z",
+  "status": "insufficient",
+  "window": {
+    "events": 0,
+    "sessions": 0
+  },
+  "metrics": {
+    "status": "insufficient",
+    "sessions": 0,
+    "starts": 0,
+    "counts": {},
+    "no_result_sessions": 0,
+    "recovered_no_result": 0,
+    "recovery_rate": null,
+    "abandoned": 0,
+    "abandonment_rate": null,
+    "time_to_result": {
+      "samples": 0,
+      "p50_seconds": null,
+      "p95_seconds": null
+    },
+    "alert_prompt_variant": {
+      "a": 0,
+      "b": 0
+    },
+    "minimum_note": "A rate over fewer than 10 sessions is a direction, not a result."
+  },
+  "week_over_week": {
+    "rows": [],
+    "drops": []
+  },
+  "note": "Derived from privacy-light conversion events. No IP, cookie, email or free text."
+}

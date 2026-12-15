@@ -1,0 +1,96 @@
+/* Load the homepage's optional runtime after the first paint.
+ *
+ * Analytics charts, push subscriptions, schema refresh, service-worker
+ * registration and the state observers are not needed to render or use the
+ * tracker. The build folds them into /scripts/index-deferred.js and this tiny
+ * loader requests that file once the page has finished loading.
+ *
+ * The build also splits the inlined stylesheet: rules that style a tab surface
+ * no static shell renders (results, history, saved, alerts, tools) are written
+ * to a hashed stylesheet and linked from data-late-css on <html>. Those rules
+ * are only needed after an interaction, so they arrive after first paint. */
+(function () {
+  'use strict';
+
+  var started = false;
+
+  function load() {
+    if (started) return;
+    // In local development the source document already includes each optional
+    // script, so there is no generated bundle to fetch.
+    if (document.querySelector('script[data-deferred]')) return;
+    started = true;
+
+    var late = document.documentElement.getAttribute('data-late-css');
+    if (late) {
+      var extras = document.createElement('link');
+      extras.rel = 'stylesheet';
+      extras.href = late;
+      document.head.appendChild(extras);
+    }
+
+    var style = document.createElement('link');
+    style.rel = 'stylesheet';
+    style.href = '/styles/index-deferred.css';
+    document.head.appendChild(style);
+
+    var script = document.createElement('script');
+    script.src = '/scripts/index-deferred.js';
+    script.async = false;
+    script.onerror = function () {
+      // A failed optional bundle must not break the core tracker.
+      if (window.console && window.console.warn) {
+        window.console.warn('[tracker] optional scripts could not be loaded');
+      }
+    };
+    document.body.appendChild(script);
+  }
+
+  // The served HTML ships the core bundle as an inert data block
+  // (type="text/plain"), so the browser does not request it before the first
+  // paint. Every request that completes before the largest contentful paint is
+  // render-blocking work on a slow device, which is why /visa measured a
+  // simulated LCP of ~2.7 s even though its shell paints in under 600 ms.
+  // Swap the real script in as soon as the first contentful paint happened.
+  function startCore() {
+    var inert = document.querySelector('script[data-bundle-late]');
+    if (!inert) return;
+    var script = document.createElement('script');
+    script.src = inert.getAttribute('src');
+    script.defer = true;
+    inert.parentNode.replaceChild(script, inert);
+  }
+
+  // Run once the first paint is on screen. A hidden tab or a blocked observer
+  // must not leave the tracker without its runtime, so a timer is the floor.
+  function afterFirstPaint(callback) {
+    var done = false;
+    function run() {
+      if (done) return;
+      done = true;
+      callback();
+    }
+    try {
+      if (window.PerformanceObserver) {
+        var observer = new PerformanceObserver(function (list) {
+          var entries = list.getEntries();
+          for (var i = 0; i < entries.length; i++) {
+            if (entries[i].name === 'first-contentful-paint') {
+              observer.disconnect();
+              window.requestAnimationFrame(run);
+              return;
+            }
+          }
+        });
+        observer.observe({ type: 'paint', buffered: true });
+      }
+    } catch (error) { /* fall through to the timer */ }
+    window.setTimeout(run, 1200);
+  }
+
+  afterFirstPaint(function () {
+    startCore();
+    if (document.readyState === 'complete') load();
+    else window.addEventListener('load', load, { once: true });
+  });
+})();

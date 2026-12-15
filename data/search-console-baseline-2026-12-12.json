@@ -1,0 +1,103 @@
+{
+  "collected_at": "2026-12-12",
+  "property": "https://irishvisaupdatetracker.pages.dev/",
+  "report": "Google Search Console Performance, Search results, web, page filter per URL, 28 days",
+  "window": {
+    "start": "2026-11-13",
+    "end": "2026-12-10",
+    "days": 28
+  },
+  "compare_with": "The same report and page filters over a fresh 28-day window in two weeks. Do not read a position change as a ranking gain.",
+  "pages": [
+    {
+      "page": "New Delhi office",
+      "url": "https://irishvisaupdatetracker.pages.dev/new-delhi-visa-decisions",
+      "clicks": null,
+      "impressions": null,
+      "ctr": null,
+      "average_position": null,
+      "note": "GSC returned no page row for this URL in the window."
+    },
+    {
+      "page": "Beijing office",
+      "url": "https://irishvisaupdatetracker.pages.dev/beijing-visa-decisions",
+      "clicks": null,
+      "impressions": null,
+      "ctr": null,
+      "average_position": null,
+      "note": "GSC returned no page row for this URL in the window."
+    },
+    {
+      "page": "Abu Dhabi office",
+      "url": "https://irishvisaupdatetracker.pages.dev/abu-dhabi-visa-decisions",
+      "clicks": null,
+      "impressions": null,
+      "ctr": null,
+      "average_position": null,
+      "note": "GSC returned no page row for this URL in the window."
+    },
+    {
+      "page": "Abuja office",
+      "url": "https://irishvisaupdatetracker.pages.dev/abuja-visa-decisions",
+      "clicks": null,
+      "impressions": null,
+      "ctr": null,
+      "average_position": null,
+      "note": "GSC returned no page row for this URL in the window."
+    },
+    {
+      "page": "Ankara office",
+      "url": "https://irishvisaupdatetracker.pages.dev/ankara-visa-decisions",
+      "clicks": null,
+      "impressions": null,
+      "ctr": null,
+      "average_position": null,
+      "note": "GSC returned no page row for this URL in the window."
+    },
+    {
+      "page": "Dublin office",
+      "url": "https://irishvisaupdatetracker.pages.dev/dublin-visa-decisions",
+      "clicks": 13,
+      "impressions": 493,
+      "ctr": 0.02636916835699797,
+      "average_position": 12.383367139959432,
+      "note": "GSC page row."
+    },
+    {
+      "page": "India",
+      "url": "https://irishvisaupdatetracker.pages.dev/india-visa-decisions",
+      "clicks": null,
+      "impressions": null,
+      "ctr": null,
+      "average_position": null,
+      "note": "GSC returned no page row for this URL in the window; the page was published on 2026-12-12."
+    },
+    {
+      "page": "Nigeria",
+      "url": "https://irishvisaupdatetracker.pages.dev/nigeria-visa-decisions",
+      "clicks": null,
+      "impressions": null,
+      "ctr": null,
+      "average_position": null,
+      "note": "GSC returned no page row for this URL in the window; the page was published on 2026-12-12."
+    },
+    {
+      "page": "Pakistan",
+      "url": "https://irishvisaupdatetracker.pages.dev/pakistan-visa-decisions",
+      "clicks": null,
+      "impressions": null,
+      "ctr": null,
+      "average_position": null,
+      "note": "GSC returned no page row for this URL in the window; the page was published on 2026-12-12."
+    },
+    {
+      "page": "South Africa",
+      "url": "https://irishvisaupdatetracker.pages.dev/south-africa-visa-decisions",
+      "clicks": null,
+      "impressions": null,
+      "ctr": null,
+      "average_position": null,
+      "note": "GSC returned no page row for this URL in the window; the page was published on 2026-12-12."
+    }
+  ]
+}

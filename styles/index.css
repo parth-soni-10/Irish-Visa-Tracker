@@ -1,0 +1,4525 @@
+/* Both faces are self-hosted variable fonts, so nothing in this file
+           reaches a third party at runtime and the CSP needs no font origin. */
+        /* Inter, self-hosted. One variable file covers 400-800; it is split
+           into the two subsets this site can use, and the unicode-range values
+           are the ones Google served - keeping them means a glyph outside them
+           falls through to the system stack instead of rendering .notdef. */
+        @font-face { font-family: 'Inter'; src: url('/fonts/inter-latin.woff2') format('woff2'); font-weight: 400 800; font-display: swap; font-style: normal;
+            unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+        @font-face { font-family: 'Inter'; src: url('/fonts/inter-latin-ext.woff2') format('woff2'); font-weight: 400 800; font-display: swap; font-style: normal;
+            unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+        #visa-dash * { box-sizing: border-box; }
+        #visa-dash {
+            /* Single green accent (the brand "approved" color) on slate
+               neutrals. Green/red/amber are semantic data states, so they
+               stay for status only - decoration uses the one accent. */
+            --ink: #333333;
+            --ink-soft: #5b6572;
+            --ink-muted: #5b6572;
+            --surface: #ffffff;
+            --surface-raised: #f8fafc;
+            --surface-hover: #f1f5f9;
+            --border: #e2e8f0;
+            --border-strong: #cbd5e1;
+            --green: #047857;
+            --green-deep: #047857;
+            --green-deeper: #065f46;
+            --green-light: #10b981;
+            --green-soft: #dcfce7;
+            --green-text: #166534;
+            --amber: #d97706;
+            --amber-soft: #fef3c7;
+            --amber-text: #92400e;
+            --red: #dc2626;
+            --red-soft: #fee2e2;
+            --red-text: #991b1b;
+            /* Radius scale: 14px containers, 6px controls, 999px pills. */
+            --r-container: 14px;
+            --r-control: 6px;
+            --r-inner-radius: 4px;
+            font-family: "Inter", "Inter Fallback", -apple-system, "Segoe UI", Helvetica, Arial, sans-serif;
+            background: var(--surface);
+            color: var(--ink);
+            min-height: 100vh;
+            padding: 24px;
+            /* Page-level backstop against horizontal overflow (clip, not
+               hidden, so sticky table headers keep working). */
+            overflow-x: clip;
+            color-scheme: light;
+            -webkit-font-smoothing: antialiased;
+        }
+        #visa-dash .mono { font-family: ui-monospace, "SF Mono", Consolas, Menlo, monospace; font-variant-numeric: tabular-nums; }
+        /* Pre-hydration summary (see .static-fallback above). The dashboard
+           replaces it on first render, so these rules only matter to a reader
+           without JavaScript and in the raw HTML an agent fetches. */
+        /* No top padding: the hydrated landing wrapper starts at the same offset
+           as this article, so replacing it does not move the h1 by 8px. */
+        #visa-dash .static-fallback { max-width: 760px; margin: 0 auto; padding: 0 0 40px; }
+        #visa-dash .static-fallback .static-kicker {
+            font-size: 12px; line-height: 16px; letter-spacing: .18em;
+            text-transform: uppercase; color: var(--green); font-weight: 500;
+            margin: 0 0 6px;
+        }
+        #visa-dash .static-fallback h2 {
+            font-size: 18px; line-height: 1.3; margin: 28px 0 8px;
+            font-weight: 700; letter-spacing: -.01em;
+        }
+        #visa-dash .static-fallback p,
+        #visa-dash .static-fallback li { font-size: 14px; line-height: 1.65; color: var(--ink-soft); }
+        #visa-dash .static-fallback .static-lede { font-size: 16px; line-height: 1.6; color: var(--ink); }
+        #visa-dash .static-fallback .static-summary { font-weight: 600; color: var(--ink); }
+        #visa-dash .static-fallback .static-freshness { font-size: 12px; color: var(--ink-muted); }
+        #visa-dash .static-fallback .static-answer {
+            margin: 18px 0;
+            padding: 14px 16px;
+            border-left: 3px solid var(--green);
+            background: var(--surface-raised);
+        }
+        #visa-dash .static-fallback .static-answer h2 { margin: 0 0 6px; font-size: 15px; }
+        #visa-dash .static-fallback .static-answer ul { margin: 0; padding-left: 18px; }
+        #visa-dash .static-fallback .static-answer li { margin-bottom: 3px; }
+        #visa-dash .static-fallback ul { margin: 8px 0 0; padding-left: 20px; }
+        #visa-dash .static-fallback li { margin-bottom: 6px; }
+        #visa-dash .static-fallback a { color: var(--green-deep); }
+        #visa-dash .static-fallback .static-nav { margin-top: 24px; font-weight: 500; }
+        /* Interaction polish: kill double-tap zoom delay on controls, set tap
+           highlight intentionally, and give every interactive element a
+           visible keyboard focus ring. */
+        #visa-dash { -webkit-tap-highlight-color: transparent; }
+        #visa-dash button, #visa-dash .navpill, #visa-dash tbody tr { touch-action: manipulation; }
+        #visa-dash button:focus-visible,
+        #visa-dash .navpill:focus-visible {
+            outline: 2px solid var(--green);
+            outline-offset: 2px;
+        }
+        #visa-dash .clear-btn {
+            background: none;
+            border: none;
+            padding: 0;
+            margin: 0;
+            font-family: inherit;
+        }
+        #visa-dash .skip-link {
+            position: absolute;
+            left: -9999px;
+            top: 0;
+            z-index: 200;
+            background: var(--surface);
+            color: var(--ink);
+            border: 1px solid var(--border);
+            border-radius: var(--r-control);
+            padding: 10px 16px;
+            font-size: 13px;
+            font-weight: 600;
+            text-decoration: none;
+        }
+        #visa-dash .skip-link:focus {
+            left: 16px;
+            top: 16px;
+            outline: 2px solid var(--green);
+            outline-offset: 2px;
+        }
+        #visa-dash h1 {
+            font-size: 28px;
+            margin: 0 0 2px;
+            font-weight: 800;
+            letter-spacing: -.02em;
+            text-wrap: balance;
+        }
+        #visa-dash .sub {
+            color: var(--ink-muted);
+            font-size: 13px;
+            margin-bottom: 20px;
+        }
+        #visa-dash .navpills {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 24px;
+            flex-wrap: wrap;
+        }
+        #visa-dash .navpill {
+            padding: 8px 18px;
+            font-size: 13px;
+            font-weight: 600;
+            border-radius: 100px;
+            cursor: pointer;
+            border: none;
+            color: var(--ink-muted);
+            background: var(--surface-raised);
+            font-family: inherit;
+            transition: background-color 0.2s cubic-bezier(0.4, 0, 0.2, 1), color 0.2s cubic-bezier(0.4, 0, 0.2, 1), transform 0.2s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+        }
+        #visa-dash .navpill::after {
+            content: '';
+            position: absolute;
+            top: 50%; left: 50%;
+            width: 10px; height: 10px;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.25);
+            transform: translate(-50%, -50%) scale(0);
+            pointer-events: none;
+            opacity: 0;
+        }
+        #visa-dash .navpill.rippling::after {
+            animation: nav-ripple 0.3s ease-out;
+        }
+        @keyframes nav-ripple {
+            0% { transform: translate(-50%, -50%) scale(0); opacity: 0.4; }
+            100% { transform: translate(-50%, -50%) scale(30); opacity: 0; }
+        }
+        #visa-dash .navpill:hover {
+            background: var(--surface-hover);
+            color: var(--ink-soft);
+            transform: translateY(-1px);
+        }
+        #visa-dash .navpill.active {
+            color: #fff;
+            background: var(--green-deep);
+            box-shadow: 0 4px 14px rgba(4, 120, 87, 0.35);
+        }
+        #visa-dash .navpill.active:hover { background: var(--green-deeper); }
+        #visa-dash .cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 12px;
+            margin-bottom: 22px;
+        }
+        #visa-dash .card {
+            background: var(--surface-raised);
+            border: 1px solid var(--border);
+            border-radius: var(--r-container);
+            padding: 16px;
+            opacity: 0;
+            transform: translateY(12px);
+            animation: visa-card-in 0.45s cubic-bezier(0.22, 0.61, 0.36, 1) forwards;
+            transition: background-color 0.2s cubic-bezier(0.4, 0, 0.2, 1), border-color 0.2s cubic-bezier(0.4, 0, 0.2, 1), transform 0.2s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        #visa-dash .card:nth-child(1) { animation-delay: 0.03s; }
+        #visa-dash .card:nth-child(2) { animation-delay: 0.08s; }
+        #visa-dash .card:nth-child(3) { animation-delay: 0.13s; }
+        #visa-dash .card:nth-child(4) { animation-delay: 0.18s; }
+        #visa-dash .card:nth-child(5) { animation-delay: 0.23s; }
+        #visa-dash .card:nth-child(6) { animation-delay: 0.28s; }
+        #visa-dash .card:nth-child(7) { animation-delay: 0.33s; }
+        #visa-dash .card:nth-child(8) { animation-delay: 0.38s; }
+        @keyframes visa-card-in {
+            from { transform: translateY(12px); }
+            to { transform: translateY(0); }
+        }@media (prefers-reduced-motion: reduce){
+            #visa-dash .card { animation: none; }
+        }        #visa-dash .card .label {
+            font-size: 12px;
+            line-height: 16px;
+            color: var(--ink-muted);
+            text-transform: uppercase;
+            letter-spacing: .07em;
+            margin-bottom: 8px;
+            font-weight: 500;
+        }
+        #visa-dash .card .value {
+            font-size: 18px;
+            line-height: 24px;
+            font-weight: 600;
+            letter-spacing: -0.1px;
+            font-variant-numeric: tabular-nums;
+            transition: transform 0.15s;
+        }
+        #visa-dash .card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 24px -12px rgba(30, 41, 59, 0.25);
+            border-color: #cbd5e1;
+        }
+        #visa-dash .card:hover .value { transform: scale(1.02); }
+        #visa-dash .card .value.green { color: var(--green); }
+        #visa-dash .card .value.red { color: var(--red); }
+        #visa-dash .card .value.amber { color: var(--amber); }
+        #visa-dash .card .hint {
+            margin-top: 6px;
+            font-size: 11px;
+            line-height: 1.4;
+            color: var(--ink-muted);
+        }
+        #visa-dash .rate-sample-note {
+            margin: 8px 0 0;
+            font-size: 11px;
+            line-height: 1.5;
+        }
+        /* The register frame, header band and zebra are owned by
+           blueprint.css, which loads last on the dashboard. */
+        #visa-dash table {
+            width: 100%;
+            border-collapse: collapse;
+            background: var(--surface);
+            min-width: 380px;
+        }
+        #visa-dash th {
+            text-align: left;
+            font-size: 12px;
+            line-height: 16px;
+            text-transform: uppercase;
+            letter-spacing: .07em;
+            color: var(--ink-muted);
+            background: var(--surface-raised);
+            padding: 12px 14px;
+            border-bottom: 1px solid var(--border);
+            white-space: nowrap;
+            font-weight: 500;
+        }
+        #visa-dash td {
+            padding: 11px 14px;
+            font-size: 13.5px;
+            border-bottom: 1px solid var(--border);
+            white-space: nowrap;
+            color: var(--ink-soft);
+            font-variant-numeric: tabular-nums;
+        }
+        #visa-dash tbody tr {
+            transition: background 0.15s;
+            content-visibility: auto;
+            contain-intrinsic-size: 0 56px;
+        }
+        /* Hover highlight sits on the first td (not the tr) so it works under
+           table-layout:fixed where a tr::before pseudo would generate an
+           anonymous table-cell and shift every real td column over by one. */
+        #visa-dash tbody tr td:first-child { position: relative; }
+        #visa-dash tbody tr td:first-child::before {
+            content: '';
+            position: absolute;
+            left: 0; top: 0; bottom: 0;
+            width: 3px;
+            background: linear-gradient(180deg, var(--green), var(--green-light));
+            opacity: 0;
+            border-radius: 0 3px 3px 0;
+            transition: opacity 0.25s ease;
+            pointer-events: none;
+        }
+        #visa-dash tbody tr:hover td:first-child::before { opacity: 1; }
+        #visa-dash tbody tr:hover {
+            background: var(--surface-hover);
+        }
+        /* Home + Past results tables: 3 columns. Auto layout so the browser
+           sizes each column to fit its content (no header collisions across
+           the row), and the table takes the full container width on wide
+           screen instead of staying centred narrow. min-width keeps narrow
+           viewports scrollable rather than squishing columns. */
+        #visa-dash .results-table { table-layout: fixed; width: 100%; min-width: 360px; }
+        #visa-dash .results-table th, #visa-dash .results-table td { white-space: normal; overflow-wrap: break-word; }
+        #visa-dash .results-table th:nth-child(1), #visa-dash .results-table td:nth-child(1) { min-width: 12ch; }
+        #visa-dash .results-table th:nth-child(2), #visa-dash .results-table td:nth-child(2) { min-width: 16ch; }
+        /* Daily summary table: 5 columns. Same fixed auto-width layout. */
+        #visa-dash .daily-table { table-layout: fixed; width: 100%; min-width: 480px; }
+        /* (Header no-wrap lives after the column rules below.) */
+        #visa-dash .daily-table th, #visa-dash .daily-table td { white-space: normal; overflow-wrap: break-word; }
+        #visa-dash .daily-table th:nth-child(1), #visa-dash .daily-table td:nth-child(1),
+        #visa-dash .daily-table th:nth-child(2), #visa-dash .daily-table td:nth-child(2),
+        #visa-dash .daily-table th:nth-child(3), #visa-dash .daily-table td:nth-child(3),
+        #visa-dash .daily-table th:nth-child(4), #visa-dash .daily-table td:nth-child(4),
+        #visa-dash .daily-table th:nth-child(5), #visa-dash .daily-table td:nth-child(5) { min-width: 10ch; }
+        /* Headers never break mid-word - the wrap scrolls instead. (Placed
+           after every table rule: equal specificity means last one wins.
+           overflow-wrap MUST reset too: break-word would still force
+           emergency mid-word breaks despite nowrap.) */
+        #visa-dash .results-table th, #visa-dash .daily-table th { white-space: nowrap; overflow-wrap: normal; }
+        /* Daily summary drill-down: each day's date cell toggles a detail row
+           listing the applications behind that day's counts. */
+        #visa-dash .dd-toggle { cursor: pointer; user-select: none; white-space: nowrap; }
+        #visa-dash .dd-toggle:hover { text-decoration: underline; }
+        #visa-dash .dd-caret { display: inline-block; width: 1.3em; color: var(--ink-muted); }
+        #visa-dash .dd-row { display: none; }
+        #visa-dash .dd-row.open { display: table-row; }
+        #visa-dash .dd-row td { background: var(--surface-raised); }
+        #visa-dash .dd-note { font-size: 12px; color: var(--ink-muted); margin-bottom: 8px; }
+        #visa-dash .dd-list { max-height: 240px; overflow: auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 2px 18px; }
+        #visa-dash .dd-list-item { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 12px; padding: 1px 0; }
+        #visa-dash .dd-list-item .mono { overflow: hidden; text-overflow: ellipsis; }
+        /* Sentinel row appended by IntersectionObserver infinite scroll.
+           contain-intrinsic-size hints the browser's content-visibility:auto
+           layout that the sentinel occupies 18px even before it has been
+           laid out, so IO can measure it during fast scrolling. */
+        #visa-dash .row-sentinel { contain-intrinsic-size: 0 18px; }
+        #visa-dash .row-sentinel td { height: 18px; border-bottom: none; }
+        @media (prefers-reduced-motion: reduce) {
+            #visa-dash tbody tr { content-visibility: visible; }
+        }
+        #visa-dash tr:last-child td { border-bottom: none; }
+        #visa-dash .pill {
+            display: inline-block;
+            padding: 3px 10px;
+            border-radius: 999px;
+            font-size: 11px;
+            font-weight: 600;
+            position: relative;
+            overflow: hidden;
+        }
+        #visa-dash .pill::after {
+            content: '';
+            position: absolute;
+            top: 0; left: 0;
+            width: 60%; height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.25), transparent);
+            transform: translateX(-100%) skewX(-20deg);
+            transition: transform 0.5s ease;
+            pointer-events: none;
+        }
+        #visa-dash .pill:hover::after {
+            transform: translateX(200%) skewX(-20deg);
+        }
+        /* The shine is decorative; removing it lets automated contrast checks
+           measure the real pill background instead of the pseudo overlay. */
+        #visa-dash .pill::after { content: none; display: none; }
+        #visa-dash .pill.green { background: var(--green-soft); color: var(--green-text); }
+        #visa-dash .pill.red { background: var(--red-soft); color: var(--red-text); }
+        #visa-dash .pill.amber { background: var(--amber-soft); color: var(--amber-text); }
+        /* Placeholder notice rows: dates with no decisions file / office closed.
+           Rendered with their real message instead of counting as 1 application. */
+        #visa-dash .ph-row td {
+            background: var(--amber-soft);
+            color: var(--amber-text);
+        }
+        #visa-dash .ph-msg {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            font-size: 12.5px;
+            font-weight: 600;
+            color: var(--amber-text);
+        }
+        #visa-dash .ph-banner {
+            background: var(--amber-soft);
+            border: 1px solid #fcd34d;
+            color: var(--amber-text);
+            border-radius: 10px;
+            padding: 10px 14px;
+            font-size: 13px;
+            font-weight: 500;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+        }
+        /* Home status lines: publish-time awareness + "since you last checked". */
+        #visa-dash .status-line {
+            font-size: 13px;
+            color: var(--ink-soft);
+            background: var(--surface-raised);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 9px 14px;
+            margin-bottom: 12px;
+        }
+        #visa-dash .status-line.pub-live { background: var(--green-soft); border-color: var(--green-soft); color: var(--green-text); }
+        #visa-dash .status-line.pub-late { background: var(--amber-soft); border-color: #fcd34d; color: var(--amber-text); }
+        /* Last-known-good offline banner shown when the live refresh failed. */
+        #visa-dash .stale-banner {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            background: var(--amber-soft);
+            border: 1px solid #fcd34d;
+            color: var(--amber-text);
+            border-radius: 10px;
+            padding: 10px 14px;
+            font-size: 13px;
+            font-weight: 500;
+            margin-bottom: 16px;
+        }
+        #visa-dash .site-freshness {
+            margin: 0 0 16px;
+            padding: 10px 14px;
+            border: 1px solid #fcd34d;
+            border-left: 3px solid var(--amber);
+            border-radius: 8px;
+            background: var(--amber-soft);
+            color: var(--amber-text);
+            font-size: 13px;
+            line-height: 1.5;
+        }
+        #visa-dash .site-freshness a { color: inherit; font-weight: 600; }
+        #visa-dash .site-freshness-list { margin: 6px 0; padding-left: 18px; }
+        #visa-dash .site-freshness-list li + li { margin-top: 5px; }
+        #visa-dash .site-freshness p { margin: 0; }
+        #visa-dash .stale-retry {
+            flex-shrink: 0;
+            padding: 4px 12px;
+            font-size: 12px;
+            font-weight: 600;
+            border-radius: 6px;
+            cursor: pointer;
+            border: 1px solid var(--border);
+            background: var(--surface);
+            color: var(--ink);
+        }
+        #visa-dash .stale-retry:hover { background: var(--surface-hover); }
+        /* Scraper health card (from ?action=meta): last-run status, sheet/file
+           reconciliation, and embassy closure dates. */
+        #visa-dash .meta-card {
+            font-size: 13px;
+            color: var(--ink-soft);
+            background: var(--surface-raised);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 10px 14px;
+            margin-bottom: 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+        #visa-dash .meta-line { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+        #visa-dash .meta-line strong { color: var(--ink); font-weight: 600; }
+        #visa-dash .meta-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+        #visa-dash .meta-dot.ok { background: #22c55e; }
+        #visa-dash .meta-dot.bad { background: #ef4444; }
+        #visa-dash .meta-dot.stale { background: #f59e0b; }
+        /* Busiest-days heatmap (Daily tab): last 14 weeks, shaded by volume. */
+        #visa-dash .heat-wrap { overflow-x: auto; margin-bottom: 16px; }
+        #visa-dash .heat-head {
+            display: flex;
+            align-items: baseline;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 4px;
+            flex-wrap: wrap;
+        }
+        #visa-dash .heat-head .note2 { font-size: 12px; color: var(--ink-muted); }
+        #visa-dash .heat-grid {
+            display: grid;
+            grid-auto-flow: column;
+            grid-auto-columns: 13px;
+            grid-template-rows: repeat(7, 13px);
+            gap: 3px;
+            width: max-content;
+            padding: 2px 0 4px;
+        }
+        #visa-dash .heat-cell { width: 13px; height: 13px; border-radius: 3px; }
+        #visa-dash .heat-0 { background: var(--border); }
+        #visa-dash .heat-1 { background: rgba(0, 119, 230, 0.22); }
+        #visa-dash .heat-2 { background: rgba(0, 119, 230, 0.45); }
+        #visa-dash .heat-3 { background: rgba(0, 119, 230, 0.72); }
+        #visa-dash .heat-4 { background: #0077e6; }
+        #visa-dash .heat-legend { display: flex; align-items: center; gap: 4px; font-size: 11px; color: var(--ink-muted); }
+        #visa-dash .heat-legend .heat-cell { width: 11px; height: 11px; }
+        #visa-dash .stats-bar .stat {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            min-width: 0;
+            text-align: center;
+        }
+        #visa-dash .embassy-status.live {
+            background: var(--green-soft);
+            color: var(--green-text);
+        }
+        #visa-dash .embassy-status.stale {
+            background: var(--amber-soft);
+            color: var(--amber-text);
+        }
+        #visa-dash .coverage-table .num {
+            text-align: right;
+            font-variant-numeric: tabular-nums;
+        }
+        #visa-dash .wait-times-table .results-table {
+            width: 100%;
+        }
+        #visa-dash .wait-times-table .results-table th,
+        #visa-dash .wait-times-table .results-table td {
+            padding: 12px 14px;
+            text-align: left;
+        }
+        #visa-dash .wait-times-table .results-table th {
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.07em;
+            color: var(--ink-muted);
+            background: var(--surface-raised);
+            border-bottom: 1px solid var(--border);
+        }
+        #visa-dash .wait-times-table .results-table td {
+            font-size: 13px;
+            border-bottom: 1px solid var(--border);
+        }
+        #visa-dash .wait-times-table .results-table td strong {
+            color: var(--ink);
+        }
+        
+/* Recent Decisions Section */
+        #visa-dash .recent-decisions-section {
+            margin: 24px 0;
+            padding: 20px;
+            background: var(--surface-raised);
+            border: 1px solid var(--border);
+            border-radius: var(--r-container);
+        }
+        #visa-dash .recent-decisions-section h3 {
+            margin: 0 0 12px;
+            font-size: 14px;
+            font-weight: 600;
+        }
+        
+/* Recent Decisions Section */
+        #visa-dash .recent-decisions-section {
+            margin: 24px 0;
+            padding: 20px;
+            background: var(--surface-raised);
+            border: 1px solid var(--border);
+            border-radius: var(--r-container);
+        }
+        #visa-dash .recent-decisions-section h3 {
+            margin: 0 0 12px;
+            font-size: 14px;
+            font-weight: 600;
+        }
+        
+/* Export CSV button + recent-search chips. */
+        #visa-dash .export-btn {
+            padding: 0 12px;
+            height: 28px;
+            font-size: 12.5px;
+            font-weight: 600;
+            border-radius: 6px;
+            cursor: pointer;
+            border: 1px solid var(--border);
+            background: var(--surface);
+            color: var(--ink);
+        }
+        #visa-dash .export-btn:hover { background: var(--surface-hover); }
+        #visa-dash .recent-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+        #visa-dash .recent-label { font-size: 12px; color: var(--ink-muted); }
+        #visa-dash .recent-chip {
+            padding: 2px 10px;
+            font-size: 12px;
+            font-weight: 500;
+            border-radius: 999px;
+            border: 1px solid var(--border);
+            background: var(--surface);
+            color: var(--ink-soft);
+            cursor: pointer;
+        }
+        #visa-dash .recent-chip:hover { background: var(--surface-hover); color: var(--ink); }
+        #visa-dash .searchbar {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            border: 1px solid var(--border);
+            border-radius: var(--r-control);
+            padding: 0 12px;
+            height: 28px;
+            background: var(--surface);
+            margin-bottom: 16px;
+            max-width: 420px;
+            transition: border-color 0.2s, box-shadow 0.2s;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.03);
+        }
+        #visa-dash .searchbar:focus-within {
+            border-color: var(--green);
+            box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.1);
+        }
+        /* Hide Chrome's datalist dropdown arrow on the search box (the
+           suggestions still work via typing). All three pseudo-element names
+           Chrome has used for it; unknown ones are dropped harmlessly.
+           Scoped to #home-search so date inputs keep their indicators. */
+        #visa-dash #home-search::-webkit-calendar-picker-indicator,
+        #visa-dash #home-search::-webkit-list-button,
+        #visa-dash #home-search::picker-icon { display: none; }
+        /* Hammer fallback: strip all native decoration from the search box
+           itself (its border/background come from .searchbar, so this only
+           removes built-in chrome like the datalist arrow). */
+        #visa-dash #home-search { -webkit-appearance: none; appearance: none; }
+        #visa-dash .searchbar svg {
+            flex-shrink: 0;
+            opacity: 0.4;
+        }
+        #visa-dash .searchbar input[type=text] {
+            border: none;
+            outline: none;
+            font-size: 13px;
+            line-height: 16px;
+            font-weight: 500;
+            flex: 1;
+            background: transparent;
+            color: var(--ink);
+            width: auto;
+            max-width: none;
+            padding: 0;
+            margin: 0;
+            border-radius: 0;
+        }
+        #visa-dash .searchbar input[type=text]:focus {
+            outline: none;
+            box-shadow: none;
+        }
+        #visa-dash input[type=text] {
+            width: 100%;
+            max-width: 320px;
+            padding: 10px 14px;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            font-size: 14px;
+            margin-bottom: 14px;
+            background: var(--surface);
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+        #visa-dash input[type=text]:focus,
+        #visa-dash textarea:focus {
+            outline: none;
+            border-color: var(--green);
+            box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.1);
+        }
+        #visa-dash textarea {
+            width: 100%;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 12px 14px;
+            font-size: 14px;
+            font-family: inherit;
+            min-height: 100px;
+            margin-bottom: 12px;
+            background: var(--surface);
+            resize: vertical;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+        #visa-dash input::placeholder,
+        #visa-dash textarea::placeholder {
+            color: var(--ink-muted);
+            opacity: 1;
+        }
+        #visa-dash .btn {
+            /* Emerald-700 base: white text passes WCAG AA (5.5:1). */
+            background: var(--green-deep);
+            color: #fff;
+            border: none;
+            padding: 11px 24px;
+            border-radius: var(--r-control);
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.2s cubic-bezier(0.4, 0, 0.2, 1), transform 0.2s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 2px 8px rgba(4, 120, 87, 0.3);
+        }
+        #visa-dash .btn:hover {
+            background: var(--green-deeper);
+            transform: translateY(-1px);
+            box-shadow: 0 4px 14px rgba(4, 120, 87, 0.4);
+        }
+        #visa-dash .btn:active { transform: scale(0.97); }
+        /* The dark palette raises --green-deep to emerald-500 so accent text
+           stays readable on the dark shell; as a button fill with white text
+           that is only 2.5:1. Keep the darker fill for filled buttons. */
+        html[data-theme="dark"] #visa-dash .btn { background: #047857; }
+        html[data-theme="dark"] #visa-dash .btn:hover { background: #065f46; }
+        #visa-dash .btn:disabled {
+            opacity: .5;
+            cursor: default;
+            transform: none;
+            box-shadow: none;
+        }
+        #visa-dash .note {
+            font-size: 13px;
+            color: var(--ink-muted);
+            margin-top: 10px;
+            line-height: 1.5;
+        }
+        #visa-dash .empty {
+            padding: 48px 20px;
+            text-align: center;
+            color: var(--ink-muted);
+            font-size: 14px;
+        }
+        #visa-dash .datefilter {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            border: 1px solid var(--border);
+            border-radius: var(--r-control);
+            padding: 0 12px;
+            height: 28px;
+            background: var(--surface);
+            transition: border-color 0.2s, box-shadow 0.2s;
+            flex-shrink: 0;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.03);
+        }
+        #visa-dash .datefilter:focus-within {
+            border-color: var(--green);
+            box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.1);
+        }
+        #visa-dash .datefilter input[type=date] {
+            border: none;
+            outline: none;
+            background: transparent;
+            font-size: 13px;
+            line-height: 16px;
+            font-weight: 500;
+            color: var(--ink);
+            font-family: inherit;
+        }
+        #visa-dash .datefilter .clear-btn {
+            cursor: pointer;
+            font-size: 18px;
+            line-height: 1;
+            color: var(--ink-muted);
+            transition: color 0.15s;
+            visibility: hidden;
+        }
+        #visa-dash .datefilter.has-filter .clear-btn { visibility: visible; }
+        #visa-dash .datefilter .clear-btn:hover { color: var(--red); }
+        #visa-dash .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+        #visa-dash .filter-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 16px;
+        }
+        #visa-dash .filter-row .note { margin: 0; }
+        #visa-dash .latest-date {
+            font-size: 15px;
+            margin-bottom: 2px;
+            font-weight: 500;
+        }
+        @keyframes visa-indeterminate {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(340%); }
+        }
+        #visa-dash .skel {
+            background: linear-gradient(90deg, var(--border) 25%, #f8fafc 37%, var(--border) 63%);
+            background-size: 400px 100%;
+            animation: visa-shimmer 1.3s ease infinite;
+            border-radius: 8px;
+        }
+        @keyframes visa-shimmer {
+            0% { background-position: -200px 0; }
+            100% { background-position: 200px 0; }
+        }
+        #visa-dash .skel-row { height: 16px; margin: 14px 14px; border-radius: 4px; }
+        #visa-dash .skel-wrap { border: 1px solid var(--border); border-radius: 14px; overflow: hidden; background: var(--surface); }
+        #visa-dash #tab-body { animation: visa-fade-in 0.25s ease; scroll-margin-top: 16px; }
+        /* /visa serves the lookup in the HTML, so an entry animation only delays
+           the first paint of the LCP paragraph: the section is transparent for the
+           animation's first frames. The served shell paints immediately; a tab
+           switch, which removes data-static-tab, still fades. */
+        #visa-dash #tab-body[data-static-tab] { animation: none; }
+        @keyframes visa-fade-in {
+            from { transform: translateY(4px); }
+            to { transform: translateY(0); }
+        }
+        #visa-dash .readme {
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 16px 18px;
+            margin-bottom: 20px;
+            background: var(--surface-raised);
+        }
+        #visa-dash .readme .readme-title {
+            margin: 0;
+            font-size: 14px;
+            font-weight: 700;
+            color: var(--ink);
+        }
+        #visa-dash .readme p, #visa-dash .readme ul {
+            font-size: 13px;
+            color: var(--ink-soft);
+            line-height: 1.65;
+            margin: 10px 0 0;
+        }
+        #visa-dash .readme ul {
+            padding-left: 18px;
+            margin-top: 8px;
+        }
+        #visa-dash .readme li { margin-bottom: 4px; }
+        #visa-dash .readme strong { color: var(--ink); }
+        /* Collapsible readme: native marker, pointer cursor, disclosure caret. */
+        #visa-dash details.readme > summary { cursor: pointer; list-style: none; }
+        #visa-dash details.readme > summary::-webkit-details-marker { display: none; }
+        #visa-dash details.readme > summary::before { content: '+ '; color: var(--green); font-weight: 700; }
+        #visa-dash details.readme[open] > summary::before { content: '\2212  '; }
+        #visa-dash .alerts-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 24px;
+            align-items: flex-start;
+        }
+        #visa-dash .alerts-grid .alerts-card { flex: 1 1 360px; min-width: 0; }
+        /* Alert forms use the same compact field rhythm as the old feedback
+           card, but the Telegram form is now the first card in the tab. */
+        #visa-dash #alert-form p { margin: 0 0 12px; }
+        #visa-dash #alert-form label {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: .06em;
+            color: var(--ink-muted);
+        }
+        #visa-dash #alert-form input[type=text],
+        #visa-dash #alert-form select {
+            width: 100%;
+            max-width: none;
+            margin-bottom: 0;
+            padding: 9px 11px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            background: var(--surface);
+            color: var(--ink);
+            font-size: 13px;
+            line-height: 1.35;
+            font-family: inherit;
+        }
+        #visa-dash .alerts-push-item .note2 { margin: 1px 0 0; font-size: 12px; }
+        #visa-dash .alerts-push-item .export-btn { flex: 0 0 auto; }
+        #visa-dash .alerts-help { margin: 18px 0 0; }
+        #visa-dash .alerts-help a { color: var(--green-text); font-weight: 600; }
+        #visa-dash .sugg-success .check { width: 66px; height: 66px; position: relative; z-index: 1; }
+        #visa-dash .sugg-success .burst span.dot { border-radius: 50%; background: var(--green); }
+        @keyframes spark-pop {
+            0%   { opacity: 0; transform: translate(0, 0) scale(0.3); }
+            18%  { opacity: 1; }
+            100% { opacity: 0; transform: translate(var(--tx, 0px), var(--ty, 0px)) scale(0.85); }
+        }
+        #visa-dash .sugg-success .check circle {
+            fill: none;
+            stroke: var(--green);
+            stroke-width: 3;
+            stroke-dasharray: 160;
+            stroke-dashoffset: 160;
+            animation: check-draw 0.5s ease-out forwards;
+        }
+        #visa-dash .sugg-success .check path {
+            fill: none;
+            stroke: var(--green);
+            stroke-width: 4;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+            stroke-dasharray: 48;
+            stroke-dashoffset: 48;
+            animation: check-draw 0.35s ease-out 0.45s forwards;
+        }
+        @keyframes check-draw { to { stroke-dashoffset: 0; } }
+        #visa-dash .sugg-success .btn {
+            margin-top: 8px;
+            animation: visa-fade-in 0.4s ease 0.7s backwards;
+        }
+        #visa-dash .sugg-success .btn:hover { background: var(--green); }
+        /* Reduced motion: skip the draw/fade, just show the final state. */
+        @media (prefers-reduced-motion: reduce) {
+            #visa-dash .sugg-success .check circle,
+            #visa-dash .sugg-success .check path,
+            #visa-dash .sugg-success-title,
+            #visa-dash .sugg-success-text,
+            #visa-dash .sugg-success .btn,
+            #visa-dash .sugg-success .burst span { animation: none; }
+            #visa-dash .sugg-success .burst { display: none; }
+            #visa-dash .sugg-success .check circle { stroke-dashoffset: 0; }
+            #visa-dash .sugg-success .check path { stroke-dashoffset: 0; }
+        }
+
+        /* ===== scroll-to-top button ===== */
+        #visa-dash .scroll-top-btn {
+            position: fixed;
+            bottom: 28px;
+            right: 28px;
+            z-index: 100;
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            border: 1px solid var(--border);
+            background: var(--surface);
+            color: var(--ink-soft);
+            font-size: 20px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+            transition: background-color 0.25s cubic-bezier(0.4, 0, 0.2, 1), color 0.25s cubic-bezier(0.4, 0, 0.2, 1), transform 0.25s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+            visibility: hidden;
+            opacity: 0;
+            transform: translateY(8px);
+            pointer-events: none;
+        }
+        #visa-dash .scroll-top-btn.visible {
+            visibility: visible;
+            opacity: 1;
+            transform: translateY(0);
+            pointer-events: auto;
+        }
+        #visa-dash .scroll-top-btn:hover {
+            background: var(--green);
+            color: #fff;
+            border-color: var(--green);
+            box-shadow: 0 4px 18px rgba(5, 150, 105, 0.35);
+            transform: translateY(-2px);
+        }
+        #visa-dash .scroll-top-btn:active {
+            transform: scale(0.92);
+        }
+        @media (max-width: 760px) {
+            #visa-dash .scroll-top-btn {
+                bottom: 20px;
+                right: 16px;
+                width: 40px;
+                height: 40px;
+                font-size: 18px;
+            }
+        }
+        #visa-dash .tracker-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+            max-width: 1080px;
+            margin: 20px auto 24px;
+        }
+        /* Landing fills the viewport height; the header stays at the top
+           while the grid grows to fill the rest and centres the cards
+           within it. Scoped to the landing wrapper only. */
+        #visa-dash .landing-wrap {
+            min-height: calc(100vh - 48px);
+            display: flex;
+            flex-direction: column;
+        }
+        #visa-dash .landing-wrap .tracker-grid {
+            flex: 1;
+            align-content: center;
+        }
+        #visa-dash .tracker-card {
+            font-family: inherit;
+            text-align: left;
+            background: var(--surface-raised);
+            border: 1px solid var(--border);
+            border-radius: var(--r-container);
+            padding: 22px;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            transition: transform 0.2s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.2s cubic-bezier(0.4, 0, 0.2, 1), border-color 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        #visa-dash .tracker-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 32px -12px rgba(4, 120, 87, 0.35);
+            border-color: var(--green);
+        }
+        #visa-dash .tracker-card.g1:hover {
+            box-shadow: 0 12px 32px -12px rgba(0, 119, 230, 0.4);
+            border-color: #0077E6;
+        }
+        #visa-dash .tracker-card.permits:hover {
+            box-shadow: 0 12px 32px -12px rgba(124, 58, 237, 0.4);
+            border-color: #7c3aed;
+        }
+        #visa-dash .tracker-card.g1 .tracker-chip {
+            background: #e3f0fd;
+            color: #0077E6;
+        }
+        #visa-dash[data-theme="dark"] .tracker-card.g1 .tracker-chip {
+            background: rgba(0, 119, 230, 0.18);
+            color: #7db9f8;
+        }
+        #visa-dash .tracker-card.permits .tracker-chip {
+            background: #ede9fe;
+            color: #6d28d9;
+        }
+        #visa-dash[data-theme="dark"] .tracker-card.permits .tracker-chip {
+            background: rgba(124, 58, 237, 0.18);
+            color: #c4b5fd;
+        }
+        #visa-dash .tracker-card h2 {
+            margin: 4px 0 0;
+            font-size: 17px;
+            font-weight: 700;
+            letter-spacing: -0.01em;
+            color: var(--ink);
+        }
+        #visa-dash .tracker-card p {
+            margin: 0;
+            font-size: 13px;
+            line-height: 1.55;
+            color: var(--ink-muted);
+        }
+        #visa-dash .tracker-meta {
+            margin-top: 6px;
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--green-text);
+        }
+        #visa-dash .tracker-card.g1 .tracker-meta { color: var(--green-text); }
+        #visa-dash[data-theme="dark"] .tracker-card.g1 .tracker-meta { color: var(--green-text); }
+        #visa-dash .tracker-card.permits .tracker-meta { color: var(--green-text); }
+        #visa-dash[data-theme="dark"] .tracker-card.permits .tracker-meta { color: var(--green-text); }
+        #visa-dash .tracker-cta {
+            margin-top: 4px;
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--green);
+        }
+        /* Landing helpers: quick-search form and footer. */
+        #visa-dash .landing-freshness {
+            max-width: 880px;
+            min-height: 3em;
+            margin: 0 auto 12px;
+            font-size: 12.5px;
+            line-height: 1.5;
+            text-align: center;
+            color: var(--ink-muted);
+        }
+        #visa-dash .landing-freshness a {
+            color: inherit;
+            font-weight: 600;
+            text-decoration: underline;
+            text-decoration-thickness: 1px;
+            text-underline-offset: 2px;
+        }
+        #visa-dash .landing-freshness.is-warn { color: var(--amber-text); }
+        #visa-dash .landing-search {
+            display: flex;
+            gap: 8px;
+            align-items: stretch;
+            max-width: 560px;
+            margin: 0 auto 20px;
+        }
+        #visa-dash .landing-search .searchbar { flex: 1; margin-bottom: 0; }
+        #visa-dash .landing-search .btn { flex-shrink: 0; }
+        #visa-dash .landing-foot {
+            max-width: 880px;
+            margin: 4px auto 0;
+            font-size: 12px;
+            color: var(--ink-muted);
+            text-align: center;
+        }
+        #visa-dash .tracker-card.g1 .tracker-cta { color: var(--green); }
+        #visa-dash[data-theme="dark"] .tracker-card.g1 .tracker-cta { color: var(--green-light); }
+        #visa-dash .tracker-card.permits .tracker-cta { color: var(--green); }
+        #visa-dash[data-theme="dark"] .tracker-card.permits .tracker-cta { color: var(--green-light); }
+        @media (max-width: 760px) {
+            #visa-dash .tracker-grid { grid-template-columns: 1fr; }
+        }
+        /* 1G hero: same shape as the visa hero, teal gradient so the two
+           trackers are distinguishable at a glance. */
+        #visa-dash .hero[data-id="g1"] {
+            background: linear-gradient(135deg, #075985, #0284c7);
+        }
+        /* Permits hero: violet, same shape. */
+        #visa-dash .hero[data-id="permits"] {
+            background: linear-gradient(135deg, #5b21b6, #8b5cf6);
+        }
+        /* 1G projection chart + table */
+        #visa-dash .g1-chart {
+            background: var(--surface-raised);
+            border: 1px solid var(--border);
+            border-radius: var(--r-container);
+            padding: 18px;
+            margin-bottom: 20px;
+        }
+        #visa-dash .g1-chart h3 {
+            margin: 0 0 4px;
+            font-size: 14px;
+            font-weight: 700;
+        }
+        #visa-dash .g1-chart .note2 {
+            font-size: 12px;
+            color: var(--ink-muted);
+        }
+        #visa-dash .g1-chart svg {
+            width: 100%;
+            max-width: 640px;
+            height: auto;
+            display: block;
+            margin: 12px auto 0;
+        }
+        /* The lag line is the analytics-chart kit: it sizes its own box, so the
+           card only names the height, the accent and the tooltip's paper. */
+        #visa-dash .g1-lag {
+            --ac-height: 200px;
+            --ac-accent: #0284c7;
+            --ac-area: rgba(2, 132, 199, .12);
+            --ac-grid: var(--border);
+            --ac-ink: var(--ink-muted);
+            --ac-tip-bg: var(--surface);
+            --ac-tip-ink: var(--ink);
+            margin-top: 12px;
+        }
+        #visa-dash .pill.blue { background: #e3f0fd; color: #075985; }
+        #visa-dash[data-theme="dark"] .pill.blue {
+            background: rgba(0, 119, 230, 0.18);
+            color: #7db9f8;
+        }
+        /* 1G estimator: Applied/Planning toggle reuses .recent-chip shape,
+           active state borrows the 1G blue. */
+        #visa-dash .mode-chip.active {
+            background: #0077E6;
+            border-color: #0077E6;
+            color: #fff;
+        }
+        #visa-dash .mode-chip.active:hover {
+            background: #0077E6;
+            color: #fff;
+        }
+        #visa-dash #permits-cats .mode-chip.active,
+        #visa-dash #permits-cats .mode-chip.active:hover {
+            background: #7c3aed;
+            border-color: #7c3aed;
+        }
+        /* The stamp-category row is adopted by Rubber Segment: the thumb is the
+           1G blue, so the chosen chip keeps only its ink and the thumb is
+           visible crossing the chips between two categories. */
+        #visa-dash #g1-cats .recent-chip { background: transparent; }
+        #visa-dash #g1-cats .mode-chip.active,
+        #visa-dash #g1-cats .mode-chip.active:hover {
+            background: transparent;
+            border-color: transparent;
+            color: #fff;
+        }
+        /* The estimator's buffer is a stepper: a number of weeks, not a menu. */
+        #visa-dash .g1-buffer { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 12px; }
+        #visa-dash .g1-buffer .note2 { margin: 0; }
+        #visa-dash .g1-estimate {
+            margin-top: 12px;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+        #visa-dash .g1-estimate .pill {
+            display: inline-block;
+            vertical-align: middle;
+        }
+
+        /* ===== hero =====
+           One gradient for every tab (single-accent lock). The ::before is a
+           static light sheen, not an animated blob - no infinite decoration. */
+        #visa-dash .hero {
+            position: relative;
+            border-radius: 20px;
+            padding: 24px 28px;
+            color: #fff;
+            overflow: hidden;
+            min-height: 180px;
+            box-shadow: 0 12px 40px -12px rgba(4, 120, 87, 0.45);
+            margin-bottom: 20px;
+            transition: opacity 0.4s ease;
+            background: linear-gradient(135deg, var(--green-deeper), var(--green));
+        }
+        #visa-dash .hero::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            background: radial-gradient(120% 90% at 85% -10%, rgba(255,255,255,.28), transparent 55%);
+        }
+        /* One expanding pulse on mount (entry), then it settles - not an
+           infinite loop. */
+        @media (prefers-reduced-motion: no-preference) {
+            #visa-dash .ring { animation: ring-out 1.6s cubic-bezier(.2,.7,.3,1) forwards; }
+        }
+        @keyframes ring-out {
+            0% { transform: scale(.55); opacity: 0; }
+            40% { opacity: 1; }
+            100% { transform: scale(1.15); opacity: 0; }
+        }
+        /* One-shot grow-in on mount (data reveal), then settle. */
+        @media (prefers-reduced-motion: no-preference) {
+            #visa-dash .wave-bar { animation: wave-up .6s cubic-bezier(.2,.8,.2,1) backwards; }
+        }
+        @keyframes wave-up { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+        /* Accepted = solid blue, rejected = lighter blue: one hue family,
+           lightness separates the two series. */
+        #visa-dash .wf-seg.a { background: #0077E6; }
+        #visa-dash .wf-seg.r { background: #519DFA; }@media (prefers-reduced-motion: no-preference){
+        }
+        @keyframes wf-grow { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+        /* On narrow viewports the .visual column is too tight (~14-16px per bar)
+           for "Sat 12" labels to fit. Date labels are nice-to-have context, the
+           bars are the core signal - drop the labels and reclaim the vertical
+           space for taller bars. Hover title still gives full counts. */
+        @media (max-width: 760px) {
+            #visa-dash .wf { padding-bottom: 0; }
+            #visa-dash .wf-date { display: none; }
+        }
+
+        #visa-dash[data-theme="dark"] {
+            /* Slate-based dark mode: same green accent, no purple. */
+            --ink: #e6edf5;
+            --ink-soft: #a8b4c4;
+            --ink-muted: #8b98ab;
+            --surface: #0b1220;
+            --surface-raised: #101a2e;
+            --surface-hover: #16233b;
+            --border: #1e2c47;
+            --green: #34d399;
+            --green-deep: #10b981;
+            --green-deeper: #059669;
+            --green-light: #6ee7b7;
+            --green-soft: rgba(52, 211, 153, 0.15);
+            --green-text: #6ee7b7;
+            --amber: #fbbf24;
+            --amber-soft: rgba(251, 191, 36, 0.15);
+            --amber-text: #fbbf24;
+            --red: #f87171;
+            --red-soft: rgba(248, 113, 113, 0.15);
+            --red-text: #f87171;
+            color-scheme: dark;
+        }
+        #visa-dash[data-theme="dark"] .hero {
+            box-shadow: 0 12px 40px -12px rgba(16, 185, 129, 0.35), inset 0 1px 0 rgba(255,255,255,0.08);
+            border: 1px solid rgba(255,255,255,0.08);
+        }
+        #visa-dash[data-theme="dark"] .skel {
+            background: linear-gradient(90deg, var(--border) 25%, var(--surface-raised) 37%, var(--border) 63%);
+        }
+        #visa-dash[data-theme="dark"] .searchbar:focus-within,
+        #visa-dash[data-theme="dark"] .datefilter:focus-within {
+            box-shadow: 0 0 0 3px rgba(52, 211, 153, 0.18);
+        }
+        #visa-dash[data-theme="dark"] input[type=text]:focus,
+        #visa-dash[data-theme="dark"] textarea:focus {
+            box-shadow: 0 0 0 3px rgba(52, 211, 153, 0.18);
+        }@media (max-width: 760px){
+            #visa-dash { padding: 16px; }
+            #visa-dash h1 { font-size: 22px; }
+            #visa-dash .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+            #visa-dash .card { padding: 12px 16px; }
+            #visa-dash .hero { padding: 20px 18px; }
+            #visa-dash .card .value { font-size: 18px; }
+            #visa-dash .navpills { gap: 6px; }
+            #visa-dash .navpill { padding: 7px 13px; font-size: 12px; }
+            #visa-dash .searchbar { max-width: 100%; height: 42px; }
+            #visa-dash input[type=text] { max-width: 100%; }
+            #visa-dash .filter-row { flex-direction: column; align-items: stretch; gap: 8px; }
+            #visa-dash .datefilter { width: 100%; }
+            #visa-dash .alerts-grid .alerts-card { flex: 1 1 100%; }
+        }@media (max-width: 480px){
+    }@media (max-width: 480px){
+            /* Single column: stat labels (e.g. "7-DAY ACCEPTANCE") need the
+               full row width - two narrow columns clip them on phones. */
+            #visa-dash .cards { grid-template-columns: minmax(0, 1fr); }
+            #visa-dash .card .label { font-size: 11px; letter-spacing: .04em; white-space: normal; }
+            #visa-dash .card .label .lucide { width: 13px; height: 13px; margin-right: 5px; }
+            #visa-dash .hero { padding: 18px 16px; }
+        }
+
+        /* ===== Touch-only suppression =====
+           On hover-incapable devices (phones, pure-tablet) the existing :hover
+           rules still fire and stick after a tap, leaving the page in a
+           half-pressed state. Suppress the heaviest decorations; keep focus
+           rings + ripple keyframes since they're harmless. */
+        @media (hover: none), (pointer: coarse) {
+            /* Suppress sticky-tap hover decorations so a tap doesn't leave a
+               half-pressed look after the finger lifts. */
+            #visa-dash tbody tr:hover { background: transparent; }
+            #visa-dash tbody tr:hover td:first-child::before { opacity: 0; }
+            #visa-dash .navpill:hover { background: var(--surface-raised); color: var(--ink-muted); transform: none; }
+            #visa-dash .btn:hover { background: var(--green); transform: none; box-shadow: 0 2px 8px rgba(5, 150, 105, 0.25); }
+            #visa-dash .card:hover { transform: none; box-shadow: none; border-color: var(--border); }
+            /* Battery cost: stop the always-on decorative animations on touch.
+               The per-event grow-in (wf-seg) and pulse rings are short + nice -
+               only the infinite-loops get gated. Static height + layout still
+               show, animation steps don't. */
+            #visa-dash .wave-bar { animation: none; }
+            #visa-dash .paper-text { animation: none; }
+            #visa-dash .hero::before, #visa-dash .hero::after { animation: none; }
+            #visa-dash .hero { animation: none; }
+        }
+
+        /* ===== Mobile tune-ups (max-width: 760px) ===== */
+        @media (max-width: 760px) {
+            /* 16px input font prevents iOS Safari auto-zoom on focus. */
+            #visa-dash input[type=text], #visa-dash input[type=date] { font-size: 16px; min-height: 44px; }
+            #visa-dash textarea { font-size: 16px; min-height: 120px; }
+            /* Apple HIG: tap targets >= 44px. Scrollable single-row pills so
+               labels are never clipped at narrow widths. */
+            #visa-dash .navpills { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; }
+            #visa-dash .navpills::-webkit-scrollbar { display: none; }
+            #visa-dash .navpill { flex-shrink: 0; padding: 11px 18px; min-height: 44px; }
+            #visa-dash .btn { min-height: 44px; padding: 12px 26px; }
+            #visa-dash .searchbar, #visa-dash .datefilter { height: 48px; }
+            #visa-dash .scroll-top-btn { width: 48px; height: 48px; font-size: 20px; }
+            /* Sticky table headers so column titles stay visible on long scrolls. */
+            #visa-dash thead th { position: sticky; top: 0; z-index: 5; }
+            /* Hero layout: stack the body on mobile so the visual doesn't squeeze the headline. */
+            #visa-dash .hero-body { grid-template-columns: 1fr; }
+            #visa-dash .visual { height: 100px; }
+        }
+
+        /* ===== iOS notch / Android cutout safe-area support =====
+           Older browsers ignore @supports and fall back to the plain
+           padding inside #visa-dash's existing rules without the inset.
+           Modern browsers pick up the env() notch offset. */
+        @supports (padding: max(0px)) {
+            #visa-dash {
+                padding-left: max(24px, env(safe-area-inset-left));
+                padding-right: max(24px, env(safe-area-inset-right));
+                padding-top: max(24px, env(safe-area-inset-top));
+                padding-bottom: max(24px, env(safe-area-inset-bottom));
+            }
+            #visa-dash .scroll-top-btn {
+                right: max(16px, env(safe-area-inset-right, 16px));
+                bottom: max(20px, env(safe-area-inset-bottom, 20px));
+            }
+        }
+            #visa-dash .navpill .lucide,
+        #visa-dash .card .label .lucide {
+            width: 15px; height: 15px; display: inline-block;
+            vertical-align: -1px; margin-right: 7px;
+        }
+    
+
+        /* Watchlist tab. */
+    .watch-card { background: var(--surface-raised); border: 1px solid var(--border); border-radius: var(--r-container); padding: 16px; margin: 12px 0; }
+    .watch-h3 { margin: 0 0 12px; font-size: 15px; color: var(--ink); }
+    #visa-dash #watch-add-form { max-width: 440px; }
+    .watch-field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 12px; }
+    .watch-field label { font-size: 12px; font-weight: 600; color: var(--ink-soft); }
+    #visa-dash .watch-field input, #visa-dash .watch-field select, #visa-dash .watch-field textarea { width: 100%; max-width: 100%; padding: 8px 10px; border: 1px solid var(--border); border-radius: var(--r-control); background: var(--surface); color: var(--ink); font-size: 13px; box-sizing: border-box; }
+    .watch-field input:focus, .watch-field select:focus, .watch-field textarea:focus { outline: 2px solid var(--green); outline-offset: 1px; border-color: var(--green); }
+    .watch-card table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    .watch-card th { text-align: left; color: var(--ink-soft); font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; padding: 8px; border-bottom: 1px solid var(--border); }
+    .watch-card td { padding: 10px 8px; border-bottom: 1px solid var(--border); color: var(--ink); }
+    .watch-card .mono { font-size: 12px; }
+    .watch-change-summary {
+        margin: 0 0 10px;
+        padding: 9px 11px;
+        border-left: 3px solid var(--green);
+        border-radius: 0 8px 8px 0;
+        background: var(--green-soft);
+        color: var(--green-text);
+        font-size: 12px;
+        line-height: 1.5;
+    }
+    .watch-change-badge {
+        display: inline-block;
+        margin-top: 6px;
+        padding: 2px 6px;
+        border-radius: 999px;
+        background: var(--green-soft);
+        color: var(--green-text);
+        font-size: 10px;
+        font-weight: 700;
+        letter-spacing: 0.02em;
+        text-transform: uppercase;
+    }
+    .watch-change-detail {
+        display: block;
+        margin-top: 3px;
+        color: var(--ink-muted);
+        font-size: 11px;
+        line-height: 1.4;
+    }
+    .export-btn.tu-btn { margin-left: 8px; }
+
+    /* Home watch panel. The number stays in this browser; the panel only reads
+       public files, so it never needs a personalized API response. */
+    #visa-dash .case-watch {
+        max-width: 1176px;
+        margin: 20px auto 8px;
+        padding: 18px;
+        border: 1px solid var(--border);
+        border-radius: var(--r-container);
+        background: var(--surface-raised);
+    }
+    #visa-dash .case-watch-kicker {
+        margin: 0 0 4px;
+        color: var(--green-deep);
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+    }
+    #visa-dash .case-watch h2 { margin: 0 0 6px; font-size: 18px; color: var(--ink); }
+    #visa-dash .case-watch h2:focus { outline: none; }
+    #visa-dash .case-watch-lede { margin: 0 0 14px; max-width: 720px; color: var(--ink-soft); font-size: 13px; line-height: 1.5; }
+    #visa-dash .case-watch-form {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 0.85fr) minmax(0, 0.9fr) minmax(0, 1fr) auto;
+        gap: 12px;
+        align-items: end;
+    }
+    #visa-dash .case-watch-field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+    #visa-dash .case-watch-field label { color: var(--ink-soft); font-size: 12px; font-weight: 600; }
+    #visa-dash .case-watch-field input,
+    #visa-dash .case-watch-field select {
+        width: 100%;
+        min-height: 44px;
+        padding: 9px 11px;
+        border: 1px solid var(--border);
+        border-radius: var(--r-control);
+        background: var(--surface);
+        color: var(--ink);
+        font: inherit;
+        font-size: 13px;
+        box-sizing: border-box;
+    }
+    #visa-dash .case-watch-field input:focus,
+    #visa-dash .case-watch-field select:focus {
+        outline: 2px solid var(--green);
+        outline-offset: 1px;
+        border-color: var(--green);
+    }
+    #visa-dash .case-watch-actions .btn { min-height: 44px; white-space: nowrap; }
+    #visa-dash .case-watch-privacy { grid-column: 1 / -1; margin: 0; color: var(--ink-muted); font-size: 11.5px; line-height: 1.5; }
+    #visa-dash .case-watch-status { grid-column: 1 / -1; margin: 0; min-height: 1.2em; }
+    #visa-dash .case-watch-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+    #visa-dash .case-watch-top h3 { margin: 0; color: var(--ink); font-size: 15px; }
+    #visa-dash .case-watch-forget {
+        min-height: 44px;
+        padding: 8px 12px;
+        border: 1px solid var(--border);
+        border-radius: var(--r-control);
+        background: var(--surface);
+        color: var(--red-text);
+        font: inherit;
+        font-size: 12px;
+        font-weight: 600;
+        cursor: pointer;
+    }
+    #visa-dash .case-watch-forget:hover { border-color: var(--red); }
+    #visa-dash .case-watch-forget:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
+    #visa-dash .case-watch-top-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+    #visa-dash .case-watch-edit {
+        min-height: 44px;
+        padding: 8px 12px;
+        border: 1px solid var(--border);
+        border-radius: var(--r-control);
+        background: var(--surface);
+        color: var(--ink);
+        font: inherit;
+        font-size: 12px;
+        font-weight: 600;
+        cursor: pointer;
+    }
+    #visa-dash .case-watch-edit:hover { border-color: var(--green); }
+    #visa-dash .case-watch-edit:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
+    #visa-dash .case-watch-edit-form { margin-top: 14px; }
+    #visa-dash .case-watch-change {
+        margin: 12px 0 0;
+        padding: 9px 11px;
+        border-left: 3px solid var(--green);
+        border-radius: 0 8px 8px 0;
+        background: var(--green-soft);
+        color: var(--green-text);
+        font-size: 12.5px;
+        font-weight: 600;
+        line-height: 1.5;
+    }
+    #visa-dash .case-watch-facts {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+        gap: 0 18px;
+        margin: 14px 0 0;
+        padding: 0;
+    }
+    #visa-dash .case-watch-facts > div { padding: 10px 0; border-top: 1px solid var(--border); min-width: 0; }
+    #visa-dash .case-watch-facts dt { color: var(--ink-soft); font-size: 11px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; }
+    #visa-dash .case-watch-facts dd { margin: 4px 0 0; color: var(--ink); font-size: 13.5px; line-height: 1.5; }
+    #visa-dash .case-watch-note { display: block; margin-top: 3px; color: var(--ink-muted); font-size: 11.5px; font-weight: 400; line-height: 1.45; }
+    #visa-dash .case-watch-note a { color: inherit; text-decoration: underline; }
+    #visa-dash .case-watch-disclaimer { margin: 14px 0 0; padding-top: 10px; border-top: 1px solid var(--border); color: var(--ink-soft); font-size: 12px; line-height: 1.5; }
+    #visa-dash .case-watch-privacy { margin: 6px 0 0; color: var(--ink-muted); font-size: 11px; }
+    #visa-dash .case-watch-loading { margin: 0; color: var(--ink-soft); font-size: 12.5px; }
+    @media (max-width: 980px) {
+        #visa-dash .case-watch-form { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        #visa-dash .case-watch-actions { grid-column: 1 / -1; }
+    }
+    @media (max-width: 760px) {
+        #visa-dash .case-watch { margin: 16px 12px 8px; padding: 14px; }
+        #visa-dash .case-watch-form { grid-template-columns: 1fr; }
+        #visa-dash .case-watch-field input,
+        #visa-dash .case-watch-field select { font-size: 16px; }
+        #visa-dash .case-watch-actions .btn { width: 100%; }
+        #visa-dash .case-watch-top { flex-direction: column; }
+        #visa-dash .case-watch-top-actions { width: 100%; }
+        #visa-dash .case-watch-edit,
+        #visa-dash .case-watch-forget { flex: 1; }
+    }
+
+    /* Checklist tab */
+    .checklist-layout { max-width: 720px; }
+    .checklist-title { margin: 0 0 4px; font-size: 22px; }
+    .checklist-sub { margin: 0 0 20px; color: var(--ink-soft); }
+    .checklist-form { display: flex; flex-direction: column; gap: 16px; }
+    .checklist-field { display: flex; flex-direction: column; gap: 6px; }
+    .checklist-field label { font-size: 12px; font-weight: 600; color: var(--ink-soft); }
+    .checklist-field .required { color: var(--red); }
+    .checklist-field input, .checklist-field select { width: 100%; padding: 10px 12px; border: 1px solid var(--border); border-radius: var(--r-control); background: var(--surface); color: var(--ink); font-size: 13px; box-sizing: border-box; }
+    .checklist-field input:focus, .checklist-field select:focus { outline: 2px solid var(--green); outline-offset: 1px; border-color: var(--green); }
+    .checklist-result { margin-top: 24px; padding: 16px; background: var(--surface-raised); border: 1px solid var(--border); border-radius: var(--r-container); }
+    .checklist-result h3 { margin: 0 0 12px; }
+    .checklist-items { list-style: none; padding: 0; margin: 0; }
+    .checklist-items li { padding: 10px 12px; border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .checklist-items li:last-child { border-bottom: none; }
+    .badge { font-size: 10px; font-weight: 600; padding: 2px 6px; border-radius: 999px; }
+    .badge.required { background: var(--red-soft); color: var(--red-text); }
+    .badge.category { background: var(--green-soft); color: var(--green-text); }
+
+    /* Search tab */
+    .search-layout { max-width: 900px; }
+    .search-sub { margin: 0 0 20px; color: var(--ink-soft); }
+    .search-form { display: flex; flex-direction: column; gap: 16px; }
+    .search-row { display: flex; gap: 16px; flex-wrap: wrap; }
+    .search-field { flex: 1; min-width: 200px; display: flex; flex-direction: column; gap: 6px; }
+    .search-field label { font-size: 12px; font-weight: 600; color: var(--ink-soft); }
+    .search-field input, .search-field select { width: 100%; padding: 10px 12px; border: 1px solid var(--border); border-radius: var(--r-control); background: var(--surface); color: var(--ink); font-size: 13px; box-sizing: border-box; }
+    .search-field input:focus, .search-field select:focus { outline: 2px solid var(--green); outline-offset: 1px; border-color: var(--green); }
+    .search-actions { display: flex; gap: 12px; margin-top: 8px; }
+    .btn.secondary { background: var(--surface-raised); border: 1px solid var(--border); color: var(--ink); }
+    .btn.secondary:hover { background: var(--surface-hover); }
+    .search-results { margin-top: 24px; }
+    .search-results-header { font-size: 14px; color: var(--ink-soft); margin-bottom: 12px; }
+    .search-results-header .search-stale-note { display: block; margin-top: 4px; font-size: 12.5px; line-height: 1.45; color: var(--ink-soft); }
+    .search-results-table { width: 100%; overflow-x: auto; }
+    .search-results-table table { width: 100%; border-collapse: collapse; }
+    #visa-dash .search-results-table .results-table { min-width: 800px; }
+    .search-source-label { font-weight: 600; color: var(--ink); }
+    .search-source-note { display: block; margin-top: 2px; font-size: 11px; line-height: 1.4; color: var(--ink-muted); }
+    .search-check { display: inline-block; font-size: 12px; line-height: 1.45; }
+    .search-check.is-warning { color: var(--ink); }
+    .search-pagination { margin-top: 16px; text-align: center; }
+
+    @media (max-width: 480px) {
+      .search-row { flex-direction: column; }
+    }
+
+    /* ===== Mobile layout pass =====
+       The dashboard is dense: data tables, a long tab bar and several
+       side-by-side controls all share a 390px canvas. Give the tab bar a
+       stable 4x2 grid, keep tables inside their cards (cards for the feed,
+       contained horizontal scroll for wide analytics tables) and reclaim
+       vertical space from controls that do not need it on a phone. */
+    @media (max-width: 760px) {
+      #visa-dash { padding: 16px 14px 28px; }
+      #visa-dash h1 { font-size: 24px; }
+      #visa-dash .stutter-badge { display: none; }
+      #visa-dash .theme-switch {
+        gap: 8px;
+        min-height: 40px;
+        padding: 4px 0;
+      }
+      #visa-dash .theme-switch::before {
+        content: "Theme";
+        color: var(--ink-muted);
+        font-size: 12px;
+        font-weight: 600;
+        white-space: nowrap;
+      }
+      #visa-dash .lang-btn { min-height: 38px; padding: 6px 12px; }
+
+      /* Six tracker tabs: a 3x2 grid is more discoverable than a clipped
+         horizontal strip where the active tab can be off-screen. Keep it
+         sticky so switching views on a long history page is one tap away. */
+      #visa-dash .navpills {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 6px;
+        overflow: visible;
+        padding: 8px 0;
+        margin-bottom: 10px;
+        position: sticky;
+        top: 0;
+        z-index: 40;
+        background: var(--surface);
+      }
+      #visa-dash .navpills .gn-goo,
+      #visa-dash .navpills .gn-svg { display: none !important; }
+      #visa-dash .navpill {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 3px;
+        width: 100%;
+        min-height: 60px;
+        padding: 8px 3px;
+        border: 1px solid transparent;
+        border-radius: 10px;
+        font-size: 10.5px;
+        line-height: 1.15;
+        white-space: normal;
+        text-align: center;
+      }
+      #visa-dash .navpill i { width: 15px; height: 15px; }
+      #visa-dash .navpills .navpill.active {
+        background: var(--green-soft) !important;
+        color: var(--green-text) !important;
+        border-color: #bbf7d0;
+        box-shadow: none !important;
+      }
+      #visa-dash[data-theme="dark"] .navpills .navpill.active {
+        border-color: rgba(52, 211, 153, .35);
+      }
+
+      #visa-dash .stats-bar {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 14px 10px;
+        margin: 18px 0;
+        padding: 16px 12px;
+      }
+      #visa-dash .stats-bar .stat { gap: 3px; }
+      #visa-dash .stats-bar .stat-value { font-size: 23px; }
+      #visa-dash .stats-bar .stat-label { font-size: 10px; letter-spacing: .04em; }
+
+      #visa-dash .tracker-card { padding: 18px; }
+      #visa-dash .landing-wrap .tracker-grid { gap: 12px; margin-top: 16px; }
+
+      /* Two compact stat cards per row instead of a long single column. */
+      #visa-dash .cards {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+      }
+      #visa-dash .card { padding: 12px; }
+      #visa-dash .card .value { font-size: 20px; }
+
+      #visa-dash .quick-actions {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+        margin: 18px 0;
+        padding: 12px;
+      }
+      #visa-dash .quick-action {
+        justify-content: center;
+        min-height: 44px;
+        padding: 10px 8px;
+        font-size: 12px;
+        white-space: nowrap;
+      }
+      #visa-dash .quick-action i { width: 15px; height: 15px; }
+
+      #visa-dash .recent-decisions-section,
+
+      /* The latest-decisions feed reads better as compact cards than as a
+         four-column table squeezed into 300px. */
+      #visa-dash .recent-decisions-section .table-wrap {
+        overflow: visible;
+        border: 0;
+        background: transparent;
+        box-shadow: none;
+      }
+      #visa-dash .recent-decisions-section .results-table {
+        display: block;
+        min-width: 0;
+        background: transparent;
+      }
+      #visa-dash .recent-decisions-section .results-table thead { display: none; }
+      #visa-dash .recent-decisions-section .results-table tbody {
+        display: grid;
+        gap: 8px;
+      }
+      #visa-dash .recent-decisions-section .results-table tr {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: 3px 10px;
+        padding: 10px 12px;
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        background: var(--surface);
+      }
+      #visa-dash .recent-decisions-section .results-table td {
+        display: block;
+        padding: 0;
+        border: 0;
+      }
+      #visa-dash .recent-decisions-section .results-table td:nth-child(1) {
+        grid-column: 1;
+        grid-row: 1;
+        color: var(--ink-muted);
+        font-size: 11px;
+      }
+      #visa-dash .recent-decisions-section .results-table td:nth-child(2) {
+        grid-column: 1;
+        grid-row: 2;
+        font-size: 13px;
+        font-weight: 600;
+      }
+      #visa-dash .recent-decisions-section .results-table td:nth-child(3) {
+        grid-column: 2;
+        grid-row: 1 / span 2;
+        align-self: center;
+      }
+      #visa-dash .recent-decisions-section .results-table td:nth-child(4) {
+        grid-column: 1 / -1;
+        grid-row: 3;
+        color: var(--ink-muted);
+        font-size: 11px;
+      }
+      #visa-dash .recent-decisions-section .results-table td:nth-child(4)::before {
+        content: "Office: ";
+      }
+
+      /* The six-office coverage table only needs three columns on a phone. */
+      #visa-dash .coverage-table {
+        min-width: 0;
+        table-layout: fixed;
+      }
+      #visa-dash .coverage-table th:nth-child(4),
+      #visa-dash .coverage-table td:nth-child(4),
+      #visa-dash .coverage-table th:nth-child(5),
+      #visa-dash .coverage-table td:nth-child(5) { display: none; }
+      #visa-dash .coverage-table th,
+      #visa-dash .coverage-table td {
+        padding: 9px 7px;
+        font-size: 10.5px;
+        white-space: normal;
+      }
+      #visa-dash .coverage-table th:nth-child(1),
+      #visa-dash .coverage-table td:nth-child(1) { width: 30%; }
+      #visa-dash .coverage-table th:nth-child(2),
+      #visa-dash .coverage-table td:nth-child(2) { width: 22%; }
+      #visa-dash .coverage-table th:nth-child(3),
+      #visa-dash .coverage-table td:nth-child(3) { width: 48%; }
+
+      /* Home and Past are three-column tables; let them use the card width
+         instead of forcing a 360px minimum. */
+      #visa-dash .home-results-table,
+      #visa-dash .past-results-table { min-width: 0; }
+      #visa-dash .home-results-table th,
+      #visa-dash .home-results-table td,
+      #visa-dash .past-results-table th,
+      #visa-dash .past-results-table td {
+        padding: 12px 12px;
+        font-size: 11px;
+      }
+
+      /* Wide analytics tables stay as tables, but scroll inside their card
+         rather than widening the whole dashboard. */
+      #visa-dash .visa-type-breakdown,
+      #visa-dash .watchlist-table-wrap,
+      #visa-dash .wait-times-table,
+      #visa-dash .search-results-table {
+        max-width: 100%;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+      }
+      #visa-dash .visa-type-breakdown th,
+      #visa-dash .visa-type-breakdown td {
+        padding: 8px 5px;
+        font-size: 10px;
+      }
+      #visa-dash .visa-type-breakdown th {
+        line-height: 1.2;
+        letter-spacing: .02em;
+        white-space: normal;
+      }
+      /* Drop the usually-small "Other" bucket so the five remaining visa-type
+         columns fit a phone instead of starting a horizontal scroll. */
+      #visa-dash .visa-type-breakdown .results-table { min-width: 0; }
+      #visa-dash .visa-type-breakdown th:nth-child(5),
+      #visa-dash .visa-type-breakdown td:nth-child(5) { display: none; }
+      #visa-dash .search-results-table .results-table { min-width: 560px; }
+
+      /* Watchlist: six columns do not belong in a horizontal scroll on a
+         phone. Expose the same row as two readable columns plus actions. */
+      html #visa-dash .watchlist-table-wrap {
+        overflow: visible;
+        padding: 0;
+        border: 0;
+        background: transparent;
+        box-shadow: none;
+      }
+      #visa-dash .watchlist-table-wrap .results-table {
+        display: block;
+        min-width: 0;
+        background: transparent;
+      }
+      #visa-dash .watchlist-table-wrap .results-table thead { display: none; }
+      #visa-dash .watchlist-table-wrap .results-table tbody {
+        display: grid;
+        gap: 8px;
+      }
+      #visa-dash .watchlist-table-wrap .results-table tr {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+        gap: 3px 10px;
+        padding: 10px 12px;
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        background: var(--surface);
+      }
+      #visa-dash .watchlist-table-wrap .results-table td {
+        display: block;
+        min-width: 0;
+        padding: 0;
+        border: 0;
+      }
+      #visa-dash .watchlist-table-wrap .watch-change-badge {
+        display: block;
+        width: fit-content;
+        max-width: 100%;
+        line-height: 1.35;
+      }
+      #visa-dash .watchlist-table-wrap .results-table td:nth-child(1) {
+        grid-column: 1;
+        grid-row: 1;
+        font-size: 13px;
+        font-weight: 600;
+      }
+      #visa-dash .watchlist-table-wrap .results-table td:nth-child(2) {
+        grid-column: 1;
+        grid-row: 2;
+        color: var(--ink-muted);
+        font-size: 11px;
+      }
+      #visa-dash .watchlist-table-wrap .results-table td:nth-child(2)::before { content: "Office: "; }
+      #visa-dash .watchlist-table-wrap .results-table td:nth-child(3) {
+        grid-column: 1;
+        grid-row: 3;
+        color: var(--ink-muted);
+        font-size: 11px;
+      }
+      #visa-dash .watchlist-table-wrap .results-table td:nth-child(3)::before { content: "Nickname: "; }
+      #visa-dash .watchlist-table-wrap .results-table td:nth-child(4) {
+        grid-column: 2;
+        grid-row: 1 / span 3;
+        align-self: center;
+      }
+      #visa-dash .watchlist-table-wrap .results-table td:nth-child(5) {
+        grid-column: 1;
+        grid-row: 4;
+        color: var(--ink-muted);
+        font-size: 11px;
+      }
+      #visa-dash .watchlist-table-wrap .results-table td:nth-child(5)::before { content: "Date: "; }
+      #visa-dash .watchlist-table-wrap .results-table td:nth-child(6),
+      #visa-dash .watchlist-table-wrap .results-table td:nth-child(7) {
+        grid-column: 1 / -1;
+        color: var(--ink-muted);
+        font-size: 11px;
+      }
+      #visa-dash .watchlist-table-wrap .results-table td:nth-child(6) {
+        grid-row: 6;
+      }
+      #visa-dash .watchlist-table-wrap .results-table td:nth-child(6)::before { content: "Source: "; }
+      #visa-dash .watchlist-table-wrap .results-table td:nth-child(7) {
+        grid-row: 7;
+      }
+      #visa-dash .watchlist-table-wrap .results-table td:nth-child(7)::before { content: "Last checked: "; }
+      #visa-dash .watchlist-table-wrap .results-table td:nth-child(8) {
+        grid-column: 1 / -1;
+        grid-row: 8;
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+        margin-top: 4px;
+      }
+      #visa-dash .watchlist-table-wrap .export-btn {
+        min-height: 36px;
+        flex: 1 1 120px;
+      }
+
+      #visa-dash .landing-search { gap: 6px; margin-bottom: 16px; }
+      #visa-dash .landing-search .btn { padding-left: 18px; padding-right: 18px; }
+      #visa-dash .landing-alert-cta { gap: 10px; padding: 14px; }
+      #visa-dash .landing-alert-cta strong { font-size: 14px; }
+    }@media (max-width: 480px){
+      /* The hero's decorative rings/bars cost more vertical space than the
+         headline on a phone. Keep the summary text, drop the visual. */
+      #visa-dash .hero {
+        min-height: 0;
+        padding: 16px;
+      }
+      #visa-dash .hero .visual { display: none; }
+    }@media (max-width: 380px){
+      #visa-dash { padding-left: 12px; padding-right: 12px; }
+      #visa-dash .navpill { font-size: 10px; }
+    }
+
+    @media (max-width: 340px) {
+      /* Flex centering shrink-wrapped the landing search past the content
+         edge at 320px. Let the field shrink so the Track button keeps its
+         margin. */
+      #visa-dash .landing-search { width: 100%; min-width: 0; }
+      #visa-dash .landing-search .searchbar { min-width: 0; }
+      #visa-dash .landing-search .searchbar input[type="text"] { min-width: 0; }
+    }
+
+/* ===== All-office lookup =====
+   The Home lookup is intentionally a single panel so results and their
+   no-result guidance live at the top, above the New Delhi-only dashboard. */
+#visa-dash .landing-search {
+    max-width: 720px;
+    flex-wrap: wrap;
+}
+#visa-dash .landing-search .searchbar {
+    height: 42px;
+    min-width: 0;
+}
+#visa-dash .landing-search-number { flex: 1 1 240px; }
+#visa-dash .search-options {
+    max-width: 720px;
+    margin: 0 auto 18px;
+    font-size: 12.5px;
+    color: var(--ink-muted);
+}
+#visa-dash .search-options summary {
+    cursor: pointer;
+    font-weight: 600;
+    color: var(--ink-soft);
+}
+#visa-dash .search-options-label {
+    display: block;
+    margin: 10px 0 4px;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--ink-soft);
+}
+#visa-dash .search-options select { max-width: 360px; width: 100%; }
+#visa-dash .bp-home-cover .search-options .landing-office-select {
+    min-height: 42px;
+    max-width: 360px;
+    padding: 8px 32px 8px 12px;
+    border: 1px solid var(--border);
+    border-radius: var(--r-control);
+    background-color: var(--surface);
+    color: var(--ink);
+}
+#visa-dash .search-options p { margin: 6px 0 0; }
+#visa-dash .search-format-status {
+    max-width: 720px;
+    margin: 8px auto 0;
+    min-height: 1.4em;
+    font-size: 12px;
+    line-height: 1.45;
+    color: var(--ink-muted);
+    text-align: left;
+}
+#visa-dash .search-format-status[data-format-state="pending"] { color: var(--ink-soft); }
+#visa-dash .search-format-status[data-format-state="valid"] { color: var(--green-text); }
+#visa-dash .search-format-status[data-format-state="error"] { color: var(--red-text); }
+#visa-dash .landing-search-format {
+    margin: -8px auto 14px;
+    text-align: center;
+}
+#visa-dash .landing-answer {
+    max-width: 1176px;
+    margin: 24px auto 8px;
+    padding: 16px 18px;
+    border-left: 3px solid var(--green);
+    background: var(--surface-raised);
+}
+#visa-dash .landing-answer h2 { margin: 0 0 8px; font-size: 15px; }
+#visa-dash .landing-answer ul { margin: 0; padding-left: 18px; }
+#visa-dash .landing-answer li { margin: 0 0 4px; font-size: 13px; line-height: 1.5; color: var(--ink-soft); }
+#visa-dash .landing-office-select,
+#visa-dash .home-lookup-office select {
+    min-height: 42px;
+    padding: 8px 32px 8px 12px;
+    border: 1px solid var(--border);
+    border-radius: var(--r-control);
+    background-color: var(--surface);
+    color: var(--ink);
+    font: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+}
+#visa-dash .landing-office-select { flex: 0 1 190px; }
+#visa-dash .landing-search .btn { min-height: 42px; }
+#visa-dash .landing-search-hint {
+    max-width: 720px;
+    margin: -12px auto 20px;
+    font-size: 12px;
+    color: var(--ink-muted);
+    text-align: center;
+}
+#visa-dash .home-lookup {
+    margin: 0 0 22px;
+    padding: 22px;
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    background: var(--surface);
+    box-shadow: 0 4px 18px rgba(0, 0, 0, 0.04);
+}
+#visa-dash .home-lookup-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 14px;
+    flex-wrap: wrap;
+}
+#visa-dash .home-lookup h2 {
+    margin: 0;
+    font-size: 21px;
+    line-height: 1.25;
+    letter-spacing: -0.02em;
+    color: var(--ink);
+}
+#visa-dash .home-lookup-copy {
+    max-width: 760px;
+    margin: 6px 0 16px;
+    font-size: 13px;
+    line-height: 1.55;
+    color: var(--ink-soft);
+}
+#visa-dash .home-lookup-form {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 10px;
+    align-items: end;
+}
+#visa-dash .home-lookup-field { min-width: 0; }
+#visa-dash .home-lookup-field label {
+    display: block;
+    margin-bottom: 5px;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--ink-soft);
+}
+#visa-dash .home-lookup-field-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 5px;
+}
+#visa-dash .home-lookup-field-head label { margin-bottom: 0; }
+#visa-dash .home-lookup-count {
+    margin: 0;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.4;
+    color: var(--ink-soft);
+}
+#visa-dash .home-lookup-number .searchbar {
+    max-width: none;
+    height: 44px;
+    margin-bottom: 0;
+}
+#visa-dash .home-lookup-number .searchbar input[type=text] { font-size: 14px; }
+#visa-dash .home-lookup-submit { height: 44px; white-space: nowrap; }
+#visa-dash .home-task-strip {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 4px 12px;
+    margin: 2px 0 12px;
+    font-size: 12.5px;
+    line-height: 1.5;
+}
+#visa-dash .home-task-strip-label { font-weight: 700; color: var(--ink-soft); }
+#visa-dash .home-task-strip a {
+    color: var(--green-text);
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+#visa-dash .home-office-strip {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 4px 12px;
+    margin: 10px 0 0;
+    font-size: 12.5px;
+    line-height: 1.5;
+}
+#visa-dash .home-office-strip-label { font-weight: 700; color: var(--ink-soft); }
+#visa-dash .home-office-strip a {
+    color: var(--green-text);
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+#visa-dash .home-today {
+    margin: 12px 0 0;
+    padding: 10px 12px;
+    border: 1px solid var(--border);
+    background: var(--raised);
+    /* The card is light inside a dark cover, so it must carry its own dark ink.
+       Without this the text inherited the cover's near-white ink and measured
+       1.11:1 at desktop width; the phone block below used to be the only place
+       that set it. */
+    color: var(--ink);
+    font-size: 12.5px;
+    line-height: 1.45;
+}
+#visa-dash .home-today p { margin: 0; }
+#visa-dash .home-today p + p { margin-top: 4px; }
+#visa-dash .home-today-label {
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+}
+#visa-dash .home-today .static-freshness { color: var(--ink-soft); }
+@media (max-width: 760px) {
+    #visa-dash .home-today { font-size: 13px; }
+    #visa-dash .home-office-strip {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 6px;
+        margin-top: 10px;
+    }
+    #visa-dash .home-office-strip-label { grid-column: 1 / -1; }
+    #visa-dash .home-office-strip a {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 44px;
+        padding: 4px 6px;
+        border: 1px solid var(--border);
+        font-size: 12.5px;
+        line-height: 1.2;
+        text-align: center;
+        text-decoration: none;
+    }
+}
+#visa-dash .home-lookup-tools {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-top: 10px;
+}
+#visa-dash .home-lookup-status {
+    min-height: 20px;
+    margin: 12px 0 4px;
+}
+        /* A lookup answers a second or more after Enter, and up to 100 match
+           cards then landed in normal flow and pushed the whole tracker down;
+           Cloudflare's field CLS charged the lookup 0.19. Once a search is
+           running the results get a fixed viewport-height panel that scrolls
+           inside itself, so nothing below it moves when the answer arrives. */
+        #visa-dash #home-lookup-results.is-active {
+            /* Contain the lookup's layout and style work to its own box: a
+               keystroke that repaints 100 result cards cannot invalidate the
+               header, the freshness panel or the table below it. */
+            contain: layout style;
+            height: 70vh;
+            overflow-y: auto;
+            overscroll-behavior: contain;
+        }
+        @media (max-width: 700px) {
+            #visa-dash #home-lookup-results.is-active { height: 60vh; }
+        }
+        #visa-dash .home-lookup-loading {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 14px 0 4px;
+    font-size: 13px;
+    color: var(--ink-soft);
+}
+#visa-dash .home-lookup-loading svg { flex: 0 0 auto; opacity: .55; }
+#visa-dash .home-lookup-fallback {
+    margin: 10px 0 0;
+    padding: 10px 12px;
+    border: 1px solid var(--amber-border, #e6c47a);
+    border-radius: 9px;
+    background: var(--amber-soft, #fff8e5);
+    color: var(--ink);
+    font-size: 12px;
+    line-height: 1.5;
+}
+#visa-dash .pwa-install-nudge {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin: 14px 0 0;
+    padding: 12px 14px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--surface-raised);
+}
+#visa-dash .pwa-install-nudge > div:first-child { min-width: 0; }
+#visa-dash .pwa-install-nudge strong { display: block; font-size: 13px; color: var(--ink); }
+#visa-dash .pwa-install-nudge span { display: block; margin-top: 2px; font-size: 11.5px; color: var(--ink-muted); }
+#visa-dash .pwa-install-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+#visa-dash .pwa-install-actions .btn,
+#visa-dash .pwa-install-actions .export-btn { min-height: 34px; padding: 6px 10px; font-size: 12px; }
+#visa-dash .home-lookup-foot {
+    margin: 8px 0 0;
+    font-size: 12px;
+    line-height: 1.5;
+    color: var(--ink-muted);
+}
+#visa-dash .home-lookup-result-list {
+    display: grid;
+    gap: 12px;
+    margin-top: 10px;
+}
+#visa-dash .lookup-result-card {
+    min-width: 0;
+    padding: 18px;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    background: var(--surface);
+    box-shadow: 0 3px 12px rgba(0, 0, 0, 0.035);
+}
+#visa-dash .lookup-result-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+}
+#visa-dash .lookup-result-head > div { min-width: 0; }
+#visa-dash .lookup-result-kicker {
+    margin: 0 0 3px;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+}
+#visa-dash .lookup-result-title {
+    margin: 0;
+    font-size: 18px;
+    line-height: 1.35;
+    letter-spacing: -0.01em;
+    color: var(--ink);
+}
+#visa-dash .lookup-result-title .mono {
+    font-size: 18px;
+    letter-spacing: 0.01em;
+}
+#visa-dash .lookup-result-facts {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px 18px;
+    margin: 14px 0;
+    padding: 13px 0;
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+}
+#visa-dash .lookup-result-fact { min-width: 0; }
+#visa-dash .lookup-result-fact dt {
+    margin: 0 0 2px;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+}
+#visa-dash .lookup-result-fact dd {
+    margin: 0;
+    font-size: 13px;
+    line-height: 1.45;
+    color: var(--ink);
+    overflow-wrap: anywhere;
+}
+#visa-dash .lookup-result-source {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 4px 8px;
+    margin: 0;
+    padding: 10px 12px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--surface-raised);
+    font-size: 12px;
+    line-height: 1.5;
+    color: var(--ink-soft);
+    overflow-wrap: anywhere;
+}
+#visa-dash .lookup-result-source-label {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+}
+#visa-dash .lookup-result-source a {
+    font-weight: 600;
+    color: var(--green-text);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+#visa-dash .lookup-result-source-note {
+    color: var(--ink-muted);
+    font-size: 11px;
+}
+#visa-dash .lookup-result-source-missing { color: var(--ink-muted); }
+#visa-dash .lookup-result-source-file {
+    margin-top: 8px;
+    background: var(--surface);
+}
+#visa-dash .lookup-result-freshness {
+    margin: 10px 0 0;
+    padding: 9px 11px;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    background: var(--surface-raised);
+    color: var(--ink-soft);
+    font-size: 12px;
+    line-height: 1.5;
+}
+#visa-dash .lookup-result-freshness strong { color: var(--ink); }
+#visa-dash .lookup-result-freshness.is-warning {
+    border-color: var(--amber-border, #e6c47a);
+    background: var(--amber-soft, #fff8e5);
+    color: var(--ink);
+}
+#visa-dash .lookup-result-office-link { margin: 12px 0 0; }
+#visa-dash .lookup-result-office-link .btn {
+    min-height: 38px;
+    padding: 8px 12px;
+    font-size: 12px;
+}
+#visa-dash .lookup-result-actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 14px;
+}
+#visa-dash .lookup-result-verdict {
+    margin: 4px 0 0;
+    font-size: 14px;
+    line-height: 1.45;
+    color: var(--ink);
+}
+/* Explains why an approved row can be absent from the latest official file,
+   so the card does not read as contradicting itself. */
+#visa-dash .lookup-result-verdict-note {
+    margin: 10px 0 0;
+    padding: 8px 10px;
+    border-left: 3px solid var(--border);
+    background: var(--surface-raised);
+    color: var(--ink-soft);
+    font-size: 12px;
+    line-height: 1.5;
+}
+#visa-dash .lookup-result-more > summary {
+    display: inline-flex;
+    align-items: center;
+    min-height: 38px;
+    padding: 8px 12px;
+    border: 1px solid var(--border);
+    border-radius: var(--r-control);
+    background: var(--surface);
+    color: var(--ink);
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+}
+#visa-dash .lookup-result-more[open] { flex-basis: 100%; }
+#visa-dash .lookup-result-more[open] > summary { background: var(--surface-raised); }
+#visa-dash .lookup-result-more-body {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 8px;
+    padding: 10px;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    background: var(--surface-raised);
+}
+#visa-dash .lookup-result-more-body .lookup-result-feedback {
+    flex-basis: 100%;
+    margin-top: 0;
+}
+#visa-dash .lookup-result-btn {
+    min-height: 38px;
+    padding: 8px 12px;
+    font-size: 12px;
+}
+#visa-dash .lookup-result-watch.is-saved {
+    border-color: var(--green-soft);
+    background: var(--green-soft);
+    color: var(--green-text);
+}
+#visa-dash .lookup-result-alert {
+    border-color: #0e7490;
+    background: #0e7490;
+    color: #fff;
+}
+#visa-dash .lookup-result-alert:hover,
+#visa-dash .lookup-result-alert:focus-visible { background: #0a5d75; border-color: #0a5d75; }
+#visa-dash .lookup-result-status {
+    flex-basis: 100%;
+    min-height: 0;
+    margin: 0;
+    font-size: 12px;
+    line-height: 1.45;
+    color: var(--ink-soft);
+}
+#visa-dash .lookup-result-status.is-error { color: var(--red-text); }
+#visa-dash .watch-notify-next {
+    flex-basis: 100%;
+    margin-top: 2px;
+    padding: 10px 12px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--surface-raised);
+}
+#visa-dash .watch-notify-lead { margin: 0 0 8px; color: var(--ink-soft); font-size: 12px; line-height: 1.5; }
+#visa-dash .watch-notify-lead strong { color: var(--ink); }
+#visa-dash .watch-notify-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+#visa-dash .watch-notify-actions .btn { min-height: 36px; padding: 7px 10px; font-size: 12px; }
+#visa-dash .watch-notify-note { margin: 8px 0 0; color: var(--ink-muted); font-size: 11px; line-height: 1.45; }
+#visa-dash .watch-notify-status { margin-top: 6px; color: var(--ink-soft); font-size: 12px; line-height: 1.45; }
+#visa-dash .lookup-result-watch-note {
+    flex-basis: 100%;
+    margin: 0;
+    color: var(--ink-muted);
+    font-size: 11px;
+    line-height: 1.45;
+}
+#visa-dash .lookup-result-privacy {
+    flex-basis: 100%;
+    margin: 0;
+    color: var(--ink-muted);
+    font-size: 11px;
+    line-height: 1.45;
+}
+#visa-dash .lookup-result-next {
+    margin-top: 14px;
+    padding-top: 13px;
+    border-top: 1px solid var(--border);
+}
+#visa-dash .lookup-steps h4 {
+    margin: 0 0 6px;
+    font-size: 12px;
+    letter-spacing: 0.02em;
+    color: var(--ink);
+}
+#visa-dash .lookup-steps ol {
+    margin: 0;
+    padding-left: 18px;
+    font-size: 12.5px;
+    line-height: 1.55;
+    color: var(--ink-soft);
+}
+#visa-dash .lookup-steps li + li { margin-top: 5px; }
+#visa-dash .lookup-steps a {
+    color: var(--green-text);
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+#visa-dash .lookup-result-disclaimer {
+    margin: 9px 0 0;
+    font-size: 11px;
+    line-height: 1.5;
+    color: var(--ink-muted);
+}
+#visa-dash .home-lookup-report-dates {
+    margin-top: 10px;
+    font-size: 12px;
+    line-height: 1.55;
+    color: var(--ink-soft);
+}
+#visa-dash .home-lookup-report-dates summary {
+    width: fit-content;
+    cursor: pointer;
+    font-weight: 600;
+    color: var(--green-text);
+}
+#visa-dash .home-lookup-report-dates ul {
+    margin: 7px 0 0;
+    padding-left: 18px;
+}
+#visa-dash .home-lookup-report-dates li + li { margin-top: 3px; }
+#visa-dash .home-lookup-report-dates a {
+    color: var(--green-text);
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+#visa-dash .home-lookup-empty {
+    margin-top: 10px;
+    padding: 18px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: var(--surface-raised);
+}
+#visa-dash .home-lookup-empty-small { padding: 12px 14px; }
+#visa-dash .home-lookup-empty h3 {
+    margin: 0 0 6px;
+    font-size: 16px;
+    color: var(--ink);
+}
+#visa-dash .home-lookup-empty p {
+    margin: 0 0 10px;
+    font-size: 13px;
+    line-height: 1.55;
+    color: var(--ink-soft);
+}
+#visa-dash .home-lookup-empty ul {
+    margin: 0;
+    padding-left: 18px;
+    font-size: 13px;
+    line-height: 1.55;
+    color: var(--ink-soft);
+}
+#visa-dash .home-lookup-empty li + li { margin-top: 4px; }
+#visa-dash .home-lookup-empty-actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-top: 14px;
+}
+#visa-dash .home-lookup-empty-actions .btn { min-height: 40px; }
+#visa-dash .home-noresult-notify {
+    margin: 14px 0;
+    padding: 13px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--surface);
+}
+#visa-dash .home-noresult-notify h4 {
+    margin: 0 0 4px;
+    font-size: 13px;
+    color: var(--ink);
+}
+#visa-dash .home-noresult-notify p {
+    margin: 0 0 10px;
+}
+#visa-dash .home-noresult-controls {
+    display: flex;
+    align-items: flex-end;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+#visa-dash .home-noresult-picker {
+    flex: 1 1 220px;
+    max-width: 320px;
+    min-width: 0;
+}
+#visa-dash .home-noresult-label {
+    display: block;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+}
+#visa-dash .home-noresult-select {
+    display: block;
+    width: 100%;
+    min-height: 40px;
+    margin-top: 4px;
+    padding: 8px 10px;
+    border: 1px solid var(--border-strong);
+    border-radius: 8px;
+    background: var(--surface);
+    color: var(--ink);
+    font: inherit;
+}
+#visa-dash .home-noresult-status {
+    min-height: 0;
+    margin-top: 8px;
+    font-size: 12px;
+    line-height: 1.45;
+    color: var(--ink-soft);
+}
+#visa-dash .home-noresult-status.is-error { color: var(--red-text); }
+#visa-dash .home-lookup-coverage {
+    margin: 12px 0 0;
+    padding: 10px 12px;
+    border: 1px solid var(--border);
+    border-radius: var(--r-container);
+    background: var(--surface);
+    color: var(--ink-soft);
+    font-size: 12.5px;
+    line-height: 1.55;
+}
+#visa-dash .home-lookup-coverage strong { color: var(--ink); }
+#visa-dash .home-lookup-coverage ul { margin: 6px 0; padding-left: 18px; }
+#visa-dash .home-lookup-coverage li + li { margin-top: 4px; }
+#visa-dash .home-lookup-coverage p { margin: 0; font-size: 12px; }
+#visa-dash .home-noresult-controls .lookup-result-btn { min-height: 40px; }
+#visa-dash .home-lookup-link {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--green-text);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+#visa-dash .home-lookup-empty-foot {
+    margin: 12px 0 0 !important;
+    font-size: 12px !important;
+}
+#visa-dash .home-latest { margin: 0 0 22px; }
+#visa-dash .home-latest-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-top: 0;
+}
+#visa-dash .home-latest-head .note2 { margin: 2px 0 8px; max-width: 620px; }
+#visa-dash .home-latest-head .note2 a,
+#visa-dash #home-results-count a { color: var(--green-text); font-weight: 600; }@media (max-width: 760px){
+    #visa-dash .landing-search-number { flex-basis: 100%; }
+    #visa-dash .landing-office-select { flex: 1 1 170px; }
+    #visa-dash .landing-search-hint { margin-top: -10px; text-align: left; }
+    #visa-dash .home-lookup { border-radius: 14px; }
+    #visa-dash .home-lookup h2 { font-size: 19px; }
+    #visa-dash .home-lookup-form { grid-template-columns: minmax(0, 1fr); }
+    #visa-dash .home-lookup-submit { width: 100%; }
+}@media (max-width: 700px){
+    #visa-dash .lookup-result-card { padding: 15px; }
+    #visa-dash .lookup-result-head { display: block; }
+    #visa-dash .lookup-result-facts { grid-template-columns: minmax(0, 1fr); }
+    #visa-dash .home-latest-head { display: block; }
+}
+@media (max-width: 380px) {
+    #visa-dash .landing-office-select { flex-basis: 100%; }
+    #visa-dash .landing-search .btn { flex: 1 1 100%; }
+    #visa-dash .home-lookup-tools { align-items: flex-start; }
+    #visa-dash .lookup-result-actions .btn { width: 100%; }
+    #visa-dash .lookup-result-more,
+    #visa-dash .lookup-result-more > summary { width: 100%; }
+}
+
+/* ===== Compact search-first tabs ===== */
+#visa-dash .home-lookup-coverage {
+    margin: 0 0 12px;
+    font-size: 12px;
+    line-height: 1.5;
+    color: var(--ink-muted);
+}
+#visa-dash .home-lookup-help {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin: 2px 0 10px;
+    font-size: 12px;
+}
+#visa-dash .home-lookup-help details { flex: 1 1 320px; }
+#visa-dash .home-lookup-help summary { cursor: pointer; color: var(--ink-soft); }
+#visa-dash .home-lookup-help p { margin: 8px 0 0; color: var(--ink-muted); line-height: 1.55; }
+#visa-dash .home-lookup-help-link { white-space: nowrap; }
+#visa-dash .advanced-search {
+    margin: 18px 0;
+    border: 1px solid var(--border);
+    border-radius: var(--r-container);
+    background: var(--surface-raised);
+}
+#visa-dash .advanced-search > summary {
+    cursor: pointer;
+    padding: 12px 14px;
+    font-weight: 700;
+    font-size: 13px;
+}
+#visa-dash .advanced-search .search-layout { padding: 0 24px 20px; }
+#visa-dash .home-freshness {
+    margin: 18px 0;
+    border: 1px solid var(--border);
+    border-radius: var(--r-container);
+    background: var(--surface-raised);
+}
+#visa-dash .home-freshness-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+#visa-dash .home-freshness-head .landing-h3 { margin: 0 0 6px; }
+#visa-dash .home-freshness-head p { margin: 0; }
+#visa-dash .home-freshness-link { white-space: nowrap; font-size: 13px; }
+#visa-dash .home-freshness-details { margin-top: 12px; font-size: 12px; color: var(--ink-muted); }
+#visa-dash .home-freshness-details summary { cursor: pointer; color: var(--ink-soft); }
+#visa-dash .home-freshness-details p { margin: 8px 0 0; line-height: 1.55; }
+#visa-dash .download-menu { position: relative; }
+#visa-dash .download-menu summary {
+    list-style: none;
+    cursor: pointer;
+    padding: 7px 11px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--surface);
+    font-size: 12px;
+    font-weight: 600;
+}
+#visa-dash .download-menu summary::-webkit-details-marker { display: none; }
+#visa-dash .download-menu-panel {
+    position: absolute;
+    right: 0;
+    top: calc(100% + 4px);
+    z-index: 20;
+    display: flex;
+    gap: 6px;
+    padding: 8px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--surface);
+    box-shadow: 0 8px 24px rgba(0,0,0,.12);
+}
+#visa-dash .table-controls {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin: 10px 0;
+}
+#visa-dash .table-controls .note { margin: 0; flex: 1 1 220px; }
+#visa-dash .page-size-control { font-size: 12px; color: var(--ink-muted); white-space: nowrap; }
+#visa-dash .page-size-control select { margin-left: 4px; padding: 5px 7px; border: 1px solid var(--border); border-radius: 7px; background: var(--surface); color: var(--ink); }
+#visa-dash .show-more-wrap { margin: 14px 0 24px; text-align: center; }
+#visa-dash .view-switch {
+    display: flex;
+    gap: 6px;
+    margin: 0 0 16px;
+    padding: 4px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--surface-raised);
+    width: fit-content;
+    max-width: 100%;
+}
+#visa-dash .view-switch button {
+    border: 0;
+    background: transparent;
+    color: var(--ink-soft);
+    padding: 8px 12px;
+    border-radius: 7px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+}
+#visa-dash .view-switch button.active { background: var(--surface); color: var(--ink); box-shadow: 0 1px 4px rgba(0,0,0,.08); }
+#visa-dash .home-latest-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+#visa-dash .home-latest-foot { margin: 8px 0 0; font-size: 12px; }
+#visa-dash .community-share-prompt { margin: 18px 0; padding: 12px 14px; border: 1px solid var(--border); border-radius: var(--r-container); background: var(--surface-raised); color: var(--ink-muted); font-size: 12px; line-height: 1.55; }
+#visa-dash .home-lookup-empty-tip { margin: 8px 0 0; font-size: 12px; color: var(--ink-muted); }
+[hidden] { display: none !important; }
+#visa-dash .checklist-conditional[hidden] { display: none; }
+#visa-dash .checklist-item { display: flex; align-items: flex-start; gap: 8px; width: 100%; cursor: pointer; }
+#visa-dash .checklist-item input { margin: 3px 0 0; flex: 0 0 auto; }
+#visa-dash .checklist-item > span { flex: 1; }
+#visa-dash .checklist-result-actions { margin-top: 18px; }
+@media (max-width: 760px) {
+    #visa-dash .home-latest-head, #visa-dash .home-freshness-head { display: block; }
+    #visa-dash .download-menu { margin-top: 8px; }
+    #visa-dash .download-menu-panel { left: 0; right: auto; }
+    #visa-dash .view-switch { width: 100%; }
+    #visa-dash .view-switch button { flex: 1; }
+}
+@media print {
+    .sitebar, .sitebar-footer, #visa-dash .navpills, #visa-dash .hero, #visa-dash .view-switch,
+    #visa-dash .checklist-form, #visa-dash .checklist-sub, #visa-dash .checklist-title,
+    #visa-dash .scroll-top-btn, #visa-dash .checklist-result-actions, #visa-dash .tabs,
+    #visa-dash .stale-banner, #visa-dash .site-freshness { display: none !important; }
+    #visa-dash { padding: 0 !important; }
+    #tab-body > * { display: none !important; }
+    #tab-body > .checklist-layout { display: block !important; }
+    #tab-body > .checklist-layout > * { display: none !important; }
+    #tab-body > .checklist-layout > .checklist-result { display: block !important; }
+    #visa-dash .checklist-result { border: 0; padding: 0; }
+    #visa-dash .checklist-result h3 { margin-top: 0; }
+    #visa-dash .checklist-items li { break-inside: avoid; }
+}
+
+/* Anti-scam notice: shown on results, checklists, alerts and home lookups. */
+#visa-dash .safety-notice {
+    margin: 0 0 16px;
+    padding: 12px 14px;
+    border: 1px solid #fde68a;
+    border-radius: var(--r-container);
+    background: #fffbeb;
+    color: #713f12;
+    font-size: 13px;
+    line-height: 1.55;
+}
+#visa-dash .safety-lead { margin: 0; }
+#visa-dash .safety-lead strong { color: #78350f; }
+#visa-dash .safety-sources { margin-top: 8px; font-size: 12px; }
+#visa-dash .safety-sources summary { cursor: pointer; font-weight: 650; }
+#visa-dash .safety-sources p { margin: 8px 0 4px; }
+#visa-dash .safety-sources ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 14px;
+    margin: 0;
+    padding: 0 0 0 18px;
+}
+#visa-dash .safety-sources a { color: #854d0e; font-weight: 650; }
+#visa-dash[data-theme="dark"] .safety-notice {
+    border-color: rgba(251, 191, 36, .42);
+    background: rgba(120, 53, 15, .18);
+    color: #fde68a;
+}
+#visa-dash[data-theme="dark"] .safety-lead strong { color: #fef3c7; }
+#visa-dash[data-theme="dark"] .safety-sources a { color: #fcd34d; }
+#visa-dash .alerts-digest-help {
+    margin: 0 0 14px;
+    padding: 10px 12px;
+    border: 1px solid var(--border);
+    border-radius: var(--r-container);
+    background: var(--surface-raised);
+    color: var(--ink-soft);
+    font-size: 12px;
+    line-height: 1.55;
+}
+#visa-dash .alerts-digest-help strong { color: var(--ink); }
+#visa-dash .alerts-digest-help code {
+    padding: 1px 5px;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    background: var(--surface);
+    color: var(--green-text);
+    font-size: 11px;
+}
+#visa-dash .alerts-channel-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    margin: 0 0 14px;
+}
+#visa-dash .alerts-channel-grid section {
+    padding: 12px 14px;
+    border: 1px solid var(--border);
+    border-radius: var(--r-container);
+    background: var(--surface-raised);
+}
+#visa-dash .alerts-channel-grid h3 { margin: 0 0 4px; font-size: 14px; }
+#visa-dash .alerts-channel-grid p { margin: 0; color: var(--ink-soft); font-size: 12px; line-height: 1.55; }
+#visa-dash details.alerts-digest-help summary { cursor: pointer; color: var(--ink); font-weight: 600; }
+#visa-dash details.alerts-digest-help p { margin: 8px 0 0; }
+@media (max-width: 700px) {
+    #visa-dash .alerts-channel-grid { grid-template-columns: 1fr; }
+}
+#visa-dash .home-freshness-links {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    flex: 0 0 auto;
+}
+#visa-dash .home-freshness-link { white-space: nowrap; font-size: 13px; }
+@media (max-width: 760px) {
+    #visa-dash .safety-notice { font-size: 12.5px; }
+    #visa-dash .home-freshness-links { width: 100%; margin-top: 8px; }
+}
+
+/* ---- Design cleanup, 2026-11 -------------------------------------------
+   One task header, one plain segmented tab bar, aligned stat rows, and one
+   link/button/badge language. The dashboard is a reference tool, not a
+   component showcase, so decorative motion and card chrome are removed. */
+
+#visa-dash .theme-switch,
+#visa-dash .lang-selector,
+#visa-dash .stats-bar,
+#visa-dash .landing-alert-cta,
+#visa-dash .embassy-status-cards,
+#visa-dash .quick-actions,
+#visa-dash .recent-decisions-section { display: none !important; }
+
+#visa-dash a:not(.btn):not(.navpill):not(.tracker-card) {
+  color: var(--green-deep);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+#visa-dash a:not(.btn):not(.navpill):not(.tracker-card):hover { color: var(--green); }
+#visa-dash a.btn,
+#visa-dash a.tracker-card { text-decoration: none; }
+
+#visa-dash .page-title-block {
+  max-width: 1080px;
+  margin: 0 auto 18px;
+  padding: 0;
+}
+#visa-dash .page-title-block h1 {
+  margin: 0 0 6px;
+  font-size: clamp(28px, 4vw, 38px);
+  line-height: 1.14;
+  letter-spacing: -.025em;
+  font-weight: 750;
+  color: var(--ink);
+  text-wrap: balance;
+}
+#visa-dash .page-task {
+  max-width: 64ch;
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: 15px;
+  line-height: 1.55;
+}
+#visa-dash .page-meta {
+  margin: 7px 0 0;
+  color: var(--ink-muted);
+  font-size: 13px;
+  line-height: 1.45;
+}
+#visa-dash .landing-wrap { min-height: 0; display: block; }
+#visa-dash .landing-wrap .tracker-grid { flex: none; align-content: normal; }
+
+/* Plain tracker rows, not three marketing cards. */
+#visa-dash .tracker-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0;
+  max-width: 1080px;
+  margin: 16px auto 20px;
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+}
+#visa-dash .tracker-card {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  width: 100%;
+  margin: 0;
+  padding: 14px 2px;
+  border: 0;
+  border-bottom: 1px solid var(--border);
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  text-align: left;
+  cursor: pointer;
+  transition: none;
+}
+#visa-dash .tracker-card:last-child { border-bottom: 0; }
+#visa-dash .tracker-card:hover,
+#visa-dash .tracker-card.g1:hover,
+#visa-dash .tracker-card.permits:hover {
+  transform: none;
+  border-color: var(--border);
+  box-shadow: none;
+  background: transparent;
+}
+#visa-dash .tracker-card:hover .tracker-title,
+#visa-dash .tracker-card:focus-visible .tracker-title { color: var(--green-deep); }
+#visa-dash .tracker-row-copy { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+#visa-dash .tracker-title { color: var(--ink); font-size: 15px; font-weight: 700; line-height: 1.3; }
+#visa-dash .tracker-desc { color: var(--ink-soft); font-size: 13px; line-height: 1.45; }
+#visa-dash .tracker-row-meta {
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 1px;
+  text-align: right;
+   max-width: 44%;
+}
+#visa-dash .tracker-meta,
+#visa-dash .tracker-card.g1 .tracker-meta,
+#visa-dash .tracker-card.permits .tracker-meta {
+  color: var(--ink-muted);
+  font-size: 12px;
+  line-height: 1.4;
+}
+#visa-dash .tracker-cta,
+#visa-dash .tracker-card.g1 .tracker-cta,
+#visa-dash .tracker-card.permits .tracker-cta {
+  color: var(--green-deep);
+  font-size: 12px;
+  font-weight: 650;
+}
+
+/* Landing search: one row, no panel chrome. */
+#visa-dash .landing-search {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 190px auto;
+  gap: 8px;
+  align-items: center;
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+#visa-dash .landing-search .searchbar { min-height: 42px; }
+#visa-dash .landing-office-select {
+  min-height: 42px;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--r-control);
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  font-size: 14px;
+}
+#visa-dash .landing-search-hint {
+  max-width: 1080px;
+  margin: 6px auto 0;
+  color: var(--ink-muted);
+  font-size: 12px;
+  line-height: 1.45;
+}
+#visa-dash .landing-alert-line {
+  max-width: 1080px;
+  margin: 0 auto 18px;
+  padding: 10px 0;
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  color: var(--ink-soft);
+  font-size: 13px;
+  line-height: 1.5;
+}
+#visa-dash .landing-alert-line strong { color: var(--ink); font-weight: 700; }
+#visa-dash .landing-guides {
+  max-width: 1080px;
+  margin: 0 auto 18px;
+  padding: 14px 0 0;
+  border-top: 1px solid var(--border);
+}
+#visa-dash .landing-guides h2 {
+  margin: 0 0 10px;
+  font-size: 15px;
+  font-weight: 650;
+  color: var(--ink);
+}
+#visa-dash .landing-guides ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+#visa-dash .landing-guides a {
+  display: block;
+  height: 100%;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--r-container);
+  background: var(--surface);
+  color: var(--ink);
+  text-decoration: none;
+}
+#visa-dash .landing-guides a:hover,
+#visa-dash .landing-guides a:focus-visible { border-color: var(--green); }
+#visa-dash .landing-guides strong { display: block; font-size: 13px; font-weight: 650; }
+#visa-dash .landing-guides span {
+  display: block;
+  margin-top: 3px;
+  color: var(--ink-soft);
+  font-size: 12px;
+  line-height: 1.4;
+}
+#visa-dash .landing-overview {
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 2px 0 0;
+}
+#visa-dash .landing-overview-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 10px;
+}
+#visa-dash .landing-overview-head h2 { margin: 0; font-size: 18px; line-height: 1.25; letter-spacing: -.015em; }
+#visa-dash .landing-overview-head .note2 { margin: 2px 0 0; font-size: 12px; }
+#visa-dash .landing-recent-table { font-size: 13px; }
+#visa-dash .landing-overview-foot { margin: 10px 0 0; font-size: 12px; }
+#visa-dash .landing-publications-head .note2 { margin: 2px 0 0; font-size: 12px; }
+#visa-dash .coverage-table .num { text-align: right; }
+#visa-dash .landing-foot {
+  max-width: 1080px;
+  margin: 18px auto 0;
+  color: var(--ink-muted);
+  font-size: 11.5px;
+  line-height: 1.45;
+}
+
+/* Plain segmented tabs. */
+#visa-dash .navpills {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 0;
+  max-width: 1080px;
+  margin: 0 auto 18px;
+  padding: 0;
+  border-bottom: 1px solid var(--border);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+#visa-dash .navpills::-webkit-scrollbar { display: none; }
+#visa-dash .navpill {
+  flex: 0 0 auto;
+  position: static;
+  overflow: visible;
+  min-height: 38px;
+  margin: 0;
+  padding: 8px 12px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  border-radius: 0;
+  background: transparent;
+  color: var(--ink-muted);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: none;
+}
+#visa-dash .navpill::after,
+#visa-dash .navpill .gn-goo,
+#visa-dash .navpill .gn-svg { display: none !important; }
+#visa-dash .navpill:hover { color: var(--ink); background: transparent; }
+#visa-dash .navpill:focus-visible { outline: 2px solid var(--green); outline-offset: -2px; }
+#visa-dash .navpill.active,
+#visa-dash .navpill[aria-current="page"] {
+  color: var(--green-deep);
+  border-bottom-color: var(--green);
+  background: transparent;
+  box-shadow: none;
+  transform: none;
+}
+#visa-dash .navpill.rippling { animation: none; }
+
+/* Search tab: one search panel, then a definition-style freshness table. */
+#visa-dash .home-lookup {
+  max-width: 1080px;
+  margin: 0 auto;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+#visa-dash .home-lookup-head { align-items: flex-end; margin-bottom: 2px; }
+#visa-dash .home-lookup-head h2 { margin: 0; font-size: 18px; letter-spacing: -.015em; }
+#visa-dash .home-lookup-copy { margin: 2px 0 12px; color: var(--ink-muted); font-size: 12.5px; }
+#visa-dash .home-lookup-form { gap: 8px; }
+#visa-dash .home-lookup-coverage { margin-top: 8px; color: var(--ink-muted); font-size: 11.5px; }
+#visa-dash .home-lookup-help { margin-top: 8px; }
+#visa-dash .home-freshness,
+#visa-dash .home-latest,
+#visa-dash .g1-chart,
+#visa-dash .readme {
+  max-width: 1080px;
+  margin: 20px auto 0;
+  padding: 16px 0 0;
+  border: 0;
+  border-top: 1px solid var(--border);
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+#visa-dash .home-freshness-head,
+#visa-dash .home-latest-head { align-items: flex-start; }
+#visa-dash .landing-h3 { margin: 0 0 4px; font-size: 16px; letter-spacing: -.01em; }
+#visa-dash .advanced-search {
+  max-width: 1080px;
+  margin: 12px auto 0;
+  padding: 0;
+  border: 0;
+  border-top: 1px solid var(--border);
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+#visa-dash .advanced-search > summary { padding: 10px 24px; font-size: 12.5px; color: var(--ink-muted); }
+
+/* Stat strips replace equal-weight cards. */
+#visa-dash .cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 0;
+  margin: 20px auto;
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+}
+#visa-dash .cards .card {
+  min-width: 0;
+  padding: 14px 18px 14px 0;
+  border: 0;
+  border-right: 1px solid var(--border);
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  transform: none;
+}
+#visa-dash .cards .card + .card { padding-left: 18px; }
+#visa-dash .cards .card:last-child { border-right: 0; }
+#visa-dash .cards .card .label {
+  display: block;
+  color: var(--ink-muted);
+  font-size: 10.5px;
+  font-weight: 750;
+  letter-spacing: .06em;
+  line-height: 1.35;
+  text-transform: uppercase;
+}
+#visa-dash .cards .card .label i,
+#visa-dash .cards .card .label svg { display: none; }
+#visa-dash .cards .card .value { margin-top: 4px; font-size: 21px; line-height: 1.3; font-weight: 700; }
+#visa-dash .cards .card .hint { margin-top: 2px; color: var(--ink-muted); font-size: 11.5px; }
+
+/* One global button hierarchy. */
+#visa-dash .btn,
+#visa-dash button.btn {
+  min-height: 38px;
+  padding: 8px 14px;
+  border: 1px solid var(--green-deep);
+  border-radius: var(--r-control);
+  background: var(--green-deep);
+  color: #fff;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 650;
+  line-height: 1.2;
+  text-decoration: none;
+  cursor: pointer;
+  box-shadow: none;
+  transform: none;
+}
+#visa-dash .btn:hover { background: var(--green); border-color: var(--green); color: #fff; transform: none; }
+#visa-dash .btn.secondary {
+  background: var(--surface);
+  border-color: var(--border);
+  color: var(--ink);
+}
+#visa-dash .btn.secondary:hover { background: var(--surface-raised); border-color: var(--ink-muted); color: var(--ink); }
+#visa-dash .btn.ghost {
+  background: transparent;
+  border-color: transparent;
+  color: var(--green-deep);
+  padding-left: 4px;
+  padding-right: 4px;
+}
+#visa-dash .btn.ghost:hover { background: transparent; text-decoration: underline; text-underline-offset: 3px; }
+#visa-dash .btn:disabled { opacity: .55; cursor: not-allowed; }
+
+/* One decision badge; blue is informational, not a second brand colour. */
+#visa-dash .pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 1px 7px;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.5;
+  letter-spacing: 0;
+  white-space: nowrap;
+}
+#visa-dash .pill.green { background: var(--green-soft); border-color: #bbf7d0; color: var(--green-text); }
+#visa-dash .pill.red { background: var(--red-soft); border-color: #fecaca; color: var(--red-text); }
+#visa-dash .pill.amber { background: var(--amber-soft); border-color: #fde68a; color: var(--amber-text); }
+#visa-dash .pill.blue {
+  background: var(--surface-raised);
+  border-color: var(--border);
+  color: var(--ink-soft);
+}
+#visa-dash .pill:not(.green):not(.red):not(.amber):not(.blue) {
+  background: var(--surface-raised);
+  border-color: var(--border);
+  color: var(--ink-soft);
+}
+
+/* Category and mode switches are plain text buttons. */
+#visa-dash .category-tabs,
+#visa-dash .segmented {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0;
+  margin: 0 0 14px;
+  border-bottom: 1px solid var(--border);
+}
+#visa-dash .recent-chip.mode-chip {
+  min-height: 34px;
+  padding: 6px 10px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  border-radius: 0;
+  background: transparent;
+  color: var(--ink-muted);
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 600;
+}
+#visa-dash .recent-chip.mode-chip.active,
+#visa-dash .recent-chip.mode-chip[aria-pressed="true"] {
+  color: var(--green-deep);
+  border-bottom-color: var(--green);
+  background: transparent;
+}
+#visa-dash .g1-buffer {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+}
+#visa-dash .g1-buffer input {
+  width: 72px;
+  min-height: 34px;
+  padding: 5px 8px;
+  border: 1px solid var(--border);
+  border-radius: var(--r-control);
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  font-size: 13px;
+}
+#visa-dash .status-filter {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--ink-muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+#visa-dash .status-filter select {
+  min-height: 34px;
+  padding: 5px 8px;
+  border: 1px solid var(--border);
+  border-radius: var(--r-control);
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  font-size: 13px;
+}
+
+/* No decorative entrance or hover motion. */
+#visa-dash .hero { display: none !important; }
+#visa-dash .tracker-card,
+#visa-dash .card,
+#visa-dash .navpill,
+#visa-dash .btn { animation: none !important; }@media (max-width: 720px){
+  #visa-dash .landing-search { grid-template-columns: 1fr; }
+  #visa-dash .landing-search .btn { width: 100%; }
+  #visa-dash .tracker-card { align-items: flex-start; gap: 12px; }
+  #visa-dash .tracker-row-meta { max-width: 46%; }
+  #visa-dash .cards { grid-template-columns: 1fr; }
+  #visa-dash .cards .card,
+  #visa-dash .cards .card + .card {
+    padding: 12px 0;
+    border-right: 0;
+    border-bottom: 1px solid var(--border);
+  }
+  #visa-dash .cards .card:last-child { border-bottom: 0; }
+}
+#visa-dash .tracker-row-meta { width: 44%; min-height: 44px; }
+#visa-dash .tracker-meta { width: 100%; min-height: 1.4em; text-align: right; }
+#visa-dash .tracker-card { min-height: 74px; }
+#visa-dash #recent-searches { min-height: 34px; }@media (min-width: 761px){
+}@media (max-width: 760px){
+  #visa-dash .tracker-row-meta { width: 46%; min-height: 77px; }
+  #visa-dash .tracker-meta { min-height: 4.2em; }
+  #visa-dash .tracker-card { min-height: 108px; }
+  #visa-dash .home-lookup-status { min-height: 3em; }
+}
+@media (max-width: 340px) {
+  #visa-dash .tracker-row-meta { width: 46%; min-height: 94px; }
+  #visa-dash .tracker-meta { min-height: 5.6em; }
+  #visa-dash .tracker-card { min-height: 128px; }
+}
+
+/* ===== Vercel interface pass, 2026-11 =================================
+   The dashboard already had its decorative chrome removed. This pass makes
+   the remaining surfaces use one quiet system: graphite type, hairlines,
+   sentence-case labels, black actions, and semantic colour only where a
+   decision or a warning is being reported. */
+#visa-dash {
+  --ink: #171717;
+  --ink-soft: #525252;
+  --ink-muted: #737373;
+  --surface: #ffffff;
+  --surface-raised: #fafafa;
+  --surface-hover: #f5f5f5;
+  --border: #e5e5e5;
+  --border-strong: #d4d4d4;
+  --green: #0f7a43;
+  --green-deep: #0b6336;
+  --green-deeper: #0a5c32;
+  --green-light: #27a35c;
+  --green-soft: #eef8f1;
+  --green-text: #0b6336;
+  --amber: #b45309;
+  --amber-soft: #fffaeb;
+  --amber-text: #92400e;
+  --red: #b42318;
+  --red-soft: #fef3f2;
+  --red-text: #b42318;
+  --r-container: 8px;
+  --r-control: 6px;
+  padding: 32px 24px 64px;
+  font-family: "Inter", "Inter Fallback", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  letter-spacing: -.005em;
+}
+#visa-dash[data-theme="dark"] {
+  --ink: #ededed;
+  --ink-soft: #a3a3a3;
+  --ink-muted: #8f8f8f;
+  --surface: #0a0a0a;
+  --surface-raised: #141414;
+  --surface-hover: #1c1c1c;
+  --border: #2a2a2a;
+  --border-strong: #404040;
+  --green: #4ade80;
+  --green-deep: #86efac;
+  --green-deeper: #bbf7d0;
+  --green-light: #4ade80;
+  --green-soft: rgba(74, 222, 128, .12);
+  --green-text: #4ade80;
+  --amber: #fbbf24;
+  --amber-soft: rgba(251, 191, 36, .12);
+  --amber-text: #fbbf24;
+  --red: #f87171;
+  --red-soft: rgba(248, 113, 113, .12);
+  --red-text: #f87171;
+}
+
+/* Type: one sans family, three text roles, no tracked capital labels. */
+#visa-dash h1,
+#visa-dash .page-title-block h1 {
+  margin: 0 0 8px;
+  font-size: clamp(30px, 4vw, 40px);
+  font-weight: 600;
+  line-height: 1.14;
+  letter-spacing: -.035em;
+  color: var(--ink);
+}
+#visa-dash .page-task {
+  max-width: 66ch;
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: 16px;
+  line-height: 1.55;
+}
+#visa-dash .page-meta {
+  margin: 7px 0 0;
+  color: var(--ink-muted);
+  font-size: 13px;
+  line-height: 1.5;
+}
+#visa-dash .landing-h3,
+#visa-dash .home-lookup h2,
+#visa-dash .landing-publications-head h2 {
+  margin: 0 0 6px;
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: -.02em;
+}
+#visa-dash .note,
+#visa-dash .note2,
+#visa-dash .small-note,
+#visa-dash .page-meta {
+  color: var(--ink-muted);
+}
+
+/* Links are ink with a quiet underline; green is not a generic accent. */
+#visa-dash a:not(.btn):not(.navpill):not(.tracker-card),
+#visa-dash .home-latest-head .note2 a,
+#visa-dash #home-results-count a,
+#visa-dash .home-lookup-link,
+#visa-dash .lookup-result-source a,
+#visa-dash .lookup-steps a,
+#visa-dash .home-lookup-report-dates a {
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-decoration-color: #a3a3a3;
+  text-underline-offset: 3px;
+  font-weight: 500;
+}
+#visa-dash a:not(.btn):not(.navpill):not(.tracker-card):hover,
+#visa-dash .home-latest-head .note2 a:hover,
+#visa-dash #home-results-count a:hover,
+#visa-dash .home-lookup-link:hover,
+#visa-dash .lookup-result-source a:hover,
+#visa-dash .lookup-steps a:hover,
+#visa-dash .home-lookup-report-dates a:hover {
+  color: #000;
+  text-decoration-color: currentColor;
+}
+#visa-dash[data-theme="dark"] a:not(.btn):not(.navpill):not(.tracker-card):hover { color: #fff; }
+
+/* Actions: black, 6px radius, no lift or glow. */
+#visa-dash .btn,
+#visa-dash button.btn {
+  min-height: 40px;
+  padding: 9px 14px;
+  border: 1px solid var(--ink);
+  border-radius: 6px;
+  background: var(--ink);
+  color: var(--surface);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.2;
+  box-shadow: none;
+  transform: none;
+}
+#visa-dash .btn:hover,
+#visa-dash button.btn:hover {
+  border-color: #333;
+  background: #333;
+  color: #fff;
+  box-shadow: none;
+  transform: none;
+}
+#visa-dash .btn.secondary {
+  border-color: var(--border);
+  background: var(--surface);
+  color: var(--ink);
+}
+#visa-dash .btn.secondary:hover {
+  border-color: var(--border-strong);
+  background: var(--surface-hover);
+  color: var(--ink);
+}
+#visa-dash .btn.ghost {
+  border-color: transparent;
+  background: transparent;
+  color: var(--ink);
+  padding-left: 4px;
+  padding-right: 4px;
+}
+#visa-dash .btn.ghost:hover { background: transparent; text-decoration: underline; text-underline-offset: 3px; }
+#visa-dash .btn:active { transform: none; }
+#visa-dash[data-theme="dark"] .btn:not(.secondary):not(.ghost) {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: #0a0a0a;
+}
+#visa-dash[data-theme="dark"] .btn:not(.secondary):not(.ghost):hover {
+  border-color: #fff;
+  background: #fff;
+  color: #0a0a0a;
+}
+
+/* Form fields: one border, one focus treatment, 44px on touch. */
+#visa-dash .searchbar,
+#visa-dash .datefilter {
+  height: 44px;
+  max-width: 100%;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--surface);
+  box-shadow: none;
+  transition: border-color .15s ease;
+}
+#visa-dash .searchbar:focus-within,
+#visa-dash .datefilter:focus-within {
+  border-color: var(--ink);
+  outline: 2px solid var(--ink);
+  outline-offset: 1px;
+  box-shadow: none;
+}
+#visa-dash .searchbar svg { opacity: .55; }
+#visa-dash .searchbar input[type=text],
+#visa-dash .datefilter input[type=date] {
+  font-size: 14px;
+  font-weight: 400;
+}
+#visa-dash input[type=text],
+#visa-dash input[type=date],
+#visa-dash select,
+#visa-dash textarea {
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: none;
+}
+#visa-dash input[type=text] { max-width: 100%; }
+#visa-dash input[type=text]:focus,
+#visa-dash input[type=date]:focus,
+#visa-dash select:focus,
+#visa-dash textarea:focus {
+  border-color: var(--ink);
+  outline: 2px solid var(--ink);
+  outline-offset: 1px;
+  box-shadow: none;
+}
+#visa-dash input[type=text]:focus-visible,
+#visa-dash select:focus-visible,
+#visa-dash textarea:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 1px;
+  box-shadow: none;
+}
+#visa-dash .landing-search {
+  max-width: 1080px;
+  grid-template-columns: minmax(0, 1fr) 200px auto;
+  gap: 8px;
+  margin: 0 auto;
+}
+#visa-dash .landing-search .searchbar {
+  max-width: none;
+  min-height: 44px;
+  margin-bottom: 0;
+}
+#visa-dash .landing-office-select,
+#visa-dash .home-lookup-office select {
+  min-height: 44px;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 14px;
+}
+#visa-dash .landing-search .btn { min-height: 44px; }
+/* Reserve the height each late-filled block ends up with, so the data that
+   arrives after first paint fills the box instead of resizing it. */
+#visa-dash .landing-freshness { min-height: 38px; }
+#visa-dash .landing-alert-line { min-height: 46px; }
+#visa-dash #recent-decisions-section { min-height: 206px; }
+@media (max-width: 760px) {
+  #visa-dash .landing-alert-line { min-height: 85px; }
+  #visa-dash #recent-decisions-section { min-height: 250px; }
+}
+#visa-dash .landing-search-hint {
+  margin: 8px auto 0;
+  color: var(--ink-muted);
+  font-size: 12.5px;
+  line-height: 1.5;
+  text-align: left;
+}
+#visa-dash .home-lookup-field label,
+#visa-dash .home-noresult-label {
+  margin-bottom: 5px;
+  color: var(--ink-muted);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
+}
+#visa-dash .home-lookup-kicker,
+#visa-dash .lookup-result-kicker,
+#visa-dash .lookup-result-fact dt,
+#visa-dash .lookup-result-source-label { display: none; }
+#visa-dash .home-lookup-copy { margin: 4px 0 14px; color: var(--ink-muted); font-size: 13px; }
+#visa-dash .home-lookup-coverage { margin: 10px 0 0; font-size: 12px; }
+#visa-dash .recent-chip {
+  min-height: 28px;
+  padding: 3px 8px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: transparent;
+  color: var(--ink-soft);
+  font-size: 12px;
+  font-weight: 500;
+}
+#visa-dash .recent-chip:hover { border-color: var(--border-strong); background: var(--surface-hover); color: var(--ink); }
+
+#visa-dash .navpills {
+  max-width: 1080px;
+  margin: 0 auto 20px;
+  gap: 4px;
+  border-bottom: 1px solid var(--border);
+}
+#visa-dash .navpill {
+  min-height: 40px;
+  padding: 9px 12px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  border-radius: 0;
+  background: transparent;
+  color: var(--ink-muted);
+  font-size: 13.5px;
+  font-weight: 500;
+  transition: color .15s ease, border-color .15s ease;
+}
+#visa-dash .navpill:hover { color: var(--ink); background: transparent; }
+#visa-dash .navpill.active,
+#visa-dash .navpill[aria-current="page"] {
+  color: var(--ink);
+  border-bottom-color: var(--ink);
+  background: transparent;
+  box-shadow: none;
+}
+#visa-dash .navpill:focus-visible { outline: 2px solid var(--ink); outline-offset: -2px; }
+#visa-dash .navpills-mobile {
+  display: none;
+  margin: 0 0 16px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+#visa-dash .navpills-mobile label {
+  color: var(--ink-muted);
+  font-size: 12.5px;
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
+}
+#visa-dash .navpills-mobile select {
+  min-height: 44px;
+  padding: 8px 34px 8px 12px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--surface);
+  font-size: 15px;
+  font-weight: 500;
+}
+#visa-dash .view-switch {
+  gap: 18px;
+  margin: 0 0 18px;
+  padding: 0;
+  border: 0;
+  border-bottom: 1px solid var(--border);
+  border-radius: 0;
+  background: transparent;
+}
+#visa-dash .view-switch button {
+  min-height: 38px;
+  padding: 8px 0;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  border-radius: 0;
+  background: transparent;
+  color: var(--ink-muted);
+  font-size: 13px;
+  font-weight: 500;
+}
+#visa-dash .view-switch button.active {
+  background: transparent;
+  color: var(--ink);
+  border-bottom-color: var(--ink);
+  box-shadow: none;
+}
+
+/* Landing rows and publication table. */
+#visa-dash .landing-wrap { max-width: 1080px; margin: 0 auto; }
+#visa-dash .tracker-grid {
+  max-width: 1080px;
+  margin: 16px auto 24px;
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+}
+#visa-dash .tracker-card {
+  min-height: 0;
+  padding: 16px 12px;
+  border: 0;
+  border-bottom: 1px solid var(--border);
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  transition: background-color .15s ease;
+}
+#visa-dash .tracker-card:last-child { border-bottom: 0; }
+#visa-dash .tracker-card:hover,
+#visa-dash .tracker-card:focus-visible { background: var(--surface-raised); }
+#visa-dash .tracker-title { font-size: 15px; font-weight: 600; }
+#visa-dash .tracker-desc { color: var(--ink-muted); font-size: 13px; }
+#visa-dash .tracker-meta,
+#visa-dash .tracker-card.g1 .tracker-meta,
+#visa-dash .tracker-card.permits .tracker-meta { color: var(--ink-muted); font-size: 12px; }
+#visa-dash .tracker-cta,
+#visa-dash .tracker-card.g1 .tracker-cta,
+#visa-dash .tracker-card.permits .tracker-cta { color: var(--ink-muted); font-size: 12px; font-weight: 500; }
+#visa-dash .tracker-card:hover .tracker-title,
+#visa-dash .tracker-card:focus-visible .tracker-title { color: var(--ink); }
+#visa-dash .landing-alert-line {
+  max-width: 1080px;
+  margin: 0 auto 24px;
+  padding: 12px 0;
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  color: var(--ink-muted);
+  font-size: 13px;
+}
+#visa-dash .landing-alert-line strong { color: var(--ink); font-weight: 600; }
+#visa-dash .landing-foot { max-width: 1080px; color: var(--ink-muted); font-size: 12px; }
+
+/* Secondary panels become sections, not floating cards. */
+#visa-dash .home-freshness,
+#visa-dash .home-latest,
+#visa-dash .advanced-search,
+#visa-dash .g1-chart,
+#visa-dash .readme,
+#visa-dash .chart-container,
+#visa-dash .watch-card,
+#visa-dash .checklist-result,
+#visa-dash .alerts-card,
+#visa-dash .recent-decisions-section {
+  max-width: 1080px;
+  margin: 24px auto 0;
+  padding: 20px 0 0;
+  border: 0;
+  border-top: 1px solid var(--border);
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+#visa-dash .advanced-search { margin-top: 16px; }
+#visa-dash .advanced-search > summary { padding: 10px 24px; color: var(--ink-muted); font-size: 13px; font-weight: 500; }
+/* The disclosure under the lookup keeps its full-width top rule but shares the
+   lookup's inner gutter, so its label lines up with "Find your application"
+   instead of starting on the column edge. */
+@media (max-width: 760px) {
+  #visa-dash .advanced-search > summary { padding: 10px 16px; }
+  #visa-dash .advanced-search .search-layout { padding: 0 16px 18px; }
+}
+#visa-dash .home-freshness-link { font-size: 13px; font-weight: 500; }
+#visa-dash .home-freshness-details { color: var(--ink-muted); font-size: 13px; }
+#visa-dash .home-freshness-details summary { color: var(--ink-soft); }
+#visa-dash .download-menu summary {
+  min-height: 34px;
+  padding: 7px 10px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--ink-soft);
+  font-size: 12px;
+  font-weight: 500;
+}
+#visa-dash .download-menu-panel {
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--surface);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, .08);
+}
+#visa-dash .home-lookup {
+  max-width: 1080px;
+  margin: 0 auto;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+#visa-dash .home-lookup-head h2 { font-size: 20px; }
+#visa-dash .home-lookup-form { gap: 8px; }
+#visa-dash .home-lookup-submit { min-height: 44px; }
+
+/* Table framing, cells and zebra are owned by blueprint.css, which loads
+   last; this block only adjusts the dashboard's own table variants. */
+#visa-dash .coverage-table thead th,
+#visa-dash .wait-times-table .results-table th,
+#visa-dash .watch-card th,
+#visa-dash .search-results-table th,
+#visa-dash .visa-type-breakdown th {
+  text-transform: none;
+  letter-spacing: 0;
+  font-weight: 500;
+}
+#visa-dash tbody tr:hover td:first-child::before { opacity: 0; }
+#visa-dash tbody tr td:first-child::before { display: none; }
+#visa-dash .home-results-table .pill { white-space: nowrap; }
+
+/* Status: a dot and a word, not a coloured capsule. */
+#visa-dash .pill,
+#visa-dash .pill.green,
+#visa-dash .pill.red,
+#visa-dash .pill.amber,
+#visa-dash .pill.blue,
+#visa-dash .pill:not(.green):not(.red):not(.amber):not(.blue) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 6px;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--ink-soft);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.5;
+  letter-spacing: 0;
+}
+#visa-dash .pill::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  flex: 0 0 auto;
+  border-radius: 50%;
+  background: currentColor;
+}
+#visa-dash .pill.green { color: var(--green-text); }
+#visa-dash .pill.red { color: var(--red-text); }
+#visa-dash .pill.amber { color: var(--amber-text); }
+#visa-dash .pill.blue { color: var(--ink-soft); }
+#visa-dash .pill:not(.green):not(.red):not(.amber):not(.blue) { color: var(--ink-soft); }
+#visa-dash .ph-row td { background: var(--amber-soft); color: var(--amber-text); }
+
+/* Notices stay legible without becoming alert boxes. */
+#visa-dash .status-line {
+  margin: 0 0 16px;
+  padding: 10px 0;
+  border: 0;
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  border-radius: 0;
+  background: transparent;
+  color: var(--ink-muted);
+  font-size: 13px;
+}
+#visa-dash .status-line.pub-live { background: transparent; border-color: var(--border); color: var(--ink-soft); }
+#visa-dash .status-line.pub-late { background: transparent; border-color: var(--border); color: var(--amber-text); }
+#visa-dash .stale-banner,
+#visa-dash .ph-banner,
+#visa-dash .meta-card {
+  padding: 10px 0 10px 12px;
+  border: 0;
+  border-left: 2px solid var(--amber);
+  border-radius: 0;
+  background: transparent;
+  color: var(--ink-soft);
+}
+#visa-dash .stale-banner { margin-bottom: 16px; }
+#visa-dash .meta-card { margin-bottom: 16px; }
+#visa-dash .safety-notice {
+  margin: 0 0 18px;
+  padding: 12px 0 12px 14px;
+  border: 0;
+  border-left: 2px solid var(--amber);
+  border-radius: 0;
+  background: transparent;
+  color: var(--ink-soft);
+  font-size: 13px;
+}
+#visa-dash .safety-lead strong { color: var(--ink); }
+#visa-dash .safety-sources a { color: var(--ink); font-weight: 500; }
+#visa-dash[data-theme="dark"] .safety-notice { border-color: var(--amber); background: transparent; color: var(--ink-soft); }
+#visa-dash[data-theme="dark"] .safety-lead strong { color: var(--ink); }
+#visa-dash[data-theme="dark"] .safety-sources a { color: var(--ink); }
+
+/* Lookup results read as records separated by hairlines. */
+#visa-dash .home-lookup-result-list { gap: 0; margin-top: 16px; }
+#visa-dash .lookup-result-card {
+  padding: 18px 0;
+  border: 0;
+  border-top: 1px solid var(--border);
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+#visa-dash .home-lookup-result-list > .lookup-result-card:last-child { border-bottom: 1px solid var(--border); }
+#visa-dash .lookup-result-title { font-size: 17px; font-weight: 600; }
+#visa-dash .lookup-result-facts { margin: 12px 0; padding: 12px 0; }
+#visa-dash .lookup-result-fact dd { color: var(--ink); font-size: 13px; }
+#visa-dash .lookup-result-source,
+#visa-dash .lookup-result-freshness,
+#visa-dash .lookup-result-source-file {
+  margin: 8px 0 0;
+  padding: 2px 0 2px 10px;
+  border: 0;
+  border-left: 2px solid var(--border-strong);
+  border-radius: 0;
+  background: transparent;
+  font-size: 12.5px;
+}
+#visa-dash .lookup-result-freshness.is-warning { border-left-color: var(--amber); background: transparent; color: var(--ink-soft); }
+#visa-dash .lookup-result-freshness-details { margin-top: 4px; }
+#visa-dash .lookup-result-freshness-details summary {
+  width: fit-content;
+  cursor: pointer;
+  color: var(--ink);
+  font-weight: 600;
+}
+#visa-dash .lookup-result-freshness-details p { margin: 6px 0 0; }
+#visa-dash .lookup-result-alert { border-color: var(--ink); background: var(--ink); color: var(--surface); }
+#visa-dash .lookup-result-alert:hover,
+#visa-dash .lookup-result-alert:focus-visible { border-color: #333; background: #333; color: #fff; }
+#visa-dash .lookup-result-watch.is-saved { border-color: var(--green-soft); background: var(--green-soft); color: var(--green-text); }
+#visa-dash .home-lookup-empty {
+  margin-top: 16px;
+  padding: 16px 0;
+  border: 0;
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  border-radius: 0;
+  background: transparent;
+}
+#visa-dash .home-lookup-empty h3 { font-size: 16px; font-weight: 600; }
+#visa-dash .home-noresult-notify {
+  margin: 14px 0;
+  padding: 12px 0;
+  border: 0;
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  border-radius: 0;
+  background: transparent;
+}
+
+/* Metric strips: aligned columns, no shadowed cards. */
+#visa-dash .cards {
+  max-width: 1080px;
+  margin: 24px auto;
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+}
+#visa-dash .cards .card {
+  padding: 16px 20px 16px 0;
+  border-right: 1px solid var(--border);
+  background: transparent;
+  box-shadow: none;
+  transform: none;
+  animation: none;
+}
+#visa-dash .cards .card + .card { padding-left: 20px; }
+#visa-dash .cards .card:last-child { border-right: 0; }
+#visa-dash .cards .card .label {
+  color: var(--ink-muted);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
+}
+#visa-dash .cards .card .value { margin-top: 4px; font-size: 22px; font-weight: 600; letter-spacing: -.02em; }
+#visa-dash .cards .card .hint { color: var(--ink-muted); font-size: 12px; }
+#visa-dash .card:hover { transform: none; border-color: var(--border); box-shadow: none; }
+#visa-dash .card:hover .value { transform: none; }
+#visa-dash .ac-tip { border-radius: 6px; box-shadow: 0 8px 24px rgba(0, 0, 0, .10); }
+#visa-dash .ac-tip-label { font-size: 11px; letter-spacing: 0; text-transform: none; }
+#visa-dash .ac-axis { font-size: 11px; letter-spacing: 0; opacity: .65; }
+
+/* Footer-of-page controls. */
+#visa-dash .scroll-top-btn {
+  width: 36px;
+  height: 36px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--ink-soft);
+  box-shadow: none;
+  transform: none;
+}
+#visa-dash .scroll-top-btn:hover {
+  border-color: var(--border-strong);
+  background: var(--surface-hover);
+  color: var(--ink);
+  box-shadow: none;
+  transform: none;
+}
+#visa-dash .scroll-top-btn.visible { transform: none; }
+#visa-dash .export-btn {
+  height: 32px;
+  padding: 0 10px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--ink-soft);
+  font-size: 12px;
+  font-weight: 500;
+}
+#visa-dash .export-btn:hover { background: var(--surface-hover); color: var(--ink); }
+
+/* One consistent keyboard focus ring. */
+#visa-dash a:focus-visible,
+#visa-dash button:focus-visible,
+#visa-dash summary:focus-visible,
+#visa-dash [tabindex]:focus-visible,
+#visa-dash .tracker-card:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+#visa-dash .btn:focus-visible { outline-color: var(--ink); }
+
+/* Ornamental motion is off; loading indicators remain. */
+#visa-dash .card,
+#visa-dash .tracker-card,
+#visa-dash .navpill,
+#visa-dash .btn,
+#visa-dash .scroll-top-btn { animation: none !important; }@media (max-width: 760px){
+  #visa-dash { padding: 24px 16px 40px; }
+  #visa-dash h1,
+  #visa-dash .page-title-block h1 { font-size: 30px; }
+  #visa-dash .page-task { font-size: 15px; }
+  #visa-dash .navpills { display: none; }
+  #visa-dash .navpills-mobile {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 0 0 16px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+  }
+  #visa-dash .navpills-mobile select { flex: 1 1 auto; }
+  #visa-dash .navpills .navpill.active {
+    background: transparent !important;
+    color: var(--ink) !important;
+    border-color: transparent !important;
+    box-shadow: none !important;
+  }
+  #visa-dash .landing-search { grid-template-columns: 1fr; }
+  #visa-dash .landing-search .btn { width: 100%; }
+  #visa-dash .tracker-card { padding: 14px 2px; }
+  #visa-dash .tracker-cta { font-size: 12px; }
+  #visa-dash .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  #visa-dash .cards .card,
+  #visa-dash .cards .card + .card {
+    padding: 14px 12px 14px 0;
+    border-right: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+  }
+  #visa-dash .cards .card:nth-child(2n) { padding-left: 14px; border-right: 0; }
+  #visa-dash .cards .card:nth-last-child(-n + 2) { border-bottom: 0; }
+  #visa-dash .home-results-table th,
+  #visa-dash .home-results-table td,
+  #visa-dash .past-results-table th,
+  #visa-dash .past-results-table td { padding: 12px 12px; font-size: 12px; }
+  #visa-dash .scroll-top-btn { width: 44px; height: 44px; }
+  #visa-dash input[type=text],
+    #visa-dash input[type=date],
+  #visa-dash select,
+  #visa-dash textarea { font-size: 16px; }
+}
+@media (max-width: 420px) {
+  #visa-dash { padding-left: 14px; padding-right: 14px; }
+  #visa-dash h1,
+  #visa-dash .page-title-block h1 { font-size: 28px; }
+  #visa-dash .cards { grid-template-columns: 1fr; }
+  #visa-dash .cards .card,
+  #visa-dash .cards .card + .card,
+  #visa-dash .cards .card:nth-child(2n) {
+    padding: 12px 0;
+    border-right: 0;
+    border-bottom: 1px solid var(--border);
+  }
+  #visa-dash .cards .card:last-child { border-bottom: 0; }
+}
+
+/* The homepage keeps a crawlable latest-report block and office directory
+   outside the hydrating dashboard, so the date-specific report permalinks and
+   six topical landing pages are always in the initial HTML. */
+.latest-official {
+  max-width: 1080px;
+  margin: 28px auto 0;
+  padding: 24px 24px 28px;
+  border-top: 1px solid var(--border);
+}
+.latest-official-inner { max-width: 900px; }
+.latest-official h2 { margin: 0 0 6px; font-size: 22px; line-height: 1.25; letter-spacing: -.01em; }
+.latest-official-lede { margin: 0 0 14px; color: var(--ink-soft); font-size: 14px; line-height: 1.6; }
+.latest-official-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 24px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.latest-official-list li {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px 14px;
+  flex-wrap: wrap;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--border);
+}
+.latest-official-report { color: var(--ink); font-size: 14px; text-decoration: none; }
+.latest-official-report strong { margin-right: 4px; color: var(--green-deep); }
+.latest-official-report time { color: var(--ink-soft); font-variant-numeric: tabular-nums; }
+.latest-official-report:hover time { text-decoration: underline; text-underline-offset: 3px; }
+.latest-official-missing { color: var(--ink-muted); font-size: 12.5px; }
+.latest-official-more { margin: 14px 0 0 !important; color: var(--ink-soft); font-size: 13px; line-height: 1.6; }
+.latest-official-more a { color: var(--green-deep); }
+.office-directory {
+  max-width: 1080px;
+  margin: 28px auto 0;
+  padding: 24px 24px 28px;
+  border-top: 1px solid var(--border);
+}
+.office-directory-inner { max-width: 900px; }
+.office-directory h2 { margin: 0 0 6px; font-size: 22px; line-height: 1.25; letter-spacing: -.01em; }
+.office-directory p { margin: 0 0 16px; color: var(--ink-soft); font-size: 14px; line-height: 1.6; }
+.office-directory-list {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.office-directory-list a {
+  display: block;
+  min-height: 92px;
+  padding: 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--r-container);
+  color: var(--ink);
+  text-decoration: none;
+  background: var(--surface);
+}
+.office-directory-list a:hover { border-color: var(--green); }
+.office-directory-list strong { display: block; margin-bottom: 4px; font-size: 15px; color: var(--green-deep); }
+.office-directory-list span { display: block; font-size: 13px; line-height: 1.45; color: var(--ink-soft); }
+.office-directory-list .office-directory-stat { margin-top: 6px; font-size: 12px; color: var(--ink-muted); }
+.office-directory-more { margin: 16px 0 0 !important; font-weight: 500; }
+.office-directory-more a { color: var(--green-deep); }
+@media (max-width: 720px) {
+  .latest-official { padding: 20px 18px 24px; }
+  .latest-official-list { grid-template-columns: 1fr; }
+  .office-directory { padding: 20px 18px 24px; }
+  .office-directory-list { grid-template-columns: 1fr; }
+  .office-directory-list a { min-height: 0; }
+}
+
+/* Remaining small labels and chips from the older UI are sentence case. */
+#visa-dash .static-fallback .static-kicker {
+  color: var(--ink-muted);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
+}
+#visa-dash .lookup-result-kicker {
+  color: var(--ink-muted);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
+}
+#visa-dash .lookup-result-fact dt,
+#visa-dash .lookup-result-source-label {
+  display: block;
+  margin: 0 0 2px;
+  color: var(--ink-muted);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
+}
+#visa-dash #alert-form label {
+  color: var(--ink-muted);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
+}
+#visa-dash .watch-change-badge,
+#visa-dash .badge,
+#visa-dash .embassy-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 6px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: var(--surface-raised);
+  color: var(--ink-soft);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0;
+  line-height: 1.5;
+  text-transform: none;
+}
+#visa-dash .watch-change-badge {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--green-text);
+}
+#visa-dash .badge.required { border-color: transparent; background: var(--red-soft); color: var(--red-text); }
+#visa-dash .badge.category { border-color: transparent; background: var(--surface-raised); color: var(--ink-soft); }
+#visa-dash .embassy-status.live { border-color: transparent; background: transparent; color: var(--green-text); }
+#visa-dash .embassy-status.stale { border-color: transparent; background: transparent; color: var(--amber-text); }
+#visa-dash .lookup-result-watch.is-saved {
+  border-color: var(--border);
+  background: var(--surface-raised);
+  color: var(--ink);
+}
+#visa-dash .landing-foot { margin: 16px 0 0; text-align: left; }
+
+/* On narrow screens trackers stack: the title and description get the full
+   measure, then the live count and Open action share one quiet line. */
+@media (max-width: 760px) {
+  #visa-dash .tracker-card {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 6px;
+    min-height: 0;
+    padding: 14px 0;
+  }
+  #visa-dash .tracker-row-meta {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    width: 100%;
+    max-width: none;
+    min-height: 0;
+    text-align: left;
+  }
+  #visa-dash .tracker-meta {
+    width: auto;
+    min-height: 0;
+    text-align: left;
+  }
+}
+#visa-dash .tracker-cta { flex: 0 0 auto; white-space: nowrap; }
+
+/* Mobile controls use 16px text so iOS does not zoom the page on focus. */
+@media (max-width: 760px) {
+  #visa-dash input:not([type="checkbox"]):not([type="radio"]),
+  #visa-dash select,
+  #visa-dash textarea { font-size: 16px; }
+  #visa-dash .home-lookup-number .searchbar input[type="text"],
+  #visa-dash .landing-search .searchbar input { font-size: 16px; }
+  #visa-dash .recent-chip {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 8px 12px;
+  }
+}
+@media (max-width: 760px) {
+  #visa-dash .recent-chip {
+    position: relative;
+    min-height: 32px;
+    padding: 4px 10px;
+  }
+  #visa-dash .recent-chip::after {
+    content: "";
+    position: absolute;
+    inset: -6px 0;
+  }
+}
+#visa-dash[data-theme="dark"] .tracker-card.g1 .tracker-meta,
+#visa-dash[data-theme="dark"] .tracker-card.permits .tracker-meta { color: var(--ink-muted); }
+#visa-dash[data-theme="dark"] .tracker-card.g1 .tracker-cta,
+#visa-dash[data-theme="dark"] .tracker-card.permits .tracker-cta { color: var(--ink-muted); }
+
+/* Every tab shares the same 1080px measure as the page title, including the
+   back link and the data tables inside it. */
+/* The tab body is filled after the shell paints, so everything below it moved
+   when the first tab landed (field CLS 0.225 on a phone). Reserve the usual
+   height of a short tab; taller content still grows, but the common case no
+   longer pushes the footer down. */
+#visa-dash #tab-body { width: 100%; max-width: 1080px; margin: 0 auto; min-height: 320px; }
+@media (max-width: 760px) { #visa-dash #tab-body { min-height: 360px; } }
+
+/* Cards use a one-shot entrance animation with an initial opacity of zero.
+   Motion is disabled, so restore the resting state for every card. */
+#visa-dash .card { opacity: 1; transform: none; }
+#visa-dash #alert-form input[type="text"],
+#visa-dash #alert-form select { min-height: 40px; }
+@media (max-width: 760px) {
+  #visa-dash input:not([type="checkbox"]):not([type="radio"]),
+  #visa-dash select,
+  #visa-dash textarea { min-height: 44px; }
+}
+#visa-dash .alerts-digest-help {
+  margin: 0 0 20px;
+  padding: 12px 0;
+  border: 0;
+  border-top: 1px solid var(--border);
+  border-radius: 0;
+  background: transparent;
+  color: var(--ink-soft);
+}
+@media (max-width: 760px) {
+  #visa-dash .btn { min-height: 44px; }
+  #visa-dash #alert-form input[type="text"],
+  #visa-dash #alert-form select {
+    min-height: 44px;
+    font-size: 16px;
+  }
+}
+@media (max-width: 760px) {
+  #visa-dash .btn,
+  #visa-dash button.btn { min-height: 44px; }
+}
+#visa-dash .lookup-result-feedback {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 7px;
+  margin-top: 8px;
+  color: var(--ink-muted);
+  font-size: 12px;
+}
+#visa-dash .lookup-result-feedback button { min-height: 32px; }
+#visa-dash .lookup-result-feedback [data-lookup-feedback-status] { flex-basis: 100%; }
+
+/* Tap targets: a standalone control gets a 44px box on touch-sized screens
+   and 32px on wide ones. A link inside a sentence keeps its line box, which
+   WCAG 2.5.8 exempts; everything that stands alone is grown instead. */
+#visa-dash .latest-official-report,
+#visa-dash .latest-official-more a,
+#visa-dash .office-directory-more a,
+#visa-dash .home-task-strip a,
+#visa-dash .home-office-strip a,
+#visa-dash .home-latest-foot a,
+#visa-dash .landing-search-hint a,
+#visa-dash .landing-freshness a,
+#visa-dash .landing-alert-line a,
+#visa-dash .landing-overview-head a,
+#visa-dash .home-lookup-help-link,
+#visa-dash .home-lookup-link,
+#visa-dash .home-freshness-link,
+#visa-dash .home-lookup-empty-foot a,
+#visa-dash .note a,
+#visa-dash .note2 a,
+#visa-dash .export-btn,
+#visa-dash .tu-btn {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+}
+#visa-dash summary { min-height: 32px; align-content: center; }
+@media (max-width: 760px) {
+  #visa-dash .latest-official-report,
+  #visa-dash .latest-official-more a,
+  #visa-dash .office-directory-more a,
+  #visa-dash .home-task-strip a,
+  #visa-dash .home-office-strip a,
+  #visa-dash .home-latest-foot a,
+  #visa-dash .landing-search-hint a,
+  #visa-dash .landing-freshness a,
+  #visa-dash .landing-alert-line a,
+  #visa-dash .landing-overview-head a,
+  #visa-dash .home-lookup-help-link,
+  #visa-dash .home-lookup-link,
+  #visa-dash .home-freshness-link,
+  #visa-dash .home-lookup-empty-foot a,
+  #visa-dash .note a,
+  #visa-dash .note2 a,
+  #visa-dash .export-btn,
+  #visa-dash .tu-btn,
+  #visa-dash summary { min-height: 44px; }
+}
+
+/* Breadcrumbs, chips and buttons are standalone controls too: the shared
+   blueprint rules do not reach the SPA shell, which loads only this file. */
+#visa-dash .tracker-breadcrumbs a { display: inline-flex; align-items: center; min-height: 32px; }
+#visa-dash .recent-chip { min-height: 32px; }
+@media (max-width: 760px) {
+  #visa-dash .tracker-breadcrumbs a,
+  #visa-dash .recent-chip,
+  #visa-dash .btn,
+  #visa-dash .lookup-result-btn,
+  #visa-dash .home-noresult-select { min-height: 44px; }
+}
+
+/* ---- Phone tap targets, link states and inline icons --------------------
+ * Twin of the block at the end of pages.css: the homepage inlines its own
+ * bundle and does not load pages.css. Measured on the live site at 390x844:
+ * the quick-link rows were 15px tall. In-sentence links keep their line box
+ * (WCAG 2.2 inline exception).
+ */
+@media (max-width: 760px) {
+  .static-nav > a,
+  .latest-official-more > a,
+  .office-directory-more > a,
+  .landing-freshness a,
+  .landing-search-hint a,
+  .office-actions > a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding-block: 6px;
+  }
+}
+.latest-official-more a,
+.office-directory-more a,
+.static-nav a,
+.static-fallback p a {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+a:hover,
+a:focus-visible {
+  text-decoration-line: underline;
+  text-decoration-thickness: 2px;
+}
+a:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+/* One icon size for the hero search glyph, on the text baseline. */
+.searchbar > svg,
+.landing-search > svg,
+.bp-home-cover .searchbar svg {
+  width: 18px;
+  height: 18px;
+  flex: 0 0 18px;
+  vertical-align: -0.2em;
+}

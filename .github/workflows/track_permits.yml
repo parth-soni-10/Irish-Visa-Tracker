@@ -1,0 +1,99 @@
+name: Track Employment Permit Dates
+
+# Daily snapshot of DETE employment-permit processing dates into
+# data/work_permits.json (same schema as data/stamp_1g.json, so the
+# dashboard reuses its rendering + projection code).
+
+on:
+  workflow_dispatch: {}   # manual "Run workflow" button - still available for on-demand runs
+  schedule:
+    # One observation per day, right after the 1G run. The script skips when
+    # the run date is already recorded, so re-runs and overlap are safe.
+    #
+    # Same four-attempts-off-the-hour spread as track_1g.yml: GitHub's scheduled
+    # runs on this repo have been landing 6-9 hours late, and track_permits.py
+    # can only ever write its own run date, so a dropped day is lost for good.
+    - cron: '22 2 * * *'
+    - cron: '5 3 * * *'   # the original 08:35 IST slot, kept as the nominal one
+    - cron: '28 5 * * *'
+    - cron: '46 7 * * *'
+
+jobs:
+  track-permits:
+    concurrency:
+      group: data-writer-${{ github.workflow }}
+      cancel-in-progress: false
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write      # needed to commit data/work_permits.json back to the repo
+      pull-requests: write # needed to open and merge the checked data PR
+      actions: write       # needed to queue the deploy gate after a data commit
+    steps:
+      - name: Check out repo
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          token: ${{ secrets.DATA_WRITER_TOKEN || github.token }}
+
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.11'
+
+      - name: Install dependencies
+        run: pip install requests beautifulsoup4 pytest
+
+      - name: Run permits tracker
+        id: track
+        run: python track_permits.py
+
+      - name: Test the permit tracker
+        id: tests
+        if: always()
+        run: python -m pytest test_permits.py -q
+
+      - name: Set up Node
+        uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: package-lock.json
+
+      - name: Install dependencies
+        # publish-data-pr.sh runs generated-in-step --write, which invokes the
+        # page generators and the build. Without node_modules the refresh
+        # crashed and the publisher pushed a raw branch with no checks.
+        run: npm ci --ignore-scripts
+
+      - name: Check whether the source produced a new observation
+        id: changed
+        if: always()
+        run: node tools/data/data-changed.mjs data/work_permits.json >> "$GITHUB_OUTPUT"
+
+      - name: Record ingestion attempt
+        if: always() && (steps.changed.outputs.changed == 'true' || steps.track.outcome != 'success')
+        env:
+          TRACK_OUTCOME: ${{ steps.track.outcome }}
+        run: >-
+          node tools/data/record-attempt.mjs
+          --stream work-permits
+          --outcome "$TRACK_OUTCOME"
+          --reason "$([ "$TRACK_OUTCOME" = success ] && echo '' || echo 'track_permits step failed; see run log')"
+          --source-url "https://enterprise.gov.ie/en/what-we-do/workplace-and-skills/employment-permits/processing-times/"
+
+      # Regenerate derived pages from the updated data before publishing.
+      - name: Regenerate derived pages
+        if: always() && (steps.changed.outputs.changed == 'true' || steps.track.outcome != 'success') && steps.tests.outcome != 'failure'
+        run: npm run rebuild:pages
+
+      - name: Build static assets
+        if: always() && (steps.changed.outputs.changed == 'true' || steps.track.outcome != 'success') && steps.tests.outcome != 'failure'
+        env:
+          SITE_ORIGIN: ${{ vars.SITE_ORIGIN || vars.APP_BASE_URL || '' }}
+        run: npm run build
+
+      - name: Publish updated history through the protected gate
+        if: always() && (steps.changed.outputs.changed == 'true' || steps.track.outcome != 'success') && steps.tests.outcome != 'failure'
+        env:
+          GH_TOKEN: ${{ secrets.DATA_WRITER_TOKEN || github.token }}
+        run: |
+          bash tools/ops/publish-data-pr.sh "permits: record $(date -u +%F) processing dates"
