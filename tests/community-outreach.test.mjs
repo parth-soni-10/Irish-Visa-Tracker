@@ -52,7 +52,7 @@ test('outreach covers universities, solicitors, communities and media', () => {
 });
 
 test('the embed page has an opt-in partner directory with an empty state', () => {
-  const template = read('tools/insight-pages.mjs');
+  const template = read('tools/insight-archive-pages.mjs');
   assert.match(template, /id="partner-directory"/);
   assert.match(template, /scripts\/partner-directory\.js/);
   const script = read('scripts/partner-directory.js');

@@ -44,7 +44,7 @@ test('the refusal guide links the Ombudsman and the official contact route', () 
 });
 
 test('the publication-schedule page carries the three-date diagram', () => {
-  const template = read('tools/insight-pages.mjs');
+  const template = read('tools/insight-pages-core.mjs');
   assert.match(template, /date-diagram/);
   assert.match(template, /Decision date/);
   assert.match(template, /Report date/);

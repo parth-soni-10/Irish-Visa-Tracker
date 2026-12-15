@@ -25,7 +25,7 @@ test("the build writes well-formed inline stylesheet hashes for every inlined pa
   }
 })();
   await (async () => {
-  const router = read('functions/_router.js');
+  const router = read('functions/_router-shared.js');
   assert.match(router, /import \{ INLINE_STYLE_SHA256S \} from '\.\/_csp-inline-style\.js'/);
   assert.match(
     router,
@@ -35,7 +35,7 @@ test("the build writes well-formed inline stylesheet hashes for every inlined pa
   assert.doesNotMatch(router, /style-src-elem 'self' 'unsafe-inline'/);
 })();
   await (async () => {
-  const build = read('tools/deploy-pages.mjs');
+  const build = read('tools/deploy-assets.mjs');
   assert.match(build, /\.replace\(\/\\r\\n\?\/g, '\\n'\)/, 'CRLF from a Windows checkout would change the hash');
 })();
 });

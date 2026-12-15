@@ -130,7 +130,7 @@ test('the data study serves on its own URL and keeps the /data#study anchor', ()
   assert.match(html, /<link rel="canonical" href="https:\/\/irishvisaupdatetracker\.pages\.dev\/data-study">/);
   assert.match(html, /<h1[^>]*>Irish visa approval rates by office<\/h1>/);
   // A 301 here put the redirect hop inside the page's field LCP.
-  const router = readFileSync(path.resolve(ROOT, 'functions/_router.js'), 'utf8');
+  const router = readFileSync(path.resolve(ROOT, 'functions/_router-shared.js'), 'utf8');
   assert.ok(!router.includes('"/data-study"'), '/data-study still has a router redirect');
   assert.ok(!router.includes('"/data-study.html"'), '/data-study.html still has a router redirect');
   const redirects = readFileSync(path.resolve(ROOT, '_redirects'), 'utf8');
@@ -156,7 +156,7 @@ test('the sitemap and router no longer advertise the retired URLs', () => {
     assert.ok(!sitemap.includes(`>${route}<`) && !new RegExp(`<loc>[^<]*${route}</loc>`).test(sitemap),
       `${route} is still in the sitemap`);
   }
-  const router = readFileSync(path.resolve(ROOT, 'functions/_router.js'), 'utf8');
+  const router = readFileSync(path.resolve(ROOT, 'functions/_router-shared.js'), 'utf8');
   for (const route of ['/all-pages', '/after-approval', '/press', '/agent-widget']) {
     assert.ok(router.includes(`["${route}", `), `${route} has no router redirect`);
   }

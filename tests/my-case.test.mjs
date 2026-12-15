@@ -18,7 +18,7 @@ test('the check page carries the saved-case tools and the old URL redirects', ()
   }
   assert.match(html, /scripts\/my-case\.js/);
   assert.match(read('functions/_router.js'), /path: "\/check"/);
-  assert.match(read('functions/_router.js'), /\["\/my-case", "\/check#saved"\]/);
+  assert.match(read('functions/_router-shared.js'), /\["\/my-case", "\/check#saved"\]/);
   assert.match(read('tools/site-chrome.mjs'), /file: 'check\.html'/);
   assert.match(read('tools/site-chrome.mjs'), /'\/check'/);
   assert.match(read('sitemap.xml'), /\/check<\/loc>/);

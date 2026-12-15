@@ -61,7 +61,7 @@ test('internal tracker links point at /visa, not the legacy query', () => {
 });
 
 test('the build bundles and inlines the static entry like the homepage', () => {
-  const deploy = read('tools/deploy-pages.mjs');
+  const deploy = read('tools/deploy-config.mjs') + read('tools/deploy-assets.mjs');
   assert.match(deploy, /'index\.html', 'visa\.html'/);
   assert.match(deploy, /'index\.html',\s*\n\s*'visa\.html',/);
   assert.match(deploy, /entry\.name === 'index\.html' \|\| entry\.name === 'visa\.html'/);

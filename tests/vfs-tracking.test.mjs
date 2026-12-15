@@ -27,7 +27,7 @@ test("the VFS handoff page uses one native GET form (+2 more)", async () => {
 })();
   await (async () => {
   const headers = await read("_headers");
-  const router = await read("functions/_router.js");
+  const router = await read("functions/_router-shared.js");
 
   assert.match(headers, /form-action 'self' https:\/\/visa\.vfsglobal\.com;/);
   assert.match(router, /"form-action 'self' https:\/\/visa\.vfsglobal\.com; "/);
@@ -47,7 +47,7 @@ test("the VFS handoff page uses one native GET form (+2 more)", async () => {
   assert.match(await response.text(), /id="vfs-track-form"/);
   assert.match(response.headers.get("Content-Security-Policy"), /form-action 'self' https:\/\/visa\.vfsglobal\.com/);
 
-  const deploy = await read("tools/deploy-pages.mjs");
+  const deploy = await read("tools/deploy-config.mjs");
   assert.match(deploy, /'vfs-tracking\.html'/);
 })();
 });

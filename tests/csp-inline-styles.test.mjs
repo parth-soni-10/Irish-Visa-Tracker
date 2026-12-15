@@ -95,7 +95,7 @@ test('the deploy job derives the CSP module from the deployed artifact', () => {
 });
 
 test('inline style hashes cover only CSS, not unrelated asset versions', () => {
-  const build = fs.readFileSync(new URL('../tools/deploy-pages.mjs', import.meta.url), 'utf8');
+  const build = fs.readFileSync(new URL('../tools/deploy-assets.mjs', import.meta.url), 'utf8');
   assert.match(build, /function stripAssetVersion\(css\)[\s\S]*?\?v=/);
   assert.match(build, /splitCssForFirstPaint\(stripAssetVersion\(css\), docs\)/);
   assert.match(build, /stripAssetVersion\(minifyAsset\(/);
