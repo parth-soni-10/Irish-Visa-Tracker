@@ -426,7 +426,30 @@
           </tbody>
         </table>
       </div>
-      <p class="small-note date-links" data-report-dates="ankara"><a href="/decisions">All dates in the archive</a></p>
+      <div data-office-date-picker-block="ankara">
+        <div class="office-date-picker" data-office-date-picker="ankara" data-office-report-base="/reports/ankara">
+        <h3 id="ankara-date-picker-title">Open a Ankara report by date</h3>
+        <p class="small-note">Choose a date to open the Ankara report for that day. Every dated report stays linked below, so the page works without JavaScript.</p>
+        <form class="office-search" action="/reports/ankara" method="get" data-office-date-form>
+          <label for="ankara-report-date">Report date</label>
+          <div class="office-search-row">
+            <input id="ankara-report-date" name="date" type="date" min="2026-11-01" max="2026-12-06" value="2026-12-06" data-office-date-input>
+            <button class="btn primary" type="submit">Open that date</button>
+          </div>
+          <p class="small-note" data-office-date-status role="status" aria-live="polite"></p>
+        </form>
+        <details class="office-date-list">
+          <summary>All 5 Ankara report dates</summary>
+          <ul class="study-list">
+            <li><a href="/reports/ankara/2026-12-06"><time datetime="2026-12-06">6 December 2026</time></a></li>
+            <li><a href="/reports/ankara/2026-11-29"><time datetime="2026-11-29">29 November 2026</time></a></li>
+            <li><a href="/reports/ankara/2026-11-22"><time datetime="2026-11-22">22 November 2026</time></a></li>
+            <li><a href="/reports/ankara/2026-11-15"><time datetime="2026-11-15">15 November 2026</time></a></li>
+            <li><a href="/reports/ankara/2026-11-01"><time datetime="2026-11-01">1 November 2026</time></a></li>
+          </ul>
+        </details>
+      </div>
+      </div>
       <p class="small-note">Approval rate is approved decisions divided by the decisions in that report. The latest official file table above remains the authority for the current counts. <a href="/reports/ankara">Open the full Ankara report archive</a> for every dated report with its checksum and official file.</p>
     </section>
 
@@ -591,5 +614,6 @@
   <script src="/site-chrome.js" defer></script>
   <script src="/scripts/time-mode.js" defer></script>
   <script src="/scripts/office-deferred.js" defer></script>
+  <script src="/scripts/office-date-picker.js" defer></script>
 </body>
 </html>

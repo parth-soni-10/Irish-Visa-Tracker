@@ -14,6 +14,7 @@ import { fileURLToPath } from 'node:url';
 import { SITE_ORIGIN } from './site-config.mjs';
 import { writeFileIfChanged } from './write-json.mjs';
 import { distinctReports } from './report-entries.mjs';
+import { isDatePage } from './date-page-policy.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July',
@@ -239,6 +240,12 @@ export function updateSitemap(file, map, pageRoot = ROOT) {
     const pathname = (() => {
       try { return new URL(loc).pathname; } catch { return loc; }
     })();
+    if (isDatePage(pathname)) {
+      // Dated pages are noindex, follow: they stay reachable but leave the
+      // sitemap. Starting here also removes any already in the file.
+      pruned += 1;
+      return '';
+    }
     seenPaths.add(pathname);
     if (!routeExists(pathname, pageRoot, redirects)) {
       pruned += 1;
@@ -258,7 +265,7 @@ export function updateSitemap(file, map, pageRoot = ROOT) {
   // Add missing URLs from the map that aren't in the sitemap
   const newUrls = [];
   for (const [pathname, lastmod] of map.entries()) {
-    if (!seenPaths.has(pathname) && routeExists(pathname, pageRoot, redirects)) {
+    if (!seenPaths.has(pathname) && !isDatePage(pathname) && routeExists(pathname, pageRoot, redirects)) {
       const loc = new URL(pathname, SITE_ORIGIN).toString();
       const lastmodTag = lastmod ? `\n    <lastmod>${lastmod}</lastmod>` : '';
       newUrls.push(`  <url>\n    <loc>${loc}</loc>${lastmodTag}\n  </url>`);

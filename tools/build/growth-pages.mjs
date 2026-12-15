@@ -19,6 +19,7 @@ import { fileURLToPath } from 'node:url';
 
 import { PAGES, splice } from './site-chrome.mjs';
 import { SITE_ORIGIN } from './site-config.mjs';
+import { DATE_PAGE_ROBOTS, isDatePage } from './date-page-policy.mjs';
 import { SNAPSHOT_OFFICES } from '../data/freshness.mjs';
 import { reportSource } from './report-sources.mjs';
 import { breadcrumbNav } from './breadcrumbs.mjs';
@@ -457,6 +458,7 @@ function dateArchivePage(data, archive, archives) {
     title: `Irish visa decisions — ${longDate(archive.date)} | Tracker`,
     description: `${num(archive.total)} Irish visa decisions in official reports dated ${longDate(archive.date)}: ${num(archive.approved)} approved and ${num(archive.refused)} refused.`,
     body,
+    robots: DATE_PAGE_ROBOTS,
     jsonLd: {
       '@context': 'https://schema.org',
       '@graph': [
@@ -1530,7 +1532,7 @@ function appendSitemap(distDir, additions) {
   };
   const present = new Set([...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => pathOf(match[1])));
   const blocks = additions
-    .filter((item) => item && item.loc && !present.has(pathOf(item.loc)))
+    .filter((item) => item && item.loc && !present.has(pathOf(item.loc)) && !isDatePage(pathOf(item.loc)))
     .map((item) => `  <url>\n    <loc>${esc(item.loc)}</loc>\n${item.lastmod ? `    <lastmod>${esc(item.lastmod)}</lastmod>\n` : ''}  </url>`);
   if (!blocks.length) return 0;
   xml = xml.replace('</urlset>', `${blocks.join('\n')}\n</urlset>`);
@@ -1607,10 +1609,6 @@ export function buildGrowthPages(options = {}) {
       ...Object.keys(pages).map((file) => ({
         loc: `${SITE}/${file.replace(/\.html$/, '')}`,
         lastmod: EDITORIAL_DATE,
-      })),
-      ...archives.map((archive) => ({
-        loc: `${SITE}/decisions/${archive.date}`,
-        lastmod: archive.date,
       })),
     ];
     sitemapAdded = appendSitemap(distDir, additions);

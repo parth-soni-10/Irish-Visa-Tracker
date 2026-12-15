@@ -27,6 +27,7 @@ import {
 } from '../../functions/_lib/data/report-data.js';
 import { splice } from './site-chrome.mjs';
 import { scopeTableHeaders } from './html-tables.mjs';
+import { DATE_PAGE_ROBOTS_META } from './date-page-policy.mjs';
 import { OFFICE_SERIES_KIND } from './office-analysis.mjs';
 import { MIN_REFUSAL_SAMPLE } from './office-refusal.mjs';
 import { SITE_ORIGIN } from './site-config.mjs';
@@ -519,6 +520,7 @@ function archivePage(report, months, latestMonth, freshness) {
   <title>${esc(title)}</title>
   <meta name="description" content="${esc(description)}">
   <link rel="canonical" href="${SITE}${route}">
+  ${DATE_PAGE_ROBOTS_META}
   <link rel="manifest" href="/manifest.json">
   <link rel="describedby" href="/llms.txt" type="text/plain">
   <meta name="theme-color" content="#ffffff">
@@ -720,24 +722,8 @@ export async function buildMonthlyPages(options = {}) {
     pages += 1;
   }
 
-  const sitemapFile = path.join(outDir, 'sitemap.xml');
-  if (fs.existsSync(sitemapFile)) {
-    let xml = fs.readFileSync(sitemapFile, 'utf8');
-    const pathOf = (loc) => {
-      try { return new URL(loc).pathname.replace(/\/$/, '') || '/'; }
-      catch { return String(loc || '').replace(/\/$/, '') || '/'; }
-    };
-    const present = new Set([...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => pathOf(match[1])));
-    const blocks = months
-      .filter((month) => month !== latestMonth)
-      .map((month) => ({ loc: `${SITE}/monthly-report/${month}`, lastmod: monthEnd(month) }))
-      .filter((item) => !present.has(pathOf(item.loc)))
-      .map((item) => `  <url>\n    <loc>${item.loc}</loc>\n    <lastmod>${item.lastmod}</lastmod>\n  </url>`);
-    if (blocks.length) {
-      xml = xml.replace('</urlset>', `${blocks.join('\n')}\n</urlset>`);
-      fs.writeFileSync(sitemapFile, xml);
-    }
-  }
+  // Archived monthly pages are noindex, follow; they stay reachable from the
+  // monthly report navigation and the cover page, and stay out of the sitemap.
 
   injectMonthLinks(distDir, months, latestMonth);
   return { latestMonth, months, pages };

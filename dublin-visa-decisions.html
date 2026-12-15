@@ -434,7 +434,29 @@
           </tbody>
         </table>
       </div>
-      <p class="small-note date-links" data-report-dates="dublin"><a href="/decisions">All dates in the archive</a></p>
+      <div data-office-date-picker-block="dublin">
+        <div class="office-date-picker" data-office-date-picker="dublin" data-office-report-base="/reports/dublin">
+        <h3 id="dublin-date-picker-title">Open a Dublin report by date</h3>
+        <p class="small-note">Choose a date to open the Dublin report for that day. Every dated report stays linked below, so the page works without JavaScript.</p>
+        <form class="office-search" action="/reports/dublin" method="get" data-office-date-form>
+          <label for="dublin-report-date">Report date</label>
+          <div class="office-search-row">
+            <input id="dublin-report-date" name="date" type="date" min="2026-11-16" max="2026-12-09" value="2026-12-09" data-office-date-input>
+            <button class="btn primary" type="submit">Open that date</button>
+          </div>
+          <p class="small-note" data-office-date-status role="status" aria-live="polite"></p>
+        </form>
+        <details class="office-date-list">
+          <summary>All 4 Dublin report dates</summary>
+          <ul class="study-list">
+            <li><a href="/reports/dublin/2026-12-09"><time datetime="2026-12-09">9 December 2026</time></a> &middot; <a href="/decisions/2026-12-09">Date page</a></li>
+            <li><a href="/reports/dublin/2026-11-30"><time datetime="2026-11-30">30 November 2026</time></a> &middot; <a href="/decisions/2026-11-30">Date page</a></li>
+            <li><a href="/reports/dublin/2026-11-23"><time datetime="2026-11-23">23 November 2026</time></a> &middot; <a href="/decisions/2026-11-23">Date page</a></li>
+            <li><a href="/reports/dublin/2026-11-16"><time datetime="2026-11-16">16 November 2026</time></a> &middot; <a href="/decisions/2026-11-16">Date page</a></li>
+          </ul>
+        </details>
+      </div>
+      </div>
       <p class="small-note">Approval rate is approved decisions divided by the decisions in that report. The latest official file table above remains the authority for the current counts. <a href="/reports/dublin">Open the full Dublin report archive</a> for every dated report with its checksum and official file.</p>
     </section>
     <section id="dublin-decisions" data-office-decisions="dublin" data-office-decisions-src="/data/embassy-dublin.json" data-office-decisions-preview-src="/data/office-recent-decisions.json" data-office-decisions-preview-size="100">
@@ -629,6 +651,7 @@
   <script src="/site-chrome.js" defer></script>
   <script src="/scripts/time-mode.js" defer></script>
   <script src="/scripts/office-deferred.js" defer></script>
+  <script src="/scripts/office-date-picker.js" defer></script>
   <script src="/scripts/office-decisions.js" defer></script>
 </body>
 </html>
