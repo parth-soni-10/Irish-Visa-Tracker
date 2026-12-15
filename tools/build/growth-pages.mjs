@@ -1277,9 +1277,8 @@ function howToReadPage(data) {
         {
           '@type': 'FAQPage',
           mainEntity: [
-            ['What is an Irish visa decision list?', 'An Irish visa decision list is a table of application numbers and outcomes published by a visa office.'],
-            ['Does Approved mean my visa is ready?', 'A published row is not a promise that a passport has been returned, that a visa has been issued, or that entry will be granted at the border.'],
-            ["What is New Delhi's report date?", 'New Delhi republishes a cumulative file; its report date is the day the file was published.'],
+            ['Does “Approved” mean my visa is ready?', 'No. It means the published report records an approval. Wait for the office or VFS to return your passport and check the visa before travelling.'],
+            ['Is a missing number a refusal?', 'No. It means the tracker did not find the number in the files it could check. Read the missing-number guide before drawing a conclusion.'],
             ['Can the tracker change a decision?', 'No. It is an independent record of published files. Only the visa office can change or explain a decision.'],
           ].map(([question, answer]) => ({ '@type': 'Question', name: question, acceptedAnswer: { '@type': 'Answer', text: answer } })),
         },
