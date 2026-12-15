@@ -4,7 +4,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { test } from 'node:test';
 
-import { checkAnswer, checkPageResponse, classifyQuery, parseDate } from '../functions/_check-page.js';
+import { checkAnswer, checkPageResponse, classifyQuery, parseDate } from '../functions/_lib/content/_check-page.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const read = (file) => fs.readFileSync(path.join(ROOT, file), 'utf8');

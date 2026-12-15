@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
 
-import { getRequestId, logEvent, logRequest, withRequestId } from '../functions/monitoring.js';
+import { getRequestId, logEvent, logRequest, withRequestId } from '../functions/_lib/http/monitoring.js';
 import {
   formatStaleOffice,
   officePublicationOverdue,
@@ -12,7 +12,7 @@ import {
   stamp1gLastVerified,
   stamp1gMissingCompletedDays,
   stamp1gMissingDays
-} from '../tools/dead-man.mjs';
+} from '../tools/lib/dead-man.mjs';
 test("structured logs are JSON and omit query strings (+2 more)", async () => {
   await (async () => {
   const originalLog = console.log;

@@ -10,7 +10,7 @@ parts agree.
 Regenerate the JSON from the committed data:
 
 ```bash
-node tools/data-science.mjs --write
+node tools/data/data-science.mjs --write
 ```
 
 Run the notebook:

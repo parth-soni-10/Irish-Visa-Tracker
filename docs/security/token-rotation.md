@@ -8,10 +8,10 @@ admin dashboard and latency API; `/api/admin/latency` returns 404 and no source
 file references the token. If the value was also stored in a secret store,
 delete it there; there is no replacement because the route no longer exists.
 
-`tools/token-audit.mjs` checks names only and never prints a value:
+`tools/qa/token-audit.mjs` checks names only and never prints a value:
 
 ```bash
-node tools/token-audit.mjs
+node tools/qa/token-audit.mjs
 ```
 
 ## Rotation decision
@@ -31,7 +31,7 @@ replacement created before the old value is revoked.
 
 1. Create the replacement in the provider console.
 2. Update the GitHub environment secret or the Pages secret. Never commit it.
-3. Deploy and run `node tools/activation-preflight.mjs` and the monitor.
+3. Deploy and run `node tools/qa/activation-preflight.mjs` and the monitor.
 4. Revoke the old value.
 5. Record the date and the affected surface in `docs/services.md`.
 

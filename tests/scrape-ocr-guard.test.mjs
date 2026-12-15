@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { ingestOffice } from '../tools/scrape-embassies.mjs';
+import { ingestOffice } from '../tools/data/scrape-embassies.mjs';
 
 const CONFIG = {
   name: 'Ankara',

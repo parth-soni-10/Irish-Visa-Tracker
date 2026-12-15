@@ -25,7 +25,7 @@ strict about generated files, optional credentials or moving action versions.
 | Data PR behind main / stale generated output | The 7 December 1G (#266, #263) and source-contract (#242) branches were cut from main at job start. `gh pr update-branch` merged main but did not rerun the generators; the data PRs also arrived with `status.html (status-sync)` and the anomaly stamp stale because a workflow can build before its probe writes the observation. Source-health named only raw data paths, so its rebuilt pages were never staged. | The publisher stages generated files with `generated-paths.mjs`, runs `generated-in-step --write` for every data branch before the first push even when main is current, merges current main (and regenerates again) when needed, resolves only generated conflicts to main, and approves the PR's `pull_request` Tests run when GitHub marks it `action_required`. It never uses `workflow_dispatch`, whose checks are ineligible for branch protection; raw and untracked observations stay review-only. |
 | Data PR stranded by a CI API error | `gh run watch` polls the job list over the API, so a GitHub 502 exits non-zero with no test result. On 2026-12-08 that failed the source-health publish while its `chrome` job later passed, and PR #332 stayed open with the canary record unpublished. | The publisher re-reads the run's conclusion with a retry: a green run continues the publish, and an unreadable run hands the decision to branch protection instead of discarding the observation. |
 | Data PR schema drift | The schema fixture was older than the current export. | Re-recorded the fixture in #163 and added the migration-7 declaration in #162. |
-| Stale committed artifacts | The `test` job regenerated `rebuild:pages` before testing, so it only ever exercised fresh output. 56 committed pages still linked the retired `/all-pages` and `/press` routes, and `data/anomalies.json` kept a repeated-payload finding whose prior Dublin report #240 had pruned. | `tools/generated-in-step.mjs` regenerates the data pipeline and the build on a clean checkout, pinned to the committed today page's build moment so a day rollover is not reported, masks only `data/anomalies.json`'s `generated_at`, and fails on any other content difference before restoring the tree. It runs in the required `test` job, so a stale artifact blocks the merge. |
+| Stale committed artifacts | The `test` job regenerated `rebuild:pages` before testing, so it only ever exercised fresh output. 56 committed pages still linked the retired `/all-pages` and `/press` routes, and `data/anomalies.json` kept a repeated-payload finding whose prior Dublin report #240 had pruned. | `tools/build/generated-in-step.mjs` regenerates the data pipeline and the build on a clean checkout, pinned to the committed today page's build moment so a day rollover is not reported, masks only `data/anomalies.json`'s `generated_at`, and fails on any other content difference before restoring the tree. It runs in the required `test` job, so a stale artifact blocks the merge. |
 
 ## Why it happens repeatedly
 
@@ -53,10 +53,14 @@ strict about generated files, optional credentials or moving action versions.
 - The PR gate and the scrape job both run `npm run rebuild:pages` before the
   build and the suite.
 - Committed pipeline and build output must pass `npm run check:generated`.
-  Refresh a stale file with `node tools/generated-in-step.mjs --write` (the
+  Refresh a stale file with `node tools/build/generated-in-step.mjs --write` (the
   pipeline plus the build) and commit it; never edit a generated page by hand.
-- `assets/social/*.png` are refreshed with `npm run social:cards`. Canvas output
-  depends on the host's fonts, so the cards are not byte-gated.
+- `assets/social/*.png` are refreshed by the scrape job with
+  `npm run social:cards`, in the same run that new data lands. Canvas output
+  depends on the host's fonts, so the cards are not byte-gated; instead each
+  card records the figures it was drawn from and
+  `node tools/qa/verify-social-cards.mjs` fails the run when a card disagrees with
+  `data/data_manifest.json`, naming the office and the figure.
 - Only the npm `patch` group can be auto-merged. `dependabot-patch-merge.yml`
   verifies the group and update type with `dependabot/fetch-metadata`, never
   checks out PR code, and asks GitHub for squash auto-merge; the required
@@ -76,28 +80,28 @@ strict about generated files, optional credentials or moving action versions.
 
 | Artifact | Generator | Kept in step by |
 | --- | --- | --- |
-| Six office pages (`*-visa-decisions.html`) | `tools/office-pages.mjs` | `npm run check:generated` |
-| Insight pages (`reports/*.html`, `reports.html`, `data-study.html`, `data.html`, `embed.html`, `irish-visa-decisions-today.html`, `badges/*.svg`) | `tools/insight-pages.mjs` | `npm run check:generated` |
-| Growth pages (`decisions/*.html`, the date pages, the eight guide pages) | `tools/growth-pages.mjs` | `npm run check:generated` |
-| Monthly reports (`monthly-report*.html`) | `tools/monthly-pages.mjs` | `npm run check:generated` |
-| `sitemap.xml` lastmod | `tools/sitemap-lastmod.mjs` | `npm run check:generated` |
+| Six office pages (`*-visa-decisions.html`) | `tools/build/office-pages.mjs` | `npm run check:generated` |
+| Insight pages (`reports/*.html`, `reports.html`, `data-study.html`, `data.html`, `embed.html`, `irish-visa-decisions-today.html`, `badges/*.svg`) | `tools/build/insight-pages.mjs` | `npm run check:generated` |
+| Growth pages (`decisions/*.html`, the date pages, the eight guide pages) | `tools/build/growth-pages.mjs` | `npm run check:generated` |
+| Monthly reports (`monthly-report*.html`) | `tools/build/monthly-pages.mjs` | `npm run check:generated` |
+| `sitemap.xml` lastmod | `tools/build/sitemap-lastmod.mjs` | `npm run check:generated` |
 | Derived data (`freshness.json`, `stream-freshness.json`, `run-slo.json`, `ingest-*.json`, `anomalies.json`, `search_index.json`, `cohort-analysis.json`, `country-pages.json`, `verified-summaries.json`, `design-tokens.json`, `data-science.json`) | `freshness`, `reliability`, `anomaly-check`, `build-search-index`, `cohort-analysis`, `country-pages`, `verified-summaries`, `design-tokens`, `data-science` | `npm run check:generated` |
-| `README.md` data facts | `tools/readme-facts.mjs` | `npm run check:generated` and the scrape job |
-| `data/build-audit.json` | `tools/build-audit.mjs` | `npm run check:generated` |
-| `data/wikidata-proposal.json` | `tools/wikidata-proposal.mjs` | `npm run check:generated` |
-| `daily-summaries.html` | `tools/daily-recent.mjs` | `npm run check:generated` |
-| `data/search_index/*.json` and its manifest | `tools/build-search-index.mjs` | `npm run check:generated` |
-| `data/source-contract-status.json` | `tools/reliability.mjs` | `npm run check:generated` |
-| `status.html`, `functions/_content-dates.js`, `functions/_csp-inline-style.js` | `tools/deploy-pages.mjs`, `tools/status-sync.mjs` | `npm run check:generated`, which runs the build |
-| The shared header and footer in every page | `tools/site-chrome.mjs` | `site-chrome.mjs --check` in the build |
-| `assets/social/*.png` | `tools/social-cards.mjs` | manual `npm run social:cards`; the bytes depend on host fonts |
+| `README.md` data facts | `tools/lib/readme-facts.mjs` | `npm run check:generated` and the scrape job |
+| `data/build-audit.json` | `tools/build/build-audit.mjs` | `npm run check:generated` |
+| `data/wikidata-proposal.json` | `tools/data/wikidata-proposal.mjs` | `npm run check:generated` |
+| `daily-summaries.html` | `tools/lib/daily-recent.mjs` | `npm run check:generated` |
+| `data/search_index/*.json` and its manifest | `tools/search/build-search-index.mjs` | `npm run check:generated` |
+| `data/source-contract-status.json` | `tools/data/reliability.mjs` | `npm run check:generated` |
+| `status.html`, `functions/_lib/content/_content-dates.js`, `functions/_lib/http/_csp-inline-style.js` | `tools/build/deploy-pages.mjs`, `tools/ops/status-sync.mjs` | `npm run check:generated`, which runs the build |
+| The shared header and footer in every page | `tools/build/site-chrome.mjs` | `site-chrome.mjs --check` in the build |
+| `assets/social/*.png` | `tools/build/social-cards.mjs` | the scrape job runs `npm run social:cards`, then `tools/qa/verify-social-cards.mjs` compares each card's recorded figures with the manifest; the bytes depend on host fonts, so that check replaces a byte gate |
 | `data/search-coverage.json`, `docs/scorecards`, `docs/community`, `docs/newsletter`, `docs/outreach` | `scorecard`, `community-update`, `newsletter`, `outreach-drafts` | their own cadence, not every data commit |
-| `data/query-page-map.json` | `tools/query-page-map.mjs` | on demand (`npm run seo:query-map`) |
-| `data/product-metrics.json` | `tools/product-metrics.mjs` | on demand |
-| `data/reconciliations.json`, `data/ingest-baseline.json` | `tools/reconcile-source.mjs` | on demand |
-| `data/ocr-review-audit.json` | `tools/ocr-review.mjs` | on demand |
-| `data/office-transfers.json` | `tools/detect-transfers.mjs` | on demand |
-| `fonts/subset-manifest.json` | `tools/subset-fonts.mjs` | on demand |
+| `data/query-page-map.json` | `tools/search/query-page-map.mjs` | on demand (`npm run seo:query-map`) |
+| `data/product-metrics.json` | `tools/data/product-metrics.mjs` | on demand |
+| `data/reconciliations.json`, `data/ingest-baseline.json` | `tools/qa/reconcile-source.mjs` | on demand |
+| `data/ocr-review-audit.json` | `tools/lib/ocr-review.mjs` | on demand |
+| `data/office-transfers.json` | `tools/data/detect-transfers.mjs` | on demand |
+| `fonts/subset-manifest.json` | `tools/build/subset-fonts.mjs` | on demand |
 
 ## Remaining external causes
 
@@ -127,7 +131,7 @@ The 1G and permit workflows run `python -m pytest` for their tracker before
 publishing (the canonical parser tests are in Data tests; the publisher runs
 the same files as a pre-publish gate), and install Node dependencies exactly
 once before the publisher refreshes generated files. The scrape and 1G/permit
-no-op checks use `tools/data-changed.mjs`, which sees untracked source artifacts
+no-op checks use `tools/data/data-changed.mjs`, which sees untracked source artifacts
 as well as modified files; a poll that fetched only telemetry opens no data PR.
 
 A real data change still publishes through a data PR because `main` requires

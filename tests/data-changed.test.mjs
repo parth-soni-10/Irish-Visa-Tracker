@@ -5,7 +5,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { test } from 'node:test';
 
-import { dataChanged } from '../tools/data-changed.mjs';
+import { dataChanged } from '../tools/data/data-changed.mjs';
 
 test('data change detection sees untracked source artifacts and modified data', () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'data-changed-'));

@@ -17,7 +17,7 @@ import { fileURLToPath } from 'node:url';
 
 const root = new URL('../', import.meta.url);
 const workflows = new URL('.github/workflows/', root);
-const script = fs.readFileSync(new URL('tools/publish-data-pr.sh', root), 'utf8');
+const script = fs.readFileSync(new URL('tools/ops/publish-data-pr.sh', root), 'utf8');
 
 const DATA_WORKFLOWS = [
   'scrape.yml',
@@ -30,7 +30,7 @@ const DATA_WORKFLOWS = [
 test('every data writer publishes through the checked PR helper', () => {
   for (const name of DATA_WORKFLOWS) {
     const body = fs.readFileSync(new URL(name, workflows), 'utf8');
-    assert.match(body, /tools\/publish-data-pr\.sh/, `${name} must use the protected publisher`);
+    assert.match(body, /tools\/ops\/publish-data-pr\.sh/, `${name} must use the protected publisher`);
     assert.doesNotMatch(body, /git push|git commit/, `${name} must not bypass branch protection`);
     assert.match(body, /group:\s*data-writer-/, `${name} must serialize its own data writes`);
     assert.doesNotMatch(body, /group:\s*main-data-writer/, `${name} must not share a cross-workflow lock`);
@@ -56,7 +56,7 @@ test('every reliability writer regenerates derived files before publishing', () 
   const sourceHealth = fs.readFileSync(new URL('source-health.yml', workflows), 'utf8');
   assert.match(
     sourceHealth,
-    /Refresh reliability state[\s\S]*?node tools\/reliability\.mjs --write/,
+    /Refresh reliability state[\s\S]*?node tools\/data\/reliability\.mjs --write/,
     'source-health must rebuild reliability state after the probe',
   );
   assert.match(sourceHealth, /workflow_dispatch:[\s\S]*?job:/, 'source-health must let a dispatch select one job');
@@ -74,9 +74,9 @@ test('every reliability writer regenerates derived files before publishing', () 
 
 test('the publisher refreshes before the first push and syncs again after the PR', () => {
   assert.match(script, /git merge --no-commit --no-ff origin\/main/);
-  assert.match(script, /node tools\/generated-in-step\.mjs --write/);
+  assert.match(script, /node tools\/build\/generated-in-step\.mjs --write/);
   assert.match(script, /git checkout --theirs/);
-  assert.match(script, /tools\/generated-paths\.mjs/);
+  assert.match(script, /tools\/build\/generated-paths\.mjs/);
   assert.match(script, /--unshallow/);
   assert.match(script, /stage_generated/);
   assert.match(script, /git add -- "\$@"[\s\S]*stage_generated/);
@@ -97,20 +97,27 @@ test('the publisher refreshes before the first push and syncs again after the PR
   assert.doesNotMatch(script, /gh pr update-branch/);
 });
 
+test('a README refresh failure stops the publisher with its output visible', () => {
+  assert.match(script, /^node tools\/lib\/readme-facts\.mjs --write$/m);
+  assert.doesNotMatch(script, /readme-facts\.mjs --write[^\n]*(?:\|\||>\s*\/dev\/null|2>&1)/,
+    'the README refresh must not hide its output or ignore a failure');
+  assert.doesNotMatch(script, /git add README\.md \|\| true/);
+});
+
 test('generated refresh never stages an untracked raw artifact', () => {
   const refresh = script.slice(script.indexOf('refresh_generated()'), script.indexOf('# actions/checkout'));
   assert.doesNotMatch(refresh, /git add -A/, 'the refresh must leave raw untracked files unstaged');
-  assert.match(script, /node tools\/generated-paths\.mjs "\$file"/);
+  assert.match(script, /node tools\/build\/generated-paths\.mjs "\$file"/);
 });
 
 test('stage_generated stages rebuilt output and leaves an untracked source artifact', () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'publish-stage-'));
   try {
-    fs.mkdirSync(path.join(dir, 'tools'), { recursive: true });
+    fs.mkdirSync(path.join(dir, 'tools', 'build'), { recursive: true });
     fs.mkdirSync(path.join(dir, 'data', 'source-artifacts', 'new-delhi'), { recursive: true });
     fs.copyFileSync(
-      fileURLToPath(new URL('../tools/generated-paths.mjs', import.meta.url)),
-      path.join(dir, 'tools', 'generated-paths.mjs'),
+      fileURLToPath(new URL('../tools/build/generated-paths.mjs', import.meta.url)),
+      path.join(dir, 'tools', 'build/generated-paths.mjs'),
     );
     const git = (...args) => execFileSync('git', args, { cwd: dir, encoding: 'utf8' });
     git('init', '-q');
@@ -179,14 +186,25 @@ test('the repository does not rely on an ineligible dispatch gate', () => {
   assert.doesNotMatch(body, /inputs\.data_pr/, 'workflow_dispatch checks never satisfy a PR required check');
 });
 
-test('a data PR closed by a person fails instead of reporting a publish', () => {
+test('a data PR closed by a person exits cleanly without raising an alert', () => {
   const closed = script.slice(
     script.indexOf('if [[ "$pr_state" == "CLOSED" ]]'),
     script.indexOf('if [[ "$pr_state" == "MERGED" ]]'),
   );
-  assert.match(closed, /exit 1/, 'a rejected PR must fail the workflow');
+  assert.match(closed, /exit 0/, 'a deliberate human close must not fail the workflow or alert');
+  assert.doesNotMatch(closed, /exit 1/, 'a human close must not raise a failure alert');
+  assert.match(closed, /committed=false/, 'a closed PR did not publish');
   assert.doesNotMatch(closed, /publish_complete=true/, 'a rejected PR is not a completed publish');
   assert.doesNotMatch(closed, /break/, 'the loop must not continue as if the publish finished');
+});
+
+test('a blocked merge retries longer than a single quick check', () => {
+  assert.match(script, /MERGE_MAX_ATTEMPTS=(\d+)/);
+  assert.ok(Number(script.match(/MERGE_MAX_ATTEMPTS=(\d+)/)[1]) > 3, 'a blocked merge must retry more than three times');
+  assert.match(script, /MERGE_RETRY_SECONDS=(\d+)/);
+  assert.ok(Number(script.match(/MERGE_RETRY_SECONDS=(\d+)/)[1]) >= 30, 'the retry delay must be longer than ten seconds');
+  assert.match(script, /if \(\( merge_attempts >= MERGE_MAX_ATTEMPTS \)\); then/);
+  assert.match(script, /sleep "\$MERGE_RETRY_SECONDS"/);
 });
 
 test('retired direct-push examples are gone', () => {

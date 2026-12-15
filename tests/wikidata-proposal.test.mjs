@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { buildWikidataProposal } from '../tools/wikidata-proposal.mjs';
+import { buildWikidataProposal } from '../tools/data/wikidata-proposal.mjs';
 
 test('the Wikidata proposal is reviewable and makes no unearned claim', () => {
   const proposal = buildWikidataProposal();

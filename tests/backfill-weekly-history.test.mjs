@@ -3,9 +3,9 @@ import assert from 'node:assert/strict';
 import fs from 'fs';
 import os from 'os';
 import path from 'path';
-import { decisionChecksum } from '../tools/embassy-checksum.mjs';
-import { verifyEmbassyChecksums } from '../tools/verify-embassy-checksums.mjs';
-import { runBackfill } from '../tools/backfill-weekly-history.mjs';
+import { decisionChecksum } from '../tools/data/embassy-checksum.mjs';
+import { verifyEmbassyChecksums } from '../tools/qa/verify-embassy-checksums.mjs';
+import { runBackfill } from '../tools/data/backfill-weekly-history.mjs';
 
 function fixturePdf(periodStart, periodEnd, rows) {
   const lines = [

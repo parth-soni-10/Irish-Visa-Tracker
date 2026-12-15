@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { withSafeAreaViewport } from '../tools/deploy-pages.mjs';
+import { withSafeAreaViewport } from '../tools/build/deploy-pages.mjs';
 
 test('every viewport form gains safe-area support exactly once', () => {
   for (const content of [

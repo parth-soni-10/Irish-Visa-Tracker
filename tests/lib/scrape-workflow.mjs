@@ -23,7 +23,7 @@ const scripts = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf
 // list: generators here opt in with a flag (--write, --write-baseline,
 // --refresh), while a build script such as status-sync.mjs writes on any run.
 const CAN_WRITE = /\b(?:writeFileSync|appendFileSync|writeFile|createWriteStream|copyFileSync|renameSync|unlinkSync|rmSync|mkdirSync)\b/;
-const SHARED_WRITER_IMPORT = /from\s+'\.\/write-json\.mjs'/;
+const SHARED_WRITER_IMPORT = /from\s+'[^']*write-json\.mjs'/;
 const WRITE_FLAG = /(?:^|\s)--(?:write|write-baseline|write-json|refresh|fix|emit|update|sync|accept|tar)\b/;
 const SHELL_WRITE = /(?:^|\s)(?:sed\s+-i\b|tee\b|cp\s|mv\s|rm\s|mkdir\s|touch\s|git\s+(?:add|commit|push|reset|checkout|restore|switch)\b)|(?:^|[^0-9&>])>>?\s*[^\s&|]+/;
 
@@ -31,7 +31,7 @@ const SHELL_WRITE = /(?:^|\s)(?:sed\s+-i\b|tee\b|cp\s|mv\s|rm\s|mkdir\s|touch\s|
 // the suite just read into a commit. Its README refresh is a no-op there,
 // because the refresh step ran on the same data immediately before the suite
 // (readme-facts.mjs writes only when the block changed).
-const PUBLISHER = /\bbash\s+tools\/publish-data-pr\.sh\b/;
+const PUBLISHER = /\bbash\s+tools\/ops\/publish-data-pr\.sh\b/;
 
 /** Split a workflow into its steps, keeping the name and the `run:` text. */
 export function readSteps(workflow) {

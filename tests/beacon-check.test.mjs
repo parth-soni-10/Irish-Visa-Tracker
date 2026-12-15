@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { beaconPolicy, beaconVerdict, cloudflareBeaconCount, fetchBeacon, hasCloudflareBeacon } from '../tools/beacon-check.mjs';
+import { beaconPolicy, beaconVerdict, cloudflareBeaconCount, fetchBeacon, hasCloudflareBeacon } from '../tools/qa/beacon-check.mjs';
 
 test('detects the Pages-injected Web Analytics beacon', () => {
   const html = '<script defer src="https://static.cloudflareinsights.com/beacon.min.js" ' +

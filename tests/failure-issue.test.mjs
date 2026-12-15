@@ -1,13 +1,13 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { closeFailureIssue, deploySucceeded } from '../tools/close-failure-issue.mjs';
-import { failureIssueBody, failureIssueTitle } from '../tools/record-failure-issue.mjs';
+import { closeFailureIssue, deploySucceeded } from '../tools/ops/close-failure-issue.mjs';
+import { failureIssueBody, failureIssueTitle } from '../tools/data/record-failure-issue.mjs';
 import {
   CHECK_LABELS,
   formatFailedChecks,
   summarizeFailedChecks
-} from '../tools/summarize-failed-checks.mjs';
+} from '../tools/qa/summarize-failed-checks.mjs';
 
 const deployed = {
   name: 'Deploy production (main only)',

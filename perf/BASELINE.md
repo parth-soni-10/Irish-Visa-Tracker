@@ -21,7 +21,7 @@ Same `.pages-dist` build, five Lighthouse runs per arm. The only difference was
 The homepage LCP is a text heading, so the preload did not shorten LCP; it
 competed with the stylesheet instead. The preload was removed and the existing
 "no homepage preload" guard stays in `tests/font-loading.test.mjs` and
-`tools/audit-discovery.mjs`.
+`tools/qa/audit-discovery.mjs`.
 
 ## 2026-12-01 INP attribution
 

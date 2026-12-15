@@ -9,8 +9,8 @@ import {
   migrationChecksum,
   resetSchemaCache,
   runMigrations,
-} from '../functions/db-schema.js';
-import { activeTables, inventory } from '../tools/schema-inventory.mjs';
+} from '../functions/_lib/data/db-schema.js';
+import { activeTables, inventory } from '../tools/lib/schema-inventory.mjs';
 
 const DROPPED = ['api_metrics', 'admin_tokens', 'admin_audit', 'push_subscriptions'];
 const KEPT = [

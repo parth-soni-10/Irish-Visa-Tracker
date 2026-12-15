@@ -6,13 +6,13 @@ Schedule: weekday mornings; see `data/embassy-config.json`.
 ## Check
 
 ```bash
-node tools/scrape-embassies.mjs --office new-delhi
-node tools/verify-data-invariants.mjs
+node tools/data/scrape-embassies.mjs --office new-delhi
+node tools/qa/verify-data-invariants.mjs
 ```
 
 If the file is published but rejected, do not edit `data/embassy-new-delhi.json`.
-Run `node tools/replay-source.mjs --office new-delhi --sha <sha>` and read the
-diff. A genuine official correction uses `tools/reconcile-source.mjs` with a
+Run `node tools/qa/replay-source.mjs --office new-delhi --sha <sha>` and read the
+diff. A genuine official correction uses `tools/qa/reconcile-source.mjs` with a
 reason and approver; a parser regression is fixed in code and replayed.
 
 ## Freshness incident
@@ -25,7 +25,7 @@ public stale message includes the source note.
 ## Recovery
 
 ```bash
-node tools/source-canary.mjs --office new-delhi
-node tools/replay-archive.mjs --office new-delhi
+node tools/qa/source-canary.mjs --office new-delhi
+node tools/qa/replay-archive.mjs --office new-delhi
 npm run rebuild:pages
 ```

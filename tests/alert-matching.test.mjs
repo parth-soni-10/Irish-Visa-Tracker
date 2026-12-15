@@ -11,7 +11,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { findDecision, shouldSend } from '../functions/alerts-run.js';
+import { findDecision, shouldSend } from '../functions/_lib/http/alerts-run.js';
 
 test('a number is matched only in its own office', () => {
   const rows = [

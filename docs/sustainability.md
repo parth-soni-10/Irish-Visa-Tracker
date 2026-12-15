@@ -17,7 +17,7 @@ feature is paywalled.
 | GitHub Actions | public repository minutes | scheduled data and monitor workflows |
 | Domain | registrar fee only if a custom domain is bought | the site currently serves from `*.pages.dev` |
 
-The planning limits live in `data/cost-budget.json`; `node tools/cost-guard.mjs
+The planning limits live in `data/cost-budget.json`; `node tools/ops/cost-guard.mjs
 --usage usage.json` warns at 80% and fails when over. No usage export exists yet,
 so the guard reports `insufficient` rather than a false zero.
 

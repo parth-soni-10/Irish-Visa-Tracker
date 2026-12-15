@@ -10,8 +10,8 @@ freeze.
 ## Check the queue
 
 ```bash
-node tools/ocr-review.mjs --refresh
-node tools/ocr-review.mjs
+node tools/lib/ocr-review.mjs --refresh
+node tools/lib/ocr-review.mjs
 ```
 
 The queue shows the artifact SHA, mean and decision-line confidence, and the
@@ -23,10 +23,10 @@ Open the source PDF and compare the decision lines yourself. Then:
 
 ```bash
 # accepted rows are applied only to this artifact SHA
-node tools/ocr-review.mjs --accept --id <id> --reviewer "name" --reason "checked against PDF page 2"
+node tools/lib/ocr-review.mjs --accept --id <id> --reviewer "name" --reason "checked against PDF page 2"
 
 # rejected capture remains quarantined and is not applied
-node tools/ocr-review.mjs --reject --id <id> --reviewer "name" --reason "page is illegible"
+node tools/lib/ocr-review.mjs --reject --id <id> --reviewer "name" --reason "page is illegible"
 ```
 
 An accept writes `data/ocr-overrides.json`; the next ingest applies the
@@ -36,8 +36,8 @@ record, not a data change.
 ## Recovery
 
 ```bash
-node tools/scrape-embassies.mjs --office ankara
-node tools/verify-data-invariants.mjs
+node tools/data/scrape-embassies.mjs --office ankara
+node tools/qa/verify-data-invariants.mjs
 npm run rebuild:pages
 ```
 

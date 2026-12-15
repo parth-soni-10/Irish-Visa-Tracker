@@ -7,7 +7,7 @@ import {
   resetSchemaCache,
   runMigrations,
   splitStatements,
-} from '../functions/db-schema.js';
+} from '../functions/_lib/data/db-schema.js';
 
 function fakeDb() {
   const applied = [];

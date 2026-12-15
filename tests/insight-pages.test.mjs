@@ -6,9 +6,9 @@ import path from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 
-import { buildInsightPages, publicationDateCopy } from "../tools/insight-pages.mjs";
-import { loadFreshness } from "../tools/freshness.mjs";
-import { OFFICE_SERIES_KIND } from "../tools/office-analysis.mjs";
+import { buildInsightPages, publicationDateCopy } from "../tools/build/insight-pages.mjs";
+import { loadFreshness } from "../tools/data/freshness.mjs";
+import { OFFICE_SERIES_KIND } from "../tools/build/office-analysis.mjs";
 
 const ROOT = fileURLToPath(new URL("../", import.meta.url));
 const SITE = "https://irishvisaupdatetracker.pages.dev";
