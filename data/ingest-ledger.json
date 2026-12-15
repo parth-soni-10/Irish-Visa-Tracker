@@ -5321,6 +5321,21 @@
       }
     },
     {
+      "id": "a97052d5-c481-42aa-ad96-b8c280772424",
+      "stream": "stamp-1g",
+      "office": null,
+      "attempted_at": "2026-12-15T04:02:08.419Z",
+      "source_url": "https://www.irishimmigration.ie/processing-times-and-decisions/",
+      "artifact_sha256": null,
+      "parser_version": null,
+      "outcome": "success",
+      "reason": null,
+      "actor": "parth-soni-10",
+      "run_url": null,
+      "report_date": null,
+      "details": null
+    },
+    {
       "id": "797d34d2-3034-4cde-a0e7-06e2d14cb7a3",
       "stream": "work-permits",
       "office": null,
