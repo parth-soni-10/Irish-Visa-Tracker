@@ -6,8 +6,8 @@ import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 import * as cheerio from "cheerio";
 
-import { buildMonthlyPages, datedMonths, loadMonthlyData } from "../tools/monthly-pages.mjs";
-import { buildMonthlyReport } from "../functions/report-data.js";
+import { buildMonthlyPages, datedMonths, loadMonthlyData, waitSummary } from "../tools/build/monthly-pages.mjs";
+import { buildMonthlyReport } from "../functions/_lib/data/report-data.js";
 
 const ROOT = fileURLToPath(new URL("../", import.meta.url));
 const SITE = "https://irishvisaupdatetracker.pages.dev";
@@ -51,6 +51,7 @@ async function build(t) {
   const dist = path.join(temp, "dist");
   await mkdir(dist, { recursive: true });
   await copyFile(path.join(ROOT, "sitemap.xml"), path.join(dist, "sitemap.xml"));
+  await copyFile(path.join(ROOT, "index.html"), path.join(dist, "index.html"));
   const result = await buildMonthlyPages({ assetsRootDir: ROOT, distDir: dist });
   return { dist, result };
 }
@@ -81,6 +82,12 @@ test("the latest monthly report is static and keeps the interactive shell (+2 mo
   assert.match(html, /Last reviewed:/);
   assert.match(html, /id="month-change"/);
   assert.match(html, /Biggest office shifts/);
+  assert.match(html, /id="wait"/);
+  assert.match(html, /Wait from list date to decision/);
+  assert.match(html, /Lists in month/);
+  assert.match(html, /Refused share \(not an approval rate\)/);
+  assert.match(html, /data-label="Dated decisions"/);
+  assert.doesNotMatch(html, /<meta name="robots" content="noindex"/);
   assert.match(html, /Official sources:/);
   assert.match(html, new RegExp(`id="report-month"[^>]*value="${latestMonth}"`));
   assert.ok(html.includes(`id="report-data-through">Data to ${dataThrough}.${partialCopy}`), "the report states the data-through date it was built from");
@@ -123,8 +130,10 @@ test("the latest monthly report is static and keeps the interactive shell (+2 mo
   const cells = (name) => {
     const row = $('#office-rows tr').filter((_, el) => $(el).find('strong').first().text() === name);
     return {
-      dated: row.find('td[data-label="Dated"]').text().trim(),
-      approval: row.find('td[data-label="Dated approval"]').text().trim(),
+      dated: row.find('td[data-label="Dated decisions"]').text().trim(),
+      refused: row.find('td[data-label="Refused"]').text().trim(),
+      share: row.find('td[data-label="Refused share"]').text().trim(),
+      change: row.find('td[data-label="Change"]').text().trim(),
       latest: row.find('td[data-label="Latest report"]').text().trim(),
     };
   };
@@ -134,20 +143,38 @@ test("the latest monthly report is static and keeps the interactive shell (+2 mo
   for (const name of ['New Delhi', 'Beijing', 'Dublin']) {
     const office = cells(name);
     assert.equal(office.dated, '—', `${name} has no dated rows`);
-    assert.equal(office.approval, '—', `${name} has no dated share to report`);
-    assert.notEqual(office.latest, '—', `${name} still reports its latest file size`);
+    assert.equal(office.refused, '—', `${name} has no dated refusals`);
+    assert.equal(office.share, '—', `${name} has no dated share to report`);
+    assert.equal(office.change, '—', `${name} has no dated change`);
+    assert.match(office.latest, /refused/, `${name} shows its latest file's refused count`);
   }
   const dated = cells('Abu Dhabi');
   assert.match(dated.dated, /\d/);
-  assert.match(dated.approval, /^\d+\.\d%$/);
+  assert.match(dated.refused, /\d/);
+  assert.match(dated.share, /^\d+\.\d% of [\d,]+$/);
+  assert.match(dated.change, /(?:more|fewer) dated decisions|no change/);
 
   // A period office with no report in a month is a real gap, not a file kind:
   // it keeps its zero but still has no rows to divide.
   const january = cheerio.load(await readFile(path.join(dist, "monthly-report", "2026-01.html"), "utf8"));
   const januaryRow = (name) => january('tr').filter((_, el) => january(el).find('td[data-label="Office"] strong').first().text() === name);
-  assert.equal(januaryRow('Abu Dhabi').find('td[data-label="Dated"]').text().trim(), '0');
-  assert.equal(januaryRow('Abu Dhabi').find('td[data-label="Dated approval"]').text().trim(), '—');
-  assert.notEqual(januaryRow('Abuja').find('td[data-label="Dated approval"]').text().trim(), '—');
+  assert.equal(januaryRow('Abu Dhabi').find('td[data-label="Dated decisions"]').text().trim(), '0');
+  assert.equal(januaryRow('Abu Dhabi').find('td[data-label="Refused share"]').text().trim(), '—');
+  assert.match(januaryRow('Abuja').find('td[data-label="Refused share"]').text().trim(), /% of|Too few/);
+
+  const { data, latestMonth, previousMonth } = await monthly();
+  const wait = waitSummary(latestMonth, data.reports, data.officeList);
+  const filled = wait.rows.find((row) => row.lists >= 2);
+  assert.ok(filled, 'the latest month has an office with at least two lists');
+  const waitRow = $('#wait tr').filter((_, el) => $(el).find('strong').first().text() === filled.name);
+  assert.equal(waitRow.find('td[data-label="Lists in month"]').text().trim(), filled.lists.toLocaleString('en-IE'));
+  assert.match(waitRow.find('td[data-label="Median wait"]').text().trim(), /^\d+(?:\.\d)? days?$/);
+  if (wait.rows.some((row) => row.lists === 1)) assert.match($('#wait').text(), /Too few to say \(1 list\)/);
+
+  const home = await readFile(path.join(dist, "index.html"), "utf8");
+  assert.ok(home.includes(`href="/monthly-report/${previousMonth}"`), 'the home page links the previous month');
+  assert.match(home, /href="\/monthly-report"/);
+  assert.ok(home.includes(monthLabel(previousMonth)), 'the home page names the previous month');
 })(t);
   await (async (t) => {
   const { dist } = await build(t);
@@ -185,4 +212,34 @@ test("the latest monthly report is static and keeps the interactive shell (+2 mo
   assert.ok(sitemap.includes(`${SITE}/monthly-report/${previousMonth}`), "the archive is in the sitemap");
   assert.ok(!sitemap.includes(`${SITE}/monthly-report/${latestMonth}<`), "the current month is not duplicated in the sitemap");
 })(t);
+});
+
+test("a new dated month adds a page without a hand edit", () => {
+  const rows = [
+    { date: "2026-02-02", dated: true },
+    { date: "2026-01-31", dated: true },
+    // New Delhi observations can run into March before a dated file does.
+    { date: "2026-03-01", dated: false },
+  ];
+  assert.deepEqual(datedMonths(rows), ["2026-02", "2026-01"]);
+});
+
+test("the wait is the stored list date to first-read gap, with its base", () => {
+  const reports = {
+    offices: {
+      abu: [
+        { report_date: "2026-12-04", fetched_at: "2026-12-06T12:00:00Z" },
+        { report_date: "2026-12-11", fetched_at: "2026-12-11T09:00:00Z" },
+        { report_date: "2026-11-27", fetched_at: "2026-11-30T09:00:00Z" },
+      ],
+    },
+  };
+  const summary = waitSummary("2026-12", reports, [{ slug: "abu", name: "Abu Dhabi" }]);
+  assert.equal(summary.rows[0].lists, 2);
+  assert.equal(summary.rows[0].median, 1);
+  assert.equal(summary.rows[0].longest, 2);
+  assert.equal(summary.total.lists, 2);
+  assert.equal(summary.total.median, 1);
+  const single = waitSummary("2026-11", reports, [{ slug: "abu", name: "Abu Dhabi" }]);
+  assert.equal(single.rows[0].lists, 1);
 });

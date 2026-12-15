@@ -6,8 +6,8 @@ Schedule: Monday; see `data/embassy-config.json`.
 ## Check
 
 ```bash
-node tools/scrape-embassies.mjs --office beijing
-node tools/replay-archive.mjs --office beijing
+node tools/data/scrape-embassies.mjs --office beijing
+node tools/qa/replay-archive.mjs --office beijing
 ```
 
 A file whose period is older than the published snapshot is not a new report;
@@ -24,7 +24,7 @@ attempt with the same report date is a source-cadence gap.
 ## Recovery
 
 ```bash
-node tools/source-canary.mjs --office beijing
-node tools/scrape-embassies.mjs --office beijing
+node tools/qa/source-canary.mjs --office beijing
+node tools/data/scrape-embassies.mjs --office beijing
 npm run rebuild:pages
 ```

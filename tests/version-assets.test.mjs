@@ -5,7 +5,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { test } from 'node:test';
 
-import { addVersion, shouldVersion, versionAssets } from '../tools/version-assets.mjs';
+import { addVersion, shouldVersion, versionAssets } from '../tools/build/version-assets.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 

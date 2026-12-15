@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { buildOfficialFeed, buildJsonFeed, buildRssFeed } from '../functions/official-feed.js';
-import { NDVO_SOURCE_PAGE } from '../functions/_report-sources.js';
+import { buildOfficialFeed, buildJsonFeed, buildRssFeed } from '../functions/_lib/content/official-feed.js';
+import { NDVO_SOURCE_PAGE } from '../functions/_lib/data/_report-sources.js';
 
 const reports = {
   offices: {

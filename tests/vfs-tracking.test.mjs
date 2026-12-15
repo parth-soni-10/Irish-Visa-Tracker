@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { test } from "node:test";
 
-import router from "../functions/_router.js";
+import router from "../functions/_lib/core/_router.js";
 
 const ROOT = new URL("../", import.meta.url);
 const TRACKING_URL = "https://visa.vfsglobal.com/ind/en/irl/track-application";
@@ -27,7 +27,7 @@ test("the VFS handoff page uses one native GET form (+2 more)", async () => {
 })();
   await (async () => {
   const headers = await read("_headers");
-  const router = await read("functions/_router.js");
+  const router = await read("functions/_lib/core/_router-shared.js");
 
   assert.match(headers, /form-action 'self' https:\/\/visa\.vfsglobal\.com;/);
   assert.match(router, /"form-action 'self' https:\/\/visa\.vfsglobal\.com; "/);
@@ -47,14 +47,14 @@ test("the VFS handoff page uses one native GET form (+2 more)", async () => {
   assert.match(await response.text(), /id="vfs-track-form"/);
   assert.match(response.headers.get("Content-Security-Policy"), /form-action 'self' https:\/\/visa\.vfsglobal\.com/);
 
-  const deploy = await read("tools/deploy-pages.mjs");
+  const deploy = await read("tools/build/deploy-config.mjs");
   assert.match(deploy, /'vfs-tracking\.html'/);
 })();
 });
 
-test("the homepage Help anchor points at the existing track section", async () => {
-  const [index, help] = await Promise.all([read("index.html"), read("help.html")]);
+test("the VFS tracking page points at the existing help track section", async () => {
+  const [vfs, help] = await Promise.all([read("vfs-tracking.html"), read("help.html")]);
 
-  assert.match(index, /href="\/help#track"/);
+  assert.match(vfs, /href="\/help#track"/);
   assert.match(help, /<section id="track">/);
 });

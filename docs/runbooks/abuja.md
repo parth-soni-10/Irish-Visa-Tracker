@@ -6,8 +6,8 @@ Schedule: Sunday; see `data/embassy-config.json`.
 ## Check
 
 ```bash
-node tools/scrape-embassies.mjs --office abuja
-node tools/replay-archive.mjs --office abuja
+node tools/data/scrape-embassies.mjs --office abuja
+node tools/qa/replay-archive.mjs --office abuja
 ```
 
 Abuja has had long publication gaps. A source that is reachable but has no new
@@ -18,8 +18,8 @@ that removes rows uses the audited reconciliation path.
 ## Recovery
 
 ```bash
-node tools/source-canary.mjs --office abuja
-node tools/reconcile-source.mjs --office abuja --sha <sha> --reason "official correction" --approver "name"
-node tools/verify-data-invariants.mjs
+node tools/qa/source-canary.mjs --office abuja
+node tools/qa/reconcile-source.mjs --office abuja --sha <sha> --reason "official correction" --approver "name"
+node tools/qa/verify-data-invariants.mjs
 npm run rebuild:pages
 ```

@@ -4,9 +4,9 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { test } from 'node:test';
 
-import { auditBuild } from '../tools/build-audit.mjs';
-import { evaluateCost } from '../tools/cost-guard.mjs';
-import { validatePartners } from '../tools/partner-embeds.mjs';
+import { auditBuild } from '../tools/build/build-audit.mjs';
+import { evaluateCost } from '../tools/ops/cost-guard.mjs';
+import { validatePartners } from '../tools/data/partner-embeds.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 

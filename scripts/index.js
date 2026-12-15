@@ -2,6 +2,8 @@
             // Static data files committed by the scraper workflow - no backend,
             // no secrets, no configuration. Same shape the Apps Script API
             // used to serve, so every render path below is untouched.
+            const IV_STATE = window.IVState || {};
+            const stateCopy = function(key, fallback) { return IV_STATE[key] || fallback; };
             const VISA_DATA_URL = 'data/visa_decisions.json';
             // Columnar build of the same rows: a third of the transfer and a
             // much smaller JSON.parse for the History and Saved tabs.
@@ -197,6 +199,22 @@
                 }
                 return (hash >>> 0) % 2 === 0 ? 'a' : 'b';
             }
+
+            // Bind the PWA install prompt at startup so the nudge can appear
+            // on direct tracker entry and after async re-renders, not only
+            // after a search. The beforeinstallprompt event fires once per
+            // session; capturing it early ensures we don't miss it.
+            function bindPWAInstallPrompt() {
+                if (window._pwaPromptBound) return;
+                window._pwaPromptBound = true;
+                window.addEventListener('beforeinstallprompt', function(e) {
+                    e.preventDefault();
+                    window._visaInstallPrompt = e;
+                    var liveBtn = document.getElementById('pwa-install-btn');
+                    if (liveBtn) liveBtn.hidden = false;
+                });
+            }
+            bindPWAInstallPrompt();
 
             function trackConversion(event, source, office) {                var payload = {
                     event: event,
@@ -973,8 +991,9 @@
             function staleBannerHTML() {
                 if (!staleAt) return '';
                 const when = timeNode(staleAt, 'short');
-                return '<div class="stale-banner" aria-live="polite">Showing data from ' + when +
-                    '. Live refresh failed.' +
+                return '<div class="stale-banner" aria-live="polite">' +
+                    stateCopy('stale', 'Showing the last file we received. A newer file could not be checked.') +
+                    ' Last checked ' + when + '.' +
                     '<button type="button" class="stale-retry" id="stale-retry">Retry now</button></div>';
             }
 
@@ -2053,6 +2072,11 @@
                     syncScrollButton();
                     scrollBtn.addEventListener('click', function() { window.scrollTo({ top: 0, behavior: 'smooth' }); });
                 }
+                // The served shell paints before this script arrives, so a
+                // reader (or an end-to-end test) can see the form before its
+                // input handlers exist. Name the moment the painted tab is
+                // actually wired so automation waits for behaviour, not markup.
+                root.setAttribute('data-visa-ready', activeTab);
             }
 
             // Paint one tab and its deferred content. This is the single path
@@ -2113,8 +2137,8 @@
                 // is unavailable and offer a reload instead of a false absence.
                 var dataNotice = dataLoadError && !dataComplete && (tabId === 'history' || tabId === 'saved')
                     ? '<p class="note2 data-warning" role="status">' +
-                        (cache && cache.length ? 'Full history could not be loaded. Showing the latest preview.' : 'Decisions could not be loaded.') +
-                        ' <a href="">Reload to try again</a>.</p>'
+                        stateCopy('failed', 'We could not load the latest official files.') +
+                        ' <a href="">' + escapeHtml(stateCopy('retry', 'Try again')) + '</a>.</p>'
                     : '';
                 tabBody.removeAttribute('aria-busy');
                 if (tabId !== 'search' && !tabsModule()) {
@@ -2131,7 +2155,9 @@
                         if (activeTab === tabId) return paintTabBody(tabId, rows);
                     }).catch(function() {
                         tabBody.removeAttribute('aria-busy');
-                        tabBody.innerHTML = '<div class="empty">This section could not load. Reload the page to try again.</div>';
+                        tabBody.innerHTML = '<div class="empty">' +
+                            escapeHtml(stateCopy('failed', 'We could not load the latest official files.')) +
+                            ' <a href="">' + escapeHtml(stateCopy('retry', 'Try again')) + '</a>.</div>';
                     });
                 }
                 if (tabId === 'search') {
@@ -2349,7 +2375,7 @@
                     var status = document.getElementById('search-status');
                     var resultsDiv = document.getElementById('search-results');
                     btn.disabled = true;
-                    status.textContent = 'Searching\u2026';
+                    status.textContent = stateCopy('loading', 'Checking the latest official files\u2026');
                     status.style.color = 'var(--ink)';
                     var fd = new FormData(form);
                     var body = {};
@@ -2578,7 +2604,7 @@
             // the New Delhi history.
             function homeLookupHTML() {
                 var status = homeSearchTerm.trim()
-                    ? 'Searching published decisions\u2026'
+                    ? stateCopy('loading', 'Checking the latest official files\u2026')
                     : 'Enter a number. All six offices are searched by default.';
                 // A deep link with ?q= runs a lookup during the first paint. If
                 // the results panel only reserved height when the answer landed,
@@ -2620,13 +2646,6 @@
                     '<select id="home-office" name="office" aria-label="Visa office to search">' + officeOptionsHTML(homeSearchOffice) + '</select>' +
                     '<p>All six offices are searched by default. Selecting one narrows the same published-file search.</p>' +
                     '</details>' +
-                    '<nav class="home-office-strip" aria-label="Browse visa decisions by office">' +
-                    '<span class="home-office-strip-label">Browse by office</span>' +
-                    ['new-delhi', 'beijing', 'abu-dhabi', 'abuja', 'ankara', 'dublin'].map(function(slug) {
-                        return '<a href="/' + escapeHtml(slug) + '-visa-decisions">' +
-                            escapeHtml(WATCH_OFFICE_NAMES[slug]) + ' visa decisions</a>';
-                    }).join('') +
-                    '</nav>' +
                     '<p class="home-lookup-coverage" data-lookup-coverage-line><strong>Coverage:</strong> New Delhi: daily decisions &middot; Beijing and Dublin: latest snapshot &middot; Abu Dhabi, Abuja and Ankara: dated reports.</p>' +
                     '<div class="home-lookup-tools">' +
                     '<div id="recent-searches">' + recentSearchesHTML() + '</div>' +
@@ -3136,8 +3155,8 @@
                     escapeHtml(number) + '" data-lookup-share-office="' + escapeHtml(office) +
                     '" aria-label="Share result for application ' + escapeHtml(number) + '" aria-describedby="' + privacyId +
                     '">Share result</button>' +
-                    '<button type="button" class="btn secondary lookup-result-btn" data-lookup-share-safe="1" aria-label="Share a summary without the application number">Share summary</button>' +
-                    '<button type="button" class="btn secondary lookup-result-btn" data-lookup-copy="' + escapeHtml(number) + '" aria-label="Copy application number ' + escapeHtml(number) + '">Copy number</button>' +
+                    '<button type="button" class="btn secondary lookup-result-btn" data-lookup-share-safe="1" aria-label="Share summary without the application number">Share summary</button>' +
+                    '<button type="button" class="btn secondary lookup-result-btn" data-lookup-copy="' + escapeHtml(number) + '" aria-label="Copy number ' + escapeHtml(number) + '">Copy number</button>' +
                     // Six equally weighted buttons used to compete here, so the
                     // two that answer "what now?" were lost among them.
                     '<details class="lookup-result-more">' +
@@ -3366,7 +3385,7 @@
                     escapeHtml(number) + '" aria-label="Set up Telegram alerts for application ' + escapeHtml(number) + ' — opens Telegram to link the bot">Telegram alerts</button>' +
                     '</div>' : '';
                 return '<div class="home-lookup-empty">' +
-                    '<h3>No matching decision in the reports we could check</h3>' +
+                    '<h3>' + escapeHtml(stateCopy('empty', 'No published decision matches that number yet.')) + '</h3>' +
                     '<p>We searched ' + escapeHtml(scope) + ' for <strong>' +
                         escapeHtml(term || homeSearchTerm.trim()) + '</strong> using the latest report windows listed below. This is not a refusal: the number is not in the reports we could check.</p>' +
                     '<p class="home-lookup-empty-tip">' + (homeSearchOffice === 'all'
@@ -3468,14 +3487,15 @@
 
             function homeLookupErrorHTML() {
                 return '<div class="home-lookup-empty">' +
-                    '<h3>Search could not be completed</h3>' +
-                    '<p>One or more office files could not be loaded. Check your connection and try again.</p>' +
+                    '<h3>' + escapeHtml(stateCopy('failed', 'We could not load the latest official files.')) + '</h3>' +
+                    '<p>' + escapeHtml(stateCopy('retryNote', 'Check your connection, then try again. Your number is not lost.')) + '</p>' +
                     '<div class="lookup-steps"><h4>What to check next</h4><ol>' +
                     '<li>Check your internet connection and try the search again.</li>' +
                     '<li>If it still fails, open <a href="/status">Data status</a> to see whether the office reports are available.</li>' +
                     '<li>If the official report lists your number, <a href="/contact#feedback">send a correction</a> with the number, office and report date.</li>' +
                     '</ol></div>' +
-                    '<div class="home-lookup-empty-actions"><button type="button" class="btn" data-home-retry>Try again</button>' +
+                    '<div class="home-lookup-empty-actions"><button type="button" class="btn" data-home-retry>' +
+                    escapeHtml(stateCopy('retry', 'Try again')) + '</button>' +
                     '<a class="home-lookup-link" href="/status">See data status</a></div></div>';
             }
 
@@ -5000,7 +5020,7 @@
             }
 
 async function renderLandingPage() {
-                document.title = 'Ireland Visa Decisions Today — Approved and Refused Lists';
+                document.title = 'Irish visa decision list: 46,384 New Delhi, 10 Dec 2026';
                 if (!_homepageViewTracked) {
                     _homepageViewTracked = true;
                     trackConversion('homepage_view', 'landing');
@@ -5015,6 +5035,27 @@ async function renderLandingPage() {
                 // fast; the full visa history still loads on tracker entry).
                 // Clicking a card works from the first paint.
                 var sectionsHTML =
+                    '<section class="case-watch" id="case-watch" aria-labelledby="case-watch-title">' +
+                    '<div class="case-watch-intro">' +
+                    '<p class="case-watch-kicker">Your application</p>' +
+                    '<h2 id="case-watch-title" tabindex="-1">Watch my application</h2>' +
+                    '<p class="case-watch-lede">Save your number, office, visa type and posting date. This browser checks the office\u2019s published average for your visa type and tells you what changed.</p>' +
+                    '</div>' +
+                    '<form id="case-watch-form" class="case-watch-form" novalidate autocomplete="off">' +
+                    '<div class="case-watch-field"><label for="case-watch-number">Application number</label>' +
+                    '<input type="text" id="case-watch-number" inputmode="numeric" autocomplete="off" maxlength="20" placeholder="8-digit number" aria-describedby="case-watch-form-status" required></div>' +
+                    '<div class="case-watch-field"><label for="case-watch-office">Visa office</label>' +
+                    '<select id="case-watch-office"><option value="new-delhi">New Delhi</option><option value="beijing">Beijing</option><option value="dublin">Dublin</option><option value="abu-dhabi">Abu Dhabi</option><option value="abuja">Abuja</option><option value="ankara">Ankara</option></select></div>' +
+                    '<div class="case-watch-field"><label for="case-watch-visa">Visa type</label>' +
+                    '<select id="case-watch-visa"><option value="">Select visa type</option><option value="visit">Visit / Tourist</option><option value="study">Study</option><option value="business">Business / Conference</option><option value="employment">Employment / Work</option><option value="join-family">Join Family</option><option value="other">Other</option></select></div>' +
+                    '<div class="case-watch-field"><label for="case-watch-date">Date you sent your documents</label>' +
+                    '<input type="date" id="case-watch-date" required></div>' +
+                    '<div class="case-watch-actions"><button class="btn" type="submit" id="case-watch-save">Watch my application</button></div>' +
+                    '<p class="case-watch-privacy">Saved in this browser only. The number is not sent to a server, a log, analytics or a URL.</p>' +
+                    '<p class="case-watch-status note" id="case-watch-form-status" role="status" aria-live="polite"></p>' +
+                    '</form>' +
+                    '<div class="case-watch-panel" id="case-watch-panel" hidden></div>' +
+                    '</section>' +
                     '<section class="landing-answer" aria-labelledby="landing-answer-title">' +
                     '<h2 id="landing-answer-title">What this page answers</h2>' +
                     '<ul><li><strong>Is my number published?</strong> Search the latest official files from all six offices.</li>' +
@@ -5083,6 +5124,7 @@ async function renderLandingPage() {
                     staticFallback.remove();
                     staticHero.insertAdjacentHTML('beforeend', sectionsHTML);
                     bindLandingCards();
+                    if (window.CaseWatch) window.CaseWatch.mount();
                     if (landingMetaMap) paintLandingMeta(landingMetaMap);
                 }
 
@@ -5126,6 +5168,11 @@ async function renderLandingPage() {
                 } else {
                     root.innerHTML = sectionsHTML;
                     bindLandingCards();
+                }
+                // The case panel paints itself from this browser's storage.
+                // Mount again after a return to Home has rebuilt the hero.
+                if (window.CaseWatch) {
+                    try { window.CaseWatch.mount(); } catch (error) { console.warn('case watch:', error); }
                 }
                 var landingOffice = document.getElementById('landing-office');
                 if (landingOffice) {

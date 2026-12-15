@@ -1,0 +1,91 @@
+# Why the data scrape breaks most mornings
+
+Item 239. The window is 1–14 December 2026: both scrape crons (`30 6 * * 1-5`,
+`0 8 * * 0,2,5,6`), the Stamp 1G job and every hand run on `main`. Each failed
+run below is one failed job, read from its own log, with the step that went red
+and the cause that actually stopped the record.
+
+## The pattern
+
+The scrape itself was rarely the problem. In 14 days, 18 jobs failed:
+
+| Cause | Jobs | Share |
+| --- | --- | --- |
+| The data PR's Tests gate failed on a data-sensitive test (a test pinned to the previous day's counts, page or fixture) | 7 | 39% |
+| Two data branches changed the same raw file, so the publisher refused the merge | 3 | 17% |
+| The site build found the shared header/footer stale | 3 | 17% |
+| The newest file on offer was older than the late window (a quiet office) | 2 | 11% |
+| A merge was blocked with no failed check | 1 | 6% |
+| A person closed the data PR before it merged | 1 | 6% |
+| An upstream block (Dublin/IRP HTTP 403, no archive capture) | 1 | 6% |
+
+Only three of the 18 were the source. The other 15 were the way the record is
+delivered: the data PR's test gate, the page build and the merge. That is why
+it felt like most days — a morning could fetch and ingest cleanly and still end
+red on a check that had nothing to do with the file that landed.
+
+The two scheduled scrape failures (`2026-12-07`, `2026-12-13`) were both the
+late window refusing a file that was simply the newest one the office had
+published.
+
+## The failures, run by run
+
+| Run | Date (UTC) | Failed step | Real cause |
+| --- | --- | --- | --- |
+| 47362498864 | 12-04 | Publish gate → Tests | README facts and a page CTA test pinned to the previous data |
+| 47378386964 | 12-04 | Publish gate → Tests | Same as above |
+| 47500728393 | 12-05 | Run the full Node suite | `README data facts match the manifest` — README not refreshed from the new data |
+| 47544275506 | 12-05 | Publish gate → Tests | `the refusal guide links the Ombudsman` pinned to a page that had changed |
+| 47550467721 | 12-05 | Publish gate | `could not merge PR #172 after three attempts`: blocked with no failed check |
+| 47783337247 | 12-07 | Publish gate → Tests | Badges/snapshot generation and search-row tests pinned to the previous data |
+| 47906982989 | 12-07 | Run scraper | `report 2026-12-04 is older than the allowed window (2026-12-05)` — quiet office |
+| 48022632500 | 12-08 | Record office ingestion → gate | Dublin/IRP `HTTP 403`, no Internet Archive capture, Save Page Now failed; the Tests gate then failed too |
+| 48069754492 | 12-08 | Publish gate → Tests | `operational health` / `Abuja is healthy while its report is overdue` — date-sensitive test |
+| 48076814144 | 12-08 | Publish gate | `PR #315 was closed before merge` — a person closed it |
+| 48263923961 | 12-09 | Publish gate | `main and this data branch both changed data/embassy-new-delhi.json` (and Beijing, the manifest, `content/merged/press.html`) — two data branches raced |
+| 48850529529 | 12-11 | Verify the full site build | `index.html: shared header/footer is stale (run npm run chrome:sync)` |
+| 48901126071 | 12-11 | Verify the full site build | Same |
+| 48911044300 | 12-12 | Verify the full site build | Same |
+| 49179025059 | 12-13 | Run scraper | `report 2026-12-10 is older than the allowed window (2026-12-11)` — quiet office |
+| 49247204206 | 12-14 | Publish gate → Tests | Five `check-page` tests found pages that disagreed with the data in the PR |
+| 49270455729 | 12-14 | Publish gate | `both changed data/ingest-ledger.json` — the ledger conflict |
+| 49270459539 | 12-14 (1G) | Publish gate | Same ledger conflict |
+
+The ledger conflict is already fixed: the publisher merges the ingest ledger
+and rebuilds its index (#488, #493).
+
+## Fixes made in this run
+
+1. **The build can no longer find stale chrome after a data change.**
+   `npm run rebuild:pages` now writes the shared chrome
+   (`tools/build/site-chrome.mjs --write`) as part of the rebuild. Every data
+   workflow that rebuilds pages and then builds gets this, so a page header
+   that changed on `main` can no longer fail the morning scrape. The build
+   still checks the result, so a stale header is caught, not hidden.
+2. **A quiet office no longer fails the run.** `validate_source_shape` takes
+   the stored report date and applies item 238's rule: an older file that is
+   still the newest on offer keeps the last snapshot and records the gap; a
+   file that went backwards, or one with no stored date to compare, still
+   fails. The stored date comes from the last run's meta and, when that is
+   null (as it was on 13 December, issue #478), from the committed
+   `data/source-artifacts/index.json`, so the window can no longer refuse the
+   newest file an office has published. Tests pin both sides, including the
+   real 10 December and 9 December files (`RealLateWindowTests`).
+3. **A merged page fragment is no longer a merge stopper.** `content/merged/*.html`
+   is generated by the page rebuild, so `tools/build/generated-paths.mjs` now lets
+   the publisher take `main`'s copy and regenerate it instead of stopping.
+
+Nothing here can lose a record (no branch is discarded, the last snapshot
+stays) or publish a wrong one (the cumulative, monotonicity and build gates are
+unchanged).
+
+## Queued for Parth
+
+- Raw data races: when two runs change `data/embassy-*.json` or
+  `data/data_manifest.json`, should the publisher take the newer report date
+  automatically, or keep stopping for review? (One failure in the window.)
+- A merge blocked with no failed check (PR #172): should the publisher wait and
+  retry longer, or page someone?
+- A person closing the data PR (#315): should that page, or is it expected?
+- The data PR's site tests (12-14, five `check-page` tests): should the data PR
+  run the site suite at all, or only the data suite plus the build?

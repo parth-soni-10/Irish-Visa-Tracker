@@ -35,7 +35,7 @@ test("the homepage answers the query in visible copy and keeps freshness current
   const [script, html] = await Promise.all([read('scripts/index.js'), read('index.html')]);
   const hero = html.match(/<div class="landing-wrap page-title-block" data-landing-hero>([\s\S]*?)<article class="static-fallback"/);
   assert.ok(hero, 'static landing hero is missing');
-  assert.match(hero[1], /<h1>Check your Irish visa decision<\/h1>/);
+  assert.match(hero[1], /<h1 data-home-headline>New Delhi visa decisions: 46,384 to 10 December 2026<\/h1>/);
   assert.match(hero[1], /id="landing-q"/);
   assert.match(hero[1], /class="home-office-strip" aria-label="Official files by office"/);
   for (const route of ['new-delhi', 'beijing', 'abu-dhabi', 'abuja', 'ankara', 'dublin']) {

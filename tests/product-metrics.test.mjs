@@ -4,7 +4,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { test } from 'node:test';
 
-import { bucketVariant, computeProductMetrics, sampleSessions, weekOverWeek } from '../functions/_product-metrics.js';
+import { bucketVariant, computeProductMetrics, sampleSessions, weekOverWeek } from '../functions/_lib/http/_product-metrics.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 

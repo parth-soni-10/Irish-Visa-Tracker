@@ -4,7 +4,7 @@ import http from 'node:http';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 
-const SCRIPT = fileURLToPath(new URL('../tools/d1-retention.mjs', import.meta.url));
+const SCRIPT = fileURLToPath(new URL('../tools/data/d1-retention.mjs', import.meta.url));
 
 async function startServer(handler) {
   const server = http.createServer(handler);

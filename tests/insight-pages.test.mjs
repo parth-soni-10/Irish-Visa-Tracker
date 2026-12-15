@@ -6,9 +6,9 @@ import path from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 
-import { buildInsightPages, publicationDateCopy } from "../tools/insight-pages.mjs";
-import { loadFreshness } from "../tools/freshness.mjs";
-import { OFFICE_SERIES_KIND } from "../tools/office-analysis.mjs";
+import { buildInsightPages, publicationDateCopy } from "../tools/build/insight-pages.mjs";
+import { loadFreshness } from "../tools/data/freshness.mjs";
+import { OFFICE_SERIES_KIND } from "../tools/build/office-analysis.mjs";
 
 const ROOT = fileURLToPath(new URL("../", import.meta.url));
 const SITE = "https://irishvisaupdatetracker.pages.dev";
@@ -112,12 +112,8 @@ test("build renders the study, schedule, press, embed and community pages from t
   assert.match(study, /office-summary.csv/);
   assert.doesNotMatch(study, /official reports through/);
   assert.match(study, /latest office publications dated [^)]+; (?:data checked|offices last successfully checked) [^)]+/);
-  assert.match(study, /"@type": "Dataset"[\s\S]*?"dateModified": "\d{4}-\d{2}-\d{2}"/);
-  // GSC reported the old nested Dataset as missing a description and offered no
-  // downloadable distribution. Both now live on a top-level Dataset node.
   assert.match(study, /"@graph":/);
-  assert.match(study, /"@id": "https:\/\/irishvisaupdatetracker\.pages\.dev\/data-study#dataset"/);
-  assert.match(study, /"distribution": \[[\s\S]*"encodingFormat": "application\/json"[\s\S]*"encodingFormat": "text\/csv"/);
+  assert.doesNotMatch(study, /"@type": "Dataset"/);
   assert.doesNotMatch(study, /<style[\s>]/i);
   assert.doesNotMatch(study, /<script(?![^>]*\bsrc=)(?![^>]*application\/ld\+json)/i);
 
@@ -166,10 +162,8 @@ test("build renders the study, schedule, press, embed and community pages from t
 
 
   const openData = await readFile(path.join(dist, "data.html"), "utf8");
-  assert.match(openData, /"@type": "Dataset"/);
-  assert.match(openData, /"contentUrl": "https:\/\/irishvisaupdatetracker\.pages\.dev\/data\/visa_decisions\.json"/);
-  assert.match(openData, /"license": "https:\/\/irishvisaupdatetracker\.pages\.dev\/terms"/);
-  assert.match(openData, /"@type": "DataDownload"/);
+  assert.doesNotMatch(openData, /"@type": "Dataset"/);
+  assert.doesNotMatch(openData, /"@type": "DataDownload"/);
   assert.match(openData, /<link rel="alternate" type="text\/markdown" href="\/data\.md">/);
   assert.doesNotMatch(openData, /ends with the latest official file/);
   assert.match(openData, /newest office publication is dated/);
@@ -254,7 +248,7 @@ test("the today page lists every office's newest file with a build stamp", async
   assert.ok(datedLinks.length >= 10, `expected the dated-view list, found ${datedLinks.length} links`);
   assert.match(html, /href="\/decisions\/\d{4}-\d{2}-\d{2}">\d{1,2} [A-Z][a-z]+ \d{4}<\/a>/);
   assert.match(html, /New file today|No newer file today/);
-  assert.match(html, /"@type": "Dataset"/);
+  assert.doesNotMatch(html, /"@type": "Dataset"/);
   assert.match(html, /"@type": "ItemList"/);
   const tables = [...html.matchAll(/<table class="office-table[^"]*">([\s\S]*?)<\/table>/g)].map((match) => match[1]);
   assert.equal(tables.length, 2);
@@ -336,7 +330,8 @@ test("every archived report gets a source-linked permalink and no duplicate snap
     path.join(dist, "reports", "new-delhi", `${latest.report_date}.html`),
     "utf8",
   );
-  assert.match(page, /<title>New Delhi Ireland Visa Decisions — \d{1,2} [A-Z][a-z]{2} \d{4} — Approved and Refused<\/title>/);
+  assert.match(page, /<title>New Delhi Irish visa decision list — \d{1,2} [A-Z][a-z]{2} \d{4} — [\d,]+<\/title>/);
+  assert.match(page, new RegExp(`<title>New Delhi Irish visa decision list — [^<]* — ${latest.decisions.toLocaleString("en-IE")}<\\/title>`));
   for (const [slug, entries] of Object.entries(archive.offices)) {
     for (const entry of entries) {
       const date = String(entry.report_date).slice(0, 10);

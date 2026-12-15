@@ -454,16 +454,27 @@
     el.hidden = false;
   }
 
+  // One request per page. /status also renders the same payload in
+  // status-1.js, and two no-store fetches of one URL is wasted weight on a
+  // phone. The promise is shared, so the second reader waits on the first.
+  function freshnessPayload() {
+    if (!root.__freshnessPayload) {
+      root.__freshnessPayload = fetch('/data/freshness.json', { cache: 'no-store' })
+        .then(function (response) {
+          if (!response.ok) throw new Error('HTTP ' + response.status);
+          return response.json();
+        });
+      root.__freshnessPayload.catch(function () { root.__freshnessPayload = null; });
+    }
+    return root.__freshnessPayload;
+  }
+
   function init() {
     if (typeof document === 'undefined') return;
     initSnapshotNote();
     if (typeof fetch !== 'function') return;
     if (!document.querySelector('[data-freshness], [data-freshness-slug]')) return;
-    fetch('/data/freshness.json', { cache: 'no-store' })
-      .then(function (response) {
-        if (!response.ok) throw new Error('HTTP ' + response.status);
-        return response.json();
-      })
+    freshnessPayload()
       .then(function (payload) {
         var cached = payload;
         paint(cached, new Date());

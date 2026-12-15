@@ -11,6 +11,8 @@ import { test } from 'node:test';
 
 import yaml from 'js-yaml';
 
+import { deploySucceeded } from '../tools/ops/close-failure-issue.mjs';
+
 const root = new URL('../', import.meta.url);
 const text = fs.readFileSync(new URL('.github/workflows/tests-failure-alert.yml', root), 'utf8');
 const config = yaml.load(text);
@@ -71,10 +73,31 @@ test('the shared cron notifier does not also watch Tests', () => {
 });
 
 test('closing requires a deploy, not just a green job graph', () => {
-  // A superseded main run concludes success while its deploy job is skipped.
+  // A superseded main run concludes success with a green deploy job that skips smoke.
   const env = Object.assign({}, ...config.jobs.resolve.steps.map((step) => step.env || {}));
-  assert.equal(env.REQUIRE_DEPLOY_JOB, 'true');
+  assert.equal(env.REQUIRE_VERIFIED_DEPLOY, 'true');
   assert.match(env.WORKFLOW_RUN_ID, /workflow_run\.id/);
+});
+
+test('the close gate names the real smoke step in the deploy job', () => {
+  const testYml = yaml.load(fs.readFileSync(new URL('.github/workflows/test.yml', root), 'utf8'));
+  const deploy = Object.values(testYml.jobs).find((job) => job.name === 'Deploy production (main only)');
+  assert.ok(deploy, 'the deploy job the alert requires is missing');
+  const smoke = (deploy.steps || []).find((step) => step.name === 'Smoke-test production');
+  assert.ok(smoke, 'deploySucceeded requires a step with this exact name');
+  assert.match(String(smoke.if || ''), /superseded != 'true'/,
+    'smoke must skip on a superseded deploy, which is why the step is the gate');
+
+  // Feed the helper the job shape it receives from `gh run view`. A helper
+  // default that drifts from the YAML name must fail here, not silently leave
+  // a recovered issue open forever.
+  const job = {
+    name: deploy.name,
+    conclusion: 'success',
+    steps: (deploy.steps || []).map((step) => ({ name: step.name, conclusion: 'success' })),
+  };
+  assert.equal(deploySucceeded([job]), true,
+    'the helper must recognise the deploy job and smoke step defined in test.yml');
 });
 
 test('it never checks out the triggering run and grants only an issue write', () => {
@@ -87,6 +110,6 @@ test('it never checks out the triggering run and grants only an issue write', ()
     assert.ok(!(step.with && step.with.ref), 'no step may check out the triggering run head');
   }
   const runs = steps.map((step) => step.run || '').join('\n');
-  assert.match(runs, /node tools\/record-failure-issue\.mjs/);
-  assert.match(runs, /node tools\/close-failure-issue\.mjs/);
+  assert.match(runs, /node tools\/data\/record-failure-issue\.mjs/);
+  assert.match(runs, /node tools\/ops\/close-failure-issue\.mjs/);
 });

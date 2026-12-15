@@ -3,7 +3,7 @@
 The goal is a handful of durable references, not a mailing list. Every target
 is opened and read before a message is sent, and the message quotes one finding
 that the page does not already have. `data/outreach-targets.json` is the record;
-`tools/outreach-packet.mjs` drafts a packet from the current monthly report.
+`tools/ops/outreach-packet.mjs` drafts a packet from the current monthly report.
 
 ## Cadence
 
@@ -38,7 +38,7 @@ page is live and the link resolves.
 The packet is generated monthly with:
 
 ```bash
-node tools/outreach-packet.mjs --write
+node tools/ops/outreach-packet.mjs --write
 ```
 
 Review the six original targets each quarter for a changed page or a changed

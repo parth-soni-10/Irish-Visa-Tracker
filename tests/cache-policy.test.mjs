@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
 
-import router from '../functions/_router.js';
+import router from '../functions/_lib/core/_router.js';
 
 const ROOT = new URL('../', import.meta.url);
 
@@ -141,7 +141,7 @@ test("a .html to clean-URL redirect is revalidated rather than cached as a stati
 test("the deploy smoke check asserts the same homepage policy as _headers (+2 more)", async () => {
   await (async () => {
   const headers = await read('_headers');
-  const smoke = await read('tools/smoke-deploy.mjs');
+  const smoke = await read('tools/qa/smoke-deploy.mjs');
 
   // The homepage block defines the browser and edge policy the smoke check
   // compares against exactly, not as a substring.
@@ -220,7 +220,7 @@ test("registration forces an update check and reloads after a worker change (+1 
   assert.match(registration, /controllerchange/);
 })();
   await (async () => {
-  for (const name of ['functions/reports.js', 'functions/vfs-appointments.js']) {
+  for (const name of ['functions/_lib/content/reports.js', 'functions/_lib/http/vfs-appointments.js']) {
     const source = await read(name);
     assert.doesNotMatch(source, /public,\s*max-age/, name);
   }

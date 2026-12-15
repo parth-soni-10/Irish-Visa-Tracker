@@ -1,0 +1,49 @@
+
+    <p class="page-kicker">For agents and advisers</p>
+    <h1>Bulk application check</h1>
+    <p class="page-meta">Up to 100 numbers &bull; Checked in this browser &bull; Nothing uploaded &bull; CSV export</p>
+    <p class="page-lede">Paste application numbers from a spreadsheet or one per line. The page loads the compact fallback index only when you press check, matches each number across the six offices, and lets you filter and export the dated results. Application numbers are never sent to a server by this page.</p>
+
+    <form id="bulk-form" class="bulk-form" novalidate>
+      <div class="bulk-field">
+        <label for="bulk-numbers">Application numbers <span class="small-note">(one per line; optional office after a comma)</span></label>
+        <textarea id="bulk-numbers" name="numbers" rows="10" spellcheck="false" autocomplete="off" placeholder="IRL2026123456&#10;2026123457,new-delhi&#10;2026123458,beijing"></textarea>
+      </div>
+      <div class="bulk-actions">
+        <button class="btn" type="submit" id="bulk-check">Check applications</button>
+        <button class="btn secondary" type="button" id="bulk-clear">Clear</button>
+        <span class="small-note" id="bulk-status" role="status" aria-live="polite">Nothing checked yet.</span>
+      </div>
+    </form>
+
+    <section id="bulk-results-section" hidden>
+      <h2>Results</h2>
+      <div class="bulk-filters">
+        <label>Office <select id="bulk-filter-office"><option value="all">All offices</option><option value="new-delhi">New Delhi</option><option value="beijing">Beijing</option><option value="abu-dhabi">Abu Dhabi</option><option value="abuja">Abuja</option><option value="ankara">Ankara</option><option value="dublin">Dublin</option></select></label>
+        <label>Outcome <select id="bulk-filter-decision"><option value="all">All outcomes</option><option value="Approved">Approved</option><option value="Refused">Refused</option><option value="missing">Not found</option></select></label>
+        <label>From <input type="date" id="bulk-filter-from"></label>
+        <label>To <input type="date" id="bulk-filter-to"></label>
+        <button class="btn secondary" type="button" id="bulk-export">Export CSV</button>
+      </div>
+      <div class="table-wrap" role="region" aria-label="Bulk application results" tabindex="0">
+        <table class="office-table stack-table" id="bulk-results-table">
+          <caption>Published decisions only; “Not found” is not a refusal</caption>
+          <thead><tr><th scope="col">Application</th><th scope="col">Office</th><th scope="col">Outcome</th><th scope="col">Decision date</th><th scope="col">Report date</th><th scope="col">Source</th><th scope="col">Last checked</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <p class="small-note" id="bulk-summary" role="status" aria-live="polite"></p>
+    </section>
+
+    <section>
+      <h2>How this works</h2>
+      <ul class="study-list">
+        <li><strong>On demand.</strong> The compact fallback index is fetched only after you press check; the homepage does not load it on first paint.</li>
+        <li><strong>Local.</strong> The pasted list and results stay in this browser tab. No account, upload or public result page is created.</li>
+        <li><strong>Limited.</strong> Up to 100 numbers per check. For more, split the list or use the <a href="/data">open data files</a>.</li>
+        <li><strong>Not a status service.</strong> “Not found” means the number is not in the files this page could read; it is not a refusal.</li>
+        <li><strong>CSV export</strong> includes the decision date and source report date so an adviser can keep a dated record.</li>
+      </ul>
+      </section>
+    <noscript><p class="callout">This tool needs JavaScript to read the public index and match numbers. The <a href="/">main tracker</a> and the <a href="/reports">report archive</a> still work without it.</p></noscript>
+  

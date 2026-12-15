@@ -16,7 +16,7 @@ import os from 'node:os';
 import path from 'node:path';
 import zlib from 'node:zlib';
 import { fileURLToPath } from 'node:url';
-import { buildVisaCompact, encodeVisaRows } from '../tools/build-visa-compact.mjs';
+import { buildVisaCompact, encodeVisaRows } from '../tools/build/build-visa-compact.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const DATA = path.join(ROOT, 'data');

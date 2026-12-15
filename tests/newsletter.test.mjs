@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { buildNewsletter } from '../tools/newsletter.mjs';
+import { buildNewsletter } from '../tools/data/newsletter.mjs';
 
 test('the newsletter is a data-derived draft with no tracking claim', async () => {
   const issue = await buildNewsletter();

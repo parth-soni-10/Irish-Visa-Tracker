@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { mapRows, suggestPage } from '../tools/query-page-map.mjs';
+import { mapRows, suggestPage } from '../tools/search/query-page-map.mjs';
 
 test("office and country queries map to the responsible office page (+2 more)", async () => {
   await (async () => {

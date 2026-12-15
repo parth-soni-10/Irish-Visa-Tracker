@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 
-import { buildStampOf, normalizeGenerated, ownerOf } from '../tools/generated-in-step.mjs';
+import { buildStampOf, normalizeGenerated, ownerOf } from '../tools/build/generated-in-step.mjs';
 
 const built = (stamp) =>
   '<strong>Page built:</strong> <time datetime="' + stamp + '">' + stamp + '</time> Dublin time';
@@ -17,6 +17,25 @@ test('the generated-artifact check ignores the two stamps that move between runs
   ].join('\n');
 
   assert.equal(normalizeGenerated(before), normalizeGenerated(after));
+});
+
+test('the last-updated state masks only its own checked time', () => {
+  const before = '"content_hash": "sha256:a",\n"checked": "2026-12-11T08:46:26.910Z"';
+  const after = '"content_hash": "sha256:a",\n"checked": "2026-12-12T09:00:00.000Z"';
+  const content = '"content_hash": "sha256:b",\n"checked": "2026-12-13T10:00:00.000Z"';
+
+  assert.equal(
+    normalizeGenerated(before, 'data/last-updated.json'),
+    normalizeGenerated(after, 'data/last-updated.json'),
+  );
+  assert.notEqual(
+    normalizeGenerated(before, 'data/last-updated.json'),
+    normalizeGenerated(content, 'data/last-updated.json'),
+  );
+  assert.notEqual(
+    normalizeGenerated('"checked": "2026-12-11"', 'data/processing-times.json'),
+    normalizeGenerated('"checked": "2026-12-12"', 'data/processing-times.json'),
+  );
 });
 
 test('the generated-artifact check still sees a real content change', () => {
@@ -37,12 +56,14 @@ test('a stale file names the generator that owns it', () => {
   assert.equal(ownerOf('README.md'), 'readme-facts');
   assert.equal(ownerOf('data/build-audit.json'), 'build-audit');
   assert.equal(ownerOf('data/wikidata-proposal.json'), 'wikidata-proposal');
+  assert.equal(ownerOf('data/last-updated.json'), 'last-updated');
   assert.equal(ownerOf('data/anomalies.json'), 'a data generator');
   assert.equal(ownerOf('new-delhi-visa-decisions.html'), 'office-pages');
+  assert.equal(ownerOf('when-will-i-hear-new-delhi.html'), 'when-pages');
   assert.equal(ownerOf('monthly-report/2026-11.html'), 'monthly-pages');
   assert.equal(ownerOf('reports/dublin.html'), 'insight-pages');
   assert.equal(ownerOf('data-study.html'), 'insight-pages');
-  assert.equal(ownerOf('functions/_content-dates.js'), 'deploy-pages');
+  assert.equal(ownerOf('functions/_lib/content/_content-dates.js'), 'deploy-pages');
   assert.equal(ownerOf('daily-summaries.html'), 'daily-recent');
   assert.equal(ownerOf('sitemap.xml'), 'sitemap-lastmod');
   assert.equal(ownerOf('irish-visa-decisions-today.html'), 'insight-pages');

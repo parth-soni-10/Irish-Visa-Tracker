@@ -4,7 +4,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { test } from 'node:test';
 
-import { injectStaticFreshness, staticFreshnessBannerHTML } from '../tools/deploy-pages.mjs';
+import { injectStaticFreshness, staticFreshnessBannerHTML } from '../tools/build/deploy-pages.mjs';
 
 /**
  * The banner is rendered into index.html at build time, so it has to produce
