@@ -16,10 +16,10 @@
       "details": null
     },
     "stamp-1g": {
-      "id": "74730f26-efc9-47e0-9aec-bc2494e752b1",
+      "id": "a97052d5-c481-42aa-ad96-b8c280772424",
       "stream": "stamp-1g",
       "office": null,
-      "attempted_at": "2026-12-14T22:59:06.872Z",
+      "attempted_at": "2026-12-15T04:02:08.419Z",
       "source_url": "https://www.irishimmigration.ie/processing-times-and-decisions/",
       "artifact_sha256": null,
       "parser_version": null,
@@ -31,10 +31,10 @@
       "details": null
     },
     "work-permits": {
-      "id": "5ba497ac-eedb-41f1-acbc-061a892dd2b1",
+      "id": "797d34d2-3034-4cde-a0e7-06e2d14cb7a3",
       "stream": "work-permits",
       "office": null,
-      "attempted_at": "2026-12-14T10:58:30.559Z",
+      "attempted_at": "2026-12-15T04:04:41.488Z",
       "source_url": "https://enterprise.gov.ie/en/what-we-do/workplace-and-skills/employment-permits/processing-times/",
       "artifact_sha256": null,
       "parser_version": null,
