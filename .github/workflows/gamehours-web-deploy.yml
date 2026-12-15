@@ -24,7 +24,7 @@ jobs:
       CF_ACCOUNT_ID: aa3d5156a2c1f5099f6c1521a54d6aec
       SUPABASE_URL: ${{ secrets.GHWEB_SUPABASE_URL }}
       SUPABASE_SERVICE_KEY: ${{ secrets.GHWEB_SUPABASE_KEY }}
-      WEB_REF: ${{ github.event.inputs.ref || 'freebuff/b5a7df348568375d5c83c8f3' }}
+      WEB_REF: ${{ github.event.inputs.ref || 'main' }}
     steps:
       - name: Get the Game Hours web folder
         run: git clone --depth 1 --branch "${WEB_REF:-main}" https://github.com/parth-soni-10/Game-Data.git gd
