@@ -1,6 +1,6 @@
 # Data retention
 
-Retention is enforced by `tools/d1-retention.mjs`, which prunes D1 directly.
+Retention is enforced by `tools/data/d1-retention.mjs`, which prunes D1 directly.
 The daily purge is part of the scrape workflow; `manual-ops.yml` (the `purge`
 job) is a manual re-run.
 
@@ -30,7 +30,7 @@ the official decision files.
 
 ```bash
 node --test tests/d1-retention.test.mjs
-node tools/d1-retention.mjs   # needs CLOUDFLARE_API_TOKEN + CLOUDFLARE_ACCOUNT_ID
+node tools/data/d1-retention.mjs   # needs CLOUDFLARE_API_TOKEN + CLOUDFLARE_ACCOUNT_ID
 ```
 
 The test proves the counts, the fail-closed behaviour and that a short delete

@@ -115,20 +115,20 @@ jobs:
         # The deployed CSP has no unsafe-inline for scripts or <style> elements;
         # every executable byte must come from /scripts or /styles. This also
         # rejects non-UTF-8 source files with a file:line:column diagnostic.
-        run: python tools/check_html_scripts.py
+        run: python tools/qa/check_html_scripts.py
 
       - name: Verify shared header and footer are generated
         # One partial owns the chrome; a page that drifts is stale markup.
-        run: node tools/site-chrome.mjs --check
+        run: node tools/build/site-chrome.mjs --check
 
       - name: Syntax-check served CSS
-        run: node tools/check-css.mjs
+        run: node tools/qa/check-css.mjs
 
       - name: Syntax-check served JavaScript
-        run: node tools/check-js-syntax.mjs
+        run: node tools/qa/check-js-syntax.mjs
 
       - name: Check for dead named exports
-        run: node tools/check-dead-code.mjs
+        run: node tools/qa/check-dead-code.mjs
 
   build-clean:
     # The build is content-derived: a no-op build must leave the checkout
@@ -351,7 +351,7 @@ jobs:
             trap 'kill $server_pid 2>/dev/null || true' EXIT
             for i in $(seq 1 90); do
               if curl -fsS http://127.0.0.1:8796/ > /dev/null; then
-                node tools/qa-sweep.mjs --base http://127.0.0.1:8796
+                node tools/qa/qa-sweep.mjs --base http://127.0.0.1:8796
                 kill $server_pid 2>/dev/null || true
                 exit $?
               fi
@@ -542,8 +542,8 @@ jobs:
             trap 'kill $server_pid 2>/dev/null || true' EXIT
             for i in $(seq 1 90); do
               if curl -fsS http://127.0.0.1:8795/ > /dev/null; then
-                node tools/check-links.mjs --base http://127.0.0.1:8795 &&
-                node tools/check-chrome-layout.mjs --base http://127.0.0.1:8795 &&
+                node tools/qa/check-links.mjs --base http://127.0.0.1:8795 &&
+                node tools/qa/check-chrome-layout.mjs --base http://127.0.0.1:8795 &&
                 E2E_BASE_URL=http://127.0.0.1:8795 npx playwright test a11y-interaction-tests.js --project=chromium --grep "axe" --workers=1
                 kill $server_pid 2>/dev/null || true
                 exit $?
@@ -611,14 +611,14 @@ jobs:
           path: .pages-dist
 
       - name: Align the CSP style hashes with the tree being deployed
-        # The hash list lives in functions/_csp-inline-style.js, which the build
+        # The hash list lives in functions/_lib/http/_csp-inline-style.js, which the build
         # regenerates locally but CI never commits. The deploy job checks out a
         # fresh tree, so without this step the router ships the previous build's
         # hashes and every page with an inlined stylesheet loses its CSS
         # (40 pages did, 2026-12-03). The artifact's _headers is the same build
         # as its HTML, so take the list from there and verify every page against
         # it before uploading.
-        run: node tools/csp-inline-styles.mjs --dist .pages-dist --write-module functions/_csp-inline-style.js
+        run: node tools/build/csp-inline-styles.mjs --dist .pages-dist --write-module functions/_lib/http/_csp-inline-style.js
 
       - name: Deploy to Cloudflare Pages
         env:
@@ -660,7 +660,7 @@ jobs:
         env:
           VERIFY_BASE_URL: ${{ vars.APP_BASE_URL || 'https://irishvisaupdatetracker.pages.dev' }}
           VERIFY_COMMIT: ${{ github.sha }}
-        run: node tools/verify-deploy.mjs
+        run: node tools/qa/verify-deploy.mjs
 
       - name: Smoke-test production
         if: steps.verify.outputs.superseded != 'true'
@@ -668,7 +668,7 @@ jobs:
           SMOKE_BASE_URL: ${{ vars.APP_BASE_URL || 'https://irishvisaupdatetracker.pages.dev' }}
           SMOKE_EXPECT_COMMIT: ${{ github.sha }}
           SMOKE_CRON_SECRET: ${{ secrets.SCRAPER_CRON_SECRET }}
-        run: node tools/smoke-deploy.mjs
+        run: node tools/qa/smoke-deploy.mjs
 
       # An independent canary for the rollback decision: the served build, a
       # page, the search advert, the manifest and one asset the page references.
@@ -678,18 +678,18 @@ jobs:
         env:
           CANARY_BASE_URL: ${{ vars.APP_BASE_URL || 'https://irishvisaupdatetracker.pages.dev' }}
           CANARY_EXPECT_COMMIT: ${{ github.sha }}
-        run: node tools/deploy-canary.mjs
+        run: node tools/build/deploy-canary.mjs
 
       - name: Announce new official files
         if: steps.verify.outputs.superseded != 'true'
         env:
           OFFICIAL_FEED_BASE_URL: ${{ vars.APP_BASE_URL || 'https://irishvisaupdatetracker.pages.dev' }}
           BROADCAST_SECRET: ${{ secrets.ALERTS_CRON_SECRET || secrets.SCRAPER_CRON_SECRET }}
-        run: node tools/broadcast-official-feed.mjs
+        run: node tools/ops/broadcast-official-feed.mjs
 
       - name: Submit new or changed URLs to IndexNow
         if: steps.verify.outputs.superseded != 'true'
         env:
           SITE_ORIGIN: ${{ vars.SITE_ORIGIN || vars.APP_BASE_URL || 'https://irishvisaupdatetracker.pages.dev' }}
           INDEXNOW_STATE_FILE: .cache/indexnow-state.json
-        run: node tools/indexnow.mjs --send --changed
+        run: node tools/search/indexnow.mjs --send --changed

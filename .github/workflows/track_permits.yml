@@ -67,14 +67,14 @@ jobs:
       - name: Check whether the source produced a new observation
         id: changed
         if: always()
-        run: node tools/data-changed.mjs data/work_permits.json >> "$GITHUB_OUTPUT"
+        run: node tools/data/data-changed.mjs data/work_permits.json >> "$GITHUB_OUTPUT"
 
       - name: Record ingestion attempt
         if: always() && (steps.changed.outputs.changed == 'true' || steps.track.outcome != 'success')
         env:
           TRACK_OUTCOME: ${{ steps.track.outcome }}
         run: >-
-          node tools/record-attempt.mjs
+          node tools/data/record-attempt.mjs
           --stream work-permits
           --outcome "$TRACK_OUTCOME"
           --reason "$([ "$TRACK_OUTCOME" = success ] && echo '' || echo 'track_permits step failed; see run log')"
@@ -96,4 +96,4 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.DATA_WRITER_TOKEN || github.token }}
         run: |
-          bash tools/publish-data-pr.sh "permits: record $(date -u +%F) processing dates"
+          bash tools/ops/publish-data-pr.sh "permits: record $(date -u +%F) processing dates"

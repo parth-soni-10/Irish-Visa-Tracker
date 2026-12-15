@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { statusFreshnessBlocks } from '../tools/deploy-pages.mjs';
+import { statusFreshnessBlocks } from '../tools/build/deploy-pages.mjs';
 
 // The build injects the status history and footer from data/freshness.json.
 // The committed source page used to keep an older build's timestamps, so a

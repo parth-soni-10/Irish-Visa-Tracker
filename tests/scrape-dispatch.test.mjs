@@ -38,11 +38,11 @@ test("every dispatch input is optional, so a caller that sends no body still get
 test('a committed data push uses the checked publisher and queues the deploy gate', () => {
   assert.match(
     workflow,
-    /tools\/publish-data-pr\.sh/,
+    /tools\/ops\/publish-data-pr\.sh/,
     'scrape must use the shared protected-main publisher',
   );
   const publisher = fs.readFileSync(
-    new URL('../tools/publish-data-pr.sh', import.meta.url),
+    new URL('../tools/ops/publish-data-pr.sh', import.meta.url),
     'utf8',
   );
   assert.match(

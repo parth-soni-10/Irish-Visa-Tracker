@@ -5,7 +5,7 @@ import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = fileURLToPath(new URL('../', import.meta.url));
-const router = fs.readFileSync(path.join(ROOT, 'functions', '_router.js'), 'utf8');
+const router = fs.readFileSync(path.join(ROOT, 'functions', '_lib/core/_router.js'), 'utf8');
 
 test('the acknowledge-only scraper trigger is gone', () => {
   assert.doesNotMatch(router, /['"]\/api\/scraper\/trigger['"]/);

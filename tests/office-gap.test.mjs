@@ -16,8 +16,8 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { test } from 'node:test';
 
-import { officeGapActive, officePublicationOverdue, staleOffices } from '../tools/dead-man.mjs';
-import { officeReviewedGap } from '../tools/freshness.mjs';
+import { officeGapActive, officePublicationOverdue, staleOffices } from '../tools/lib/dead-man.mjs';
+import { officeReviewedGap } from '../tools/data/freshness.mjs';
 
 const GAP = {
   slug: 'abuja',

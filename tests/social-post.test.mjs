@@ -4,7 +4,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { test } from 'node:test';
 
-import { buildPost, latestOffice, postToBluesky, postToMastodon, runSocialPost } from '../tools/social-post.mjs';
+import { buildPost, latestOffice, postToBluesky, postToMastodon, runSocialPost } from '../tools/ops/social-post.mjs';
 
 const OFFICE = {
   slug: 'new-delhi',

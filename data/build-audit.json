@@ -3,8 +3,8 @@
     "build",
     "rebuild:pages"
   ],
-  "steps": 27,
-  "writes": 19,
+  "steps": 28,
+  "writes": 20,
   "gates": 5,
   "publishes": 3,
   "ok": true,
@@ -112,6 +112,15 @@
       "script": "rebuild:pages",
       "command": "node tools/last-updated.mjs --write",
       "tool": "tools/last-updated.mjs",
+      "role": "write",
+      "exists": true,
+      "duplicate": false,
+      "ok": true
+    },
+    {
+      "script": "rebuild:pages",
+      "command": "node tools/site-chrome.mjs --write",
+      "tool": "tools/site-chrome.mjs",
       "role": "write",
       "exists": true,
       "duplicate": false,
@@ -253,5 +262,5 @@
       "ok": true
     }
   ],
-  "generated_at": "2026-12-12T04:58:26.561Z"
+  "generated_at": "2026-12-14T16:37:58.103Z"
 }

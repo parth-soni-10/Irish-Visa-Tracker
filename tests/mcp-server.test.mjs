@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 import { test } from 'node:test';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const SERVER = path.join(ROOT, 'tools', 'mcp-server.mjs');
+const SERVER = path.join(ROOT, 'tools', 'search/mcp-server.mjs');
 
 function request(child, message) {
   return new Promise((resolve, reject) => {

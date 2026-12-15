@@ -3,8 +3,8 @@ import assert from 'node:assert/strict';
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
-import { decisionChecksum } from '../tools/embassy-checksum.mjs';
-import { mergeDecisionHistory } from '../tools/decision-history.mjs';
+import { decisionChecksum } from '../tools/data/embassy-checksum.mjs';
+import { mergeDecisionHistory } from '../tools/data/decision-history.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const PDF_OFFICES = ['ankara', 'abu-dhabi', 'abuja'];

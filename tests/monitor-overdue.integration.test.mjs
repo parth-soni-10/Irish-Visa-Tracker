@@ -71,7 +71,7 @@ function startFixtureServer(bodies) {
 async function runMonitor(office) {
   const server = await startFixtureServer(fixtureBodies(office));
   const { port } = server.address();
-  const child = spawn(process.execPath, [path.join(ROOT, 'tools', 'monitor.mjs')], {
+  const child = spawn(process.execPath, [path.join(ROOT, 'tools', 'ops/monitor.mjs')], {
     cwd: ROOT,
     env: { ...process.env, MONITOR_BASE_URL: `http://127.0.0.1:${port}` },
     stdio: ['ignore', 'pipe', 'pipe'],

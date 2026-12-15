@@ -26,12 +26,12 @@ import {
   parseCrons,
   settledDueDays,
   stalePullRequests
-} from '../tools/check-data-publish.mjs';
-import { summarizeFailedChecks } from '../tools/summarize-failed-checks.mjs';
+} from '../tools/qa/check-data-publish.mjs';
+import { summarizeFailedChecks } from '../tools/qa/summarize-failed-checks.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const WORKFLOW = fs.readFileSync(path.join(ROOT, '.github', 'workflows', 'scrape.yml'), 'utf8');
-const PUBLISHER = fs.readFileSync(path.join(ROOT, 'tools', 'publish-data-pr.sh'), 'utf8');
+const PUBLISHER = fs.readFileSync(path.join(ROOT, 'tools', 'ops/publish-data-pr.sh'), 'utf8');
 const MONITOR = yaml.load(
   fs.readFileSync(path.join(ROOT, '.github', 'workflows', 'monitor.yml'), 'utf8')
 );
@@ -64,7 +64,7 @@ function runCheck({ now, pullRequests = [], commits = [], workflow = null, extra
     fs.writeFileSync(prFile, JSON.stringify(pullRequests));
     fs.writeFileSync(commitFile, JSON.stringify(commits));
     const args = [
-      path.join(ROOT, 'tools', 'check-data-publish.mjs'),
+      path.join(ROOT, 'tools', 'qa/check-data-publish.mjs'),
       `--now=${now}`,
       `--pr-list=${prFile}`,
       `--commit-list=${commitFile}`,
@@ -260,7 +260,7 @@ test('the monitor runs the check as its own job and reports it', () => {
   const job = MONITOR.jobs['data-publish'];
   assert.ok(job, 'monitor.yml needs a data publish job');
   const runs = job.steps.map((step) => step.run || '').join('\n');
-  assert.match(runs, /node tools\/check-data-publish\.mjs/);
+  assert.match(runs, /node tools\/qa\/check-data-publish\.mjs/);
   assert.equal(job.outputs.detail, '${{ steps.publish.outputs.detail }}',
     'the plain detail must reach the notifier');
   assert.equal(job.permissions['pull-requests'], 'read', 'the check only reads pull requests');

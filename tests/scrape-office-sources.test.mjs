@@ -11,7 +11,7 @@ import {
   resolveSavedPage,
   savePageNow,
   validateOfficeSource,
-} from '../tools/scrape-embassies.mjs';
+} from '../tools/data/scrape-embassies.mjs';
 
 /**
  * Minimal text-layer PDF fixture, the same shape the real weekly and

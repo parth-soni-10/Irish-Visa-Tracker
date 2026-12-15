@@ -4,8 +4,8 @@ import os from 'node:os';
 import path from 'node:path';
 import { test } from 'node:test';
 
-import { auditSeo } from '../tools/seo-audit.mjs';
-import { checkAssetBudget } from '../tools/asset-budget.mjs';
+import { auditSeo } from '../tools/qa/seo-audit.mjs';
+import { checkAssetBudget } from '../tools/qa/asset-budget.mjs';
 
 const snippetPage = (title, description, ogDescription = '') => `<!doctype html><html><head><title>${title}</title>` +
   `<meta name="description" content="${description}">` +

@@ -18,10 +18,10 @@ CDN tarball is a packaging change this project has not taken.
 
 Only one tool imports it, inside a child process:
 
-- `tools/xlsx-parse-worker.mjs` — the isolated workbook reader
+- `tools/data/xlsx-parse-worker.mjs` — the isolated workbook reader
 
-`tools/scrape-embassies.mjs` and `tools/source-contract-probe.mjs` hand the
-buffer to that worker (`tools/xlsx-isolate.mjs`) and receive a plain row grid,
+`tools/data/scrape-embassies.mjs` and `tools/qa/source-contract-probe.mjs` hand the
+buffer to that worker (`tools/data/xlsx-isolate.mjs`) and receive a plain row grid,
 so a decompression bomb or a regex hang is bounded by the child's timeout and
 cannot take the ingestion run down.
 
@@ -61,7 +61,7 @@ This is a recorded decision, not a fix. The two advisories remain open in
 ## Sign-off
 
 Accepted on 5 December 2026 after the parser was moved into
-`tools/xlsx-parse-worker.mjs`: the rest of the ingestion code no longer imports
+`tools/data/xlsx-parse-worker.mjs`: the rest of the ingestion code no longer imports
 `xlsx`, the child has a timeout and an output cap, and
 `tests/dependency-boundary.test.mjs` fails if `xlsx` appears outside that worker.
 The residual risk is the published advisory in the isolated reader, accepted

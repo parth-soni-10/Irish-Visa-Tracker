@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { allFeatureFlags, featureFlag } from '../functions/_flags.js';
+import { allFeatureFlags, featureFlag } from '../functions/_lib/http/_flags.js';
 
 test('a flag defaults on and can be switched off explicitly', () => {
   assert.equal(featureFlag({}, 'watchFirst'), true);

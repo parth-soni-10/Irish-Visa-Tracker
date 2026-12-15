@@ -4,7 +4,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { test } from 'node:test';
 
-import { injectHomeOfficeCards } from '../tools/deploy-pages.mjs';
+import { injectHomeOfficeCards } from '../tools/build/deploy-pages.mjs';
 
 const OFFICES = [
   { slug: 'new-delhi', name: 'New Delhi', title: 'New Delhi visa decisions', countries: 'India, Bangladesh, Nepal and Sri Lanka' },

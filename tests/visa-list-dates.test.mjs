@@ -4,7 +4,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { test } from 'node:test';
 
-import { buildListDatesCalendar, listDatesCalendarResponse } from '../functions/_visa-list-dates.js';
+import { buildListDatesCalendar, listDatesCalendarResponse } from '../functions/_lib/content/_visa-list-dates.js';
 import { expectedAfter } from '../shared/publication-schedule.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');

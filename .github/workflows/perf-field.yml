@@ -91,7 +91,7 @@ jobs:
           SITE_ORIGIN: ${{ vars.SITE_ORIGIN || vars.APP_BASE_URL }}
         run: |
           set -o pipefail
-          node tools/cloudflare-analytics.mjs --check 2>&1 | tee beacon-check.txt
+          node tools/ops/cloudflare-analytics.mjs --check 2>&1 | tee beacon-check.txt
 
       - name: Gate the live build
         id: field
@@ -108,10 +108,10 @@ jobs:
           since="${{ inputs.since }}"
           if [ -n "$since" ]; then
             echo "Gating the explicit window since $since"
-            node tools/cloudflare-analytics.mjs --since="$since" --by=all --gate --write-field --markdown | tee field-report.txt
+            node tools/ops/cloudflare-analytics.mjs --since="$since" --by=all --gate --write-field --markdown | tee field-report.txt
           else
             echo "Gating the window the live build owns"
-            node tools/cloudflare-analytics.mjs --deploy-window --gate --by=all --write-field --markdown | tee field-report.txt
+            node tools/ops/cloudflare-analytics.mjs --deploy-window --gate --by=all --write-field --markdown | tee field-report.txt
           fi
 
       - name: Report the trailing week
@@ -125,7 +125,7 @@ jobs:
         run: |
           since=$(date -u -d '7 days ago' +%F)
           until=$(date -u -d '2 days ago' +%F)
-          node tools/cloudflare-analytics.mjs --since="$since" --until="$until" --by=all --write-field --markdown > field-week.txt 2>&1 || true
+          node tools/ops/cloudflare-analytics.mjs --since="$since" --until="$until" --by=all --write-field --markdown > field-week.txt 2>&1 || true
           cat field-week.txt
 
       - name: Record the 28-day trend
@@ -137,7 +137,7 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_ANALYTICS_TOKEN || secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID || vars.CLOUDFLARE_ACCOUNT_ID }}
         run: |
-          node tools/cloudflare-analytics.mjs --days=28 --by=all --write-field --markdown > field-trend.txt 2>&1 || true
+          node tools/ops/cloudflare-analytics.mjs --days=28 --by=all --write-field --markdown > field-trend.txt 2>&1 || true
 
       - name: Write the run summary
         if: always() && steps.creds.outputs.available == 'true'

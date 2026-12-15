@@ -9,9 +9,9 @@ import {
   buildOfficeCalendar,
   nextNewDelhiUpdate,
   officesCalendarResponse
-} from '../functions/calendar.js';
-import { loadFreshness } from '../tools/freshness.mjs';
-import { NDVO_SOURCE_PAGE } from '../functions/_report-sources.js';
+} from '../functions/_lib/content/calendar.js';
+import { loadFreshness } from '../tools/data/freshness.mjs';
+import { NDVO_SOURCE_PAGE } from '../functions/_lib/data/_report-sources.js';
 
 test('calendar uses the next weekday 11:00 IST window before the update', () => {
   // Monday 16 Nov 2026, 04:00 UTC = 09:30 IST.
