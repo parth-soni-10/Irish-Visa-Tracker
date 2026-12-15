@@ -4,7 +4,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { test } from 'node:test';
 
-import { checkDoiReadiness } from '../tools/doi-readiness.mjs';
+import { checkDoiReadiness } from '../tools/lib/doi-readiness.mjs';
 
 function tempRoot() {
   return fs.mkdtempSync(path.join(os.tmpdir(), 'iv-doi-'));

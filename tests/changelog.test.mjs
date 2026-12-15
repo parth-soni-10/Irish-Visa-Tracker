@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { buildChangelog } from '../tools/changelog.mjs';
+import { buildChangelog } from '../tools/data/changelog.mjs';
 
 test('the changelog groups squash merges by month and keeps the PR link', () => {
   const { markdown, count } = buildChangelog([

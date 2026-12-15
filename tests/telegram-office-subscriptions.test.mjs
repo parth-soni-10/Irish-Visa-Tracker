@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { handleTelegramWebhook } from '../functions/telegram.js';
+import { handleTelegramWebhook } from '../functions/_lib/telegram/telegram.js';
 
 function fakeDb() {
   const statements = [];

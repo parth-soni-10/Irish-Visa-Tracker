@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-14T11:29:31.311Z",
+  "generated_at": "2026-12-14T16:37:27.377Z",
   "offices": [
     {
       "slug": "new-delhi",
@@ -331,8 +331,8 @@
       "report_date": "2026-12-09",
       "as_of": "2026-12-09",
       "fetched_at": "2026-12-09T12:00:33.229Z",
-      "status": "error",
-      "note": "HTTP 504 for https://www.irishimmigration.ie/visa-decisions/?_cb=1797247668980; the Internet Archive has no capture of the page; Save Page Now also failed: Save Page Now job spn2-e695f379b5ef1ed10c1116358744d1c2407e0e1a failed (error:bad-gateway; The target server returned a bad gateway error for https://www.irishimmigration.ie/favicon.ico. (HTTP status=502)).",
+      "status": "official",
+      "note": null,
       "decisions": 10,
       "archive_decisions": 4848,
       "historical_decisions": 4838,
@@ -358,7 +358,7 @@
     "categories": 13
   },
   "irp_queue": {
-    "as_of": "2026-12-08",
+    "as_of": "2026-12-14",
     "source_url": "https://www.irishimmigration.ie/registering-your-immigration-permission/how-to-renew-your-current-permission/renewing-your-registration-permission-if-you-live-in-the-republic-of-ireland/",
     "categories": 5
   }

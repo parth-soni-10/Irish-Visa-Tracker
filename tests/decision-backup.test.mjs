@@ -7,11 +7,11 @@ import path from 'node:path';
 import {
   BACKUP_FILES,
   missingBackupFiles,
-} from '../tools/decision-backup.mjs';
+} from '../tools/data/decision-backup.mjs';
 
 test('every stored decision file is in the daily backup list', () => {
   assert.deepEqual(BACKUP_FILES, [...new Set(BACKUP_FILES)], 'backup list has a duplicate');
-  assert.deepEqual(missingBackupFiles(), [], 'add the missing file to tools/decision-backup.mjs BACKUP_FILES');
+  assert.deepEqual(missingBackupFiles(), [], 'add the missing file to tools/data/decision-backup.mjs BACKUP_FILES');
 });
 
 test('a new stored decision file fails until it is added to the backup list', () => {

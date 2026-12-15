@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { mapLimit } from '../tools/check-links.mjs';
+import { mapLimit } from '../tools/qa/check-links.mjs';
 
 test('the link check fetches every target and keeps the input order', async () => {
   const items = Array.from({ length: 23 }, (_, index) => index);

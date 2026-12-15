@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { test } from 'node:test';
-import { statusProblems } from '../tools/source-contract-status.mjs';
-import { STREAMS, streamStatus } from '../tools/reliability.mjs';
+import { statusProblems } from '../tools/qa/source-contract-status.mjs';
+import { STREAMS, streamStatus } from '../tools/data/reliability.mjs';
 
 // The Beijing guard used to be the only office with a contract test. A source
 // contract is only useful if every office is held to it, so this generalises
@@ -30,7 +30,7 @@ const ACCEPT_HINT = (slug) => 'An office source contract is the file type a huma
   + 'to ingest a type no accepted contract covers, so a manifest that leads the contract means '
   + 'something outside it changed one of the two files. Review the official file, then accept it '
   + 'with CONTRACT_REVIEWER="name" CONTRACT_REVIEW_REASON="official page reviewed" '
-  + `node tools/source-contract-probe.mjs --accept --office ${slug} (see `
+  + `node tools/qa/source-contract-probe.mjs --accept --office ${slug} (see `
   + 'docs/runbooks/source-contracts.md); the next scrape ingests the type the contract accepts.';
 
 /** Message for a served file that no longer matches the accepted extension. */
@@ -58,7 +58,7 @@ test('every office contract matches the file the manifest serves', () => {
         extensionOf(contract.file_url),
         String(contract.file_extension).toLowerCase(),
         `${slug}: the accepted contract's file_url and file_extension disagree, so the baseline was `
-          + 'edited or half-accepted. Re-record it with node tools/source-contract-probe.mjs --accept '
+          + 'edited or half-accepted. Re-record it with node tools/qa/source-contract-probe.mjs --accept '
           + `--office ${slug} rather than editing the JSON (see docs/runbooks/source-contracts.md).`,
       );
       const accepted = String(contract.file_extension).toLowerCase();

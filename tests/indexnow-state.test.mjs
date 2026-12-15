@@ -14,7 +14,7 @@ import {
   normalizeIndexNowHtml,
   saveIndexNowState,
   selectChangedIndexNowUrls,
-} from "../tools/indexnow.mjs";
+} from "../tools/search/indexnow.mjs";
 
 test("an IndexNow provider hiccup is a warning, not a build failure", () => {
   assert.equal(isProviderHiccup(new Error("HTTP 429 Too Many Requests")), true);

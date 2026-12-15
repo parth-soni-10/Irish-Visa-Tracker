@@ -5,7 +5,7 @@ import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 
 import { onRequestPost } from '../functions/api/search.js';
-import { loadFreshness } from '../tools/freshness.mjs';
+import { loadFreshness } from '../tools/data/freshness.mjs';
 
 const ROOT = fileURLToPath(new URL('../', import.meta.url));
 

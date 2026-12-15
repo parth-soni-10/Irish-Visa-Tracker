@@ -178,7 +178,7 @@ jobs:
           node-version: '22'
 
       - name: Generate the changelog
-        run: node tools/changelog.mjs --write
+        run: node tools/data/changelog.mjs --write
 
       - name: Summarise
         run: |
@@ -219,18 +219,18 @@ jobs:
           node-version: '22'
 
       - name: Generate the report from committed data
-        run: node tools/product-report.mjs --write
+        run: node tools/data/product-report.mjs --write
 
       - name: Generate the community update
-        run: node tools/community-update.mjs --write
+        run: node tools/ops/community-update.mjs --write
 
       - name: Generate the newsletter draft
-        run: node tools/newsletter.mjs --write
+        run: node tools/data/newsletter.mjs --write
 
       - name: Publish through the protected gate
         env:
           GH_TOKEN: ${{ github.token }}
         run: >-
-          bash tools/publish-data-pr.sh
+          bash tools/ops/publish-data-pr.sh
           "docs: monthly product report, community update and newsletter $(date -u +%Y-%m)"
           docs/reports docs/community docs/newsletter

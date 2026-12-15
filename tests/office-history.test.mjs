@@ -5,7 +5,7 @@ import {
   deriveOfficeHistory,
   officeFileKind,
   summarizeDecisions,
-} from "../tools/office-history.mjs";
+} from "../tools/data/office-history.mjs";
 
 const bucket = (approved, refused) => ({
   total: approved + refused,

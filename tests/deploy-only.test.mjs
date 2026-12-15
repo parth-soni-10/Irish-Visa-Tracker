@@ -41,7 +41,7 @@ test('a data publish skips the duplicate main test and keeps every deploy guard'
     assert.doesNotMatch(String(step.if || ''), /deploy_only/, `${name} must run for a data publish`);
   }
 
-  const script = fs.readFileSync(path.join(ROOT, 'tools', 'publish-data-pr.sh'), 'utf8');
+  const script = fs.readFileSync(path.join(ROOT, 'tools', 'ops/publish-data-pr.sh'), 'utf8');
   assert.match(script, /gh workflow run Tests[\s\S]*--ref main[\s\S]*-f deploy_only=true/);
 });
 

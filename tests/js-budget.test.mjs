@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { checkJsBudget } from '../tools/check-js-budget.mjs';
+import { checkJsBudget } from '../tools/qa/check-js-budget.mjs';
 
 test('every route stays inside its JavaScript byte budget', () => {
   const rows = checkJsBudget();

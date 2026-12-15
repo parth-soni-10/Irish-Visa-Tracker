@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { syncReadme, readmeDataFacts } from '../tools/readme-facts.mjs';
+import { syncReadme, readmeDataFacts } from '../tools/lib/readme-facts.mjs';
 import { readSteps } from './lib/scrape-workflow.mjs';
 
 // The README block between the data-facts markers is generated from
@@ -19,7 +19,7 @@ test('README data facts match the manifest', () => {
   assert.match(readme, /<!-- data-facts:start -->/);
   assert.match(readme, /<!-- data-facts:end -->/);
   const { changed, block } = syncReadme();
-  assert.equal(changed, false, 'README data facts are stale: run node tools/readme-facts.mjs --write');
+  assert.equal(changed, false, 'README data facts are stale: run node tools/lib/readme-facts.mjs --write');
   assert.match(block, /latest-report rows/);
   assert.match(block, /dated placeholders/);
 });

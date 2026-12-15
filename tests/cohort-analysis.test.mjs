@@ -5,7 +5,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { test } from 'node:test';
 
-import { buildCohortAnalysis, durationDays, MIN_SAMPLE } from '../tools/cohort-analysis.mjs';
+import { buildCohortAnalysis, durationDays, MIN_SAMPLE } from '../tools/data/cohort-analysis.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 

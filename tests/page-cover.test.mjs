@@ -6,7 +6,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { wrapPageCoverHtml } from '../tools/page-cover.mjs';
+import { wrapPageCoverHtml } from '../tools/build/page-cover.mjs';
 
 const page = `<!doctype html>
 <html><body>

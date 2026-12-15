@@ -218,7 +218,7 @@ test('no workflow bypasses the protected data-publishing gate with a direct push
     assert.doesNotMatch(
       body,
       /^\s*git(?:\s+-C\s+\S+)?\s+push\b/m,
-      `${name} must publish through tools/publish-data-pr.sh`
+      `${name} must publish through tools/ops/publish-data-pr.sh`
     );
   }
 });

@@ -7,9 +7,9 @@ import path from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 
-import { isIgnored, limitFiles, normaliseAsset, stripCloudflareAnalytics, stripGeneratedBuildTime, projectSnapshot } from '../tools/verify-deploy.mjs';
+import { isIgnored, limitFiles, normaliseAsset, stripCloudflareAnalytics, stripGeneratedBuildTime, projectSnapshot } from '../tools/qa/verify-deploy.mjs';
 
-const VERIFY_SCRIPT = fileURLToPath(new URL('../tools/verify-deploy.mjs', import.meta.url));
+const VERIFY_SCRIPT = fileURLToPath(new URL('../tools/qa/verify-deploy.mjs', import.meta.url));
 
 function makeDist(commit) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'deploy-verify-'));

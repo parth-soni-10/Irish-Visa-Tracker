@@ -10,7 +10,7 @@ import {
   isExpectedRedirect,
   officeRoutes,
   requiredInternalLinks,
-} from '../tools/audit-search-bots.mjs';
+} from '../tools/qa/audit-search-bots.mjs';
 
 test("a normal HTML response passes the bot check (+2 more)", async () => {
   await (async () => {

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { parsePdfReport } from '../tools/scrape-embassies.mjs';
+import { parsePdfReport } from '../tools/data/scrape-embassies.mjs';
 
 /**
  * Build a small text-layer PDF fixture. The content stream is intentionally

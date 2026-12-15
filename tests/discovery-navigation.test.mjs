@@ -5,7 +5,7 @@ import path from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 
-import { auditDiscovery } from '../tools/audit-discovery.mjs';
+import { auditDiscovery } from '../tools/qa/audit-discovery.mjs';
 
 const ROOT = fileURLToPath(new URL('../', import.meta.url));
 const PAGES = path.resolve(ROOT, process.env.SITE_HTML_BASE || '.pages-dist');

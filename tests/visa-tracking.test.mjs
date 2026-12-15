@@ -11,7 +11,7 @@ import {
   weekCell,
   weekLabel,
   weekWindow,
-} from '../tools/visa-tracking.mjs';
+} from '../tools/data/visa-tracking.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const SITE = 'https://irishvisaupdatetracker.pages.dev';

@@ -69,14 +69,14 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GITHUB_REPOSITORY: ${{ github.repository }}
-        run: node tools/source-contract-probe.mjs
+        run: node tools/qa/source-contract-probe.mjs
 
       # The probe's status is an input to the reliability model, so rebuild the
       # two derived files before staging. Without this the build regenerates
       # them and the build-clean gate rejects the data PR.
       - name: Refresh reliability state
         if: always()
-        run: node tools/reliability.mjs --write
+        run: node tools/data/reliability.mjs --write
 
       # Regenerate derived pages from the updated data before publishing.
       # This mirrors the scrape workflow: rebuild:pages refreshes all
@@ -97,7 +97,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: >-
-          bash tools/publish-data-pr.sh
+          bash tools/ops/publish-data-pr.sh
           "contracts: record $(date -u +%F) probe result"
           data/source-contract-status.json data/source-contracts.json data/stream-freshness.json data/run-slo.json
 
@@ -152,14 +152,14 @@ jobs:
       - name: Probe live, archive and browser paths
         # --strict-browser fails the job when an official page stops loading in
         # a real browser, and names the page and the HTTP result.
-        run: node tools/source-canary.mjs --browser --strict-browser
+        run: node tools/qa/source-canary.mjs --browser --strict-browser
 
       - name: Publish canary evidence through the protected gate
         if: always()
         env:
           GH_TOKEN: ${{ github.token }}
         run: >-
-          bash tools/publish-data-pr.sh
+          bash tools/ops/publish-data-pr.sh
           "canary: record source fallback $(date -u +%F)"
           data/source-canary.json
 
@@ -197,14 +197,14 @@ jobs:
         run: npm ci --ignore-scripts
 
       - name: Replay every retained artifact
-        run: node tools/replay-archive.mjs --write
+        run: node tools/qa/replay-archive.mjs --write
 
       - name: Publish replay evidence through the protected gate
         if: always()
         env:
           GH_TOKEN: ${{ github.token }}
         run: >-
-          bash tools/publish-data-pr.sh
+          bash tools/ops/publish-data-pr.sh
           "archive: replay retained sources $(date -u +%F)"
           data/source-artifacts/index.json
 
@@ -225,7 +225,7 @@ jobs:
           node-version: '22'
 
       - name: Verify checksums, retention and restore
-        run: node tools/archive-maintenance.mjs --restore
+        run: node tools/qa/archive-maintenance.mjs --restore
 
       - name: D1 Time Travel preflight
         env:
@@ -236,4 +236,4 @@ jobs:
             echo "D1 Time Travel drill skipped: Cloudflare credentials are not configured."
             exit 0
           fi
-          node tools/d1-restore-drill.mjs --counts
+          node tools/qa/d1-restore-drill.mjs --counts

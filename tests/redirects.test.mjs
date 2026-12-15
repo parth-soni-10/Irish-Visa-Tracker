@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { test } from 'node:test';
 
-import router, { LEGACY_REDIRECTS } from '../functions/_router.js';
+import router, { LEGACY_REDIRECTS } from '../functions/_lib/core/_router.js';
 
 const pathOf = (value) => {
   try {

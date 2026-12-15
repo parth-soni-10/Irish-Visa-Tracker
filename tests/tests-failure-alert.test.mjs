@@ -11,7 +11,7 @@ import { test } from 'node:test';
 
 import yaml from 'js-yaml';
 
-import { deploySucceeded } from '../tools/close-failure-issue.mjs';
+import { deploySucceeded } from '../tools/ops/close-failure-issue.mjs';
 
 const root = new URL('../', import.meta.url);
 const text = fs.readFileSync(new URL('.github/workflows/tests-failure-alert.yml', root), 'utf8');
@@ -110,6 +110,6 @@ test('it never checks out the triggering run and grants only an issue write', ()
     assert.ok(!(step.with && step.with.ref), 'no step may check out the triggering run head');
   }
   const runs = steps.map((step) => step.run || '').join('\n');
-  assert.match(runs, /node tools\/record-failure-issue\.mjs/);
-  assert.match(runs, /node tools\/close-failure-issue\.mjs/);
+  assert.match(runs, /node tools\/data\/record-failure-issue\.mjs/);
+  assert.match(runs, /node tools\/ops\/close-failure-issue\.mjs/);
 });

@@ -21,7 +21,7 @@ test('the served tab paints immediately and only a tab switch fades', () => {
 });
 
 test('the core bundle is requested after the first contentful paint', () => {
-  const deploy = read('tools/deploy-pages.mjs');
+  const deploy = read('tools/build/deploy-assets.mjs');
   assert.match(deploy, /<script src="\/scripts\/index-bundle\.js" type="text\/plain" data-bundle-late>/);
   const loader = read('scripts/index-loader.js');
   assert.match(loader, /function startCore\(\)/);
