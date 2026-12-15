@@ -812,3 +812,227 @@ Decision: leave it unchanged. It is a machine-readable sidecar, not a
 person-facing page, so being crawled but not indexed is acceptable. Adding it to
 a sitemap for a `lastmod` would also change the sitemap outside item 182, which
 item 378 asks us not to do. No content, link or sitemap change was made.
+
+
+## 15 December 2026: built-output SEO audit (item 391)
+
+### Scope and method
+
+The audit read four skill sets cloned into a temporary folder outside the repo
+and did not commit them: `coreyhaines31/marketingskills` (`seo-audit`, `ai-seo`,
+`schema`, `programmatic-seo` and their references), `AgriciDaniel/claude-seo`
+(38 skills, 20 agents; the temporary `skills/seo/SKILL.md` promo footer was
+removed before reading), `addyosmani/web-quality-skills` (`seo`) and
+`everyinfra/seo-skills` (world-market parts skipped). Advice to rewrite page
+copy "for AI answers" was ignored.
+
+Paid-tool checks were skipped: no DataForSEO, Ahrefs, Semrush, Firecrawl,
+paid API or new-account checks were run, and the Search Console Page Indexing
+report API was not available. The metrics below are the supplied Search
+Console and Bing Webmaster Tools figures plus live HTTP checks.
+
+Checks ran against a fresh `npm run build` of `.pages-dist` at commit
+`9feed5df` (the live `/build-info.json` commit at the start of the check). All
+185 built HTML pages were fetched live and their title, description, canonical,
+robots meta and `h1` count matched the built output (185/185). The live
+`/irish-visa-decisions-today` body differs from the local build only in the
+`Page built` timestamp line.
+
+Built-in audits passed: `node tools/qa/seo-audit.mjs` (185 pages, 0 failures,
+0 warnings), `node tools/qa/audit-discovery.mjs` (57 sitemap URLs, 125 dated
+pages, max crawl depth 2) and the earlier live bot-access audit
+`node tools/qa/audit-search-bots.mjs` (63/63 checks for Googlebot, Bingbot and
+YandexBot).
+
+### Every live page: title, description, H1, canonical, robots, sitemap, links
+
+| Check | Result across all 185 built/live HTML pages |
+| --- | --- |
+| Title | Present on every page; 35-64 characters; unique except the `/404` and `/404-internal` error-page pair. |
+| Meta description | Present on every page; 64-155 characters; unique except the same error-page pair; `/terms` is the shortest at 64 characters and is a complete sentence. |
+| `h1` | Exactly one `h1` on every page; all pages have `<html lang="en">`. |
+| Canonical | 183/185 have a self-referencing canonical. `/404` and `/404-internal` have none (both error pages, not in the sitemap). `/visa` canonicalises to `/` while carrying `noindex, follow`; this is the intentional search shell recorded under item 376 and is left unchanged. |
+| Robots | 57 sitemap pages have no robots meta and are indexable; 125 dated pages and `/visa` carry `noindex, follow` (126); `/404` and `/404-internal` carry `noindex`. Live headers confirm `X-Robots-Tag: noindex` on `/404` and `/404-internal` and `noindex, follow` on `/visa`. |
+| Sitemap | Live `sitemap.xml` returns 200 and lists 3 child sitemaps: offices 25, decisions 2, pages 30 = 57 unique URLs. All 57 return live 200 with no `noindex` meta. No dated page is in a sitemap; no `noindex` page is in a sitemap. |
+| robots.txt | Live 200, `User-agent: *` / `Allow: /`, one sitemap reference and two feed references; no rule blocks a sitemap page or asset. |
+| Internal links | 14,486 anchors in the built pages; 358 unique internal targets (pages, files and function endpoints) all return live 200 with 0 redirects and 0 errors; 240 unique fragment targets all exist. `/404` and `/404-internal` are the only pages with no inbound internal link, which is expected for error pages. Every sitemap page is reachable within depth 2. |
+| Error endpoints | `/404` returns HTTP 404 with `noindex`; `/404-internal` returns HTTP 200 with `noindex` and is not linked; unknown URLs return the 404 page. |
+
+No sitemap file, sitemap reference or robots rule was changed. Item 378 remains
+watch-only.
+
+### Page content: real text or only a dated table
+
+All 185 pages contain real explanatory text; none is only a table with a date
+in the title. The shortest sitemap page is `/south-africa-visa-decisions` at 204
+words; the homepage has 262 words and `/terms` has 540. The 125 dated pages also
+have prose beyond their tables: the 34 `/decisions/<date>` pages have 300-306
+words (233-237 outside tables), the 80 dated report pages have 621-705 words
+(404-453 outside tables) and the 11 `/monthly-report/<month>` pages have
+1,437-1,521 words (1,069-1,090 outside tables). Only the two 404 pages are under
+200 words (64 words each).
+
+### Item 182 fit: dated pages, sitemap and office date picker
+
+The built tree has 125 dated pages carrying `noindex, follow` and 0 of them in
+the sitemap; the sitemap is 57 URLs in 3 child sitemaps. All 125 dated pages
+remain crawlable and reachable to a person: every one is linked from its office
+page's `<details>` report-date list (and dated reports link their date page).
+Date-page GSC impressions were small and clicks were 0 in the supplied window,
+so keeping them out of the index does not remove a measured search entry point.
+
+Each of the six office pages has the date picker: a labelled `<input type="date">`
+with min/max matching available reports, an `Open that date` submit button,
+a `role="status"` live message, and all report dates in a `<details>` list.
+Picker report links: New Delhi 22, Abu Dhabi 14, Abuja 30, Beijing 5, Ankara 5,
+Dublin 4. Office pages are 114-124 KB with 117-158 anchors. The loaded
+`/scripts/office-date-picker.js` builds a map from the report links, opens only
+an existing dated report, and shows a message for a gap date rather than
+navigating to a 404. Without JavaScript, the form's GET to
+`/reports/<office>?date=...` returns the office report hub (live 200 verified)
+and every dated link is still present in the `<details>` list. The picker and
+links add HTML size but do not hide, remove or break any route a person needs.
+
+### Structured data against Google's rules
+
+181 of 185 pages carry JSON-LD with no parse errors. The four pages without
+JSON-LD are `/404`, `/404-internal`, `/data` and `/page-index`. Pages carrying
+each type: `BreadcrumbList` 151, `WebPage` 109, `Article` 55, `FAQPage` 11,
+`CollectionPage` 11, `Organization` 8, `Person` 6, `WebSite` 2,
+`SoftwareApplication` 2, `AboutPage` 1, `WebApplication` 1, `ContactPage` 1,
+`ItemList` 1. No BreadcrumbList required-property issues (at least two
+`ListItem`s with `position`, `name` and `item` on every non-final item);
+Organization/WebSite nodes have `name` and `url`; 179 unique internal schema
+URLs return live 200.
+
+Findings:
+
+- `/seasonal`, `/refusal-reasons` and `/wait-times` had `CollectionPage` or
+  `WebPage` JSON-LD without a `url`. Fixed (see below).
+- `/how-to-read-irish-visa-decision-list` had a 4-question `FAQPage` whose
+  questions did not match its visible `Common questions` section (3 visible
+  questions; schema had 2 different questions, 1 quoted differently and 1 extra
+  question not shown). Fixed by aligning the schema to the visible 3 Q&As.
+- `/help` had 9 visible FAQ questions but 8 schema answers were paraphrases
+  that did not match the visible FAQ section text. Fixed by putting the visible
+  answer text into the JSON-LD; all 9 now match.
+- `/approval-list` has 4 FAQ questions that are not shown as questions on the
+  page (their answer sentences are visible in prose and all 4 answers pass the
+  existing FAQ visibility test); `/approved-or-refused` has 3 such questions
+  (answers visible in the comparison table). These 2 pages are left unchanged:
+  Google retired the FAQ rich result on 7 May 2026, so adding new visible Q&A
+  blocks or deleting the recent FAQPage markup/tests would add churn with no
+  Google rich-result benefit. The general rule still says markup must reflect
+  visible content; note it as low-priority clean-up if FAQPage is ever reused
+  for another feature.
+- Google's current Article documentation lists no required properties
+  (`headline`, `image`, `datePublished`, `dateModified`, `author` are
+  recommended). All 21 non-dated Articles have headline, url, datePublished,
+  author and publisher; 12 also have `image` and `mainEntityOfPage`, and 9 lack
+  those two recommended fields. All 34 dated `/decisions/<date>` Articles lack
+  author, publisher, image and `mainEntityOfPage` (they are also `noindex`).
+  Left unchanged: these pages already have an `og:image`, the dated pages are
+  noindex, and adding generic image/mainEntityOfPage boilerplate would not
+  change indexing.
+- `SoftwareApplication` on `/` and `/visa` has `name` and `offers.price: 0`
+  but no `aggregateRating` or `review`; `WebApplication` on `/check` also has no
+  rating/review. That makes them ineligible for a software-app rich result but
+  is not a spam or indexing problem. Do not invent ratings or reviews; leave
+  unchanged.
+- `ItemList` on `/irish-visa-decisions-today` uses valid ListItem `item` URLs;
+  no change.
+
+### Changes worth making (applied in the item 391 PR)
+
+1. `tools/build/growth-pages.mjs` (generator) and
+   `how-to-read-irish-visa-decision-list.html` (regenerated with
+   `node tools/build/growth-pages.mjs --write --only how-to-read-irish-visa-decision-list.html`):
+   replace the `how-to-read` FAQPage `mainEntity` with the 3 existing visible
+   questions and exact answers:
+   - `Does “Approved” mean my visa is ready?` -> `No. It means the published report records an approval. Wait for the office or VFS to return your passport and check the visa before travelling.`
+   - `Is a missing number a refusal?` -> `No. It means the tracker did not find the number in the files it could check. Read the missing-number guide before drawing a conclusion.`
+   - `Can the tracker change a decision?` -> `No. It is an independent record of published files. Only the visa office can change or explain a decision.`
+2. `seasonal.html`: add `"url": "https://irishvisaupdatetracker.pages.dev/seasonal"` to its `CollectionPage` JSON-LD.
+3. `refusal-reasons.html`: add `"url": "https://irishvisaupdatetracker.pages.dev/refusal-reasons"` to its `CollectionPage` JSON-LD.
+4. `wait-times.html`: add `"url": "https://irishvisaupdatetracker.pages.dev/wait-times"` to its `WebPage` JSON-LD.
+5. `help.html`: replace the 9 FAQPage `acceptedAnswer.text` values with the
+existing visible answer text from these sections (schema-only; visible page
+copy is unchanged):
+   - `How do I check my Irish visa application status?`: `Open Search, leave the office selector on All six offices, and enter the application number from your receipt or acknowledgement email. It is usually an 8-digit number; an IRL prefix, spaces and dashes are optional. The tracker searches the published decision files only. It cannot see an application that has not been published yet. Fastest route: open the Search tab and enter the number. If the result is missing, it is not a refusal - check the official office file and your own decision letter. See the newest official file from each office for its date and counts before you search.`
+   - `Where do I find my application number?`: `Use the application number on your receipt, acknowledgement email or decision email. It is usually an 8-digit number; the tracker accepts 6–12 digits. An IRL prefix, spaces and dashes are optional. Do not use a VFS reference number, a passport number, a payment reference or a courier tracking number. Those are different identifiers and will not match a published decision.`
+   - `What do Approved and Refused mean?`: `Approved means the office's published report records this application as approved. It is not your visa, and it does not tell you when your passport will be returned. Refused means the published report records a refusal. The report usually does not give a reason. Read your decision letter or refusal letter for the reason and any review or appeal deadline. Not found means the number is not in the reports the tracker could check. It is not a refusal, and it is not proof that no decision exists. Always confirm the outcome with the official source linked on the result card and with your own decision letter. A published row is a record, not a guarantee or legal advice.`
+   - `Why might my result be missing?`: `It may not be published yet. Offices publish on different schedules, and a recent decision may not appear in the latest file. It may be under another office. Search all six offices, or choose the office shown on your receipt. A VFS centre is not necessarily the visa office that decided the case. The number may be in a different format. Use the digits from the application number; an IRL prefix, spaces and dashes are optional. The office may publish a snapshot. Beijing and Dublin currently provide a latest snapshot rather than a full dated history. A report may be unavailable. If a file cannot be loaded, the tracker says which office could not be checked. Do not read that as a refusal.`
+   - `What is the difference between decision date and report date?`: `Decision date is the date attached to an individual row. Report date is the date of the office file that published that row. They can differ, especially for weekly reports. The result card shows both, plus when the tracker last checked the office data.`
+   - `My result says Approved — where is my passport?`: `An Approved row means the published report records an approval. It does not mean the visa has been issued or that your passport is ready. Passport return is handled by the visa application centre that accepted your documents (VFS where you applied), not by this tracker. Wait for the official decision letter and the return instructions from the centre. See after approval for the checks that follow.`
+   - `What should I do after a refusal?`: `Read the refusal letter first: it gives the reason and any review or appeal deadline. The published decision list does not include a reason and cannot be appealed through this tracker. Short-stay refusal appeals changed on 1 June 2026; check the letter and the official appeal route that applies. See after a refusal for the documents and deadlines to check. This is general information, not legal advice.`
+   - `My number is still missing after the report date`: `If the office's latest report date has passed and your number is still absent, first confirm you are using the application number rather than a VFS reference. Then check the newest file from each office and the office's own page. A file dated after your decision is not a guarantee that every row was published. Some offices publish only a latest snapshot (Beijing and Dublin), and a weekly report may cover a period that ended before your decision. A missing number is not a refusal; wait for the decision letter or contact the office handling your file.`
+   - `Which office handles transferred applications?`: `Your receipt, acknowledgement email or application summary names the office handling your file. A VFS centre is not the visa office. Some categories are transferred to Dublin, including EU Free Movement family applications, specified Join Family categories, Minister of Religion and Volunteer. Join-family applications from residents of Pakistan are considered in Dublin. Search all six offices before treating a number as missing; find my office explains the country and category split.`
+
+The five page fixes are schema-only and invisible to readers; the audit record
+is the only documentation change. No visible page copy, figure, option, page
+or sitemap entry changed. The FAQPage alignment passes
+`tests/faq-jsonld.test.mjs`, `tests/seo-growth.test.mjs`,
+`tests/growth-pages.test.mjs`, `tools/qa/seo-audit.mjs` (0 failures, 0
+warnings) and `tools/qa/audit-discovery.mjs`.
+
+### Changes not worth making
+
+- Removing `/approval-list` and `/approved-or-refused` FAQPage markup or
+  adding visible FAQ blocks for their hidden question wording: FAQ rich results
+  were retired on 7 May 2026, answer text is already visible and tested, and
+  the change would add visible content or remove recent tested markup for no
+  search benefit.
+- Changing `/visa` canonical from `/` to `/visa`: the page is deliberately
+  `noindex, follow` (item 376); canonical is ignored for indexing and changing
+  it would churn the search-shell policy with no benefit.
+- Adding canonical or unique titles/descriptions to `/404` and `/404-internal`:
+  both are noindex error pages, `/404` returns HTTP 404, `/404-internal` is
+  unlinked, and neither is in the sitemap.
+- Adding Article `image`/`mainEntityOfPage` or author/publisher to dated noindex
+  Articles, or image fields to the 9 non-dated Articles without them: Google
+  lists these as recommended, not required; pages already have `og:image`; no
+  indexing or rich-result gain.
+- Adding ratings/reviews to app schema: that would be fabricated structured
+  data; leave it absent.
+- Updating auto-generated Article `dateModified` values (for example
+  `/approval-list` reports 2026-12-12 while its title updates to 13 Dec 2026):
+  `dateModified` is recommended and the content-date policy/tests are separate;
+  not worth mixing into this audit.
+- Shadowing/changing dated pages, sitemap or robots.txt under item 378: item 378
+  is watch-only; the 57-URL sitemap, 125 noindex dated pages and robots rules
+  remain untouched.
+- Rewriting page copy for sentence-shaped zero-click queries or "AI answers":
+  the supplied queries look like questions answered on the results page, not
+  page defects; content rewrites are out of scope.
+
+### Search Console read from the supplied data
+
+28 days to 13 December 2026: 768 clicks, 15,586 impressions, about 4.9% CTR,
+average position about 8. `/` accounts for 736 clicks / 14,669 impressions;
+`/data-study` 19 / 364; `/dublin-visa-decisions` 13 / 538; every other page has
+0 clicks. The top query `ireland visa decisions today` has 67 clicks / 1,334
+impressions at position 7.7; the other main queries are `visa decisions
+ireland` (60 / 1,447, position 6.7), `ireland visa tracking weekly decisions`
+(48 / 457, position 7.6) and a long tail mostly at position 5-12 with 0 clicks.
+Bing has 74 impressions and 0 clicks, all on 10-13 December, with 4 queries at
+position 6-8: measurement has only started and is not actionable yet.
+
+### Likely cause of the 9 December fall (audit only)
+
+The audit points to a Google-side visibility drop on the homepage, not an
+on-site technical regression. On 8 December the homepage had 146 clicks /
+2,043 impressions at position 7.03; on 9 December it had 9 / 209 at position
+12.18 (the daily totals were 156 / 2,300 at 7.36 and 11 / 274 at 12.56). Every
+main query fell at once: on 8 December `ireland visa decisions today` had 11
+clicks / 233 impressions at position 6.9, but on 9 December it had 1 / 35 at
+9.3; `ireland visa tracking weekly decisions` fell from 15 / 149 to 1 / 19;
+`irish visa decisions` from 12 / 114 to 1 / 14; and `visa decisions ireland`
+from 10 / 202 to no material row. No title, description, canonical, robots,
+noindex, sitemap, robots.txt or internal-link defect was found across all 185
+pages, all 57 sitemap URLs are live and indexable, and item 182's noindex and
+sitemap change was deployed on 15 December, after the fall. The 8 December
+peak was therefore most likely a short Google freshness/visibility burst for
+the daily decision queries on the homepage; on 9 December Google returned the
+homepage to a weaker average position (about 12), and impressions and clicks
+normalised. This is a ranking/visibility change, not something the audit found
+on the site, so no change is made to chase it.
