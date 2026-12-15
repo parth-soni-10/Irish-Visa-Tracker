@@ -8,6 +8,7 @@ import path from 'path';
 import { createHash } from 'node:crypto';
 import { execSync } from 'child_process';
 import { fileURLToPath } from 'url';
+import { decisionRowsFromFile } from '../shared/office-decisions.js';
 import { writeFileIfChanged } from './write-json.mjs';
 import { buildSearchFallback } from './build-search-fallback.mjs';
 import { buildSearchPreview } from './build-search-preview.mjs';
@@ -548,19 +549,11 @@ const OFFICE_RECENT_SLUGS = ['new-delhi', 'beijing', 'dublin', 'abu-dhabi', 'abu
 function readRecentDecisionRows(assetsRoot, slug) {
   const file = path.resolve(assetsRoot, 'data', slug === 'new-delhi' ? 'visa_decisions.json' : `embassy-${slug}.json`);
   if (!fs.existsSync(file)) return { total: 0, rows: [] };
-  let parsed;
-  try {
-    parsed = JSON.parse(fs.readFileSync(file, 'utf8'));
-  } catch {
-    return { total: 0, rows: [] };
-  }
-  const list = Array.isArray(parsed) ? parsed : (parsed && Array.isArray(parsed.decisions) ? parsed.decisions : []);
   const rows = [];
-  for (const row of list) {
-    if (!row) continue;
-    const date = String(Array.isArray(row) ? row[0] : (row.date || '')).slice(0, 10);
-    const number = String(Array.isArray(row) ? row[1] : (row.number || row.irl || ''));
-    const decision = String(Array.isArray(row) ? row[2] : (row.decision || ''));
+  for (const row of decisionRowsFromFile(file)) {
+    const date = row[0].slice(0, 10);
+    const number = row[1];
+    const decision = row[2];
     if (!number || !decision) continue;
     rows.push([date, number, decision]);
   }

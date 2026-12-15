@@ -4,6 +4,7 @@
  * Fetches data from deployed site's data files
  */
 
+import { decisionRows } from '../../shared/office-decisions.js';
 import { MAX_JSON_BODY_BYTES, readJsonBody } from '../_json-body.js';
 import { logEvent } from '../monitoring.js';
 import { checkRateLimit, getClientIp } from '../rate-limit.js';
@@ -348,8 +349,7 @@ async function loadAllDecisions(request, env, filters) {
 
   for (const result of results) {
     if (result.kind === 'tracker') {
-      const rows = Array.isArray(result.data) ? result.data : [];
-      for (const row of rows) {
+      for (const row of decisionRows(result.data)) {
         const normalized = normalizeRow(row, 'new-delhi', 'tracker', null);
         if (!normalized || !normalized.number || !normalized.decision || !normalized.date) continue;
         const key = normalized.embassy + '|' + normalized.number;
@@ -368,7 +368,7 @@ async function loadAllDecisions(request, env, filters) {
     const source = data.data_status === 'official' || data.status === 'official'
       ? 'official'
       : 'unverified';
-    for (const row of data.decisions || []) {
+    for (const row of decisionRows(data)) {
       const normalized = normalizeRow(row, slug, source, reportDate);
       if (!normalized || !normalized.number || !normalized.decision || !normalized.date) continue;
       const key = normalized.embassy + '|' + normalized.number;
