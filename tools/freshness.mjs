@@ -24,6 +24,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { decisionRowsFromFile } from '../shared/office-decisions.js';
 import {
   expectedAfter,
   expectedDate,
@@ -84,11 +85,7 @@ export function officeReviewedGap(ledger, slug, reportDate) {
 }
 
 function readOfficeRows(file) {
-  const payload = readJson(file);
-  if (!payload) return [];
-  if (Array.isArray(payload)) return payload;
-  const rows = payload.rows || payload.decisions || payload.data;
-  return Array.isArray(rows) ? rows : [];
+  return decisionRowsFromFile(file);
 }
 
 // The latest official office file. Its rows are the source of the official

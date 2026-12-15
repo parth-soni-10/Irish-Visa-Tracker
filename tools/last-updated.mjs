@@ -28,6 +28,7 @@ import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { decisionRowsFromFile } from '../shared/office-decisions.js';
 import { loadFreshness } from './freshness.mjs';
 import { writeJSONIfChanged } from './write-json.mjs';
 
@@ -154,13 +155,7 @@ export function readPageStamp(assetsRoot = ROOT) {
 }
 
 function readRows(assetsRoot, file) {
-  try {
-    const payload = JSON.parse(fs.readFileSync(path.join(assetsRoot, file), 'utf8'));
-    const rows = Array.isArray(payload) ? payload : payload && payload.decisions;
-    return Array.isArray(rows) ? rows : [];
-  } catch {
-    return [];
-  }
+  return decisionRowsFromFile(path.join(assetsRoot, file));
 }
 
 /** Read the published rows and summary counts exactly as the office pages do. */

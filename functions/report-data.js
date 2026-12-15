@@ -10,6 +10,7 @@
  * reported separately with the other snapshot offices.
  */
 
+import { decisionRows } from '../shared/office-decisions.js';
 import { reportSource } from './_report-sources.js';
 
 const OFFICE_FILES = [
@@ -105,10 +106,10 @@ export async function loadReportData(env, request) {
 
   const map = new Map();
 
-  for (const row of Array.isArray(tracker) ? tracker : []) {
-    const date = isoDate(Array.isArray(row) ? row[0] : row && row.date);
-    const number = normalizeNumber(Array.isArray(row) ? row[1] : row && row.number);
-    const decision = normalizeDecision(Array.isArray(row) ? row[2] : row && row.decision);
+  for (const row of decisionRows(tracker)) {
+    const date = isoDate(row[0]);
+    const number = normalizeNumber(row[1]);
+    const decision = normalizeDecision(row[2]);
     addNormalizedRow(map, {
       date,
       number,
@@ -127,10 +128,10 @@ export async function loadReportData(env, request) {
     if (!data || !Array.isArray(data.decisions)) return;
     const slug = data.office || office.slug;
     const reportDate = isoDate(data.report_date || data.as_of);
-    for (const row of data.decisions) {
-      const date = isoDate(row && row.date) || reportDate;
-      const number = normalizeNumber(row && row.number);
-      const decision = normalizeDecision(row && row.decision);
+    for (const row of decisionRows(data)) {
+      const date = isoDate(row[0]) || reportDate;
+      const number = normalizeNumber(row[1]);
+      const decision = normalizeDecision(row[2]);
       addNormalizedRow(map, {
         date,
         number,

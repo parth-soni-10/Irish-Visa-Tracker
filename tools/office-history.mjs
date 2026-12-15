@@ -4,6 +4,7 @@
  * the build-time replacement cannot describe the same archive differently.
  */
 
+import { decisionRows } from '../shared/office-decisions.js';
 import { longDate, SNAPSHOT_OFFICES } from './freshness.mjs';
 
 const formatCount = (value) => {
@@ -23,11 +24,10 @@ export function officeFileKind(slug, snapshot = false) {
  *  decisions and must not create a published day. */
 export function summarizeDecisions(rows) {
   const byDate = new Map();
-  for (const row of rows) {
-    if (!Array.isArray(row)) continue;
-    const decision = String(row[2] || '').trim().toLowerCase();
+  for (const row of decisionRows(rows)) {
+    const decision = row[2].trim().toLowerCase();
     if (decision !== 'approved' && decision !== 'refused') continue;
-    const date = String(row[0] || '').slice(0, 10);
+    const date = row[0].slice(0, 10);
     if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) continue;
     const bucket = byDate.get(date) || { total: 0, approved: 0, refused: 0 };
     bucket.total += 1;

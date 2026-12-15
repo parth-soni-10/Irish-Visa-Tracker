@@ -14,6 +14,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { decisionRows } from '../shared/office-decisions.js';
 import { writeFileIfChanged } from './write-json.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -86,13 +87,12 @@ export function buildSearchIndex({ root = ROOT, outFile = OUT, shardDir = null }
     const source = office.data_status === 'official' || office.status === 'official'
       ? SOURCE_OFFICIAL
       : SOURCE_UNVERIFIED;
-    for (const row of office.decisions) {
-      if (!row || typeof row !== 'object') continue;
-      const number = normalizeNumber(row.number);
-      const decision = normalizeDecision(row.decision);
-      const date = isoDate(row.date);
+    for (const row of decisionRows(office)) {
+      const number = normalizeNumber(row[1]);
+      const decision = normalizeDecision(row[2]);
+      const date = isoDate(row[0]);
       if (!number || !decision || !date) continue;
-      addRow(slug, number, date, decision, isoDate(row.report_date) || reportDate, source);
+      addRow(slug, number, date, decision, reportDate, source);
     }
   }
 
@@ -100,8 +100,7 @@ export function buildSearchIndex({ root = ROOT, outFile = OUT, shardDir = null }
   // the latest official file; keep them as their own source.
   const tracker = readJson(path.join(dataDir, 'visa_decisions.json'));
   if (Array.isArray(tracker)) {
-    for (const row of tracker) {
-      if (!Array.isArray(row)) continue;
+    for (const row of decisionRows(tracker)) {
       const number = normalizeNumber(row[1]);
       const decision = normalizeDecision(row[2]);
       const date = isoDate(row[0]);
