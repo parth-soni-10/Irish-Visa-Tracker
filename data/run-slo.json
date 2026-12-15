@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-14T22:59:06.872Z",
+  "generated_at": "2026-12-15T02:29:54.181Z",
   "offices": [
     {
       "office": "new-delhi",
@@ -60,10 +60,10 @@
       "office": "dublin",
       "due_at": "2026-12-15T00:00:00.000Z",
       "overdue": false,
-      "detection_at": null,
-      "detection_hours": null,
-      "first_success_at": null,
-      "ingest_hours": null,
+      "detection_at": "2026-12-15T02:29:54.181Z",
+      "detection_hours": 2.5,
+      "first_success_at": "2026-12-15T02:29:54.181Z",
+      "ingest_hours": 2.5,
       "last_success_at": "2026-12-09T12:00:33.229Z",
       "last_attempt_at": "2026-12-14T16:37:27.377Z"
     }
