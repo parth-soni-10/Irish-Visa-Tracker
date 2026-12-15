@@ -97,6 +97,13 @@ test('the publisher refreshes before the first push and syncs again after the PR
   assert.doesNotMatch(script, /gh pr update-branch/);
 });
 
+test('a README refresh failure stops the publisher with its output visible', () => {
+  assert.match(script, /^node tools\/readme-facts\.mjs --write$/m);
+  assert.doesNotMatch(script, /readme-facts\.mjs --write[^\n]*(?:\|\||>\s*\/dev\/null|2>&1)/,
+    'the README refresh must not hide its output or ignore a failure');
+  assert.doesNotMatch(script, /git add README\.md \|\| true/);
+});
+
 test('generated refresh never stages an untracked raw artifact', () => {
   const refresh = script.slice(script.indexOf('refresh_generated()'), script.indexOf('# actions/checkout'));
   assert.doesNotMatch(refresh, /git add -A/, 'the refresh must leave raw untracked files unstaged');
