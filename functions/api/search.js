@@ -15,6 +15,92 @@ let officesCache = null;
 let cacheTimestamp = 0;
 const CACHE_TTL = 5 * 60 * 1000; // 5 minutes
 
+export function resetSearchCache() {
+  decisionsCache = null;
+  officesCache = null;
+  cacheTimestamp = 0;
+}
+
+export async function searchDecisions({
+  request,
+  env,
+  query = null,
+  mode = 'hybrid',
+  filters = {},
+  limit = DEFAULT_LIMIT,
+  offset = 0,
+  sort = undefined,
+  startedAt = Date.now(),
+  log = true,
+} = {}) {
+  const hasQuery = Boolean(query && String(query).trim());
+  const chosenSort = sort || (hasQuery ? 'relevance' : 'date_desc');
+  const loaded = await loadAllDecisions(request, env, filters);
+  const allDecisions = loaded.decisions;
+  const offices = loaded.offices;
+
+  let results = [];
+  let dateOrdered = false;
+  if (mode === 'fuzzy' || mode === 'hybrid') {
+    if (hasQuery) {
+      results = fuzzySearch(allDecisions, query, filters);
+    }
+  }
+  if (mode === 'nearest' || mode === 'hybrid') {
+    if (hasQuery) {
+      const nearestResults = nearestNeighborSearch(allDecisions, query, filters);
+      results = mergeResults(results, nearestResults);
+    }
+  }
+  if (mode === 'filter' || (!hasQuery && Object.keys(filters).length > 0)) {
+    results = filterSearch(allDecisions, filters);
+    dateOrdered = true;
+  }
+  if (!hasQuery && Object.keys(filters).length === 0) {
+    results = allDecisions;
+    dateOrdered = true;
+  }
+  if (!(chosenSort === 'date_desc' && dateOrdered)) {
+    results = applySorting(results, chosenSort);
+  }
+
+  const total = results.length;
+  const paginated = results.slice(offset, offset + limit)
+    .map((row) => decorateResult(publicResult(row), offices[row.embassy] || {}));
+
+  if (log) {
+    const queryShape = !hasQuery && Object.keys(filters).length === 0
+      ? 'latest'
+      : /^\d{6,}$/.test(String(query || '').trim())
+        ? 'number'
+        : hasQuery ? 'text' : 'filters';
+    logEvent('info', 'search_query', {
+      shape: queryShape,
+      mode,
+      duration_ms: Date.now() - startedAt,
+      results: total,
+      limit,
+      offset,
+    });
+  }
+
+  return {
+    success: true,
+    results: paginated,
+    offices,
+    pagination: {
+      total,
+      limit,
+      offset,
+      has_more: offset + limit < total
+    },
+    query,
+    mode,
+    filters,
+    sort: chosenSort
+  };
+}
+
 const OFFICE_FILES = [
   'embassy-new-delhi.json',
   'embassy-beijing.json',
@@ -576,92 +662,9 @@ async function searchPost(context) {
       }
     }
 
-    // Load all decisions and their office-level provenance
-    const loaded = await loadAllDecisions(request, env, filters);
-    const allDecisions = loaded.decisions;
-    const offices = loaded.offices;
-    
-    // Build search results based on mode
-    let results = [];
-    // True when `results` is already newest-first and date_desc needs no sort.
-    let dateOrdered = false;
-    
-    if (mode === 'fuzzy' || mode === 'hybrid') {
-      if (hasQuery) {
-        results = fuzzySearch(allDecisions, query, filters);
-      }
-    }
-    
-    if (mode === 'nearest' || mode === 'hybrid') {
-      if (hasQuery) {
-        const nearestResults = nearestNeighborSearch(allDecisions, query, filters);
-        // Merge with fuzzy results, deduplicate
-        results = mergeResults(results, nearestResults);
-      }
-    }
-    
-    // A filter-only search (or a filter with no query) returns every match so
-    // pagination.total is the real number of matches. With a query, the fuzzy
-    // and nearest passes already apply the filters; merging every filtered row
-    // here would drown the query results in unrelated decisions.
-    if (mode === 'filter' || (!hasQuery && Object.keys(filters).length > 0)) {
-      results = filterSearch(allDecisions, filters);
-      dateOrdered = true;
-    }
-    
-    // If no query or filters, return latest
-    if (!hasQuery && Object.keys(filters).length === 0) {
-      results = allDecisions;
-      dateOrdered = true;
-    }
-    
-    // Apply sorting. The loaded index and a filter-only result both arrive in
-    // newest-first order, so re-sorting the whole corpus for the default
-    // date_desc sort was pure cost on every request.
-    if (!(sort === 'date_desc' && dateOrdered)) {
-      results = applySorting(results, sort);
-    }
-    
-    // Get total count for pagination
-    const total = results.length;
-    
-    // Apply pagination and add office provenance only to the page the caller
-    // asked for. Decorating all ~75k rows on a cold isolate cost more than the
-    // response itself.
-    const paginated = results.slice(offset, offset + limit)
-      .map((row) => decorateResult(publicResult(row), offices[row.embassy] || {}));
-    
-    // Query-level latency, without the query text: shape and counts only, so
-    // the slowest search shapes can be found in Workers Logs.
-    const queryShape = !hasQuery && Object.keys(filters).length === 0
-      ? 'latest'
-      : /^\d{6,}$/.test(String(query || '').trim())
-        ? 'number'
-        : hasQuery ? 'text' : 'filters';
-    logEvent('info', 'search_query', {
-      shape: queryShape,
-      mode,
-      duration_ms: Date.now() - startedAt,
-      results: total,
-      limit,
-      offset,
+    const payload = await searchDecisions({
+      request, env, query, mode, filters, limit, offset, sort, startedAt
     });
-
-    const payload = {
-      success: true,
-      results: paginated,
-      offices,
-      pagination: {
-        total,
-        limit,
-        offset,
-        has_more: offset + limit < total
-      },
-      query,
-      mode,
-      filters,
-      sort
-    };
     const headers = cacheKey
       ? {
           'Content-Type': 'application/json',
@@ -942,8 +945,6 @@ export const __searchInternals = {
   normalizeNumber,
   officeSlugs: OFFICE_SLUGS,
   resetCache() {
-    decisionsCache = null;
-    officesCache = null;
-    cacheTimestamp = 0;
+    resetSearchCache();
   },
 };
