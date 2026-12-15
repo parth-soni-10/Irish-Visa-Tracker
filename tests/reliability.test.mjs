@@ -15,9 +15,9 @@ import {
   streamStatus,
   writeRunSlo,
   writeStreamFreshness,
-} from '../tools/reliability.mjs';
-import { streamsHTML } from '../tools/reliability-ui.mjs';
-import { stamp1gIsStale, staleStreams } from '../tools/dead-man.mjs';
+} from '../tools/data/reliability.mjs';
+import { streamsHTML } from '../tools/build/reliability-ui.mjs';
+import { stamp1gIsStale, staleStreams } from '../tools/lib/dead-man.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -37,7 +37,7 @@ test('recording an attempt rebuilds both derived files and stays byte-stable', (
   // Exercise the real writer, not just the generator: this is the coupling
   // that the data workflows rely on.
   execFileSync(process.execPath, [
-    path.join(ROOT, 'tools', 'record-attempt.mjs'),
+    path.join(ROOT, 'tools', 'data/record-attempt.mjs'),
     '--stream', 'stamp-1g',
     '--outcome', 'success',
     '--attempted-at', attemptedAt,

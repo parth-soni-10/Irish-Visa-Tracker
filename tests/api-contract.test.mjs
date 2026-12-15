@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
 import { onRequestGet } from '../functions/api/search.js';
-import { buildOfficialFeed, buildJsonFeed } from '../functions/official-feed.js';
+import { buildOfficialFeed, buildJsonFeed } from '../functions/_lib/content/official-feed.js';
 
 test('the search info endpoint advertises the provenance contract', async () => {
   const response = await onRequestGet({

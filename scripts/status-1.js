@@ -37,9 +37,15 @@
         });
       }
 
+      // freshness.js on this page already requests the same file. Reuse its
+      // promise instead of a second no-store fetch of the same URL.
+      var freshnessRequest = (typeof window !== 'undefined' && window.__freshnessPayload)
+        ? window.__freshnessPayload
+        : fetchJson('/data/freshness.json');
+
       Promise.all([
         fetchJson('/data/data_manifest.json'),
-        fetchJson('/data/freshness.json').catch(function () { return null; })
+        freshnessRequest.catch(function () { return null; })
       ])
         .then(function (results) {
           var manifest = results[0];

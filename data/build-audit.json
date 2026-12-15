@@ -3,12 +3,21 @@
     "build",
     "rebuild:pages"
   ],
-  "steps": 24,
-  "writes": 17,
-  "gates": 4,
+  "steps": 28,
+  "writes": 20,
+  "gates": 5,
   "publishes": 3,
   "ok": true,
   "results": [
+    {
+      "script": "build",
+      "command": "node tools/last-updated.mjs --check",
+      "tool": "tools/last-updated.mjs",
+      "role": "gate",
+      "exists": true,
+      "duplicate": false,
+      "ok": true
+    },
     {
       "script": "build",
       "command": "node tools/site-chrome.mjs --check",
@@ -101,6 +110,24 @@
     },
     {
       "script": "rebuild:pages",
+      "command": "node tools/last-updated.mjs --write",
+      "tool": "tools/last-updated.mjs",
+      "role": "write",
+      "exists": true,
+      "duplicate": false,
+      "ok": true
+    },
+    {
+      "script": "rebuild:pages",
+      "command": "node tools/site-chrome.mjs --write",
+      "tool": "tools/site-chrome.mjs",
+      "role": "write",
+      "exists": true,
+      "duplicate": false,
+      "ok": true
+    },
+    {
+      "script": "rebuild:pages",
       "command": "node tools/reliability.mjs --write",
       "tool": "tools/reliability.mjs",
       "role": "write",
@@ -182,6 +209,15 @@
     },
     {
       "script": "rebuild:pages",
+      "command": "node tools/when-pages.mjs --write",
+      "tool": "tools/when-pages.mjs",
+      "role": "write",
+      "exists": true,
+      "duplicate": false,
+      "ok": true
+    },
+    {
+      "script": "rebuild:pages",
       "command": "node tools/insight-pages.mjs --write",
       "tool": "tools/insight-pages.mjs",
       "role": "write",
@@ -226,5 +262,5 @@
       "ok": true
     }
   ],
-  "generated_at": "2026-12-05T13:48:16.860Z"
+  "generated_at": "2026-12-14T16:37:58.103Z"
 }

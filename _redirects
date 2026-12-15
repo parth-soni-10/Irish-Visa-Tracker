@@ -53,6 +53,26 @@
 /seasonal/holiday-season.html /seasonal#holiday-season 301
 /community-timelines /wait-times 301
 /community-timelines.html /wait-times 301
+# The accuracy page is served by the Function; the static shell is not a page.
+/accuracy.html /accuracy 301
+
+# Pakistan has too few Dublin rows for a country page; the country list says so.
+/pakistan-visa-decisions /check#by-country 301
+/pakistan-visa-decisions.html /check#by-country 301
+
+# Five case tools merged into /check. Each old URL keeps its own part of the page.
+/my-case /check#saved 301
+/my-case.html /check#saved 301
+/missing-decision /check#missing 301
+/missing-decision.html /check#missing 301
+/missing-decision.md /check#missing 301
+/visa-tracking /check#offices 301
+/visa-tracking.html /check#offices 301
+/find-my-office /check#office 301
+/find-my-office.html /check#office 301
+/find-my-office.md /check#office 301
+/bulk-tools /check#bulk 301
+/bulk-tools.html /check#bulk 301
 
 # The standalone feedback page folded into the contact page.
 /feedback /contact#feedback 301

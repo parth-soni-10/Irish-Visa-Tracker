@@ -1,11 +1,14 @@
+import io
 import json
 import os
 import tempfile
 import unittest
+from contextlib import redirect_stdout
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from unittest.mock import Mock, patch
 
+import pandas as pd
 import requests
 import scraper
 
@@ -821,6 +824,36 @@ class SourceShapeGuardTests(unittest.TestCase):
                 scraper.validate_source_shape(
                     {"123456": "Approved"}, "2026-11-20", [], self.TODAY)
 
+    def test_accepts_a_late_file_that_is_still_the_newest_on_offer(self):
+        # Item 238: an older file that is still the newest on offer is a quiet
+        # office, not a fault. The run keeps the last snapshot and records the
+        # gap instead of failing the morning.
+        with patch("scraper.MIN_SOURCE_ROWS", 1):
+            out = io.StringIO()
+            with redirect_stdout(out):
+                scraper.validate_source_shape(
+                    {"123456": "Approved"}, "2026-11-20", [], self.TODAY,
+                    stored_report_date="2026-11-20")
+                scraper.validate_source_shape(
+                    {"123456": "Approved"}, "2026-11-20", [], self.TODAY,
+                    stored_report_date="2026-11-19")
+        line = out.getvalue().strip().splitlines()[-1]
+        self.assertIn("not a fault", line)
+        self.assertIn("recording the gap", line)
+
+    def test_rejects_a_late_file_that_went_backwards(self):
+        with patch("scraper.MIN_SOURCE_ROWS", 1):
+            with self.assertRaisesRegex(ValueError, "went backwards.*a fault"):
+                scraper.validate_source_shape(
+                    {"123456": "Approved"}, "2026-11-20", [], self.TODAY,
+                    stored_report_date="2026-11-30")
+
+    def test_rejects_a_late_file_with_no_stored_date_to_compare(self):
+        with patch("scraper.MIN_SOURCE_ROWS", 1):
+            with self.assertRaisesRegex(ValueError, "no stored report date.*a fault"):
+                scraper.validate_source_shape(
+                    {"123456": "Approved"}, "2026-11-20", [], self.TODAY)
+
     def test_rejects_a_smaller_cumulative_file(self):
         existing = [["2026-11-30", "123456", "Approved"],
                     ["2026-11-30", "123457", "Refused"]]
@@ -845,6 +878,75 @@ class SourceShapeGuardTests(unittest.TestCase):
         self.assertEqual(len(rows), 2)
         self.assertEqual(rows[0], ["2026-12-01", "123456", "Approved"])
 
+
+class RealLateWindowTests(unittest.TestCase):
+    """Item 238 on the real files: the 13 December run, and a real regression.
+
+    The row shapes come from the committed decision files themselves, parsed
+    the way the scraper parses them, not from a hand-written stub.
+    """
+
+    ROOT = Path(__file__).resolve().parent
+    INDEX = ROOT / "data" / "source-artifacts" / "index.json"
+    # The run that issue #478 reports: 13 December 2026, 23:29 UTC. The
+    # scraper compares dates in IST, where that run was already 14 December,
+    # so its window ended at 11 December and it refused the 10 December file.
+    TODAY = ist("2026-12-14", hour=5)
+
+    def _index(self):
+        return json.loads(self.INDEX.read_text(encoding="utf-8"))["artifacts"]
+
+    def _rows(self, report_date):
+        entry = next(
+            item for item in self._index()
+            if item.get("office") == "new-delhi" and item.get("report_date") == report_date
+        )
+        raw = pd.read_excel(
+            io.BytesIO((self.ROOT / "data" / entry["file"]).read_bytes()),
+            engine="odf", header=None)
+        header = scraper.find_header_row(raw)
+        df = raw.iloc[header + 1:].copy()
+        df.columns = raw.iloc[header]
+        df = df.reset_index(drop=True)
+        app_col, decision_col = scraper.detect_columns(df)
+        rows = {}
+        for _, row in df.iterrows():
+            irl = str(row[app_col]).strip()
+            decision = str(row[decision_col]).strip()
+            if (not irl or irl.lower() == "nan" or not decision
+                    or decision.lower() == "nan"
+                    or scraper.looks_like_header(irl, decision)):
+                continue
+            rows[irl] = decision
+        return rows
+
+    def test_the_13_december_file_passes_and_records_the_gap(self):
+        rows = self._rows("2026-12-10")
+        self.assertGreater(len(rows), scraper.MIN_SOURCE_ROWS)
+        out = io.StringIO()
+        with redirect_stdout(out):
+            scraper.validate_source_shape(
+                rows, "2026-12-10", [], self.TODAY,
+                stored_report_date="2026-12-10")
+        line = out.getvalue().strip().splitlines()[-1]
+        self.assertIn("2026-12-10", line)
+        self.assertIn("still the newest on offer", line)
+        self.assertIn("not a fault", line)
+
+    def test_a_real_older_file_is_still_a_fault(self):
+        rows = self._rows("2026-12-09")
+        with self.assertRaisesRegex(ValueError, "went backwards.*a fault"):
+            scraper.validate_source_shape(
+                rows, "2026-12-09", [], self.TODAY,
+                stored_report_date="2026-12-10")
+
+    def test_the_stored_date_falls_back_to_the_committed_index(self):
+        newest = max(
+            item["report_date"] for item in self._index()
+            if item.get("office") == "new-delhi" and item.get("report_date")
+        )
+        with patch.object(scraper, "_meta_path", lambda: Path("/nonexistent/meta.json")):
+            self.assertEqual(scraper._stored_file_date(), newest)
 
 if __name__ == "__main__":
     unittest.main()

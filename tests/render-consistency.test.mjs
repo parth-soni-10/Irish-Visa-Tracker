@@ -5,8 +5,8 @@ import path from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 
-import { loadFreshness } from '../tools/freshness.mjs';
-import { NDVO_SOURCE_PAGE, RETIRED_NDVO_SOURCE_URLS } from '../tools/report-sources.mjs';
+import { loadFreshness } from '../tools/data/freshness.mjs';
+import { NDVO_SOURCE_PAGE, RETIRED_NDVO_SOURCE_URLS } from '../tools/build/report-sources.mjs';
 
 const ROOT = fileURLToPath(new URL('../', import.meta.url));
 const PAGES = path.resolve(ROOT, process.env.SITE_HTML_BASE || '.pages-dist');

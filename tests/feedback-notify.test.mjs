@@ -14,9 +14,9 @@ import {
   DAILY_DM_CEILING,
   feedbackMessage,
   notifyFeedback
-} from '../functions/feedback-notify.js';
-import { handleTelegramWebhook } from '../functions/telegram.js';
-import router from '../functions/_router.js';
+} from '../functions/_lib/telegram/feedback-notify.js';
+import { handleTelegramWebhook } from '../functions/_lib/telegram/telegram.js';
+import router from '../functions/_lib/core/_router.js';
 
 const WEBHOOK_SECRET = 'hook-secret';
 const OPERATOR_CODE = 'operator-code';

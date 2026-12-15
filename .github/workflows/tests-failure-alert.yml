@@ -49,7 +49,7 @@ jobs:
           WORKFLOW_EVENT: ${{ github.event.workflow_run.event }}
           WORKFLOW_RUN_URL: ${{ github.event.workflow_run.html_url }}
           ISSUE_TITLE: Tests failure on main
-        run: node tools/record-failure-issue.mjs
+        run: node tools/data/record-failure-issue.mjs
 
   resolve:
     name: Close the issue on a green main run
@@ -68,15 +68,16 @@ jobs:
         with:
           node-version: '22'
 
-      # A run can conclude success while its deploy job is skipped because a
-      # newer run superseded it. Closing then would claim production recovered
-      # when it did not, so the close requires a successful deploy job.
+      # A run can conclude success while a newer run superseded its deploy:
+      # the job uploads, verify marks it superseded, and smoke/canary skip.
+      # Closing then would claim production without a smoke test, so the close
+      # requires the deploy job's Smoke-test production step.
       - name: Close the failure issue
         env:
           GH_TOKEN: ${{ github.token }}
           WORKFLOW_NAME: Tests (main)
           WORKFLOW_RUN_URL: ${{ github.event.workflow_run.html_url }}
           WORKFLOW_RUN_ID: ${{ github.event.workflow_run.id }}
-          REQUIRE_DEPLOY_JOB: 'true'
+          REQUIRE_VERIFIED_DEPLOY: 'true'
           ISSUE_TITLE: Tests failure on main
-        run: node tools/close-failure-issue.mjs
+        run: node tools/ops/close-failure-issue.mjs

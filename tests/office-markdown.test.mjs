@@ -5,7 +5,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import router from '../functions/_router.js';
+import router from '../functions/_lib/core/_router.js';
 
 function assetsWith(manifest, freshness) {
   return {

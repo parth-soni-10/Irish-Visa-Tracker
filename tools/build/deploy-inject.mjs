@@ -1,0 +1,647 @@
+import fs from 'fs';
+import path from 'path';
+import { createHash } from 'node:crypto';
+import { execSync } from 'child_process';
+import { fileURLToPath } from 'url';
+import { decisionRowsFromFile } from '../../shared/office-decisions.js';
+import { writeFileIfChanged } from './write-json.mjs';
+import { buildSearchFallback } from '../search/build-search-fallback.mjs';
+import { buildSearchPreview } from '../search/build-search-preview.mjs';
+import { buildVisaCompact } from './build-visa-compact.mjs';
+import { splitCssForFirstPaint } from './css-split.mjs';
+import { buildInsightPages } from './insight-pages.mjs';
+import { buildGrowthPages } from './growth-pages.mjs';
+import { buildMonthlyPages } from './monthly-pages.mjs';
+import { mergePages } from './merge-pages.mjs';
+import { buildHtmlIndex } from './html-index.mjs';
+import { buildDecisionsByOffice } from '../data/decisions-by-office.mjs';
+import { injectTableCitations } from './table-citations.mjs';
+import { injectStatusQuality } from './status-quality.mjs';
+import { injectFeedLinks } from './feed-links.mjs';
+import { buildSocialCards } from './social-cards.mjs';
+import { injectSurfaceOg } from './surface-og.mjs';
+import { stampInfo, stampMarkup, sitebarDateMarkup } from './site-chrome.mjs';
+import { buildLastmodMap, formatLastmodResult, updateSitemap } from './sitemap-lastmod.mjs';
+import { splitSitemap } from './sitemap-index.mjs';
+import { officeAnalysis, officeAnalysisHtml } from './office-analysis.mjs';
+import { distinctReports } from './report-entries.mjs';
+import { injectDailyRecent } from '../lib/daily-recent.mjs';
+import { loadFreshness, writeFreshness, longDate, checkedStamp, timeHTML, SNAPSHOT_OFFICES } from '../data/freshness.mjs';
+import { deriveOfficeHistory, summarizeDecisions } from '../data/office-history.mjs';
+import { freshnessFooterHTML, freshnessHistoryHTML } from './freshness-ui.mjs';
+import { loadStreamFreshness, reliabilityAsOf } from '../data/reliability.mjs';
+import { injectStreamsSection } from './reliability-ui.mjs';
+import { versionAssets } from './version-assets.mjs';
+import { withInlineStyleHashes } from './csp-headers.mjs';
+import { cspModuleSource, findBlockedInlineStyles, styleHashesInHeaders } from './csp-inline-styles.mjs';
+import { auditDiscovery } from '../qa/audit-discovery.mjs';
+import { officeTitle, officeDescription, compactDate } from './office-seo.mjs';
+import { refusalFigure } from './office-refusal.mjs';
+import { reportSource } from './report-sources.mjs';
+import { wrapPageCoversInDir } from './page-cover.mjs';
+import { transformSync } from 'esbuild';
+import { SITE_ORIGIN, DEFAULT_SITE_ORIGIN } from './site-config.mjs';
+import { OFFICE_SLUGS } from '../../shared/offices.js';
+
+import { __dirname, args, assetsDir, outDir, rootDir, assetsRootDir, distDir, assetsToCopy, dirsToCopy } from './deploy-config.mjs';
+import { copyFile, copyDir, rewriteSiteOrigin, withSafeAreaViewport, enableSafeAreaViewport, addAsyncImageDecoding, buildCommit, minifyAsset, bundleIndexAssets, INLINE_STYLE_PAGES, INLINE_STYLE_MODULE, CONTENT_BUNDLE_SCRIPTS, bundleContentPageScripts, minifySharedStylesheets, stripAssetVersion, inlineStyleHash, writeInlineStyleHashes, allowInlineStylesInHeaders, OFFICE_PAGE_PATTERN, OFFICE_RECENT_SLUGS, readRecentDecisionRows, writeOfficeRecentDecisions, officeFirstPaintDoc, inlineOfficePageStyles, inlineContentPageStyles, inlineIndexStyles, matchingClose, replaceFields , localDistPath } from './deploy-assets.mjs';
+import { REPORT_HISTORY_LIMIT, HTML_ESCAPES, escapeHtml, officeUpdateLabel, replaceMetaContent, httpUrl, loadReportArchive, summarizeOfficeDecisions, loadOfficeDecisionSummary, buildReportHistory, isWeekday, addDays, reportDateLinks, nextExpectedDate, share, whatChangedHtml, injectLiveSummary, newestPublicationLine, injectNewestPublicationLine, shortDateLabel, staticOfficeImpact, staticFreshnessBannerHTML, injectStaticFreshness, injectHomepageSeo } from './deploy-inject-base.mjs';
+
+export function injectOfficePages(options = {}) {
+  const assetsRoot = path.resolve(options.assetsRootDir || assetsRootDir);
+  const dist = path.resolve(options.distDir || distDir);
+  const manifestPath = path.resolve(assetsRoot, 'data', 'data_manifest.json');
+  if (!fs.existsSync(manifestPath)) return;
+  let manifest;
+  try {
+    manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
+  } catch {
+    console.warn('Warning: data_manifest.json is not valid JSON; keeping office fallbacks');
+    return;
+  }
+  if (!Array.isArray(manifest.offices)) return;
+
+  const reports = loadReportArchive(assetsRoot);
+  const freshness = loadFreshness(assetsRoot);
+
+  const decisionsPath = path.resolve(assetsRoot, 'data', 'visa_decisions.json');
+  if (!fs.existsSync(decisionsPath)) {
+    console.warn('Warning: data/visa_decisions.json is missing; keeping office fallbacks');
+    return;
+  }
+  let parsed;
+  try {
+    parsed = JSON.parse(fs.readFileSync(decisionsPath, 'utf8'));
+  } catch {
+    console.warn('Warning: data/visa_decisions.json is not valid JSON; keeping office fallbacks');
+    return;
+  }
+  if (!Array.isArray(parsed)) {
+    console.warn('Warning: data/visa_decisions.json is not an array; keeping office fallbacks');
+    return;
+  }
+  // Notice rows such as "NO_FILE_2026-11-21 — Visa Office is closed" are not
+  // decisions. Counting one as a published day made the office page claim 129
+  // days of history and a 21 Nov decision date.
+  const visaRows = parsed.filter((row) => Array.isArray(row) && /^(approved|refused)$/i.test(String(row[2] || '').trim()));
+
+  const byDate = summarizeDecisions(visaRows);
+  if (!byDate.size) {
+    console.warn('Warning: data/visa_decisions.json has no dated decisions; keeping office fallbacks');
+    return;
+  }
+  const allDates = [...byDate.keys()].sort();
+
+  for (const office of manifest.offices) {
+    const file = `${office.slug}-visa-decisions.html`;
+    const pagePath = path.resolve(dist, file);
+    if (!fs.existsSync(pagePath)) continue;
+    const decisionSummary = loadOfficeDecisionSummary(assetsRoot, office.slug);
+    const canonical = freshness.bySlug[office.slug];
+
+    const decisions = canonical ? canonical.decisions : Number(office.decisions) || 0;
+    const approved = canonical ? canonical.approved : Number(office.approved) || 0;
+    const refused = canonical ? canonical.refused : Number(office.refused) || 0;
+    const approvalShare = decisions ? `${((approved / decisions) * 100).toFixed(1)}%` : '0.0%';
+    const refusedShare = decisions ? `${((refused / decisions) * 100).toFixed(1)}%` : '0.0%';
+    const latestDate = canonical ? canonical.report_date : office.report_date;
+    const latest = longDate(latestDate);
+    const isSnapshot = canonical ? canonical.snapshot : SNAPSHOT_OFFICES.has(office.slug);
+    const checked = canonical
+      ? checkedStamp(canonical.checked_at) || latest
+      : longDate(office.as_of || office.fetched_at);
+    const successLabel = canonical
+      ? canonical.last_success_label || checkedStamp(canonical.checked_at) || latest
+      : checked;
+    const attemptLabel = canonical
+      ? canonical.last_attempt_label || checkedStamp(canonical.last_attempt_at) || successLabel
+      : successLabel;
+    const attemptIsLater = Boolean(canonical && canonical.last_attempt_at && canonical.last_success_at &&
+      Date.parse(canonical.last_attempt_at) > Date.parse(canonical.last_success_at));
+    const checkFailure = canonical && canonical.warning ? ` (${escapeHtml(canonical.warning)})` : '';
+    const checkCopy = canonical && canonical.status === 'error'
+      ? (attemptIsLater
+        ? `The last successful check on ${escapeHtml(successLabel)} found no newer decision-file link than the ${escapeHtml(latest)} snapshot. The tracker's latest check on ${escapeHtml(attemptLabel)} failed${checkFailure}, so this snapshot may be older than the office's current file. That does not mean no decisions have been made since; it means the tracker has not yet found a newer published file.`
+        : `The last successful check on ${escapeHtml(successLabel)} found no newer decision-file link than the ${escapeHtml(latest)} snapshot. The tracker's latest check failed${checkFailure}, so this snapshot may be older than the office's current file. That does not mean no decisions have been made since; it means the tracker has not yet found a newer published file.`)
+      : `The last check on ${escapeHtml(successLabel)} found no newer decision-file link than the ${escapeHtml(latest)} snapshot. That does not mean no decisions have been made since; it means the tracker has not found a newer published file.`;
+    const reportCount = Array.isArray(office.archive_reports) && office.archive_reports.length
+      ? office.archive_reports.length
+      : 1;
+    const archiveTotal = Number(office.archive_decisions) || decisions;
+    const historyState = deriveOfficeHistory({
+      slug: office.slug,
+      snapshot: isSnapshot,
+      reportCount,
+      archiveTotal,
+      dates: allDates,
+      byDate,
+      officialDate: office.report_date,
+    });
+
+    const checkedHTML = canonical
+      ? timeHTML(canonical.last_success_at || canonical.checked_at)
+      : escapeHtml(checked);
+    const refusal = refusalFigure({ slug: office.slug, decisions, refused, latest: latestDate });
+    const fields = {
+      'latest-date': latest,
+      'refusal-rate': escapeHtml(refusal.rateText),
+      'refusal-month': escapeHtml(refusal.month),
+      'refusal-sample': escapeHtml(refusal.sample),
+      'refusal-scope': escapeHtml(refusal.scope),
+      'refusal-line': escapeHtml(refusal.line),
+      'checked-date': checkedHTML,
+      decisions: decisions.toLocaleString('en-IE'),
+      approved: approved.toLocaleString('en-IE'),
+      refused: refused.toLocaleString('en-IE'),
+      'approval-share': approvalShare,
+      'refused-share': refusedShare,
+      'check-copy': checkCopy,
+      history: historyState.history,
+      archive: historyState.archive,
+    };
+
+    if (office.slug === 'new-delhi' && historyState.latestDay) {
+      // The official file date is the cutoff for the latest published file.
+      // New Delhi rows can exist after that date; show them separately and
+      // label them as a partial tracker day rather than calling them the
+      // latest official-file day.
+      fields['latest-day'] = historyState.latestDay;
+      fields['tracker-latest'] = historyState.trackerLatest;
+    }
+
+    let html = replaceFields(fs.readFileSync(pagePath, 'utf8'), 'data-office', fields);
+    const reportHistory = buildReportHistory(office, reports, decisionSummary);
+    html = replaceFields(html, 'data-report-history', {
+      [office.slug]: reportHistory.html,
+    });
+    html = replaceFields(html, 'data-report-dates', {
+      [office.slug]: reportDateLinks(reportHistory.rows),
+    });
+    html = replaceFields(html, 'data-office-change', {
+      [office.slug]: whatChangedHtml(office, reports),
+    });
+    // The analysis section is rebuilt from the whole archived series so an
+    // office page never shows a stale cadence or a summed cumulative file.
+    const analysis = officeAnalysis(
+      office.slug,
+      distinctReports((reports && reports.offices && reports.offices[office.slug]) || []),
+      { checkedDate: String(canonical && (canonical.last_success_at || canonical.checked_at) || '').slice(0, 10) },
+    );
+    html = replaceFields(html, 'data-office-analysis', {
+      [office.slug]: officeAnalysisHtml(analysis, { name: office.name }),
+    });
+
+    // Every office page gets a current-fact snippet: the named office query,
+    // the latest official publication date, the countries covered and the
+    // application-number action. New Delhi, Abu Dhabi and Ankara are the first
+    // priority for CTR, but the same template keeps all six consistent.
+    const seoCoverage = {
+      'new-delhi': 'India, Bangladesh, Nepal and Sri Lanka',
+      beijing: 'China, Hong Kong, Macau and Mongolia',
+      'abu-dhabi': 'the UAE, Afghanistan, Algeria, Bahrain, Jordan, Kuwait, Lebanon, Libya, Morocco, Oman, Qatar, Sudan, Syria and Tunisia',
+      abuja: 'Nigeria, Ghana, Côte d’Ivoire and Senegal',
+      ankara: 'Türkiye, Azerbaijan and Saudi residents',
+      dublin: 'Pakistan and transferred applications',
+    }[office.slug] || 'its published applications';
+    const seoTitle = officeTitle(office.slug, latestDate, decisions, refused) || `${office.name} visa decisions — ${decisions.toLocaleString('en-IE')} — ${latest}`;
+    const seoDescription = officeDescription(office.slug, latestDate, decisions, approved, refused)
+      || `The ${office.name} ${isSnapshot ? 'snapshot' : 'file'} for ${latest} lists ${decisions.toLocaleString('en-IE')} decisions: ${approved.toLocaleString('en-IE')} approved and ${refused.toLocaleString('en-IE')} refused. Not an approval rate.`;
+    html = html.replace(/<title>[\s\S]*?<\/title>/i, `<title>${escapeHtml(seoTitle)}</title>`);
+    html = replaceMetaContent(html, 'property="og:title"', seoTitle);
+    html = replaceMetaContent(html, 'name="twitter:title"', seoTitle);
+    html = replaceMetaContent(html, 'name="description"', seoDescription);
+    html = replaceMetaContent(html, 'property="og:description"', seoDescription);
+    html = replaceMetaContent(html, 'name="twitter:description"', seoDescription);
+
+    const latestSource = reportSource(office, office).href;
+    if (latestSource) {
+      html = html.replace(
+        /(<a[^>]*data-office="source-file"[^>]*href=")[^"]*(")/i,
+        (match, open, close) => open + latestSource.replace(/"/g, '&quot;') + close,
+      );
+    }
+    // The page changes when its own file is successfully read, not when the
+    // shared pipeline last ran. Using the manifest's build date let Beijing
+    // claim 21 Nov on a page whose visible last check was 18 Nov.
+    const modifiedAt = canonical
+      ? String(canonical.last_success_at || canonical.checked_at || canonical.report_date || '').slice(0, 10)
+      : String(office.as_of || office.fetched_at || office.report_date || '').slice(0, 10);
+    if (modifiedAt) {
+      html = html.replace(/"dateModified":\s*"\d{4}-\d{2}-\d{2}"/g, `"dateModified": "${modifiedAt}"`);
+    }
+    fs.writeFileSync(pagePath, html);
+  }
+  console.log('Office pages: injected latest manifest data.');
+}
+
+/** The homepage's compact latest-report block. One newest dated permalink per
+ *  office plus one link to the newest quality-gated date page, outside the
+ *  hydrating dashboard so both stay in the initial HTML for readers and
+ *  crawlers. */
+export function injectHomeLatestReports(options = {}) {
+  const assetsRoot = path.resolve(options.assetsRootDir || assetsRootDir);
+  const dist = path.resolve(options.distDir || distDir);
+  const pagePath = path.resolve(dist, 'index.html');
+  if (!fs.existsSync(pagePath)) return;
+
+  const manifestPath = path.resolve(assetsRoot, 'data', 'data_manifest.json');
+  let manifest;
+  try {
+    manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
+  } catch {
+    console.warn('Warning: data_manifest.json is not valid JSON; keeping homepage latest-report fallbacks');
+    return;
+  }
+  if (!Array.isArray(manifest.offices) || !manifest.offices.length) return;
+
+  const reports = loadReportArchive(assetsRoot);
+  const decisionDates = reports && reports.offices
+    ? [...new Set(Object.values(reports.offices).flatMap((entries) =>
+        (Array.isArray(entries) ? entries : [])
+          .map((entry) => String(entry && entry.report_date || '').slice(0, 10))
+          .filter((date) => /^\d{4}-\d{2}-\d{2}$/.test(date)),
+      ))].sort((a, b) => b.localeCompare(a))
+    : [];
+  // A report date does not always have a date page: weekends and days below
+  // the quality threshold are deliberately absent. Link only what this build
+  // emitted, just as the office report rows do.
+  const latestDecisionDate = decisionDates.find((date) =>
+    fs.existsSync(path.resolve(dist, 'decisions', `${date}.html`)),
+  );
+  const rows = manifest.offices.map((office) => {
+    const slug = String(office.slug || '');
+    const name = String(office.name || slug);
+    if (!slug || !name) return '';
+    const entries = reports && reports.offices && Array.isArray(reports.offices[slug])
+      ? reports.offices[slug]
+      : [];
+    const dates = entries
+      .map((entry) => String(entry && entry.report_date || '').slice(0, 10))
+      .filter((date) => /^\d{4}-\d{2}-\d{2}$/.test(date))
+      .sort((a, b) => b.localeCompare(a));
+    // Only link a permalink this build actually emitted; otherwise the office
+    // page is still useful and the row must not become a 404.
+    const latest = dates.find((date) =>
+      fs.existsSync(path.resolve(dist, 'reports', slug, `${date}.html`)));
+    const reportLink = latest
+      ? `<a class="latest-official-report" href="/reports/${escapeHtml(slug)}/${latest}"><strong>${escapeHtml(name)}</strong> <time datetime="${latest}">${escapeHtml(longDate(latest))}</time></a>`
+      : `<span class="latest-official-report"><strong>${escapeHtml(name)}</strong> <span class="latest-official-missing">No dated report page yet</span></span>`;
+    return `<li data-latest-office="${escapeHtml(slug)}">${reportLink}</li>`;
+  }).filter(Boolean);
+
+  if (!rows.length) return;
+  const html = fs.readFileSync(pagePath, 'utf8');
+  let updated = html.replace(
+    /(<ul[^>]*data-latest-official-list[^>]*>)[\s\S]*?(<\/ul>)/i,
+    `$1\n        ${rows.join('\n        ')}\n      $2`,
+  );
+  if (latestDecisionDate) {
+    const decisionLink = `<a data-latest-decision-link href="/decisions/${latestDecisionDate}">Newest decision page — ${escapeHtml(longDate(latestDecisionDate))}</a>`;
+    updated = updated.replace(
+      /<a[^>]*data-latest-decision-link[^>]*>[\s\S]*?<\/a>/i,
+      decisionLink,
+    );
+  }
+  if (updated === html) return;
+  fs.writeFileSync(pagePath, updated);
+  console.log(`Homepage latest reports: ${rows.length} office links; newest decision: ${latestDecisionDate || 'none'}.`);
+}
+
+/** Homepage office cards: the six descriptive anchors already exist, and this
+ *  adds the one fact a reader deciding where to click needs - the size and date
+ *  of that office's latest published file. Built from freshness.json so the
+ *  card cannot disagree with the office page's own header. */
+export function injectHomeOfficeCards(options = {}) {
+  const assetsRoot = path.resolve(options.assetsRootDir || assetsRootDir);
+  const dist = path.resolve(options.distDir || distDir);
+  const pagePath = path.resolve(dist, 'index.html');
+  if (!fs.existsSync(pagePath)) return;
+  const freshness = loadFreshness(assetsRoot);
+  if (!freshness.offices.length) return;
+  let html = fs.readFileSync(pagePath, 'utf8');
+  let changed = 0;
+  for (const office of freshness.offices) {
+    if (!office || !office.slug) continue;
+    const route = `/${office.slug}-visa-decisions`;
+    if (!fs.existsSync(path.resolve(dist, `${office.slug}-visa-decisions.html`))) continue;
+    const decisions = Number(office.decisions) || 0;
+    const date = String(office.report_date || '').slice(0, 10);
+    if (!decisions || !/^\d{4}-\d{2}-\d{2}$/.test(date)) continue;
+    const label = office.snapshot ? 'snapshot' : 'file';
+    const stat = `${decisions.toLocaleString('en-IE')} decisions in the ${longDate(date)} ${label}`;
+    // The anchor already carries the stat span after the first build, so the
+    // pattern has to accept an existing one. Requiring the anchor to end right
+    // after the country span is what froze every card at its 24 November value:
+    // the second build could no longer match, and the old numbers stayed.
+    const pattern = new RegExp(
+      `(<li><a href="${route.replace(/[/-]/g, (char) => `\\${char}`)}"><strong>([^<]+)</strong><span>([^<]*)</span>)` +
+      `(?:<span class="office-directory-stat">[^<]*</span>)?(</a></li>)`,
+    );
+    if (!pattern.test(html)) continue;
+    html = html.replace(pattern, (match, open, name, countries, close) =>
+      `${open}<span class="office-directory-stat">${escapeHtml(stat)}</span>${close}`);
+    changed += 1;
+  }
+  if (!changed) return;
+  fs.writeFileSync(pagePath, html);
+  console.log(`Homepage office cards: ${changed} latest-file counts.`);
+}
+
+export function searchWindowText(office) {
+  const from = String(office.search_from || '').slice(0, 10);
+  const through = String(office.search_through || '').slice(0, 10);
+  if (!from) return 'Latest file only';
+  const range = through && through !== from
+    ? `${longDate(from)} to ${longDate(through)}`
+    : longDate(from);
+  return office.search_scope ? `${range} (${office.search_scope})` : range;
+}
+
+/** The status page's static latest-report table. Kept separate from the
+ *  JavaScript coverage table so a no-JS reader still gets the six offices and
+ *  one internal link to each office page. */
+// Social previews had a picture but no alt text on most static pages. Add one
+// from the page title so every OG image has a description, and mirror it for
+// Twitter where that image tag exists.
+export function injectSocialImageAlt(distDir) {
+  let changed = 0;
+  for (const entry of fs.readdirSync(distDir)) {
+    if (!entry.endsWith('.html')) continue;
+    const file = path.join(distDir, entry);
+    const html = fs.readFileSync(file, 'utf8');
+    if (!/property="og:image"/.test(html) || /property="og:image:alt"/.test(html)) continue;
+    const title = ((html.match(/<title>([\s\S]*?)<\/title>/) || [])[1] || 'Irish Visa Decision Tracker').trim();
+    const alt = escapeHtml(title);
+    let next = html.replace(/(<meta property="og:image"[^>]*>)/i, `$1\n<meta property="og:image:alt" content="${alt}">`);
+    if (/name="twitter:image"/.test(next) && !/name="twitter:image:alt"/.test(next)) {
+      next = next.replace(/(<meta name="twitter:image"[^>]*>)/i, `$1\n<meta name="twitter:image:alt" content="${alt}">`);
+    }
+    fs.writeFileSync(file, next);
+    changed++;
+  }
+  return changed;
+}
+
+export function injectLatestReports(options = {}) {
+  const assetsRoot = path.resolve(options.assetsRootDir || assetsRootDir);
+  const dist = path.resolve(options.distDir || distDir);
+  const pagePath = path.resolve(dist, 'status.html');
+  if (!fs.existsSync(pagePath)) return;
+  const freshness = loadFreshness(assetsRoot);
+  if (!freshness.offices.length) return;
+  const rows = freshness.offices.map((office) => {
+    const decisions = Number(office.decisions) || 0;
+    const approved = Number(office.approved) || 0;
+    const rate = decisions ? `${((approved / decisions) * 100).toFixed(1)}%` : '—';
+    const statusLabel = office.status === 'error' ? "Source unavailable" :
+      office.overdue ? 'Report overdue' : (office.status_label || 'Published');
+    const statusClass = office.status_tone ? ` is-${office.status_tone}` : '';
+    const statusTitle = office.status === 'error'
+      ? office.warning_at_build
+      : office.snapshot ? 'This office publishes a live snapshot, not a dated report.'
+        : office.warning_at_build;
+    const reportDate = String(office.report_date || '').slice(0, 10);
+    const officialThrough = String(office.official_data_through || office.report_date || '').slice(0, 10);
+    const observedThrough = String(office.observed_data_through || '').slice(0, 10);
+    const successAt = office.last_success_at || office.checked_at || '';
+    const attemptAt = office.last_attempt_at || freshness.generated_at || successAt;
+    const ageNote = [office.age_label_at_build, office.due_short_label].filter(Boolean).join(' · ');
+    const observationNote = observedThrough && officialThrough && observedThrough > officialThrough
+      ? `<br><span class="small-note" data-observation="tracker">Tracker observed through ${escapeHtml(longDate(observedThrough))} — not in this official file</span>`
+      : '';
+    const reportLabel = reportDate ? escapeHtml(longDate(reportDate)) : '';
+    const missing = ' A decision published after that may not appear in a search yet.';
+    let impact;
+    if (office.status === 'error') {
+      impact = `The ${office.name} source was unavailable at the last check.` +
+        (reportLabel ? ` The latest official report is ${reportLabel}.` : '') + missing;
+    } else if (office.overdue) {
+      impact = `The ${office.name} report is overdue` +
+        (office.due_at ? ` (expected since ${escapeHtml(longDate(office.due_at))})` : '') + '.' +
+        (reportLabel ? ` The latest official report is ${reportLabel}.` : '') + missing;
+    } else if (office.stale) {
+      impact = `The latest ${office.name} report is ${escapeHtml(office.age_label || 'older than expected')}.` +
+        (reportLabel ? ` It is dated ${reportLabel}.` : '') + missing;
+    } else if (office.snapshot) {
+      impact = 'Live snapshot. A search covers the latest published list.';
+    } else {
+      impact = 'Current. A search covers the latest official report.';
+    }
+    const lag = office.observation_lag;
+    const lagText = lag && lag.sample_size
+      ? `Median ${lag.median_days} day${lag.median_days === 1 ? '' : 's'} (range ${lag.min_days}–${lag.max_days}; ${lag.sample_size} report${lag.sample_size === 1 ? '' : 's'})`
+      : 'Not enough observations yet';
+    const timeCell = (value, label) => value
+      ? `<td data-label="${label}">${timeHTML(value)}</td>`
+      : `<td data-label="${label}">—</td>`;
+    return `<tr data-freshness-slug="${office.slug}" data-freshness-view="status">` +
+      `<td><a href="/${office.slug}-visa-decisions"><strong>${escapeHtml(office.name)}</strong></a> ` +
+      `<button type="button" class="small-note" data-office-alerts="${office.slug}" ` +
+      `aria-label="${escapeHtml(officeUpdateLabel(office.name))}" hidden>Get updates</button><br>` +
+      `<span class="status-pill${statusClass}" data-freshness-status${statusTitle ? ` title="${escapeHtml(statusTitle)}"` : ''}>${escapeHtml(statusLabel)}</span></td>` +
+      `<td data-label="What this means for your search"><span data-freshness-impact>${escapeHtml(impact)}</span>` +
+      (ageNote ? `<br><span class="small-note" data-freshness-age>${escapeHtml(ageNote)}</span>` : '') + `</td>` +
+      `<td data-label="Latest official report">${reportDate ? `<time datetime="${reportDate}">${escapeHtml(longDate(reportDate))}</time>` : '—'}${observationNote}</td>` +
+      timeCell(successAt, 'Last office file check') +
+      `<td data-label="Details"><details><summary>Provenance and counts</summary><dl class="status-details">` +
+      `<dt>Official data through</dt><dd>${officialThrough ? escapeHtml(longDate(officialThrough)) : '—'}</dd>` +
+      `<dt>Last office file check</dt><dd>${successAt ? timeHTML(successAt) : '—'}</dd>` +
+      `<dt>Last attempt</dt><dd>${attemptAt ? timeHTML(attemptAt) : '—'}</dd>` +
+      `<dt>Decisions in report</dt><dd>${decisions.toLocaleString('en-IE')}</dd>` +
+      `<dt>Approved share</dt><dd>${rate}</dd>` +
+      `<dt>Searchable in tracker</dt><dd>${escapeHtml(searchWindowText(office))}</dd>` +
+      (office.capture_mode === 'saved-page'
+        ? `<dt>Capture</dt><dd>Official page saved by a person; the tracker made no live request</dd>`
+        : '') +
+      `<dt>Observation lag</dt><dd>${escapeHtml(lagText)}</dd></dl></details></td></tr>`;
+  }).join('\n            ');
+  const page = fs.readFileSync(pagePath, 'utf8');
+  const tablePattern = /(<tbody[^>]*data-latest-reports[^>]*>)([\s\S]*?)(<\/tbody>)/i;
+  const table = page.match(tablePattern);
+  // Rebuilding identical rows does not generate a new table, so keep the stamp:
+  // a no-op build must leave the page byte-identical instead of dirtying it.
+  const previousStamp = (page.match(/<time[^>]*id="latest-reports-generated"[^>]*datetime="([^"]+)"/i) || [])[1] || '';
+  const unchanged = Boolean(table) && table[2] === rows;
+  let html = table ? page.replace(tablePattern, `$1${rows}$3`) : page;
+  // The table is assembled now, not when the scraper last ran. Keep the build
+  // time distinct from the manifest/pipeline timestamp.
+  const generatedAt = unchanged && previousStamp ? previousStamp : new Date().toISOString();
+  if (generatedAt) {
+    html = html.replace(
+      /<time[^>]*id="latest-reports-generated"[^>]*>[\s\S]*?<\/time>/i,
+      `<time id="latest-reports-generated" datetime="${escapeHtml(generatedAt)}" data-iv-time="${escapeHtml(generatedAt)}" data-iv-time-format="full">${escapeHtml(checkedStamp(generatedAt))}</time>`,
+    );
+  }
+  fs.writeFileSync(pagePath, html);
+}
+
+/** Write the one canonical official report-date / data-through / checked line
+ *  into each office page. A tracker observation, when newer, is appended as a
+ *  separate labelled sentence so it is never paired with the official count. */
+/** The exact history/footer blocks the build injects into the status page. */
+export function statusFreshnessBlocks(freshness = loadFreshness(assetsRootDir)) {
+  return { history: freshnessHistoryHTML(freshness), footer: freshnessFooterHTML(freshness) };
+}
+
+export function injectOfficeFreshness(options = {}) {
+  const assetsRoot = path.resolve(options.assetsRootDir || assetsRootDir);
+  const dist = path.resolve(options.distDir || distDir);
+  const freshness = loadFreshness(assetsRoot);
+  for (const office of freshness.offices) {
+    const pagePath = path.resolve(dist, `${office.slug}-visa-decisions.html`);
+    if (!fs.existsSync(pagePath)) continue;
+    const statusClass = office.status_tone ? ` is-${office.status_tone}` : '';
+    const summary = escapeHtml(office.summary_at_build).replace(
+      `checked ${escapeHtml(office.checked_label)}`,
+      office.checked_at ? `checked ${timeHTML(office.checked_at)}` : `checked ${escapeHtml(office.checked_label)}`,
+    );
+    const block = `<p class="office-freshness" data-freshness="${office.slug}">` +
+      `<span class="freshness-chip${statusClass}">${escapeHtml(office.status_label)}</span> ` +
+      `${summary}` +
+      (office.observation_note ? ` <span class="office-freshness-observation">${escapeHtml(office.observation_note)}</span>` : '') +
+      (office.search_from ? ` <span class="office-freshness-search">A search matches ${escapeHtml(searchWindowText(office))}.</span>` : '') +
+      (office.last_attempt_at ? ` <span class="office-freshness-attempt">Last attempt ${timeHTML(office.last_attempt_at)}</span>` : '') +
+      (office.warning_at_build ? ` <span class="office-freshness-warning">${escapeHtml(office.warning_at_build)}</span>` : '') +
+      `</p>`;
+    let html = fs.readFileSync(pagePath, 'utf8').replace(
+      new RegExp(`(<p[^>]*class="office-freshness"[^>]*data-freshness="${office.slug}"[^>]*>)[\\s\\S]*?(<\\/p>)`, 'i'),
+      block,
+    );
+    // The office page is generated by tools/build/office-pages.mjs, which runs on the
+    // data refresh rather than every deploy. Add the publication-subscription
+    // link here so it appears even between those regenerations.
+    const alertsLabel = escapeHtml(`Get ${office.name} publication updates on Telegram`);
+    const alertsLink = `<button type="button" class="btn secondary" data-office-alerts="${office.slug}" aria-label="${alertsLabel}" hidden>` +
+      `Get ${escapeHtml(office.name)} publication updates</button>`;
+    const alertsButton = new RegExp(`(<button[^>]*data-office-alerts="${office.slug}"[^>]*)(>)`, 'i');
+    html = html.replace(alertsButton, (match, open, close) =>
+      `${open.replace(/\saria-label="[^"]*"/i, '')} aria-label="${alertsLabel}"${close}`);
+    html = html.replace(/(<p class="office-actions">)([\s\S]*?)(<\/p>)/i, (match, open, inner, close) =>
+      inner.includes('data-office-alerts') ? match : `${open}${inner}${alertsLink}${close}`);
+    fs.writeFileSync(pagePath, html);
+  }
+  const statusPath = path.resolve(dist, 'status.html');
+  if (fs.existsSync(statusPath)) {
+    let html = fs.readFileSync(statusPath, 'utf8');
+    const history = freshnessHistoryHTML(freshness);
+    const footer = freshnessFooterHTML(freshness);
+    html = html.replace(
+      /(<!-- freshness-history:start -->)[\s\S]*?(<!-- freshness-history:end -->)/i,
+      `$1${history}$2`,
+    );
+    html = html.replace(
+      /(<!-- freshness-footer:start -->)[\s\S]*?(<!-- freshness-footer:end -->)/i,
+      `$1${footer}$2`,
+    );
+    fs.writeFileSync(statusPath, html);
+    // Keep the committed source page current as well. Tests read the source
+    // tree locally; before this the root status.html kept an old build's
+    // timestamps and the freshness test failed with a stale-page mismatch.
+    const sourceStatus = path.resolve(assetsRoot, 'status.html');
+    if (sourceStatus !== statusPath && fs.existsSync(sourceStatus)) {
+      let source = fs.readFileSync(sourceStatus, 'utf8');
+      source = source.replace(
+        /(<!-- freshness-history:start -->)[\s\S]*?(<!-- freshness-history:end -->)/i,
+        `$1${history}$2`,
+      );
+      source = source.replace(
+        /(<!-- freshness-footer:start -->)[\s\S]*?(<!-- freshness-footer:end -->)/i,
+        `$1${footer}$2`,
+      );
+      fs.writeFileSync(sourceStatus, source);
+    }
+    // Render from the data-anchored snapshot, not today's clock: status.html
+    // is committed, so a build that ages a stream by itself would dirty it.
+    // Both helpers read the data directory, not the repository root: pointed at
+    // the root they find no rows, every stream loses its verified read, and the
+    // page shows Stamp 1G as "No successful check" while the monitor passes on
+    // the same data.
+    const streamData = path.join(assetsRoot, 'data');
+    injectStreamsSection(dist, loadStreamFreshness(streamData, reliabilityAsOf(streamData)));
+  }
+  console.log('Office pages: injected canonical freshness lines.');
+}
+
+export function writeContentDatesModule() {
+  const source = path.resolve(assetsRootDir, 'data', 'content-dates.json');
+  const target = path.resolve(rootDir, 'functions', '_lib/content/_content-dates.js');
+  if (!fs.existsSync(source)) return;
+  let payload;
+  try {
+    payload = JSON.parse(fs.readFileSync(source, 'utf8'));
+  } catch {
+    console.warn('Warning: content-dates.json is not valid JSON; keeping the agent-doc dates');
+    return;
+  }
+  const labels = {};
+  for (const [route, date] of Object.entries(payload.pages || {})) {
+    const label = longDate(date);
+    if (label) labels[route] = label;
+  }
+  const body = '// Generated by tools/build/deploy-pages.mjs from data/content-dates.json.\n' +
+    '// Do not edit by hand; edit the JSON and rebuild.\n' +
+    `export const CONTENT_DATES = ${JSON.stringify(labels, null, 2)};\n`;
+  writeFileIfChanged(target, body);
+}
+
+export function injectDailyToday(options = {}) {
+  const assetsRoot = path.resolve(options.assetsRootDir || assetsRootDir);
+  const dist = path.resolve(options.distDir || distDir);
+  const decisionsPath = path.resolve(assetsRoot, 'data', 'visa_decisions.json');
+  const pagePath = path.resolve(dist, 'daily-summaries.html');
+  if (!fs.existsSync(decisionsPath) || !fs.existsSync(pagePath)) return;
+  let rows;
+  try {
+    rows = JSON.parse(fs.readFileSync(decisionsPath, 'utf8'));
+  } catch {
+    return;
+  }
+  if (!Array.isArray(rows) || !rows.length) return;
+  // Notice rows such as "NO_FILE_2026-11-21" are closures, not tracker
+  // observations. Counting one as the latest observed day made the page claim
+  // rows on a day the embassy was closed.
+  const decisionRows = rows.filter((row) => Array.isArray(row) &&
+    /^(approved|refused)$/i.test(String(row[2] || '').trim()));
+  const byDate = summarizeDecisions(decisionRows);
+  if (!byDate.size) return;
+  // The latest published New Delhi day is the official report date, not the
+  // newest tracker row: the 20 Nov rows are a partial day that is not in the
+  // 19 Nov file, and calling them "latest published" contradicted every other
+  // surface on the site.
+  const freshness = loadFreshness(assetsRoot);
+  const newDelhi = freshness.bySlug['new-delhi'];
+  const cutoff = String(newDelhi?.report_date || '').slice(0, 10);
+  const eligibleDates = [...byDate.keys()].filter((date) => !cutoff || date <= cutoff).sort();
+  const latest = eligibleDates[eligibleDates.length - 1];
+  if (!latest) return;
+  const allDates = [...byDate.keys()].sort();
+  const observed = allDates[allDates.length - 1] || latest;
+  const official = cutoff || latest;
+  const observedCopy = observed > official
+    ? `${longDate(observed)} (partial observation; not in the official file)`
+    : longDate(observed);
+  const checkedAt = String(newDelhi?.last_success_at || freshness.generated_at || '');
+  const checkedLabel = newDelhi?.last_success_label || checkedStamp(checkedAt) || longDate(checkedAt);
+  let html = fs.readFileSync(pagePath, 'utf8');
+  html = html.replace(
+    /(<time[^>]*id="visa-as-of"[^>]*datetime=")[^"]*(">)[\s\S]*?(<\/time>)/i,
+    `$1${official}$2${longDate(official)}$3`,
+  );
+  html = html.replace(
+    /(<span[^>]*id="visa-observed"[^>]*>)[\s\S]*?(<\/span>)/i,
+    `$1${observedCopy}$2`,
+  );
+  if (checkedAt) {
+    html = html.replace(
+      /(<time[^>]*id="visa-checked"[^>]*datetime=")[^"]*(">)[\s\S]*?(<\/time>)/i,
+      `$1${checkedAt}$2${checkedLabel}$3`,
+    );
+  }
+  html = html.replace(
+    /(<span[^>]*id="visa-status"[^>]*>)[\s\S]*?(<\/span>)/i,
+    `$1${escapeHtml(newDelhi?.status_label || 'OK')}$2`,
+  );
+  fs.writeFileSync(pagePath, html);
+  console.log(`Daily summary: official file ${official}; latest observation ${observed}.`);
+}
+

@@ -29,8 +29,8 @@ requesting indexing as a batch.
    - Tabs: Queries, Pages. Export each as CSV.
 2. **Run the review helper.**
    ```bash
-   node tools/search-console-review.mjs --file queries.csv
-   node tools/search-console-review.mjs --file queries.csv --json > review.json
+   node tools/search/search-console-review.mjs --file queries.csv
+   node tools/search/search-console-review.mjs --file queries.csv --json > review.json
    ```
    It surfaces high-impression/low-CTR queries, striking-distance queries
    (positions 5–20) and country/office terms.
@@ -42,8 +42,8 @@ requesting indexing as a batch.
 
    To classify the export against the existing pages:
    ```bash
-   node tools/query-page-map.mjs --file queries.csv
-   node tools/query-page-map.mjs --file queries.csv --write
+   node tools/search/query-page-map.mjs --file queries.csv
+   node tools/search/query-page-map.mjs --file queries.csv --write
    ```
 
    `--write` creates `data/query-page-map.json` with the query metrics, the
@@ -144,7 +144,7 @@ URL Inspection would refresh the old origin.
 ## Bing and IndexNow
 
 Google ignores IndexNow; Bing, Copilot and Yandex use it. The deploy workflow
-runs `tools/indexnow.mjs --send --changed` after a successful deploy, using the
+runs `tools/search/indexnow.mjs --send --changed` after a successful deploy, using the
 public key file `5ba7cee4d0b7816bb7950443892c3b7d.txt`. The set covers home,
 status, reports, monthly report, open data, the six office pages, Help, Daily
 summaries and the today page; it is rebuilt from the latest data and generated
@@ -163,14 +163,14 @@ empty cache so a cold cache does not resend all 120 URLs. `--send` without
 `npm run build`:
 
 ```bash
-node tools/indexnow.mjs --dry-run --changed
+node tools/search/indexnow.mjs --dry-run --changed
 ```
 
 The deploy workflow does this automatically. For a deliberate one-off subset,
 combine `--only` with the normal state-backed run:
 
 ```bash
-node tools/indexnow.mjs --send --only=irish-visa-decisions-today,help
+node tools/search/indexnow.mjs --send --only=irish-visa-decisions-today,help
 ```
 
 `--only` accepts route paths, `.html` names or absolute URLs and intersects
@@ -382,7 +382,7 @@ property yet:
 2. Refresh the Google and Bing inspection sample. Record `Unknown` or
    `Not exposed` rather than turning a missing API field into zero.
 3. Count submitted URLs from the live `sitemap.xml`, not from an old seed.
-4. Run `node tools/coverage-dashboard.mjs --html=/tmp/search-coverage.html`; it
+4. Run `node tools/data/coverage-dashboard.mjs --html=/tmp/search-coverage.html`; it
    preserves the scorecard, writes the JSON snapshot and a self-contained
    dashboard you can open locally.
 5. Commit `data/search-coverage.json` only. The workflow uploads the dashboard
@@ -391,7 +391,7 @@ property yet:
 
 ## Split sitemaps (per-family diagnostics)
 
-The build still assembles one URL list, then `tools/sitemap-index.mjs` writes four
+The build still assembles one URL list, then `tools/build/sitemap-index.mjs` writes four
 family sitemaps and turns `/sitemap.xml` into a sitemap index:
 
 | File | Contents |
@@ -412,7 +412,7 @@ diagnostic. It does not by itself make Google crawl anything; links and content
 do that.
 
 The build refuses to finish if a child sitemap is missing
-(`tools/audit-discovery.mjs`), and `npm run audit:bots` fetches every child so a
+(`tools/qa/audit-discovery.mjs`), and `npm run audit:bots` fetches every child so a
 wrong content type or a 404 is caught before it reaches an index.
 
 ## Link reclamation
@@ -668,7 +668,7 @@ not a submission error.
 **Source and live now agree at 153 URLs.** The committed `sitemap.xml` is the
 pre-split list, so the build prunes it before publishing:
 
-- `tools/sitemap-lastmod.mjs` now drops any route that `_redirects` answers with
+- `tools/build/sitemap-lastmod.mjs` now drops any route that `_redirects` answers with
   a 301 or 302 — 18 entries, mostly retired guide and per-office subpages whose
   old `.html` file was still on disk, which is what kept re-adding them.
 - It also drops any route whose page was never emitted. Six stale Dublin report
@@ -677,7 +677,7 @@ pre-split list, so the build prunes it before publishing:
   from the report hub and linked from no HTML page, so the files were deleted on
   6 December instead of listing them.
 
-Do not hand-edit `sitemap.xml`; run `node tools/sitemap-lastmod.mjs --write` so the
+Do not hand-edit `sitemap.xml`; run `node tools/build/sitemap-lastmod.mjs --write` so the
 lastmod map stays authoritative. Do not resubmit the five entries while they are
 pending: recheck `isPending`/`lastDownloaded` with the API on 2026-12-19 and record
 the result here.
@@ -723,6 +723,6 @@ without average position dropping by more than two places.
 The 69 report pages now use `{office} Ireland Visa Decisions — {date} — Approved and Refused`,
 with the date shortened to `3 Dec 2026`. The previous long-date suffix pushed
 42 titles to 71–75 characters; the new titles are 64–69 characters, retain the
-approved/refused query words, and give `node tools/seo-audit.mjs` no title length
+approved/refused query words, and give `node tools/qa/seo-audit.mjs` no title length
 warnings. This is built locally but not deployed; the live report pages keep
 the old titles until the next production deploy.

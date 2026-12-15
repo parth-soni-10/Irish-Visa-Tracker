@@ -29,7 +29,7 @@ test('the admin token is verified unused and the rotation procedure is recorded'
   const doc = read('docs/security/token-rotation.md');
   assert.match(doc, /ADMIN_DASHBOARD_TOKEN/);
   assert.match(doc, /no route/i);
-  assert.match(doc, /tools\/token-audit\.mjs/);
+  assert.match(doc, /tools\/qa\/token-audit\.mjs/);
   assert.match(doc, /explicit authorization/);
 });
 

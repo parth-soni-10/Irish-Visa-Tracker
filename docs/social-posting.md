@@ -1,6 +1,6 @@
 # Bluesky and Mastodon posting
 
-`tools/social-post.mjs` turns the latest office file into one short post. It is
+`tools/ops/social-post.mjs` turns the latest office file into one short post. It is
 dry-run by default and sends only when `--send` is passed and the platform
 credentials exist.
 
@@ -24,9 +24,9 @@ runs.
 To post a different file or test the copy:
 
 ```bash
-node tools/social-post.mjs                 # dry run
-node tools/social-post.mjs --send          # send to both configured platforms
-node tools/social-post.mjs --platform=bluesky --send
+node tools/ops/social-post.mjs                 # dry run
+node tools/ops/social-post.mjs --send          # send to both configured platforms
+node tools/ops/social-post.mjs --platform=bluesky --send
 ```
 
 ## Content rules

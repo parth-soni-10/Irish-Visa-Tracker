@@ -16,7 +16,7 @@ office handles a country — from the published country-to-office coverage.
 
 ## Gate
 
-`tools/country-pages.mjs` emits a page only when
+`tools/build/country-pages.mjs` emits a page only when
 `data/country-coverage.json` contains an **official** per-country aggregate
 with at least 50 rows for that country. The synthetic training set is ignored.
 Today the file does not exist, so the generator writes
@@ -26,7 +26,7 @@ When a source starts publishing nationality:
 
 1. Put the aggregate in `data/country-coverage.json` with `country`,
    `decisions`, `approved`, `refused` and a source reference.
-2. Run `node tools/country-pages.mjs --write`.
+2. Run `node tools/build/country-pages.mjs --write`.
 3. Generate the pages, add them to the sitemap and link them from
    `/find-my-office`.
 4. Only then write country-specific copy, and cite the aggregate that differs.

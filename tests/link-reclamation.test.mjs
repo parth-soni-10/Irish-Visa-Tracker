@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { auditMentions, classifyMention } from "../tools/link-reclamation.mjs";
+import { auditMentions, classifyMention } from "../tools/qa/link-reclamation.mjs";
 
 const SITE = "https://irishvisaupdatetracker.pages.dev";
 

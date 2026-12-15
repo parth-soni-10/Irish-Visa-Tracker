@@ -15,7 +15,7 @@ const read = (relative) => fs.readFileSync(path.join(ROOT, relative), 'utf8');
 
 test("the build writes well-formed inline stylesheet hashes for every inlined page (+2 more)", async () => {
   await (async () => {
-  const module = read('functions/_csp-inline-style.js');
+  const module = read('functions/_lib/http/_csp-inline-style.js');
   const match = module.match(/INLINE_STYLE_SHA256S = (\[[^\]]*\])/);
   assert.ok(match, 'the generated module exports INLINE_STYLE_SHA256S');
   const hashes = JSON.parse(match[1]);
@@ -25,8 +25,8 @@ test("the build writes well-formed inline stylesheet hashes for every inlined pa
   }
 })();
   await (async () => {
-  const router = read('functions/_router.js');
-  assert.match(router, /import \{ INLINE_STYLE_SHA256S \} from '\.\/_csp-inline-style\.js'/);
+  const router = read('functions/_lib/core/_router-shared.js');
+  assert.match(router, /import \{ INLINE_STYLE_SHA256S \} from '\.\.\/http\/_csp-inline-style\.js'/);
   assert.match(
     router,
     /INLINE_STYLE_SHA256S\.map\(\(hash\) => ` '\$\{hash\}'`\)\.join\(""\)/,
@@ -35,14 +35,14 @@ test("the build writes well-formed inline stylesheet hashes for every inlined pa
   assert.doesNotMatch(router, /style-src-elem 'self' 'unsafe-inline'/);
 })();
   await (async () => {
-  const build = read('tools/deploy-pages.mjs');
+  const build = read('tools/build/deploy-assets.mjs');
   assert.match(build, /\.replace\(\/\\r\\n\?\/g, '\\n'\)/, 'CRLF from a Windows checkout would change the hash');
 })();
 });
 
 
 test("the built _headers policy carries the inline style hashes", async () => {
-  const { withInlineStyleHashes } = await import('../tools/csp-headers.mjs');
+  const { withInlineStyleHashes } = await import('../tools/build/csp-headers.mjs');
   const policy = "Content-Security-Policy: default-src 'none'; style-src 'self'; style-src-elem 'self'; font-src 'self'";
   const one = withInlineStyleHashes(policy, ['sha256-aaa', 'sha256-bbb']);
   assert.match(one, /style-src-elem 'self' 'sha256-aaa' 'sha256-bbb'/, 'both inlined sheets are allowed');
@@ -50,7 +50,7 @@ test("the built _headers policy carries the inline style hashes", async () => {
   assert.equal(withInlineStyleHashes(one, ['sha256-aaa', 'sha256-bbb']), one, 'a rebuild must not extend the list');
   assert.equal(withInlineStyleHashes(policy, []), policy, 'no hashes leaves the policy untouched');
 
-  const build = fs.readFileSync(new URL('../tools/deploy-pages.mjs', import.meta.url), 'utf8');
+  const build = fs.readFileSync(new URL('../tools/build/deploy-pages.mjs', import.meta.url), 'utf8');
   assert.ok(
     build.includes('allowInlineStylesInHeaders(inlineHashes)'),
     'the build writes the hashes into the served _headers file'

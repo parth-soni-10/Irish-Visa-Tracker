@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { runCanary } from '../tools/deploy-canary.mjs';
+import { runCanary } from '../tools/build/deploy-canary.mjs';
 
 function fakeFetch(routes) {
   return async (url) => {

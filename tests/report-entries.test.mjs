@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { distinctReports, reportSignature } from '../tools/report-entries.mjs';
+import { distinctReports, reportSignature } from '../tools/build/report-entries.mjs';
 
 const entry = (report_date, decisions, source_file = 'https://example.test/report') => ({
   report_date,

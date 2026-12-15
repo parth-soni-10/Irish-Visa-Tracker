@@ -16,7 +16,7 @@ import {
   handleTelegramStart,
   handleTelegramWebhook,
   handleTelegramLinkStatus
-} from '../functions/telegram.js';
+} from '../functions/_lib/telegram/telegram.js';
 
 const env = { TELEGRAM_BOT_TOKEN: '123:abc' };
 

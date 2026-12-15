@@ -4,7 +4,7 @@ import os from "node:os";
 import path from "node:path";
 import { test } from "node:test";
 
-import { sitemapFamily, splitSitemap } from "../tools/sitemap-index.mjs";
+import { sitemapFamily, splitSitemap } from "../tools/build/sitemap-index.mjs";
 
 const SITE = "https://irishvisaupdatetracker.pages.dev";
 

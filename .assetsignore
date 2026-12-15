@@ -61,5 +61,8 @@ perf/
 # Raw source files are committed for audit/replay, not served by the site.
 data/source-artifacts/
 
+# Dated decision-history backups are repository data, not site assets.
+docs/backups/
+
 # Generated accessibility audit output.
 accessibility-report.md

@@ -74,10 +74,14 @@
   --bp-muted: oklch(51% 0.07 255);
   --bp-rule: oklch(84% 0.024 244);
   --bp-rule-2: oklch(68% 0.045 250);
-  --bp-cover: oklch(28.5% 0.105 256);
-  --bp-cover-2: oklch(23.5% 0.105 256);
-  --bp-cover-ink: oklch(98% 0.005 240);
-  --bp-cover-muted: oklch(81% 0.035 246);
+  /* The cover family is sRGB, not oklch(). The colours are the same, but the
+     axe gate mis-reads an oklch() pair: it reported this card's 7.9:1 text as
+     failing on one viewport, once per run. Name the measured values so every
+     audit reads what a reader sees. */
+  --bp-cover: #00285c;
+  --bp-cover-2: #001a4e;
+  --bp-cover-ink: #f5f9fb;
+  --bp-cover-muted: #afc4d7;
   --bp-cover-rule: oklch(90% 0.025 245 / 0.32);
   --bp-cover-rule-2: oklch(90% 0.025 245 / 0.58);
   --bp-accent: oklch(35% 0.105 256);
@@ -135,10 +139,10 @@ html[data-theme='dark'] {
   --bp-muted: oklch(72% 0.04 248);
   --bp-rule: oklch(36% 0.05 254);
   --bp-rule-2: oklch(58% 0.07 250);
-  --bp-cover: oklch(14% 0.05 256);
-  --bp-cover-2: oklch(11% 0.04 256);
-  --bp-cover-ink: oklch(97% 0.01 240);
-  --bp-cover-muted: oklch(80% 0.035 246);
+  --bp-cover: #00081d;
+  --bp-cover-2: #000412;
+  --bp-cover-ink: #eff6fb;
+  --bp-cover-muted: #acc1d3;
   --bp-cover-rule: oklch(90% 0.025 245 / 0.28);
   --bp-cover-rule-2: oklch(90% 0.025 245 / 0.5);
   --bp-accent: oklch(84% 0.09 245);
@@ -405,12 +409,6 @@ time {
 .sitebar-mobile > summary::-webkit-details-marker {
   display: none;
 }
-.sitebar-mobile-bars,
-.sitebar-mobile-bars::before,
-.sitebar-mobile-bars::after {
-  background: currentColor;
-  border-radius: 0;
-}
 .sitebar-mobile-title {
   margin: 10px 10px 4px;
   /* The mobile sheet sits on pale paper, not the dark cover. The cover-muted
@@ -601,25 +599,6 @@ time {
   line-height: 1.4;
   text-transform: uppercase;
 }
-.sitebar-footer-col ul {
-  display: grid;
-  gap: 8px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.sitebar-footer-col a {
-  color: color-mix(in oklab, var(--bp-cover-ink) 74%, var(--bp-cover));
-  font-family: var(--bp-font-body);
-  font-size: 12px;
-  line-height: 1.4;
-  text-decoration: none;
-}
-.sitebar-footer-col a:hover {
-  color: var(--bp-cover-ink);
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
 .sitebar-footer-bottom {
   display: flex;
   align-items: baseline;
@@ -658,15 +637,11 @@ time {
   .sitebar-footer-brand {
     grid-column: 1 / -1;
   }
-}
-@media (max-width: 760px) {
+}@media (max-width: 760px){
   .sitebar-footer-inner {
     grid-template-columns: 1fr;
     gap: 24px;
     padding: 32px 18px 22px;
-  }
-  .sitebar-footer-col:last-child {
-    display: block;
   }
   .sitebar-footer-bottom {
     padding: 16px 18px 18px;
@@ -679,22 +654,10 @@ time {
   .sitebar-footer-bottom {
     font-size: 12px;
   }
-  .sitebar-footer-col ul { gap: 0; }
-  .sitebar-footer-col a {
-    display: inline-flex;
-    align-items: center;
-    min-height: 44px;
-    padding-block: 8px;
-  }
   .sitebar-pref-button { min-height: 44px; }
-}
-@media (max-width: 480px) {
+}@media (max-width: 480px){
   .sitebar-footer-inner {
     grid-template-columns: 1fr;
-  }
-  .sitebar-footer-col:last-child ul {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 8px 16px;
   }
   .sitebar-footer-bottom {
     display: block;
@@ -821,7 +784,7 @@ time {
   border: 0;
   color: var(--bp-cover-muted);
   font-family: var(--bp-font-mono);
-  font-size: 10.5px;
+  font-size: 13px;
   line-height: 1.55;
 }
 .bp-page-cover .page-lede,
@@ -831,6 +794,56 @@ time {
   color: var(--bp-cover-muted);
   font-size: clamp(1rem, 1.35vw, 1.17rem);
   line-height: 1.58;
+}
+/* The refusal-rate block sits on the dark cover, so it uses the cover ink
+   instead of the page ink its status cards inherit elsewhere. */
+.bp-page-cover .office-refusal {
+  max-width: 1080px;
+  margin: 26px 0 4px;
+  color: var(--bp-cover-ink);
+}
+.bp-page-cover .office-refusal > h2 {
+  margin: 0;
+  color: var(--bp-cover-muted);
+  font-family: var(--bp-font-mono);
+  font-size: 10.5px;
+  font-weight: 400;
+  letter-spacing: 0.035em;
+  line-height: 1.4;
+  text-transform: uppercase;
+}
+.bp-page-cover .office-refusal .status-grid {
+  margin: 10px 0 12px;
+  border-color: var(--bp-cover-rule);
+}
+.bp-page-cover .office-refusal .status-card {
+  min-height: 0;
+  padding: 10px 16px 10px 0;
+  border-right-color: var(--bp-cover-rule);
+}
+.bp-page-cover .office-refusal .status-card + .status-card { padding-left: 16px; }
+.bp-page-cover .office-refusal .status-kicker,
+.bp-page-cover .office-refusal .status-card span:last-child {
+  color: var(--bp-cover-muted);
+}
+.bp-page-cover .office-refusal .status-card strong {
+  color: var(--bp-cover-ink);
+  font-family: var(--bp-font-display);
+  font-size: clamp(1.4rem, 2.2vw, 1.9rem);
+}
+.bp-page-cover .office-refusal .small-note {
+  max-width: 80ch;
+  margin: 8px 0 0;
+  color: var(--bp-cover-muted);
+}
+@media (max-width: 700px) {
+  /* Two columns keep all four figures inside the first screen on a phone. */
+  .bp-page-cover .office-refusal .status-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .bp-page-cover .office-refusal .status-card:nth-child(2n) { border-right: 0; }
+  .bp-page-cover .office-refusal .status-card:nth-child(3) { padding-left: 0; }
+  .bp-page-cover .office-refusal .status-card strong { font-size: 1.3rem; }
 }
 .bp-page-cover .note {
   max-width: 80ch;
@@ -979,7 +992,7 @@ time {
 .page .small-note,
 .small-note {
   color: var(--bp-muted);
-  font-size: 12px;
+  font-size: 13px;
   line-height: 1.55;
 }
 .page .page-nav {
@@ -1460,6 +1473,21 @@ html[data-theme="dark"] .status-pill.is-warn {
   scrollbar-width: thin;
   scrollbar-color: var(--bp-rule-2) transparent;
 }
+/* The html/body clip stops a reader scrolling sideways, but Chrome still
+   reports the width of a wide table through the un-clipped main box, and the
+   QA sweep reads body.scrollWidth: /embed measured a 602px body at a 375px
+   viewport because of it. Clip the reading column as well. */
+.page {
+  overflow-x: clip;
+}
+
+/* The copyable badge snippet is long by nature. It scrolls inside its own card
+   so the page body never grows wider than a phone viewport. */
+.embed-code {
+  max-width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
 /* The wrapper is a keyboard-scrollable region; it needs a visible ring. */
 .table-wrap:focus-visible,
 .compare-table-wrap:focus-visible {
@@ -1471,6 +1499,24 @@ html[data-theme="dark"] .status-pill.is-warn {
 }
 .table-wrap table.meta-table {
   min-width: 0;
+}
+/* The newest office list opens the page with four short columns. It must read
+   on a 390px phone without panning, so it opts out of the 560px register
+   minimum and divides the row evenly instead. */
+.table-wrap table.latest-list-table {
+  min-width: 0;
+  table-layout: fixed;
+}
+@media (max-width: 640px) {
+  .page .office-table.latest-list-table th,
+  .page .office-table.latest-list-table td {
+    padding: 10px 6px;
+    font-size: 11.5px;
+  }
+  .page .office-table.latest-list-table thead th {
+    font-size: 9.5px;
+    letter-spacing: 0.02em;
+  }
 }
 .page .office-table,
 .compare-table,
@@ -1871,28 +1917,6 @@ main.wrap .office-table tbody tr:nth-child(even) > * { background: var(--bp-pape
   color: var(--bp-cover-2);
   text-decoration-color: currentColor;
 }
-#visa-dash .back-btn {
-  display: block;
-  max-width: 1080px;
-  margin: 0 auto;
-  padding: 20px 0 0;
-  border: 0;
-  background: transparent;
-  color: var(--bp-muted);
-  font-family: var(--bp-font-mono);
-  font-size: 10.5px;
-  font-weight: 400;
-  text-align: left;
-  text-transform: uppercase;
-  letter-spacing: 0.03em;
-  cursor: pointer;
-}
-#visa-dash .back-btn:hover {
-  color: var(--bp-accent);
-  text-decoration: underline;
-  text-underline-offset: 3px;
-  background: transparent;
-}
 #visa-dash .page-title-block:not(.landing-wrap) {
   padding: 30px 0 8px;
 }
@@ -1917,7 +1941,7 @@ main.wrap .office-table tbody tr:nth-child(even) > * { background: var(--bp-pape
   margin: 10px 0 0;
   color: var(--bp-muted);
   font-family: var(--bp-font-mono);
-  font-size: 10.5px;
+  font-size: 13px;
   line-height: 1.5;
 }
 /* The tracker skeleton's placeholder meta is one line; the settled meta names
@@ -2034,9 +2058,11 @@ main.wrap .office-table tbody tr:nth-child(even) > * { background: var(--bp-pape
   box-shadow: none;
 }
 #visa-dash .bp-home-cover .landing-search .searchbar svg {
-  width: 17px;
-  height: 17px;
-  flex: 0 0 auto;
+  /* One 18px inline icon size across the site, on the text baseline. */
+  width: 18px;
+  height: 18px;
+  flex: 0 0 18px;
+  vertical-align: -0.2em;
   color: var(--bp-muted);
 }
 #visa-dash .bp-home-cover .landing-search .searchbar input {
@@ -2180,13 +2206,6 @@ main.wrap .office-table tbody tr:nth-child(even) > * { background: var(--bp-pape
 }
 #visa-dash .bp-home-cover .landing-freshness.is-warn {
   color: var(--bp-pending);
-}
-#visa-dash .bp-signal {
-  width: 6px;
-  height: 6px;
-  flex: 0 0 auto;
-  background: var(--bp-cover-muted);
-  border-radius: 50%;
 }
 
 /* The three tracker entries become one register, with the visa lead block
@@ -2396,6 +2415,7 @@ main.wrap .office-table tbody tr:nth-child(even) > * { background: var(--bp-pape
 }
 
 #visa-dash .landing-alert-line {
+  box-sizing: border-box;
   width: 100%;
   max-width: 1176px;
   margin: 24px auto 0;
@@ -2731,6 +2751,7 @@ main.wrap .office-table tbody tr:nth-child(even) > * { background: var(--bp-pape
 /* The dashboard registers use the shared card in the base rule above; only
    their width and rhythm differ here. */
 #visa-dash .table-wrap {
+  box-sizing: border-box;
   max-width: 1080px;
   margin: 18px auto;
 }
@@ -2981,6 +3002,21 @@ main.wrap .office-table tbody tr:nth-child(even) > * { background: var(--bp-pape
   #visa-dash .site-freshness {
     min-height: 73px;
   }
+  /* Give the warning sentence the full row. The count badge and chevron move
+     to a second row instead of squeezing the sentence into one word per line. */
+  #visa-dash .site-freshness-details > summary {
+    flex-wrap: wrap;
+    row-gap: 2px;
+  }
+  #visa-dash .site-freshness-details > summary strong {
+    flex: 1 1 100%;
+  }
+  #visa-dash .site-freshness-count {
+    margin-left: 0;
+  }
+  #visa-dash .site-freshness-details > summary::after {
+    margin-left: auto;
+  }
 }
 #visa-dash .site-freshness.is-unavailable {
   border-color: color-mix(in oklab, var(--bp-pending) 45%, transparent);
@@ -3102,10 +3138,6 @@ main.wrap .office-table tbody tr:nth-child(even) > * { background: var(--bp-pape
 #visa-dash .heat-2 { background: color-mix(in oklab, var(--bp-accent) 42%, transparent); }
 #visa-dash .heat-3 { background: color-mix(in oklab, var(--bp-accent) 68%, transparent); }
 #visa-dash .heat-4 { background: var(--bp-accent); }
-#visa-dash .accent,
-#visa-dash .text-green {
-  color: var(--bp-accent);
-}
 
 /* The monthly report has its own sheet; align its header and controls with
    the cover while leaving the report tables to their existing script. */
@@ -3478,7 +3510,11 @@ main.wrap .story-summary {
     font-size: 15px;
     line-height: 1.5;
   }
-  .bp-page-cover .page-meta,
+  .bp-page-cover .page-meta {
+    margin-top: 10px;
+    font-size: 13px;
+    line-height: 1.45;
+  }
   .bp-page-cover .note {
     margin-top: 10px;
     font-size: 12px;
@@ -3602,12 +3638,8 @@ main.wrap .story-summary {
   .notfound-search-row button {
     width: 100%;
   }
-}
-@media (max-width: 380px) {
+}@media (max-width: 380px){
   .sitebar-footer-inner {
-    grid-template-columns: 1fr;
-  }
-  .sitebar-footer-col:last-child ul {
     grid-template-columns: 1fr;
   }
   #visa-dash .bp-home-cover h1 {
@@ -3648,25 +3680,6 @@ main.wrap .story-summary {
 .sitebar :focus-visible,
 .sitebar-footer :focus-visible {
   outline-color: var(--bp-cover-ink);
-}
-
-/* Tracker workspaces share the cover language too. The back control and the
-   title block are consecutive direct children, so together they form one
-   full-bleed cover above the working paper. The landing screen is excluded
-   because it already has .bp-home-cover. */
-#visa-dash > .back-btn {
-  width: 100vw;
-  max-width: none;
-  margin-left: calc(50% - 50vw);
-  margin-right: 0;
-  padding: 22px max(18px, calc((100vw - var(--bp-container)) / 2 + 32px)) 0;
-  border: 0;
-  background: var(--bp-cover);
-  color: var(--bp-cover-muted);
-}
-#visa-dash > .back-btn:hover {
-  background: var(--bp-cover);
-  color: var(--bp-cover-ink);
 }
 #visa-dash > .page-title-block:not(.landing-wrap) {
   position: relative;
@@ -3711,16 +3724,12 @@ main.wrap .story-summary {
   margin-top: 14px;
   color: var(--bp-cover-muted);
   font-family: var(--bp-font-mono);
-  font-size: 10.5px;
+  font-size: 13px;
   line-height: 1.55;
 }
 #visa-dash > .page-title-block:not(.landing-wrap) .page-meta a {
   color: var(--bp-cover-ink);
-}
-@media (max-width: 760px) {
-  #visa-dash > .back-btn {
-    padding: 16px 18px 0;
-  }
+}@media (max-width: 760px){
   #visa-dash > .page-title-block:not(.landing-wrap) {
     padding: 4px 18px 34px;
   }
@@ -3765,10 +3774,6 @@ main.wrap .story-summary {
   color: inherit;
   font-family: var(--bp-font-mono);
   font-size: inherit;
-}
-#visa-dash > .back-btn:focus-visible {
-  outline-color: var(--bp-cover-ink);
-  outline-offset: -4px;
 }
 
 /* Monthly report controls follow the same square, ink-on-paper controls. */
@@ -4410,11 +4415,9 @@ body.home-page #visa-dash .bp-home-cover .landing-freshness.is-warn::before {
   main th,
   main dt,
   main dd,
-  main .page-meta,
   main .page-kicker,
   main .note,
   main .note2,
-  main .small-note,
   main .status-metric-label,
   main .status-pill,
   main .office-directory-stat,
@@ -4432,8 +4435,8 @@ body.home-page #visa-dash .bp-home-cover .landing-freshness.is-warn::before {
      selectors (".status-page .status-table details summary", ".page
      .office-table time"). This floor is the one place that has to win on a
      phone, so it wins outright rather than by matching each selector. */
-  main :is(time, caption, th, dt, dd, summary, code, .page-meta, .page-kicker,
-    .note, .note2, .small-note, .status-metric-label, .status-metric > span,
+  main :is(time, caption, th, dt, dd, summary, code, .page-kicker,
+    .note, .note2, .status-metric-label, .status-metric > span,
     .status-pill, .office-directory-stat, .tracker-meta, .tracker-cta,
     .queue-lag-sub, .breadcrumbs, .breadcrumbs a, .page-nav, .page-nav a,
     .page-data-freshness, .page-data-freshness a, .month-nav a,
@@ -4650,4 +4653,833 @@ body #visa-dash .site-freshness {
     padding: 14px 16px;
   }
   body #visa-dash .site-freshness { padding: 10px 14px; }
+}
+
+/* ---- 44px tap targets that must outrank the component defaults ---------
+ *
+ * The homepage reset at `.latest-official-more a` forces `display: inline`
+ * with zero height, and `.btn` resolves to 42px on the office pages. Both sit
+ * later in this sheet than the earlier tap-target blocks, so the phone rule
+ * needs the extra specificity to actually apply. Measured at 390x844.
+ */
+@media (max-width: 760px) {
+  body.home-page .latest-official-more > a,
+  body.home-page .office-directory-more > a,
+  body.home-page #visa-dash .landing-freshness a,
+  body.home-page .static-alert > a,
+  body .office-actions > a,
+  body .office-actions > a.btn,
+  body .office-actions > button,
+  body .feed-links > a,
+  body .feed-links > a.btn,
+  body .office-decisions-controls > a,
+  body .office-decisions-controls > button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    padding-block: 6px;
+  }
+}
+
+/* One 18px inline icon, last word. blueprint.css sets the brand mark to 22px
+ * after site-chrome.css, and the hero search glyph resolves to 17px, so the
+ * single-size rule lives here where it outranks both. */
+.sitebar .brand img,
+.sitebar-footer .brand img {
+  width: 18px;
+  height: 18px;
+  flex: 0 0 18px;
+  align-self: center;
+}
+#visa-dash .searchbar > svg,
+#visa-dash .landing-search svg,
+#visa-dash .bp-home-cover .searchbar svg {
+  width: 18px;
+  height: 18px;
+  flex: 0 0 18px;
+  vertical-align: -0.2em;
+}
+
+/* --------------------------------------------------------------------------
+   Phone-first chrome (2026-12-11)
+   One sticky header line, one shared stamp, one four-item bottom bar. These
+   rules come last so they win over the older two-row shell above.
+   -------------------------------------------------------------------------- */
+.sitebar { position: sticky; top: 0; z-index: 90; }
+.sitebar-inner {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  width: 100%;
+  max-width: var(--bp-container);
+  min-height: 56px;
+  margin: 0 auto;
+  padding: 6px var(--bp-gutter);
+  gap: 12px;
+}
+.sitebar .brand { flex: 0 0 auto; min-height: 44px; }
+.brand-short { display: none; }
+.sitebar-date {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 0 auto;
+  color: var(--bp-cover-muted);
+  font-family: var(--bp-font-mono);
+  font-size: 11px;
+  line-height: 1.2;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.sitebar-date time { color: var(--bp-cover-ink); font-weight: 600; }
+.sitebar-date-label { opacity: 0.75; }
+.sitebar-nav {
+  display: flex;
+  flex-wrap: nowrap;
+  width: auto;
+  margin: 0 0 0 auto;
+  padding: 0;
+  gap: 0;
+  border-top: 0;
+}
+.sitebar-nav > a,
+.sitebar-more > summary,
+.sitebar-prefs > summary {
+  min-height: 44px;
+  padding: 10px 11px;
+  font-size: 12px;
+}
+.sitebar-menu { display: none; position: relative; margin-left: 0; }
+.sitebar-menu > summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 8px 10px;
+  border: 1px solid var(--bp-cover-rule-2);
+  background: transparent;
+  color: var(--bp-cover-ink);
+  font: 500 12px/1.2 var(--bp-font-body);
+  list-style: none;
+  cursor: pointer;
+}
+.sitebar-menu > summary::-webkit-details-marker { display: none; }
+.sitebar-menu > summary:focus-visible { outline: 2px solid var(--bp-cover-ink); outline-offset: -3px; }
+.sitebar-menu-bars {
+  position: relative;
+  display: inline-block;
+  width: 16px;
+  height: 2px;
+  background: currentColor;
+}
+.sitebar-menu-bars::before,
+.sitebar-menu-bars::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  width: 16px;
+  height: 2px;
+  background: currentColor;
+}
+.sitebar-menu-bars::before { top: -5px; }
+.sitebar-menu-bars::after { top: 5px; }
+.sitebar-menu:not([open]) > .sitebar-menu-panel { display: none; }
+.sitebar-menu-panel { max-height: 72dvh; overflow-y: auto; overscroll-behavior: contain; }
+.sitebar-menu-panel > a {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+}
+
+.iv-stamp {
+  margin: 0;
+  padding: 7px var(--bp-gutter);
+  border-bottom: 1px solid var(--bp-rule);
+  background: var(--bp-paper);
+  color: var(--bp-muted);
+  font: 400 12px/1.4 var(--bp-font-body);
+  text-align: center;
+}
+.iv-stamp time { color: var(--bp-ink-soft); font-weight: 600; }
+.iv-stamp-label {
+  color: var(--bp-ink-soft);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.mobile-tabbar { display: none; }
+
+@media (max-width: 960px) {
+  .sitebar-nav { display: none; }
+  .sitebar-menu { display: block; margin-left: 0; }
+  .sitebar-date { margin-left: auto; }
+  .brand-full { display: none; }
+  .brand-short { display: inline; }
+  .sitebar-menu-panel {
+    position: fixed;
+    top: auto;
+    right: 0;
+    bottom: calc(56px + env(safe-area-inset-bottom));
+    left: 0;
+    min-width: 0;
+    max-height: 72dvh;
+    padding: 10px 14px calc(18px + env(safe-area-inset-bottom));
+    border-radius: 12px 12px 0 0;
+    border-bottom: 1px solid var(--bp-rule-2);
+  }
+  .mobile-tabbar {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    position: fixed;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 95;
+    padding: 0 4px env(safe-area-inset-bottom);
+    border-top: 1px solid var(--bp-rule);
+    background: var(--bp-paper);
+  }
+  .mobile-tabbar a {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 56px;
+    padding: 6px 2px;
+    color: var(--bp-ink-soft);
+    font: 500 11.5px/1.2 var(--bp-font-body);
+    text-align: center;
+    text-decoration: none;
+  }
+  .mobile-tabbar a[aria-current='page'] {
+    color: var(--bp-ink);
+    font-weight: 700;
+    box-shadow: inset 0 2px 0 var(--bp-ink);
+  }
+  body { padding-bottom: calc(56px + env(safe-area-inset-bottom)); }
+}
+
+@media (max-width: 360px) {
+  .sitebar-inner { gap: 8px; padding: 6px 12px; }
+  .sitebar-date-label { display: none; }
+  .sitebar-menu-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .sitebar-menu > summary { padding: 8px 12px; }
+}
+
+/* Footer: one compact block and one "All pages" sheet. */
+.sitebar-footer-inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 16px 24px;
+  max-width: var(--bp-container);
+  padding: 24px var(--bp-gutter);
+}
+.sitebar-footer-brand { flex: 1 1 240px; min-width: 0; }
+.sitebar-allpages { margin-left: auto; }
+.sitebar-allpages > summary {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 10px 14px;
+  border: 1px solid var(--bp-rule-2);
+  color: var(--bp-ink);
+  font: 600 13px/1.2 var(--bp-font-body);
+  list-style: none;
+  cursor: pointer;
+}
+.sitebar-allpages > summary::-webkit-details-marker { display: none; }
+.sitebar-allpages > summary:focus-visible { outline: 2px solid var(--bp-ink); outline-offset: 2px; }
+.sitebar-allpages-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px 24px;
+  margin-top: 12px;
+  width: 100%;
+}
+.sitebar-allpages-grid a {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--bp-ink-soft);
+  font: 400 13px/1.35 var(--bp-font-body);
+  text-decoration: none;
+}
+.sitebar-allpages-grid a:hover { color: var(--bp-ink); text-decoration: underline; }
+.sitebar-allpages-grid a:focus-visible { outline: 2px solid var(--bp-ink); outline-offset: 2px; }
+.sitebar-footer-bottom { padding-bottom: calc(16px + env(safe-area-inset-bottom)); }
+@media (max-width: 760px) {
+  .sitebar-footer-inner { display: block; padding: 20px var(--bp-gutter); }
+  .sitebar-allpages { margin-top: 14px; }
+  .sitebar-allpages-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .sitebar-footer-bottom { flex-direction: column; align-items: flex-start; }
+}
+
+/* Phone base rules: no sideways scroll, 16px body copy, forms stay at 16px
+   so iOS does not zoom when a field receives focus. */
+html, body { max-width: 100%; overflow-x: clip; }
+@supports not (overflow: clip) { html, body { overflow-x: hidden; } }
+@media (max-width: 760px) {
+  body { font-size: 16px; }
+  input, select, textarea, button { font-size: 16px; }
+  .btn, .office-chips a, .sitebar-allpages a, .sitebar-menu-panel a { min-height: 44px; }
+}
+
+/* Phone-only search dock for the six office pages. The cover keeps the full
+   form on wide screens; on a phone this line and chip rail stay under the
+   sticky header so a long decision table never hides the search box. */
+.office-dock { display: none; }
+@media (max-width: 760px) {
+  .office-dock {
+    display: block;
+    position: sticky;
+    top: 56px;
+    z-index: 70;
+    /* The page gutter is 18px on a phone, so a -24px bleed pushed the dock
+       6px past each viewport edge. overflow-x: clip hid the scroll, but the
+       document still measured 6px wider than the screen. Match the gutter. */
+    margin: 0 -18px;
+    padding: 8px 18px;
+    border-bottom: 1px solid var(--bp-rule);
+    background: var(--bp-paper);
+  }
+  .office-dock-form { display: flex; gap: 8px; align-items: stretch; }
+  .office-dock-form input {
+    flex: 1 1 auto;
+    min-width: 0;
+    min-height: 44px;
+    padding: 8px 10px;
+    border: 1px solid var(--bp-form-rule);
+    border-radius: 8px;
+    background: var(--bp-paper);
+    color: var(--bp-ink);
+    font-size: 16px;
+  }
+  .office-dock-form input:focus-visible { outline: 2px solid var(--bp-ink); outline-offset: 2px; }
+  .office-dock-form .btn { flex: 0 0 auto; min-height: 44px; }
+  .office-chips {
+    display: flex;
+    gap: 6px;
+    margin: 8px -18px 0;
+    padding: 0 18px 2px;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+  }
+  .office-chips::-webkit-scrollbar { display: none; }
+  .office-chips a {
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 6px 12px;
+    border: 1px solid var(--bp-rule-2);
+    border-radius: 999px;
+    background: var(--bp-paper);
+    color: var(--bp-ink-soft);
+    font: 500 13px/1.2 var(--bp-font-body);
+    text-decoration: none;
+  }
+  .office-chips a[aria-current='page'] {
+    border-color: var(--bp-ink);
+    background: var(--bp-ink);
+    color: var(--bp-paper);
+    font-weight: 600;
+  }
+}
+
+/* Phone reading size: body paragraphs and list items stay at 16px. Labels,
+   kickers, metadata and small notes keep their smaller size on purpose. */
+@media (max-width: 760px) {
+  .page-lede,
+  .page > p:not(.page-kicker):not(.page-meta):not(.small-note),
+  .page section p:not(.small-note),
+  .page li,
+  .static-fallback p,
+  .static-answer li { font-size: 16px; }
+}
+
+/* Footer contrast is not deferred: the footer can paint before the late sheet. */
+html .sitebar-footer {
+  background: var(--bp-cover-2, #001a4e);
+  color: var(--bp-cover-ink, #f8fbff);
+}
+html .sitebar-footer .brand,
+html .sitebar-footer .sitebar-allpages > summary,
+html .sitebar-footer-bottom a {
+  color: var(--bp-cover-ink, #f8fbff);
+}
+html .sitebar-footer .sitebar-allpages > summary {
+  border-color: var(--bp-cover-rule-2, rgba(255, 255, 255, 0.35));
+}
+html .sitebar-footer-brand > p,
+html .sitebar-footer-bottom,
+html .sitebar-allpages-grid a {
+  color: var(--bp-cover-muted, #c9d6e5);
+}
+html .sitebar-allpages-grid a:hover { color: var(--bp-cover-ink, #f8fbff); }
+
+/* The office dock now sits after the cover. */
+@media (max-width: 760px) {
+  .office-dock {
+    margin: 18px -18px 0;
+    padding: 8px 18px;
+    box-shadow: 0 1px 0 rgba(0, 0, 0, 0.06);
+  }
+  .office-chips a {
+    background: var(--bp-paper);
+    color: var(--bp-ink-soft);
+  }
+  .office-chips a[aria-current='page'] {
+    background: var(--bp-ink);
+    color: var(--bp-paper);
+  }
+}
+
+/* Phone targets that the panel CSS missed, and the search stays one line. */
+@media (max-width: 760px) {
+  button,
+  select,
+  input:not([type='checkbox']):not([type='radio']):not([type='hidden']) {
+    min-height: 44px;
+  }
+  .latest-official-more a,
+  .office-directory-more a,
+  .page-nav a,
+  .home-task-strip a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+  #visa-dash .landing-search { flex-wrap: nowrap; }
+  #visa-dash .landing-search-number { flex: 1 1 auto; min-width: 0; }
+  #visa-dash .landing-search .btn {
+    flex: 0 0 auto;
+    padding-left: 12px;
+    padding-right: 12px;
+    font-size: 13px;
+  }
+  #visa-dash .home-today {
+    padding: 9px 11px;
+    background: var(--surface);
+    color: var(--ink);
+    font-size: 16px;
+    line-height: 1.4;
+  }
+  #visa-dash .home-today .static-summary { color: var(--ink); }
+  #visa-dash .home-today .static-newest { color: var(--ink-soft); font-size: 13px; }
+  #visa-dash .home-today a { color: var(--green-text); }
+  #visa-dash .home-today-label { color: var(--green-text); }
+  #visa-dash .bp-home-cover h1 { font-size: 30px; line-height: 1.08; }
+  #visa-dash .bp-home-cover { padding-top: 22px; }
+  #visa-dash .page-task { font-size: 16px; }
+  #visa-dash .bp-home-meta .landing-search-hint { font-size: 14px; line-height: 1.5; }
+  .page .page-lede { font-size: 16px; }
+  .office-freshness { font-size: 14px; line-height: 1.45; }
+  .btn { min-height: 44px; }
+  summary { min-height: 44px; }
+  #visa-dash .small-note,
+  #visa-dash .page .small-note,
+  .page .small-note { font-size: 13px; }
+}
+
+/* Final phone polish: every standalone control reaches 44px and the header
+   menu keeps an explicit dark background so axe can read its contrast. */
+.sitebar-menu > summary {
+  background: #001a4e;
+  color: #f8fbff;
+  border-color: rgba(255, 255, 255, 0.4);
+}
+@media (max-width: 760px) {
+  .sitebar .brand,
+  .sitebar-footer .brand { min-height: 44px; }
+  .page .btn,
+  #visa-dash .btn,
+  #visa-dash .landing-foot a,
+  .download-menu > summary,
+  #visa-dash .download-menu > summary { min-height: 44px; }
+  .page select { min-height: 44px; }
+  .bp-page-cover .office-freshness { font-size: 14px; line-height: 1.5; }
+  .bp-home-cover .page-task { font-size: 16px; }
+  #visa-dash .bp-home-cover .landing-search-hint { font-size: 14px; line-height: 1.5; }
+}
+/* Dark-mode contrast: a few surfaces used the dark ink on a dark fill. */
+html[data-theme='dark'] .office-dock-form .btn.primary {
+  border-color: #86efac;
+  background: #86efac;
+  color: #071221;
+}
+/* Two ids, so the dashboard's `#visa-dash .btn` dark rule cannot repaint this
+   button's background green under the dark text and drop it to 3.4:1. */
+html[data-theme='dark'] #visa-dash #case-watch-save {
+  border-color: #86efac;
+  background: #86efac;
+  color: #071221;
+}
+html[data-theme='dark'] #visa-dash .results-table tr.is-today td,
+html[data-theme='dark'] #visa-dash .results-table tr.is-today th {
+  background: #16324f;
+  color: #f4f8fc;
+}
+html[data-theme='dark'] #visa-dash .results-table .mono,
+html[data-theme='dark'] #visa-dash .results-table time {
+  color: #f4f8fc;
+}
+
+/* Phone reading text: every main paragraph and list item is 16px. Metadata
+   labels (kicker, byline, section labels) keep their smaller treatment. */
+@media (max-width: 760px) {
+  main p:not(.page-kicker):not(.page-meta):not(.home-today-label):not(.sitebar-date),
+  main li { font-size: 16px; line-height: 1.55; }
+  #visa-dash .latest-official-more a { min-height: 48px; }
+  #visa-dash .tracker-breadcrumbs a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+  #visa-dash .download-menu > summary {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+  }
+}
+
+@media (max-width: 760px) {
+  body.home-page #visa-dash .landing-alert-line a,
+  body.home-page #visa-dash .landing-overview-head a,
+  body.home-page #visa-dash .latest-official-more a,
+  body.home-page #visa-dash .office-directory-more a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+  #visa-dash .landing-search-hint,
+  #visa-dash .landing-freshness,
+  #visa-dash .home-lookup-coverage { font-size: 16px; line-height: 1.5; }
+  .latest-official p,
+  .office-directory p,
+  .latest-official-more,
+  .office-directory-more { font-size: 16px; line-height: 1.55; }
+}
+
+/* Secondary copy keeps the same 16px reading size on a phone; only labels
+   (kicker, section label, header date) stay smaller. */
+@media (max-width: 760px) {
+  .note2,
+  .case-watch-privacy,
+  .page-meta,
+  .office-freshness,
+  .small-note,
+  .static-newest,
+  .landing-freshness,
+  .landing-search-hint,
+  .home-lookup-coverage { font-size: 16px; line-height: 1.5; }
+}
+
+@media (max-width: 760px) {
+  .page .page-meta,
+  .page .small-note,
+  .bp-page-cover .office-freshness,
+  .page .office-freshness,
+  .case-watch .case-watch-privacy,
+  #visa-dash .note2 { font-size: 16px; line-height: 1.5; }
+}
+
+@media (max-width: 760px) {
+  .page-meta,
+  .small-note,
+  .office-freshness,
+  .case-watch-privacy,
+  .note2,
+  .static-newest,
+  .landing-search-hint,
+  .landing-freshness,
+  .home-lookup-coverage { font-size: 16px !important; line-height: 1.5; }
+}
+
+@media (max-width: 360px) {
+  .sitebar .brand { gap: 6px; font-size: 11px; }
+  .sitebar .brand span { font-size: 11px; letter-spacing: -0.03em; white-space: nowrap; }
+  .sitebar .brand img { width: 18px; height: 18px; }
+  .sitebar-date { font-size: 10px; gap: 4px; }
+  .sitebar-menu > summary { padding: 8px 9px; }
+}
+
+/* These selectors are more specific than the older mobile brand rule, which
+   can arrive in the deferred sheet after the inline first-paint rules. */
+@media (max-width: 360px) {
+  html .sitebar .brand { gap: 6px; font-size: 11px; }
+  html .sitebar .brand span {
+    font-size: 11px;
+    letter-spacing: -0.03em;
+    white-space: nowrap;
+  }
+  html .sitebar .brand img { width: 18px; height: 18px; }
+  html .sitebar-date { font-size: 10px; gap: 4px; }
+  html .sitebar-menu > summary { padding: 8px 9px; }
+}
+
+/* "When will I hear" pages. One shared answer block, one date form and one
+   plain output grid. They reuse the dossier paper, rules and button styles. */
+.when-answer {
+  margin: 24px 0;
+  padding: 18px 18px 20px;
+  border: 1px solid var(--bp-rule-2);
+  border-left: 5px solid var(--bp-cover);
+  background: var(--bp-paper-2);
+}
+.when-answer h2 { margin-top: 0; }
+.when-figure {
+  margin: 0 0 8px;
+  color: var(--bp-ink);
+  font-family: var(--bp-font-display);
+  font-size: clamp(1.7rem, 5vw, 2.3rem);
+  font-weight: 600;
+  line-height: 1.05;
+}
+.when-figure span {
+  color: var(--bp-muted);
+  font-family: var(--bp-font-body);
+  font-size: 1rem;
+  font-weight: 400;
+  line-height: 1.4;
+}
+.when-form > label {
+  color: var(--bp-ink);
+  font-family: var(--bp-font-body);
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+}
+.when-form .office-search-row { flex-wrap: wrap; }
+.when-form > label + .office-search-row { margin-bottom: 12px; }
+.when-form select {
+  flex: 1 1 220px;
+  min-width: 0;
+  min-height: 46px;
+  padding: 10px 12px;
+  border: 1px solid var(--bp-form-rule);
+  border-radius: 0;
+  background: var(--bp-form);
+  color: var(--bp-ink);
+  font-family: var(--bp-font-body);
+  font-size: 16px;
+}
+.when-form select:focus-visible {
+  outline: 2px solid var(--bp-accent);
+  outline-offset: 2px;
+}
+/* The row turns into a column on a phone. Without this, the 220px flex basis
+   becomes the select's height instead of its width. */
+@media (max-width: 760px) {
+  .when-form select { flex: 0 0 auto; width: 100%; }
+}
+.when-form input[type="date"] {
+  flex: 1 1 220px;
+  min-width: 0;
+  min-height: 46px;
+  padding: 10px 12px;
+  border: 1px solid var(--bp-form-rule);
+  border-radius: 0;
+  background: var(--bp-form);
+  color: var(--bp-ink);
+  font-family: var(--bp-font-body);
+  font-size: 16px;
+}
+.when-form input[type="date"]:focus-visible {
+  outline: 2px solid var(--bp-accent);
+  outline-offset: 2px;
+}
+.when-result {
+  margin-top: 12px;
+  padding: 14px 16px;
+  border-left: 4px solid var(--bp-accent);
+  background: var(--bp-wash);
+  color: var(--bp-ink);
+}
+.when-result p { margin: 4px 0; }
+.when-result strong {
+  display: block;
+  margin-bottom: 4px;
+  font-family: var(--bp-font-display);
+  font-size: 1.25rem;
+  line-height: 1.25;
+}
+.when-result .when-result-note {
+  display: block;
+  margin-top: 6px;
+  color: var(--bp-ink-soft);
+  font-size: 16px;
+  line-height: 1.5;
+}
+.when-facts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0;
+  margin: 18px 0 14px;
+  border-top: 1px solid var(--bp-ink);
+  border-bottom: 1px solid var(--bp-ink);
+}
+.when-fact {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-height: 112px;
+  padding: 14px 16px;
+  border-right: 1px solid var(--bp-rule);
+}
+.when-fact:last-child { border-right: 0; }
+.when-fact strong {
+  color: var(--bp-ink);
+  font-family: var(--bp-font-display);
+  font-size: clamp(1.4rem, 4vw, 1.9rem);
+  line-height: 1.05;
+}
+.when-fact > span:last-child { color: var(--bp-muted); font-size: 16px; line-height: 1.4; }
+.office-when {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
+  margin: 18px 0 6px;
+}
+@media (max-width: 520px) {
+  .when-facts { grid-template-columns: 1fr; }
+  .when-fact { min-height: 0; border-right: 0; border-bottom: 1px solid var(--bp-rule); }
+  .when-fact:last-child { border-bottom: 0; }
+  .when-form input[type="date"] { flex: 0 0 auto; width: 100%; height: 46px; }
+  .when-form .office-search-row .btn { width: 100%; }
+}
+
+/* The generated cover includes the breadcrumb, so the breadcrumb must use the
+   cover palette. Without this, the current-page label was ink on ink. On a
+   phone the "when will I hear" page hides its final crumb: the h1 repeats it
+   and the extra item pushed the trail into four lines. */
+.bp-page-cover .breadcrumbs { color: var(--bp-cover-muted); }
+.bp-page-cover .breadcrumbs a { color: var(--bp-cover-muted); }
+.bp-page-cover .breadcrumbs a:hover { color: var(--bp-cover-ink); }
+.bp-page-cover .breadcrumbs [aria-current="page"] { color: var(--bp-cover-ink); }
+.bp-page-cover .breadcrumbs li + li::before {
+  color: color-mix(in oklab, var(--bp-cover-muted) 65%, transparent);
+}
+@media (max-width: 520px) {
+  .when-page .breadcrumbs ol { flex-wrap: nowrap; overflow: hidden; }
+  .when-page .breadcrumbs li { flex: 0 0 auto; white-space: nowrap; }
+  .when-page .breadcrumbs li:last-child { display: none; }
+}
+@media (max-width: 360px) {
+  .when-page .breadcrumbs li:nth-child(2) { display: none; }
+}
+
+/* Community share block on the six "when will I hear" pages. Two labelled
+   cards keep the official time and the shared middle apart. */
+.when-community {
+  margin: 32px 0;
+  padding-top: 24px;
+  border-top: 1px solid var(--bp-rule);
+}
+.when-community-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 8px;
+}
+.when-community-head h2 { margin: 0; }
+.when-community-retry {
+  min-height: 44px;
+  padding: 8px 14px;
+  border: 1px solid var(--bp-rule);
+  border-radius: 6px;
+  background: var(--bp-paper);
+  color: var(--bp-ink);
+  font: inherit;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.when-community-retry:disabled { cursor: wait; opacity: .65; }
+.when-community-body { font-size: 16px; line-height: 1.55; }
+.when-community-body p { margin: 0 0 12px; }
+.when-community-body .small-note { font-size: 16px; }
+.when-community-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin: 14px 0;
+}
+.when-community-card {
+  min-width: 0;
+  padding: 16px;
+  border: 1px solid var(--bp-rule);
+  border-radius: 8px;
+  background: var(--bp-paper);
+}
+.when-community-card strong {
+  display: block;
+  margin: 6px 0;
+  font-size: 1.45rem;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+.when-community-card > span:last-child {
+  display: block;
+  color: var(--bp-muted);
+  font-size: 16px;
+  line-height: 1.45;
+}
+.when-community-tag {
+  display: block;
+  color: var(--bp-muted);
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+}
+.when-community-list { display: grid; gap: 10px; margin: 16px 0; }
+.when-community-list-title {
+  margin: 0;
+  color: var(--bp-muted);
+  font-size: 16px;
+  font-weight: 700;
+}
+.when-community-row {
+  padding: 14px;
+  border: 1px solid var(--bp-rule);
+  border-radius: 8px;
+  background: var(--bp-paper);
+}
+.when-community-row-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px 12px;
+}
+.when-community-row-head strong { font-size: 1.05rem; }
+.when-community-row-head span { color: var(--bp-muted); font-size: 16px; }
+.when-community-row-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(85px, 1fr));
+  gap: 8px;
+  margin-top: 10px;
+}
+.when-community-row-stats span { font-size: 16px; }
+.when-community-row-stats b {
+  display: block;
+  color: var(--bp-muted);
+  font-size: 16px;
+  font-weight: 600;
+}
+.when-community-row-few { margin: 8px 0 0; font-size: 16px; }
+
+@media (max-width: 620px) {
+  .when-community-head { display: block; }
+  .when-community-retry { width: 100%; margin-top: 10px; }
+  .when-community-pair { grid-template-columns: 1fr; }
+  .when-community-card strong { font-size: 1.3rem; }
 }

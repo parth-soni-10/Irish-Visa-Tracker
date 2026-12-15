@@ -3,8 +3,8 @@ import assert from 'node:assert/strict';
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
-import { decisionChecksum } from '../tools/embassy-checksum.mjs';
-import { verifyAnkaraData } from '../tools/verify-ankara.mjs';
+import { decisionChecksum } from '../tools/data/embassy-checksum.mjs';
+import { verifyAnkaraData } from '../tools/qa/verify-ankara.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const office = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'embassy-ankara.json'), 'utf8'));

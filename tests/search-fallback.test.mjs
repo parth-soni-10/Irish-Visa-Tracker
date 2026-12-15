@@ -4,7 +4,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { test } from 'node:test';
 
-import { buildSearchFallback } from '../tools/build-search-fallback.mjs';
+import { buildSearchFallback } from '../tools/search/build-search-fallback.mjs';
 
 test('search fallback keeps valid, deduplicated office rows and metadata', () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'visa-fallback-'));

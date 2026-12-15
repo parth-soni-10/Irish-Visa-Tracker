@@ -23,9 +23,9 @@ The build writes `.pages-dist`. The Node suite reads it when
   artifact. Every archive entry carries a `checksum` and `source_file`.
 - A manual data change needs an entry in `data/manual-corrections.json`; the
   build fails without one.
-- Run `node tools/verify-data-invariants.mjs --pages .pages-dist` after touching
+- Run `node tools/qa/verify-data-invariants.mjs --pages .pages-dist` after touching
   an office file.
-- Data commits go through a PR opened by `tools/publish-data-pr.sh`, not a
+- Data commits go through a PR opened by `tools/ops/publish-data-pr.sh`, not a
   direct push to `main`.
 
 ## Pull requests
@@ -43,8 +43,13 @@ The build writes `.pages-dist`. The Node suite reads it when
 The interaction suite covers keyboard, reflow, contrast and tab announcements:
 
 ```bash
-E2E_BASE_URL=http://127.0.0.1:8788 npx playwright test a11y-interaction-tests.js micro-ux-tests.js
+npm run build
+npx playwright test a11y-interaction-tests.js micro-ux-tests.js
 ```
+
+Playwright starts its own server from `.pages-dist` on a free port and stops
+it after the run. Set `E2E_BASE_URL` only to use a server you already started;
+the run fails if that server does not serve the built tree.
 
 ## Privacy
 

@@ -5,7 +5,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { test } from 'node:test';
 
-import { buildProductReport, writeProductReport } from '../tools/product-report.mjs';
+import { buildProductReport, writeProductReport } from '../tools/data/product-report.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 

@@ -3,7 +3,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { test } from 'node:test';
 
-import { buildVerifiedSummaries } from '../tools/verified-summaries.mjs';
+import { buildVerifiedSummaries } from '../tools/data/verified-summaries.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 

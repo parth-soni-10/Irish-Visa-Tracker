@@ -4,8 +4,8 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { test } from 'node:test';
 
-import { draftFaq, groupQuestions } from '../tools/faq-intake.mjs';
-import { buildCommunityUpdate } from '../tools/community-update.mjs';
+import { draftFaq, groupQuestions } from '../tools/ops/faq-intake.mjs';
+import { buildCommunityUpdate } from '../tools/ops/community-update.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const read = (file) => fs.readFileSync(path.join(ROOT, file), 'utf8');
@@ -48,11 +48,11 @@ test('outreach covers universities, solicitors, communities and media', () => {
     assert.ok(target.fit && target.finding && target.ask);
   }
   assert.match(read('docs/outreach-plan.md'), /one per month/);
-  assert.match(read('tools/outreach-packet.mjs'), /target\.kind/);
+  assert.match(read('tools/ops/outreach-packet.mjs'), /target\.kind/);
 });
 
 test('the embed page has an opt-in partner directory with an empty state', () => {
-  const template = read('tools/insight-pages.mjs');
+  const template = read('tools/build/insight-archive-pages.mjs');
   assert.match(template, /id="partner-directory"/);
   assert.match(template, /scripts\/partner-directory\.js/);
   const script = read('scripts/partner-directory.js');
