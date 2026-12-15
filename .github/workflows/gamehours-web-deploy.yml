@@ -63,6 +63,14 @@ jobs:
           echo "patch status $code"
           jq -e '.success == true' /tmp/patch.json > /dev/null
 
+      - name: Build the Functions
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/wr"
+          node_modules/.bin/wrangler pages functions build "$GITHUB_WORKSPACE/gd/web/functions" \
+            --outdir "$RUNNER_TEMP/fn"
+          cp "$RUNNER_TEMP/fn/index.js" "$GITHUB_WORKSPACE/gd/web/_worker.js"
+
       - name: Deploy
         run: |
           set -euo pipefail
