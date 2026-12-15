@@ -15,7 +15,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { __searchInternals, onRequestPost } from '../functions/api/search.js';
+import { resetSearchCache, searchDecisions } from '../functions/_search.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const ITERATIONS = Math.max(10, Math.min(1000, Number((process.argv.find((arg) => arg.startsWith('--iterations=')) || '').split('=')[1]) || 60));
@@ -46,16 +46,24 @@ const QUERIES = [
   { query: '2026', decision: 'Approved' },
 ];
 
-function context(body) {
-  return {
-    request: new Request('https://bench.local/api/search', {
-      method: 'POST',
-      headers: { 'content-type': 'application/json' },
-      body: JSON.stringify(body),
-    }),
+const request = new Request('https://bench.local/api/search');
+
+function runSearch(body) {
+  const { office, decision, query, mode, limit, offset, sort } = body;
+  const filters = {};
+  if (office) filters.embassy = office;
+  if (decision) filters.decision = decision;
+  return searchDecisions({
+    request,
     env,
-    waitUntil() {},
-  };
+    query: query ?? null,
+    mode: mode || 'hybrid',
+    filters,
+    limit: limit ?? 20,
+    offset: offset ?? 0,
+    sort,
+    log: false,
+  });
 }
 
 function percentile(values, percent) {
@@ -75,17 +83,17 @@ function summarize(samples) {
 }
 
 async function main() {
-  __searchInternals.resetCache();
+  resetSearchCache();
   const coldStarted = performance.now();
-  await onRequestPost(context({ office: 'new-delhi', limit: 20 }));
+  await runSearch({ office: 'new-delhi', limit: 20 });
   const coldMs = performance.now() - coldStarted;
 
   const samples = [];
   for (let index = 0; index < ITERATIONS; index += 1) {
     const started = performance.now();
-    const response = await onRequestPost(context(QUERIES[index % QUERIES.length]));
-    if (response.status !== 200) throw new Error(`search returned ${response.status}`);
-    await response.text();
+    const payload = await runSearch(QUERIES[index % QUERIES.length]);
+    if (!payload || payload.success !== true) throw new Error('search module returned an error');
+    JSON.stringify(payload);
     samples.push(performance.now() - started);
   }
 
