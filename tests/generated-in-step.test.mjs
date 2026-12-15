@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 
-import { buildStampOf, normalizeGenerated, ownerOf } from '../tools/generated-in-step.mjs';
+import { buildStampOf, normalizeGenerated, ownerOf } from '../tools/build/generated-in-step.mjs';
 
 const built = (stamp) =>
   '<strong>Page built:</strong> <time datetime="' + stamp + '">' + stamp + '</time> Dublin time';
@@ -63,7 +63,7 @@ test('a stale file names the generator that owns it', () => {
   assert.equal(ownerOf('monthly-report/2026-11.html'), 'monthly-pages');
   assert.equal(ownerOf('reports/dublin.html'), 'insight-pages');
   assert.equal(ownerOf('data-study.html'), 'insight-pages');
-  assert.equal(ownerOf('functions/_content-dates.js'), 'deploy-pages');
+  assert.equal(ownerOf('functions/_lib/content/_content-dates.js'), 'deploy-pages');
   assert.equal(ownerOf('daily-summaries.html'), 'daily-recent');
   assert.equal(ownerOf('sitemap.xml'), 'sitemap-lastmod');
   assert.equal(ownerOf('irish-visa-decisions-today.html'), 'insight-pages');

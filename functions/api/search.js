@@ -6,9 +6,9 @@
 
 import { decisionRows } from '../../shared/office-decisions.js';
 import { officeSourceStatus, optionalOfficeStatus, sourceStatus } from '../../shared/office-status.js';
-import { MAX_JSON_BODY_BYTES, readJsonBody } from '../_json-body.js';
-import { logEvent } from '../monitoring.js';
-import { checkRateLimit, getClientIp } from '../rate-limit.js';
+import { MAX_JSON_BODY_BYTES, readJsonBody } from '../_lib/http/_json-body.js';
+import { logEvent } from '../_lib/http/monitoring.js';
+import { checkRateLimit, getClientIp } from '../_lib/data/rate-limit.js';
 import { OFFICE_FILES, OFFICE_SLUGS } from '../../shared/offices.js';
 
 // Shared cache for decisions data (module-level, survives across requests)

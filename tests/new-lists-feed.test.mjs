@@ -4,7 +4,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { test } from 'node:test';
 
-import { buildNewListsFeed, buildNewListsRss } from '../functions/new-lists-feed.js';
+import { buildNewListsFeed, buildNewListsRss } from '../functions/_lib/content/new-lists-feed.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const freshness = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'freshness.json'), 'utf8'));

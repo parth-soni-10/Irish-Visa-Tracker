@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { checkFunnel, evaluateFunnel } from '../tools/funnel-alert.mjs';
+import { checkFunnel, evaluateFunnel } from '../tools/qa/funnel-alert.mjs';
 
 test('an unmeasured artifact is a skip, not a pass', () => {
   assert.equal(checkFunnel().status, 'insufficient');

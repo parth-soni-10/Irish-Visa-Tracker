@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import test from 'node:test';
 
-import { PAGES } from '../tools/site-chrome.mjs';
+import { PAGES } from '../tools/build/site-chrome.mjs';
 
 const SITE = 'https://irishvisaupdatetracker.pages.dev';
 // /visa is the only content page allowed to be noindex. The 404 page is an

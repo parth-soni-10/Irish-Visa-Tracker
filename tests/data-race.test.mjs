@@ -18,10 +18,10 @@ import {
   chooseNewerReport,
   isRacePath,
   newestReportDate
-} from '../tools/resolve-data-race.mjs';
+} from '../tools/data/resolve-data-race.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const SCRIPT = fs.readFileSync(path.join(ROOT, 'tools', 'publish-data-pr.sh'), 'utf8');
+const SCRIPT = fs.readFileSync(path.join(ROOT, 'tools', 'ops/publish-data-pr.sh'), 'utf8');
 
 const office = (reportDate) => JSON.stringify({
   office: 'new-delhi',

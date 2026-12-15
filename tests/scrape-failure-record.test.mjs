@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
-import { isBlockedSourceNote } from '../tools/blocked-source.mjs';
-import { markOfficeFailed } from '../tools/scrape-embassies.mjs';
+import { isBlockedSourceNote } from '../tools/qa/blocked-source.mjs';
+import { markOfficeFailed } from '../tools/data/scrape-embassies.mjs';
 
 const dublin = {
   name: 'Dublin',

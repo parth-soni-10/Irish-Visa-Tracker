@@ -60,7 +60,7 @@ test('a scrape with no source change cannot open a telemetry data PR', () => {
   const changed = steps.find((step) => step.name === 'Check whether the scrape changed any source data');
   const publish = steps.find((step) => step.name === 'Publish data through the protected gate');
   assert.ok(changed, 'scrape.yml must detect whether source data changed');
-  assert.match(changed.run, /node tools\/data-changed\.mjs data\/visa_decisions\.json/);
+  assert.match(changed.run, /node tools\/data\/data-changed\.mjs data\/visa_decisions\.json/);
   assert.match(changed.run, /data\/embassy-\*\.json'? data\/source-artifacts/);
   assert.match(publish.if, /steps\.changed\.outputs\.changed == 'true'/,
     'a poll that fetched the same files must not publish telemetry-only changes');

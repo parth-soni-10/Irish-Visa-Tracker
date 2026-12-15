@@ -15,21 +15,21 @@ import { fileURLToPath } from 'node:url';
 import { longDate } from '../shared/dates.js';
 import { officeName } from '../shared/office-names.js';
 import { PUBLICATION_SCHEDULES } from '../shared/publication-schedule.js';
-import { DEFAULT_SITE_ORIGIN, siteOrigin } from '../tools/site-config.mjs';
+import { DEFAULT_SITE_ORIGIN, siteOrigin } from '../tools/build/site-config.mjs';
 
 const ROOT = fileURLToPath(new URL('../', import.meta.url));
 const manifest = JSON.parse(readFileSync(path.join(ROOT, 'data', 'data_manifest.json'), 'utf8'));
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July',
   'August', 'September', 'October', 'November', 'December'];
 
-// tools/freshness.mjs, tools/verify-data-invariants.mjs and the answer pages.
+// tools/data/freshness.mjs, tools/qa/verify-data-invariants.mjs and the answer pages.
 function oldPrefixDate(value) {
   const match = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(value || ''));
   if (!match) return '';
   return `${Number(match[3])} ${MONTHS[Number(match[2]) - 1]} ${match[1]}`;
 }
 
-// tools/monthly-pages.mjs, tools/social-cards.mjs and five more.
+// tools/build/monthly-pages.mjs, tools/build/social-cards.mjs and five more.
 function oldStrictDate(iso) {
   const raw = String(iso || '').slice(0, 10);
   if (!/^\d{4}-\d{2}-\d{2}$/.test(raw)) return '';
@@ -37,14 +37,14 @@ function oldStrictDate(iso) {
   return `${Number(day)} ${MONTHS[Number(month) - 1]} ${year}`;
 }
 
-// tools/insight-pages.mjs.
+// tools/build/insight-pages.mjs.
 function oldInsightDate(iso) {
   const [year, month, day] = String(iso || '').slice(0, 10).split('-');
   const name = MONTHS[Number(month) - 1];
   return year && name && day ? `${Number(day)} ${name} ${year}` : '';
 }
 
-// functions/new-lists-feed.js.
+// functions/_lib/content/new-lists-feed.js.
 const OLD_INTL = new Intl.DateTimeFormat('en-IE', {
   day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC',
 });

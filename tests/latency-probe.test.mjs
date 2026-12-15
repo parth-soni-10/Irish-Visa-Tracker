@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { probeSearch } from '../tools/latency-probe.mjs';
+import { probeSearch } from '../tools/qa/latency-probe.mjs';
 
 test('the latency probe records the colo and percentiles', async () => {
   let call = 0;

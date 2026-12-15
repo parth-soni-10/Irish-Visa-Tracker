@@ -39,7 +39,7 @@ listed with their real state.
    }
    ```
 
-6. Regenerate the office pages (`node tools/office-pages.mjs --write`) and
+6. Regenerate the office pages (`node tools/build/office-pages.mjs --write`) and
    rebuild. The Dataset markup gains:
 
    ```json
@@ -48,7 +48,7 @@ listed with their real state.
 
    Until then the markup omits `identifier` rather than inventing one.
 
-Do not edit `tools/office-pages.mjs` to hard-code a DOI. The identity file is
+Do not edit `tools/build/office-pages.mjs` to hard-code a DOI. The identity file is
 read at generation time so there is one source of truth.
 
 ## Catalog registration

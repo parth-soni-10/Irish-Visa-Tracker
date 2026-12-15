@@ -4,7 +4,7 @@ import path from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 
-import { buildSearchIndex } from '../tools/build-search-index.mjs';
+import { buildSearchIndex } from '../tools/search/build-search-index.mjs';
 import { onRequestGet, onRequestPost } from '../functions/api/search.js';
 
 const ROOT = fileURLToPath(new URL('../', import.meta.url));

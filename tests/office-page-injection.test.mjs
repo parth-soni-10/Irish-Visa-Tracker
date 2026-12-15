@@ -5,9 +5,9 @@ import path from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 
-import { injectOfficePages } from "../tools/deploy-pages.mjs";
-import { OFFICE_SEO, officeDescription, officeTitle } from "../tools/office-seo.mjs";
-import { refusalFigure } from "../tools/office-refusal.mjs";
+import { injectOfficePages } from "../tools/build/deploy-pages.mjs";
+import { OFFICE_SEO, officeDescription, officeTitle } from "../tools/build/office-seo.mjs";
+import { refusalFigure } from "../tools/build/office-refusal.mjs";
 
 const ROOT = fileURLToPath(new URL("../", import.meta.url));
 

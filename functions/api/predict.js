@@ -8,8 +8,8 @@
  * endpoint are the path back to a validated estimate.
  */
 
-import { MINIMUM_SAMPLES, emptyCalibration, readCalibration } from '../calibration.js';
-import { MAX_JSON_BODY_BYTES, readJsonBody } from '../_json-body.js';
+import { MINIMUM_SAMPLES, emptyCalibration, readCalibration } from '../_lib/data/calibration.js';
+import { MAX_JSON_BODY_BYTES, readJsonBody } from '../_lib/http/_json-body.js';
 
 const MODEL_VERSION = '1.1.0-baseline';
 

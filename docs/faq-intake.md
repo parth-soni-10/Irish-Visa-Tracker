@@ -19,7 +19,7 @@ someone's case into the repository.
 3. Group and draft:
 
    ```bash
-   node tools/faq-intake.mjs --input questions.json --write
+   node tools/ops/faq-intake.mjs --input questions.json --write
    ```
 
    The draft lands in `docs/faq-drafts.md`, grouped by theme.

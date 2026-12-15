@@ -5,7 +5,7 @@ import path from 'node:path';
 import { test } from 'node:test';
 
 import { OFFICE_STATUSES, officeSourceStatus, parseOfficeStatus, sourceStatus } from '../shared/office-status.js';
-import { buildSearchIndex } from '../tools/build-search-index.mjs';
+import { buildSearchIndex } from '../tools/search/build-search-index.mjs';
 
 test('one office status type accepts known values and fails unknown values', () => {
   assert.deepEqual([...OFFICE_STATUSES], ['official', 'unverified', 'ocr_required', 'error']);

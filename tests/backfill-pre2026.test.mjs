@@ -5,7 +5,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { test } from 'node:test';
 
-import { buildPre2026 } from '../tools/backfill-pre2026.mjs';
+import { buildPre2026 } from '../tools/data/backfill-pre2026.mjs';
 
 function archiveDir() {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'iv-pre2026-'));

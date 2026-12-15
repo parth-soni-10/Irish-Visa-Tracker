@@ -7,8 +7,8 @@
   `pages.css` and `site-chrome.css`.
 - Hosting: Cloudflare Pages project `irishvisaupdatetracker`.
 - Server: `functions/[[path]].js` catches every request and delegates to
-  `functions/_router.js`. The Pages app has no separate Worker.
-- Monitoring: GitHub Actions only. `monitor.yml` runs `tools/monitor.mjs` every
+  `functions/_lib/core/_router.js`. The Pages app has no separate Worker.
+- Monitoring: GitHub Actions only. `monitor.yml` runs `tools/ops/monitor.mjs` every
   six hours (readiness, per-office freshness, stream contracts, Stamp 1G), and
   hosts the daily funnel and cost checks, the weekly source-contract digest and
   weekly coverage; one notify job opens the failure issue and a `resolve` job
@@ -28,7 +28,7 @@
 - Scheduled work: GitHub Actions, because Pages Functions do not support cron
   triggers. Alert and digest endpoints require `X-Cron-Secret`.
 - Data workflows (scrape, track_1g, track_permits) publish to `main`
-  via PRs opened by `tools/publish-data-pr.sh`. The PR goes through the two
+  via PRs opened by `tools/ops/publish-data-pr.sh`. The PR goes through the two
   required Tests checks (test, chrome); the deeper accessibility, qa-sweep,
   e2e, lighthouse and webkit suites run nightly and on manual dispatch.
   The publisher refreshes generated output for a data branch before the first
@@ -52,8 +52,8 @@ official report is a gap; never infer or backfill invented rows.
 Current integrity checks:
 
 ```bash
-node tools/verify-embassy-checksums.mjs
-node tools/verify-ankara.mjs
+node tools/qa/verify-embassy-checksums.mjs
+node tools/qa/verify-ankara.mjs
 node --test tests/*.test.mjs
 ```
 
@@ -82,8 +82,8 @@ Two gates, both measured:
   `CLOUDFLARE_ACCOUNT_ID`; until those exist it reports the gap and skips.
 
 ```bash
-node tools/cloudflare-analytics.mjs --since=2026-11-29 --by=all --gate
-node tools/cloudflare-analytics.mjs --days=28 --write-field --markdown
+node tools/ops/cloudflare-analytics.mjs --since=2026-11-29 --by=all --gate
+node tools/ops/cloudflare-analytics.mjs --days=28 --write-field --markdown
 ```
 
 A percentile over fewer than 50 sessions is `insufficient data`, never `good`.
@@ -135,9 +135,9 @@ not part of the product.
 - `cron-failure-alerts.yml`: records failed non-monitor workflows in a GitHub
   issue.
 
-Reliability commands: `node tools/activation-preflight.mjs`,
-`node tools/reliability.mjs --write`, `node tools/archive-maintenance.mjs`,
-`node tools/ocr-review.mjs --refresh`, `node tools/reconcile-source.mjs`.
+Reliability commands: `node tools/qa/activation-preflight.mjs`,
+`node tools/data/reliability.mjs --write`, `node tools/qa/archive-maintenance.mjs`,
+`node tools/lib/ocr-review.mjs --refresh`, `node tools/qa/reconcile-source.mjs`.
 See `docs/runbooks/README.md`; do not hand-edit an office file to clear a gate.
 
 ## Deploy
@@ -145,7 +145,7 @@ See `docs/runbooks/README.md`; do not hand-edit an office file to clear a gate.
 ```bash
 npm run build
 npx wrangler pages deploy .pages-dist --project-name=irishvisaupdatetracker --branch=main
-node tools/smoke-deploy.mjs
+node tools/qa/smoke-deploy.mjs
 ```
 
 The GitHub deployment workflow also deploys on a push to `main`. Do not push,

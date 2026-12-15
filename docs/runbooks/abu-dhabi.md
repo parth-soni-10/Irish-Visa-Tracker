@@ -6,8 +6,8 @@ Schedule: Friday; see `data/embassy-config.json`.
 ## Check
 
 ```bash
-node tools/scrape-embassies.mjs --office abu-dhabi
-node tools/replay-archive.mjs --office abu-dhabi
+node tools/data/scrape-embassies.mjs --office abu-dhabi
+node tools/qa/replay-archive.mjs --office abu-dhabi
 ```
 
 The newest upload can be labelled with a later period than the file contains.
@@ -18,7 +18,7 @@ edit the file.
 ## Recovery
 
 ```bash
-node tools/source-canary.mjs --office abu-dhabi
-node tools/reconcile-source.mjs --office abu-dhabi --sha <sha> --reason "official correction" --approver "name"
+node tools/qa/source-canary.mjs --office abu-dhabi
+node tools/qa/reconcile-source.mjs --office abu-dhabi --sha <sha> --reason "official correction" --approver "name"
 npm run rebuild:pages
 ```

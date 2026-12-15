@@ -142,7 +142,7 @@ jobs:
         id: changed
         if: always()
         # data-changed sees untracked source artifacts, which git diff misses.
-        run: node tools/data-changed.mjs data/stamp_1g.json data/source-artifacts >> "$GITHUB_OUTPUT"
+        run: node tools/data/data-changed.mjs data/stamp_1g.json data/source-artifacts >> "$GITHUB_OUTPUT"
 
       # Any blocked attempt exits 0 and writes its reason to the outcome file;
       # that marks the ledger entry `skipped` and shows a warning, even when a
@@ -181,7 +181,7 @@ jobs:
           if [ "$OUTCOME" = "skipped" ]; then
             echo "::warning::Stamp 1G attempt skipped${REASON:+: $REASON}"
           fi
-          node tools/record-attempt.mjs \
+          node tools/data/record-attempt.mjs \
             --stream stamp-1g \
             --outcome "$OUTCOME" \
             --reason "$REASON" \
@@ -211,4 +211,4 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.DATA_WRITER_TOKEN || github.token }}
         run: |
-          bash tools/publish-data-pr.sh "1G: record $(date -u +%F) processing date"
+          bash tools/ops/publish-data-pr.sh "1G: record $(date -u +%F) processing date"

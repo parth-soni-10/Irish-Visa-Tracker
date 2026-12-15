@@ -5,7 +5,7 @@ import path from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 
-import { injectHomeLatestReports } from "../tools/deploy-pages.mjs";
+import { injectHomeLatestReports } from "../tools/build/deploy-pages.mjs";
 
 const ROOT = fileURLToPath(new URL("../", import.meta.url));
 

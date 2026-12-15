@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { splitCssForFirstPaint } from '../tools/css-split.mjs';
+import { splitCssForFirstPaint } from '../tools/build/css-split.mjs';
 
 const page = `<!DOCTYPE html><html lang="en"><head><title>t</title></head><body>
 <div id="visa-dash">

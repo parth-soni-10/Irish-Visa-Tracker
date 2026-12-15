@@ -48,7 +48,7 @@ test('one monitor workflow replaces the standalone check workflows', () => {
   for (const cron of ['17 0,6,12,18 \\* \\* \\*', '0 6 \\* \\* 1']) {
     assert.match(monitor, new RegExp(`cron: '${cron}'`), `missing schedule ${cron}`);
   }
-  assert.match(monitor, /node tools\/monitor\.mjs/);
+  assert.match(monitor, /node tools\/ops\/monitor\.mjs/);
   assert.match(monitor, /coverage-alert\.mjs[\s\S]*--fail/);
   // The admin dashboard and the alert webhook are gone: no scheduled check may
   // depend on their credentials again.
@@ -208,15 +208,15 @@ test('the monitor never reads Search Console', () => {
   assert.doesNotMatch(JSON.stringify(config.jobs.coverage), /--sources=gsc|search-console-daily/,
     'the weekly snapshot must not ask for a Search Console read');
   assert.ok(
-    fs.existsSync(new URL('../tools/search-console-daily.mjs', import.meta.url)),
+    fs.existsSync(new URL('../tools/search/search-console-daily.mjs', import.meta.url)),
     'the tool stays in the repo, unscheduled',
   );
 });
 
 test('a failed primary probe fails the uptime job', () => {
   const steps = config.jobs.uptime.steps;
-  const probe = steps.find((step) => (step.run || '').includes('node tools/monitor.mjs'));
-  assert.ok(probe, 'the uptime job must run tools/monitor.mjs');
+  const probe = steps.find((step) => (step.run || '').includes('node tools/ops/monitor.mjs'));
+  assert.ok(probe, 'the uptime job must run tools/ops/monitor.mjs');
   assert.equal(probe['continue-on-error'], true,
     'the lighter probes still run after a primary failure');
   assert.ok(probe.id, 'the probe needs an id so the job can read its outcome');

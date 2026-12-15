@@ -5,10 +5,10 @@ import path from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 
-import { injectLatestReports, injectNewestPublicationLine, newestPublicationLine } from "../tools/deploy-pages.mjs";
-import { loadFreshness } from "../tools/freshness.mjs";
-import { DEFAULT_SITE_ORIGIN, siteOrigin } from "../tools/site-config.mjs";
-import { buildLastmodMap, updateSitemap } from "../tools/sitemap-lastmod.mjs";
+import { injectLatestReports, injectNewestPublicationLine, newestPublicationLine } from "../tools/build/deploy-pages.mjs";
+import { loadFreshness } from "../tools/data/freshness.mjs";
+import { DEFAULT_SITE_ORIGIN, siteOrigin } from "../tools/build/site-config.mjs";
+import { buildLastmodMap, updateSitemap } from "../tools/build/sitemap-lastmod.mjs";
 
 const ROOT = fileURLToPath(new URL("../", import.meta.url));
 const MONTHS = ["January", "February", "March", "April", "May", "June", "July",

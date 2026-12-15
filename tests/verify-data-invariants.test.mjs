@@ -12,7 +12,7 @@ import path from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 
-import { verifyDataInvariants } from '../tools/verify-data-invariants.mjs';
+import { verifyDataInvariants } from '../tools/qa/verify-data-invariants.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const DATA_FILES = [

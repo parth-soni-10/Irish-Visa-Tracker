@@ -74,7 +74,7 @@ jobs:
       - name: Align the CSP style hashes with the preview build
         # The build regenerates this module locally. The upload must carry the
         # hashes for the same HTML it is about to serve.
-        run: node tools/csp-inline-styles.mjs --dist .pages-dist --write-module functions/_csp-inline-style.js
+        run: node tools/build/csp-inline-styles.mjs --dist .pages-dist --write-module functions/_lib/http/_csp-inline-style.js
 
       - name: Bundle the preview Functions
         # The deploy job has no checkout, so `functions/` does not exist there.

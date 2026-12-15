@@ -9,7 +9,7 @@
  */
 
 import { defineConfig, devices } from '@playwright/test';
-import { freePort } from './tools/playwright-server.mjs';
+import { freePort } from './tools/qa/playwright-server.mjs';
 
 const externalBaseURL = process.env.E2E_BASE_URL;
 // Playwright loads this config more than once (the runner and each worker or
@@ -28,7 +28,7 @@ export default defineConfig({
   testIgnore: ['**/.worktrees/**'],
 
   // Fail before a test if the server is not serving the build in .pages-dist.
-  globalSetup: './tools/playwright-global-setup.mjs',
+  globalSetup: './tools/qa/playwright-global-setup.mjs',
 
   // Run tests in parallel
   fullyParallel: true,
