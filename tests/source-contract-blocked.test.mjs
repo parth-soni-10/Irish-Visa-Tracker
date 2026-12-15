@@ -6,7 +6,7 @@ import { spawnSync } from 'node:child_process';
 import { test } from 'node:test';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
-const probe = fileURLToPath(new URL('../tools/source-contract-probe.mjs', import.meta.url));
+const probe = fileURLToPath(new URL('../tools/qa/source-contract-probe.mjs', import.meta.url));
 
 function fixture() {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'source-contract-'));

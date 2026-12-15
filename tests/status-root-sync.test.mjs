@@ -5,14 +5,14 @@ import path from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 
-import { syncStatusPage } from '../tools/status-sync.mjs';
-import { checkedStamp } from '../tools/freshness.mjs';
+import { syncStatusPage } from '../tools/ops/status-sync.mjs';
+import { checkedStamp } from '../tools/data/freshness.mjs';
 
 const ROOT = fileURLToPath(new URL('../', import.meta.url));
 
 test('the build syncs the committed status page', () => {
   const pkg = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8'));
-  assert.match(pkg.scripts.build, /tools\/status-sync\.mjs/);
+  assert.match(pkg.scripts.build, /tools\/ops\/status-sync\.mjs/);
 });
 
 test('the committed root status page carries the same office values as freshness.json', () => {

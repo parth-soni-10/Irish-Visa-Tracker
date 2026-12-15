@@ -7,6 +7,6 @@
  * serves the timeline rows back at `GET /api/community-submissions`, proxies
  * `data/` from the repository, and hands everything else to `env.ASSETS`.
  * ------------------------------------------------------------------------ */
-import router from './_router.js';
+import router from './_lib/core/_router.js';
 
 export const onRequest = (context) => router.fetch(context.request, context.env, context);

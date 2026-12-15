@@ -133,7 +133,7 @@ jobs:
       - name: Write the score summary
         if: always()
         run: |
-          if node tools/lighthouse-summary.mjs --out lighthouse-comment.md; then
+          if node tools/qa/lighthouse-summary.mjs --out lighthouse-comment.md; then
             cat lighthouse-comment.md >> "$GITHUB_STEP_SUMMARY"
           else
             echo "No Lighthouse result was produced; see the collect step." | tee -a "$GITHUB_STEP_SUMMARY"

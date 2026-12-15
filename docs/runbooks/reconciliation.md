@@ -5,10 +5,10 @@ rejected. It is not a way to make a failing check green.
 
 ```bash
 # Dry run: replay the exact artifact and print the diff
-node tools/reconcile-source.mjs --office <slug> --sha <sha>
+node tools/qa/reconcile-source.mjs --office <slug> --sha <sha>
 
 # After reviewing the official bytes, record the exception
-node tools/reconcile-source.mjs --office <slug> --sha <sha> \
+node tools/qa/reconcile-source.mjs --office <slug> --sha <sha> \
   --reason "official correction: two rows moved to Refused" \
   --approver "name" --accept
 ```
@@ -23,6 +23,6 @@ The dry run does not write. `--accept`:
 - annotates the archive index entry with the reconciliation id.
 
 It does not publish rows by itself. Run the normal ingest, then
-`node tools/verify-data-invariants.mjs --write-baseline`, `npm run build`, and
+`node tools/qa/verify-data-invariants.mjs --write-baseline`, `npm run build`, and
 inspect the diff. If the replay has no mismatch, reconciliation is unnecessary;
 do not use it to bypass a parser bug.

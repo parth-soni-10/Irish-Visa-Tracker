@@ -6,8 +6,8 @@ The stream contract is in `data/stream-freshness.json`.
 ## Check
 
 ```bash
-node tools/reliability.mjs --summary
-node tools/record-attempt.mjs --stream work-permits --outcome success
+node tools/data/reliability.mjs --summary
+node tools/data/record-attempt.mjs --stream work-permits --outcome success
 ```
 
 A successful read that finds no new processing date is `no_new_report`, not a
@@ -20,7 +20,7 @@ Run the workflow manually with its normal command, then record the real outcome
 and regenerate:
 
 ```bash
-node tools/reliability.mjs --write
+node tools/data/reliability.mjs --write
 npm run rebuild:pages
 ```
 

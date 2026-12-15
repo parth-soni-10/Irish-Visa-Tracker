@@ -14,7 +14,7 @@ import { fileURLToPath } from 'node:url';
  */
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const TOOL = path.join(ROOT, 'tools', 'scrape-embassies.mjs');
+const TOOL = path.join(ROOT, 'tools', 'data/scrape-embassies.mjs');
 const CAPTURED_AT = '2026-12-04T10:30:00Z';
 
 // The live Dublin table is a rolling page of its newest ten decisions, so a

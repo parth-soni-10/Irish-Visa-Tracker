@@ -5,7 +5,7 @@ import path from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 
-import { buildIndexNowUrls, collectIndexNowFingerprints, eligibleDecisionDates } from '../tools/indexnow.mjs';
+import { buildIndexNowUrls, collectIndexNowFingerprints, eligibleDecisionDates } from '../tools/search/indexnow.mjs';
 
 const ROOT = fileURLToPath(new URL('../', import.meta.url));
 

@@ -2,9 +2,9 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { test } from "node:test";
 
-import { officeTitle } from "../tools/office-seo.mjs";
-import { longDate } from "../tools/freshness.mjs";
-import { officeFileKind } from "../tools/office-history.mjs";
+import { officeTitle } from "../tools/build/office-seo.mjs";
+import { longDate } from "../tools/data/freshness.mjs";
+import { officeFileKind } from "../tools/data/office-history.mjs";
 
 const ROOT = new URL("../", import.meta.url);
 const SITE = "https://irishvisaupdatetracker.pages.dev";
@@ -326,7 +326,7 @@ test("the sitemap lists every office page with a lastmod (+1 more)", async () =>
   assert.ok(!abuDhabi.countries.includes("Pakistan"));
   assert.ok(dublin.countries.includes("Pakistan"));
 
-  const generator = await read("tools/office-pages.mjs");
+  const generator = await read("tools/build/office-pages.mjs");
   const abuDhabiSource = generator.slice(
     generator.indexOf("slug: 'abu-dhabi'"),
     generator.indexOf("slug: 'abuja'"),
@@ -336,7 +336,7 @@ test("the sitemap lists every office page with a lastmod (+1 more)", async () =>
   assert.doesNotMatch(abuDhabiSource, /coverage: \[[^\]]*Pakistan/);
   assert.match(abuDhabiSource, /href="\/dublin-visa-decisions"/);
 
-  const agentDocs = await read("functions/_agent-docs.js");
+  const agentDocs = await read("functions/_lib/content/_agent-docs.js");
   const abuDhabiDocs = agentDocs.slice(
     agentDocs.indexOf("export const ABU_DHABI_MARKDOWN"),
     agentDocs.indexOf("export const ABUJA_MARKDOWN"),

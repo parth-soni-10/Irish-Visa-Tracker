@@ -5,9 +5,9 @@ import path from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 
-import { mergePages } from '../tools/merge-pages.mjs';
+import { mergePages } from '../tools/build/merge-pages.mjs';
 
-// The consolidations are applied by tools/merge-pages.mjs during the build, so
+// The consolidations are applied by tools/build/merge-pages.mjs during the build, so
 // these assertions read the deployed tree rather than the source fragments.
 const ROOT = path.dirname(fileURLToPath(new URL('../package.json', import.meta.url)));
 const DIST = path.isAbsolute(process.env.SITE_HTML_BASE || '')
@@ -33,7 +33,7 @@ test('the retired pages have no source file at the repository root', () => {
 });
 
 test('page generators use the final targets for retired all-pages and press links', () => {
-  for (const tool of ['growth-pages.mjs', 'insight-pages.mjs', 'monthly-pages.mjs', 'office-pages.mjs']) {
+  for (const tool of ['build/growth-pages.mjs', 'build/insight-pages.mjs', 'build/monthly-pages.mjs', 'build/office-pages.mjs']) {
     const source = readFileSync(path.join(ROOT, 'tools', tool), 'utf8');
     assert.doesNotMatch(
       source,
@@ -130,7 +130,7 @@ test('the data study serves on its own URL and keeps the /data#study anchor', ()
   assert.match(html, /<link rel="canonical" href="https:\/\/irishvisaupdatetracker\.pages\.dev\/data-study">/);
   assert.match(html, /<h1[^>]*>Irish visa approval rates by office<\/h1>/);
   // A 301 here put the redirect hop inside the page's field LCP.
-  const router = readFileSync(path.resolve(ROOT, 'functions/_router.js'), 'utf8');
+  const router = readFileSync(path.resolve(ROOT, 'functions/_lib/core/_router-shared.js'), 'utf8');
   assert.ok(!router.includes('"/data-study"'), '/data-study still has a router redirect');
   assert.ok(!router.includes('"/data-study.html"'), '/data-study.html still has a router redirect');
   const redirects = readFileSync(path.resolve(ROOT, '_redirects'), 'utf8');
@@ -156,7 +156,7 @@ test('the sitemap and router no longer advertise the retired URLs', () => {
     assert.ok(!sitemap.includes(`>${route}<`) && !new RegExp(`<loc>[^<]*${route}</loc>`).test(sitemap),
       `${route} is still in the sitemap`);
   }
-  const router = readFileSync(path.resolve(ROOT, 'functions/_router.js'), 'utf8');
+  const router = readFileSync(path.resolve(ROOT, 'functions/_lib/core/_router-shared.js'), 'utf8');
   for (const route of ['/all-pages', '/after-approval', '/press', '/agent-widget']) {
     assert.ok(router.includes(`["${route}", `), `${route} has no router redirect`);
   }

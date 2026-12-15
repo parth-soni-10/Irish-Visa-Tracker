@@ -6,7 +6,7 @@ import { test } from 'node:test';
 
 import { onRequestPost as askPost } from '../functions/api/ask.js';
 import { onRequestPost as searchPost, __searchInternals } from '../functions/api/search.js';
-import { checkRateLimit } from '../functions/rate-limit.js';
+import { checkRateLimit } from '../functions/_lib/data/rate-limit.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 

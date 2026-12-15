@@ -3,7 +3,7 @@
 ## Decision
 
 The tracker does not publish pre-2026 decision rows. If a real archive is
-assembled later, `tools/backfill-pre2026.mjs` can ingest it into a separate
+assembled later, `tools/data/backfill-pre2026.mjs` can ingest it into a separate
 history file without touching the current office files.
 
 ## Why it is empty
@@ -43,8 +43,8 @@ the backfill is for pre-2026 only.
 ## Run
 
 ```bash
-node tools/backfill-pre2026.mjs          # report
-node tools/backfill-pre2026.mjs --write  # write data/history/pre-2026.json
+node tools/data/backfill-pre2026.mjs          # report
+node tools/data/backfill-pre2026.mjs --write  # write data/history/pre-2026.json
 ```
 
 The tool verifies the checksum, records the source URL, deduplicates by office

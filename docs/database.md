@@ -1,6 +1,6 @@
 # D1 schema and legacy tables
 
-The live schema is created by ordered migrations in `functions/db-schema.js`,
+The live schema is created by ordered migrations in `functions/_lib/data/db-schema.js`,
 which is the only source of truth. `schema.sql` is a legacy reference (the `submissions` table plus an unused
 `dispatch_heartbeats`) and is not applied at runtime; do not read it as the
 current schema. Every applied migration is recorded
@@ -9,7 +9,7 @@ migration fails closed, so a change is always a new entry.
 
 ```bash
 node --test tests/db-migrations.test.mjs
-node tools/schema-inventory.mjs
+node tools/lib/schema-inventory.mjs
 ```
 
 ## Legacy tables
@@ -29,7 +29,7 @@ The order is:
 
 1. **Back up and inventory production.** Export the database and record the
    table list and row counts. Keep the export outside the repository.
-2. **Classify.** Run `node tools/schema-inventory.mjs --tables <snapshot>.json`.
+2. **Classify.** Run `node tools/lib/schema-inventory.mjs --tables <snapshot>.json`.
    A table is removable only when it is in the snapshot, absent from the active
    schema, and absent from `functions/` (the tool exits non-zero if live code
    still references one).
@@ -37,7 +37,7 @@ The order is:
    that has never been restored is a hope, not a backup.
 4. **Drop in a separate change**, after a second export, with the table list in
    the commit message. A drop belongs in its own migration entry in
-   `functions/db-schema.js` and nothing else, so the deploy that applies it
+   `functions/_lib/data/db-schema.js` and nothing else, so the deploy that applies it
    carries no other behaviour change.
 
 The local `.wrangler` snapshot is useful for schema shape and tests only. It
@@ -68,7 +68,7 @@ Migration 6 (`telegram-and-feedback-tables`) creates `telegram_subscriptions`
 (with `idx_telegram_active`), `telegram_links`, `telegram_preferences`,
 `office_subscriptions` and `feedback_notify_chats`, and adds the columns that
 later features introduced. These five used to be created by the handlers
-themselves (`functions/telegram.js` and `functions/feedback-notify.js` ran their
+themselves (`functions/_lib/telegram/telegram.js` and `functions/_lib/telegram/feedback-notify.js` ran their
 own `CREATE TABLE IF NOT EXISTS`), so production had them while a fresh database
 only got them after the matching endpoint was first hit. The creates are no-ops
 on a database that already has the tables, and the duplicate-column errors the

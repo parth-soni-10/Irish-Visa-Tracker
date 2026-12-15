@@ -4,7 +4,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { test } from 'node:test';
 
-import { accuracyPageResponse, MIN_ACCURACY_SAMPLE, summariseAccuracy } from '../functions/_accuracy-page.js';
+import { accuracyPageResponse, MIN_ACCURACY_SAMPLE, summariseAccuracy } from '../functions/_lib/content/_accuracy-page.js';
 import { estimateBaseline } from '../functions/api/predict.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');

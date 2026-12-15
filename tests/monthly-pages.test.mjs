@@ -6,8 +6,8 @@ import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 import * as cheerio from "cheerio";
 
-import { buildMonthlyPages, datedMonths, loadMonthlyData, waitSummary } from "../tools/monthly-pages.mjs";
-import { buildMonthlyReport } from "../functions/report-data.js";
+import { buildMonthlyPages, datedMonths, loadMonthlyData, waitSummary } from "../tools/build/monthly-pages.mjs";
+import { buildMonthlyReport } from "../functions/_lib/data/report-data.js";
 
 const ROOT = fileURLToPath(new URL("../", import.meta.url));
 const SITE = "https://irishvisaupdatetracker.pages.dev";

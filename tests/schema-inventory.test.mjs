@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { activeTables, inventory, legacyReferences } from '../tools/schema-inventory.mjs';
+import { activeTables, inventory, legacyReferences } from '../tools/lib/schema-inventory.mjs';
 
 test('active schema includes the tables the current code creates', () => {
   const active = activeTables();

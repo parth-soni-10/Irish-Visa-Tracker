@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-14T11:29:31.456Z",
+  "generated_at": "2026-12-14T16:37:27.457Z",
   "offices": [
     {
       "office": "new-delhi",
@@ -10,7 +10,7 @@
       "first_success_at": "2026-12-14T08:47:12.812Z",
       "ingest_hours": 8.8,
       "last_success_at": "2026-12-14T08:46:16.057Z",
-      "last_attempt_at": "2026-12-14T11:29:31.311Z"
+      "last_attempt_at": "2026-12-14T16:37:27.377Z"
     },
     {
       "office": "beijing",
@@ -21,7 +21,7 @@
       "first_success_at": null,
       "ingest_hours": null,
       "last_success_at": "2026-12-14T08:46:19.144Z",
-      "last_attempt_at": "2026-12-14T11:29:31.311Z"
+      "last_attempt_at": "2026-12-14T16:37:27.377Z"
     },
     {
       "office": "abu-dhabi",
@@ -32,7 +32,7 @@
       "first_success_at": null,
       "ingest_hours": null,
       "last_success_at": "2026-12-12T08:29:55.031Z",
-      "last_attempt_at": "2026-12-14T11:29:31.311Z"
+      "last_attempt_at": "2026-12-14T16:37:27.377Z"
     },
     {
       "office": "abuja",
@@ -43,7 +43,7 @@
       "first_success_at": "2026-12-13T08:47:27.778Z",
       "ingest_hours": 8.8,
       "last_success_at": "2026-12-08T13:25:22.765Z",
-      "last_attempt_at": "2026-12-14T11:29:31.311Z"
+      "last_attempt_at": "2026-12-14T16:37:27.377Z"
     },
     {
       "office": "ankara",
@@ -54,7 +54,7 @@
       "first_success_at": "2026-12-13T08:47:27.780Z",
       "ingest_hours": 8.8,
       "last_success_at": "2026-12-09T11:59:32.054Z",
-      "last_attempt_at": "2026-12-14T11:29:31.311Z"
+      "last_attempt_at": "2026-12-14T16:37:27.377Z"
     },
     {
       "office": "dublin",
@@ -65,7 +65,7 @@
       "first_success_at": null,
       "ingest_hours": null,
       "last_success_at": "2026-12-09T12:00:33.229Z",
-      "last_attempt_at": "2026-12-14T11:29:31.311Z"
+      "last_attempt_at": "2026-12-14T16:37:27.377Z"
     }
   ],
   "streams": [
@@ -89,7 +89,7 @@
     },
     {
       "stream": "source-contract",
-      "due_at": "2026-12-15T10:59:13.427Z",
+      "due_at": "2026-12-15T11:29:04.537Z",
       "status": "ok",
       "detection_at": null,
       "detection_hours": null,

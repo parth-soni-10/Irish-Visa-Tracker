@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { test } from 'node:test';
 
-import { calculateStats, MIN_SHARES, SHARE_LIMIT_PER_DAY, summarise } from '../functions/_wait-stats.js';
+import { calculateStats, MIN_SHARES, SHARE_LIMIT_PER_DAY, summarise } from '../functions/_lib/http/_wait-stats.js';
 
 const read = (file) => fs.readFileSync(file, 'utf8');
 const shares = [7, 7, 14, 21, 28, 35, 42, 49, 56, 63];
@@ -72,7 +72,7 @@ test('the form panel and an office page return the same published figures', () =
 
 test('the share wait is posted in the body and never put in a URL or title', () => {
   const client = read('scripts/wait-times.js');
-  const server = read('functions/_wait-times.js');
+  const server = read('functions/_lib/http/_wait-times.js');
 
   assert.match(client, /const COMPARE = API \+ '\/compare'/);
   assert.match(client, /method: 'POST'/);
@@ -116,13 +116,13 @@ test('the office pages ask for and label community shares without mixing them', 
   assert.match(officeScript, /not official/);
   assert.match(officeScript, /status !== 'ok'/, 'the office pages must use the same minimum gate');
   assert.match(officeScript, /summary\.median|picked\.median/);
-  assert.match(read('functions/_router.js'), /WAIT_TIMES_COMPARE_PATH/);
+  assert.match(read('functions/_lib/core/_router.js'), /WAIT_TIMES_COMPARE_PATH/);
 });
 
 test('one share per office per day is kept in the browser and checked on the server', () => {
   assert.equal(SHARE_LIMIT_PER_DAY, 1);
   const client = read('scripts/wait-times.js');
-  const server = read('functions/_wait-times.js');
+  const server = read('functions/_lib/http/_wait-times.js');
 
   assert.match(client, /const DAY_KEY = 'ivt-wait-share-day-v1'/);
   assert.match(client, /function sharedToday\(office\)/);
@@ -158,7 +158,7 @@ test('the remove control says it clears the browser copy, not the total', () => 
 });
 
 test('the minimum gate is named once and no page hard-codes its value', () => {
-  const server = read('functions/_wait-stats.js');
+  const server = read('functions/_lib/http/_wait-stats.js');
   const form = read('scripts/wait-times.js');
   const office = read('scripts/when-will-i-hear.js');
   assert.match(server, /export const MIN_SHARES = 10;/);

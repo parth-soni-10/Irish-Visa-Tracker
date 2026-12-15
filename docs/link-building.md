@@ -6,7 +6,7 @@ vouches for it. This file is the repeatable, low-volume version of that work.
 
 ## 1. Reclaim mentions first (cheapest, highest conversion)
 
-`tools/link-reclamation.mjs` checks pages that already name the project but may
+`tools/qa/link-reclamation.mjs` checks pages that already name the project but may
 not link it.
 
 Baseline, 25 November 2026: Bing Webmaster Tools reported **no known inbound

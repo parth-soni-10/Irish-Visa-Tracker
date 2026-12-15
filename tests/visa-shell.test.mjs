@@ -52,7 +52,7 @@ test('/visa bypasses the Function and is never indexed', () => {
 });
 
 test('internal tracker links point at /visa, not the legacy query', () => {
-  const chrome = read('tools/site-chrome.mjs');
+  const chrome = read('tools/build/site-chrome.mjs');
   assert.match(chrome, /'\/visa\?tab=search'/);
   assert.match(chrome, /'\/visa\?tab=alerts'/);
   assert.doesNotMatch(chrome, /\?tracker=visa/);
@@ -61,7 +61,7 @@ test('internal tracker links point at /visa, not the legacy query', () => {
 });
 
 test('the build bundles and inlines the static entry like the homepage', () => {
-  const deploy = read('tools/deploy-pages.mjs');
+  const deploy = read('tools/build/deploy-config.mjs') + read('tools/build/deploy-assets.mjs');
   assert.match(deploy, /'index\.html', 'visa\.html'/);
   assert.match(deploy, /'index\.html',\s*\n\s*'visa\.html',/);
   assert.match(deploy, /entry\.name === 'index\.html' \|\| entry\.name === 'visa\.html'/);

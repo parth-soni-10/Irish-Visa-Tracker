@@ -5,7 +5,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { test } from 'node:test';
 
-import { buildCountryPages, MIN_SAMPLES } from '../tools/country-pages.mjs';
+import { buildCountryPages, MIN_SAMPLES } from '../tools/build/country-pages.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 

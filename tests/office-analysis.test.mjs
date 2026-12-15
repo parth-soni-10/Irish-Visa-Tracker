@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { officeAnalysis, officeAnalysisHtml, seriesFromEntries } from "../tools/office-analysis.mjs";
+import { officeAnalysis, officeAnalysisHtml, seriesFromEntries } from "../tools/build/office-analysis.mjs";
 
 const weekly = [
   { report_date: "2026-11-01", decisions: 100, approved: 60, refused: 40 },

@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 
-import { checkRateLimit } from '../functions/rate-limit.js';
+import { checkRateLimit } from '../functions/_lib/data/rate-limit.js';
 
 function counterDB() {
   const counts = new Map();

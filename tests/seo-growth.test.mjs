@@ -5,10 +5,10 @@ import path from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 
-import { injectLatestReports, injectNewestPublicationLine, newestPublicationLine } from "../tools/deploy-pages.mjs";
-import { loadFreshness } from "../tools/freshness.mjs";
-import { DEFAULT_SITE_ORIGIN, siteOrigin } from "../tools/site-config.mjs";
-import { buildLastmodMap, updateSitemap } from "../tools/sitemap-lastmod.mjs";
+import { injectLatestReports, injectNewestPublicationLine, newestPublicationLine } from "../tools/build/deploy-pages.mjs";
+import { loadFreshness } from "../tools/data/freshness.mjs";
+import { DEFAULT_SITE_ORIGIN, siteOrigin } from "../tools/build/site-config.mjs";
+import { buildLastmodMap, updateSitemap } from "../tools/build/sitemap-lastmod.mjs";
 
 const ROOT = fileURLToPath(new URL("../", import.meta.url));
 const MONTHS = ["January", "February", "March", "April", "May", "June", "July",
@@ -20,14 +20,14 @@ function longDate(value) {
   return `${Number(day)} ${MONTHS[Number(month) - 1]} ${year}`;
 }
 
-test("custom origins are https-only bare origins (+2 more)", async (t) => {
+test("custom origins are https-only bare origins and a bad one fails (+2 more)", async (t) => {
   await (async () => {
   assert.equal(siteOrigin({}), DEFAULT_SITE_ORIGIN);
   assert.equal(siteOrigin({ SITE_ORIGIN: "https://example.ie" }), "https://example.ie");
   assert.equal(siteOrigin({ SITE_ORIGIN: "https://example.ie/" }), "https://example.ie");
-  assert.equal(siteOrigin({ SITE_ORIGIN: "http://example.ie" }), DEFAULT_SITE_ORIGIN);
-  assert.equal(siteOrigin({ SITE_ORIGIN: "https://example.ie/path" }), DEFAULT_SITE_ORIGIN);
-  assert.equal(siteOrigin({ SITE_ORIGIN: "https://user:pass@example.ie" }), DEFAULT_SITE_ORIGIN);
+  assert.throws(() => siteOrigin({ SITE_ORIGIN: "http://example.ie" }), /SITE_ORIGIN/);
+  assert.throws(() => siteOrigin({ SITE_ORIGIN: "https://example.ie/path" }), /SITE_ORIGIN/);
+  assert.throws(() => siteOrigin({ SITE_ORIGIN: "https://user:pass@example.ie" }), /SITE_ORIGIN/);
 })();
   await (async (t) => {
   const temp = await mkdtemp(path.join(os.tmpdir(), "status-latest-"));

@@ -10,8 +10,8 @@ is accepted and one real ingest succeeds.
 ## 1. Preflight (safe, local)
 
 ```bash
-node tools/activation-preflight.mjs
-node tools/verify-data-invariants.mjs
+node tools/qa/activation-preflight.mjs
+node tools/qa/verify-data-invariants.mjs
 node --test tests/*.test.mjs
 ```
 
@@ -36,10 +36,10 @@ here prints a secret value.
 
 1. Confirm the workflow run appears in the Actions tab and succeeds.
 2. Confirm the raw artifact appears in `data/source-artifacts/index.json`.
-3. Run `node tools/source-contract-probe.mjs` and confirm the accepted baseline.
-4. Run `node tools/verify-data-invariants.mjs --require-official`.
+3. Run `node tools/qa/source-contract-probe.mjs` and confirm the accepted baseline.
+4. Run `node tools/qa/verify-data-invariants.mjs --require-official`.
 5. Check the public `data/stream-freshness.json` and status page.
-6. Run `node tools/monitor.mjs` and confirm it passes.
+6. Run `node tools/ops/monitor.mjs` and confirm it passes.
 
 Only after all six is the safety net active. A saved URL or a successful
 run alone is not proof.

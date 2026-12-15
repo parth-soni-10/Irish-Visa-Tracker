@@ -8,8 +8,8 @@ import {
   productionDatabaseId,
   restoreToBookmark,
   timeTravelUrl,
-} from '../tools/d1-restore-drill.mjs';
-import { activeTables } from '../tools/schema-inventory.mjs';
+} from '../tools/qa/d1-restore-drill.mjs';
+import { activeTables } from '../tools/lib/schema-inventory.mjs';
 
 const ACCOUNT = 'acct-123';
 const DATABASE = 'db-456';

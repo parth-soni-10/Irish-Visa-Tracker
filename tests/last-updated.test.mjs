@@ -7,7 +7,7 @@ import {
   contentHash,
   nextStampState,
   readStampState,
-} from '../tools/last-updated.mjs';
+} from '../tools/lib/last-updated.mjs';
 
 function sampleOffices() {
   return [

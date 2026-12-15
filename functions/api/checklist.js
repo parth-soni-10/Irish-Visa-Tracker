@@ -3,7 +3,7 @@
  * Returns visa-type specific document checklists with embassy/country rules
  */
 
-import { MAX_JSON_BODY_BYTES, readJsonBody } from '../_json-body.js';
+import { MAX_JSON_BODY_BYTES, readJsonBody } from '../_lib/http/_json-body.js';
 
 // Base document requirements by visa type
 const VISA_DOCUMENTS = {

@@ -6,7 +6,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { diffCoverage, formatAlerts, isIndexed, isUnknown } from '../tools/coverage-alert.mjs';
+import { diffCoverage, formatAlerts, isIndexed, isUnknown } from '../tools/qa/coverage-alert.mjs';
 
 const snapshot = (urls, sitemaps = []) => ({
   gsc: {

@@ -4,7 +4,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { test } from 'node:test';
 
-import { auditTokens } from '../tools/token-audit.mjs';
+import { auditTokens } from '../tools/qa/token-audit.mjs';
 
 test('the token audit names unused variables without reading their values', () => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'iv-tokens-'));

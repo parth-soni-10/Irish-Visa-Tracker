@@ -6,12 +6,12 @@ import path from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 
-import { buildGrowthPages } from '../tools/growth-pages.mjs';
-import { buildInsightPages, loadInsightData } from '../tools/insight-pages.mjs';
-import { SNAPSHOT_OFFICES } from '../tools/freshness.mjs';
-import { distinctReports } from '../tools/report-entries.mjs';
-import { buildIndexNowUrls, eligibleDecisionDates, filterIndexNowUrls } from '../tools/indexnow.mjs';
-import { pageFamily, refreshCoverage, renderCoverageDashboard, summariseSearchIntent } from '../tools/coverage-dashboard.mjs';
+import { buildGrowthPages } from '../tools/build/growth-pages.mjs';
+import { buildInsightPages, loadInsightData } from '../tools/build/insight-pages.mjs';
+import { SNAPSHOT_OFFICES } from '../tools/data/freshness.mjs';
+import { distinctReports } from '../tools/build/report-entries.mjs';
+import { buildIndexNowUrls, eligibleDecisionDates, filterIndexNowUrls } from '../tools/search/indexnow.mjs';
+import { pageFamily, refreshCoverage, renderCoverageDashboard, summariseSearchIntent } from '../tools/data/coverage-dashboard.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
