@@ -31,6 +31,7 @@ import {
   shouldSend,
   shouldSendDigest
 } from './digest.js';
+import { OFFICE_NAMES, OFFICE_SLUGS } from '../shared/offices.js';
 
 const API_BASE = 'https://api.telegram.org/bot';
 const LINK_TTL_MS = 15 * 60 * 1000;
@@ -39,15 +40,8 @@ const DIGEST_FREQUENCIES = new Set(['off', 'daily', 'weekly']);
 
 // The six official offices and the JSON envelope every Telegram route answers
 // with. Both live here because nothing else in the Pages Functions uses them.
-const EMBASSIES = new Set(['new-delhi', 'beijing', 'dublin', 'abu-dhabi', 'abuja', 'ankara']);
-const OFFICE_NAMES = {
-  'new-delhi': 'New Delhi',
-  beijing: 'Beijing',
-  dublin: 'Dublin',
-  'abu-dhabi': 'Abu Dhabi',
-  abuja: 'Abuja',
-  ankara: 'Ankara'
-};
+const EMBASSIES = new Set(OFFICE_SLUGS);
+
 
 function json(body, status = 200) {
   return new Response(JSON.stringify(body), {

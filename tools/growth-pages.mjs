@@ -25,13 +25,14 @@ import { breadcrumbNav } from './breadcrumbs.mjs';
 import { fragmentBody } from './merge-pages.mjs';
 import { distinctReports } from './report-entries.mjs';
 import { HISTORY_START, buildVisaTracking, weekCell, weekLabel } from './visa-tracking.mjs';
+import { OFFICE_SLUGS } from '../shared/offices.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const SITE = SITE_ORIGIN;
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July',
   'August', 'September', 'October', 'November', 'December'];
 const EDITORIAL_DATE = '2026-11-24';
-const OFFICES = ['new-delhi', 'beijing', 'abu-dhabi', 'abuja', 'ankara', 'dublin'];
+const OFFICES = OFFICE_SLUGS;
 const OFFICE_META = {
   'new-delhi': {
     name: 'New Delhi',

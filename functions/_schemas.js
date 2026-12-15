@@ -10,7 +10,7 @@
 
 import { z } from 'zod';
 
-export const OFFICE_SLUGS = ['new-delhi', 'beijing', 'dublin', 'abu-dhabi', 'abuja', 'ankara'];
+export { OFFICE_SLUGS } from '../shared/offices.js';
 
 export const askBodySchema = z.object({
   question: z.string().trim().min(1).max(300),

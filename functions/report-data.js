@@ -13,21 +13,15 @@
 import { decisionRows } from '../shared/office-decisions.js';
 import { parseOfficeStatus } from '../shared/office-status.js';
 import { reportSource } from './_report-sources.js';
+import { OFFICE_SLUGS, WEEKLY_OFFICE_SLUGS } from '../shared/offices.js';
 
-const OFFICE_FILES = [
-  { file: 'embassy-new-delhi.json', slug: 'new-delhi' },
-  { file: 'embassy-beijing.json', slug: 'beijing' },
-  { file: 'embassy-dublin.json', slug: 'dublin' },
-  { file: 'embassy-abu-dhabi.json', slug: 'abu-dhabi' },
-  { file: 'embassy-abuja.json', slug: 'abuja' },
-  { file: 'embassy-ankara.json', slug: 'ankara' }
-];
+const OFFICE_FILES = OFFICE_SLUGS.map((slug) => ({ file: `embassy-${slug}.json`, slug }));
 
 const CACHE_TTL = 5 * 60 * 1000;
 let decisionsCache = null;
 let cacheTimestamp = 0;
 // Offices whose row dates are official decision or report-period dates.
-const DATED_OFFICE_SLUGS = new Set(['abu-dhabi', 'abuja', 'ankara']);
+const DATED_OFFICE_SLUGS = new Set(WEEKLY_OFFICE_SLUGS);
 
 const FALLBACK_NAMES = {
   'new-delhi': 'New Delhi',

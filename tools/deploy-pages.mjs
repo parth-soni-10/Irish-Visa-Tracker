@@ -204,6 +204,7 @@ async function copyDir(src, dest) {
 }
 
 import { SITE_ORIGIN, DEFAULT_SITE_ORIGIN } from './site-config.mjs';
+import { OFFICE_SLUGS } from '../shared/offices.js';
 
 /** Rewrite every generated public URL when a custom origin is configured. */
 function rewriteSiteOrigin() {
@@ -550,7 +551,7 @@ function allowInlineStylesInHeaders(list) {
 }
 
 const OFFICE_PAGE_PATTERN = /^[a-z0-9-]+-visa-decisions\.html$/;
-const OFFICE_RECENT_SLUGS = ['new-delhi', 'beijing', 'dublin', 'abu-dhabi', 'abuja', 'ankara'];
+const OFFICE_RECENT_SLUGS = OFFICE_SLUGS;
 
 /** The newest 100 rows per office, for the Dublin stored list to show after
  *  first paint. The full office data file stays the source for "Load all". */

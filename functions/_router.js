@@ -45,7 +45,7 @@ const FORM_NAMES = new Set(["suggestions", "corrections", "feedback"]);
 // A visitor correcting a typo submits twice, not thirty times. The budget is
 // per form and per client IP, counted in the durable rate-limit table.
 const FORM_SUBMISSIONS_PER_HOUR = 3;
-const CORRECTION_OFFICES = new Set(["new-delhi", "beijing", "dublin", "abu-dhabi", "abuja", "ankara"]);
+const CORRECTION_OFFICES = new Set(OFFICE_SLUGS);
 const CORRECTION_ISSUES = new Set(["wrong_decision", "missing_row", "wrong_date", "wrong_office", "other"]);
 const FEEDBACK_TOPICS = new Set(["suggestion", "complaint"]);
 // One reply-address rule for every form that accepts an optional email.
@@ -243,6 +243,7 @@ function setStaticCache(headers) {
 }
 
 import { INLINE_STYLE_SHA256S } from './_csp-inline-style.js';
+import { OFFICE_SLUGS } from '../shared/offices.js';
 
 /** The one CSP both the Pages Function and its tests read. */
 export function contentSecurityPolicy() {

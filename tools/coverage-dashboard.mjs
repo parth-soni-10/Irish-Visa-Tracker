@@ -33,12 +33,13 @@ import { distinctReports } from './report-entries.mjs';
 import { eligibleDecisionDates } from './indexnow.mjs';
 import { buildReport as cloudflareReport, readLocalEnv } from './cloudflare-analytics.mjs';
 import { writeFileIfChanged, writeJSONIfChanged } from './write-json.mjs';
+import { OFFICE_SLUGS } from '../shared/offices.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const SITE = SITE_ORIGIN;
 const DATA_FILE = path.join(ROOT, 'data', 'search-coverage.json');
 const GSC_SCOPE = 'https://www.googleapis.com/auth/webmasters.readonly';
-const OFFICE_SLUGS = ['new-delhi', 'beijing', 'abu-dhabi', 'abuja', 'ankara', 'dublin'];
+
 const MANUAL_INDEXING_ROUTES = [
   '/new-delhi-visa-decisions',
   '/irish-visa-decisions-today',
@@ -47,7 +48,7 @@ const MANUAL_INDEXING_ROUTES = [
   '/stamp-1g-processing-dates',
   '/monthly-report',
 ];
-const OFFICE_PAGE = /^\/(?:new-delhi|beijing|abu-dhabi|abuja|ankara|dublin)-visa-decisions\/?$/;
+const OFFICE_PAGE = new RegExp(`^/(?:${OFFICE_SLUGS.join('|')})-visa-decisions/?$`);
 const OFFICE_QUERY = /\b(?:new delhi|delhi|beijing|abu dhabi|abuja|ankara|dublin|ndvo|embassy|vfs)\b/i;
 // Exact navigational variants. A broad substring would count long-tail research
 // queries such as "ireland visa tracking weekly decisions" as branded.

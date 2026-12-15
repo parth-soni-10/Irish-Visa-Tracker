@@ -16,6 +16,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { OFFICE_SLUGS } from '../shared/offices.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -37,10 +38,8 @@ export const MERGES = [
   },
   {
     target: 'refusal-reasons.html',
-    sources: ['refusal-reasons/new-delhi.html', 'refusal-reasons/beijing.html',
-      'refusal-reasons/abu-dhabi.html', 'refusal-reasons/abuja.html',
-      'refusal-reasons/ankara.html', 'refusal-reasons/dublin.html'],
-    ids: ['new-delhi', 'beijing', 'abu-dhabi', 'abuja', 'ankara', 'dublin'],
+    sources: OFFICE_SLUGS.map((slug) => `refusal-reasons/${slug}.html`),
+    ids: [...OFFICE_SLUGS],
   },
   {
     target: 'seasonal.html',

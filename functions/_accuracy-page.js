@@ -14,6 +14,7 @@
 import { ensureSchema } from './db-schema.js';
 import { longDate } from '../shared/dates.js';
 import { MODEL_METADATA, estimateBaseline } from './api/predict.js';
+import { OFFICE_SLUGS } from '../shared/offices.js';
 
 /** Below this base a share says nothing useful: show the count only. */
 export const MIN_ACCURACY_SAMPLE = 10;
@@ -30,7 +31,7 @@ const OFFICES = {
   dublin: 'Dublin',
 };
 
-const OFFICE_ORDER = ['new-delhi', 'beijing', 'abu-dhabi', 'abuja', 'ankara', 'dublin'];
+const OFFICE_ORDER = OFFICE_SLUGS;
 const VISA_LABELS = {
   study: 'study',
   work: 'work',

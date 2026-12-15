@@ -12,10 +12,11 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { OFFICE_SLUGS } from '../shared/offices.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const DEFAULT_LEDGER = path.join(ROOT, 'data', 'ingest-ledger.json');
-const EXPECTED_OFFICES = ['new-delhi', 'beijing', 'dublin', 'abu-dhabi', 'abuja', 'ankara'];
+const EXPECTED_OFFICES = OFFICE_SLUGS;
 
 /** Outcome values that count as a "failure" for streak purposes. */
 const FAILURE_OUTCOMES = new Set([

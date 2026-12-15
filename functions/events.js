@@ -7,6 +7,8 @@
  * a shadow analytics profile.
  */
 
+import { OFFICE_SLUGS } from '../shared/offices.js';
+
 export const CLIENT_EVENTS = new Set([
   'homepage_view',
   'search_started',
@@ -34,7 +36,7 @@ export const EVENTS = new Set([...CLIENT_EVENTS, ...SERVER_EVENTS]);
 
 
 const DEVICES = new Set(['mobile', 'desktop', 'unknown']);
-const OFFICES = new Set(['new-delhi', 'beijing', 'dublin', 'abu-dhabi', 'abuja', 'ankara', 'all']);
+const OFFICES = new Set([...OFFICE_SLUGS, 'all']);
 const SESSION_ID = /^[A-Za-z0-9_-]{8,64}$/;
 
 function json(body, status = 200) {

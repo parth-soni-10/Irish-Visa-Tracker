@@ -11,6 +11,7 @@
  */
 
 import { longDate } from '../shared/dates.js';
+import { OFFICE_SLUGS } from '../shared/offices.js';
 
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July',
   'August', 'September', 'October', 'November', 'December'];
@@ -24,7 +25,7 @@ const OFFICES = {
   dublin: { name: 'Dublin', route: '/dublin-visa-decisions' },
 };
 
-const OFFICE_ORDER = ['new-delhi', 'beijing', 'abu-dhabi', 'abuja', 'ankara', 'dublin'];
+const OFFICE_ORDER = OFFICE_SLUGS;
 
 // Country names the six offices cover. A country is not a decision, so this
 // only names the office and its latest file; it never implies an outcome.
