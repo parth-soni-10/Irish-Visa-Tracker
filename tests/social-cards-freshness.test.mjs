@@ -1,10 +1,14 @@
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readFileSync, rmSync } from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
 import { test } from 'node:test';
 
 import {
   CARD_FIGURES_KEYWORD,
+  buildSocialCards,
   embedOfficeFigures,
+  loadCanvasFactory,
   officeCardFigures,
   readCardFigures,
 } from '../tools/social-cards.mjs';
@@ -99,4 +103,21 @@ test('a card that records no figures fails with the office named', () => {
   assert.equal(failure.length, 1);
   assert.match(describeFailure(failure[0]), new RegExp(target.name));
   assert.match(describeFailure(failure[0]), /no recorded figures/);
+});
+
+test('a missing canvas names the package instead of skipping cards', async () => {
+  assert.throws(
+    () => loadCanvasFactory(() => { throw new Error("Cannot find module 'canvas'"); }),
+    /cannot draw social cards: the canvas package is missing or could not be loaded \(Cannot find module 'canvas'\)/,
+  );
+  const outDir = path.join(os.tmpdir(), `iv-social-missing-${process.pid}`);
+  await assert.rejects(
+    () => buildSocialCards({
+      outDir,
+      force: true,
+      getCanvasFactory: () => loadCanvasFactory(() => { throw new Error("Cannot find module 'canvas'"); }),
+    }),
+    /canvas package is missing/,
+  );
+  rmSync(outDir, { recursive: true, force: true });
 });

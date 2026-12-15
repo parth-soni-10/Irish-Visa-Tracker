@@ -24,13 +24,28 @@ import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
 let canvasFactory = null;
+
+/** Load canvas or fail with the missing package named. */
+export function loadCanvasFactory(load = () => require('canvas')) {
+  try {
+    const loaded = load();
+    const createCanvas = loaded && loaded.createCanvas;
+    if (typeof createCanvas !== 'function') {
+      throw new Error('the canvas module has no createCanvas export');
+    }
+    return createCanvas;
+  } catch (error) {
+    const detail = String(error && error.message || error).split('\n')[0];
+    throw new Error(
+      `cannot draw social cards: the canvas package is missing or could not be loaded (${detail}). ` +
+      'Run npm ci followed by npm rebuild canvas.',
+    );
+  }
+}
+
 function getCanvasFactory() {
   if (canvasFactory) return canvasFactory;
-  try {
-    ({ createCanvas: canvasFactory } = require('canvas'));
-  } catch {
-    canvasFactory = null;
-  }
+  canvasFactory = loadCanvasFactory();
   return canvasFactory;
 }
 
@@ -159,9 +174,7 @@ function fitFont(ctx, text, maxWidth, start, weight = '700', family = '"Liberati
   return size;
 }
 
-function drawOfficeCard(office) {
-  const createCanvas = getCanvasFactory();
-  if (!createCanvas) return null;
+function drawOfficeCard(office, createCanvas = getCanvasFactory()) {
   const canvas = createCanvas(WIDTH, HEIGHT);
   const ctx = canvas.getContext('2d');
   background(ctx);
@@ -194,9 +207,7 @@ function drawOfficeCard(office) {
   return embedOfficeFigures(canvas.toBuffer('image/png'), office);
 }
 
-function drawMonthCard(report) {
-  const createCanvas = getCanvasFactory();
-  if (!createCanvas) return null;
+function drawMonthCard(report, createCanvas = getCanvasFactory()) {
   const canvas = createCanvas(WIDTH, HEIGHT);
   const ctx = canvas.getContext('2d');
   background(ctx);
@@ -245,9 +256,7 @@ export const SURFACES = [
   { key: 'stamp1g', file: 'stamp-1g-processing-dates.html', kicker: 'Stamp 1G', title: 'Stamp 1G processing', subtitle: 'The published dates, explained', badge: 'Graduate scheme', note: 'Based on official and community sources' },
 ];
 
-export function drawSurfaceCard(surface) {
-  const createCanvas = getCanvasFactory();
-  if (!createCanvas) return null;
+export function drawSurfaceCard(surface, createCanvas = getCanvasFactory()) {
   const canvas = createCanvas(WIDTH, HEIGHT);
   const ctx = canvas.getContext('2d');
   background(ctx);
@@ -290,8 +299,13 @@ export async function buildSocialCards(options = {}) {
     .reverse();
 
   fs.mkdirSync(outRoot, { recursive: true });
+  const factory = options.getCanvasFactory || getCanvasFactory;
+  let createCanvas = null;
+  const canvas = () => {
+    if (!createCanvas) createCanvas = factory();
+    return createCanvas;
+  };
   let count = 0;
-  let skipped = 0;
   for (const office of manifest.offices || []) {
     if (!office || !office.slug || !Number(office.decisions)) continue;
     const target = path.join(outRoot, `office-${office.slug}.png`);
@@ -299,11 +313,7 @@ export async function buildSocialCards(options = {}) {
       count += 1;
       continue;
     }
-    const png = drawOfficeCard(office);
-    if (!png) {
-      skipped += 1;
-      continue;
-    }
+    const png = drawOfficeCard(office, canvas());
     fs.writeFileSync(target, png);
     count += 1;
   }
@@ -314,11 +324,7 @@ export async function buildSocialCards(options = {}) {
       count += 1;
       continue;
     }
-    const png = drawMonthCard(report);
-    if (!png) {
-      skipped += 1;
-      continue;
-    }
+    const png = drawMonthCard(report, canvas());
     fs.writeFileSync(target, png);
     count += 1;
   }
@@ -328,15 +334,11 @@ export async function buildSocialCards(options = {}) {
       count += 1;
       continue;
     }
-    const png = drawSurfaceCard(surface);
-    if (!png) {
-      skipped += 1;
-      continue;
-    }
+    const png = drawSurfaceCard(surface, canvas());
     fs.writeFileSync(target, png);
     count += 1;
   }
-  return { count, skipped, latestMonth, months: months.length, surfaces: SURFACES.length, outRoot };
+  return { count, skipped: 0, latestMonth, months: months.length, surfaces: SURFACES.length, outRoot };
 }
 
 const isMain = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
