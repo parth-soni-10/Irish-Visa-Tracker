@@ -789,3 +789,26 @@ checks show `/404.html` and `/404` return HTTP 404 with a noindex meta tag and
 `X-Robots-Tag: noindex`; `/404-internal` returns HTTP 200 with the same noindex
 signals; `/community-timelines` redirects to `/wait-times`; and `/feed`
 returns the RSS feed with `X-Robots-Tag: noindex`.
+
+
+## 15 December 2026: "Crawled - currently not indexed" finding (item 377)
+
+The single URL in that Search Console state is
+`https://irishvisaupdatetracker.pages.dev/llms.txt`. URL Inspection returned
+`Crawled - currently not indexed` with verdict `NEUTRAL`: crawled as mobile on
+30 November 2026 at 02:06 UTC, fetch successful, robots allowed, Google
+canonical equal to the URL, and referring URL
+`https://irishvisaupdatetracker.pages.dev/`. It was the only URL that returned
+that state across the 125 dated pages and the 57 real-text sitemap pages.
+
+It is not a thin date page. It is the plain-text `/llms.txt` guidance file for
+LLM clients, served `text/plain; charset=utf-8` with HTTP 200. It already holds
+substantial real text (scope and limits, when to use the site, data endpoints,
+page list and contact details). Trusted pages already link it: the homepage and
+other pages carry `<link rel="describedby" href="/llms.txt" type="text/plain">`,
+and that is the link Google followed from the homepage.
+
+Decision: leave it unchanged. It is a machine-readable sidecar, not a
+person-facing page, so being crawled but not indexed is acceptable. Adding it to
+a sitemap for a `lastmod` would also change the sitemap outside item 182, which
+item 378 asks us not to do. No content, link or sitemap change was made.
