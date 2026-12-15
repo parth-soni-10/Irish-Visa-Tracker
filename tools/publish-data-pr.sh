@@ -71,6 +71,11 @@ stage_generated() {
 # from the merged ledger, never by choosing one side.
 LEDGER_FILE="data/ingest-ledger.json"
 LEDGER_INDEX="data/ingest-attempts.json"
+# Retry a blocked merge for much longer than a single status refresh: a merge
+# can stay BLOCKED with no failed check while GitHub settles, and the 12-05
+# PR #172 was lost after only three quick attempts.
+MERGE_MAX_ATTEMPTS=8
+MERGE_RETRY_SECONDS=30
 merge_ingest_ledger_conflict() {
   local dir
   dir="$(mktemp -d)"
@@ -89,12 +94,49 @@ merge_ingest_ledger_conflict() {
   fi
   rm -rf "$dir"
   git add -- "$LEDGER_FILE" "$LEDGER_INDEX" || return 1
+} 
+
+# A raw office file or manifest conflict is settled by the newer report date.
+# The branch's older file must not overwrite a newer publish on main, and a
+# branch that is newer than main keeps its own version. Equal or missing dates
+# still stop for a person.
+resolve_newer_report_conflict() {
+  local file="$1"
+  local dir choice
+  dir="$(mktemp -d)"
+  if ! git show ":2:${file}" > "${dir}/branch.json" 2>/dev/null \
+    || ! git show ":3:${file}" > "${dir}/main.json" 2>/dev/null; then
+    rm -rf "$dir"
+    return 1
+  fi
+  if ! choice="$(node tools/resolve-data-race.mjs \
+    --branch="${dir}/branch.json" --main="${dir}/main.json" --file="$file")"; then
+    rm -rf "$dir"
+    return 1
+  fi
+  rm -rf "$dir"
+  case "$choice" in
+    branch)
+      git checkout --ours -- "$file" 2>/dev/null || return 1
+      git add -- "$file" || return 1
+      echo "::notice::raw data race on ${file}: kept this branch's newer report date."
+      ;;
+    main)
+      git checkout --theirs -- "$file" 2>/dev/null || return 1
+      git add -- "$file" || return 1
+      echo "::notice::raw data race on ${file}: took main's newer report date."
+      ;;
+    *)
+      return 1
+      ;;
+  esac
 }
 
 # A generated-file conflict can be resolved to main because
 # generated-in-step rebuilds it from the data. The append-only ingest ledger and
-# its latest-attempt index are merged row by row. A conflict in any other raw
-# observation must stop for a human.
+# its latest-attempt index are merged row by row. A raw office file or manifest
+# conflict takes the side with the newer report date. A conflict in any other
+# raw observation must stop for a human.
 resolve_generated_conflicts() {
   local file
   local failed=0
@@ -118,6 +160,13 @@ resolve_generated_conflicts() {
         echo "::notice::merged both sides of the append-only ingest ledger ${file}."
       else
         echo "::error::could not merge ${file}; the two ledgers need review." >&2
+        failed=1
+      fi
+    elif [[ "$file" == data/embassy-*.json || "$file" == "data/data_manifest.json" ]]; then
+      if resolve_newer_report_conflict "$file"; then
+        :
+      else
+        echo "::error::main and this data branch both changed ${file} with no newer report date; review is needed." >&2
         failed=1
       fi
     else
@@ -534,10 +583,11 @@ while true; do
   if [[ "$pr_state" == "CLOSED" ]]; then
     # The publisher closes its own PR only when a newer publish made it a no-op,
     # and that path exits before this loop. Any CLOSED here means a person
-    # rejected the PR, so the observation was not published: fail instead of
-    # dispatching a deploy and reporting a commit that never merged.
-    echo "::error::PR #$pr_number was closed before merge; the observation was not published." >&2
-    exit 1
+    # rejected the PR. That is a deliberate human decision, not a run failure:
+    # say the observation was not published and exit cleanly so no alert fires.
+    echo "::notice::PR #$pr_number was closed before merge; the observation was not published."
+    echo "committed=false" >> "${GITHUB_OUTPUT:-/dev/null}"
+    exit 0
   fi
   if [[ "$pr_state" == "MERGED" ]]; then
     publish_complete=true
@@ -592,12 +642,12 @@ while true; do
   fi
   merge_attempts=$((merge_attempts + 1))
   explain_blocked_merge "$pr_number" "" "$merge_state"
-  if (( merge_attempts >= 3 )); then
-    echo "::error::could not merge PR #$pr_number after three attempts" >&2
+  if (( merge_attempts >= MERGE_MAX_ATTEMPTS )); then
+    echo "::error::could not merge PR #$pr_number after ${MERGE_MAX_ATTEMPTS} attempts" >&2
     exit 1
   fi
   echo "::warning::merge attempt $merge_attempts failed for PR #$pr_number; retrying."
-  sleep 10
+  sleep "$MERGE_RETRY_SECONDS"
 done
 
 # A push made with GITHUB_TOKEN does not start a workflow. Queue the main
