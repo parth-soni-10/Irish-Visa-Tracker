@@ -10,6 +10,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { optionalOfficeStatus } from '../shared/office-status.js';
 import { writeFileIfChanged } from './write-json.mjs';
 
 function normalizeNumber(value) {
@@ -77,7 +78,7 @@ export function buildSearchFallback({ dataDir, manifestPath, outFile }) {
       last_success_label: (fresh && fresh.last_success_label) || '',
       stale: Boolean(fresh && fresh.stale),
       attention: Boolean(fresh && (fresh.stale || fresh.attention)),
-      status: (fresh && fresh.status) || meta.status || meta.data_status || '',
+      status: optionalOfficeStatus((fresh && fresh.status) || meta.status || meta.data_status || ''),
       status_label: (fresh && fresh.status_label) || '',
       warning: (fresh && fresh.warning) || '',
       freshness: fresh,

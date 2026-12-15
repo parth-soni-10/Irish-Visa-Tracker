@@ -11,6 +11,7 @@
  */
 
 import { decisionRows } from '../shared/office-decisions.js';
+import { parseOfficeStatus } from '../shared/office-status.js';
 import { reportSource } from './_report-sources.js';
 
 const OFFICE_FILES = [
@@ -157,7 +158,7 @@ export async function loadReportData(env, request) {
     ? manifest.offices.map((office) => ({
         slug: office.slug,
         name: office.name || FALLBACK_NAMES[office.slug] || office.slug,
-        status: office.status || 'official',
+        status: parseOfficeStatus(office.status, 'official'),
         report_date: office.report_date || null,
         fetched_at: office.fetched_at || null,
         decisions: office.decisions || 0,

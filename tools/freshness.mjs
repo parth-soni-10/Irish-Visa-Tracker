@@ -25,6 +25,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { decisionRowsFromFile } from '../shared/office-decisions.js';
+import { parseOfficeStatus } from '../shared/office-status.js';
 import {
   expectedAfter,
   expectedDate,
@@ -271,7 +272,7 @@ export function loadFreshness(assetsRoot = ROOT) {
     const age = daysBetween(reportDate, asOf || reportDate);
     const schedule = scheduleFor(slug);
     const cadence = schedule ? schedule.cadenceDays : 14;
-    const status = String(office.status || 'official');
+    const status = parseOfficeStatus(office.status, 'official');
     // fetched_at is the last successful read of this office's file; the
     // manifest's generated_at is the latest pipeline run, which may have
     // failed for this office. Keep the two times separate so status and

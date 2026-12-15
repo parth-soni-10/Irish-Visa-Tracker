@@ -18,6 +18,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { appendIngestAttempt, writeRunSlo, writeStreamFreshness } from './reliability.mjs';
+import { parseOfficeStatus } from '../shared/office-status.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const DATA = path.join(ROOT, 'data');
@@ -58,7 +59,7 @@ function fromManifest(dataDir) {
   const recorded = [];
   for (const office of offices) {
     if (!office || !office.slug) continue;
-    const rawStatus = String(office.status || 'official');
+    const rawStatus = parseOfficeStatus(office.status, 'official');
     const outcome = rawStatus === 'error'
       ? 'source_unavailable'
       : rawStatus === 'ocr_required'

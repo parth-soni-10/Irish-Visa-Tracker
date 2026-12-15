@@ -5,6 +5,7 @@
  */
 
 import { decisionRows } from '../../shared/office-decisions.js';
+import { officeSourceStatus, optionalOfficeStatus, sourceStatus } from '../../shared/office-status.js';
 import { MAX_JSON_BODY_BYTES, readJsonBody } from '../_json-body.js';
 import { logEvent } from '../monitoring.js';
 import { checkRateLimit, getClientIp } from '../rate-limit.js';
@@ -226,7 +227,7 @@ async function loadJson(env, request, file) {
 }
 
 function normalizeSource(value) {
-  return value === 'official' || value === 'unverified' ? value : 'unverified';
+  return sourceStatus(value, 'unverified');
 }
 
 // Add provenance without changing a row's decision fields. Tracker
@@ -324,7 +325,7 @@ async function loadIndexedDecisions(request, env, filters) {
       last_success_label: fresh.last_success_label || '',
       stale: Boolean(fresh.stale),
       attention: Boolean(fresh.attention || fresh.status === 'error'),
-      status: fresh.status || entry.status || entry.data_status || '',
+      status: optionalOfficeStatus(fresh.status || entry.status || entry.data_status || ''),
       status_label: fresh.status_label || '',
       warning: fresh.warning || '',
       freshness: Object.keys(fresh).length ? fresh : null
@@ -423,7 +424,7 @@ async function loadAllDecisions(request, env, filters) {
       last_success_label: fresh.last_success_label || '',
       stale: Boolean(fresh.stale),
       attention: Boolean(fresh.attention || fresh.status === 'error'),
-      status: fresh.status || data.status || data.data_status || '',
+      status: optionalOfficeStatus(fresh.status || data.status || data.data_status || ''),
       status_label: fresh.status_label || '',
       warning: fresh.warning || '',
       // Absolute dates and the raw freshness record let browser clients
@@ -451,9 +452,7 @@ async function loadAllDecisions(request, env, filters) {
     const data = result.data || {};
     const slug = String(data.office || result.file.replace(/^embassy-|\.json$/g, ''));
     const reportDate = data.report_date || data.as_of || null;
-    const source = data.data_status === 'official' || data.status === 'official'
-      ? 'official'
-      : 'unverified';
+    const source = officeSourceStatus(data);
     for (const row of decisionRows(data)) {
       const normalized = normalizeRow(row, slug, source, reportDate);
       if (!normalized || !normalized.number || !normalized.decision || !normalized.date) continue;

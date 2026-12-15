@@ -15,6 +15,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { decisionRows } from '../shared/office-decisions.js';
+import { officeSourceStatus } from '../shared/office-status.js';
 import { writeFileIfChanged } from './write-json.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -84,9 +85,7 @@ export function buildSearchIndex({ root = ROOT, outFile = OUT, shardDir = null }
     const office = readJson(path.join(dataDir, 'embassy-' + slug + '.json'));
     if (!office || !Array.isArray(office.decisions)) continue;
     const reportDate = isoDate(office.report_date || office.as_of);
-    const source = office.data_status === 'official' || office.status === 'official'
-      ? SOURCE_OFFICIAL
-      : SOURCE_UNVERIFIED;
+    const source = officeSourceStatus(office) === 'official' ? SOURCE_OFFICIAL : SOURCE_UNVERIFIED;
     for (const row of decisionRows(office)) {
       const number = normalizeNumber(row[1]);
       const decision = normalizeDecision(row[2]);
