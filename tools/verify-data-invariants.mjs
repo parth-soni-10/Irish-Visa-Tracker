@@ -329,13 +329,18 @@ export function verifyDataInvariants({
   checkReportIndex(errors, reportIndex, offices);
   checkFreshness(errors, freshness, manifest, offices);
 
+  // A missing or unreadable baseline must never be replaced with a fresh one:
+  // a new baseline starts from the current totals, so a falling office total
+  // would pass unnoticed. `--write-baseline` may only update a readable file.
   let baseline = null;
+  const baselineFile = path.join(dataDir, 'ingest-baseline.json');
   try {
-    baseline = readJSON(path.join(dataDir, 'ingest-baseline.json'));
+    baseline = JSON.parse(fs.readFileSync(baselineFile, 'utf8'));
   } catch (error) {
-    // The first run creates the baseline only after every other invariant has
-    // passed; a normal build still requires the committed file.
-    if (!writeBaseline) push(errors, error.message);
+    const reason = error && error.code === 'ENOENT'
+      ? 'file is missing'
+      : String(error && error.message || error).split('\n')[0];
+    push(errors, `data/ingest-baseline.json is unreadable; refusing to write a new baseline (${reason})`);
   }
   if (baseline) checkBaseline(errors, baseline, offices);
 
