@@ -284,9 +284,8 @@ sync_main_and_refresh() {
 
 # A data PR changes the volume figures the README quotes. Refresh them before
 # staging so the README drift test passes on the PR instead of blocking it.
-if node tools/readme-facts.mjs --write >/dev/null 2>&1; then
-  git add README.md || true
-fi
+node tools/readme-facts.mjs --write
+git add README.md
 
 # Named paths are the workflow's raw observations. Compare them with main
 # before adding regenerated artifacts: a probe that found no new data must not
