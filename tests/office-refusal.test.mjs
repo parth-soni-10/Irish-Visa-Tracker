@@ -7,8 +7,8 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
 
-import { MIN_REFUSAL_SAMPLE, monthLabel, refusalFigure } from '../tools/office-refusal.mjs';
-import { officeDescription, officeTitle } from '../tools/office-seo.mjs';
+import { MIN_REFUSAL_SAMPLE, monthLabel, refusalFigure } from '../tools/build/office-refusal.mjs';
+import { officeDescription, officeTitle } from '../tools/build/office-seo.mjs';
 
 const ROOT = new URL('../', import.meta.url);
 

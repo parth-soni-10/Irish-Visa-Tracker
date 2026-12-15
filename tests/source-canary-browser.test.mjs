@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 
-import { browserFailures } from '../tools/source-canary.mjs';
+import { browserFailures } from '../tools/qa/source-canary.mjs';
 
 const office = (overrides = {}) => ({
   office: 'dublin',

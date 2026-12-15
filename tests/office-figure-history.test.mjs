@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 
-import { mergeOfficeFigures } from '../tools/office-figure-history.mjs';
+import { mergeOfficeFigures } from '../tools/data/office-figure-history.mjs';
 
 const day = '2026-12-01';
 const figures = [

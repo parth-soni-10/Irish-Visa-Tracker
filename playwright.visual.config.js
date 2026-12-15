@@ -9,7 +9,7 @@
  * on a free port so a stale fixed-port server cannot answer instead.
  */
 import { defineConfig, devices } from '@playwright/test';
-import { freePort } from './tools/playwright-server.mjs';
+import { freePort } from './tools/qa/playwright-server.mjs';
 
 const externalBaseURL = process.env.E2E_BASE_URL;
 // One port for every load of this config (runner and workers).
@@ -26,7 +26,7 @@ export default defineConfig({
   retries: process.env.CI ? 1 : 0,
   workers: process.env.CI ? 2 : 4,
   reporter: [['list']],
-  globalSetup: './tools/playwright-global-setup.mjs',
+  globalSetup: './tools/qa/playwright-global-setup.mjs',
   use: {
     baseURL,
     trace: 'on-first-retry',

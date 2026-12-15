@@ -23,9 +23,9 @@ The build writes `.pages-dist`. The Node suite reads it when
   artifact. Every archive entry carries a `checksum` and `source_file`.
 - A manual data change needs an entry in `data/manual-corrections.json`; the
   build fails without one.
-- Run `node tools/verify-data-invariants.mjs --pages .pages-dist` after touching
+- Run `node tools/qa/verify-data-invariants.mjs --pages .pages-dist` after touching
   an office file.
-- Data commits go through a PR opened by `tools/publish-data-pr.sh`, not a
+- Data commits go through a PR opened by `tools/ops/publish-data-pr.sh`, not a
   direct push to `main`.
 
 ## Pull requests

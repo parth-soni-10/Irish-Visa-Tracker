@@ -14,7 +14,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
 import AxeBuilder from '@axe-core/playwright';
-import { PAGES } from './tools/site-chrome.mjs';
+import { PAGES } from './tools/build/site-chrome.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const BASE_URL = (process.env.AUDIT_BASE_URL || 'http://127.0.0.1:8788').replace(/\/+$/, '');

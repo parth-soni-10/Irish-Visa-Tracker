@@ -5,9 +5,9 @@ import path from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 
-import { loadFreshness } from "../tools/freshness.mjs";
-import { datedMonths, loadMonthlyData } from "../tools/monthly-pages.mjs";
-import { buildMonthlyReport } from "../functions/report-data.js";
+import { loadFreshness } from "../tools/data/freshness.mjs";
+import { datedMonths, loadMonthlyData } from "../tools/build/monthly-pages.mjs";
+import { buildMonthlyReport } from "../functions/_lib/data/report-data.js";
 
 const ROOT = fileURLToPath(new URL("../", import.meta.url));
 // Page assertions read the built tree: the checked-in root pages are the last

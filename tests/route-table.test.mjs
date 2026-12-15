@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { test } from 'node:test';
 
-import { PAGES } from '../tools/site-chrome.mjs';
+import { PAGES } from '../tools/build/site-chrome.mjs';
 
 test('the page registry has one file and one route per page', () => {
   const files = PAGES.map((page) => page.file);

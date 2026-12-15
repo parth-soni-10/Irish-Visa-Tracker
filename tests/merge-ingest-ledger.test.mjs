@@ -24,10 +24,10 @@ import {
   ledgerAttempts,
   mergeAttempts,
   mergeIngestLedger
-} from '../tools/merge-ingest-ledger.mjs';
+} from '../tools/data/merge-ingest-ledger.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const SCRIPT = fs.readFileSync(path.join(ROOT, 'tools', 'publish-data-pr.sh'), 'utf8');
+const SCRIPT = fs.readFileSync(path.join(ROOT, 'tools', 'ops/publish-data-pr.sh'), 'utf8');
 
 const ATTEMPT_A = {
   id: 'a0000000-0000-4000-8000-000000000001',
@@ -115,7 +115,7 @@ test('the CLI writes the merged ledger and its latest-attempt index', () => {
     fs.writeFileSync(mainFile, JSON.stringify(ledger([ATTEMPT_A, ATTEMPT_C])));
 
     const result = execFileSync(process.execPath, [
-      path.join(ROOT, 'tools', 'merge-ingest-ledger.mjs'),
+      path.join(ROOT, 'tools', 'data/merge-ingest-ledger.mjs'),
       `--branch=${branchFile}`, `--main=${mainFile}`, `--data-dir=${dir}`
     ], { encoding: 'utf8' });
     assert.match(result, /Merged the ingest ledger: 3 attempt/);
@@ -138,7 +138,7 @@ test('the publisher merges the ledger and its index, and no other raw file', () 
     /elif \[\[ "\$file" == "\$LEDGER_FILE" \|\| "\$file" == "\$LEDGER_INDEX" \]\]; then[\s\S]*?if merge_ingest_ledger_conflict; then/,
     'the resolver must merge the append-only ledger instead of failing on it'
   );
-  assert.match(SCRIPT, /node tools\/merge-ingest-ledger\.mjs/);
+  assert.match(SCRIPT, /node tools\/data\/merge-ingest-ledger\.mjs/);
   assert.match(SCRIPT, /"::error::main and this data branch both changed \$\{file\}; only generated files can be auto-resolved\./,
     'every other raw conflict must still stop the publish');
 });
@@ -178,7 +178,7 @@ test('the rebuild mode rewrites the latest-attempt index from the ledger', () =>
     );
 
     const out = execFileSync(process.execPath, [
-      path.join(ROOT, 'tools', 'merge-ingest-ledger.mjs'), '--rebuild', `--data-dir=${dir}`
+      path.join(ROOT, 'tools', 'data/merge-ingest-ledger.mjs'), '--rebuild', `--data-dir=${dir}`
     ], { encoding: 'utf8' });
     assert.match(out, /Rebuilt the latest-attempt index/);
 

@@ -23,7 +23,7 @@ curl -fsS https://irishvisaupdatetracker.pages.dev/api/health
 
 ## Application error logs
 
-`functions/monitoring.js` emits one JSON object per API request, failed static
+`functions/_lib/http/monitoring.js` emits one JSON object per API request, failed static
 request or uncaught exception. The shape is stable and contains no request
 bodies, query strings, IP addresses, cookies or email addresses:
 
@@ -67,9 +67,9 @@ report, so the new-file cadence is "within an hour of the deploy that publishes
 the file". The first call seeds the existing history instead of backfilling the
 channel, and an unconfigured bot is a skip rather than a failed alert run.
 
-The daily **Scrape Visa Decisions** workflow runs `tools/retention-purge.sh`
+The daily **Scrape Visa Decisions** workflow runs `tools/ops/retention-purge.sh`
 after the data commit, and the manual **Manual operations** workflow (`purge`
-job) re-runs it. The script runs `tools/d1-retention.mjs`, which needs
+job) re-runs it. The script runs `tools/data/d1-retention.mjs`, which needs
 `CLOUDFLARE_API_TOKEN` (D1: Edit) and `CLOUDFLARE_ACCOUNT_ID` and queries D1
 directly. The response reports both the expired rows `found` and the rows
 `deleted`, and a count or delete failure, or a table with more expired rows
@@ -87,10 +87,10 @@ Actions:
 
 | Check | Where | Cadence |
 | --- | --- | --- |
-| Readiness, per-office freshness, stream contracts, Stamp 1G | `monitor.yml` → `tools/monitor.mjs` | every six hours |
-| Search coverage | `monitor.yml` → `tools/coverage-dashboard.mjs` + `coverage-alert.mjs` | weekly |
-| Daily Search Console read (off) | `tools/search-console-daily.mjs`, no schedule | none — the repo has no `GSC_SERVICE_ACCOUNT_JSON` secret |
-| Official data publish | `monitor.yml` → `tools/check-data-publish.mjs` | every monitor run |
+| Readiness, per-office freshness, stream contracts, Stamp 1G | `monitor.yml` → `tools/ops/monitor.mjs` | every six hours |
+| Search coverage | `monitor.yml` → `tools/data/coverage-dashboard.mjs` + `coverage-alert.mjs` | weekly |
+| Daily Search Console read (off) | `tools/search/search-console-daily.mjs`, no schedule | none — the repo has no `GSC_SERVICE_ACCOUNT_JSON` secret |
+| Official data publish | `monitor.yml` → `tools/qa/check-data-publish.mjs` | every monitor run |
 | Decision alerts | `alerts.yml` → `POST /api/alerts/run` | hourly, separate |
 | Data jobs and the retention purge | `scrape.yml`, `track_1g.yml`, `track_permits.yml` | their own schedules |
 | Failed monitor run | `monitor.yml` notify job | on failure |
@@ -126,9 +126,9 @@ never warn. Each known failure prints one labelled line and fails the check:
 has not arrived yet the job prints `Search Console not ready` and stays green.
 
 ```bash
-node tools/search-console-daily.mjs                     # read and print only
-node tools/search-console-daily.mjs --write             # update the history
-node tools/search-console-daily.mjs --date=2026-12-11 --write
+node tools/search/search-console-daily.mjs                     # read and print only
+node tools/search/search-console-daily.mjs --write             # update the history
+node tools/search/search-console-daily.mjs --date=2026-12-11 --write
 ```
 
 ## Manual Stamp 1G observation
@@ -190,7 +190,7 @@ application code is needed.
 
 ## Official data publish
 
-`monitor.yml` → `tools/check-data-publish.mjs` reports two silent stalls. One is
+`monitor.yml` → `tools/qa/check-data-publish.mjs` reports two silent stalls. One is
 an open official-data pull request that has waited longer than 12 hours, which
 is two monitor cycles. Every workflow that publishes through the protected gate
 is watched: a `data:*` title (the scrape record, a backfill) and a `permits:*`
@@ -206,8 +206,8 @@ If the check cannot read GitHub, it fails: a check that cannot see the state
 must not report it as healthy.
 
 ```bash
-node tools/check-data-publish.mjs                    # live state
-node tools/check-data-publish.mjs --now=2026-12-14T18:17:00Z \
+node tools/qa/check-data-publish.mjs                    # live state
+node tools/qa/check-data-publish.mjs --now=2026-12-14T18:17:00Z \
   --pr-list=prs.json --commit-list=commits.json      # a made-up state
 ```
 
@@ -226,8 +226,8 @@ The consolidated monitor is not listed in `cron-failure-alerts.yml`: its own
 `notify` job is the single notifier for every monitor check, and its `resolve`
 job closes the issue only on a fully green weekly run (a six-hour success
 cannot clear a weekly digest or coverage failure). Both notifiers use
-`tools/record-failure-issue.mjs`, and the monitor uses
-`tools/summarize-failed-checks.mjs` for its combined label list.
+`tools/data/record-failure-issue.mjs`, and the monitor uses
+`tools/qa/summarize-failed-checks.mjs` for its combined label list.
 
 A failed `Tests` run on `main` is the production-deploy failure, and
 `tests-failure-alert.yml` records it in a `Tests failure on main` issue and
@@ -259,7 +259,7 @@ No secret values are stored in this repository.
 node --test tests/health.test.mjs tests/monitoring.test.mjs tests/monitor-overdue.integration.test.mjs
 npm run test:site:coverage   # PR gate, includes the real-monitor integration test
 npm run test:data
-node tools/check-js-syntax.mjs
-node tools/activation-preflight.mjs
-MONITOR_BASE_URL=http://127.0.0.1:8801 node tools/monitor.mjs
+node tools/qa/check-js-syntax.mjs
+node tools/qa/activation-preflight.mjs
+MONITOR_BASE_URL=http://127.0.0.1:8801 node tools/ops/monitor.mjs
 ```

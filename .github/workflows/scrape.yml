@@ -95,7 +95,7 @@ jobs:
         # A source that blocked us is recorded as a gap and exits 0; any other
         # failure exits 1 and the final gate turns the run red.
         continue-on-error: true
-        run: node tools/scrape-embassies.mjs
+        run: node tools/data/scrape-embassies.mjs
         env:
           # A challenged source (Dublin) can only be refreshed through an
           # authenticated Save Page Now capture. Without these the scraper
@@ -105,19 +105,19 @@ jobs:
 
       - name: Record per-office ingestion attempts
         if: always()
-        run: node tools/record-attempt.mjs --stream embassies --from-manifest
+        run: node tools/data/record-attempt.mjs --stream embassies --from-manifest
 
       - name: Verify embassy checksums
-        run: node tools/verify-embassy-checksums.mjs
+        run: node tools/qa/verify-embassy-checksums.mjs
 
       - name: Verify Ankara OCR decisions
-        run: node tools/verify-ankara.mjs
+        run: node tools/qa/verify-ankara.mjs
 
       - name: Record office figure history
         # One entry per office per day from the validated manifest. This runs
         # before the page rebuild so /visa-tracking sees the day it just
         # recorded. The file never backfills earlier days.
-        run: node tools/office-figure-history.mjs --write
+        run: node tools/data/office-figure-history.mjs --write
 
       - name: Rebuild the office share cards
         id: cards
@@ -133,7 +133,7 @@ jobs:
       - name: Verify the share cards match the served figures
         # Fails when a card shows a figure the site no longer serves for that
         # office, and names the office and the figure in the failure line.
-        run: node tools/verify-social-cards.mjs
+        run: node tools/qa/verify-social-cards.mjs
 
       - name: Fail when the share cards could not be rebuilt
         if: always() && steps.cards.outcome != 'success'
@@ -152,15 +152,15 @@ jobs:
         # Runs after freshness.json is rebuilt, so the manifest, office files
         # and freshness agree. A total that fell or a report date that moved
         # backwards aborts here; a bad ingest can never bless itself.
-        run: node tools/verify-data-invariants.mjs --write-baseline
+        run: node tools/qa/verify-data-invariants.mjs --write-baseline
 
       - name: Record anomaly review candidates
         if: always()
-        run: node tools/anomaly-check.mjs --write
+        run: node tools/qa/anomaly-check.mjs --write
 
       - name: Refresh OCR quarantine queue
         if: always()
-        run: node tools/ocr-review.mjs --refresh
+        run: node tools/lib/ocr-review.mjs --refresh
 
       - name: Verify the full site build
         id: build
@@ -182,7 +182,7 @@ jobs:
         # required `test` check exercises the generated output, and this
         # workflow's gates are the data invariants, checksums, source contracts
         # and the build.
-        run: node tools/readme-facts.mjs --write
+        run: node tools/lib/readme-facts.mjs --write
 
       - name: Back up the stored decision files
         id: backup
@@ -190,7 +190,7 @@ jobs:
         # and the same run removes copies older than 30 days. The publish below
         # requires this step, so a failed backup stops the data PR and deploy.
         if: always() && steps.scrape.outcome == 'success' && steps.build.outcome == 'success'
-        run: node tools/decision-backup.mjs --write
+        run: node tools/data/decision-backup.mjs --write
 
       - name: Check whether the scrape changed any source data
         id: changed
@@ -202,7 +202,7 @@ jobs:
         # source artifact, daily backup or day's office figure history is a
         # real publish; the backup and the history are records, not timestamps.
         # data-changed also sees untracked files, which `git diff` misses.
-        run: node tools/data-changed.mjs data/visa_decisions.json 'data/embassy-*.json' data/source-artifacts data/office-figure-history.json docs/backups/decisions >> "$GITHUB_OUTPUT"
+        run: node tools/data/data-changed.mjs data/visa_decisions.json 'data/embassy-*.json' data/source-artifacts data/office-figure-history.json docs/backups/decisions >> "$GITHUB_OUTPUT"
 
       - name: Publish data through the protected gate
         id: commit
@@ -212,14 +212,14 @@ jobs:
         # to. Invariants and the build still have to pass, so invalid data or
         # stale derived pages are never committed.
         #
-        # tools/publish-data-pr.sh opens a PR, gets the required Tests gate
+        # tools/ops/publish-data-pr.sh opens a PR, gets the required Tests gate
         # green, merges, and queues the deploy. It is the only writer allowed
         # to update main; direct pushes are rejected by branch protection.
         if: always() && steps.invariants.outcome == 'success' && steps.build.outcome == 'success' && steps.backup.outcome == 'success' && steps.changed.outputs.changed == 'true'
         env:
           GH_TOKEN: ${{ secrets.DATA_WRITER_TOKEN || github.token }}
         run: >-
-          bash tools/publish-data-pr.sh
+          bash tools/ops/publish-data-pr.sh
           "data: record $(date -u +%F) official decisions"
 
       # The retention workflow is manual-only, so the daily purge rides this
@@ -234,7 +234,7 @@ jobs:
           RATE_LIMIT_RETENTION_HOURS: ${{ vars.RATE_LIMIT_RETENTION_HOURS }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID || vars.CLOUDFLARE_ACCOUNT_ID }}
-        run: bash tools/retention-purge.sh
+        run: bash tools/ops/retention-purge.sh
 
       - name: Fail when an office could not refresh
         # The commit above deliberately preserves good offices. A source that
@@ -254,12 +254,12 @@ jobs:
             exit 1
           fi
           # First, require all offices to have official status.
-          if node tools/verify-data-invariants.mjs --require-official $page_args; then
+          if node tools/qa/verify-data-invariants.mjs --require-official $page_args; then
             exit 0
           fi
           # If not all official, check for consecutive failure streaks.
           # Allow up to 10 consecutive days of upstream blocks before failing.
-          if node tools/check-consecutive-failures.mjs --threshold=10; then
+          if node tools/qa/check-consecutive-failures.mjs --threshold=10; then
             echo "::warning::Some offices lack official status, but no office exceeds 10 consecutive failure days. Keeping previous snapshots and recording gaps."
             exit 0
           fi

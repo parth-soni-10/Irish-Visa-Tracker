@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { askBodySchema, manifestSchema, searchBodySchema, validate } from '../functions/_schemas.js';
-import { validateData } from '../tools/validate-data.mjs';
+import { askBodySchema, manifestSchema, searchBodySchema, validate } from '../functions/_lib/data/_schemas.js';
+import { validateData } from '../tools/data/validate-data.mjs';
 
 test('the ask body schema accepts a question and rejects an empty one', () => {
   assert.equal(validate(askBodySchema, { question: 'approved in Dublin' }).ok, true);

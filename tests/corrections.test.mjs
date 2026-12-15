@@ -13,8 +13,8 @@ import path from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 
-import { buildCorrectionLedger } from '../functions/report-data.js';
-import router from '../functions/_router.js';
+import { buildCorrectionLedger } from '../functions/_lib/data/report-data.js';
+import router from '../functions/_lib/core/_router.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 

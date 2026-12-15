@@ -23,9 +23,9 @@ import {
   mergeVary,
   negotiate,
   notFoundMarkdown,
-} from "../functions/_agent-docs.js";
-import router from "../functions/_router.js";
-import { PAGES } from "../tools/site-chrome.mjs";
+} from "../functions/_lib/content/_agent-docs.js";
+import router from "../functions/_lib/core/_router.js";
+import { PAGES } from "../tools/build/site-chrome.mjs";
 
 const ROOT = new URL("../", import.meta.url);
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July',

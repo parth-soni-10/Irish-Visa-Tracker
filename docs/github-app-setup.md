@@ -10,7 +10,7 @@ The repository has branch protection on `main` requiring two status checks (`tes
 
 ## Solution: PR-Based Publishing
 
-Data workflows now use a PR-based approach via `tools/publish-data-pr.sh`:
+Data workflows now use a PR-based approach via `tools/ops/publish-data-pr.sh`:
 
 1. Stage raw data changes and the regenerated derived files on a temporary branch (`data/ci-<run-id>`)
 2. Refresh generated output for data branches, then sync current `main`
@@ -41,7 +41,7 @@ not remain in the required-check list.
 
 ## How It Works
 
-### `tools/publish-data-pr.sh`
+### `tools/ops/publish-data-pr.sh`
 
 This script is the single writer allowed to update `main`:
 
@@ -77,7 +77,7 @@ Example from `scrape.yml`:
   env:
     GH_TOKEN: ${{ secrets.DATA_WRITER_TOKEN || github.token }}
   run: >-
-    bash tools/publish-data-pr.sh
+    bash tools/ops/publish-data-pr.sh
     "data: record $(date -u +%F) official decisions"
 ```
 

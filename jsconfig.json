@@ -17,9 +17,9 @@
     "types": []
   },
   "include": [
-    "tools/deploy-canary.mjs",
-    "tools/latency-probe.mjs",
-    "tools/mcp-server.mjs",
+    "tools/build/deploy-canary.mjs",
+    "tools/qa/latency-probe.mjs",
+    "tools/search/mcp-server.mjs",
     "types/node-shim.d.ts"
   ]
 }

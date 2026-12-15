@@ -11,9 +11,9 @@ import {
   loadCanvasFactory,
   officeCardFigures,
   readCardFigures,
-} from '../tools/social-cards.mjs';
-import { readTextChunk } from '../tools/png-text.mjs';
-import { compareCardFigures, describeFailure } from '../tools/verify-social-cards.mjs';
+} from '../tools/build/social-cards.mjs';
+import { readTextChunk } from '../tools/lib/png-text.mjs';
+import { compareCardFigures, describeFailure } from '../tools/qa/verify-social-cards.mjs';
 
 // A valid 1×1 PNG. The figures are compared, not the pixels, so a fixture card
 // keeps the test independent of the host's fonts.

@@ -104,7 +104,7 @@ jobs:
           SOCIAL_STATE_PATH: .cache/social-post-state.json
         run: |
           if [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ "${{ inputs.send }}" = "true" ]; then
-            node tools/social-post.mjs --send
+            node tools/ops/social-post.mjs --send
           else
-            node tools/social-post.mjs
+            node tools/ops/social-post.mjs
           fi

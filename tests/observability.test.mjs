@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { handleClientError, sanitizePath } from '../functions/client-errors.js';
+import { handleClientError, sanitizePath } from '../functions/_lib/http/client-errors.js';
 
 function errorDB() {
   const rows = { client_errors: [] };

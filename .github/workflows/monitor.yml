@@ -59,33 +59,33 @@ jobs:
         env:
           MONITOR_BASE_URL: ${{ vars.APP_BASE_URL || 'https://irishvisaupdatetracker.pages.dev' }}
         id: monitor
-        run: node tools/monitor.mjs
+        run: node tools/ops/monitor.mjs
         continue-on-error: true
 
       - name: Probe the public search endpoint
         env:
           MONITOR_BASE_URL: ${{ vars.APP_BASE_URL || 'https://irishvisaupdatetracker.pages.dev' }}
-        run: node tools/search-probe.mjs
+        run: node tools/search/search-probe.mjs
 
       - name: Check canonical URLs for 404s
         env:
           MONITOR_BASE_URL: ${{ vars.APP_BASE_URL || 'https://irishvisaupdatetracker.pages.dev' }}
-        run: node tools/check-route-404.mjs
+        run: node tools/qa/check-route-404.mjs
 
       - name: Check the week-over-week funnel
         # Skips when no event export exists; fails only on a measured 25% drop
         # against a baseline of at least 10.
-        run: node tools/funnel-alert.mjs
+        run: node tools/qa/funnel-alert.mjs
 
       - name: Check the cost budget
         # Skips when no usage export exists; fails only when a budget is over.
-        run: node tools/cost-guard.mjs
+        run: node tools/ops/cost-guard.mjs
 
       - name: Check consecutive failure streaks (10-day threshold)
         # Allow up to 10 consecutive days of upstream blocks before failing.
         # This prevents flapping on offices with intermittent upstream issues.
         id: consecutive
-        run: node tools/check-consecutive-failures.mjs --threshold=10
+        run: node tools/qa/check-consecutive-failures.mjs --threshold=10
 
       - name: Fail if consecutive failures exceeded
         if: steps.consecutive.outcome == 'failure'
@@ -116,7 +116,7 @@ jobs:
           node-version: '22'
 
       - name: Write the digest
-        run: node tools/source-contract-digest.mjs
+        run: node tools/qa/source-contract-digest.mjs
 
   coverage:
     name: Weekly search coverage
@@ -161,7 +161,7 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
         run: >-
-          node tools/coverage-dashboard.mjs
+          node tools/data/coverage-dashboard.mjs
           --sources=bing,cloudflare
           --html="$RUNNER_TEMP/search-coverage.html"
 
@@ -180,7 +180,7 @@ jobs:
       - name: Detect coverage regressions
         run: |
           set -o pipefail
-          node tools/coverage-alert.mjs \
+          node tools/qa/coverage-alert.mjs \
             --before "$RUNNER_TEMP/coverage-before.json" \
             --after data/search-coverage.json \
             --fail | tee "$RUNNER_TEMP/coverage-alerts.txt"
@@ -190,7 +190,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: >-
-          bash tools/publish-data-pr.sh
+          bash tools/ops/publish-data-pr.sh
           "ops: refresh search coverage snapshot"
           data/search-coverage.json
 
@@ -201,7 +201,7 @@ jobs:
         run: |
           node -e "const d=require('./data/search-coverage.json'); if (d.errors && d.errors.length) for (const e of d.errors) console.warn('warning: '+e);"
 
-  # The daily Search Console read (tools/search-console-daily.mjs) is off on
+  # The daily Search Console read (tools/search/search-console-daily.mjs) is off on
   # purpose, not deleted: the tool, its tests and its history file stay in the
   # repo. It needs a GSC_SERVICE_ACCOUNT_JSON secret that Parth will not add, so
   # the only possible result is the failure "Search Console token: missing".
@@ -244,7 +244,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           GITHUB_REPOSITORY: ${{ github.repository }}
-        run: node tools/check-data-publish.mjs
+        run: node tools/qa/check-data-publish.mjs
 
   notify:
     name: Notify on monitor failure
@@ -275,7 +275,7 @@ jobs:
         id: failed
         env:
           NEEDS_JSON: ${{ toJSON(needs) }}
-        run: node tools/summarize-failed-checks.mjs
+        run: node tools/qa/summarize-failed-checks.mjs
 
       # One open issue is the alert channel: it is commented on for later
       # failures instead of creating an issue per run.
@@ -287,7 +287,7 @@ jobs:
           WORKFLOW_EVENT: ${{ github.event_name }}
           WORKFLOW_RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
           ISSUE_TITLE: Monitor failure
-        run: node tools/record-failure-issue.mjs
+        run: node tools/data/record-failure-issue.mjs
 
   # Opening an issue is only half the loop. Every check runs together on the
   # weekly schedule and on manual dispatch, so a green run there proves every
@@ -323,4 +323,4 @@ jobs:
           WORKFLOW_NAME: Consolidated monitor
           WORKFLOW_RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
           ISSUE_TITLE: Monitor failure
-        run: node tools/close-failure-issue.mjs
+        run: node tools/ops/close-failure-issue.mjs

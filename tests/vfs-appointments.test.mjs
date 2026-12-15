@@ -6,7 +6,7 @@ import {
   checkVFSAppointment,
   handleVFSAppointments,
   normalizeOffice
-} from '../functions/vfs-appointments.js';
+} from '../functions/_lib/http/vfs-appointments.js';
 
 const BOOKING_URL = 'https://visa.vfsglobal.com/ind/en/irl/book-an-appointment';
 const LOGIN_URL = 'https://visa.vfsglobal.com/ind/en/irl/login';

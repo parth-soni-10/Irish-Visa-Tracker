@@ -13,7 +13,7 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { test } from "node:test";
 
-import { buildDigestMessage, dueForDigest, handleAlertsRun, shouldSendDigest } from "../functions/alerts-run.js";
+import { buildDigestMessage, dueForDigest, handleAlertsRun, shouldSendDigest } from "../functions/_lib/http/alerts-run.js";
 
 const ROOT = new URL("../", import.meta.url);
 const SECRET = "test-cron-secret";

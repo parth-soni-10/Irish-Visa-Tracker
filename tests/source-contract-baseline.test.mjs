@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { acceptsForOffice, preserveUnavailableOffices, violationsFor } from '../tools/source-contract-probe.mjs';
+import { acceptsForOffice, preserveUnavailableOffices, violationsFor } from '../tools/qa/source-contract-probe.mjs';
 
 test('accepting a contract carries blocked and OCR-required offices forward', () => {
   const previous = {

@@ -40,9 +40,9 @@ test('xlsx parses only inside the isolated worker', () => {
   const importers = tools.filter((file) =>
     IMPORT.test(fs.readFileSync(path.join(root, file), 'utf8')))
     .map((file) => file.split(path.sep).join('/'));
-  assert.deepEqual(importers, ['tools/xlsx-parse-worker.mjs'],
+  assert.deepEqual(importers, ['tools/data/xlsx-parse-worker.mjs'],
     'xlsx must only be imported by the isolated worker');
-  for (const file of ['tools/scrape-embassies.mjs', 'tools/source-contract-probe.mjs']) {
+  for (const file of ['tools/data/scrape-embassies.mjs', 'tools/qa/source-contract-probe.mjs']) {
     assert.match(fs.readFileSync(path.join(root, file), 'utf8'), /xlsx-isolate\.mjs/,
       `${file} must use the subprocess wrapper`);
   }

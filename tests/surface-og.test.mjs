@@ -5,8 +5,8 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { test } from 'node:test';
 
-import { SURFACES } from '../tools/social-cards.mjs';
-import { injectSurfaceOg } from '../tools/surface-og.mjs';
+import { SURFACES } from '../tools/build/social-cards.mjs';
+import { injectSurfaceOg } from '../tools/build/surface-og.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
-import { PAGES, chromeIsStale, splice, stampMarkup } from '../tools/site-chrome.mjs';
+import { PAGES, chromeIsStale, splice, stampMarkup } from '../tools/build/site-chrome.mjs';
 
 const PAGE = [
   '<header>',

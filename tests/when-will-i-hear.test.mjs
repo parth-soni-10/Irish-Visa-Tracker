@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import vm from 'node:vm';
 import { test } from 'node:test';
 
-import { addDays, figureHistory, formatNumber, officeThroughput } from '../tools/when-data.mjs';
+import { addDays, figureHistory, formatNumber, officeThroughput } from '../tools/build/when-data.mjs';
 
 const ROOT = new URL('../', import.meta.url);
 const read = (file) => fs.readFileSync(new URL(file, ROOT), 'utf8');

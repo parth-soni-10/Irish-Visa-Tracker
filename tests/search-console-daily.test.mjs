@@ -27,7 +27,7 @@ import {
   mergeHistory,
   pagePath,
   shiftDate,
-} from '../tools/search-console-daily.mjs';
+} from '../tools/search/search-console-daily.mjs';
 
 const root = new URL('../', import.meta.url);
 
@@ -175,10 +175,10 @@ test('the daily read stays in the repo but nothing schedules it', () => {
   assert.doesNotMatch(jobText, /GSC_SERVICE_ACCOUNT_JSON/, 'no step may ask for the missing secret');
   const crons = [...monitor.matchAll(/^\s+- cron: '([^']+)'/gm)].map((match) => match[1]);
   assert.ok(!crons.includes('0 10 * * 1-5'), 'the weekday schedule must be off');
-  assert.ok(fs.existsSync(new URL('../tools/search-console-daily.mjs', import.meta.url)));
+  assert.ok(fs.existsSync(new URL('../tools/search/search-console-daily.mjs', import.meta.url)));
   assert.ok(fs.existsSync(new URL('../data/search-console-daily.json', import.meta.url)));
   assert.match(
-    fs.readFileSync(new URL('../tools/search-console-daily.mjs', import.meta.url), 'utf8'),
+    fs.readFileSync(new URL('../tools/search/search-console-daily.mjs', import.meta.url), 'utf8'),
     /It is off on purpose/,
     'the tool must say it is unscheduled on purpose',
   );

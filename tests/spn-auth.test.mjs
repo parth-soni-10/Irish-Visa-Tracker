@@ -9,7 +9,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { savePageNow } from '../tools/scrape-embassies.mjs';
+import { savePageNow } from '../tools/data/scrape-embassies.mjs';
 
 const PAGE = 'https://example.test/decisions/';
 const SAVE = 'https://web.archive.org/save/';

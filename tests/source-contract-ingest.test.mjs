@@ -4,7 +4,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { test } from 'node:test';
 
-import { assertAcceptedSourceType, ingestOffice } from '../tools/scrape-embassies.mjs';
+import { assertAcceptedSourceType, ingestOffice } from '../tools/data/scrape-embassies.mjs';
 
 // The scraper chooses its parser from the served file type. A type no accepted
 // contract covers is a review gate, not a refresh: ingesting it would publish
