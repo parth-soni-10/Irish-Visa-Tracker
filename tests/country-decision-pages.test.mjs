@@ -132,7 +132,7 @@ test('country and approval pages use only published figures and carry the requir
   const redirects = await read('_redirects');
   assert.match(redirects, /\/pakistan-visa-decisions \/check#by-country 301/);
   assert.match(redirects, /\/pakistan-visa-decisions\.html \/check#by-country 301/);
-  const router = await read('functions/_router.js');
+  const router = await read('functions/_router-shared.js');
   assert.match(router, /\["\/pakistan-visa-decisions", "\/check#by-country"\]/);
   assert.match(router, /\["\/pakistan-visa-decisions\.html", "\/check#by-country"\]/);
 });

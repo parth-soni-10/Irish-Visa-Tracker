@@ -26,7 +26,7 @@ function blocks(headers) {
 test("the static layer treats the root icons as immutable, like the router does (+2 more)", async () => {
   await (async () => {
   const headers = blocks(await read('_headers'));
-  const router = await read('functions/_router.js');
+  const router = await read('functions/_router-shared.js');
   for (const path of ['/icon.svg', '/apple-touch-icon.png']) {
     // The router lists both in IMMUTABLE_ROOTS; if _headers disagreed, the same
     // URL would be immutable through one layer and revalidated through the other.

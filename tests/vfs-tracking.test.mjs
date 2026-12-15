@@ -27,7 +27,7 @@ test("the VFS handoff page uses one native GET form (+2 more)", async () => {
 })();
   await (async () => {
   const headers = await read("_headers");
-  const router = await read("functions/_router.js");
+  const router = await read("functions/_router-shared.js");
 
   assert.match(headers, /form-action 'self' https:\/\/visa\.vfsglobal\.com;/);
   assert.match(router, /"form-action 'self' https:\/\/visa\.vfsglobal\.com; "/);

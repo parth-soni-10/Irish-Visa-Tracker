@@ -25,7 +25,7 @@ test("the build writes well-formed inline stylesheet hashes for every inlined pa
   }
 })();
   await (async () => {
-  const router = read('functions/_router.js');
+  const router = read('functions/_router-shared.js');
   assert.match(router, /import \{ INLINE_STYLE_SHA256S \} from '\.\/_csp-inline-style\.js'/);
   assert.match(
     router,
