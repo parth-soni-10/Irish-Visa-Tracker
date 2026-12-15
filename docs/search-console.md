@@ -759,3 +759,33 @@ came from.
 The bot audit no longer requests `/sitemap-reports.xml` because that child is
 not published now. `node tools/qa/audit-discovery.mjs` fails if a dated page is
 in the sitemap, lacks `noindex, follow`, or is not linked from its office page.
+
+## 15 December 2026: "Excluded by noindex" finding (item 376)
+
+URL Inspection through the connected Search Console property reports
+`Excluded by 'noindex' tag` for exactly three URLs:
+
+| URL | Google canonical | Last crawled | Decision |
+| --- | --- | --- | --- |
+| `/visa` | `/visa` | 8 Dec 2026, 14:29 UTC | Leave unchanged |
+| `/visa?tab=alerts` | `/visa` | 8 Dec 2026, 14:29 UTC | Leave unchanged |
+| `/visa?tab=search` | `/visa` | 8 Dec 2026, 14:29 UTC | Leave unchanged |
+
+These are not the 404 page or dead addresses. They are the single `/visa`
+search shell and two tab query views of it. `/visa` deliberately sends
+`noindex, follow` in both the page meta tag and the `X-Robots-Tag` header, and
+both tab URLs canonicalise to `/visa`. It is a search tool rather than a text
+page and is linked from the site header for people to use, so keeping it out
+of the index is the intended policy. No real page is wrongly excluded and no
+change is made.
+
+All 182 URLs in the pre-change sitemap were inspected: 8 returned
+`Submitted and indexed`, 174 returned `URL is unknown to Google`, and none
+returned `Excluded by 'noindex' tag`. The likely wrong-exclusion addresses
+were also inspected and return `URL is unknown to Google`: `/404.html`,
+`/404-internal`, `/404-internal.html`, `/feed`, `/feed/`,
+`/community-timelines`, `/community-timelines.html` and `/visa.html`. Live
+checks show `/404.html` and `/404` return HTTP 404 with a noindex meta tag and
+`X-Robots-Tag: noindex`; `/404-internal` returns HTTP 200 with the same noindex
+signals; `/community-timelines` redirects to `/wait-times`; and `/feed`
+returns the RSS feed with `X-Robots-Tag: noindex`.
