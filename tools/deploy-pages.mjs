@@ -512,6 +512,14 @@ function minifySharedStylesheets() {
   }
 }
 
+// Inlined CSS must not carry the global ?v=<asset hash> query added by
+// versionAssets(): that hash covers every static asset, including social card
+// PNGs, so one card byte would otherwise change the inline text and require a
+// new CSP hash. The CSP hash covers only the CSS.
+function stripAssetVersion(css) {
+  return String(css).replace(/\?v=[a-f0-9]{6,}/g, '');
+}
+
 function inlineStyleHash(css) {
   return 'sha256-' + createHash('sha256').update(css, 'utf8').digest('base64');
 }
@@ -613,7 +621,7 @@ function inlineOfficePageStyles() {
   if (/<\/style/i.test(css)) {
     throw new Error('office stylesheet contains a closing </style> sequence and cannot be inlined');
   }
-  const split = splitCssForFirstPaint(css, docs);
+  const split = splitCssForFirstPaint(stripAssetVersion(css), docs);
   const deferredName = `office-extras-${createHash('sha256').update(split.deferred, 'utf8').digest('hex').slice(0, 10)}.css`;
   const stylesDir = path.resolve(distDir, 'styles');
   fs.writeFileSync(path.resolve(stylesDir, deferredName), split.deferred);
@@ -707,10 +715,10 @@ function inlineContentPageStyles() {
     // Line endings are normalised to LF because the browser parses the style
     // text that way; a Windows checkout would otherwise hash CRLF and the CSP
     // hash would not match.
-    const css = minifyAsset(links.map(sheetFor).join('\n')
+    const css = stripAssetVersion(minifyAsset(links.map(sheetFor).join('\n')
       .replace(/\r\n?/g, '\n')
       .replace(/\/\*[\s\S]*?\*\//g, '')
-      .replace(/\n[ \t]+/g, '\n'), 'css');
+      .replace(/\n[ \t]+/g, '\n'), 'css'));
     if (canonical === null) canonical = css;
     if (css !== canonical) {
       throw new Error(`${path.basename(file)}: inlined styles differ from the other content pages, so the CSP hash would not match`);
@@ -787,11 +795,11 @@ function inlineIndexStyles() {
     .filter((pagePath) => fs.existsSync(pagePath) && linkPattern.test(fs.readFileSync(pagePath, 'utf8')));
   if (!targets.length) return null;
   const raw = fs.readFileSync(bundlePath, 'utf8');
-  const css = raw
+  const css = stripAssetVersion(raw
     .replace(/\r\n?/g, '\n')
     .replace(/\/\*[\s\S]*?\*\//g, '')
     .replace(/\n[ \t]+/g, '\n')
-    .replace(/font-display:\s*swap/g, 'font-display: optional');
+    .replace(/font-display:\s*swap/g, 'font-display: optional'));
   if (/<\/style/i.test(css)) {
     throw new Error('index-bundle.css contains a closing </style> sequence and cannot be inlined');
   }

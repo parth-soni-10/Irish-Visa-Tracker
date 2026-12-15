@@ -93,3 +93,11 @@ test('the deploy job derives the CSP module from the deployed artifact', () => {
   assert.ok(upload > align, 'the alignment must run before the upload');
   assert.match(deploy.slice(0, upload), /--dist \.pages-dist/);
 });
+
+test('inline style hashes cover only CSS, not unrelated asset versions', () => {
+  const build = fs.readFileSync(new URL('../tools/deploy-pages.mjs', import.meta.url), 'utf8');
+  assert.match(build, /function stripAssetVersion\(css\)[\s\S]*?\?v=/);
+  assert.match(build, /splitCssForFirstPaint\(stripAssetVersion\(css\), docs\)/);
+  assert.match(build, /stripAssetVersion\(minifyAsset\(/);
+  assert.match(build, /stripAssetVersion\(raw\n/);
+});
