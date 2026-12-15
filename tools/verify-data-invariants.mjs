@@ -22,11 +22,12 @@ import { writeJSONIfChanged } from './write-json.mjs';
 import { isBlockedSourceNote } from './blocked-source.mjs';
 
 import { longDate } from '../shared/dates.js';
+import { OFFICE_SLUGS } from '../shared/offices.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const DATA = path.join(ROOT, 'data');
 const BASELINE_FILE = path.join(DATA, 'ingest-baseline.json');
-const EXPECTED_SLUGS = ['new-delhi', 'beijing', 'dublin', 'abu-dhabi', 'abuja', 'ankara'];
+const EXPECTED_SLUGS = OFFICE_SLUGS;
 const DECISIONS = new Set(['Approved', 'Refused']);
 
 

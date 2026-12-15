@@ -36,10 +36,11 @@ import { officeHealth } from '../shared/office-health.js';
 import { longDate } from '../shared/dates.js';
 import { officeGapActive } from './dead-man.mjs';
 import { writeJSONIfChanged } from './write-json.mjs';
+import { SNAPSHOT_OFFICE_SLUGS } from '../shared/offices.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
-export const SNAPSHOT_OFFICES = new Set(['beijing', 'dublin']);
+export const SNAPSHOT_OFFICES = new Set(SNAPSHOT_OFFICE_SLUGS);
 
 export { longDate };
 

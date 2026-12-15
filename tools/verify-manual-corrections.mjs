@@ -14,15 +14,13 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { OFFICE_FILES, OFFICE_SLUGS } from '../shared/offices.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const DATA = path.join(ROOT, 'data');
 const LEDGER = path.join(DATA, 'manual-corrections.json');
-const OFFICES = new Set(['new-delhi', 'beijing', 'dublin', 'abu-dhabi', 'abuja', 'ankara']);
-const FILES = [
-  'embassy-new-delhi.json', 'embassy-beijing.json', 'embassy-dublin.json',
-  'embassy-abu-dhabi.json', 'embassy-abuja.json', 'embassy-ankara.json',
-];
+const OFFICES = new Set(OFFICE_SLUGS);
+const FILES = OFFICE_FILES;
 
 const read = (file, fallback) => {
   try {

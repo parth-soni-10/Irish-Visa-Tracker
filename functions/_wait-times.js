@@ -18,12 +18,13 @@ import { ensureSchema } from "./db-schema.js";
 import { readJsonBody } from "./_json-body.js";
 import { checkRateLimit, getClientIp } from "./rate-limit.js";
 import { MIN_SHARES, SHARE_LIMIT_PER_DAY, summarise } from "./_wait-stats.js";
+import { OFFICE_SLUGS } from '../shared/offices.js';
 
 const WAIT_TIMES_PATH = "/api/wait-times";
 const WAIT_TIMES_COMPARE_PATH = "/api/wait-times/compare";
 const WAIT_TIMES_JSON_PATH = "/wait-times.json";
 const MAX_ROWS = 10000;
-const VALID_OFFICES = ["new-delhi", "beijing", "abu-dhabi", "abuja", "ankara", "dublin"];
+const VALID_OFFICES = OFFICE_SLUGS;
 const VALID_VISA_TYPES = ["study", "visit", "business", "employment", "join-family", "other"];
 const VALID_OUTCOMES = ["approved", "refused", "withdrawn"];
 

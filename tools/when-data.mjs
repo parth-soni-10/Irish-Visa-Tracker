@@ -11,11 +11,12 @@
  */
 
 import { distinctReports } from './report-entries.mjs';
+import { WEEKLY_OFFICE_SLUGS } from '../shared/offices.js';
 
 export const WINDOW_DAYS = 28;
 
 const DAY = 86400000;
-const WEEKLY = new Set(['abu-dhabi', 'abuja', 'ankara']);
+const WEEKLY = new Set(WEEKLY_OFFICE_SLUGS);
 
 const dateOnly = (value) => String(value || '').slice(0, 10);
 const validDate = (value) => /^\d{4}-\d{2}-\d{2}$/.test(value);

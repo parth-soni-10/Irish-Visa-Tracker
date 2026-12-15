@@ -27,13 +27,14 @@ import { reportSource } from './report-sources.mjs';
 import { breadcrumbNav } from './breadcrumbs.mjs';
 import { fragmentBody } from './merge-pages.mjs';
 import { distinctReports } from './report-entries.mjs';
+import { OFFICE_SLUGS, WEEKLY_OFFICE_SLUGS } from '../shared/offices.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const SITE = SITE_ORIGIN;
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July',
   'August', 'September', 'October', 'November', 'December'];
 const WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
-const OFFICE_ORDER = ['new-delhi', 'beijing', 'abu-dhabi', 'abuja', 'ankara', 'dublin'];
+const OFFICE_ORDER = OFFICE_SLUGS;
 
 const OFFICE_META = {
   'new-delhi': {
@@ -340,7 +341,7 @@ export function monthlyVolume(data) {
     bucket.total += count;
   };
 
-  for (const slug of ['abu-dhabi', 'abuja', 'ankara']) {
+  for (const slug of WEEKLY_OFFICE_SLUGS) {
     const file = data.officeFiles[slug];
     for (const row of (file && Array.isArray(file.decisions) ? file.decisions : [])) {
       bump(String(row && row.date || '').slice(0, 7), slug, 1);

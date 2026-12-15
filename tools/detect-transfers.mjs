@@ -23,14 +23,12 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { officeSourceStatus } from '../shared/office-status.js';
 import { writeJSONIfChanged } from './write-json.mjs';
+import { OFFICE_FILES } from '../shared/offices.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const DATA = path.join(ROOT, 'data');
 const OUT = path.join(DATA, 'office-transfers.json');
-const FILES = [
-  'embassy-new-delhi.json', 'embassy-beijing.json', 'embassy-dublin.json',
-  'embassy-abu-dhabi.json', 'embassy-abuja.json', 'embassy-ankara.json',
-];
+const FILES = OFFICE_FILES;
 
 const DAY = 86400000;
 

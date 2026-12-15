@@ -27,14 +27,12 @@ const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July',
 
 export const MIN_CASES = 10;
 
-export const OFFICES = [
-  { slug: 'new-delhi', name: 'New Delhi', kind: 'cumulative', route: '/new-delhi-visa-decisions' },
-  { slug: 'beijing', name: 'Beijing', kind: 'cumulative', route: '/beijing-visa-decisions' },
-  { slug: 'abu-dhabi', name: 'Abu Dhabi', kind: 'weekly', route: '/abu-dhabi-visa-decisions' },
-  { slug: 'abuja', name: 'Abuja', kind: 'weekly', route: '/abuja-visa-decisions' },
-  { slug: 'ankara', name: 'Ankara', kind: 'weekly', route: '/ankara-visa-decisions' },
-  { slug: 'dublin', name: 'Dublin', kind: 'snapshot', route: '/dublin-visa-decisions' },
-];
+export const OFFICES = OFFICE_RECORDS.map((office) => ({
+  slug: office.slug,
+  name: office.name,
+  kind: office.kind,
+  route: office.route,
+}));
 
 const HTML_ESCAPES = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' };
 const esc = (value) => String(value == null ? '' : value).replace(/[&<>"]/g, (char) => HTML_ESCAPES[char]);
@@ -51,6 +49,7 @@ const readJson = (file, fallback) => {
 };
 
 import { longDate } from '../shared/dates.js';
+import { OFFICES as OFFICE_RECORDS } from '../shared/offices.js';
 
 export { longDate };
 

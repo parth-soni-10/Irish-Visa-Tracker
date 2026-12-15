@@ -9,6 +9,7 @@ import { officeSourceStatus, optionalOfficeStatus, sourceStatus } from '../../sh
 import { MAX_JSON_BODY_BYTES, readJsonBody } from '../_json-body.js';
 import { logEvent } from '../monitoring.js';
 import { checkRateLimit, getClientIp } from '../rate-limit.js';
+import { OFFICE_FILES, OFFICE_SLUGS } from '../../shared/offices.js';
 
 // Shared cache for decisions data (module-level, survives across requests)
 let decisionsCache = null;
@@ -102,16 +103,7 @@ export async function searchDecisions({
   };
 }
 
-const OFFICE_FILES = [
-  'embassy-new-delhi.json',
-  'embassy-beijing.json',
-  'embassy-dublin.json',
-  'embassy-abu-dhabi.json',
-  'embassy-abuja.json',
-  'embassy-ankara.json'
-];
 
-const OFFICE_SLUGS = OFFICE_FILES.map((file) => file.replace(/^embassy-|\.json$/g, ''));
 const SEARCH_MODES = new Set(['fuzzy', 'nearest', 'filter', 'hybrid']);
 const DATE_FILTERS = ['date_from', 'date_to', 'application_date_from', 'application_date_to'];
 const DECISION_FILTERS = ['Approved', 'Refused'];
