@@ -9,8 +9,8 @@ dependency (0.18.5), with no fixed version published:
 - GHSA-5pgg-2g8v-p4x9 — regular-expression denial of service.
 
 **Where it runs.** Only the ingestion side, and only inside
-`tools/xlsx-parse-worker.mjs`: `tools/scrape-embassies.mjs` and
-`tools/source-contract-probe.mjs` hand the file to that child process and read
+`tools/data/xlsx-parse-worker.mjs`: `tools/data/scrape-embassies.mjs` and
+`tools/qa/source-contract-probe.mjs` hand the file to that child process and read
 back a plain row grid. It parses files published by the six Irish visa offices,
 on a GitHub Actions runner, at build/scrape time. It is never part of
 `functions/`, `shared/` or anything the browser loads, and it never parses

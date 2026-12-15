@@ -23,9 +23,9 @@ import {
   mergeVary,
   negotiate,
   notFoundMarkdown,
-} from "../functions/_agent-docs.js";
-import router from "../functions/_router.js";
-import { PAGES } from "../tools/site-chrome.mjs";
+} from "../functions/_lib/content/_agent-docs.js";
+import router from "../functions/_lib/core/_router.js";
+import { PAGES } from "../tools/build/site-chrome.mjs";
 
 const ROOT = new URL("../", import.meta.url);
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July',
@@ -296,7 +296,7 @@ test("every page title the app sets carries the brand (+2 more)", async () => {
   const titles = [...core.matchAll(/document\.title = '([^']+)'/g)].map((match) => match[1]);
   // Core app has 2 titles: landing page + search tab. Tabs module adds 2 more.
   assert.ok(titles.length >= 2, "expected core app titles");
-  const homeTitle = 'Ireland Visa Decisions Today — Approved and Refused Lists';
+  const homeTitle = 'Irish visa decision list: 46,384 New Delhi, 10 Dec 2026';
   assert.ok(titles.includes(homeTitle), 'the home page title is missing');
   for (const title of titles) {
     if (title === homeTitle) continue;

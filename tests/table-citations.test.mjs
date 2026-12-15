@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { addTableCitations } from '../tools/table-citations.mjs';
+import { addTableCitations } from '../tools/build/table-citations.mjs';
 
 test('every data table gets one citation snippet', () => {
   const html = [

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
-import { replayAccepted } from '../tools/replay-archive.mjs';
+import { replayAccepted } from '../tools/qa/replay-archive.mjs';
 
 test('current reports must match the published rows', () => {
   assert.deepEqual(

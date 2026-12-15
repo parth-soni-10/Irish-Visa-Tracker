@@ -47,6 +47,15 @@
           }
         }
       }
+    },
+    "data_status": {
+      "type": "string",
+      "enum": [
+        "official",
+        "unverified",
+        "ocr_required",
+        "error"
+      ]
     }
   }
 }

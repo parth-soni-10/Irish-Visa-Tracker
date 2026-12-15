@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { buildScorecard, quarterOf } from '../tools/scorecard.mjs';
+import { buildScorecard, quarterOf } from '../tools/qa/scorecard.mjs';
 
 test("quarter labels use the UTC calendar quarter (+2 more)", async () => {
   await (async () => {

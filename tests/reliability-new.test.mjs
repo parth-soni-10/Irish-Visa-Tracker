@@ -5,9 +5,9 @@ import os from 'node:os';
 import path from 'node:path';
 import { test } from 'node:test';
 
-import { buildRunSlo } from '../tools/reliability.mjs';
-import { findAnomalies } from '../tools/anomaly-check.mjs';
-import { auditArchive, restoreTest } from '../tools/archive-maintenance.mjs';
+import { buildRunSlo } from '../tools/data/reliability.mjs';
+import { findAnomalies } from '../tools/qa/anomaly-check.mjs';
+import { auditArchive, restoreTest } from '../tools/qa/archive-maintenance.mjs';
 
 function tempData() {
   return fs.mkdtempSync(path.join(os.tmpdir(), 'ivt-reliability-'));

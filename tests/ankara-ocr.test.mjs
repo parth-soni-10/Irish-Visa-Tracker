@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { parseOcrDecisionText, parseReportPeriodEnd, parseTesseractTsv } from '../tools/ankara-ocr.mjs';
+import { parseOcrDecisionText, parseReportPeriodEnd, parseTesseractTsv } from '../tools/lib/ankara-ocr.mjs';
 
 test("parses the Ankara OCR table and deduplicates application numbers (+1 more)", async () => {
   await (async () => {

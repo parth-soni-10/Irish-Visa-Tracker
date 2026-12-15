@@ -48,7 +48,7 @@ test('one monitor workflow replaces the standalone check workflows', () => {
   for (const cron of ['17 0,6,12,18 \\* \\* \\*', '0 6 \\* \\* 1']) {
     assert.match(monitor, new RegExp(`cron: '${cron}'`), `missing schedule ${cron}`);
   }
-  assert.match(monitor, /node tools\/monitor\.mjs/);
+  assert.match(monitor, /node tools\/ops\/monitor\.mjs/);
   assert.match(monitor, /coverage-alert\.mjs[\s\S]*--fail/);
   // The admin dashboard and the alert webhook are gone: no scheduled check may
   // depend on their credentials again.
@@ -145,7 +145,7 @@ test('the notifier and resolve jobs always run after their dependencies', () => 
 
 test('one notify job opens the issue for any failed check', () => {
   const notify = config.jobs.notify;
-  assert.deepEqual(notify.needs, ['uptime', 'contract-digest', 'coverage']);
+  assert.deepEqual(notify.needs, ['uptime', 'contract-digest', 'coverage', 'data-publish']);
   assert.equal(
     (monitor.match(/name: Notify on monitor failure/g) || []).length,
     1,
@@ -160,17 +160,20 @@ test('one notify job opens the issue for any failed check', () => {
   assert.doesNotMatch(monitor, /gh issue list|gh issue create|gh issue comment/);
 
   const run = (results) => evaluate(notify.if, results);
-  assert.equal(run({ uptime: 'failure', 'contract-digest': 'skipped', coverage: 'skipped' }), true);
-  assert.equal(run({ uptime: 'success', 'contract-digest': 'failure', coverage: 'skipped' }), true);
-  assert.equal(run({ uptime: 'success', 'contract-digest': 'skipped', coverage: 'failure' }), true);
-  assert.equal(run({ uptime: 'success', 'contract-digest': 'skipped', coverage: 'skipped' }), false);
-  assert.equal(run({ uptime: 'success', 'contract-digest': 'success', coverage: 'success' }), false);
+  const quiet = { 'data-publish': 'skipped' };
+  assert.equal(run({ uptime: 'failure', 'contract-digest': 'skipped', coverage: 'skipped', ...quiet }), true);
+  assert.equal(run({ uptime: 'success', 'contract-digest': 'failure', coverage: 'skipped', ...quiet }), true);
+  assert.equal(run({ uptime: 'success', 'contract-digest': 'skipped', coverage: 'failure', ...quiet }), true);
+  // A stalled official data publish must reach the issue, not just the log.
+  assert.equal(run({ uptime: 'success', 'contract-digest': 'skipped', coverage: 'skipped', 'data-publish': 'failure' }), true);
+  assert.equal(run({ uptime: 'success', 'contract-digest': 'skipped', coverage: 'skipped', ...quiet }), false);
+  assert.equal(run({ uptime: 'success', 'contract-digest': 'success', coverage: 'success', 'data-publish': 'success' }), false);
 });
 
 test('the monitor issue closes only on a fully green weekly run', () => {
   const resolve = config.jobs.resolve;
   assert.ok(resolve, 'the monitor needs a resolve job, or its issue never closes');
-  assert.deepEqual(resolve.needs, ['uptime', 'contract-digest', 'coverage']);
+  assert.deepEqual(resolve.needs, ['uptime', 'contract-digest', 'coverage', 'data-publish']);
   assert.match(resolve.steps.map((step) => step.run || '').join('\n'), /close-failure-issue\.mjs/);
   const env = Object.assign({}, ...resolve.steps.map((step) => step.env || {}));
   assert.equal(env.WORKFLOW_NAME, 'Consolidated monitor');
@@ -179,16 +182,52 @@ test('the monitor issue closes only on a fully green weekly run', () => {
   assert.equal(resolve.permissions.contents, 'read');
   assert.equal(resolve.permissions['pull-requests'], undefined);
 
-  const allGreen = { uptime: 'success', 'contract-digest': 'success', coverage: 'success' };
+  const allGreen = { uptime: 'success', 'contract-digest': 'success', coverage: 'success', 'data-publish': 'success' };
   const run = (results) => evaluate(resolve.if, results);
   assert.equal(run(allGreen), true);
-  for (const failing of ['uptime', 'contract-digest', 'coverage']) {
+  for (const failing of ['uptime', 'contract-digest', 'coverage', 'data-publish']) {
     assert.equal(run({ ...allGreen, [failing]: 'failure' }), false, `${failing} must block the close`);
   }
   // The six-hour run: the weekly jobs are skipped, so an uptime success must
   // not clear a coverage or digest failure from earlier in the week.
   assert.equal(run({ uptime: 'success', 'contract-digest': 'skipped', coverage: 'skipped' }), false);
   assert.equal(run({ uptime: 'cancelled', 'contract-digest': 'skipped', coverage: 'skipped' }), false);
+});
+
+test('the monitor never reads Search Console', () => {
+  // Parth's decision: no GSC_SERVICE_ACCOUNT_JSON secret will be added, so a
+  // scheduled read can only fail with "Search Console token: missing". The read
+  // is gone from the monitor and its schedule; the tool stays in the repo,
+  // unscheduled, so a secret can bring it back by hand.
+  assert.equal(config.jobs['search-console'], undefined, 'the daily read must not be a monitor job');
+  const jobText = JSON.stringify(config.jobs);
+  assert.doesNotMatch(jobText, /search-console-daily\.mjs/, 'no step may run the daily read');
+  assert.doesNotMatch(jobText, /GSC_SERVICE_ACCOUNT_JSON/, 'no step may ask for the missing secret');
+  const crons = [...monitor.matchAll(/^\s+- cron: '([^']+)'/gm)].map((match) => match[1]);
+  assert.ok(!crons.includes('0 10 * * 1-5'), 'the weekday Search Console schedule must be off');
+  assert.doesNotMatch(JSON.stringify(config.jobs.coverage), /--sources=gsc|search-console-daily/,
+    'the weekly snapshot must not ask for a Search Console read');
+  assert.ok(
+    fs.existsSync(new URL('../tools/search/search-console-daily.mjs', import.meta.url)),
+    'the tool stays in the repo, unscheduled',
+  );
+});
+
+test('a failed primary probe fails the uptime job', () => {
+  const steps = config.jobs.uptime.steps;
+  const probe = steps.find((step) => (step.run || '').includes('node tools/ops/monitor.mjs'));
+  assert.ok(probe, 'the uptime job must run tools/ops/monitor.mjs');
+  assert.equal(probe['continue-on-error'], true,
+    'the lighter probes still run after a primary failure');
+  assert.ok(probe.id, 'the probe needs an id so the job can read its outcome');
+
+  // A green job hides the failure from notify and lets resolve close on a run
+  // that was not fully green, so the later gate must fail the job itself.
+  const gate = steps.find((step) => (step.if || '').includes(`steps.${probe.id}.outcome == 'failure'`)
+    && /exit 1/.test(step.run || ''));
+  assert.ok(gate, 'a failed probe must fail the uptime job');
+  assert.match(gate.if, new RegExp(`steps\\.${probe.id}\\.outcome == 'failure'`));
+  assert.match(gate.if, /always\(\)/);
 });
 
 test('decision alerts remain a separate workflow', () => {

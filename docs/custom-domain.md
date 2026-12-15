@@ -82,7 +82,7 @@ Suggested pattern if no name is chosen yet: `irishvisadecisiontracker.ie`
    ```
 
    This rewrites canonicals, Open Graph URLs, JSON-LD, the sitemap index and
-   the four family sitemaps through `tools/site-config.mjs`.
+   the four family sitemaps through `tools/build/site-config.mjs`.
 3. Set the Pages variable `PAGES_DEV_REDIRECT_ORIGIN=https://your-domain.example`.
    The router already answers GET/HEAD on `irishvisaupdatetracker.pages.dev`
    with a 301 to the same path and query. POST is deliberately not redirected.
@@ -90,7 +90,7 @@ Suggested pattern if no name is chosen yet: `irishvisadecisiontracker.ie`
 
    ```bash
    npx wrangler pages deploy .pages-dist --project-name=irishvisaupdatetracker --branch=main
-   node tools/smoke-deploy.mjs
+   node tools/qa/smoke-deploy.mjs
    curl -I https://irishvisaupdatetracker.pages.dev/new-delhi-visa-decisions
    ```
 

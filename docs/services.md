@@ -40,7 +40,7 @@ While it is connected, every push still creates a Pages build (the 500/month
 quota) and can publish before the CI gate finishes. Direct uploads from Actions
 do not use that build quota.
 
-The deploy job verifies production with `tools/verify-deploy.mjs`: it waits for
+The deploy job verifies production with `tools/qa/verify-deploy.mjs`: it waits for
 `build-info.json` to report the pushed commit, compares every artifact once,
 and retries only the files that differed. That keeps an unsettled edge from
 triggering another full crawl of Function-backed routes.
@@ -74,8 +74,8 @@ Traffic figures for the deployed origin come from Cloudflare Web Analytics
   for `wrangler pages deploy` is rejected there.
 
 ```bash
-node tools/cloudflare-analytics.mjs --check   # token, Web Analytics sites, live beacon (exit 1 if MISSING)
-node tools/cloudflare-analytics.mjs --days=7  # daily pageviews, top pages, countries, CWV
+node tools/ops/cloudflare-analytics.mjs --check   # token, Web Analytics sites, live beacon (exit 1 if MISSING)
+node tools/ops/cloudflare-analytics.mjs --days=7  # daily pageviews, top pages, countries, CWV
 ```
 
 `--json` returns the same figures plus a `webVitals` array. Two traps when
@@ -123,7 +123,7 @@ D1 also stores the operational counters and the activation funnel:
   session is capped at 40 events per minute; the existing per-IP API limit still
   applies.
 
-The scheduled purge (`tools/retention-purge.sh` running `tools/d1-retention.mjs`)
+The scheduled purge (`tools/ops/retention-purge.sh` running `tools/data/d1-retention.mjs`)
 deletes aggregate `conversion_events` older than `RETENTION_DAYS` (default 180),
 `rate_limits` rows older than `RATE_LIMIT_RETENTION_HOURS` (default 48), and
 `submissions` rows for the `suggestions`, `feedback` and `corrections` forms
@@ -193,7 +193,7 @@ workflow's `run_date` input (with evidence in `note`) so the missing day is
 filled rather than today getting another row.
 
 The same challenge blocks the Dublin decisions table and the IRP renewal queue
-in `tools/scrape-embassies.mjs`. Both read the newest archive capture when the
+in `tools/data/scrape-embassies.mjs`. Both read the newest archive capture when the
 live read fails, then ask Save Page Now for a best-effort fresh capture when
 that copy is missing or older than the stored snapshot. When neither the live
 page nor a newer archive copy is available, a maintainer can save the official
@@ -254,11 +254,11 @@ then set the deployment secrets:
 ```bash
 npx wrangler pages secret put TELEGRAM_BOT_TOKEN --project-name=irishvisaupdatetracker < path/to/token
 npx wrangler pages secret put TELEGRAM_WEBHOOK_SECRET --project-name=irishvisaupdatetracker < path/to/secret
-TELEGRAM_BOT_TOKEN=... TELEGRAM_WEBHOOK_SECRET=... node tools/setup-telegram-webhook.mjs set
+TELEGRAM_BOT_TOKEN=... TELEGRAM_WEBHOOK_SECRET=... node tools/ops/setup-telegram-webhook.mjs set
 ```
 
 After adding or rotating `TELEGRAM_WEBHOOK_SECRET`, re-run
-`node tools/setup-telegram-webhook.mjs set` with the new value so Telegram is
+`node tools/ops/setup-telegram-webhook.mjs set` with the new value so Telegram is
 told about it. If you skip that step, Telegram keeps sending the old secret (or
 no secret header), and the webhook rejects every update with 401.
 
@@ -346,11 +346,11 @@ Both digest endpoints require `X-Cron-Secret`; without it they return `401`.
 Sentry was removed by product decision on 2026-11-12. The supported stack is:
 
 - `GET /api/health` — D1 and static-asset readiness, `200` or `503`.
-- `functions/monitoring.js` — structured JSON request/error logs for Pages
+- `functions/_lib/http/monitoring.js` — structured JSON request/error logs for Pages
   Functions (live tail and dashboard Functions view).
 - `data/source-artifacts/` — raw fetched PDF/ODS/HTML bytes, deduplicated by
   SHA-256 and bounded to 30 files per office. Embassy artifacts are indexed for
-  `tools/replay-source.mjs`; Stamp 1G raw pages are not indexed. They are
+  `tools/qa/replay-source.mjs`; Stamp 1G raw pages are not indexed. They are
   committed for audit but excluded from the published Pages assets.
 - `.github/workflows/monitor.yml` — the consolidated uptime, freshness and
   weekly coverage monitor, with one `notify` job; there is no monitoring Worker.
@@ -379,8 +379,8 @@ still commits the raw HTML and the run stays red. The directory is committed to
 the repository for audit but is excluded from the published Pages assets.
 
 ```bash
-node tools/replay-source.mjs --office abuja --sha <sha256>
-node tools/replay-source.mjs --office ankara --sha <sha256> --ocr
+node tools/qa/replay-source.mjs --office abuja --sha <sha256>
+node tools/qa/replay-source.mjs --office ankara --sha <sha256> --ocr
 ```
 
 Replay uses the same parser and diffs the resulting rows against the published
@@ -402,7 +402,7 @@ no cron trigger on the Cloudflare account, so adding scheduled work means
 adding a workflow. `track_1g.yml` keeps all seven of its daily attempts.
 
 Every workflow that writes repository data publishes through
-`tools/publish-data-pr.sh`. The helper pushes a per-run branch, opens a PR,
+`tools/ops/publish-data-pr.sh`. The helper pushes a per-run branch, opens a PR,
 approves the `action_required` Tests run, waits for the two required checks,
 squash-merges, and dispatches the production gate; no data workflow pushes
 directly to `main`.

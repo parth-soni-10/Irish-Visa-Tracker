@@ -10,13 +10,13 @@ Start the build locally, then:
 
 ```bash
 npx wrangler pages dev .pages-dist --port 8788
-AUDIT_BASE_URL=http://127.0.0.1:8788 node tools/a11y-manual-check.mjs
+AUDIT_BASE_URL=http://127.0.0.1:8788 node tools/qa/a11y-manual-check.mjs
 ```
 
 Against production:
 
 ```bash
-node tools/a11y-manual-check.mjs --base https://irishvisaupdatetracker.pages.dev
+node tools/qa/a11y-manual-check.mjs --base https://irishvisaupdatetracker.pages.dev
 ```
 
 It writes `docs/a11y/manual-YYYY-MM-DD.md` with the first tab stops, whether

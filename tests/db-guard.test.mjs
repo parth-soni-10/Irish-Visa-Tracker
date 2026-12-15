@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { ensureSchema } from '../functions/db-schema.js';
-import { getDb, getDbSafe, isPreviewEnvironment, PREVIEW_READ_ONLY } from '../functions/db-guard.js';
+import { ensureSchema } from '../functions/_lib/data/db-schema.js';
+import { getDb, getDbSafe, isPreviewEnvironment, PREVIEW_READ_ONLY } from '../functions/_lib/data/db-guard.js';
 import { onRequest as installGuard } from '../functions/_middleware.js';
 
 function mockDb() {

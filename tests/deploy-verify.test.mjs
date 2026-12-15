@@ -7,9 +7,9 @@ import path from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 
-import { isIgnored, limitFiles, normaliseAsset, stripCloudflareAnalytics, stripGeneratedBuildTime, projectSnapshot } from '../tools/verify-deploy.mjs';
+import { isIgnored, limitFiles, normaliseAsset, stripCloudflareAnalytics, stripGeneratedBuildTime, projectSnapshot } from '../tools/qa/verify-deploy.mjs';
 
-const VERIFY_SCRIPT = fileURLToPath(new URL('../tools/verify-deploy.mjs', import.meta.url));
+const VERIFY_SCRIPT = fileURLToPath(new URL('../tools/qa/verify-deploy.mjs', import.meta.url));
 
 function makeDist(commit) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'deploy-verify-'));
@@ -134,6 +134,7 @@ test("deploy verifier skips Pages-consumed platform files (+2 more)", async () =
   assert.equal(isIgnored('_routes.json'), true);
   assert.equal(isIgnored('_headers'), true);
   assert.equal(isIgnored('404.html'), true);
+  assert.equal(isIgnored('accuracy.html'), true);
   assert.equal(isIgnored('index.html'), false);
 })();
   await (async () => {

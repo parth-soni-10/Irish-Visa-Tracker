@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { logRequest } from '../functions/monitoring.js';
+import { logRequest } from '../functions/_lib/http/monitoring.js';
 
 function capture(run) {
   const lines = [];

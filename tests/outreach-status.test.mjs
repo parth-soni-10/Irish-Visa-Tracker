@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { renderStatus, summariseOutreach } from '../tools/outreach-status.mjs';
+import { renderStatus, summariseOutreach } from '../tools/data/outreach-status.mjs';
 
 const DATA = {
   checkedOn: '2026-12-05',

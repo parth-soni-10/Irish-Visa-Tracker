@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { contentSecurityPolicy, handleCspReport } from '../functions/_router.js';
+import { contentSecurityPolicy, handleCspReport } from '../functions/_lib/core/_router.js';
 
 function directives() {
   const map = new Map();

@@ -4,7 +4,7 @@ import { test } from 'node:test';
 import {
   reviewableKnownGaps,
   stamp1gMissingCompletedDays,
-} from '../tools/dead-man.mjs';
+} from '../tools/lib/dead-man.mjs';
 
 const GAP_LEDGER = {
   streams: {

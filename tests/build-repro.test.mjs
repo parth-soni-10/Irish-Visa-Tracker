@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { checkReproducibility } from '../tools/build-repro.mjs';
+import { checkReproducibility } from '../tools/qa/build-repro.mjs';
 
 test('the generated data files are reproducible across two runs', () => {
   const report = checkReproducibility();

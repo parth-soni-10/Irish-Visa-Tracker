@@ -6,12 +6,12 @@ import path from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 
-import { buildGrowthPages } from '../tools/growth-pages.mjs';
-import { buildInsightPages, loadInsightData } from '../tools/insight-pages.mjs';
-import { SNAPSHOT_OFFICES } from '../tools/freshness.mjs';
-import { distinctReports } from '../tools/report-entries.mjs';
-import { buildIndexNowUrls, eligibleDecisionDates, filterIndexNowUrls } from '../tools/indexnow.mjs';
-import { pageFamily, refreshCoverage, renderCoverageDashboard, summariseSearchIntent } from '../tools/coverage-dashboard.mjs';
+import { buildGrowthPages } from '../tools/build/growth-pages.mjs';
+import { buildInsightPages, loadInsightData } from '../tools/build/insight-pages.mjs';
+import { SNAPSHOT_OFFICES } from '../tools/data/freshness.mjs';
+import { distinctReports } from '../tools/build/report-entries.mjs';
+import { buildIndexNowUrls, eligibleDecisionDates, filterIndexNowUrls } from '../tools/search/indexnow.mjs';
+import { pageFamily, refreshCoverage, renderCoverageDashboard, summariseSearchIntent } from '../tools/data/coverage-dashboard.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -131,7 +131,21 @@ test("the growth hub has a plain link path and a quality-gated date archive (+2 
   const dist = await mkdtemp(path.join(tmpdir(), 'iv-growth-'));
   t.after(() => rm(dist, { recursive: true, force: true }));
   const result = buildGrowthPages({ assetsRootDir: ROOT, outDir: dist });
-  assert.equal(result.pages.length, 8);
+  assert.deepEqual([...result.pages].sort(), [
+    'approval-list.html',
+    'approved-or-refused.html',
+    'bangladesh-visa-decisions.html',
+    'check.html',
+    'decisions.html',
+    'how-to-read-irish-visa-decision-list.html',
+    'india-visa-decisions.html',
+    'irish-visa-decision-dates-2026.html',
+    'methodology.html',
+    'nepal-visa-decisions.html',
+    'nigeria-visa-decisions.html',
+    'south-africa-visa-decisions.html',
+    'sri-lanka-visa-decisions.html',
+  ]);
   assert.ok(result.datePages >= 1);
   // The retired routes are merge sources only; the build must not recreate a
   // standalone HTML file for any of them.
@@ -211,13 +225,12 @@ test("the growth hub has a plain link path and a quality-gated date archive (+2 
   const approval = fragments['after-approval.html'];
   assert.match(approval, /not the same as a residence permission/i);
   assert.match(approval, /passport/i);
-  const bulk = await readFile(path.join(dist, 'bulk-tools.html'), 'utf8');
-  assert.match(bulk, /Nothing uploaded/);
-  assert.match(bulk, /Up to 100/);
-  assert.match(bulk, /scripts\/bulk\.js/);
-  const finder = await readFile(path.join(dist, 'find-my-office.html'), 'utf8');
-  assert.match(finder, /not a prediction/i);
-  assert.match(finder, /scripts\/find-office\.js/);
+  const check = await readFile(path.join(ROOT, '.pages-dist', 'check.html'), 'utf8');
+  assert.match(check, /Nothing uploaded/);
+  assert.match(check, /Up to 100/);
+  assert.match(check, /scripts\/bulk\.js/);
+  assert.match(check, /not a prediction/i);
+  assert.match(check, /scripts\/find-office\.js/);
 })(t);
 });
 
@@ -234,7 +247,7 @@ test("IndexNow covers report permalinks, date pages and growth pages without dup
   for (const retired of ['/all-pages', '/press', '/after-approval', '/after-refusal']) {
     assert.ok(!urls.some((url) => url.endsWith(retired)), `IndexNow must not include retired ${retired}`);
   }
-  assert.ok(urls.includes('https://irishvisaupdatetracker.pages.dev/bulk-tools'));
+  assert.ok(urls.some((url) => url === 'https://irishvisaupdatetracker.pages.dev/check'));
   assert.ok(urls.includes('https://irishvisaupdatetracker.pages.dev/irish-visa-decisions-today'));
   assert.ok(urls.includes('https://irishvisaupdatetracker.pages.dev/vfs-tracking'));
   assert.ok(urls.includes('https://irishvisaupdatetracker.pages.dev/help'));

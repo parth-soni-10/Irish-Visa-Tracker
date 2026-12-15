@@ -10,16 +10,16 @@ Page Now; it never accepts an older capture than the stored snapshot.
 ## Check
 
 ```bash
-node tools/source-canary.mjs --office dublin
-node tools/source-canary.mjs --office dublin --browser
-node tools/scrape-embassies.mjs --office dublin
+node tools/qa/source-canary.mjs --office dublin
+node tools/qa/source-canary.mjs --office dublin --browser
+node tools/data/scrape-embassies.mjs --office dublin
 ```
 
 If the live page is a challenge page, the archive is the intended fallback. A
 Save Page Now run is opt-in and rate-limited:
 
 ```bash
-node tools/source-canary.mjs --office dublin --spn --confirm-spn
+node tools/qa/source-canary.mjs --office dublin --spn --confirm-spn
 ```
 
 Do not loop that command; one capture per incident is enough. If the archive
@@ -40,7 +40,7 @@ challenge is solved for you, save the page (Ctrl+S, "Webpage, HTML only") and
 ingest that exact file with the time you saved it:
 
 ```bash
-node tools/scrape-embassies.mjs --office dublin \
+node tools/data/scrape-embassies.mjs --office dublin \
   --saved-page ~/Downloads/visa-decisions.html \
   --captured-at 2026-12-02T10:30:00Z
 ```
@@ -71,7 +71,7 @@ invariants before publishing, as in Recovery:
 
 ```bash
 npm run rebuild:pages
-node tools/verify-data-invariants.mjs
+node tools/qa/verify-data-invariants.mjs
 ```
 
 A saved copy is for the official page as published; if you only have totals
@@ -86,8 +86,8 @@ index holds artifacts for the other five offices only. The command below starts
 reporting once an accepted capture (live, archive or saved page) is archived.
 
 ```bash
-node tools/replay-archive.mjs --office dublin
-node tools/verify-data-invariants.mjs
+node tools/qa/replay-archive.mjs --office dublin
+node tools/qa/verify-data-invariants.mjs
 npm run rebuild:pages
 ```
 

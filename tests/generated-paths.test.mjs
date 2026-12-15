@@ -3,9 +3,9 @@ import { execFileSync } from 'node:child_process';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 
-import { isGeneratedPath } from '../tools/generated-paths.mjs';
+import { isGeneratedPath } from '../tools/build/generated-paths.mjs';
 
-const script = fileURLToPath(new URL('../tools/generated-paths.mjs', import.meta.url));
+const script = fileURLToPath(new URL('../tools/build/generated-paths.mjs', import.meta.url));
 
 test('generated pages and derived data can be reset to main and rebuilt', () => {
   const generated = [
@@ -24,9 +24,10 @@ test('generated pages and derived data can be reset to main and rebuilt', () => 
     'reports/dublin.html',
     'badges/decisions.svg',
     'new-delhi-visa-decisions.html',
-    'functions/_content-dates.js',
-    'functions/_csp-inline-style.js',
+    'functions/_lib/content/_content-dates.js',
+    'functions/_lib/http/_csp-inline-style.js',
     'data/freshness.json',
+    'data/last-updated.json',
     'data/stream-freshness.json',
     'data/run-slo.json',
     'data/anomalies.json',
@@ -75,7 +76,7 @@ test('raw observations and append-only ledgers are never auto-resolved', () => {
     'refusal-reasons-dublin.html',
     'index.html',
     'visa.html',
-    'tools/generated-paths.mjs',
+    'tools/build/generated-paths.mjs',
   ];
 
   for (const file of raw) {

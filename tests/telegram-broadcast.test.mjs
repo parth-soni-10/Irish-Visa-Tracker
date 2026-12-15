@@ -7,7 +7,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { buildAnnouncement, handleTelegramBroadcast, isAnnouncementKnown } from '../functions/telegram-broadcast.js';
+import { buildAnnouncement, handleTelegramBroadcast, isAnnouncementKnown } from '../functions/_lib/telegram/telegram-broadcast.js';
 
 const entry = {
   office_name: 'New Delhi',

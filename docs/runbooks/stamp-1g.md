@@ -6,8 +6,8 @@ The stream contract is in `data/stream-freshness.json`.
 ## Check
 
 ```bash
-node tools/reliability.mjs --summary
-node tools/monitor.mjs   # live production check; needs network access
+node tools/data/reliability.mjs --summary
+node tools/ops/monitor.mjs   # live production check; needs network access
 ```
 
 A row marked `carried_forward` is not a successful source read. The dead-man
@@ -44,8 +44,8 @@ gh workflow run track_1g.yml --ref main
 Only after `track_1g.py` records a verified observation (not `carried_forward`):
 
 ```bash
-node tools/record-attempt.mjs --stream stamp-1g --outcome success
-node tools/reliability.mjs --write
+node tools/data/record-attempt.mjs --stream stamp-1g --outcome success
+node tools/data/reliability.mjs --write
 ```
 
 If the source is blocked, leave the last verified date in place and let the

@@ -26,7 +26,7 @@ this is the human sign-off the file asks for.
 - [ ] Upload `irish-visa-tracker-2026-12-04.tar.gz` to Zenodo with the
       metadata in `DEPOSIT.md`.
 - [ ] Set `doi` and `doiUrl` in `data/dataset-identity.json` from the deposit.
-- [ ] Run `node tools/doi-readiness.mjs` and confirm it reports deposited.
+- [ ] Run `node tools/lib/doi-readiness.mjs` and confirm it reports deposited.
 
 The bundle is staged locally only; it is intentionally not committed.
 
@@ -49,7 +49,7 @@ five; IndexNow ran on the 5 December deploy.
 
 - [ ] Review `docs/outreach/drafts-2026-12-05.md` for ICOS, IUA and UCD.
 - [ ] Send each from the project address, then set its status with
-      `node tools/outreach-status.mjs --write`.
+      `node tools/data/outreach-status.mjs --write`.
 - [ ] Do not promise a result, a review or a partnership in the copy.
 
 ## 5. Optional channels
@@ -63,8 +63,8 @@ five; IndexNow ran on the 5 December deploy.
 ## Verification after the manual work
 
 ```sh
-node tools/doi-readiness.mjs
-node tools/outreach-status.mjs
+node tools/lib/doi-readiness.mjs
+node tools/data/outreach-status.mjs
 npm run audit:a11y
 npm run test
 ```
