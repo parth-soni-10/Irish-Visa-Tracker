@@ -1,0 +1,75 @@
+name: Game Hours web deploy
+
+# Temporary helper: builds the Game Hours web site from parth-soni-10/Game-Data
+# and deploys it to the Cloudflare Pages project "gamehours".
+on:
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: 'Game-Data branch or tag to deploy'
+        required: false
+        default: 'main'
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CF_ACCOUNT_ID: aa3d5156a2c1f5099f6c1521a54d6aec
+      SUPABASE_URL: ${{ secrets.GHWEB_SUPABASE_URL }}
+      SUPABASE_SERVICE_KEY: ${{ secrets.GHWEB_SUPABASE_KEY }}
+      WEB_REF: ${{ github.event.inputs.ref }}
+    steps:
+      - name: Get the Game Hours web folder
+        run: git clone --depth 1 --branch "${WEB_REF:-main}" https://github.com/parth-soni-10/Game-Data.git gd
+
+      - name: Install Wrangler
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/wr"
+          cd "$RUNNER_TEMP/wr"
+          printf '{"private": true}\n' > package.json
+          npm install --ignore-scripts --no-save --package-lock=false wrangler@4.170.0
+
+      - name: Create the Pages project if it is missing
+        run: |
+          set -euo pipefail
+          code=$(curl -s -o /tmp/create.json -w '%{http_code}' -X POST \
+            "https://api.cloudflare.com/client/v4/accounts/$CF_ACCOUNT_ID/pages/projects" \
+            -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" \
+            -H 'Content-Type: application/json' \
+            -d '{"name":"gamehours","production_branch":"main"}')
+          echo "create status $code"
+          if [ "$code" != "200" ] && [ "$code" != "201" ] && [ "$code" != "409" ]; then
+            cat /tmp/create.json
+            exit 1
+          fi
+
+      - name: Set the Supabase values on the project
+        run: |
+          set -euo pipefail
+          body=$(jq -n --arg u "$SUPABASE_URL" --arg k "$SUPABASE_SERVICE_KEY" \
+            '{deployment_configs:{production:{env_vars:{SUPABASE_URL:{value:$u},SUPABASE_SERVICE_KEY:{value:$k}}},preview:{env_vars:{SUPABASE_URL:{value:$u},SUPABASE_SERVICE_KEY:{value:$k}}}}}')
+          code=$(curl -sS -o /tmp/patch.json -w '%{http_code}' -X PATCH \
+            "https://api.cloudflare.com/client/v4/accounts/$CF_ACCOUNT_ID/pages/projects/gamehours" \
+            -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" \
+            -H 'Content-Type: application/json' --data "$body")
+          echo "patch status $code"
+          jq -e '.success == true' /tmp/patch.json > /dev/null
+
+      - name: Deploy
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/wr"
+          node_modules/.bin/wrangler pages deploy "$GITHUB_WORKSPACE/gd/web" \
+            --project-name gamehours --branch main --commit-dirty=true
+
+      - name: Check the live site
+        run: |
+          set -euo pipefail
+          curl -sS -o /dev/null -w 'home %{http_code}\n' https://gamehours.pages.dev/
+          curl -sS -o /dev/null -w 'counter %{http_code}\n' https://gamehours.pages.dev/api/downloads
