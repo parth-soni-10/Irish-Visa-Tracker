@@ -13,6 +13,7 @@
  * ------------------------------------------------------------------------- */
 
 import { CONTENT_DATES } from "./_content-dates.js";
+import { parseOfficeStatus } from '../shared/office-status.js';
 
 const lines = (...parts) => parts.join("\n").trim() + "\n";
 
@@ -894,7 +895,7 @@ export async function liveStatusMarkdown(env, request, origin) {
       : "";
     const page = `https://irishvisaupdatetracker.pages.dev/${office.slug}-visa-decisions`;
     return `- **[${office.name || office.slug}](${page})** \u2014 latest official report ${formatLongDate(office.report_date)}` +
-      ` \u00b7 ${counts} \u00b7 status ${office.status || "official"}${checked}` +
+      ` \u00b7 ${counts} \u00b7 status ${parseOfficeStatus(office.status, "official")}${checked}` +
       ` \u00b7 a search matches ${window}${warning}`;
   });
   return lines(

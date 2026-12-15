@@ -21,6 +21,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { officeSourceStatus } from '../shared/office-status.js';
 import { writeJSONIfChanged } from './write-json.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -42,6 +43,7 @@ export function detectTransfers(offices) {
   const seen = new Map();
   for (const office of offices) {
     const slug = String(office.office || '');
+    const source = officeSourceStatus(office);
     for (const row of office.decisions || []) {
       const number = String(row.number || row.application_number || row.applicationNumber || '').replace(/\D/g, '');
       if (!number || number.length < 6) continue;
@@ -50,7 +52,7 @@ export function detectTransfers(offices) {
         office: slug,
         date: String(row.date || '').slice(0, 10),
         decision: row.decision || '',
-        official: office.data_status === 'official' || office.status === 'official',
+        official: source === 'official',
       });
     }
   }

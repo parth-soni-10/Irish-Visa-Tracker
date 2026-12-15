@@ -43,6 +43,7 @@ import { annotateSourceArtifact, archiveSourceArtifact } from './source-artifact
 import { distinctReports, reportSignature } from './report-entries.mjs';
 
 import { isBlockedSourceNote } from './blocked-source.mjs';
+import { parseOfficeStatus } from '../shared/office-status.js';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 // Drills and tests point the tool at a scratch copy; production runs use data/.
 const DATA = process.env.SCRAPE_DATA_DIR
@@ -1046,7 +1047,7 @@ export async function ingestOffice(slug, config, context = {}) {
         source_url: config.page,
         report_date: previous.report_date || null,
         fetched_at: previous.fetched_at || null,
-        status: previous.data_status || 'official',
+        status: parseOfficeStatus(previous.data_status, 'official'),
         note: previous.note || null,
         capture_mode: previous.capture_mode,
         decisions: Array.isArray(previous.decisions)
@@ -1400,7 +1401,7 @@ export async function ingestOffice(slug, config, context = {}) {
     report_date: reportDate,
     as_of: stableAsOf,
     fetched_at: stableFetchedAt,
-    data_status: status,
+    data_status: parseOfficeStatus(status),
     date_basis: config.kind === 'html' ? 'fetched' : 'report_period_end',
     note: stableNote,
     ...(savedPage ? { capture_mode: 'saved-page' } : {}),
