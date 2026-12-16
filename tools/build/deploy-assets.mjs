@@ -549,6 +549,16 @@ export function inlineContentPageStyles() {
       if (/^[0-9-]+\.html$/.test(name)) targets.push(path.resolve(decisionsDir, name));
     }
   }
+  const reportsDir = path.resolve(distDir, 'reports');
+  if (fs.existsSync(reportsDir)) {
+    for (const entry of fs.readdirSync(reportsDir, { withFileTypes: true })) {
+      if (!entry.isDirectory()) continue;
+      const officeDir = path.resolve(reportsDir, entry.name);
+      for (const name of fs.readdirSync(officeDir)) {
+        if (/^[0-9-]+\.html$/.test(name)) targets.push(path.resolve(officeDir, name));
+      }
+    }
+  }
 
   let canonical = null;
   let inlined = 0;

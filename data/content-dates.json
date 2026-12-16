@@ -31,6 +31,10 @@
     "/abu-dhabi-visa-decisions": "2026-12-12",
     "/abuja-visa-decisions": "2026-12-12",
     "/ankara-visa-decisions": "2026-12-12",
-    "/check": "2026-12-14"
+    "/refusal-reasons": "2026-12-01",
+    "/wait-times": "2026-12-01",
+    "/check": "2026-12-14",
+    "/accuracy": "2026-12-14",
+    "/seasonal": "2026-12-01"
   }
 }

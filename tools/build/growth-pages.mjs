@@ -978,7 +978,7 @@ ${scope}    <section class="page-answer page-answer-top">
     </section>`;
   return shell({ route: config.route, title, description, body, jsonLd: {
     '@context': 'https://schema.org', '@type': 'Article', headline: heading,
-    description, url: `${SITE}${config.route}`, datePublished: '2026-12-12', dateModified: '2026-12-12',
+    description, url: `${SITE}${config.route}`, datePublished: '2026-12-12', dateModified: date,
     inLanguage: 'en', author: { '@type': 'Person', name: 'Parth Soni', url: `${SITE}/about` },
     publisher: { '@type': 'Organization', name: 'Irish Visa Decision Tracker', url: `${SITE}/` },
   } });
@@ -1063,7 +1063,7 @@ function approvalListPage(data) {
   return shell({ route, title, description, body, jsonLd: {
     '@context': 'https://schema.org',
     '@type': 'Article', headline: 'Irish visa approval list',
-    description, url: `${SITE}${route}`, datePublished: '2026-12-12', dateModified: '2026-12-12',
+    description, url: `${SITE}${route}`, datePublished: '2026-12-12', dateModified: date,
     inLanguage: 'en', author: { '@type': 'Person', name: 'Parth Soni', url: `${SITE}/about` },
     publisher: { '@type': 'Organization', name: 'Irish Visa Decision Tracker', url: `${SITE}/` },
   } });

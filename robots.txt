@@ -11,8 +11,3 @@ User-agent: *
 Allow: /
 
 Sitemap: https://irishvisaupdatetracker.pages.dev/sitemap.xml
-
-# Feeds. /feed is the newest decision list per office; /feed.xml is the
-# official-file feed. Both are alternate formats, not pages of their own.
-Feed: https://irishvisaupdatetracker.pages.dev/feed
-Feed: https://irishvisaupdatetracker.pages.dev/feed.xml

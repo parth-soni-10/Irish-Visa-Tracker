@@ -57,6 +57,29 @@ test("office pages expose a visible breadcrumb and a related-pages path (+2 more
 })();
 });
 
+test("office breadcrumbs keep Home at / and point Visa offices at the office index", async () => {
+  const names = {
+    'new-delhi': 'New Delhi', beijing: 'Beijing', 'abu-dhabi': 'Abu Dhabi',
+    abuja: 'Abuja', ankara: 'Ankara', dublin: 'Dublin',
+  };
+  const site = 'https://irishvisaupdatetracker.pages.dev';
+  for (const slug of OFFICES) {
+    const html = await page(`${slug}-visa-decisions.html`);
+    const nav = html.match(/<nav class="breadcrumbs" aria-label="Breadcrumb">[\s\S]*?<\/nav>/)?.[0] || '';
+    assert.ok(nav.includes('<li><a href="/">Home</a></li>'), `${slug}: Home does not link to /`);
+    assert.ok(nav.includes('<li><a href="/decisions-by-office">Visa offices</a></li>'), `${slug}: Visa offices does not link to the office index`);
+    assert.ok(nav.includes('aria-current="page"'), `${slug}: breadcrumb has no current page`);
+    const jsonLd = JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1]);
+    const crumbs = jsonLd['@graph'].find((node) => node['@type'] === 'BreadcrumbList');
+    assert.ok(crumbs, `${slug}: missing BreadcrumbList schema`);
+    assert.deepEqual(crumbs.itemListElement, [
+      { '@type': 'ListItem', position: 1, name: 'Tracker', item: `${site}/` },
+      { '@type': 'ListItem', position: 2, name: 'Visa offices', item: `${site}/decisions-by-office` },
+      { '@type': 'ListItem', position: 3, name: `${names[slug]} visa decisions`, item: `${site}/${slug}-visa-decisions` },
+    ]);
+  }
+});
+
 test("the rendered homepage keeps task-first links after hydration (+1 more)", async () => {
   await (async () => {
   const js = await page('scripts/index.js');
