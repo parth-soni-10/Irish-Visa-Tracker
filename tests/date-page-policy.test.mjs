@@ -97,7 +97,9 @@ test('every dated page exists, is reachable by a real link, and carries noindex,
   // PR #542 added three dated pages on 16 December 2026
   // (/decisions/2026-12-15, /reports/ankara/2026-12-13 and
   // /reports/beijing/2026-12-15), taking the count from 125 to 128.
-  assert.equal(pages.length, 128, 'dated page file count');
+  // PR #552 added the 15 December 2026 New Delhi report
+  // (/reports/new-delhi/2026-12-15), taking the count from 128 to 129.
+  assert.equal(pages.length, 129, 'dated page file count');
   assert.ok(fs.existsSync(DIST), 'run npm run build first');
   for (const [route, relative] of pages) {
     const html = read(relative);
@@ -152,8 +154,9 @@ test('the dated pages have a referrer record from before the status change', () 
   const recorded = Object.entries(record.pages);
   assert.equal(recorded.length, record.totals.pages);
   // PR #542 added /decisions/2026-12-15, /reports/ankara/2026-12-13 and
-  // /reports/beijing/2026-12-15 after this baseline was recorded, so the
-  // pre-change record covers only the 125 pages that existed before it.
+  // /reports/beijing/2026-12-15, and PR #552 added
+  // /reports/new-delhi/2026-12-15, after this baseline was recorded, so the
+  // pre-change record covers only the 125 pages that existed before them.
   for (const [route, entry] of recorded) {
     assert.ok(currentRoutes.has(route), `${route} recorded before the status change no longer exists`);
     assert.equal(entry.in_sitemap, true, `${route} was not recorded as in the sitemap before the change`);
