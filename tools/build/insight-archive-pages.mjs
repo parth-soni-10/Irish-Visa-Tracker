@@ -355,6 +355,13 @@ export function reportDetailPage(data, office, entry, prior, next) {
   const officialPage = httpUrl(office.source_url);
   const route = `/reports/${office.slug}/${date}`;
   const correctionHref = `/contact?office=${office.slug}&report_date=${date}&source_url=${encodeURIComponent(sourceFile || office.source_url)}#report-error`;
+  const fresh = data.freshness && data.freshness.bySlug ? data.freshness.bySlug[office.slug] : null;
+  const currentWarning = fresh && fresh.status === 'error'
+    ? 'Source unavailable'
+    : fresh && fresh.overdue ? 'Report overdue' : '';
+  const currentWarningHtml = currentWarning
+    ? `\n    <p class="callout callout-warning"><strong>Latest office check: ${esc(currentWarning)}.</strong> This page preserves the last successful report${fresh.last_success_label ? ` (${esc(fresh.last_success_label)})` : ''}. <a href="/status">See office status</a>.</p>`
+    : '';
 
   const body = `    ${breadcrumbNav([
     { name: 'Home', href: '/' },
@@ -362,7 +369,7 @@ export function reportDetailPage(data, office, entry, prior, next) {
     { name: office.name, href: `/reports/${office.slug}` },
     { name: longDate(date) },
   ])}
-    <p class="page-kicker">Official report</p>
+    <p class="page-kicker">Official report</p>${currentWarningHtml}
     <h1>${esc(office.name)} visa decisions — ${esc(longDate(date))}</h1>
     <p class="page-meta">${esc(office.basis)} &bull; ${num(decisions)} decisions &bull; Independent and unofficial</p>
 

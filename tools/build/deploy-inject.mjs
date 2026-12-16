@@ -256,6 +256,14 @@ export function injectHomeLatestReports(options = {}) {
   if (!Array.isArray(manifest.offices) || !manifest.offices.length) return;
 
   const reports = loadReportArchive(assetsRoot);
+  const freshBySlug = loadFreshness(assetsRoot).bySlug || {};
+  const warningFor = (slug) => {
+    const fresh = freshBySlug[slug];
+    if (!fresh) return '';
+    if (fresh.status === 'error') return 'Source unavailable';
+    if (fresh.overdue) return 'Report overdue';
+    return '';
+  };
   const decisionDates = reports && reports.offices
     ? [...new Set(Object.values(reports.offices).flatMap((entries) =>
         (Array.isArray(entries) ? entries : [])
@@ -284,9 +292,11 @@ export function injectHomeLatestReports(options = {}) {
     // page is still useful and the row must not become a 404.
     const latest = dates.find((date) =>
       fs.existsSync(path.resolve(dist, 'reports', slug, `${date}.html`)));
+    const warning = warningFor(slug);
+    const warningHtml = warning ? ` <span class="latest-official-warning">${escapeHtml(warning)}</span>` : '';
     const reportLink = latest
-      ? `<a class="latest-official-report" href="/reports/${escapeHtml(slug)}/${latest}"><strong>${escapeHtml(name)}</strong> <time datetime="${latest}">${escapeHtml(longDate(latest))}</time></a>`
-      : `<span class="latest-official-report"><strong>${escapeHtml(name)}</strong> <span class="latest-official-missing">No dated report page yet</span></span>`;
+      ? `<a class="latest-official-report" href="/reports/${escapeHtml(slug)}/${latest}"><strong>${escapeHtml(name)}</strong> <time datetime="${latest}">${escapeHtml(longDate(latest))}</time>${warningHtml}</a>`
+      : `<span class="latest-official-report"><strong>${escapeHtml(name)}</strong> <span class="latest-official-missing">No dated report page yet</span>${warningHtml}</span>`;
     return `<li data-latest-office="${escapeHtml(slug)}">${reportLink}</li>`;
   }).filter(Boolean);
 
@@ -330,17 +340,20 @@ export function injectHomeOfficeCards(options = {}) {
     if (!decisions || !/^\d{4}-\d{2}-\d{2}$/.test(date)) continue;
     const label = office.snapshot ? 'snapshot' : 'file';
     const stat = `${decisions.toLocaleString('en-IE')} decisions in the ${longDate(date)} ${label}`;
+    const warning = office.status === 'error' ? 'Source unavailable' : office.overdue ? 'Report overdue' : '';
     // The anchor already carries the stat span after the first build, so the
     // pattern has to accept an existing one. Requiring the anchor to end right
     // after the country span is what froze every card at its 24 November value:
     // the second build could no longer match, and the old numbers stayed.
     const pattern = new RegExp(
       `(<li><a href="${route.replace(/[/-]/g, (char) => `\\${char}`)}"><strong>([^<]+)</strong><span>([^<]*)</span>)` +
-      `(?:<span class="office-directory-stat">[^<]*</span>)?(</a></li>)`,
+      `(?:<span class="office-directory-stat">[^<]*</span>)?` +
+      `(?:<span class="office-directory-warning">[^<]*</span>)?(</a></li>)`,
     );
     if (!pattern.test(html)) continue;
+    const warningHtml = warning ? `<span class="office-directory-warning">${escapeHtml(warning)}</span>` : '';
     html = html.replace(pattern, (match, open, name, countries, close) =>
-      `${open}<span class="office-directory-stat">${escapeHtml(stat)}</span>${close}`);
+      `${open}<span class="office-directory-stat">${escapeHtml(stat)}</span>${warningHtml}${close}`);
     changed += 1;
   }
   if (!changed) return;
