@@ -93,7 +93,9 @@ test('office pages keep the search and chips above a long list', () => {
   assert.equal((page.match(/type="search"/g) || []).length, 1);
   assert.match(page, /enterkeyhint="search"/);
   assert.match(page, /inputmode="numeric"/);
-  assert.match(read('styles/blueprint.css'), /\.office-dock\s*\{[\s\S]*?position:\s*sticky/);
+  const blueprint = read('styles/blueprint.css');
+  assert.match(blueprint, /@media\s*\(max-width:\s*760px\)\s*\{[\s\S]*?\.office-dock\s*\{[\s\S]*?position:\s*static/);
+  assert.doesNotMatch(blueprint, /\.office-dock\s*\{[^}]*position:\s*sticky/);
 });
 
 test('the four data states use one shared set of words', () => {

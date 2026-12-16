@@ -171,6 +171,11 @@ html[data-theme='dark'] {
   --green-text: var(--bp-accent-2);
 }
 
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
 html,
 body {
   overflow-x: clip;
@@ -912,8 +917,8 @@ time {
   margin: 14px 0 0;
   color: var(--bp-cover-muted);
   font-family: var(--bp-font-mono);
-  font-size: 10.5px;
-  line-height: 1.55;
+  font-size: 12px;
+  line-height: 1.5;
 }
 .bp-page-cover .office-freshness .freshness-chip {
   border-color: var(--bp-cover-rule-2);
@@ -1259,8 +1264,8 @@ textarea:focus-visible {
   margin: 12px 0 0;
   color: var(--bp-muted);
   font-family: var(--bp-font-mono);
-  font-size: 10.5px;
-  line-height: 1.6;
+  font-size: 12px;
+  line-height: 1.5;
 }
 .freshness-chip,
 .status-pill {
@@ -1271,10 +1276,10 @@ textarea:focus-visible {
   background: transparent;
   color: var(--bp-ink-soft);
   font-family: var(--bp-font-mono);
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 400;
   letter-spacing: 0.01em;
-  line-height: 1.6;
+  line-height: 1.5;
   white-space: nowrap;
 }
 .freshness-chip.is-warn,
@@ -1514,8 +1519,8 @@ html[data-theme="dark"] .status-pill.is-warn {
 @media (max-width: 640px) {
   .page .office-table.latest-list-table th,
   .page .office-table.latest-list-table td {
-    padding: 10px 6px;
-    font-size: 11.5px;
+    padding: 8px 4px;
+    font-size: 13px;
   }
   .page .office-table.latest-list-table thead th {
     font-size: 9.5px;
@@ -4945,15 +4950,13 @@ html, body { max-width: 100%; overflow-x: clip; }
 }
 
 /* Phone-only search dock for the six office pages. The cover keeps the full
-   form on wide screens; on a phone this line and chip rail stay under the
-   sticky header so a long decision table never hides the search box. */
+   form on wide screens; on a phone this line and chip rail scroll with the page
+   instead of sticking over a long decision table. */
 .office-dock { display: none; }
 @media (max-width: 760px) {
   .office-dock {
     display: block;
-    position: sticky;
-    top: 56px;
-    z-index: 70;
+    position: static;
     /* The page gutter is 18px on a phone, so a -24px bleed pushed the dock
        6px past each viewport edge. overflow-x: clip hid the scroll, but the
        document still measured 6px wider than the screen. Match the gutter. */
@@ -5064,11 +5067,18 @@ html .sitebar-allpages-grid a:hover { color: var(--bp-cover-ink, #f8fbff); }
   }
   .latest-official-more a,
   .office-directory-more a,
-  .page-nav a,
-  .home-task-strip a {
+  .page-nav a {
     display: inline-flex;
     align-items: center;
     min-height: 44px;
+  }
+  .home-task-strip a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 6px;
   }
   #visa-dash .landing-search { flex-wrap: nowrap; }
   #visa-dash .landing-search-number { flex: 1 1 auto; min-width: 0; }
