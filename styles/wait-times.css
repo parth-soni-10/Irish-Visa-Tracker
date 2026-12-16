@@ -10,6 +10,13 @@
 .wait-times-loading { text-align: center; }
 #stats-table td { font-family: var(--bp-font-mono); }
 #stats-table td:first-child { font-family: var(--bp-font-body); font-weight: 600; }
+@media (min-width: 900px) {
+  #stats-table th,
+  #stats-table td {
+    padding: 12px 10px;
+    white-space: nowrap;
+  }
+}
 
 .wait-time-form-section {
   margin: 32px 0;
@@ -84,6 +91,10 @@
     display: block;
     width: 100%;
     min-width: 0;
+  }
+  #stats-table.stack-table caption {
+    display: block;
+    width: auto;
   }
   #stats-table.stack-table thead { display: none; }
   #stats-table.stack-table tbody,

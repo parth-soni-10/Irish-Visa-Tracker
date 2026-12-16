@@ -42,7 +42,8 @@
 
   function fmtDate(iso) {
     if (!iso) return '—';
-    const d = new Date(iso + 'T00:00:00');
+    const value = String(iso);
+    const d = new Date(value.includes('T') ? value : value + 'T00:00:00');
     if (Number.isNaN(d.getTime())) return '—';
     return d.toLocaleDateString('en-IE', { day: 'numeric', month: 'short', year: 'numeric' });
   }
@@ -283,32 +284,36 @@
         minimumNote.textContent = `A median, shortest and longest appear only after at least ${minimum} shares for an office and visa type.`;
       }
 
-      meta.textContent = `Based on ${data.count} anonymous share${data.count !== 1 ? 's' : ''} ${data.filters.office ? ' for ' + OFFICES[data.filters.office] : ''}${data.filters.visaType ? ' (' + VISA_LABELS[data.filters.visaType] + ')' : ''}. Updated ${fmtDate(data.latestSubmission)}.`;
+      meta.textContent = `Based on ${data.count} anonymous share${data.count !== 1 ? 's' : ''}${data.filters.office ? ' for ' + OFFICES[data.filters.office] : ''}${data.filters.visaType ? ' (' + VISA_LABELS[data.filters.visaType] + ')' : ''}. Updated ${fmtDate(data.latestSubmission)}.`;
 
       if (data.count === 0) {
         body.innerHTML = '<tr><td colspan="8" class="wait-times-empty">No submissions yet for the selected filters. Be the first to share.</td></tr>';
         return;
       }
 
-      const rows = [];
       const offices = Object.keys(OFFICES).sort();
       const visaTypes = Object.keys(VISA_LABELS).sort();
-
+      const combos = [];
       for (const office of offices) {
-        for (const visa of visaTypes) {
-          const res2 = await fetch(`${API}?office=${office}&visaType=${visa}`, { headers: { Accept: 'application/json' } });
-          if (!res2.ok) continue;
-          const d = await res2.json();
-          if (!d.ok || d.count === 0) continue;
+        for (const visa of visaTypes) combos.push({ office, visa });
+      }
 
-          const enough = d.summary && d.summary.status === 'ok';
-          const approved = d.outcomes?.approved || 0;
-          const approvedPct = enough ? ((approved / d.count) * 100).toFixed(1) + '%' : '—';
-          const median = enough ? fmtDays(d.waitTime?.median) : 'Too few';
-          const p75 = enough ? fmtDays(d.waitTime?.p75) : 'Too few';
-          const p90 = enough ? fmtDays(d.waitTime?.p90) : 'Too few';
+      // Fetch the office-by-visa slices together instead of waiting on 36
+      // serial round trips; Promise.all keeps the same office and visa order.
+      const rowHtml = await Promise.all(combos.map(async ({ office, visa }) => {
+        const res2 = await fetch(`${API}?office=${office}&visaType=${visa}`, { headers: { Accept: 'application/json' } });
+        if (!res2.ok) return '';
+        const d = await res2.json().catch(() => null);
+        if (!d || !d.ok || d.count === 0) return '';
 
-          rows.push(`<tr>
+        const enough = d.summary && d.summary.status === 'ok';
+        const approved = d.outcomes?.approved || 0;
+        const approvedPct = enough ? ((approved / d.count) * 100).toFixed(1) + '%' : '—';
+        const median = enough ? fmtDays(d.waitTime?.median) : 'Too few';
+        const p75 = enough ? fmtDays(d.waitTime?.p75) : 'Too few';
+        const p90 = enough ? fmtDays(d.waitTime?.p90) : 'Too few';
+
+        return `<tr>
             <td data-label="Office">${esc(OFFICES[office])}</td>
             <td data-label="Visa type">${esc(VISA_LABELS[visa])}</td>
             <td data-label="Reports">${d.count}</td>
@@ -317,9 +322,9 @@
             <td data-label="90th percentile">${p90}</td>
             <td data-label="Approved %">${approvedPct}</td>
             <td data-label="Last updated">${fmtDate(d.latestSubmission)}</td>
-          </tr>`);
-        }
-      }
+          </tr>`;
+      }));
+      const rows = rowHtml.filter(Boolean);
 
       body.innerHTML = rows.length ? rows.join('') : '<tr><td colspan="8" class="wait-times-empty">No data for current filters.</td></tr>';
     } catch (err) {
