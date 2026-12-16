@@ -29,6 +29,9 @@ jobs:
       - name: Get the Game Hours web folder
         run: git clone --depth 1 --branch "${WEB_REF:-main}" https://github.com/parth-soni-10/Game-Data.git gd
 
+      - name: Stamp the service worker from the build
+        run: node "$GITHUB_WORKSPACE/gd/scripts/stamp-sw.mjs"
+
       - name: Install Wrangler
         run: |
           set -euo pipefail
