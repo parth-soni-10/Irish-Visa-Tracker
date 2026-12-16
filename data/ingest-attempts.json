@@ -48,10 +48,10 @@
   },
   "offices": {
     "embassy-ingest:new-delhi": {
-      "id": "9537b18e-8f4e-4a13-b96e-4e5daf8f67ee",
+      "id": "e0588afe-9e25-4d38-a044-21b424a8229b",
       "stream": "embassy-ingest",
       "office": "new-delhi",
-      "attempted_at": "2026-12-15T08:47:01.754Z",
+      "attempted_at": "2026-12-16T03:30:09.505Z",
       "source_url": "https://www.ireland.ie/5449/20261213_NDVO_Visa_Decisions.ods",
       "artifact_sha256": null,
       "parser_version": null,
@@ -67,29 +67,29 @@
       }
     },
     "embassy-ingest:beijing": {
-      "id": "02c64aab-c0d8-40d1-8c15-e3953da922e4",
+      "id": "36df1aca-0f25-43b9-88c4-2d3f6dd004cb",
       "stream": "embassy-ingest",
       "office": "beijing",
-      "attempted_at": "2026-12-15T08:47:01.757Z",
-      "source_url": "https://www.ireland.ie/5448/Visa_decision_list_01_Jan_2026_to_13_Dec_2026.ods",
+      "attempted_at": "2026-12-16T03:30:09.509Z",
+      "source_url": "https://www.ireland.ie/5456/Visa_decision_list_01_Jan_2026_to_15_Dec_2026.ods",
       "artifact_sha256": null,
       "parser_version": null,
       "outcome": "success",
       "reason": null,
       "actor": "parth-soni-10",
       "run_url": null,
-      "report_date": "2026-12-13",
+      "report_date": "2026-12-15",
       "details": {
         "manifest_status": "official",
-        "decisions": 15234,
-        "archive_decisions": 15234
+        "decisions": 15263,
+        "archive_decisions": 15263
       }
     },
     "embassy-ingest:abu-dhabi": {
-      "id": "b8b845a3-9069-4669-b471-b52fa9a9b946",
+      "id": "cde5e09b-2d18-461d-bd07-466ea48f4b1c",
       "stream": "embassy-ingest",
       "office": "abu-dhabi",
-      "attempted_at": "2026-12-15T08:47:01.760Z",
+      "attempted_at": "2026-12-16T03:30:09.511Z",
       "source_url": "https://www.ireland.ie/5444/Decisions_for_period_from_06-12-2026_to_11-12-2026.pdf",
       "artifact_sha256": null,
       "parser_version": null,
@@ -105,10 +105,10 @@
       }
     },
     "embassy-ingest:abuja": {
-      "id": "5eb6cb59-37c3-4c0d-86b5-623019a3d460",
+      "id": "44412b7c-8e16-49c6-8556-a6872b9a824d",
       "stream": "embassy-ingest",
       "office": "abuja",
-      "attempted_at": "2026-12-15T08:47:01.761Z",
+      "attempted_at": "2026-12-16T03:30:09.513Z",
       "source_url": "https://www.ireland.ie/5436/ApplicationDecisionReport_22.11to06.12.pdf",
       "artifact_sha256": null,
       "parser_version": null,
@@ -124,39 +124,39 @@
       }
     },
     "embassy-ingest:ankara": {
-      "id": "9fdcf2a9-c7d6-4eb3-ac8a-b98e02972856",
+      "id": "48cc67f8-1804-4208-9ca5-303ab2370318",
       "stream": "embassy-ingest",
       "office": "ankara",
-      "attempted_at": "2026-12-15T08:47:01.763Z",
-      "source_url": "https://www.ireland.ie/5441/Ankara_Visa_Decisions_28_November_2026_to_06_December_2026.pdf",
+      "attempted_at": "2026-12-16T03:30:09.515Z",
+      "source_url": "https://www.ireland.ie/5453/Ankara_Visa_Decisions_05_December_2026_to_13_December_2026.pdf",
       "artifact_sha256": null,
       "parser_version": null,
       "outcome": "success",
-      "reason": "Scanned PDF extracted with poppler+tesseract.js at 300 DPI (4 pages, mean confidence 95.0).",
+      "reason": "Scanned PDF extracted with poppler+tesseract at 300 DPI (4 pages, mean confidence 96.5).",
       "actor": "parth-soni-10",
       "run_url": null,
-      "report_date": "2026-12-06",
+      "report_date": "2026-12-13",
       "details": {
         "manifest_status": "official",
-        "decisions": 132,
-        "archive_decisions": 1312
+        "decisions": 110,
+        "archive_decisions": 1422
       }
     },
     "embassy-ingest:dublin": {
-      "id": "67cb1892-c6d8-40ed-9b7f-e08816e5f46c",
+      "id": "f81f025f-2b15-4ee7-abda-3d37a39740ff",
       "stream": "embassy-ingest",
       "office": "dublin",
-      "attempted_at": "2026-12-15T08:47:01.764Z",
+      "attempted_at": "2026-12-16T03:30:09.516Z",
       "source_url": "https://www.irishimmigration.ie/visa-decisions/",
       "artifact_sha256": null,
       "parser_version": null,
-      "outcome": "success",
-      "reason": null,
+      "outcome": "source_unavailable",
+      "reason": "HTTP 403 for https://www.irishimmigration.ie/visa-decisions/?_cb=1797391801495; the Internet Archive has no capture of the page; Save Page Now also failed: Save Page Now job spn2-e695f379b5ef1ed10c1116358744d1c2407e0e1a failed (forbiddenaccess; The target server blocks access to The target server blocks access to https://www.irishimmigration.ie/visa-decisions/. (HTTP status=403). (HTTP status=403)).",
       "actor": "parth-soni-10",
       "run_url": null,
       "report_date": "2026-12-09",
       "details": {
-        "manifest_status": "official",
+        "manifest_status": "error",
         "decisions": 10,
         "archive_decisions": 4848
       }
