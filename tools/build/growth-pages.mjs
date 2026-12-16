@@ -1062,23 +1062,10 @@ function approvalListPage(data) {
     </section>`;
   return shell({ route, title, description, body, jsonLd: {
     '@context': 'https://schema.org',
-    '@graph': [
-      {
-        '@type': 'Article', headline: 'Irish visa approval list',
-        description, url: `${SITE}${route}`, datePublished: '2026-12-12', dateModified: '2026-12-12',
-        inLanguage: 'en', author: { '@type': 'Person', name: 'Parth Soni', url: `${SITE}/about` },
-        publisher: { '@type': 'Organization', name: 'Irish Visa Decision Tracker', url: `${SITE}/` },
-      },
-      {
-        '@type': 'FAQPage',
-        mainEntity: [
-          ['What is an approval list?', 'The list is a table of application numbers and outcomes. Each row records one decision: Approved or Refused.'],
-          ['Is this an approval rate?', 'This is not an approval rate or a promise of an outcome.'],
-          ['Does the file name a country?', 'The files do not record nationality, visa category or reasons. A country page can name the office and the file, but it cannot give a country-only count.'],
-          ['Do the approved and refused figures tell me my own outcome?', 'The approved and refused figures describe the published rows. They do not tell you whether a particular application will be approved.'],
-        ].map(([question, answer]) => ({ '@type': 'Question', name: question, acceptedAnswer: { '@type': 'Answer', text: answer } })),
-      },
-    ],
+    '@type': 'Article', headline: 'Irish visa approval list',
+    description, url: `${SITE}${route}`, datePublished: '2026-12-12', dateModified: '2026-12-12',
+    inLanguage: 'en', author: { '@type': 'Person', name: 'Parth Soni', url: `${SITE}/about` },
+    publisher: { '@type': 'Organization', name: 'Irish Visa Decision Tracker', url: `${SITE}/` },
   } });
 }
 
@@ -1323,19 +1310,24 @@ function approvedOrRefusedPage(data) {
       <p class="page-nav"><a href="/how-to-read-irish-visa-decision-list">How to read the list</a> &middot; <a href="/reports">Official reports</a> &middot; <a href="/methodology">Methodology</a> &middot; <a href="/">All pages</a></p>
     </section>`;
   const route = '/approved-or-refused';
+  const description = 'Compare what an approved or refused Irish visa decision means, what to do about the passport, and when an appeal or new application is possible.';
   return shell({
     route,
     title: 'Approved or Refused: What Next for an Irish Visa',
-    description: 'Compare what an approved or refused Irish visa decision means, what to do about the passport, and when an appeal or new application is possible.',
+    description,
     body,
     jsonLd: {
       '@context': 'https://schema.org',
-      '@type': 'FAQPage',
-      mainEntity: [
-        ['What should I do first after an approval?', 'Wait for the office or VFS to tell you how to submit or collect it. A published approval can appear before the passport is returned.'],
-        ['Can I appeal every refusal?', 'Rights depend on the visa type and the letter. From 1 June 2026, short-stay refusals no longer carry a general appeal right except under the EU Free Movement Directive.'],
-        ['Does a refusal prevent me from reapplying?', 'A new application is a new decision with a new fee.'],
-      ].map(([question, answer]) => ({ '@type': 'Question', name: question, acceptedAnswer: { '@type': 'Answer', text: answer } })),
+      '@type': 'Article',
+      headline: 'Approved or refused: what next for an Irish visa',
+      description,
+      url: `${SITE}${route}`,
+      datePublished: '2026-11-28',
+      dateModified: reviewedDate(route),
+      inLanguage: 'en',
+      author: { '@type': 'Person', name: 'Parth Soni', url: `${SITE}/about` },
+      publisher: { '@type': 'Organization', name: 'Irish Visa Decision Tracker', url: `${SITE}/` },
+      isPartOf: { '@id': `${SITE}/#website` },
     },
   });
 }
