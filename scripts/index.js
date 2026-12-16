@@ -1911,21 +1911,13 @@
                     syncUrl('replace');
                 });
                 // Daily Summary drill-down: delegated handler survives re-renders;
-                // clicking (or Enter/Space on) a day's date cell toggles the
-                // detail row beneath it listing that day's applications.
+                // clicking a day's button toggles the detail row beneath it listing
+                // that day's applications.
                 var dailyTbody = document.querySelector('#tab-body .daily-table tbody');
                 if (dailyTbody) {
                     dailyTbody.onclick = function(e) {
                         var t = e.target && e.target.closest ? e.target.closest('.dd-toggle') : null;
                         if (!t) return;
-                        var detail = t.closest('tr') && t.closest('tr').nextElementSibling;
-                        if (detail && detail.classList.contains('dd-row')) toggleDayDetail(t, detail);
-                    };
-                    dailyTbody.onkeydown = function(e) {
-                        if (e.key !== 'Enter' && e.key !== ' ') return;
-                        var t = e.target && e.target.closest ? e.target.closest('.dd-toggle') : null;
-                        if (!t) return;
-                        e.preventDefault();
                         var detail = t.closest('tr') && t.closest('tr').nextElementSibling;
                         if (detail && detail.classList.contains('dd-row')) toggleDayDetail(t, detail);
                     };
@@ -4387,9 +4379,9 @@
                     const diff = prevCount === null ? null : real.length - prevCount;
                     const acc = (model.acceptedByDate.get(date) || 0) / real.length;
                     const rej = (model.rejectedByDate.get(date) || 0) / real.length;
-                    return '<tr><td class="mono dd-toggle" role="button" tabindex="0" aria-expanded="false" title="Show the applications behind this day\u2019s numbers">' +
+                    return '<tr><td class="mono"><button type="button" class="dd-toggle" aria-expanded="false" title="Show the applications behind this day\u2019s numbers">' +
                         '<span class="dd-caret" aria-hidden="true">\u25b8</span><time datetime="' + escapeHtml(date) + '">' +
-                        escapeHtml(humanDate(date)) + '</time></td><td>' + real.length + '</td><td>' +
+                        escapeHtml(humanDate(date)) + '</time></button></td><td>' + real.length + '</td><td>' +
                         (diff === null ? '-' : ('<span class="pill ' + (diff >= 0 ? 'green' : 'red') + '">' + (
                             diff >= 0 ? '+' : '') + diff + '</span>')) +
                         '</td><td title="Based on ' + real.length + ' published decisions">' + fmtPct(acc) + '</td><td title="Based on ' + real.length + ' published decisions">' + fmtPct(rej) + '</td></tr>' +

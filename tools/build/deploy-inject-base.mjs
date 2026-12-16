@@ -511,7 +511,7 @@ export function injectHomepageSeo(options = {}) {
   // the office published.
   const title = `Irish visa decision list: ${count} New Delhi, ${compactDate(reportDate)}`;
   const description = `The latest New Delhi decision list has ${count} published decisions to ${longDate(reportDate)}. See all six Irish visa offices. Not an approval rate.`;
-  const headline = `New Delhi visa decisions: ${count} to ${longDate(reportDate)}`;
+  const headline = 'Irish visa decisions: search all six offices';
   const checked = checkedStamp(office.last_success_at) || checkedStamp(reportDate);
   const freshnessLine = `<strong>Last checked:</strong> <time datetime="${escapeHtml(String(office.last_success_at || '').slice(0, 10))}">${escapeHtml(checked)}</time> &middot; <strong>New Delhi publishes each weekday, around 11:00 IST.</strong> <a href="/status">All six offices</a>.`;
   const indiaLine = `<strong>India:</strong> <a href="/new-delhi-visa-decisions">New Delhi Irish visa decisions</a> — latest official file ${longDate(reportDate)}, ${count} decisions.`;

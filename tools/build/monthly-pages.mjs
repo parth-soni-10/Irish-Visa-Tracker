@@ -258,7 +258,8 @@ function waitSection(report) {
       <p class="note">The official files carry no application date. This figure shows how long after the date printed on a list the tracker first read that list. It is not an application wait, and it cannot say how long one person waited.</p>
       <p>${totalCopy}</p>
       <div class="table-wrap" role="region" aria-label="Wait from list date table" tabindex="0"><table>
-        <thead><tr><th>Office</th><th class="num">Lists in month</th><th class="num">Median wait</th><th class="num">Longest wait</th></tr></thead>
+        <caption>Wait from list date to decision</caption>
+        <thead><tr><th scope="col">Office</th><th scope="col" class="num">Lists in month</th><th scope="col" class="num">Median wait</th><th scope="col" class="num">Longest wait</th></tr></thead>
         <tbody>${rows}</tbody>
       </table></div>
       <p class="note">The Lists in month column is the base for each median. Fewer than two lists is too few to give a median, and the table says so with the count.</p>
@@ -432,7 +433,8 @@ function monthChangeHtml(report) {
       <h2 id="month-change-heading">Change against ${esc(earlier)}</h2>
       <p class="note">Each figure is compared with ${esc(earlier)}. A dash means there is no earlier figure to compare.${partial ? ` ${esc(monthLabel(report.month))} is a partial month, so the comparison is against a full month.` : ''}</p>
       <div class="table-wrap" role="region" aria-label="Change against the previous month" tabindex="0"><table>
-        <thead><tr><th>Figure</th><th class="num">This month</th><th>Against previous month</th></tr></thead>
+        <caption>Change against the previous month</caption>
+        <thead><tr><th scope="col">Figure</th><th scope="col" class="num">This month</th><th scope="col">Against previous month</th></tr></thead>
         <tbody>
           ${row('Dated decisions', num(total), changeWords(total, Number(previous.total) || 0, 'dated decision'))}
           ${row('Approved', num(totals.approved), changeWords(Number(totals.approved) || 0, Number(previous.approved) || 0, 'approval'))}
@@ -564,6 +566,7 @@ ${monthlySchemaBlock(report, route, title, description)}
       <section class="panel" aria-labelledby="office-heading">
         <h2 id="office-heading">By visa office</h2>
         <div class="table-wrap" role="region" aria-label="Visa office report table" tabindex="0"><table>
+          <caption>Latest report and dated decisions by visa office</caption>
           ${officeHead()}
           <tbody>${officeRows(report)}</tbody>
         </table></div>
@@ -580,7 +583,8 @@ ${monthlySchemaBlock(report, route, title, description)}
       <h2 id="activity-heading">Daily dated decisions</h2>
       <p class="note note-tight">Abu Dhabi, Abuja and Ankara publish official report-period dates. New Delhi’s tracker records additions when they are scraped, not their official decision dates; Beijing and Dublin publish running totals. The latest cumulative totals are shown separately in the office table.</p>
       <div class="table-wrap" role="region" aria-label="Daily dated decisions table" tabindex="0"><table>
-        <thead><tr><th>Date</th><th class="num">Decisions</th><th class="num">Approved</th><th class="num">Refused</th></tr></thead>
+        <caption>Daily dated decisions</caption>
+        <thead><tr><th scope="col">Date</th><th scope="col" class="num">Decisions</th><th scope="col" class="num">Approved</th><th scope="col" class="num">Refused</th></tr></thead>
         <tbody>${dailyRows(report)}</tbody>
       </table></div>
       ${officialSourcesHtml()}
