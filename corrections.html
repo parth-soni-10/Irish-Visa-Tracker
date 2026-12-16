@@ -150,11 +150,8 @@
         application’s published outcome changed between two files. A report with no recorded
         difference is not listed.
       </p>
-      <div id="correction-summary" class="correction-summary" role="status" aria-live="polite">Loading changes…</div>
+      <div id="correction-summary" class="correction-summary" role="status" aria-live="polite">This ledger is rendered from <code>/api/reports/corrections</code>. Enable JavaScript, or read <a href="/api/reports/corrections">that JSON endpoint</a> directly.</div>
       <div id="correction-list" class="correction-list"></div>
-      <noscript>
-        <p class="callout">This ledger is rendered from <code>/api/reports/corrections</code>. Enable JavaScript, or read that JSON endpoint directly.</p>
-      </noscript>
     </section>
 
     <section id="report-error" aria-labelledby="report-error-title">
@@ -224,6 +221,8 @@
           <div>
             <p class="sitebar-footer-title">Help</p>
             <a href="/help">Help</a>
+            <a href="/contact">Contact and corrections</a>
+            <a href="/corrections">Correction ledger</a>
             <a href="/check">Check a case</a>
             <a href="/check#saved">Saved cases</a>
             <a href="/about">About the project</a>

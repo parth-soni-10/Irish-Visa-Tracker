@@ -520,18 +520,12 @@ export function inlineOfficePageStyles() {
   const displayUrl = (split.critical.match(/url\('?([^')]*chakra-petch-600[^')]*)'?\)/) || [])[1];
   const monoUrl = (split.critical.match(/url\('?([^')]*ibm-plex-mono-400[^')]*)'?\)/) || [])[1];
   const bodyUrl = (split.critical.match(/url\('?([^')]*ibm-plex-sans-var[^')]*)'?\)/) || [])[1];
-  const resourceHints = [
-    '<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>',
-    '<link rel="dns-prefetch" href="https://cdn.jsdelivr.net">',
-    '<link rel="preconnect" href="https://irishvisaupdatetracker.pages.dev" crossorigin>',
-  ].join('\n    ');
   const replacement = [
     displayUrl ? `<link rel="preload" href="${displayUrl}" as="font" type="font/woff2" crossorigin>` : '',
     monoUrl ? `<link rel="preload" href="${monoUrl}" as="font" type="font/woff2" crossorigin>` : '',
     bodyUrl ? `<link rel="preload" href="${bodyUrl}" as="font" type="font/woff2" crossorigin>` : '',
     `<style>${split.critical}</style>`,
     `<noscript><link rel="stylesheet" href="/styles/${deferredName}"></noscript>`,
-    resourceHints,
   ].filter(Boolean).join('\n');
 
   let inlined = 0;
@@ -624,14 +618,6 @@ export function inlineContentPageStyles() {
     // a document-wide reflow looks like when the body font swaps in after first
     // paint. Preload it with the other faces used above the fold.
     const bodyUrl = (css.match(/url\('?([^')]*ibm-plex-sans-var[^')]*)'?\)/) || [])[1];
-    // Add resource hints for faster third-party connections (same as homepage)
-    const resourceHints = [
-      '<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>',
-      '<link rel="dns-prefetch" href="https://cdn.jsdelivr.net">',
-      // Font origin (self-hosted) - preconnect helps with font preloads
-      '<link rel="preconnect" href="https://irishvisaupdatetracker.pages.dev" crossorigin>',
-    ].join('\n    ');
-
     const replacement = [
       displayUrl ? `<link rel="preload" href="${displayUrl}" as="font" type="font/woff2" crossorigin>` : '',
       monoUrl ? `<link rel="preload" href="${monoUrl}" as="font" type="font/woff2" crossorigin>` : '',
@@ -643,7 +629,7 @@ export function inlineContentPageStyles() {
       if (!isStylesheetLink(tag)) return tag;
       if (inserted) return '';
       inserted = true;
-      return replacement + '\n    ' + resourceHints;
+      return replacement;
     });
     fs.writeFileSync(file, next);
     inlined += 1;
@@ -731,12 +717,6 @@ export function inlineIndexStyles() {
     }
   }
   fs.writeFileSync(path.resolve(distDir, 'styles', extrasName), homeSplit.deferred);
-  const resourceHints = [
-    '<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>',
-    '<link rel="dns-prefetch" href="https://cdn.jsdelivr.net">',
-    '<link rel="preconnect" href="https://irishvisaupdatetracker.pages.dev" crossorigin>',
-  ].join('\n    ');
-  const newHead = `    ${resourceHints}\n  </head>`;
   let inlined = 0;
   const hashes = [];
   for (const page of pages) {
@@ -745,7 +725,7 @@ export function inlineIndexStyles() {
     const withStyle = page.html
       .replace(linkPattern, `<style>${split.critical}</style>`)
       .replace(/<html\b([^>]*)>/i, `<html$1 data-late-css="/styles/${extrasName}">`);
-    fs.writeFileSync(path.resolve(distDir, page.name), withStyle.replace('</head>', newHead));
+    fs.writeFileSync(path.resolve(distDir, page.name), withStyle);
     hashes.push(inlineStyleHash(split.critical));
     inlined += 1;
   }

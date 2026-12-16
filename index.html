@@ -199,7 +199,7 @@
               <form class="landing-search" id="landing-search" role="search" novalidate>
                 <div class="searchbar landing-search-number">
                   <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
-                  <input type="text" id="landing-q" name="q" inputmode="numeric" autocomplete="off" maxlength="15" aria-label="Search by application number" aria-describedby="landing-search-hint landing-search-format" placeholder="8-digit application number" required>
+                  <input type="text" id="landing-q" name="q" inputmode="numeric" autocomplete="off" maxlength="15" aria-label="Search by application number" aria-describedby="landing-search-hint landing-search-format" placeholder="Application number (usually 8 digits)" required>
                 </div>
                 <button class="btn" type="submit">Search all offices</button>
               </form>
@@ -218,7 +218,7 @@
                 <p>All six offices are searched by default. Selecting one narrows the same published-file search.</p>
               </details>
               <div class="bp-home-meta">
-                <p class="landing-search-hint" id="landing-search-hint">The 8-digit number from your receipt. Example: <strong>12345678</strong> (example number, not a published application). <a href="/help#find-number">Where do I find it?</a></p>
+                <p class="landing-search-hint" id="landing-search-hint">The application number from your receipt (usually 8 digits). Example: <strong>12345678</strong> (example number, not a published application). <a href="/help#find-number">Where do I find it?</a></p>
                 <p class="search-format-status landing-search-format" id="landing-search-format" data-landing-search-format data-format-state="idle" role="status" aria-live="polite"></p>
                 <p class="landing-freshness" id="landing-freshness"><a href="/status">Checking report freshness…</a></p>
               </div>
@@ -345,6 +345,8 @@
           <div>
             <p class="sitebar-footer-title">Help</p>
             <a href="/help">Help</a>
+            <a href="/contact">Contact and corrections</a>
+            <a href="/corrections">Correction ledger</a>
             <a href="/check">Check a case</a>
             <a href="/check#saved">Saved cases</a>
             <a href="/about">About the project</a>

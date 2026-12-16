@@ -777,7 +777,7 @@ function renderAlertsLayout() {
                     '<div class="alerts-channel-grid" role="note">' +
                     '<section><h3>Telegram alerts</h3><p>Require linking this tracker to the Telegram bot. ' +
                     'Once linked, the bot can send each decision immediately or include it in a daily or weekly digest.</p>' +
-                    '<p class="note2"><a data-telegram-direct href="#" hidden>Open the Telegram bot on this phone</a></p></section>' +
+                    '<p class="note2"><a data-telegram-direct href="https://t.me/" hidden>Open the Telegram bot on this phone</a></p></section>' +
                     '</div>' +
                     '<section class="card alerts-sample" aria-labelledby="alerts-sample-title">' +
                     '<h3 class="readme-title" id="alerts-sample-title" style="margin-top:0;">What an alert looks like</h3>' +
