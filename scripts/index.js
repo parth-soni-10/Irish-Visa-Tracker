@@ -554,6 +554,7 @@
             let pastPageSize = 100;
             let pastVisibleLimit = 100;
             let dailyVisibleLimit = 21;
+            let pendingViewFocus = null;
             const DAILY_PAGE_SIZE = 21;
 
             // ---- visit tracking + stale-data state ----
@@ -1614,12 +1615,14 @@
                         var historyBtn = e.target.closest && e.target.closest('[data-history-view]');
                         if (historyBtn) {
                             activeView = historyBtn.getAttribute('data-history-view');
+                            pendingViewFocus = ['history', 'data-history-view', activeView];
                             switchTab('history');
                             return;
                         }
                         var toolsBtn = e.target.closest && e.target.closest('[data-tools-view]');
                         if (toolsBtn) {
                             activeView = toolsBtn.getAttribute('data-tools-view');
+                            pendingViewFocus = ['tools', 'data-tools-view', activeView];
                             switchTab('tools');
                             return;
                         }
@@ -2171,6 +2174,17 @@
                 } else if (tabId === 'tools') tabBody.innerHTML = renderToolsLayout();
                 else if (tabId === 'alerts') tabBody.innerHTML = renderAlertsLayout();
                 wireTabListeners();
+                if (pendingViewFocus) {
+                    if (pendingViewFocus[0] !== tabId) {
+                        pendingViewFocus = null;
+                    } else {
+                        var pendingAttr = pendingViewFocus[1];
+                        var pendingValue = pendingViewFocus[2];
+                        pendingViewFocus = null;
+                        var viewButton = tabBody.querySelector('[' + pendingAttr + '="' + pendingValue + '"]');
+                        if (viewButton) viewButton.focus({ preventScroll: true });
+                    }
+                }
                 if (tabId === 'search') {
                     paintHomeRows();
                     paintHomeFreshness();

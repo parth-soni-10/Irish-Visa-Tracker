@@ -309,14 +309,14 @@
           const p90 = enough ? fmtDays(d.waitTime?.p90) : 'Too few';
 
           rows.push(`<tr>
-            <td>${esc(OFFICES[office])}</td>
-            <td>${esc(VISA_LABELS[visa])}</td>
-            <td>${d.count}</td>
-            <td>${median}</td>
-            <td>${p75}</td>
-            <td>${p90}</td>
-            <td>${approvedPct}</td>
-            <td>${fmtDate(d.latestSubmission)}</td>
+            <td data-label="Office">${esc(OFFICES[office])}</td>
+            <td data-label="Visa type">${esc(VISA_LABELS[visa])}</td>
+            <td data-label="Reports">${d.count}</td>
+            <td data-label="Median">${median}</td>
+            <td data-label="75th percentile">${p75}</td>
+            <td data-label="90th percentile">${p90}</td>
+            <td data-label="Approved %">${approvedPct}</td>
+            <td data-label="Last updated">${fmtDate(d.latestSubmission)}</td>
           </tr>`);
         }
       }

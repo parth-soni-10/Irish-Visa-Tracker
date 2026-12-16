@@ -166,10 +166,11 @@ function renderChecklistResult(data, container) {
 
   // ---- subviewSwitchHTML ----
 function subviewSwitchHTML(name, value, choices) {
-                return '<div class="view-switch" role="tablist" aria-label="' + ctx.escapeHtml(name) + '">' +
+                return '<div class="view-switch" role="group" aria-label="' + ctx.escapeHtml(name) + '">' +
                     choices.map(function(choice) {
-                        return '<button type="button" role="tab" aria-selected="' + (value === choice.id) +
-                            '" class="' + (value === choice.id ? 'active' : '') + '" data-' + name + '-view="' +
+                        var on = value === choice.id;
+                        return '<button type="button" aria-pressed="' + on +
+                            '" class="' + (on ? 'active' : '') + '" data-' + name + '-view="' +
                             choice.id + '">' + ctx.escapeHtml(choice.label) + '</button>';
                     }).join('') + '</div>';
             }
