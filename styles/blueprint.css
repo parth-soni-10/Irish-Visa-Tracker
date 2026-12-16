@@ -1401,6 +1401,10 @@ html[data-theme="dark"] .status-pill.is-warn {
 .page .callout code {
   color: var(--bp-accent-2);
 }
+.callout.callout-warning {
+  border-left-color: var(--bp-pending);
+  background: var(--bp-pending-soft);
+}
 .feed-section .feed-links {
   display: flex;
   flex-wrap: wrap;
@@ -2643,6 +2647,19 @@ main.wrap .office-table tbody tr:nth-child(even) > * { background: var(--bp-pape
   color: var(--bp-muted);
   font-family: var(--bp-font-mono);
   font-size: 10px;
+}
+.office-directory-list .office-directory-warning,
+.latest-official-warning {
+  color: var(--bp-pending);
+  font-family: var(--bp-font-mono);
+  font-size: 10px;
+  font-weight: 600;
+}
+.office-directory-list .office-directory-warning {
+  margin-top: 4px;
+}
+.latest-official-warning {
+  margin-left: 6px;
 }
 @media (max-width: 760px) {
   .latest-official,

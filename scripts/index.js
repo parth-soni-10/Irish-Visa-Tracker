@@ -5289,7 +5289,7 @@ async function renderLandingPage() {
                 if (!hasStaticShell) {
                     // The served /visa document carries the static shell. A legacy
                     // SPA entry navigates there instead of rebuilding it in script.
-                    window.location.href = '/visa';
+                    window.location.href = '/visa' + location.search;
                     return;
                 }
 
@@ -5366,7 +5366,7 @@ async function renderLandingPage() {
                     // Preserve a value/focus the reader gave the input while the
                     // request was in flight; a rebuild must not clear it.
                     var searchInput = document.getElementById('home-search');
-                    var searchValue = searchInput ? searchInput.value : homeSearchTerm;
+                    var searchValue = (searchInput && searchInput.value) || homeSearchTerm;
                     var searchHadFocus = !!searchInput && document.activeElement === searchInput;
                     paintTabBody('search', cache || []);
                     var nextSearchInput = document.getElementById('home-search');

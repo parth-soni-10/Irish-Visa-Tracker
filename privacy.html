@@ -151,7 +151,9 @@
       <h2>What is stored in your browser</h2>
       <p>
         The dashboard uses <code>localStorage</code> – not cookies – to remember things on your
-        own device. None of it is sent to the server unless you submit a form. The keys are:
+        own device. Stored preferences are not sent to the server. A search sends the number you
+        type to <code>/api/search</code> to find matches; the server logs only whether the query
+        is a number or text and does not store the number. The keys are:
       </p>
       <ul>
         <li><code>visa-theme</code> – light or dark preference.</li>
@@ -163,6 +165,15 @@
       <p>
         Clearing site data in your browser removes all of it. There is no cross-site tracker and
         no cookie to consent to.
+      </p>
+    </section>
+
+    <section>
+      <h2>Search requests</h2>
+      <p>
+        A search sends the number you type to <code>/api/search</code> to find matching decisions.
+        The server logs only whether the query is a number or text and does not store the number.
+        Search requests do not write to the D1 database.
       </p>
     </section>
 
