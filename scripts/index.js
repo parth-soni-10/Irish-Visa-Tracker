@@ -661,6 +661,7 @@
             // decision file is only fetched on real intent: warming that for
             // everyone would cost more than the tab it saves.
             function primeQuietly() {
+                if (document.visibilityState === 'hidden' || document.hidden) return;
                 var connection = navigator.connection || navigator.mozConnection
                     || navigator.webkitConnection;
                 if (connection && (connection.saveData
@@ -2630,7 +2631,7 @@
                     '<a href="/reports">Official reports</a>' +
                     '<a href="/help">Help</a>' +
                     '</nav>' +
-                    '<p class="home-lookup-copy" id="home-lookup-copy">Search all six offices at once. Use the 8-digit application number on your receipt; an IRL prefix, spaces and dashes are optional. Example: <strong>12345678</strong> (example number, not a published application).</p>' +
+                    '<p class="home-lookup-copy" id="home-lookup-copy">Search all six offices at once. Use the application number on your receipt (usually 8 digits); an IRL prefix, spaces and dashes are optional. Example: <strong>12345678</strong> (example number, not a published application).</p>' +
                     '<form class="home-lookup-form" id="home-lookup-form" role="search" novalidate>' +
                     '<div class="home-lookup-field home-lookup-number">' +
                     '<div class="home-lookup-field-head">' +
@@ -2640,7 +2641,7 @@
                     '<p class="home-lookup-count" id="home-search-count" role="status" aria-live="polite"></p>' +
                     '</div>' +
                     '<div class="searchbar">' + searchIcon() +
-                    '<input type="text" id="home-search" name="q" inputmode="numeric" autocomplete="off" maxlength="15" aria-describedby="home-lookup-copy home-search-format home-number-help" aria-label="Search by application number" placeholder="8-digit application number" value="' +
+                    '<input type="text" id="home-search" name="q" inputmode="numeric" autocomplete="off" maxlength="15" aria-describedby="home-lookup-copy home-search-format home-number-help" aria-label="Search by application number" placeholder="Application number (usually 8 digits)" value="' +
                     escapeHtml(homeSearchTerm) + '"></div></div>' +
                     '<button class="btn secondary home-paste" type="button" id="home-paste" aria-label="Paste an application number from the clipboard">Paste</button>' +
                     '<button class="btn home-lookup-submit" type="submit" id="home-lookup-submit">Search all offices</button>' +
@@ -5049,7 +5050,7 @@ async function renderLandingPage() {
                     '</div>' +
                     '<form id="case-watch-form" class="case-watch-form" novalidate autocomplete="off">' +
                     '<div class="case-watch-field"><label for="case-watch-number">Application number</label>' +
-                    '<input type="text" id="case-watch-number" inputmode="numeric" autocomplete="off" maxlength="20" placeholder="8-digit number" aria-describedby="case-watch-form-status" required></div>' +
+                    '<input type="text" id="case-watch-number" inputmode="numeric" autocomplete="off" maxlength="20" placeholder="Application number" aria-describedby="case-watch-form-status" required></div>' +
                     '<div class="case-watch-field"><label for="case-watch-office">Visa office</label>' +
                     '<select id="case-watch-office"><option value="new-delhi">New Delhi</option><option value="beijing">Beijing</option><option value="dublin">Dublin</option><option value="abu-dhabi">Abu Dhabi</option><option value="abuja">Abuja</option><option value="ankara">Ankara</option></select></div>' +
                     '<div class="case-watch-field"><label for="case-watch-visa">Visa type</label>' +

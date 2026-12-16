@@ -87,6 +87,8 @@ const FOOTER_GROUPS = [
     title: 'Help',
     links: [
       { href: '/help', label: 'Help' },
+      { href: '/contact', label: 'Contact and corrections' },
+      { href: '/corrections', label: 'Correction ledger' },
       { href: '/check', label: 'Check a case' },
       { href: '/check#saved', label: 'Saved cases' },
       { href: '/about', label: 'About the project' },

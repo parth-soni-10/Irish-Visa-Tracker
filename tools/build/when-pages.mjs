@@ -48,21 +48,21 @@ const VISA_OPTIONS = ruleSandbox.window.EstimateRule.visaTypes();
 
 const COPY = {
   'new-delhi': {
-    lede: 'New Delhi publishes a usual time for each visa category. This page shows the official Visit time, the records the tracker holds, the decisions the office actually published in its latest files, and the window for the date you sent your documents. It does not promise a decision date.',
+    lede: 'New Delhi publishes usual processing times for each visa category. This page shows the official Visit time, the records the tracker holds, the decisions the office actually published in its latest files, and the window for the date you sent your documents. It does not promise a decision date.',
     publishedDate: '2026-09-17',
     publishedNote: 'The New Delhi timeframes table is dated 17 September 2026. The office page was updated on 5 November 2026.',
   },
   beijing: {
-    lede: 'Beijing publishes its usual time in working days. This page shows the official Visit time, the records the tracker holds, the decisions the office actually published in its latest files, and the window for the date you sent your documents.',
+    lede: 'Beijing publishes its usual processing time in working days. This page shows the official Visit time, the records the tracker holds, the decisions the office actually published in its latest files, and the window for the date you sent your documents.',
   },
   'abu-dhabi': {
-    lede: 'Abu Dhabi publishes a usual time for a Tourist visa in its weekly decision reports. This page shows that figure, the records the tracker holds, the decisions the office published in the last four weeks, and the window for the date you sent your documents.',
+    lede: 'Abu Dhabi publishes a usual processing time for a Tourist visa in its weekly decision reports. This page shows that figure, the records the tracker holds, the decisions the office published in the last four weeks, and the window for the date you sent your documents.',
   },
   abuja: {
     lede: 'Abuja publishes weekly decisions but no current average processing time. This page says that plainly. It shows how many decisions the office actually published in the last four weeks, and it does not invent a window.',
   },
   ankara: {
-    lede: 'Ankara publishes a usual time for each category in its weekly reports. This page shows the official Visit time, the records the tracker holds, the decisions the office published in the last four weeks, and the window for the date you sent your documents.',
+    lede: 'Ankara publishes usual processing times for each category in its weekly reports. This page shows the official Visit time, the records the tracker holds, the decisions the office published in the last four weeks, and the window for the date you sent your documents.',
   },
   dublin: {
     lede: 'Dublin publishes queue dates and a Tuesday decision list, not an average processing time in weeks. This page says that plainly, shows the newest Tuesday output, and does not make up a window.',
@@ -216,7 +216,7 @@ function officialSection(slug, office) {
       <h2 id="official-title">The official published time</h2>
       <p class="when-figure">${esc(office.reference.text)}<span> for a ${esc(office.reference.category)} visa</span></p>
       <p>Published on the office’s own page on <time datetime="${esc(sourceDate)}">${longDate(sourceDate)}</time>. Source: ${sourceLink}.</p>
-      <p class="small-note">This is a usual time, not a guarantee. The window below uses this same ${esc(office.reference.category.toLowerCase())} row as the home watch panel. Pick another visa type and the page uses that type's own published words when the office lists them; if they name no range, it says plainly that no window is shown. Other categories are listed further down.</p>
+      <p class="small-note">This is the usual processing time, not a guarantee. The window below uses this same ${esc(office.reference.category.toLowerCase())} row as the home watch panel. Pick another visa type and the page uses that type's own published words when the office lists them; if they name no range, it says plainly that no window is shown. Other categories are listed further down.</p>
       ${publishedNote}
       ${conversion}
     </section>`;
@@ -309,12 +309,12 @@ function categoriesSection(office, sourceDate) {
       <h2>Official times by visa category</h2>
       <div class="table-wrap" role="region" aria-label="${esc(office.name)} official times by category" tabindex="0">
         <table class="office-table">
-          <caption>Official usual first-instance times published ${longDate(sourceDate)}</caption>
-          <thead><tr><th scope="col">Visa category</th><th scope="col">Usual time</th></tr></thead>
+          <caption>Official usual first-instance times from the table dated ${longDate(sourceDate)}</caption>
+          <thead><tr><th scope="col">Visa category</th><th scope="col">Usual processing time</th></tr></thead>
           <tbody>${rows}</tbody>
         </table>
       </div>
-      <p class="small-note">These are usual times, not guarantees. They exclude VFS appointment waits, document transit and return delivery. Read your decision letter for the route that applies to you.</p>
+      <p class="small-note">These are usual processing times, not guarantees. They exclude VFS appointment waits, document transit and return delivery. Read your decision letter for the route that applies to you.</p>
     </section>`;
 }
 
@@ -378,7 +378,7 @@ function render(slug) {
   const title = titleFor(slug);
   const description = descriptionFor(slug, throughput);
   const route = routeFor(slug);
-  const sourceDate = office.source_updated || FIGURES.checked;
+  const sourceDate = COPY[slug].publishedDate || office.source_updated || FIGURES.checked;
   const payload = {
     slug,
     name: office.name,
