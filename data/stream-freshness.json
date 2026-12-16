@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-16T04:51:51.425Z",
+  "generated_at": "2026-12-16T08:10:02.683Z",
   "as_of": "2026-12-16",
   "streams": [
     {
@@ -11,13 +11,13 @@
       "expected_runs_per_day": 7,
       "last_success_at": "2026-12-15T04:01:50.000Z",
       "last_verified_at": "2026-12-15T04:01:50.000Z",
-      "last_attempt_at": "2026-12-16T04:51:51.425Z",
+      "last_attempt_at": "2026-12-16T08:10:02.683Z",
       "next_due_at": "2026-12-22T04:01:50.000Z",
       "age_days": 1,
       "stale": false,
-      "failure_reason": "the live page answered HTTP 403 Cloudflare challenge and the Internet Archive capture index could not be read (HTTPSConnectionPool(host='web.archive.org', port=443): Max retries exceeded with url: /cdx/search/cdx?url=https%3A%2F%2Fwww.irishimmigration.ie%2Fregistering-your-immigration-permission%2Fhow-to-renew-your-current-permission%2Frenewing-your-registration-permission-if-you-live-in-the-republic-of-ireland%2F&output=json&fl=timestamp%2Cstatuscode&limit=-10 (Caused by ConnectTimeoutError(<HTTPSConnection(host='web.archive.org', port=443) at 0x74b5d1327350>, 'Connection to web.archive.org timed out. (connect timeout=60)'))); check the page manually: https://www.irishimmigration.ie/registering-your-immigration-permission/how-to-renew-your-current-permission/renewing-your-registration-permission-if-you-live-in-the-republic-of-ireland/. Nothing was written; check the page manually: https://www.irishimmigration.ie/registering-your-immigration-permission/how-to-renew-your-current-permiss",
+      "failure_reason": "no observation for 2026-12-16: the live ISD page is behind a Cloudflare challenge and the newest Internet Archive copy is from 2026-12-15 09:00 UTC, whose rows are already recorded.",
       "last_outcome": "skipped",
-      "last_reason": "the live page answered HTTP 403 Cloudflare challenge and the Internet Archive capture index could not be read (HTTPSConnectionPool(host='web.archive.org', port=443): Max retries exceeded with url: /cdx/search/cdx?url=https%3A%2F%2Fwww.irishimmigration.ie%2Fregistering-your-immigration-permission%2Fhow-to-renew-your-current-permission%2Frenewing-your-registration-permission-if-you-live-in-the-republic-of-ireland%2F&output=json&fl=timestamp%2Cstatuscode&limit=-10 (Caused by ConnectTimeoutError(<HTTPSConnection(host='web.archive.org', port=443) at 0x74b5d1327350>, 'Connection to web.archive.org timed out. (connect timeout=60)'))); check the page manually: https://www.irishimmigration.ie/registering-your-immigration-permission/how-to-renew-your-current-permission/renewing-your-registration-permission-if-you-live-in-the-republic-of-ireland/. Nothing was written; check the page manually: https://www.irishimmigration.ie/registering-your-immigration-permission/how-to-renew-your-current-permiss",
+      "last_reason": "no observation for 2026-12-16: the live ISD page is behind a Cloudflare challenge and the newest Internet Archive copy is from 2026-12-15 09:00 UTC, whose rows are already recorded.",
       "last_actor": "parth-soni-10",
       "source": "irishimmigration.ie",
       "workflow": "track_1g.yml",
