@@ -197,8 +197,7 @@ async function main() {
     assetsRootDir,
     outDir: path.resolve(distDir, 'assets', 'social'),
   });
-  console.log(`Social cards: ${cards.count} PNG(s)` +
-    (cards.skipped ? `, ${cards.skipped} skipped (canvas not installed)` : '') + '.');
+  console.log(`Social cards: ${cards.count} PNG(s).`);
 
   const surfaceOg = injectSurfaceOg({ distDir });
   console.log(`Surface OG images: ${surfaceOg.changed}/${surfaceOg.surfaces} page(s) updated.`);

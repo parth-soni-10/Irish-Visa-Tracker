@@ -145,6 +145,106 @@ test('stage_generated stages rebuilt output and leaves an untracked source artif
   }
 });
 
+test('the scrape reuses an open data PR branch and closes older duplicates', () => {
+  assert.match(script, /find_open_publish_pr\(\) \{[\s\S]*gh pr list[\s\S]*--state open[\s\S]*data\/ci-\*/);
+  assert.match(script, /reuse_open_publish_pr\(\) \{[\s\S]*git fetch origin[\s\S]*git merge --no-commit --no-ff -s ours[\s\S]*git push origin "HEAD:refs\/heads\/\$\{branch\}"/);
+  assert.match(script, /close_other_publish_prs\(\) \{[\s\S]*gh pr close/);
+  assert.match(script, /publish_branch\(\) \{[\s\S]*find_open_publish_pr[\s\S]*reuse_open_publish_pr[\s\S]*gh pr create/);
+  assert.match(script, /could not reuse open data PR[\s\S]*gh pr close "\$existing_number"[\s\S]*branch="data\/ci-\$\{GITHUB_RUN_ID\}"/);
+  assert.match(script, /gh pr merge[\s\S]*--squash/);
+  assert.match(script, /gh workflow run Tests[\s\S]*--ref main[\s\S]*-f deploy_only=true/);
+});
+
+test('the publisher reuses the open data PR branch instead of opening another PR', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'publish-reuse-'));
+  try {
+    const bin = path.join(dir, 'bin');
+    const remote = path.join(dir, 'remote.git');
+    const work = path.join(dir, 'work');
+    fs.mkdirSync(bin);
+    fs.mkdirSync(work);
+    const git = (cwd, ...args) => execFileSync('git', args, { cwd, encoding: 'utf8' });
+    git(dir, 'init', '--bare', '-q', remote);
+    git(work, 'init', '-q', '-b', 'main');
+    git(work, 'config', 'user.email', 'test@example.com');
+    git(work, 'config', 'user.name', 'Test');
+    fs.writeFileSync(path.join(work, 'data.txt'), 'base\n');
+    git(work, 'add', '.');
+    git(work, 'commit', '-qm', 'base');
+    git(work, 'remote', 'add', 'origin', remote);
+    git(work, 'push', '-q', 'origin', 'main');
+
+    git(work, 'checkout', '-q', '-b', 'data/ci-old');
+    fs.writeFileSync(path.join(work, 'data.txt'), 'old data\n');
+    git(work, 'add', '.');
+    git(work, 'commit', '-qm', 'old data');
+    git(work, 'push', '-q', 'origin', 'data/ci-old');
+
+    git(work, 'checkout', '-q', 'main');
+    fs.writeFileSync(path.join(work, 'data.txt'), 'new data\n');
+    git(work, 'add', '.');
+    git(work, 'commit', '-qm', 'new data');
+
+    const ghLog = path.join(dir, 'gh.log');
+    fs.writeFileSync(path.join(bin, 'gh'), `#!/usr/bin/env bash
+printf '%s\\n' "$*" >> "${ghLog}"
+if [[ "$1 $2" == "pr list" ]]; then
+  printf '77\\tdata/ci-old\\tmain\\tdata: record 2026-12-16 official decisions\\t2026-12-16T08:00:00Z\\n'
+  printf '78\\tdata/ci-older\\tmain\\tdata: record 2026-12-15 official decisions\\t2026-12-15T08:00:00Z\\n'
+  printf '79\\tdata/ci-other\\tmain\\t1G: record 2026-12-16 processing date\\t2026-12-16T09:00:00Z\\n'
+  printf '80\\tfeature/x\\tmain\\tdata: record 2026-12-16 official decisions\\t2026-12-16T10:00:00Z\\n'
+  printf '81\\tdata/ci-pr\\tother\\tdata: record 2026-12-16 official decisions\\t2026-12-16T11:00:00Z\\n'
+  exit 0
+fi
+if [[ "$1 $2" == "pr create" ]]; then echo "https://github.com/example/repo/pull/99"; exit 0; fi
+exit 0
+`, { mode: 0o755 });
+
+    const functions = ['pr_body', 'find_open_publish_pr', 'close_other_publish_prs', 'reuse_open_publish_pr']
+      .map((name) => {
+        const match = script.match(new RegExp(`${name}\\(\\) \\{[\\s\\S]*?\\n\\}\\n`));
+        assert.ok(match, `${name} must be defined in the publisher`);
+        return match[0];
+      })
+      .join('\n');
+    const driver = `set -euo pipefail
+message="data: record 2026-12-16 official decisions"
+GITHUB_REPOSITORY="parth-soni-10/Irish-Visa-Tracker"
+GITHUB_RUN_ID="999"
+GITHUB_WORKFLOW="Scrape Visa Decisions"
+GITHUB_SERVER_URL="https://github.com"
+branch=""
+pr_number=""
+pushed_head=""
+${functions}
+family="\${message%%:*}"
+existing="$(find_open_publish_pr "$family")"
+IFS=$'\\t' read -r existing_number existing_head <<< "$existing"
+reuse_open_publish_pr "$existing_number" "$existing_head"
+close_other_publish_prs "$family" "$pr_number"
+printf '%s\\n%s\\n' "$branch" "$pr_number"
+`;
+    const env = { ...process.env, PATH: `${bin}:${process.env.PATH}` };
+    const out = execFileSync('bash', ['-c', driver], { cwd: work, encoding: 'utf8', env });
+    assert.deepEqual(out.trim().split('\n'), ['data/ci-old', '77']);
+
+    const remoteHead = git(dir, '--git-dir', remote, 'rev-parse', 'refs/heads/data/ci-old').trim();
+    const localHead = git(work, 'rev-parse', 'HEAD').trim();
+    assert.equal(remoteHead, localHead, 'the new commit must be pushed onto the open PR branch');
+    assert.equal(git(dir, '--git-dir', remote, 'show', 'data/ci-old:data.txt'), 'new data\n');
+    const parents = git(work, 'rev-list', '--parents', '-n', '1', 'HEAD').trim().split(' ');
+    assert.equal(parents.length, 3, 'the reused head must merge the old PR head with the new commit');
+
+    const log = fs.readFileSync(ghLog, 'utf8');
+    assert.match(log, /pr edit 77 .*--title data: record 2026-12-16 official decisions/);
+    assert.match(log, /pr close 78 .*--delete-branch/);
+    assert.doesNotMatch(log, /pr close 79/, 'another workflow family must stay open');
+    assert.doesNotMatch(log, /pr create/, 'reusing the open PR must not open another one');
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
 test('the publisher approves, checks, merges and deploys', () => {
   assert.match(script, /gh pr create/);
   assert.match(script, /actions\/runs\/\$run_id\/approve/);
