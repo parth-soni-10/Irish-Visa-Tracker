@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-16T23:34:38.564Z",
+  "generated_at": "2026-12-16T23:58:29.708Z",
   "attempts": [
     {
       "id": "debb4b2a-bb69-49c9-ba35-e23bdc5794f0",
@@ -6036,6 +6036,21 @@
       "stream": "stamp-1g",
       "office": null,
       "attempted_at": "2026-12-16T23:34:38.564Z",
+      "source_url": "https://www.irishimmigration.ie/processing-times-and-decisions/",
+      "artifact_sha256": null,
+      "parser_version": null,
+      "outcome": "skipped",
+      "reason": "the live page answered HTTP 403 Cloudflare challenge; the Internet Archive's Save Page Now job spn2-a2a1a26b37a4a6595e02b92436930298382b719c failed (error:no-request; The target server blocks access to https://www.irishimmigration.ie/registering-your-immigration-permission/how-to-renew-your-current-permission/renewing-your-registration-permission-if-you-live-in-the-republic-of-ireland/. (HTTP status=403)). Nothing was written; check the page manually: https://www.irishimmigration.ie/registering-your-immigration-permission/how-to-renew-your-current-permission/renewing-your-registration-permission-if-you-live-in-the-republic-of-ireland/ (1 consecutive day(s) without a verified read)",
+      "actor": "parth-soni-10",
+      "run_url": null,
+      "report_date": null,
+      "details": null
+    },
+    {
+      "id": "8c63bd9f-6b14-46a4-822e-5b55bd0656d9",
+      "stream": "stamp-1g",
+      "office": null,
+      "attempted_at": "2026-12-16T23:58:29.708Z",
       "source_url": "https://www.irishimmigration.ie/processing-times-and-decisions/",
       "artifact_sha256": null,
       "parser_version": null,
