@@ -118,12 +118,14 @@ function main() {
     console.error(`::warning::data-change classifier could not read the diff: ${error.message}`);
   }
   const dataOnly = files ? isDataOnlyChange(files) : false;
+  // stdout is appended directly to GITHUB_OUTPUT, so only key=value lines go
+  // there; the human-readable scope message goes to the job log on stderr.
   if (dataOnly) {
-    console.log(`Data-only change (${files.length} file(s)); test suites will skip.`);
+    console.error(`Data-only change (${files.length} file(s)); test suites will skip.`);
   } else if (files) {
-    console.log(`Code change (${files.length} file(s)); the full test suites run.`);
+    console.error(`Code change (${files.length} file(s)); the full test suites run.`);
   } else {
-    console.log('Change scope is not a data-only pull request or push; the full test suites run.');
+    console.error('Change scope is not a data-only pull request or push; the full test suites run.');
   }
   console.log(`data_only=${dataOnly ? 'true' : 'false'}`);
 }
