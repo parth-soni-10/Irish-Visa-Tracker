@@ -12,6 +12,7 @@ import { reportSource } from './report-sources.mjs';
 import { breadcrumbNav } from './breadcrumbs.mjs';
 import { fragmentBody } from './merge-pages.mjs';
 import { distinctReports } from './report-entries.mjs';
+import { DATE_PAGE_ROBOTS } from './date-page-policy.mjs';
 import { OFFICE_SLUGS, WEEKLY_OFFICE_SLUGS } from '../../shared/offices.js';
 
 import { ROOT, SITE, MONTHS, WEEKDAYS, OFFICE_ORDER, OFFICE_META, CONTENT_PAGES, CSV_HEADER, readJson, loadInsightData, canonicalFreshness, publicationDateCopy, officeEntries, reportHistory, latestStats, monthlyVolume, newDelhiFileGrowth, reportArchiveStats, pct, num, shortDate, weekdayDate, HTML_ESCAPES, esc, csvCell, csv, shell, svgBarChart, barList, wilsonInterval, approvalRows, approvalChart, approvalBars, volumeRows, volumeChart, volumeBars, firstMonthLabel } from './insight-data.mjs';
@@ -439,6 +440,7 @@ export function reportDetailPage(data, office, entry, prior, next) {
     title: reportTitle(office, entry),
     description,
     body,
+    robots: DATE_PAGE_ROBOTS,
     jsonLd: {
       '@context': 'https://schema.org',
       '@graph': [

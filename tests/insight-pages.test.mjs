@@ -359,20 +359,23 @@ test("every archived report gets a source-linked permalink and no duplicate snap
   assert.ok(result.reportPages > 10);
 
   // The public index is a page list, not a check log: every date it publishes
-  // must have a generated report page and a sitemap URL.
+  // must have a generated report page. Dated report pages are noindex, follow
+  // and stay out of the sitemap; their office page links each one.
   const sitemap = await readFile(path.join(dist, "sitemap.xml"), "utf8");
   for (const [slug, entries] of Object.entries(archive.offices)) {
     for (const entry of entries) {
       const date = String(entry.report_date).slice(0, 10);
-      assert.equal(
-        existsSync(path.join(dist, "reports", slug, `${date}.html`)),
-        true,
-        `${slug} ${date} is in reports/index.json without a page`,
-      );
+      const file = path.join(dist, "reports", slug, `${date}.html`);
+      assert.equal(existsSync(file), true, `${slug} ${date} is in reports/index.json without a page`);
       assert.match(
+        await readFile(file, "utf8"),
+        /<meta name="robots" content="noindex, follow">/,
+        `${slug} ${date} report page lacks noindex, follow`,
+      );
+      assert.doesNotMatch(
         sitemap,
         new RegExp(`/reports/${slug}/${date}<`),
-        `${slug} ${date} is in reports/index.json without a sitemap URL`,
+        `${slug} ${date} report page is in the sitemap`,
       );
     }
   }
@@ -466,7 +469,9 @@ test("badges, study exports, snapshots and sitemap entries are generated", async
   assert.equal(zenodo.access_right, "open");
 
   const sitemap = await readFile(path.join(dist, "sitemap.xml"), "utf8");
-  for (const route of ["/data", "/data-study", "/reports", "/reports/new-delhi", `/reports/new-delhi/${delhi.report_date}`]) {
+  for (const route of ["/data", "/data-study", "/reports", "/reports/new-delhi"]) {
     assert.match(sitemap, new RegExp(`${SITE}${route}<`), route);
   }
+  assert.doesNotMatch(sitemap, new RegExp(`${SITE}/reports/new-delhi/${delhi.report_date}<`),
+    "a dated report page is in the sitemap");
 });

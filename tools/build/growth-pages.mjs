@@ -19,6 +19,7 @@ import { fileURLToPath } from 'node:url';
 
 import { PAGES, splice } from './site-chrome.mjs';
 import { SITE_ORIGIN } from './site-config.mjs';
+import { DATE_PAGE_ROBOTS, isDatePage } from './date-page-policy.mjs';
 import { SNAPSHOT_OFFICES } from '../data/freshness.mjs';
 import { reportSource } from './report-sources.mjs';
 import { breadcrumbNav } from './breadcrumbs.mjs';
@@ -457,6 +458,7 @@ function dateArchivePage(data, archive, archives) {
     title: `Irish visa decisions — ${longDate(archive.date)} | Tracker`,
     description: `${num(archive.total)} Irish visa decisions in official reports dated ${longDate(archive.date)}: ${num(archive.approved)} approved and ${num(archive.refused)} refused.`,
     body,
+    robots: DATE_PAGE_ROBOTS,
     jsonLd: {
       '@context': 'https://schema.org',
       '@graph': [
@@ -1275,9 +1277,8 @@ function howToReadPage(data) {
         {
           '@type': 'FAQPage',
           mainEntity: [
-            ['What is an Irish visa decision list?', 'An Irish visa decision list is a table of application numbers and outcomes published by a visa office.'],
-            ['Does Approved mean my visa is ready?', 'A published row is not a promise that a passport has been returned, that a visa has been issued, or that entry will be granted at the border.'],
-            ["What is New Delhi's report date?", 'New Delhi republishes a cumulative file; its report date is the day the file was published.'],
+            ['Does “Approved” mean my visa is ready?', 'No. It means the published report records an approval. Wait for the office or VFS to return your passport and check the visa before travelling.'],
+            ['Is a missing number a refusal?', 'No. It means the tracker did not find the number in the files it could check. Read the missing-number guide before drawing a conclusion.'],
             ['Can the tracker change a decision?', 'No. It is an independent record of published files. Only the visa office can change or explain a decision.'],
           ].map(([question, answer]) => ({ '@type': 'Question', name: question, acceptedAnswer: { '@type': 'Answer', text: answer } })),
         },
@@ -1530,7 +1531,7 @@ function appendSitemap(distDir, additions) {
   };
   const present = new Set([...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => pathOf(match[1])));
   const blocks = additions
-    .filter((item) => item && item.loc && !present.has(pathOf(item.loc)))
+    .filter((item) => item && item.loc && !present.has(pathOf(item.loc)) && !isDatePage(pathOf(item.loc)))
     .map((item) => `  <url>\n    <loc>${esc(item.loc)}</loc>\n${item.lastmod ? `    <lastmod>${esc(item.lastmod)}</lastmod>\n` : ''}  </url>`);
   if (!blocks.length) return 0;
   xml = xml.replace('</urlset>', `${blocks.join('\n')}\n</urlset>`);
@@ -1607,10 +1608,6 @@ export function buildGrowthPages(options = {}) {
       ...Object.keys(pages).map((file) => ({
         loc: `${SITE}/${file.replace(/\.html$/, '')}`,
         lastmod: EDITORIAL_DATE,
-      })),
-      ...archives.map((archive) => ({
-        loc: `${SITE}/decisions/${archive.date}`,
-        lastmod: archive.date,
       })),
     ];
     sitemapAdded = appendSitemap(distDir, additions);

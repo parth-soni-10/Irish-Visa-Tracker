@@ -154,17 +154,17 @@ test("the audited office list comes from the manifest (+1 more)", async () => {
 })();
 });
 
-test("the default bot audit covers every sitemap family and the priority queue", () => {
+test("the default bot audit covers the sitemap index, live children and the priority queue", () => {
   const paths = defaultAuditPaths('');
   for (const route of [
     '/sitemap.xml',
     '/sitemap-offices.xml',
     '/sitemap-pages.xml',
-    '/sitemap-reports.xml',
     '/sitemap-decisions.xml',
   ]) {
     assert.ok(paths.includes(route), `bot audit is missing ${route}`);
   }
+  assert.ok(!paths.includes('/sitemap-reports.xml'), 'the empty dated-report sitemap is not audited');
   assert.deepEqual(PRIORITY_ROUTES, [
     '/irish-visa-decisions-today',
     '/daily-summaries',

@@ -164,7 +164,7 @@ test("the growth hub has a plain link path and a quality-gated date archive (+2 
   assert.match(decision, /<th scope="col">Source<\/th>/);
   assert.match(decision, /Report a correction for this date/);
   assert.match(decision, /contact\?report_date=2026-11-23#report-error/);
-  assert.doesNotMatch(decision, /<meta name="robots" content="noindex"/);
+  assert.match(decision, /<meta name="robots" content="noindex, follow">/);
   assert.doesNotMatch(decision, /href="\/all-pages"/);
 
   const index = await readFile(path.join(dist, 'decisions.html'), 'utf8');

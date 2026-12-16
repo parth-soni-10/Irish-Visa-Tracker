@@ -1,13 +1,13 @@
 version: 2
 
-# Grouped, monthly dependency updates. The repo runs npm, pip and GitHub
+# Grouped, weekly dependency updates. The repo runs npm, pip and GitHub
 # Actions, so all three are covered. Only the npm patch group is eligible for
 # auto-merge; every other update stays a manual review.
 updates:
   - package-ecosystem: npm
     directory: /
     schedule:
-      interval: monthly
+      interval: weekly
     open-pull-requests-limit: 5
     groups:
       # The only group `dependabot-patch-merge.yml` will arm. Its name is
@@ -39,11 +39,11 @@ updates:
   - package-ecosystem: pip
     directory: /
     schedule:
-      interval: monthly
+      interval: weekly
     open-pull-requests-limit: 3
 
   - package-ecosystem: github-actions
     directory: /
     schedule:
-      interval: monthly
+      interval: weekly
     open-pull-requests-limit: 3

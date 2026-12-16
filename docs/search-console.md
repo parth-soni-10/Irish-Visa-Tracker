@@ -726,3 +726,89 @@ with the date shortened to `3 Dec 2026`. The previous long-date suffix pushed
 approved/refused query words, and give `node tools/qa/seo-audit.mjs` no title length
 warnings. This is built locally but not deployed; the live report pages keep
 the old titles until the next production deploy.
+
+## 15 December 2026: dated pages moved to noindex, follow (item 182)
+
+The index held four child sitemaps and **182 URLs** before this change. It now
+lists three children and **57 URLs** (offices 25, decisions 2, pages 30). The
+reports child is omitted because every URL in it was a dated report page; the
+family is empty, so no empty sitemap is published.
+
+Exactly 125 dated URLs left the sitemap:
+
+| Family | URLs removed |
+| --- | ---: |
+| `/decisions/<date>` | 34 |
+| `/reports/<office>/<date>` | 80 |
+| `/monthly-report/<year>-<month>` | 11 |
+
+All 125 dated pages now carry `<meta name="robots" content="noindex, follow">`.
+They remain reachable by real links: each office page carries a date picker
+and the complete list of that office's dated report links, and `/decisions`,
+`/reports/<office>` and the monthly report navigation keep their links. The
+57 real-text pages stay in the sitemap and keep their existing robots tags. No
+data was deleted and no published figure changed.
+
+Before any page changed status, `tools/qa/record-date-referrers.mjs` wrote
+`data/date-page-referrers.json` at commit `1074d49d` on 2026-12-15. For every
+dated URL it records the in-site pages that linked it, its sitemap status
+before the change and any Search Console page figures already committed in the
+repository. It is the baseline for later checks of where dated-page traffic
+came from.
+
+The bot audit no longer requests `/sitemap-reports.xml` because that child is
+not published now. `node tools/qa/audit-discovery.mjs` fails if a dated page is
+in the sitemap, lacks `noindex, follow`, or is not linked from its office page.
+
+## 15 December 2026: "Excluded by noindex" finding (item 376)
+
+URL Inspection through the connected Search Console property reports
+`Excluded by 'noindex' tag` for exactly three URLs:
+
+| URL | Google canonical | Last crawled | Decision |
+| --- | --- | --- | --- |
+| `/visa` | `/visa` | 8 Dec 2026, 14:29 UTC | Leave unchanged |
+| `/visa?tab=alerts` | `/visa` | 8 Dec 2026, 14:29 UTC | Leave unchanged |
+| `/visa?tab=search` | `/visa` | 8 Dec 2026, 14:29 UTC | Leave unchanged |
+
+These are not the 404 page or dead addresses. They are the single `/visa`
+search shell and two tab query views of it. `/visa` deliberately sends
+`noindex, follow` in both the page meta tag and the `X-Robots-Tag` header, and
+both tab URLs canonicalise to `/visa`. It is a search tool rather than a text
+page and is linked from the site header for people to use, so keeping it out
+of the index is the intended policy. No real page is wrongly excluded and no
+change is made.
+
+All 182 URLs in the pre-change sitemap were inspected: 8 returned
+`Submitted and indexed`, 174 returned `URL is unknown to Google`, and none
+returned `Excluded by 'noindex' tag`. The likely wrong-exclusion addresses
+were also inspected and return `URL is unknown to Google`: `/404.html`,
+`/404-internal`, `/404-internal.html`, `/feed`, `/feed/`,
+`/community-timelines`, `/community-timelines.html` and `/visa.html`. Live
+checks show `/404.html` and `/404` return HTTP 404 with a noindex meta tag and
+`X-Robots-Tag: noindex`; `/404-internal` returns HTTP 200 with the same noindex
+signals; `/community-timelines` redirects to `/wait-times`; and `/feed`
+returns the RSS feed with `X-Robots-Tag: noindex`.
+
+
+## 15 December 2026: "Crawled - currently not indexed" finding (item 377)
+
+The single URL in that Search Console state is
+`https://irishvisaupdatetracker.pages.dev/llms.txt`. URL Inspection returned
+`Crawled - currently not indexed` with verdict `NEUTRAL`: crawled as mobile on
+30 November 2026 at 02:06 UTC, fetch successful, robots allowed, Google
+canonical equal to the URL, and referring URL
+`https://irishvisaupdatetracker.pages.dev/`. It was the only URL that returned
+that state across the 125 dated pages and the 57 real-text sitemap pages.
+
+It is not a thin date page. It is the plain-text `/llms.txt` guidance file for
+LLM clients, served `text/plain; charset=utf-8` with HTTP 200. It already holds
+substantial real text (scope and limits, when to use the site, data endpoints,
+page list and contact details). Trusted pages already link it: the homepage and
+other pages carry `<link rel="describedby" href="/llms.txt" type="text/plain">`,
+and that is the link Google followed from the homepage.
+
+Decision: leave it unchanged. It is a machine-readable sidecar, not a
+person-facing page, so being crawled but not indexed is acceptable. Adding it to
+a sitemap for a `lastmod` would also change the sitemap outside item 182, which
+item 378 asks us not to do. No content, link or sitemap change was made.

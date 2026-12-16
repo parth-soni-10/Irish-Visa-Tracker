@@ -30,6 +30,7 @@ import { OFFICE_SLUGS, WEEKLY_OFFICE_SLUGS } from '../../shared/offices.js';
 
 import { ROOT, SITE, MONTHS, WEEKDAYS, OFFICE_ORDER, OFFICE_META, CONTENT_PAGES, CSV_HEADER, readJson, loadInsightData, canonicalFreshness, publicationDateCopy, officeEntries, reportHistory, latestStats, monthlyVolume, newDelhiFileGrowth, reportArchiveStats, pct, num, shortDate, weekdayDate, HTML_ESCAPES, esc, csvCell, csv, shell, svgBarChart, barList, wilsonInterval, approvalRows, approvalChart, approvalBars, volumeRows, volumeChart, volumeBars, firstMonthLabel } from './insight-data.mjs';
 import { studyPage, dublinNow, todayOfficeAnchor, todayPage, schedulePage, dataPage, pressPage } from './insight-pages-core.mjs';
+import { isDatePage } from './date-page-policy.mjs';
 import { badgeAlt, embedSnippet, embedAllSnippet, embedPage, httpUrl, signed, reportTitle, reportsIndexPage, officeReportsPage, reportDetailPage, badgeStatus, badgeSvg, allBadgeSvg, officeSummaryCsv, monthlyVolumeCsv, newDelhiGrowthCsv, snapshotMetadata, citationCff, zenodoMetadata } from './insight-archive-pages.mjs';
 export { latestStats, loadInsightData, monthlyVolume, newDelhiFileGrowth, officeEntries, publicationDateCopy, reportArchiveStats, reportHistory } from './insight-data.mjs';
 
@@ -52,7 +53,7 @@ function appendSitemap(distDir, additions) {
   let xml = fs.readFileSync(file, 'utf8');
   const present = new Set([...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => sitemapPath(match[1])));
   const blocks = additions
-    .filter((item) => item && item.loc && !present.has(sitemapPath(item.loc)))
+    .filter((item) => item && item.loc && !present.has(sitemapPath(item.loc)) && !isDatePage(sitemapPath(item.loc)))
     .map((item) => `  <url>\n    <loc>${item.loc}</loc>\n${item.lastmod ? `    <lastmod>${item.lastmod}</lastmod>\n` : ''}  </url>`);
   if (!blocks.length) return 0;
   xml = xml.replace('</urlset>', `${blocks.join('\n')}\n</urlset>`);
@@ -149,7 +150,6 @@ export function buildInsightPages(options = {}) {
         .map((page) => ({ loc: `${SITE}${page.route}`, lastmod: asOf })),
       { loc: `${SITE}/reports`, lastmod: archive.latest || asOf },
       ...data.offices.map((office) => ({ loc: `${SITE}/reports/${office.slug}`, lastmod: String(office.report_date || asOf).slice(0, 10) })),
-      ...archive.rows.map(({ slug, entry }) => ({ loc: `${SITE}/reports/${slug}/${String(entry.report_date).slice(0, 10)}`, lastmod: String(entry.report_date).slice(0, 10) })),
     ];
     sitemapAdded = appendSitemap(distDir, additions);
   }

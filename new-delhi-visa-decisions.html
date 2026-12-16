@@ -443,7 +443,47 @@
           </tbody>
         </table>
       </div>
-      <p class="small-note date-links" data-report-dates="new-delhi"><a href="/decisions">All dates in the archive</a></p>
+      <div data-office-date-picker-block="new-delhi">
+        <div class="office-date-picker" data-office-date-picker="new-delhi" data-office-report-base="/reports/new-delhi">
+        <h3 id="new-delhi-date-picker-title">Open a New Delhi report by date</h3>
+        <p class="small-note">Choose a date to open the New Delhi report for that day. Every dated report stays linked below, so the page works without JavaScript.</p>
+        <form class="office-search" action="/reports/new-delhi" method="get" data-office-date-form>
+          <label for="new-delhi-report-date">Report date</label>
+          <div class="office-search-row">
+            <input id="new-delhi-report-date" name="date" type="date" min="2026-11-05" max="2026-12-13" value="2026-12-13" data-office-date-input>
+            <button class="btn primary" type="submit">Open that date</button>
+          </div>
+          <p class="small-note" data-office-date-status role="status" aria-live="polite"></p>
+        </form>
+        <details class="office-date-list">
+          <summary>All 22 New Delhi report dates</summary>
+          <ul class="study-list">
+            <li><a href="/reports/new-delhi/2026-12-13"><time datetime="2026-12-13">13 December 2026</time></a></li>
+            <li><a href="/reports/new-delhi/2026-12-10"><time datetime="2026-12-10">10 December 2026</time></a> &middot; <a href="/decisions/2026-12-10">Date page</a></li>
+            <li><a href="/reports/new-delhi/2026-12-09"><time datetime="2026-12-09">9 December 2026</time></a> &middot; <a href="/decisions/2026-12-09">Date page</a></li>
+            <li><a href="/reports/new-delhi/2026-12-08"><time datetime="2026-12-08">8 December 2026</time></a> &middot; <a href="/decisions/2026-12-08">Date page</a></li>
+            <li><a href="/reports/new-delhi/2026-12-07"><time datetime="2026-12-07">7 December 2026</time></a> &middot; <a href="/decisions/2026-12-07">Date page</a></li>
+            <li><a href="/reports/new-delhi/2026-12-03"><time datetime="2026-12-03">3 December 2026</time></a> &middot; <a href="/decisions/2026-12-03">Date page</a></li>
+            <li><a href="/reports/new-delhi/2026-12-02"><time datetime="2026-12-02">2 December 2026</time></a> &middot; <a href="/decisions/2026-12-02">Date page</a></li>
+            <li><a href="/reports/new-delhi/2026-12-01"><time datetime="2026-12-01">1 December 2026</time></a> &middot; <a href="/decisions/2026-12-01">Date page</a></li>
+            <li><a href="/reports/new-delhi/2026-11-30"><time datetime="2026-11-30">30 November 2026</time></a> &middot; <a href="/decisions/2026-11-30">Date page</a></li>
+            <li><a href="/reports/new-delhi/2026-11-26"><time datetime="2026-11-26">26 November 2026</time></a> &middot; <a href="/decisions/2026-11-26">Date page</a></li>
+            <li><a href="/reports/new-delhi/2026-11-25"><time datetime="2026-11-25">25 November 2026</time></a> &middot; <a href="/decisions/2026-11-25">Date page</a></li>
+            <li><a href="/reports/new-delhi/2026-11-24"><time datetime="2026-11-24">24 November 2026</time></a> &middot; <a href="/decisions/2026-11-24">Date page</a></li>
+            <li><a href="/reports/new-delhi/2026-11-23"><time datetime="2026-11-23">23 November 2026</time></a> &middot; <a href="/decisions/2026-11-23">Date page</a></li>
+            <li><a href="/reports/new-delhi/2026-11-19"><time datetime="2026-11-19">19 November 2026</time></a> &middot; <a href="/decisions/2026-11-19">Date page</a></li>
+            <li><a href="/reports/new-delhi/2026-11-18"><time datetime="2026-11-18">18 November 2026</time></a> &middot; <a href="/decisions/2026-11-18">Date page</a></li>
+            <li><a href="/reports/new-delhi/2026-11-17"><time datetime="2026-11-17">17 November 2026</time></a> &middot; <a href="/decisions/2026-11-17">Date page</a></li>
+            <li><a href="/reports/new-delhi/2026-11-16"><time datetime="2026-11-16">16 November 2026</time></a> &middot; <a href="/decisions/2026-11-16">Date page</a></li>
+            <li><a href="/reports/new-delhi/2026-11-15"><time datetime="2026-11-15">15 November 2026</time></a></li>
+            <li><a href="/reports/new-delhi/2026-11-12"><time datetime="2026-11-12">12 November 2026</time></a> &middot; <a href="/decisions/2026-11-12">Date page</a></li>
+            <li><a href="/reports/new-delhi/2026-11-11"><time datetime="2026-11-11">11 November 2026</time></a> &middot; <a href="/decisions/2026-11-11">Date page</a></li>
+            <li><a href="/reports/new-delhi/2026-11-10"><time datetime="2026-11-10">10 November 2026</time></a> &middot; <a href="/decisions/2026-11-10">Date page</a></li>
+            <li><a href="/reports/new-delhi/2026-11-05"><time datetime="2026-11-05">5 November 2026</time></a> &middot; <a href="/decisions/2026-11-05">Date page</a></li>
+          </ul>
+        </details>
+      </div>
+      </div>
       <p class="small-note">Approval rate is approved decisions divided by the decisions in that report. The latest official file table above remains the authority for the current counts. <a href="/reports/new-delhi">Open the full New Delhi report archive</a> for every dated report with its checksum and official file.</p>
     </section>
 
@@ -626,5 +666,6 @@
   <script src="/site-chrome.js" defer></script>
   <script src="/scripts/time-mode.js" defer></script>
   <script src="/scripts/office-deferred.js" defer></script>
+  <script src="/scripts/office-date-picker.js" defer></script>
 </body>
 </html>
