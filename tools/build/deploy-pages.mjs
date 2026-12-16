@@ -51,10 +51,10 @@ import { OFFICE_SLUGS } from '../../shared/offices.js';
 import { __dirname, args, assetsDir, outDir, rootDir, assetsRootDir, distDir, assetsToCopy, dirsToCopy } from './deploy-config.mjs';
 import { copyFile, copyDir, rewriteSiteOrigin, withSafeAreaViewport, enableSafeAreaViewport, addAsyncImageDecoding, buildCommit, minifyAsset, bundleIndexAssets, INLINE_STYLE_PAGES, INLINE_STYLE_MODULE, CONTENT_BUNDLE_SCRIPTS, bundleContentPageScripts, minifySharedStylesheets, stripAssetVersion, inlineStyleHash, writeInlineStyleHashes, allowInlineStylesInHeaders, OFFICE_PAGE_PATTERN, OFFICE_RECENT_SLUGS, readRecentDecisionRows, writeOfficeRecentDecisions, officeFirstPaintDoc, inlineOfficePageStyles, inlineContentPageStyles, inlineIndexStyles, matchingClose, replaceFields, localDistPath } from './deploy-assets.mjs';
 import { REPORT_HISTORY_LIMIT, HTML_ESCAPES, escapeHtml, officeUpdateLabel, replaceMetaContent, httpUrl, loadReportArchive, summarizeOfficeDecisions, loadOfficeDecisionSummary, buildReportHistory, isWeekday, addDays, reportDateLinks, nextExpectedDate, share, whatChangedHtml, injectLiveSummary, newestPublicationLine, injectNewestPublicationLine, shortDateLabel, staticOfficeImpact, staticFreshnessBannerHTML, injectStaticFreshness, injectHomepageSeo } from './deploy-inject-base.mjs';
-import { injectOfficePages, injectHomeLatestReports, injectHomeOfficeCards, searchWindowText, injectSocialImageAlt, injectLatestReports, statusFreshnessBlocks, injectOfficeFreshness, writeContentDatesModule, injectDailyToday } from './deploy-inject.mjs';
+import { injectOfficePages, injectHomeLatestReports, injectHomeOfficeCards, injectProcessingFallbacks, searchWindowText, injectSocialImageAlt, injectLatestReports, statusFreshnessBlocks, injectOfficeFreshness, writeContentDatesModule, injectDailyToday } from './deploy-inject.mjs';
 export { withSafeAreaViewport } from './deploy-assets.mjs';
 export { injectHomepageSeo, injectLiveSummary, injectNewestPublicationLine, injectStaticFreshness, newestPublicationLine, staticFreshnessBannerHTML } from './deploy-inject-base.mjs';
-export { injectDailyToday, injectHomeLatestReports, injectHomeOfficeCards, injectLatestReports, injectOfficeFreshness, injectOfficePages, statusFreshnessBlocks } from './deploy-inject.mjs';
+export { injectDailyToday, injectHomeLatestReports, injectHomeOfficeCards, injectProcessingFallbacks, injectLatestReports, injectOfficeFreshness, injectOfficePages, statusFreshnessBlocks } from './deploy-inject.mjs';
 
 async function main() {
   console.log('Building for Cloudflare Pages...');
@@ -145,6 +145,8 @@ async function main() {
   console.log(`Daily recent table: ${dailyRecent.written ? `${dailyRecent.days} day(s)` : dailyRecent.reason}.`);
   injectNewestPublicationLine();
   injectHomepageSeo();
+  const processingFallbacks = injectProcessingFallbacks({ assetsRootDir, distDir });
+  console.log(`Processing fallback values: ${processingFallbacks.pages} page(s) updated.`);
   const staticFreshness = injectStaticFreshness();
   console.log(`Static freshness banner: ${staticFreshness.written
     ? (staticFreshness.offices.length ? `${staticFreshness.offices.join(', ')} in the first paint` : 'no office behind schedule')

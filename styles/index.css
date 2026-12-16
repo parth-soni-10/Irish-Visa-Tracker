@@ -1771,8 +1771,8 @@
 
       /* Home and Past are three-column tables; let them use the card width
          instead of forcing a 360px minimum. */
-      #visa-dash .home-results-table,
-      #visa-dash .past-results-table { min-width: 0; }
+      #visa-dash .table-wrap .home-results-table,
+      #visa-dash .table-wrap .past-results-table { min-width: 0; }
       #visa-dash .home-results-table th,
       #visa-dash .home-results-table td,
       #visa-dash .past-results-table th,

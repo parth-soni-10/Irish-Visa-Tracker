@@ -320,6 +320,7 @@ export const INLINE_STYLE_PAGES = [
   // Inlining its three sheets also lets the build preload the body and mono
   // faces, so the line cannot reflow after first paint.
   /^data-study\.html$/,
+  /^(check|data|status|reports)\.html$/,
   /^(about|contact|privacy|terms)\.html$/,
 ];
 

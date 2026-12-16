@@ -361,6 +361,230 @@ export function injectHomeOfficeCards(options = {}) {
   console.log(`Homepage office cards: ${changed} latest-file counts.`);
 }
 
+/** Refresh the static fallback values on the processing-time pages from the
+ *  same data files the client scripts read, so a failed fetch or a no-script
+ *  visit never shows an old observation date. */
+export function injectProcessingFallbacks(options = {}) {
+  const assetsRoot = path.resolve(options.assetsRootDir || assetsRootDir);
+  const dist = path.resolve(options.distDir || distDir);
+  const dataDir = path.resolve(assetsRoot, 'data');
+  const readJson = (name) => {
+    try { return JSON.parse(fs.readFileSync(path.resolve(dataDir, name), 'utf8')); } catch { return null; }
+  };
+  const g1 = readJson('stamp_1g.json');
+  const permits = readJson('work_permits.json');
+  const decisions = readJson('visa_decisions.json');
+  if (!Array.isArray(g1) && !Array.isArray(permits) && !Array.isArray(decisions)) return { pages: 0 };
+
+  const months = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+  const formatDate = (iso) => {
+    const p = String(iso || '').slice(0, 10).split('-');
+    const m = months[Number(p[1]) - 1];
+    if (p.length !== 3 || !m) return '';
+    return Number(p[2]) + ' ' + m + ' ' + p[0];
+  };
+  const isoMinusDays = (iso, n) => {
+    const p = String(iso).slice(0, 10).split('-');
+    const d = new Date(Date.UTC(Number(p[0]), Number(p[1]) - 1, Number(p[2])));
+    return new Date(d.getTime() - n * 86400000).toISOString().slice(0, 10);
+  };
+  const series = (rows, cat) => {
+    const out = [];
+    (rows || []).forEach((r) => {
+      if (!r || r.carried_forward || String(r.category) !== cat) return;
+      if (typeof r.lag_days !== 'number' || !r.run_date) return;
+      out.push([r.run_date, r.lag_days]);
+    });
+    out.sort((a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0));
+    return out;
+  };
+  const atOrBefore = (pts, target) => {
+    let best = null;
+    pts.forEach((pt) => { if (pt[0] <= target && (!best || pt[0] > best[0])) best = pt; });
+    return best;
+  };
+  const lastOf = (pts) => (pts.length ? pts[pts.length - 1] : null);
+  const lagLabel = (row) => row.lag_days + ' days' +
+    (typeof row.lag_weeks === 'number' ? ` (about ${row.lag_weeks.toFixed(1)} weeks)` : '');
+  const escapeRegExp = (value) => String(value).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const setText = (html, tag, id, text) => html.replace(
+    new RegExp(`(<${tag}\\b[^>]*\\bid="${id}"[^>]*>)[\\s\\S]*?(</${tag}>)`),
+    (match, open, close) => open + escapeHtml(text) + close,
+  );
+  const setTime = (html, id, iso, text) => html.replace(
+    new RegExp(`(<time\\b[^>]*\\bid="${id}"[^>]*>)[\\s\\S]*?(</time>)`),
+    (match, open, close) => open.replace(/\bdatetime="[^"]*"/, `datetime="${iso}"`) + escapeHtml(text) + close,
+  );
+  const setBlock = (html, id, title, text) => html.replace(
+    new RegExp(`(<p\\b[^>]*\\bid="${id}"[^>]*>)[\\s\\S]*?(</p>)`),
+    (match, open, close) => open + '<strong>' + escapeHtml(title) + '</strong> ' + escapeHtml(text) + close,
+  );
+
+  let g1Row = null;
+  if (Array.isArray(g1)) {
+    g1.forEach((row) => {
+      if (!row || row.carried_forward) return;
+      if (String(row.category).toUpperCase() !== '1G') return;
+      if (!row.run_date || !row.processing_date) return;
+      if (!g1Row || row.run_date > g1Row.run_date) g1Row = row;
+    });
+  }
+
+  const queueObservations = [];
+  let latestPermitDate = '';
+  const latestPermitRows = [];
+  let g1Trend = null;
+  let permitTrend = null;
+  let volumeTrend = null;
+
+  if (Array.isArray(g1)) {
+    const pts = series(g1, '1G');
+    const last = lastOf(pts);
+    if (last) queueObservations.push(last[0]);
+    const then = last ? atOrBefore(pts, isoMinusDays(last[0], 30)) : null;
+    if (last && then && then[0] !== last[0]) {
+      const delta = last[1] - then[1];
+      g1Trend = delta === 0
+        ? 'The overall queue held at ' + last[1] + ' days behind between ' + formatDate(then[0]) + ' and ' + formatDate(last[0]) + '.'
+        : 'The overall queue moved from ' + then[1] + ' days behind on ' + formatDate(then[0]) +
+          ' to ' + last[1] + ' days behind on ' + formatDate(last[0]) + ' - it ' +
+          (delta > 0 ? 'fell ' + delta + ' days further behind' : 'caught up by ' + (-delta) + ' days') +
+          ' over that period.';
+    }
+  }
+
+  if (Array.isArray(permits)) {
+    latestPermitDate = permits.reduce((a, r) => (r && r.run_date && (!a || r.run_date > a) ? r.run_date : a), '');
+    if (latestPermitDate) queueObservations.push(latestPermitDate);
+    permits.forEach((row) => {
+      if (!row || row.run_date !== latestPermitDate) return;
+      latestPermitRows.push(row);
+    });
+    const cats = {};
+    permits.forEach((r) => { if (r && r.category) cats[r.category] = true; });
+    const changes = [];
+    Object.keys(cats).forEach((cat) => {
+      const pts = series(permits, cat);
+      const last = lastOf(pts);
+      if (!last) return;
+      const then = atOrBefore(pts, isoMinusDays(last[0], 30));
+      if (!then || then[0] === last[0]) return;
+      changes.push({ cat, from: then[1], to: last[1], at: then[0], now: last[0], delta: last[1] - then[1] });
+    });
+    if (changes.length) {
+      const worst = changes.slice().sort((a, b) => b.delta - a.delta)[0];
+      const best = changes.slice().sort((a, b) => a.delta - b.delta)[0];
+      const parts = [];
+      if (worst && worst.delta > 0) {
+        parts.push(worst.cat + ' moved from ' + worst.from + ' days behind on ' + formatDate(worst.at) +
+          ' to ' + worst.to + ' days on ' + formatDate(worst.now));
+      }
+      if (best && best.delta < 0 && best !== worst) {
+        parts.push(best.cat + ' improved from ' + best.from + ' days behind to ' + best.to);
+      }
+      if (parts.length) permitTrend = parts.join(', while ') + '.';
+    }
+  }
+
+  let approved = 0;
+  let refused = 0;
+  let published = [];
+  if (Array.isArray(decisions)) {
+    const byDate = {};
+    decisions.forEach((row) => {
+      if (!Array.isArray(row)) return;
+      const date = row[0];
+      const decision = row[2];
+      if (decision === 'Approved') { approved += 1; byDate[date] = (byDate[date] || 0) + 1; }
+      else if (decision === 'Refused') { refused += 1; byDate[date] = (byDate[date] || 0) + 1; }
+    });
+    published = Object.keys(byDate).sort().map((date) => [date, byDate[date]]);
+  }
+  if (published.length >= 12) {
+    const n = 6;
+    const recent = published.slice(-n).reduce((a, p) => a + p[1], 0);
+    const prior = published.slice(-2 * n, -n).reduce((a, p) => a + p[1], 0);
+    const dir = recent === prior ? 'the same as' : recent > prior ? 'above' : 'below';
+    volumeTrend = 'The last ' + n + ' published days carried ' + recent.toLocaleString('en-IE') +
+      ' decisions, ' + dir + ' the ' + prior.toLocaleString('en-IE') + ' across the ' + n +
+      ' published days before them.';
+  }
+
+  const permitLags = latestPermitRows
+    .filter((row) => typeof row.lag_days === 'number')
+    .map((row) => row.lag_days);
+  const latestQueueDate = queueObservations.slice().sort().pop() || '';
+  const allObservations = queueObservations.slice();
+  if (published.length) allObservations.push(published[published.length - 1][0]);
+  const latestTrendDate = allObservations.slice().sort().pop() || '';
+  const totalDecisions = approved + refused;
+
+  let pages = 0;
+  const updatePage = (name, transform) => {
+    const pagePath = path.resolve(dist, name);
+    if (!fs.existsSync(pagePath)) return;
+    const before = fs.readFileSync(pagePath, 'utf8');
+    const after = transform(before);
+    if (after === before) return;
+    fs.writeFileSync(pagePath, after);
+    pages += 1;
+  };
+
+  updatePage('visa-processing-times.html', (html) => {
+    if (g1Row) {
+      html = setText(html, 'span', 't-g1-date', formatDate(g1Row.processing_date));
+      if (typeof g1Row.lag_days === 'number') html = setText(html, 'span', 't-g1-lag', g1Row.lag_days + ' days');
+    }
+    if (permitLags.length) {
+      html = setText(html, 'span', 't-perm-min', Math.min(...permitLags) + ' days');
+      html = setText(html, 'span', 't-perm-max', Math.max(...permitLags) + ' days');
+    }
+    if (totalDecisions > 0) {
+      html = setText(html, 'span', 't-decisions', totalDecisions.toLocaleString('en-IE'));
+      html = setText(html, 'span', 't-days', String(published.length));
+      html = setText(html, 'span', 't-approved-share', (100 * approved / totalDecisions).toFixed(1) + '%');
+    }
+    if (latestQueueDate) html = setText(html, 'span', 'processing-observations-as-of', formatDate(latestQueueDate));
+    if (latestTrendDate) html = setText(html, 'span', 'trend-as-of', formatDate(latestTrendDate));
+    if (g1Trend) html = setBlock(html, 'trend-g1', 'Stamp 1G.', g1Trend);
+    if (permitTrend) html = setBlock(html, 'trend-permits', 'Employment permits.', permitTrend);
+    if (volumeTrend) html = setBlock(html, 'trend-volume', 'Decision volume.', volumeTrend);
+    return html;
+  });
+
+  updatePage('stamp-1g-processing-dates.html', (html) => {
+    if (!g1Row) return html;
+    html = setTime(html, 'g1-as-of', g1Row.run_date, formatDate(g1Row.run_date));
+    html = setText(html, 'span', 'g1-run', formatDate(g1Row.run_date));
+    html = setText(html, 'strong', 'g1-processing', formatDate(g1Row.processing_date));
+    if (typeof g1Row.lag_days === 'number') html = setText(html, 'strong', 'g1-lag', lagLabel(g1Row));
+    return html;
+  });
+
+  updatePage('employment-permit-processing-dates.html', (html) => {
+    if (latestPermitDate) html = setTime(html, 'perm-as-of', latestPermitDate, formatDate(latestPermitDate));
+    latestPermitRows.forEach((row) => {
+      if (!row || !row.category) return;
+      const cat = escapeRegExp(row.category);
+      if (row.processing_date) {
+        html = html.replace(
+          new RegExp(`(<span\\b[^>]*data-perm-date="${cat}"[^>]*>)[\\s\\S]*?(</span>)`),
+          (match, open, close) => open + escapeHtml(formatDate(row.processing_date)) + close,
+        );
+      }
+      if (typeof row.lag_days === 'number') {
+        html = html.replace(
+          new RegExp(`(<span\\b[^>]*data-perm-lag="${cat}"[^>]*>)[\\s\\S]*?(</span>)`),
+          (match, open, close) => open + escapeHtml(lagLabel(row)) + close,
+        );
+      }
+    });
+    return html;
+  });
+
+  return { pages };
+}
+
 export function searchWindowText(office) {
   const from = String(office.search_from || '').slice(0, 10);
   const through = String(office.search_through || '').slice(0, 10);

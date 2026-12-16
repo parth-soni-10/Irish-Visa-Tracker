@@ -384,7 +384,7 @@ export function todayPage(data) {
 
     <section id="changes">
       <h2>What changed since the previous report</h2>
-      <p class="small-note">Each office’s newest official file compared with that office’s previous distinct file. New Delhi and Dublin publish cumulative files, so their change is the number of decisions added since the previous file. Abu Dhabi, Abuja and Ankara publish period totals, so their change compares one period with the previous period and can be negative. Beijing publishes snapshots, and a repeated snapshot shows no change.</p>
+      <p class="small-note">Each office’s newest official file compared with that office’s previous distinct file. New Delhi publishes a cumulative file, so its change is the number of decisions added since the previous file. Dublin publishes snapshots, so its change compares the newest snapshot with the previous one; a smaller snapshot is not a removal. Abu Dhabi, Abuja and Ankara publish period totals, so their change compares one period with the previous period and can be negative. Beijing publishes snapshots, and a repeated snapshot shows no change.</p>
       <div class="table-wrap" role="region" aria-label="Change since each office's previous official report" tabindex="0">
         <table class="office-table stack-table">
           <caption>Latest distinct file from each office compared with the one before it, as of ${esc(longDate(today))}</caption>
