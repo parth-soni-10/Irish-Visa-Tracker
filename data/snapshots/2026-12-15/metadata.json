@@ -14,19 +14,19 @@
   ],
   "totals": {
     "offices": 6,
-    "decisions": 62604,
-    "approved": 51985,
-    "refused": 10619,
-    "approval_rate": "83.0%"
+    "decisions": 63059,
+    "approved": 52376,
+    "refused": 10683,
+    "approval_rate": "83.1%"
   },
   "offices": [
     {
       "slug": "new-delhi",
       "name": "New Delhi",
-      "report_date": "2026-12-13",
-      "decisions": 46579,
-      "approved": 38968,
-      "refused": 7611,
+      "report_date": "2026-12-15",
+      "decisions": 47034,
+      "approved": 39359,
+      "refused": 7675,
       "approval_rate": "83.7%",
       "source_url": "https://www.ireland.ie/en/india/newdelhi/services/visas/processing-times-and-decisions/"
     },
