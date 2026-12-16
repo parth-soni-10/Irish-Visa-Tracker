@@ -5085,7 +5085,9 @@ html .sitebar-allpages-grid a:hover { color: var(--bp-cover-ink, #f8fbff); }
   }
   .latest-official-more a,
   .office-directory-more a,
-  .page-nav a {
+  .page-nav a,
+  .tracking-row h4 a,
+  .breadcrumbs a {
     display: inline-flex;
     align-items: center;
     min-height: 44px;
@@ -5527,4 +5529,11 @@ html[data-theme='dark'] #visa-dash .results-table time {
   .when-community-retry { width: 100%; margin-top: 10px; }
   .when-community-pair { grid-template-columns: 1fr; }
   .when-community-card strong { font-size: 1.3rem; }
+}
+/* Keep the home search placeholder whole on a narrow phone without changing
+   the copy; the input text stays at 17px. */
+@media (max-width: 420px) {
+  body.home-page #visa-dash .bp-home-cover .landing-search .searchbar input::placeholder {
+    font-size: 14px;
+  }
 }
