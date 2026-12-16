@@ -402,6 +402,16 @@ test("every negotiated document maps to a Markdown alternate and an HTML file", 
   }
 });
 
+test("robots.txt uses only standard directives and has no Feed lines", async () => {
+  const robots = await read("robots.txt");
+  assert.doesNotMatch(robots, /^\s*Feed:/m);
+  const directives = robots.split(/\r?\n/).map((line) => line.trim())
+    .filter((line) => line && !line.startsWith('#'));
+  for (const line of directives) {
+    assert.match(line, /^(?:User-agent|Allow|Disallow|Sitemap):\s*\S+/, `unexpected robots.txt directive: ${line}`);
+  }
+});
+
 test("retired after-decision Markdown aliases redirect to the merged page", async () => {
   assert.equal(DOCUMENTS.has("/after-approval"), false);
   assert.equal(DOCUMENTS.has("/after-refusal"), false);

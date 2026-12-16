@@ -94,6 +94,23 @@ test('the deploy job derives the CSP module from the deployed artifact', () => {
   assert.match(deploy.slice(0, upload), /--dist \.pages-dist/);
 });
 
+test('report date pages inline the shared CSS and preload the body fonts', () => {
+  const html = fs.readFileSync(new URL('../.pages-dist/reports/new-delhi/2026-11-24.html', import.meta.url), 'utf8');
+  assert.match(html, /<style>[\s\S]*font-family/, 'report date page has its shared CSS inline');
+  for (const face of ['chakra-petch-600', 'ibm-plex-mono-400', 'ibm-plex-sans-var']) {
+    assert.match(
+      html,
+      new RegExp(`<link rel="preload" href="[^"]*${face}[^"]*" as="font" type="font/woff2" crossorigin>`),
+      `report date page preloads ${face}`,
+    );
+  }
+  assert.doesNotMatch(
+    html,
+    /<link[^>]+rel="stylesheet"[^>]+href="\/(?:pages\.css|site-chrome\.css|styles\/blueprint\.css)/,
+    'report date page does not leave a render-blocking shared stylesheet link',
+  );
+});
+
 test('inline style hashes cover only CSS, not unrelated asset versions', () => {
   const build = fs.readFileSync(new URL('../tools/build/deploy-assets.mjs', import.meta.url), 'utf8');
   assert.match(build, /function stripAssetVersion\(css\)[\s\S]*?\?v=/);

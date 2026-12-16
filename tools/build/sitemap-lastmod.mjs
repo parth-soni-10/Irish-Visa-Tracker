@@ -151,19 +151,6 @@ export function buildLastmodMap(assetsRoot = ROOT) {
     map.set('/visa-processing-times', maxDate([stampDate, permitDate]));
   }
 
-  // New traffic-growth pages
-  const editorialLatest = latest || '';
-  const newPages = [
-    '/refusal-reasons',
-    '/wait-times',
-    '/check',
-    '/accuracy',
-    '/seasonal',
-  ];
-  for (const route of newPages) {
-    map.set(route, editorialLatest);
-  }
-
   const monthlyDir = path.join(assetsRoot, 'monthly-report');
   if (latestMonth) map.set(`/monthly-report/${latestMonth}`, latest);
   if (fs.existsSync(monthlyDir)) {
