@@ -744,6 +744,11 @@ time {
      the scrollbar-gutter shift that pushed mobile cover text 7.5px left. */
   padding: var(--bp-cover-pad) max(18px, calc((100vw - 100%) / 2)) clamp(38px, 5vw, 58px);
 }
+/* A merged guide's cover is a card inside the reading column, not the
+   full-bleed hero, so its side padding must not use the viewport inset. */
+.page section > .bp-page-cover {
+  padding-inline: var(--bp-cover-pad);
+}
 .bp-page-cover > h1,
 .bp-page-cover > .page-kicker,
 .bp-page-cover > .page-subhead,
@@ -925,6 +930,19 @@ time {
   background: transparent;
   color: var(--bp-cover-ink);
 }
+/* Headings and notes inside a cover use cover ink, including the latest-list
+   block on office pages and the nested office guides on /refusal-reasons. */
+.bp-page-cover > h2,
+.page .bp-page-cover > h2,
+.bp-page-cover .latest-list > h2 {
+  padding-top: 0;
+  border-top: 0;
+  color: var(--bp-cover-ink);
+}
+.bp-page-cover .latest-list > .small-note { color: var(--bp-cover-muted); }
+.bp-page-cover .latest-list > .small-note a { color: var(--bp-cover-ink); }
+.bp-page-cover .office-freshness-observation { color: var(--bp-cover-muted); }
+.bp-page-cover .office-freshness-warning { color: oklch(84% 0.12 80); }
 .bp-page-cover + * {
   margin-top: 32px !important;
 }
