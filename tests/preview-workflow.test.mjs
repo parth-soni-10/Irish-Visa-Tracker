@@ -165,8 +165,9 @@ test('the Tests workflow keeps two required PR checks and the deep suites', () =
   assert.doesNotMatch(tests, /^\s{2}preview:/m, 'preview deployment belongs in preview.yml');
 
   const testIf = jobBlock('test').split('\n').find((line) => line.trim().startsWith('if:')) || '';
-  assert.match(testIf, /!inputs\.deploy_only/, 'only a data publish may skip the duplicate test job');
-  assert.doesNotMatch(testIf, /github\.event_name/, 'the test job must still run on every event except deploy_only');
+  assert.match(testIf, /!inputs\.deploy_only/, 'a data publish must still skip the duplicate test job');
+  assert.match(testIf, /needs\.changes\.outputs\.data_only != 'true'/, 'a data-only change skips the test suites');
+  assert.doesNotMatch(testIf, /github\.event_name/, 'the test job is not narrowed by event name');
   assert.match(jobBlock('chrome'), /^    if:.*github\.event_name == 'pull_request'/m, 'chrome must remain a PR check');
   assert.match(
     jobBlock('chrome').split('\n').find((line) => line.trim().startsWith('if:')) || '',
@@ -205,7 +206,8 @@ test('the nightly browser suites build the tree their Playwright server serves',
 test('main pushes deploy on the fast test job without repeating browser suites', () => {
   const deploy = jobBlock('deploy');
   const deployIf = deploy.split('\n').find((line) => line.trim().startsWith('if:')) || '';
-  assert.match(deploy, /needs: \[test\]/, 'the main push deploy must need only the fast test job');
+  assert.match(deploy, /needs: \[changes, test, data-sanity\]/, 'the main push deploy must need the code test job or the data sanity job');
+  assert.match(deployIf, /needs\.data-sanity\.result == 'success'/, 'a data-only push deploys after the light check');
   assert.match(deployIf, /github\.event_name == 'push'/, 'a main push must deploy');
   assert.match(deployIf, /github\.event_name == 'workflow_dispatch'/, 'a main dispatch must deploy');
   assert.match(deployIf, /github\.ref == 'refs\/heads\/main'/, 'deploy must stay main-only');
