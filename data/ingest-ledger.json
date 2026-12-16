@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-16T14:00:16.443Z",
+  "generated_at": "2026-12-16T16:09:30.673Z",
   "attempts": [
     {
       "id": "debb4b2a-bb69-49c9-ba35-e23bdc5794f0",
@@ -5862,6 +5862,21 @@
       "stream": "stamp-1g",
       "office": null,
       "attempted_at": "2026-12-16T14:00:16.443Z",
+      "source_url": "https://www.irishimmigration.ie/processing-times-and-decisions/",
+      "artifact_sha256": null,
+      "parser_version": null,
+      "outcome": "skipped",
+      "reason": "no observation for 2026-12-16: the live ISD page is behind a Cloudflare challenge and the newest Internet Archive copy is from 2026-12-15 09:00 UTC, whose rows are already recorded.",
+      "actor": "parth-soni-10",
+      "run_url": null,
+      "report_date": null,
+      "details": null
+    },
+    {
+      "id": "363d1ad1-42ec-44fb-8bd4-eec11ca27b97",
+      "stream": "stamp-1g",
+      "office": null,
+      "attempted_at": "2026-12-16T16:09:30.673Z",
       "source_url": "https://www.irishimmigration.ie/processing-times-and-decisions/",
       "artifact_sha256": null,
       "parser_version": null,
