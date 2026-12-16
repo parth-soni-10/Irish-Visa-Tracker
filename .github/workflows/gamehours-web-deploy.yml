@@ -37,7 +37,7 @@ jobs:
       SUPABASE_SERVICE_KEY: ${{ secrets.GHWEB_SUPABASE_KEY }}
     steps:
       - name: Get the Game Hours web folder
-        uses: actions/checkout@v5
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: parth-soni-10/Game-Data
           ref: ${{ github.event.inputs.sha || github.event.inputs.ref || 'main' }}
