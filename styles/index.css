@@ -324,7 +324,19 @@
         #visa-dash .results-table th, #visa-dash .daily-table th { white-space: nowrap; overflow-wrap: normal; }
         /* Daily summary drill-down: each day's date cell toggles a detail row
            listing the applications behind that day's counts. */
-        #visa-dash .dd-toggle { cursor: pointer; user-select: none; white-space: nowrap; }
+        #visa-dash .dd-toggle {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 0;
+            border: 0;
+            background: transparent;
+            color: inherit;
+            font: inherit;
+            cursor: pointer;
+            user-select: none;
+            white-space: nowrap;
+        }
         #visa-dash .dd-toggle:hover { text-decoration: underline; }
         #visa-dash .dd-caret { display: inline-block; width: 1.3em; color: var(--ink-muted); }
         #visa-dash .dd-row { display: none; }
@@ -634,7 +646,6 @@
         }
         #visa-dash .searchbar input[type=text] {
             border: none;
-            outline: none;
             font-size: 13px;
             line-height: 16px;
             font-weight: 500;
@@ -648,7 +659,6 @@
             border-radius: 0;
         }
         #visa-dash .searchbar input[type=text]:focus {
-            outline: none;
             box-shadow: none;
         }
         #visa-dash input[type=text] {
@@ -664,7 +674,6 @@
         }
         #visa-dash input[type=text]:focus,
         #visa-dash textarea:focus {
-            outline: none;
             border-color: var(--green);
             box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.1);
         }
@@ -747,7 +756,6 @@
         }
         #visa-dash .datefilter input[type=date] {
             border: none;
-            outline: none;
             background: transparent;
             font-size: 13px;
             line-height: 16px;

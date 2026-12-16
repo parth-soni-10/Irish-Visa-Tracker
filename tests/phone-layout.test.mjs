@@ -16,7 +16,7 @@ test('phone chrome: one sticky header, one stamp, four tab links', () => {
   const tabbar = home.match(/<nav class="mobile-tabbar"[\s\S]*?<\/nav>/);
   assert.ok(tabbar, 'the four-item bottom bar is missing');
   const labels = [...tabbar[0].matchAll(/<a\b[^>]*>([^<]+)<\/a>/g)].map((match) => match[1]);
-  assert.deepEqual(labels, ['Today', 'Offices', 'Check case', 'Help']);
+  assert.deepEqual(labels, ['Latest', 'Offices', 'Check case', 'Help']);
 
   const stamp = home.match(/<p class="iv-stamp"[^>]*data-iv-stamp[^>]*>([\s\S]*?)<\/p>/);
   assert.ok(stamp, 'the shared last-updated stamp is missing');

@@ -281,7 +281,7 @@ button.small-note {
   font-size: 14px;
   line-height: 1.45;
 }
-.page .answer-links a { font-weight: 600; color: #065f46 !important; }
+.page .answer-links a { font-weight: 600; color: var(--bp-accent-2); }
 @media (min-width: 640px) {
   .page .answer-links {
     flex-direction: row;
@@ -2058,7 +2058,7 @@ html[data-theme="dark"] .model-card .model-gate { color: #fbbf24; }
 .check-tabs a {
   display: inline-flex;
   align-items: center;
-  min-height: 40px;
+  min-height: 44px;
   padding: 6px 14px;
   border: 1px solid var(--border);
   border-radius: 999px;

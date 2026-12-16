@@ -32,7 +32,7 @@ const SKIP_LINKS = {
 };
 
 const DESKTOP_LINKS = [
-  { href: '/', label: 'Today' },
+  { href: '/', label: 'Latest' },
   { href: '/visa?tab=alerts', label: 'Alerts' },
   { href: '/#offices', label: 'Offices' },
   { href: '/visa-processing-times', label: 'Processing times' },
@@ -306,7 +306,7 @@ function headerLines(page) {
     '    <details class="sitebar-menu">',
     '      <summary aria-label="Open menu"><span class="sitebar-menu-bars" aria-hidden="true"></span><span class="sitebar-menu-label">Menu</span></summary>',
     '      <div class="sitebar-more-panel sitebar-menu-panel">',
-    '        <a href="/">Today</a>',
+    '        <a href="/">Latest</a>',
     '        <a href="/#offices">Offices</a>',
     '        <a href="/check">Check a case</a>',
     '        <a href="/help">Help</a>',
@@ -320,7 +320,7 @@ function headerLines(page) {
     '</header>',
     `${stampMarkup(stamp)}`,
     '<nav class="mobile-tabbar" aria-label="Main">',
-    `  <a href="/"${tab === '/' ? ' aria-current="page"' : ''}>Today</a>`,
+    `  <a href="/"${tab === '/' ? ' aria-current="page"' : ''}>Latest</a>`,
     `  <a href="/#offices"${tab === '/#offices' ? ' aria-current="page"' : ''}>Offices</a>`,
     `  <a href="/check"${tab === '/check' ? ' aria-current="page"' : ''}>Check case</a>`,
     `  <a href="/help"${tab === '/help' ? ' aria-current="page"' : ''}>Help</a>`,
