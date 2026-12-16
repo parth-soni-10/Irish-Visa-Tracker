@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-10T20:07:16.990Z",
+  "generated_at": "2026-12-16T00:41:37.987Z",
   "mode": "live+archive+browser",
   "results": [
     {
@@ -8,8 +8,8 @@
       "live": {
         "ok": true,
         "status": 200,
-        "bytes": 306805,
-        "ms": 199,
+        "bytes": 306824,
+        "ms": 431,
         "challenge": false,
         "markers": true,
         "sample": " <!doctype html> <html lang=\"en\"> <head> <title>Visa Information, times and decisions | Embassy of Ireland, India | Ireland.ie | Ireland."
@@ -21,7 +21,7 @@
       "browser": {
         "ok": true,
         "status": 200,
-        "bytes": 306326,
+        "bytes": 306345,
         "challenge": false,
         "markers": true
       },
@@ -38,7 +38,7 @@
         "ok": true,
         "status": 200,
         "bytes": 301191,
-        "ms": 9,
+        "ms": 14,
         "challenge": false,
         "markers": false,
         "sample": " <!doctype html> <html lang=\"en\"> <head> <title>Visa Decisions and Processing Times | Embassy of Ireland in China | Ireland.ie | Ireland."
@@ -64,13 +64,13 @@
       "office": "dublin",
       "url": "https://www.irishimmigration.ie/visa-decisions/",
       "live": {
-        "ok": true,
-        "status": 200,
-        "bytes": 1740288,
-        "ms": 18015,
+        "ok": false,
+        "status": 403,
+        "bytes": 5580,
+        "ms": 126,
         "challenge": true,
         "markers": false,
-        "sample": "<!DOCTYPE html> <html class=\"avada-html-layout-wide avada-html-header-position-top avada-is-100-percent-template\" lang=\"en-US\" prefix=\"og: http://ogp.me/ns# fb:"
+        "sample": "<!DOCTYPE html><html lang=\"en-US\"><head><title>Just a moment...</title><meta http-equiv=\"Content-Type\" content=\"text/html; charset=UTF-8\"><meta http-equiv=\"X-UA"
       },
       "archive": {
         "ok": false,
@@ -78,9 +78,9 @@
         "markers": false
       },
       "browser": {
-        "ok": true,
-        "status": 200,
-        "bytes": 1755180,
+        "ok": false,
+        "status": 403,
+        "bytes": 6316,
         "challenge": true,
         "markers": false
       },
@@ -96,8 +96,8 @@
       "live": {
         "ok": true,
         "status": 200,
-        "bytes": 282616,
-        "ms": 36,
+        "bytes": 282646,
+        "ms": 11,
         "challenge": false,
         "markers": false,
         "sample": " <!doctype html> <html lang=\"en\"> <head> <title>Visa Decisions | Embassy of Ireland in UAE | Ireland.ie | Ireland.ie</title> "
@@ -109,7 +109,7 @@
       "browser": {
         "ok": true,
         "status": 200,
-        "bytes": 282277,
+        "bytes": 285064,
         "challenge": false,
         "markers": false
       },
@@ -125,7 +125,7 @@
       "live": {
         "ok": true,
         "status": 200,
-        "bytes": 274116,
+        "bytes": 274277,
         "ms": 12,
         "challenge": false,
         "markers": false,
@@ -138,7 +138,7 @@
       "browser": {
         "ok": true,
         "status": 200,
-        "bytes": 273816,
+        "bytes": 273977,
         "challenge": false,
         "markers": false
       },
@@ -154,7 +154,7 @@
       "live": {
         "ok": true,
         "status": 200,
-        "bytes": 286039,
+        "bytes": 286069,
         "ms": 12,
         "challenge": false,
         "markers": false,
@@ -167,7 +167,7 @@
       "browser": {
         "ok": true,
         "status": 200,
-        "bytes": 285664,
+        "bytes": 288453,
         "challenge": false,
         "markers": false
       },
