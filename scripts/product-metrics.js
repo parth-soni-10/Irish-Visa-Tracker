@@ -26,7 +26,7 @@
     if (!data || data.status !== 'ok') {
       box.innerHTML = '<h3>No conversion events exported for this build.</h3>' +
         '<p>The metric is unmeasured, not zero. Export the event table and run ' +
-        '<code>node tools/product-metrics.mjs --input events.json --write</code> to fill this card.</p>';
+        '<code>node tools/data/product-metrics.mjs --input events.json --write</code> to fill this card.</p>';
       return;
     }
     var week = (data.week_over_week && data.week_over_week.rows) || [];

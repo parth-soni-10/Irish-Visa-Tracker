@@ -5,15 +5,10 @@
 
 import fs from 'fs';
 import path from 'path';
-import { createHash } from 'node:crypto';
-import { execSync } from 'child_process';
 import { fileURLToPath } from 'url';
-import { decisionRowsFromFile } from '../../shared/office-decisions.js';
-import { writeFileIfChanged } from './write-json.mjs';
 import { buildSearchFallback } from '../search/build-search-fallback.mjs';
 import { buildSearchPreview } from '../search/build-search-preview.mjs';
 import { buildVisaCompact } from './build-visa-compact.mjs';
-import { splitCssForFirstPaint } from './css-split.mjs';
 import { buildInsightPages } from './insight-pages.mjs';
 import { buildGrowthPages } from './growth-pages.mjs';
 import { buildMonthlyPages } from './monthly-pages.mjs';
@@ -28,30 +23,18 @@ import { injectSurfaceOg } from './surface-og.mjs';
 import { stampInfo, stampMarkup, sitebarDateMarkup } from './site-chrome.mjs';
 import { buildLastmodMap, formatLastmodResult, updateSitemap } from './sitemap-lastmod.mjs';
 import { splitSitemap } from './sitemap-index.mjs';
-import { officeAnalysis, officeAnalysisHtml } from './office-analysis.mjs';
-import { distinctReports } from './report-entries.mjs';
 import { injectDailyRecent } from '../lib/daily-recent.mjs';
-import { loadFreshness, writeFreshness, longDate, checkedStamp, timeHTML, SNAPSHOT_OFFICES } from '../data/freshness.mjs';
-import { deriveOfficeHistory, summarizeDecisions } from '../data/office-history.mjs';
-import { freshnessFooterHTML, freshnessHistoryHTML } from './freshness-ui.mjs';
-import { loadStreamFreshness, reliabilityAsOf } from '../data/reliability.mjs';
-import { injectStreamsSection } from './reliability-ui.mjs';
+import { writeFreshness } from '../data/freshness.mjs';
 import { versionAssets } from './version-assets.mjs';
-import { withInlineStyleHashes } from './csp-headers.mjs';
-import { cspModuleSource, findBlockedInlineStyles, styleHashesInHeaders } from './csp-inline-styles.mjs';
+import { findBlockedInlineStyles, styleHashesInHeaders } from './csp-inline-styles.mjs';
 import { auditDiscovery } from '../qa/audit-discovery.mjs';
-import { officeTitle, officeDescription, compactDate } from './office-seo.mjs';
-import { refusalFigure } from './office-refusal.mjs';
-import { reportSource } from './report-sources.mjs';
 import { wrapPageCoversInDir } from './page-cover.mjs';
-import { transformSync } from 'esbuild';
-import { SITE_ORIGIN, DEFAULT_SITE_ORIGIN } from './site-config.mjs';
+import { SITE_ORIGIN } from './site-config.mjs';
 import { OFFICE_SLUGS } from '../../shared/offices.js';
-
-import { __dirname, args, assetsDir, outDir, rootDir, assetsRootDir, distDir, assetsToCopy, dirsToCopy } from './deploy-config.mjs';
-import { copyFile, copyDir, rewriteSiteOrigin, withSafeAreaViewport, enableSafeAreaViewport, addAsyncImageDecoding, buildCommit, minifyAsset, bundleIndexAssets, INLINE_STYLE_PAGES, INLINE_STYLE_MODULE, CONTENT_BUNDLE_SCRIPTS, bundleContentPageScripts, minifySharedStylesheets, stripAssetVersion, inlineStyleHash, writeInlineStyleHashes, allowInlineStylesInHeaders, OFFICE_PAGE_PATTERN, OFFICE_RECENT_SLUGS, readRecentDecisionRows, writeOfficeRecentDecisions, officeFirstPaintDoc, inlineOfficePageStyles, inlineContentPageStyles, inlineIndexStyles, matchingClose, replaceFields, localDistPath } from './deploy-assets.mjs';
-import { REPORT_HISTORY_LIMIT, HTML_ESCAPES, escapeHtml, officeUpdateLabel, replaceMetaContent, httpUrl, loadReportArchive, summarizeOfficeDecisions, loadOfficeDecisionSummary, buildReportHistory, isWeekday, addDays, reportDateLinks, nextExpectedDate, share, whatChangedHtml, injectLiveSummary, newestPublicationLine, injectNewestPublicationLine, shortDateLabel, staticOfficeImpact, staticFreshnessBannerHTML, injectStaticFreshness, injectHomepageSeo } from './deploy-inject-base.mjs';
-import { injectOfficePages, injectHomeLatestReports, injectHomeOfficeCards, injectProcessingFallbacks, searchWindowText, injectSocialImageAlt, injectLatestReports, statusFreshnessBlocks, injectOfficeFreshness, writeContentDatesModule, injectDailyToday } from './deploy-inject.mjs';
+import { outDir, assetsRootDir, distDir, assetsToCopy, dirsToCopy } from './deploy-config.mjs';
+import { copyFile, copyDir, rewriteSiteOrigin, withSafeAreaViewport, enableSafeAreaViewport, addAsyncImageDecoding, buildCommit, bundleIndexAssets, bundleContentPageScripts, minifySharedStylesheets, writeInlineStyleHashes, allowInlineStylesInHeaders, writeOfficeRecentDecisions, inlineOfficePageStyles, inlineContentPageStyles, inlineIndexStyles } from './deploy-assets.mjs';
+import { injectLiveSummary, newestPublicationLine, injectNewestPublicationLine, staticFreshnessBannerHTML, injectStaticFreshness, injectHomepageSeo } from './deploy-inject-base.mjs';
+import { injectOfficePages, injectHomeLatestReports, injectHomeOfficeCards, injectProcessingFallbacks, injectSocialImageAlt, injectLatestReports, statusFreshnessBlocks, injectOfficeFreshness, writeContentDatesModule, injectDailyToday } from './deploy-inject.mjs';
 export { withSafeAreaViewport } from './deploy-assets.mjs';
 export { injectHomepageSeo, injectLiveSummary, injectNewestPublicationLine, injectStaticFreshness, newestPublicationLine, staticFreshnessBannerHTML } from './deploy-inject-base.mjs';
 export { injectDailyToday, injectHomeLatestReports, injectHomeOfficeCards, injectProcessingFallbacks, injectLatestReports, injectOfficeFreshness, injectOfficePages, statusFreshnessBlocks } from './deploy-inject.mjs';
@@ -72,7 +55,7 @@ async function main() {
   });
   console.log(`Search preview: ${preview.rows} rows (${(preview.bytes / 1024).toFixed(1)} KiB)`);
   // History and Saved download every published row. The compact build of the
-  // same rows is what the tracker fetches; see tools/build-visa-compact.mjs.
+  // same rows is what the tracker fetches; see tools/build/build-visa-compact.mjs.
   const compact = buildVisaCompact({
     dataDir: path.resolve(assetsRootDir, 'data'),
     outFile: path.resolve(assetsRootDir, 'data', 'visa_compact.json'),
@@ -248,19 +231,9 @@ async function main() {
 function injectHreflang({ distDir }) {
   const pages = [
     'index.html',
-    'new-delhi-visa-decisions.html',
-    'beijing-visa-decisions.html',
-    'abu-dhabi-visa-decisions.html',
-    'abuja-visa-decisions.html',
-    'ankara-visa-decisions.html',
-    'dublin-visa-decisions.html',
+    ...OFFICE_SLUGS.map((slug) => `${slug}-visa-decisions.html`),
     'refusal-reasons.html',
-    'refusal-reasons-new-delhi.html',
-    'refusal-reasons-beijing.html',
-    'refusal-reasons-abu-dhabi.html',
-    'refusal-reasons-abuja.html',
-    'refusal-reasons-ankara.html',
-    'refusal-reasons-dublin.html',
+    ...OFFICE_SLUGS.map((slug) => `refusal-reasons-${slug}.html`),
     'wait-times.html',
     'seasonal.html',
   ];
@@ -268,7 +241,6 @@ function injectHreflang({ distDir }) {
     const pagePath = path.resolve(distDir, page);
     if (!fs.existsSync(pagePath)) continue;
     let html = fs.readFileSync(pagePath, 'utf8');
-    if (html.includes('hreflang')) continue;
     const route = '/' + page.replace(/\.html$/, '').replace('index', '');
     const href = `${SITE_ORIGIN}${route}`;
     const hreflangTags = [

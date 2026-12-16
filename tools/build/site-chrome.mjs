@@ -23,6 +23,7 @@ import path from 'node:path';
 import { writeFileIfChanged } from './write-json.mjs';
 import { readStampState } from '../lib/last-updated.mjs';
 import { fileURLToPath } from 'node:url';
+import { OFFICES } from '../../shared/offices.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 
@@ -63,25 +64,11 @@ const FOOTER_GROUPS = [
   },
   {
     title: 'Offices',
-    links: [
-      { href: '/new-delhi-visa-decisions', label: 'New Delhi' },
-      { href: '/beijing-visa-decisions', label: 'Beijing' },
-      { href: '/abu-dhabi-visa-decisions', label: 'Abu Dhabi' },
-      { href: '/abuja-visa-decisions', label: 'Abuja' },
-      { href: '/ankara-visa-decisions', label: 'Ankara' },
-      { href: '/dublin-visa-decisions', label: 'Dublin' },
-    ],
+    links: OFFICES.map((office) => ({ href: office.route, label: office.name })),
   },
   {
     title: 'When will I hear',
-    links: [
-      { href: '/when-will-i-hear-new-delhi', label: 'New Delhi' },
-      { href: '/when-will-i-hear-beijing', label: 'Beijing' },
-      { href: '/when-will-i-hear-abu-dhabi', label: 'Abu Dhabi' },
-      { href: '/when-will-i-hear-abuja', label: 'Abuja' },
-      { href: '/when-will-i-hear-ankara', label: 'Ankara' },
-      { href: '/when-will-i-hear-dublin', label: 'Dublin' },
-    ],
+    links: OFFICES.map((office) => ({ href: `/when-will-i-hear-${office.slug}`, label: office.name })),
   },
   {
     title: 'Help',
@@ -175,12 +162,7 @@ export const PAGES = [
   { file: 'visa.html', route: '/visa', current: '/', skip: 'tracker', noindex: true },
   // Office pages are part of the tracker section, so the primary Tracker
   // link stays current when a reader lands on one from search.
-  { file: 'new-delhi-visa-decisions.html', route: '/new-delhi-visa-decisions', current: '/', skip: 'content' },
-  { file: 'beijing-visa-decisions.html', route: '/beijing-visa-decisions', current: '/', skip: 'content' },
-  { file: 'abu-dhabi-visa-decisions.html', route: '/abu-dhabi-visa-decisions', current: '/', skip: 'content' },
-  { file: 'abuja-visa-decisions.html', route: '/abuja-visa-decisions', current: '/', skip: 'content' },
-  { file: 'ankara-visa-decisions.html', route: '/ankara-visa-decisions', current: '/', skip: 'content' },
-  { file: 'dublin-visa-decisions.html', route: '/dublin-visa-decisions', current: '/', skip: 'content' },
+  ...OFFICES.map((office) => ({ file: office.page, route: office.route, current: '/', skip: 'content' })),
   { file: 'india-visa-decisions.html', route: '/india-visa-decisions', current: '/', skip: 'content' },
   { file: 'nigeria-visa-decisions.html', route: '/nigeria-visa-decisions', current: '/', skip: 'content' },
   { file: 'bangladesh-visa-decisions.html', route: '/bangladesh-visa-decisions', current: '/', skip: 'content' },
@@ -188,12 +170,7 @@ export const PAGES = [
   { file: 'sri-lanka-visa-decisions.html', route: '/sri-lanka-visa-decisions', current: '/', skip: 'content' },
   { file: 'south-africa-visa-decisions.html', route: '/south-africa-visa-decisions', current: '/', skip: 'content' },
   { file: 'approval-list.html', route: '/approval-list', current: '/', skip: 'content' },
-  { file: 'when-will-i-hear-new-delhi.html', route: '/when-will-i-hear-new-delhi', current: '/#offices', skip: 'content' },
-  { file: 'when-will-i-hear-beijing.html', route: '/when-will-i-hear-beijing', current: '/#offices', skip: 'content' },
-  { file: 'when-will-i-hear-abu-dhabi.html', route: '/when-will-i-hear-abu-dhabi', current: '/#offices', skip: 'content' },
-  { file: 'when-will-i-hear-abuja.html', route: '/when-will-i-hear-abuja', current: '/#offices', skip: 'content' },
-  { file: 'when-will-i-hear-ankara.html', route: '/when-will-i-hear-ankara', current: '/#offices', skip: 'content' },
-  { file: 'when-will-i-hear-dublin.html', route: '/when-will-i-hear-dublin', current: '/#offices', skip: 'content' },
+  ...OFFICES.map((office) => ({ file: `when-will-i-hear-${office.slug}.html`, route: `/when-will-i-hear-${office.slug}`, current: '/#offices', skip: 'content' })),
   { file: 'page-index.html', route: '/page-index', current: null, skip: 'content' },
   { file: 'decisions-by-office.html', route: '/decisions-by-office', current: null, skip: 'content' },
   { file: 'about.html', route: '/about', current: '/about', skip: 'content' },

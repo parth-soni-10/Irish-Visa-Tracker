@@ -1,24 +1,7 @@
-import { handleHealthCheck } from "../http/health.js";
-import { handleWaitTimes, WAIT_TIMES_COMPARE_PATH, WAIT_TIMES_PATH, WAIT_TIMES_JSON_PATH } from "../http/_wait-times.js";
-import { getRequestId, logEvent, logRequest, withRequestId } from "../http/monitoring.js";
-import { ensureSchema } from "../data/db-schema.js";
+import { logEvent } from '../http/monitoring.js';
+import { ensureSchema } from '../data/db-schema.js';
 export { ensureSchema };
-import { checkRateLimit, getClientIp } from "../data/rate-limit.js";
-import { NOTIFIABLE_FORMS, notifyFeedback } from "../telegram/feedback-notify.js";
-import { getDb } from "../data/db-guard.js";
-import {
-  DOCUMENTS,
-  MARKDOWN_ALIASES,
-  NOT_ACCEPTABLE_MARKDOWN,
-  OFFICE_MARKDOWN_PATHS,
-  STATUS_MARKDOWN_PATHS,
-  liveOfficeMarkdown,
-  liveStatusMarkdown,
-  markdownResponse,
-  negotiate,
-  notFoundMarkdown,
-} from "../content/_agent-docs.js";
-
+import { NOT_ACCEPTABLE_MARKDOWN, markdownResponse, negotiate, notFoundMarkdown } from '../content/_agent-docs.js';
 import { INLINE_STYLE_SHA256S } from '../http/_csp-inline-style.js';
 import { OFFICE_SLUGS } from '../../../shared/offices.js';
 
@@ -137,7 +120,6 @@ export const LEGACY_REDIRECTS = new Map([
 // The dashboard's data files are written by the GitHub Actions job
 // to the repository root. We serve them from the Pages asset bucket
 // (which is the repo root at build time) so they're at known paths.
-export const REPO_RAW = "https://raw.githubusercontent.com/parth-soni/irish-visa-tracker/main";
 
 // A deployment must be visible on the next request. Never let a browser, a
 // CDN, or a stale service worker reuse a response from an earlier build.
