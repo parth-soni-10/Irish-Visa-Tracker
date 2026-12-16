@@ -1,7 +1,10 @@
 name: Game Hours web deploy
 
-# Temporary helper: builds the Game Hours web site from parth-soni-10/Game-Data
-# and deploys it to the Cloudflare Pages project "gamehours".
+# Builds the Game Hours web site from parth-soni-10/Game-Data and deploys it
+# to the Cloudflare Pages project "gamehours". Pushes to Game-Data main trigger
+# this workflow through Game-Data's Web deploy workflow. A manual dispatch can
+# deploy any Game-Data branch, tag or commit.
+run-name: Deploy Game Hours web ${{ github.event.inputs.sha || github.event.inputs.ref || github.sha }}
 on:
   push:
     branches: [gamehours-deploy]
@@ -11,9 +14,17 @@ on:
         description: 'Game-Data branch or tag to deploy'
         required: false
         default: 'main'
+      sha:
+        description: 'Game-Data commit to deploy (overrides ref)'
+        required: false
+        default: ''
 
 permissions:
   contents: read
+
+concurrency:
+  group: gamehours-web-deploy
+  cancel-in-progress: false
 
 jobs:
   deploy:
@@ -24,13 +35,16 @@ jobs:
       CF_ACCOUNT_ID: aa3d5156a2c1f5099f6c1521a54d6aec
       SUPABASE_URL: ${{ secrets.GHWEB_SUPABASE_URL }}
       SUPABASE_SERVICE_KEY: ${{ secrets.GHWEB_SUPABASE_KEY }}
-      WEB_REF: ${{ github.event.inputs.ref || 'main' }}
     steps:
       - name: Get the Game Hours web folder
-        run: git clone --depth 1 --branch "${WEB_REF:-main}" https://github.com/parth-soni-10/Game-Data.git gd
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: parth-soni-10/Game-Data
+          ref: ${{ github.event.inputs.sha || github.event.inputs.ref || 'main' }}
+          path: gd
 
-      - name: Stamp the service worker from the build
-        run: node "$GITHUB_WORKSPACE/gd/scripts/stamp-sw.mjs"
+      - name: Check the service worker stamp from main
+        run: node "$GITHUB_WORKSPACE/gd/scripts/stamp-sw.mjs" --check
 
       - name: Install Wrangler
         run: |
@@ -84,5 +98,30 @@ jobs:
       - name: Check the live site
         run: |
           set -euo pipefail
-          curl -sS -o /dev/null -w 'home %{http_code}\n' https://gamehours.pages.dev/
-          curl -sS -o /dev/null -w 'counter %{http_code}\n' https://gamehours.pages.dev/api/downloads
+          cd "$GITHUB_WORKSPACE/gd"
+          expected=$(node scripts/stamp-sw.mjs --check | sed -n 's/^sw\.js stamp //p')
+          version=$(sed -n 's/^version = "\([^"]*\)"$/\1/p' Cargo.toml | head -n1)
+          case "$expected" in
+            "$version"-*) ;;
+            *)
+              echo "Build stamp '${expected}' does not start with version '${version}'." >&2
+              exit 1
+              ;;
+          esac
+          echo "Expected live sw.js VERSION: ${expected}"
+          curl -fsS -o /dev/null -w 'home %{http_code}\n' https://gamehours.pages.dev/
+          curl -fsS -o /dev/null -w 'dashboard %{http_code}\n' https://gamehours.pages.dev/dashboard
+          curl -fsS -o /dev/null -w 'counter %{http_code}\n' https://gamehours.pages.dev/api/downloads
+          live=""
+          for attempt in $(seq 1 24); do
+            live=$(curl -fsS "https://gamehours.pages.dev/sw.js?deploy=${GITHUB_RUN_ID}-${attempt}" \
+              | sed -n "s/^const VERSION = '\([^']*\)';$/\1/p" | head -n1 || true)
+            if [ "$live" = "$expected" ]; then
+              echo "Live sw.js VERSION matches main: ${live}"
+              exit 0
+            fi
+            echo "Attempt ${attempt}: live sw.js VERSION is '${live:-missing}', expected '${expected}'."
+            sleep 5
+          done
+          echo "Live sw.js VERSION is '${live:-missing}', expected '${expected}'." >&2
+          exit 1
