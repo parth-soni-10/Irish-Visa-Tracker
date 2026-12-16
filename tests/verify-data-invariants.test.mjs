@@ -45,10 +45,18 @@ test('a corrupt baseline fails even with --write-baseline and is left untouched'
     fs.writeFileSync(baselineFile, '{ not json');
     const before = fs.readFileSync(baselineFile, 'utf8');
     const manifest = JSON.parse(fs.readFileSync(path.join(dir, 'data_manifest.json'), 'utf8'));
+    // PR #542 moved Beijing's report_date to 2026-12-15, after New Delhi's
+    // 2026-12-13 in offices[0]; use the latest report date as "today" so this
+    // test isolates the corrupt baseline.
+    const latestReportDate = manifest.offices
+      .map((office) => office.report_date)
+      .filter((date) => /^\d{4}-\d{2}-\d{2}$/.test(String(date)))
+      .sort()
+      .at(-1);
     const result = verifyDataInvariants({
       dataDir: dir,
       writeBaseline: true,
-      today: manifest.offices[0].report_date,
+      today: latestReportDate,
     });
     assert.equal(result.errors.length, 1, result.errors.join('\n'));
     assert.match(
