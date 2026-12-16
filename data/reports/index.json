@@ -2,6 +2,18 @@
   "offices": {
     "new-delhi": [
       {
+        "report_date": "2026-12-15",
+        "fetched_at": "2026-12-16T08:46:17.161Z",
+        "decisions": 47034,
+        "approved": 39359,
+        "refused": 7675,
+        "source_file": "https://www.ireland.ie/5457/20261215_NDVO_Visa_Decisions.ods",
+        "checksum": "76a8cedef57836bd",
+        "added": 455,
+        "removed": 0,
+        "changed": []
+      },
+      {
         "report_date": "2026-12-13",
         "fetched_at": "2026-12-14T08:46:16.057Z",
         "decisions": 46579,
@@ -300,6 +312,18 @@
       }
     ],
     "beijing": [
+      {
+        "report_date": "2026-12-15",
+        "fetched_at": "2026-12-16T08:46:19.280Z",
+        "decisions": 15263,
+        "approved": 12663,
+        "refused": 2600,
+        "source_file": "https://www.ireland.ie/5456/Visa_decision_list_01_Jan_2026_to_15_Dec_2026.ods",
+        "checksum": "ad14114398cc62ec",
+        "added": 29,
+        "removed": 0,
+        "changed": []
+      },
       {
         "report_date": "2026-12-13",
         "fetched_at": "2026-12-14T08:46:19.144Z",
@@ -965,6 +989,18 @@
       }
     ],
     "ankara": [
+      {
+        "report_date": "2026-12-13",
+        "fetched_at": "2026-12-16T08:46:21.763Z",
+        "decisions": 110,
+        "approved": 88,
+        "refused": 22,
+        "source_file": "https://www.ireland.ie/5453/Ankara_Visa_Decisions_05_December_2026_to_13_December_2026.pdf",
+        "checksum": "b353d5eceea0c72f",
+        "added": 110,
+        "removed": 0,
+        "changed": []
+      },
       {
         "report_date": "2026-12-06",
         "fetched_at": "2026-12-09T11:59:32.054Z",
