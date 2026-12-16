@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-16T08:46:34.310Z",
+  "generated_at": "2026-12-16T17:30:15.568Z",
   "offices": [
     {
       "slug": "new-delhi",
@@ -24,7 +24,7 @@
       "approved": 39359,
       "refused": 7675,
       "corrections": 0,
-      "added": 455
+      "added": 0
     },
     {
       "slug": "beijing",
@@ -49,7 +49,7 @@
       "approved": 12663,
       "refused": 2600,
       "corrections": 0,
-      "added": 29
+      "added": 0
     },
     {
       "slug": "abu-dhabi",
@@ -324,7 +324,7 @@
       "approved": 88,
       "refused": 22,
       "corrections": 0,
-      "added": 110
+      "added": 0
     },
     {
       "slug": "dublin",
@@ -336,7 +336,7 @@
       "as_of": "2026-12-09",
       "fetched_at": "2026-12-09T12:00:33.229Z",
       "status": "error",
-      "note": "HTTP 403 for https://www.irishimmigration.ie/visa-decisions/?_cb=1797410788306; the Internet Archive has no capture of the page; Save Page Now also failed: Save Page Now job spn2-e695f379b5ef1ed10c1116358744d1c2407e0e1a failed (error:no-request; The target server blocks access to https://www.irishimmigration.ie/visa-decisions/. (HTTP status=403)).",
+      "note": "HTTP 403 for https://www.irishimmigration.ie/visa-decisions/?_cb=1797442209752; the Internet Archive has no capture of the page; Save Page Now also failed: Save Page Now job spn2-e695f379b5ef1ed10c1116358744d1c2407e0e1a failed (error:no-request; The target server blocks access to https://www.irishimmigration.ie/visa-decisions/. (HTTP status=403)).",
       "decisions": 10,
       "archive_decisions": 4848,
       "historical_decisions": 4838,

@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-16T08:32:18.991Z",
+  "generated_at": "2026-12-16T16:09:30.673Z",
   "as_of": "2026-12-16",
   "streams": [
     {
@@ -11,9 +11,9 @@
       "expected_runs_per_day": 7,
       "last_success_at": "2026-12-15T04:01:50.000Z",
       "last_verified_at": "2026-12-15T04:01:50.000Z",
-      "last_attempt_at": "2026-12-16T08:32:18.991Z",
+      "last_attempt_at": "2026-12-16T16:09:30.673Z",
       "next_due_at": "2026-12-22T04:01:50.000Z",
-      "age_days": 1,
+      "age_days": 2,
       "stale": false,
       "failure_reason": "no observation for 2026-12-16: the live ISD page is behind a Cloudflare challenge and the newest Internet Archive copy is from 2026-12-15 09:00 UTC, whose rows are already recorded.",
       "last_outcome": "skipped",
@@ -39,7 +39,7 @@
       "last_verified_at": "2026-12-16T01:25:12.000Z",
       "last_attempt_at": "2026-12-16T01:25:24.581Z",
       "next_due_at": "2026-12-17T01:25:24.581Z",
-      "age_days": 0,
+      "age_days": 1,
       "stale": false,
       "failure_reason": "",
       "last_outcome": "success",
@@ -62,7 +62,7 @@
       "last_verified_at": "2026-12-15T03:55:09.496Z",
       "last_attempt_at": "",
       "next_due_at": "2026-12-16T03:55:09.496Z",
-      "age_days": 1,
+      "age_days": 2,
       "stale": false,
       "failure_reason": "",
       "last_outcome": "",
