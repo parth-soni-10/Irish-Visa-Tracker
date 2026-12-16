@@ -16,15 +16,15 @@
       "details": null
     },
     "stamp-1g": {
-      "id": "363d1ad1-42ec-44fb-8bd4-eec11ca27b97",
+      "id": "d227561d-74b6-4aa1-b110-c087bd160339",
       "stream": "stamp-1g",
       "office": null,
-      "attempted_at": "2026-12-16T16:09:30.673Z",
+      "attempted_at": "2026-12-16T18:22:05.730Z",
       "source_url": "https://www.irishimmigration.ie/processing-times-and-decisions/",
       "artifact_sha256": null,
       "parser_version": null,
       "outcome": "skipped",
-      "reason": "no observation for 2026-12-16: the live ISD page is behind a Cloudflare challenge and the newest Internet Archive copy is from 2026-12-15 09:00 UTC, whose rows are already recorded.",
+      "reason": "the live page answered HTTP 403 Cloudflare challenge; the Internet Archive's Save Page Now job spn2-a2a1a26b37a4a6595e02b92436930298382b719c failed (error:no-request; The target server blocks access to https://www.irishimmigration.ie/registering-your-immigration-permission/how-to-renew-your-current-permission/renewing-your-registration-permission-if-you-live-in-the-republic-of-ireland/. (HTTP status=403)). Nothing was written; check the page manually: https://www.irishimmigration.ie/registering-your-immigration-permission/how-to-renew-your-current-permission/renewing-your-registration-permission-if-you-live-in-the-republic-of-ireland/ (1 consecutive day(s) without a verified read)",
       "actor": "parth-soni-10",
       "run_url": null,
       "report_date": null,
