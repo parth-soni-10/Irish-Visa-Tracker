@@ -1,22 +1,10 @@
-import fs from 'node:fs';
-import path from 'node:path';
-import { fileURLToPath } from 'node:url';
-import { PAGES, splice } from './site-chrome.mjs';
-import { SITE_ORIGIN } from './site-config.mjs';
-import { loadFreshness, SNAPSHOT_OFFICES, timeHTML } from '../data/freshness.mjs';
-import { expectedAfter, expectedDate } from '../../shared/publication-schedule.js';
+import { SNAPSHOT_OFFICES, timeHTML } from '../data/freshness.mjs';
 import { longDate } from '../../shared/dates.js';
-import { freshnessFooterHTML, freshnessHistoryHTML } from './freshness-ui.mjs';
-import { OFFICE_SERIES_KIND } from './office-analysis.mjs';
 import { reportSource } from './report-sources.mjs';
 import { breadcrumbNav } from './breadcrumbs.mjs';
-import { fragmentBody } from './merge-pages.mjs';
 import { distinctReports } from './report-entries.mjs';
 import { DATE_PAGE_ROBOTS } from './date-page-policy.mjs';
-import { OFFICE_SLUGS, WEEKLY_OFFICE_SLUGS } from '../../shared/offices.js';
-
-import { ROOT, SITE, MONTHS, WEEKDAYS, OFFICE_ORDER, OFFICE_META, CONTENT_PAGES, CSV_HEADER, readJson, loadInsightData, canonicalFreshness, publicationDateCopy, officeEntries, reportHistory, latestStats, monthlyVolume, newDelhiFileGrowth, reportArchiveStats, pct, num, shortDate, weekdayDate, HTML_ESCAPES, esc, csvCell, csv, shell, svgBarChart, barList, wilsonInterval, approvalRows, approvalChart, approvalBars, volumeRows, volumeChart, volumeBars, firstMonthLabel } from './insight-data.mjs';
-import { studyPage, dublinNow, todayOfficeAnchor, todayPage, schedulePage, dataPage, pressPage } from './insight-pages-core.mjs';
+import { SITE, OFFICE_ORDER, CONTENT_PAGES, canonicalFreshness, officeEntries, reportHistory, latestStats, reportArchiveStats, pct, num, shortDate, esc, csv, shell } from './insight-data.mjs';
 
 export function badgeAlt(office) {
   return `${office.name}: ${num(office.decisions)} decisions in the latest official file, ${longDate(office.report_date)}`;

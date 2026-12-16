@@ -1,20 +1,9 @@
-import fs from 'node:fs';
-import path from 'node:path';
-import { fileURLToPath } from 'node:url';
-import { PAGES, splice } from './site-chrome.mjs';
-import { SITE_ORIGIN } from './site-config.mjs';
-import { loadFreshness, SNAPSHOT_OFFICES, timeHTML } from '../data/freshness.mjs';
+import { timeHTML } from '../data/freshness.mjs';
 import { expectedAfter, expectedDate } from '../../shared/publication-schedule.js';
 import { longDate } from '../../shared/dates.js';
-import { freshnessFooterHTML, freshnessHistoryHTML } from './freshness-ui.mjs';
-import { OFFICE_SERIES_KIND } from './office-analysis.mjs';
 import { reportSource } from './report-sources.mjs';
-import { breadcrumbNav } from './breadcrumbs.mjs';
-import { fragmentBody } from './merge-pages.mjs';
 import { distinctReports } from './report-entries.mjs';
-import { OFFICE_SLUGS, WEEKLY_OFFICE_SLUGS } from '../../shared/offices.js';
-
-import { ROOT, SITE, MONTHS, WEEKDAYS, OFFICE_ORDER, OFFICE_META, CONTENT_PAGES, CSV_HEADER, readJson, loadInsightData, canonicalFreshness, publicationDateCopy, officeEntries, reportHistory, latestStats, monthlyVolume, newDelhiFileGrowth, reportArchiveStats, pct, num, shortDate, weekdayDate, HTML_ESCAPES, esc, csvCell, csv, shell, svgBarChart, barList, wilsonInterval, approvalRows, approvalChart, approvalBars, volumeRows, volumeChart, volumeBars, firstMonthLabel } from './insight-data.mjs';
+import { SITE, CONTENT_PAGES, canonicalFreshness, publicationDateCopy, officeEntries, reportHistory, latestStats, monthlyVolume, newDelhiFileGrowth, reportArchiveStats, pct, num, shortDate, weekdayDate, esc, shell, wilsonInterval, approvalChart, approvalBars, volumeBars, firstMonthLabel } from './insight-data.mjs';
 
 export function studyPage(data) {
   const stats = latestStats(data);
