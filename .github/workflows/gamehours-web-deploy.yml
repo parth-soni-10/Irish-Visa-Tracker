@@ -46,6 +46,9 @@ jobs:
       - name: Check the service worker stamp from main
         run: node "$GITHUB_WORKSPACE/gd/scripts/stamp-sw.mjs" --check
 
+      - name: Check the live database schema
+        run: node "$GITHUB_WORKSPACE/gd/scripts/check-supabase-schema.mjs"
+
       - name: Install Wrangler
         run: |
           set -euo pipefail
