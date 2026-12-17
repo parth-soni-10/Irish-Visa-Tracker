@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-17T08:31:04.452Z",
+  "generated_at": "2026-12-17T09:21:42.866Z",
   "as_of": "2026-12-17",
   "streams": [
     {
@@ -11,7 +11,7 @@
       "expected_runs_per_day": 7,
       "last_success_at": "2026-12-15T04:01:50.000Z",
       "last_verified_at": "2026-12-15T04:01:50.000Z",
-      "last_attempt_at": "2026-12-17T08:26:44.025Z",
+      "last_attempt_at": "2026-12-17T09:21:42.866Z",
       "next_due_at": "2026-12-22T04:01:50.000Z",
       "age_days": 2,
       "stale": false,
@@ -35,11 +35,11 @@
       "status_tone": "",
       "cadence_days": 1,
       "expected_runs_per_day": 4,
-      "last_success_at": "2026-12-17T08:31:04.452Z",
-      "last_verified_at": "2026-12-17T08:30:47.000Z",
-      "last_attempt_at": "2026-12-17T08:31:04.452Z",
-      "next_due_at": "2026-12-18T08:31:04.452Z",
-      "age_days": 0,
+      "last_success_at": "2026-12-16T01:25:24.581Z",
+      "last_verified_at": "2026-12-16T01:25:12.000Z",
+      "last_attempt_at": "2026-12-16T01:25:24.581Z",
+      "next_due_at": "2026-12-17T01:25:24.581Z",
+      "age_days": 1,
       "stale": false,
       "failure_reason": "",
       "last_outcome": "success",
