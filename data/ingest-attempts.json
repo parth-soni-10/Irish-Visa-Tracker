@@ -16,15 +16,15 @@
       "details": null
     },
     "stamp-1g": {
-      "id": "8b793ed9-098d-4737-9c10-b9725c3803f6",
+      "id": "07e10ec3-52fc-4881-9ae1-1976e9fec9a6",
       "stream": "stamp-1g",
       "office": null,
-      "attempted_at": "2026-12-17T21:29:50.103Z",
+      "attempted_at": "2026-12-17T21:59:06.938Z",
       "source_url": "https://www.irishimmigration.ie/processing-times-and-decisions/",
       "artifact_sha256": null,
       "parser_version": null,
       "outcome": "skipped",
-      "reason": "the live page answered HTTP 403 Cloudflare challenge; the Internet Archive's Save Page Now job spn2-a2a1a26b37a4a6595e02b92436930298382b719c failed (error:no-request; The target server blocks access to https://www.irishimmigration.ie/registering-your-immigration-permission/how-to-renew-your-current-permission/renewing-your-registration-permission-if-you-live-in-the-republic-of-ireland/. (HTTP status=403)). Nothing was written; check the page manually: https://www.irishimmigration.ie/registering-your-immigration-permission/how-to-renew-your-current-permission/renewing-your-registration-permission-if-you-live-in-the-republic-of-ireland/ (2 consecutive day(s) without a verified read)",
+      "reason": "the live page answered HTTP 403 Cloudflare challenge; the Internet Archive refused Save Page Now with HTTP 429 (429 Too Many Requests Too many requests Your request is being blocked because our system has flagged it as suspected abusive bot traffic that is degrading the performance of the Wayback Machine. We recognize this might be a false positive d). Nothing was written; check the page manually: https://www.irishimmigration.ie/registering-your-immigration-permission/how-to-renew-your-current-permission/renewing-your-registration-permission-if-you-live-in-the-republic-of-ireland/ (2 consecutive day(s) without a verified read)",
       "actor": "parth-soni-10",
       "run_url": null,
       "report_date": null,
