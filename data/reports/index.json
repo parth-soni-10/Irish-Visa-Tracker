@@ -615,6 +615,18 @@
     ],
     "abuja": [
       {
+        "report_date": "2026-12-13",
+        "fetched_at": "2026-12-17T21:54:18.172Z",
+        "decisions": 261,
+        "approved": 105,
+        "refused": 156,
+        "source_file": "https://www.ireland.ie/5455/Abuja_Visa_Decisions_07_December_to_13_December_2026.pdf",
+        "checksum": "95efebce801bc42b",
+        "added": 226,
+        "removed": 0,
+        "changed": []
+      },
+      {
         "report_date": "2026-12-06",
         "fetched_at": "2026-12-08T13:25:22.765Z",
         "decisions": 420,
