@@ -2,11 +2,13 @@
 /**
  * Split the built sitemap into page families.
  *
- * One 130-URL sitemap cannot show which family is failing: a report permalink
+ * One flat sitemap cannot show which family is failing: a report permalink
  * and a trust page look the same in Search Console and Bing diagnostics. The
  * build still assembles one urlset (every generator appends to it), then this
- * module writes four family sitemaps and a sitemap index at /sitemap.xml, so
- * "office pages are indexed, report permalinks are not" is visible per family.
+ * module writes the non-empty family sitemaps and a sitemap index at
+ * /sitemap.xml, so "office pages are indexed, report permalinks are not" is
+ * visible per family. Dated pages are noindex, so the reports family is empty
+ * and omitted until a report URL is publishable again.
  *
  * The index stays the single URL in robots.txt, so nothing else has to change.
  */
@@ -90,8 +92,9 @@ ${blocks.join('\n')}
 }
 
 /**
- * Rewrite `<distDir>/sitemap.xml` as an index plus four family sitemaps.
- * An already-split file is left alone, so the function is safe to rerun.
+ * Rewrite `<distDir>/sitemap.xml` as an index plus the non-empty family
+ * sitemaps. An already-split file is left alone, so the function is safe to
+ * rerun.
  */
 export function splitSitemap(distDir, { siteOrigin = SITE_ORIGIN } = {}) {
   const file = path.resolve(distDir, 'sitemap.xml');
