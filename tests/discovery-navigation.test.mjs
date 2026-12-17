@@ -103,6 +103,7 @@ test("the rendered homepage keeps task-first links after hydration (+1 more)", a
   // /reports/ankara/2026-12-13 and /reports/beijing/2026-12-15), PR #552
   // added /reports/new-delhi/2026-12-15, and PR #583 added
   // /decisions/2026-12-16 and /reports/new-delhi/2026-12-16.
-  assert.equal(result.datePages, 131, 'the audit did not read every dated page');
+  // Includes /reports/abuja/2026-12-13, the 13 December 2026 Abuja report.
+  assert.equal(result.datePages, 132, 'the audit did not read every dated page');
 })();
 });
