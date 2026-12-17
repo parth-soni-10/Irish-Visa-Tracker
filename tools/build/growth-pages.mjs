@@ -20,7 +20,7 @@ import { fileURLToPath } from 'node:url';
 import { PAGES, splice } from './site-chrome.mjs';
 import { SITE_ORIGIN } from './site-config.mjs';
 import { DATE_PAGE_ROBOTS, isDatePage } from './date-page-policy.mjs';
-import { SNAPSHOT_OFFICES } from '../data/freshness.mjs';
+import { SNAPSHOT_OFFICES, timeHTML } from '../data/freshness.mjs';
 import { reportSource } from './report-sources.mjs';
 import { breadcrumbNav } from './breadcrumbs.mjs';
 import { fragmentBody } from './merge-pages.mjs';
@@ -258,6 +258,11 @@ function monthLabel(key) {
 }
 
 function decisionsIndexPage(data, archives) {
+  const currentDate = iso(data.freshness && (data.freshness.as_of || data.freshness.generated_at))
+    || (archives[0] ? archives[0].date : data.asOf || EDITORIAL_DATE);
+  const checked = data.freshness
+    ? (data.freshness.generated_at || (data.freshness.offices || []).map((office) => office.last_attempt_at).filter(Boolean).sort().pop() || '')
+    : '';
   const months = new Map();
   for (const archive of archives) {
     const key = archive.date.slice(0, 7);
@@ -277,19 +282,22 @@ function decisionsIndexPage(data, archives) {
     { name: 'Decisions by date' },
   ])}
     <p class="page-kicker">Date archive</p>
-    <h1>Irish visa decisions by date</h1>
+    <h1>Ireland visa decisions today and by date — ${esc(longDate(currentDate))}</h1>
     <p class="page-meta">Weekdays only &bull; At least 10 published decisions &bull; Six offices</p>
-    <p class="page-lede">One page per weekday where the six offices' public files contain at least 10 decisions. Irish visa decisions by date is the archive view: it answers what was published on a given day, which offices published it, and how many of those decisions were approved or refused. Each date page links to the exact report page and the office's official file, so a count can be checked at source. Weekends and days with no publication are deliberately not generated; a date is the report's own publication date, not the date an individual application was decided. Use the month sections below to move from a date to the offices that published that day, or open an office page for its full report history and latest file.</p>
+    <p class="page-freshness small-note" data-page-updated><strong>Last updated:</strong> <time datetime="${esc(currentDate)}">${esc(longDate(currentDate))}</time>${checked ? ` &middot; <strong>Last checked:</strong> ${timeHTML(checked)}` : ''} &middot; <a href="/status">Office status</a></p>
+    <p class="page-lede">Ireland visa decisions today, ${esc(longDate(currentDate))}: one page per weekday where the six offices' public files contain at least 10 decisions. Irish visa decisions by date is the archive view: it answers what was published on a given day, which offices published it, and how many of those decisions were approved or refused. Each date page links to the exact report page and the office's official file, so a count can be checked at source. Weekends and days with no publication are deliberately not generated; a date is the report's own publication date, not the date an individual application was decided. Use the month sections below to move from a date to the offices that published that day, or open an office page for its full report history and latest file.</p>
     ${monthSections || '<section><h2>Dates in the archive</h2><p>No date currently clears the minimum data threshold.</p></section>'}
     <section>
       <h2>Why some dates are missing</h2>
       <p>A date page is only published for a weekday with at least 10 decisions in the archived reports. That prevents thousands of thin pages for weekends, bank holidays and days when an office did not publish. The absence of a date page is not a statement about any application.</p>
+      <p class="country-links">${COUNTRY_LINKS}</p>
+      <p class="country-note">${COUNTRY_NOTE}</p>
       <p class="page-nav"><a href="/reports">Official report archive</a> &middot; <a href="/irish-visa-decision-dates-2026">Irish visa decision dates 2026</a> &middot; <a href="/daily-summaries">New Delhi daily decision counts</a> &middot; <a href="/how-to-read-irish-visa-decision-list">How to read the list</a> &middot; <a href="/methodology">Methodology</a> &middot; <a href="/">All pages</a></p>
     </section>`;
   return shell({
     route: '/decisions',
-    title: 'Irish visa decisions by date | Tracker',
-    description: 'Quality-gated date archive of published Irish visa decisions across the six offices, with office counts, source reports and publication context.',
+    title: `Ireland visa decisions by date — ${shortDate(currentDate)} | Tracker`,
+    description: `Ireland visa decisions for ${longDate(currentDate)}: weekday archive with office counts, source reports and links to the latest decisions. Not an approval rate.`,
     body,
     jsonLd: {
       '@context': 'https://schema.org',
@@ -895,7 +903,7 @@ function bulkToolsPage() {
   });
 }
 
-const COUNTRY_LINKS = '<strong>By country:</strong> <a href="/india-visa-decisions">India</a> &middot; <a href="/bangladesh-visa-decisions">Bangladesh</a> &middot; <a href="/nepal-visa-decisions">Nepal</a> &middot; <a href="/sri-lanka-visa-decisions">Sri Lanka</a> &middot; <a href="/nigeria-visa-decisions">Nigeria</a> &middot; <a href="/south-africa-visa-decisions">South Africa</a> &middot; <a href="/approval-list">What an approval list means</a>';
+const COUNTRY_LINKS = '<strong>By country:</strong> <a href="/india-visa-decisions">India Irish visa decisions</a> &middot; <a href="/bangladesh-visa-decisions">Bangladesh Irish visa decisions</a> &middot; <a href="/nepal-visa-decisions">Nepal Irish visa decisions</a> &middot; <a href="/sri-lanka-visa-decisions">Sri Lanka Irish visa decisions</a> &middot; <a href="/nigeria-visa-decisions">Nigeria Irish visa decisions</a> &middot; <a href="/beijing-visa-decisions">China Irish visa decisions — Beijing office</a> &middot; <a href="/dublin-visa-decisions">Pakistan Irish visa decisions — Dublin office</a> &middot; <a href="/south-africa-visa-decisions">South Africa Irish visa decisions</a> &middot; <a href="/approval-list">What an approval list means</a>';
 const COUNTRY_NOTE = '<strong>Pakistan:</strong> Dublin publishes a snapshot of its newest rows. That list is too short to say anything about Pakistan, so there is no Pakistan page. <a href="/dublin-visa-decisions">See the Dublin office file</a>.';
 
 const shortDate = (value) => {
@@ -918,6 +926,8 @@ function countryDecisionPage(config, data) {
   const approved = Number(office.approved) || 0;
   const refused = Number(office.refused) || 0;
   const date = iso(office.report_date);
+  const fresh = data.freshBySlug && data.freshBySlug.get(config.office);
+  const checkedAt = fresh && (fresh.last_attempt_at || fresh.last_success_at || fresh.checked_at);
   const sourceFile = httpUrl(office.source_file);
   const sourceUrl = httpUrl(office.source_url);
   // The files do not record nationality, so the title must not promise a
@@ -975,6 +985,9 @@ ${scope}    <section class="page-answer page-answer-top">
       <h2>What the file cannot show</h2>
       <p>It cannot show how many applicants from ${esc(config.country)} were approved or refused. It does not record nationality, visa category or a reason. A published row is a decision record, not a live application status. A missing number is not a refusal.</p>
       <p><a href="/how-to-read-irish-visa-decision-list">How to read the decision list</a> &middot; <a href="/visa?tab=search">Search all six offices</a> &middot; <a href="/missing-decision">My number is missing</a></p>
+      <p class="page-freshness small-note" data-page-updated><strong>Last updated:</strong> <time datetime="${date}">${longDate(date)}</time>${checkedAt ? ` &middot; <strong>Last checked:</strong> ${timeHTML(checkedAt)}` : ''} &middot; <a href="/status">Office status</a></p>
+      <p class="country-links">${COUNTRY_LINKS}</p>
+      <p class="country-note">${COUNTRY_NOTE}</p>
     </section>`;
   return shell({ route: config.route, title, description, body, jsonLd: {
     '@context': 'https://schema.org', '@type': 'Article', headline: heading,

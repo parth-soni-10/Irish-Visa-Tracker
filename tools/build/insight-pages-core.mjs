@@ -351,6 +351,16 @@ export function todayPage(data) {
     <p class="small-note"><strong>Office decision pages:</strong>
       ${fresh.map((office) => `<a href="/${esc(office.slug)}-visa-decisions">${esc(todayOfficeAnchor(office))}</a>`).join(' · ')}
     </p>
+    <p class="small-note"><strong>By country:</strong>
+      <a href="/india-visa-decisions">India Irish visa decisions</a> ·
+      <a href="/bangladesh-visa-decisions">Bangladesh Irish visa decisions</a> ·
+      <a href="/nepal-visa-decisions">Nepal Irish visa decisions</a> ·
+      <a href="/sri-lanka-visa-decisions">Sri Lanka Irish visa decisions</a> ·
+      <a href="/nigeria-visa-decisions">Nigeria Irish visa decisions</a> ·
+      <a href="/beijing-visa-decisions">China Irish visa decisions — Beijing office</a> ·
+      <a href="/dublin-visa-decisions">Pakistan Irish visa decisions — Dublin office</a> ·
+      <a href="/south-africa-visa-decisions">South Africa Irish visa decisions</a>
+    </p>
 
     <p class="page-nav"><strong>Daily cross-office views:</strong>
       <a href="/decisions">All dates</a> &middot;

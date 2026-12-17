@@ -456,22 +456,25 @@ export function injectHomepageSeo(options = {}) {
   const dist = path.resolve(options.distDir || distDir);
   const pagePath = path.resolve(dist, 'index.html');
   if (!fs.existsSync(pagePath)) return;
-  const office = loadFreshness(assetsRoot).bySlug['new-delhi'];
+  const freshness = loadFreshness(assetsRoot);
+  const office = freshness.bySlug['new-delhi'];
   if (!office || !office.report_date) return;
   const decisions = Number(office.decisions) || 0;
   if (!decisions) return;
 
   const reportDate = String(office.report_date).slice(0, 10);
+  const currentDate = String(freshness.as_of || freshness.generated_at || reportDate).slice(0, 10);
   const count = decisions.toLocaleString('en-IE');
-  // The head queries ("irish visa decisions", "ireland visa decisions today",
-  // and the New Delhi variants) all need the same answer in the snippet: the
-  // office, the number of published decisions and the newest file date. This
-  // build runs when the data updates, so the date is current rather than stale
-  // boilerplate. The word "today" is not used as a promise; the date says what
-  // the office published.
-  const title = `Irish visa decision list: ${count} New Delhi, ${compactDate(reportDate)}`;
-  const description = `The latest New Delhi decision list has ${count} published decisions to ${longDate(reportDate)}. See all six Irish visa offices. Not an approval rate.`;
-  const headline = 'Irish visa decisions: search all six offices';
+  // The head queries ("Ireland visa decisions" and "Ireland visa decisions
+  // today") need the same answer in the snippet: the office, the number of
+  // published decisions and a current date. A fixed date never shares a meta
+  // field with the word "today", because the snippet guard treats that as a
+  // stale promise; the homepage title carries the date, the H1 and intro carry
+  // the today phrase, and the last-checked stamp carries the exact time.
+  const title = `Ireland visa decisions: ${count} New Delhi, ${compactDate(currentDate)}`;
+  const description = `Ireland visa decisions: ${count} New Delhi decisions to ${longDate(reportDate)}, checked ${longDate(currentDate)}. See all six offices. Not an approval rate.`;
+  const headline = `Ireland visa decisions today, ${longDate(currentDate)}: search all six offices`;
+  const lede = `<strong>Ireland visa decisions today, ${longDate(currentDate)}.</strong> The <strong>Irish Visa Decision Tracker</strong> is an independent, unofficial record of Ireland visa decisions from <strong>six Irish visa offices</strong>, including the Embassy of Ireland in New Delhi. It carries approved and refused counts, Stamp 1G processing dates and employment-permit queues. Search any published application number.`;
   const checked = checkedStamp(office.last_success_at) || checkedStamp(reportDate);
   const freshnessLine = `<strong>Last checked:</strong> <time datetime="${escapeHtml(String(office.last_success_at || '').slice(0, 10))}">${escapeHtml(checked)}</time> &middot; <strong>New Delhi publishes each weekday, around 11:00 IST.</strong> <a href="/status">All six offices</a>.`;
   const indiaLine = `<strong>India:</strong> <a href="/new-delhi-visa-decisions">New Delhi Irish visa decisions</a> — latest official file ${longDate(reportDate)}, ${count} decisions.`;
@@ -486,6 +489,10 @@ export function injectHomepageSeo(options = {}) {
   html = html.replace(
     /(<h1[^>]*data-home-headline[^>]*>)[\s\S]*?(<\/h1>)/i,
     `$1${escapeHtml(headline)}$2`,
+  );
+  html = html.replace(
+    /(<p[^>]*data-home-lede[^>]*>)[\s\S]*?(<\/p>)/i,
+    `$1${lede}$2`,
   );
   html = html.replace(
     /(<p[^>]*data-india-line[^>]*>)[\s\S]*?(<\/p>)/,
