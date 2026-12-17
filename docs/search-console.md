@@ -11,7 +11,7 @@ Read from the Search Console API rather than the CSV export.
 | --- | --- |
 | Clicks / impressions, 5 Nov – 2 Dec | 278 / 7,534 (CTR 3.7%, average position 9.5) |
 | Pages receiving impressions | 3: `/` (268 clicks), `/data-study` (10), `/reports/beijing/2026-11-22` (0) |
-| Sitemaps submitted | 5, all `isPending`, 0 errors, 0 warnings |
+| Sitemaps submitted (4 December) | 5, all `isPending`, 0 errors, 0 warnings |
 | Indexed, of the seven core URLs inspected | 2: `/` and `/dublin-visa-decisions` |
 | Priority sample indexed | 3 of 18 on 4 December 2026 (`/`, `/data-study`, `/dublin-visa-decisions`); the 28 November snapshot was 2 of 18 (11%) |
 
@@ -394,22 +394,28 @@ property yet:
 
 ## Split sitemaps (per-family diagnostics)
 
-The build still assembles one URL list, then `tools/build/sitemap-index.mjs` writes four
-family sitemaps and turns `/sitemap.xml` into a sitemap index:
+The build still assembles one URL list, then `tools/build/sitemap-index.mjs` splits it
+into family sitemaps and turns `/sitemap.xml` into a sitemap index. Empty families
+are omitted, so the live index currently has three children and **57 URLs**:
 
-| File | Contents |
-| --- | --- |
-| `/sitemap-pages.xml` | trust, guide, data and tool pages |
-| `/sitemap-offices.xml` | the six office pages and their report indexes |
-| `/sitemap-reports.xml` | dated report permalinks |
-| `/sitemap-decisions.xml` | `/decisions`, date pages and monthly archives |
+| File | Contents | Current status |
+| --- | --- | --- |
+| `/sitemap-pages.xml` | trust, guide, data and tool pages | published (30 URLs) |
+| `/sitemap-offices.xml` | the six office pages and their report indexes | published (25 URLs) |
+| `/sitemap-decisions.xml` | `/decisions` and `/monthly-report` | published (2 URLs) |
+| `/sitemap-reports.xml` | dated report permalinks | not published; `/sitemap-reports.xml` redirects to `/sitemap.xml` |
+
+Dated pages (`/decisions/<date>`, `/reports/<office>/<date>` and
+`/monthly-report/<year>-<month>`) are `noindex, follow` and are not in the sitemap,
+so the reports family is empty and omitted. The old flat `/sitemap.xml` URL still
+lists every published page.
 
 robots.txt still names `/sitemap.xml`; a sitemap index is a valid target. In
 Search Console, submit the index once, then read **Sitemaps → the child file**
 for the family you care about. Bing Webmaster shows the same split under
 Sitemaps.
 
-Why it matters: 130 URLs in one file make "office pages indexed, report
+Why it matters: one flat file makes "office pages indexed, report
 permalinks ignored" invisible. With the split, the family totals are the
 diagnostic. It does not by itself make Google crawl anything; links and content
 do that.

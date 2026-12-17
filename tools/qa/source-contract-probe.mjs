@@ -24,8 +24,8 @@ import {
 } from '../data/scrape-embassies.mjs';
 import { writeJSONIfChanged } from '../build/write-json.mjs';
 
-const ROOT = path.resolve(
-  process.env.SOURCE_CONTRACT_ROOT || path.dirname(fileURLToPath(import.meta.url)) + '/..'
+export const ROOT = path.resolve(
+  process.env.SOURCE_CONTRACT_ROOT || path.join(path.dirname(fileURLToPath(import.meta.url)), '../..')
 );
 const DATA = path.join(ROOT, 'data');
 const CONTRACT_FILE = path.join(DATA, 'source-contracts.json');
