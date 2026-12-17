@@ -737,7 +737,9 @@ function findLatestFileLink($, pageUrl, kind) {
  * text-layer PDFs, and OCR over several candidates would cost minutes.
  */
 async function probeNewestPdf($, pageUrl, firstLink, firstBuffer, fetchFile, slug) {
-  const candidates = fileLinks($, pageUrl, /\.pdf(\?|$)/i).slice(0, 3);
+  // Read every PDF candidate on the page. Abuja lists five weekly reports and
+  // published the newest one last, so a fixed first-three window missed it.
+  const candidates = fileLinks($, pageUrl, /\.pdf(\?|$)/i);
   if (candidates.length < 2) return null;
   let best = null;
   for (const candidate of candidates) {

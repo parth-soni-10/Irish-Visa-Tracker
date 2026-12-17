@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-17T13:40:26.239Z",
+  "generated_at": "2026-12-17T21:54:20.586Z",
   "offices": [
     {
       "slug": "new-delhi",
@@ -132,20 +132,24 @@
       "slug": "abuja",
       "name": "Abuja",
       "source_url": "https://www.ireland.ie/en/nigeria/abuja/services/visas/weekly-decision-reports/",
-      "source_file": "https://www.ireland.ie/5436/ApplicationDecisionReport_22.11to06.12.pdf",
+      "source_file": "https://www.ireland.ie/5455/Abuja_Visa_Decisions_07_December_to_13_December_2026.pdf",
       "source_name": "Embassy of Ireland, Abuja",
-      "report_date": "2026-12-06",
-      "as_of": "2026-12-08",
-      "fetched_at": "2026-12-08T13:25:22.765Z",
+      "report_date": "2026-12-13",
+      "as_of": "2026-12-17",
+      "fetched_at": "2026-12-17T21:54:18.172Z",
       "status": "official",
       "note": null,
-      "decisions": 420,
-      "archive_decisions": 2989,
-      "historical_decisions": 2569,
+      "decisions": 261,
+      "archive_decisions": 3215,
+      "historical_decisions": 2954,
       "archive_reports": [
         {
+          "report_date": "2026-12-13",
+          "decisions": 261
+        },
+        {
           "report_date": "2026-12-06",
-          "decisions": 420
+          "decisions": 387
         },
         {
           "report_date": "2026-11-21",
@@ -209,7 +213,7 @@
         },
         {
           "report_date": "2026-07-19",
-          "decisions": 104
+          "decisions": 103
         },
         {
           "report_date": "2026-06-07",
@@ -229,7 +233,7 @@
         },
         {
           "report_date": "2026-04-26",
-          "decisions": 169
+          "decisions": 168
         },
         {
           "report_date": "2026-04-19",
@@ -264,10 +268,10 @@
           "decisions": 43
         }
       ],
-      "approved": 106,
-      "refused": 314,
+      "approved": 105,
+      "refused": 156,
       "corrections": 0,
-      "added": 0
+      "added": 226
     },
     {
       "slug": "ankara",

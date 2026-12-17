@@ -246,6 +246,37 @@ test('Abuja picks a later week even when it is not the first link', async () => 
   }
 });
 
+test('Abuja picks the newest report when it is the fifth link on the page', async () => {
+  const state = setup();
+  const older = [
+    ['/5436/old_22_11_to_29_11.pdf', 'Abuja Visa Decisions 22 November to 29 November 2026', '22/11/2026', '29/11/2026'],
+    ['/5382/old_15_11_to_21_11.pdf', 'Abuja Visa Decisions 15 November to 21 November 2026', '15/11/2026', '21/11/2026'],
+    ['/5381/old_08_11_to_14_11.pdf', 'Abuja Visa Decisions 08 November to 14 November 2026', '08/11/2026', '14/11/2026'],
+    ['/5340/old_01_11_to_07_11.pdf', 'Abuja Visa Decisions 01 November to 07 November 2026', '01/11/2026', '07/11/2026'],
+  ];
+  const newestUrl = 'https://example.test/5455/Abuja_Visa_Decisions_07_December_to_13_December_2026.pdf';
+  const html =
+    '<html><body>' +
+    older.map(([href, label]) => `<a href="${href}">${label}</a>`).join('') +
+    `<a href="/5455/Abuja_Visa_Decisions_07_December_to_13_December_2026.pdf">Abuja Visa Decisions 07 December to 13 December 2026</a>` +
+    '</body></html>';
+  const files = {};
+  for (const [href, , start, end] of older) {
+    files[`https://example.test${href}`] = fixturePdf({ periodStart: start, periodEnd: end, rows: rows(11) });
+  }
+  files[newestUrl] = fixturePdf({ periodStart: '07/12/2026', periodEnd: '13/12/2026', rows: rows(14, 60000000) });
+
+  try {
+    const summary = await ingestOffice('abuja', ABUJA, context(state, html, files));
+
+    assert.equal(summary.report_date, '2026-12-13');
+    assert.equal(summary.decisions, 14);
+    assert.equal(summary.source_file, newestUrl);
+  } finally {
+    fs.rmSync(state.dir, { recursive: true, force: true });
+  }
+});
+
 const DUBLIN = {
   name: 'Dublin',
   page: 'https://example.test/dublin/visa-decisions/',

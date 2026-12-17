@@ -14,10 +14,10 @@
   ],
   "totals": {
     "offices": 6,
-    "decisions": 63256,
-    "approved": 52541,
-    "refused": 10715,
-    "approval_rate": "83.1%"
+    "decisions": 63097,
+    "approved": 52540,
+    "refused": 10557,
+    "approval_rate": "83.3%"
   },
   "offices": [
     {
@@ -53,11 +53,11 @@
     {
       "slug": "abuja",
       "name": "Abuja",
-      "report_date": "2026-12-06",
-      "decisions": 420,
-      "approved": 106,
-      "refused": 314,
-      "approval_rate": "25.2%",
+      "report_date": "2026-12-13",
+      "decisions": 261,
+      "approved": 105,
+      "refused": 156,
+      "approval_rate": "40.2%",
       "source_url": "https://www.ireland.ie/en/nigeria/abuja/services/visas/weekly-decision-reports/"
     },
     {
