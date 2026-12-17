@@ -100,8 +100,9 @@ test("the rendered homepage keeps task-first links after hydration (+1 more)", a
   assert.ok(result.maxDepth <= 3, `crawl depth is ${result.maxDepth}`);
   assert.equal(result.checked, 57, 'the audit did not read the full sitemap');
   // PR #542 added three dated pages (/decisions/2026-12-15,
-  // /reports/ankara/2026-12-13 and /reports/beijing/2026-12-15), and PR #552
-  // added /reports/new-delhi/2026-12-15.
-  assert.equal(result.datePages, 129, 'the audit did not read every dated page');
+  // /reports/ankara/2026-12-13 and /reports/beijing/2026-12-15), PR #552
+  // added /reports/new-delhi/2026-12-15, and PR #583 added
+  // /decisions/2026-12-16 and /reports/new-delhi/2026-12-16.
+  assert.equal(result.datePages, 131, 'the audit did not read every dated page');
 })();
 });
