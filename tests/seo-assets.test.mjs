@@ -211,7 +211,7 @@ test('the homepage snippet leads with the newest New Delhi file', () => {
   assert.match(description, new RegExp(`^Ireland visa decisions: ${count} New Delhi decisions to ${longDate}, checked ${longCurrent}\\.`));
   assert.match(description, /See all six offices/);
   assert.match(description, /Not an approval rate/);
-  assert.match(html, /<h1 data-home-headline>Ireland visa decisions today: search all six offices<\/h1>/);
+  assert.match(html, /<h1 data-home-headline>Ireland visa decisions today, \d{1,2} [A-Z][a-z]+ \d{4}: search all six offices<\/h1>/);
   assert.match(html, /<p class="static-lede" data-home-lede>[\s\S]*Ireland visa decisions today, \d{1,2} [A-Z][a-z]+ \d{4}\.[\s\S]*Ireland visa decisions from/);
   assert.ok(title.length <= 60, `title is ${title.length} chars`);
   assert.ok(description.length <= 155, `description is ${description.length} chars`);
@@ -260,7 +260,7 @@ test('the date archive carries the current date, both phrases and the checked ti
   const title = (html.match(/<title>([\s\S]*?)<\/title>/i) || [])[1];
   assert.ok(title.includes(`Ireland visa decisions by date — ${shortAsOf}`), title);
   assert.match(html, new RegExp(`Ireland visa decisions today, ${longAsOf.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}:`));
-  assert.match(html, /<h1>Ireland visa decisions today and by date<\/h1>/);
+  assert.match(html, /<h1>Ireland visa decisions today and by date — \d{1,2} [A-Z][a-z]+ \d{4}<\/h1>/);
   assert.match(html, /Ireland visa decisions today, \d{1,2} [A-Z][a-z]+ \d{4}:/);
   assert.match(html, /data-page-updated><strong>Last updated:<\/strong> <time datetime="\d{4}-\d{2}-\d{2}">/);
   assert.match(html, /<strong>Last checked:<\/strong> <time datetime="[^"]+"/);

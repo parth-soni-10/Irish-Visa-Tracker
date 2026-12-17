@@ -282,7 +282,7 @@ function decisionsIndexPage(data, archives) {
     { name: 'Decisions by date' },
   ])}
     <p class="page-kicker">Date archive</p>
-    <h1>Ireland visa decisions today and by date</h1>
+    <h1>Ireland visa decisions today and by date — ${esc(longDate(currentDate))}</h1>
     <p class="page-meta">Weekdays only &bull; At least 10 published decisions &bull; Six offices</p>
     <p class="page-freshness small-note" data-page-updated><strong>Last updated:</strong> <time datetime="${esc(currentDate)}">${esc(longDate(currentDate))}</time>${checked ? ` &middot; <strong>Last checked:</strong> ${timeHTML(checked)}` : ''} &middot; <a href="/status">Office status</a></p>
     <p class="page-lede">Ireland visa decisions today, ${esc(longDate(currentDate))}: one page per weekday where the six offices' public files contain at least 10 decisions. Irish visa decisions by date is the archive view: it answers what was published on a given day, which offices published it, and how many of those decisions were approved or refused. Each date page links to the exact report page and the office's official file, so a count can be checked at source. Weekends and days with no publication are deliberately not generated; a date is the report's own publication date, not the date an individual application was decided. Use the month sections below to move from a date to the offices that published that day, or open an office page for its full report history and latest file.</p>
