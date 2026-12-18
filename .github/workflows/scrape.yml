@@ -88,6 +88,27 @@ jobs:
           # package; every other install script stays skipped.
           npm rebuild canvas
 
+      - name: Read the Playwright version
+        id: playwright-version
+        run: |
+          version=$(node -p "require('./package-lock.json').packages['node_modules/playwright'].version")
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+      - name: Cache Playwright Chromium
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+        with:
+          path: ~/.cache/ms-playwright
+          # The Playwright package version pins the Chromium revision. A new
+          # version is a cache miss, so a stale browser is never restored.
+          key: ${{ runner.os }}-playwright-chromium-${{ steps.playwright-version.outputs.version }}
+
+      - name: Install Chromium for the Dublin source
+        # irishimmigration.ie answers plain HTTP clients with Cloudflare's bot
+        # challenge, so the Dublin table is read in headless Chromium. On a
+        # cache hit Playwright skips the download; --with-deps still installs
+        # the system libraries that are not part of the cache.
+        run: npx playwright install --with-deps chromium
+
       - name: Run scraper
         id: scrape
         run: python scraper.py

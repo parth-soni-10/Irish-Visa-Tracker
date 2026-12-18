@@ -18,6 +18,14 @@ import { root, postSuiteWriters, writeCommands } from './lib/scrape-workflow.mjs
 
 const workflowPath = path.join(root, '.github', 'workflows', 'scrape.yml');
 
+test('the scrape installs Playwright Chromium for the Dublin browser read', () => {
+  const workflow = fs.readFileSync(workflowPath, 'utf8');
+  assert.match(workflow, /npx playwright install --with-deps chromium/,
+    'the scheduled scrape must install Chromium so Dublin is read in a browser');
+  assert.match(workflow, /Cache Playwright Chromium/,
+    'the browser download is cached by the Playwright version');
+});
+
 test('the scrape does not run the site suite as a publish gate', () => {
   const { suiteIndex } = postSuiteWriters(fs.readFileSync(workflowPath, 'utf8'));
   assert.equal(suiteIndex, -1,
