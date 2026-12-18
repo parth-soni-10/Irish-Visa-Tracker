@@ -103,7 +103,7 @@ function descriptionFor(slug, throughput) {
   const count = throughput && Number.isFinite(throughput.count) ? formatNumber(throughput.count) : '';
   if (!office.reference) {
     if (slug === 'dublin') {
-      return `Dublin publishes no average time in weeks. See the queue, the ${count} decisions in the newest Tuesday file, ${formatNumber(throughput && throughput.stored)} stored decisions, and why no window is shown.`;
+      return `Dublin publishes no average time in weeks. See the queue, the ${count} decisions in the newest Tuesday file, ${formatNumber(throughput && throughput.stored)} stored rows, and why no window is shown.`;
     }
     return `Abuja publishes no average processing time. Its latest dated reports list ${count} decisions in the last four weeks; see why no window is shown.`;
   }

@@ -1,7 +1,7 @@
 /**
  * Verified calibration data shared by the prediction API and its model card.
  *
- * Only rows linked to a community timeline count. Keeping the query here means
+ * Only rows linked to a verified source submission count. Keeping the query here means
  * /api/predict and /api/predict/feedback cannot report different sample counts,
  * gate states, errors or last-calibrated timestamps.
  */

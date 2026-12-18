@@ -13,7 +13,7 @@
 # sitemap index once the old cached response clears.
 /sitemap-reports.xml /sitemap.xml 301
 
-# Community timelines merged into the single community surface.
+# Retired community-timeline URLs point at the live wait-times page.
 
 # Duplicate pages folded into one surviving surface.
 /all-pages / 301
