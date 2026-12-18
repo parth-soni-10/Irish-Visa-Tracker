@@ -52,6 +52,9 @@ on:
     - cron: '40 17 * * *' # recovery attempt after the archive's ~17:00 capture
     - cron: '10 18 * * *' # after the 18:00 alert hour: the last attempt of the day
 
+permissions:
+  contents: read
+
 jobs:
   track-1g:
     concurrency:

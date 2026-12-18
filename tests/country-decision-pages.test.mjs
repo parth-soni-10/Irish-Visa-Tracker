@@ -137,6 +137,32 @@ test('country and approval pages use only published figures and carry the requir
   assert.match(router, /\["\/pakistan-visa-decisions\.html", "\/check#by-country"\]/);
 });
 
+test('country pages and the approval list use the latest office date for dateModified', async (t) => {
+  const temp = await mkdtemp(path.join(tmpdir(), 'iv-country-dates-'));
+  t.after(() => rm(temp, { recursive: true, force: true }));
+  buildGrowthPages({ assetsRootDir: ROOT, outDir: temp });
+
+  const manifest = await readJson('data/data_manifest.json');
+  const reportDate = (slug) => String(manifest.offices.find((office) => office.slug === slug).report_date).slice(0, 10);
+  const newDelhiDate = reportDate('new-delhi');
+  const abujaDate = reportDate('abuja');
+  const cases = [
+    ['india-visa-decisions.html', newDelhiDate],
+    ['bangladesh-visa-decisions.html', newDelhiDate],
+    ['nepal-visa-decisions.html', newDelhiDate],
+    ['sri-lanka-visa-decisions.html', newDelhiDate],
+    ['nigeria-visa-decisions.html', abujaDate],
+    ['approval-list.html', newDelhiDate],
+    ['south-africa-visa-decisions.html', '2026-12-12'],
+  ];
+  for (const [file, expected] of cases) {
+    const html = await readFile(path.join(temp, file), 'utf8');
+    const jsonLd = JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1]);
+    assert.equal(jsonLd.datePublished, '2026-12-12', `${file}: datePublished changed`);
+    assert.equal(jsonLd.dateModified, expected, `${file}: dateModified is not the latest office date`);
+  }
+});
+
 test('Bangladesh, Nepal and Sri Lanka pages follow the New Delhi file and claim no national rate', async (t) => {
   const temp = await mkdtemp(path.join(tmpdir(), 'iv-country-file-'));
   t.after(() => rm(temp, { recursive: true, force: true }));

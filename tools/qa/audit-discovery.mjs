@@ -15,6 +15,8 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { distinctReports } from '../build/report-entries.mjs';
+import { DATE_PAGE_ROBOTS, isDatePage } from '../build/date-page-policy.mjs';
+import { officeDateLinks } from '../build/office-dates.mjs';
 
 import { SITE_ORIGIN } from '../build/site-config.mjs';
 
@@ -126,6 +128,10 @@ export function auditDiscovery({ distDir = path.join(ROOT, '.pages-dist'), root 
     if (!entry.lastmod) warnings.push(`sitemap has no lastmod: ${entry.pathname}`);
   }
 
+  for (const entry of entries) {
+    if (isDatePage(entry.pathname)) failures.push(`dated page is in the sitemap: ${entry.pathname}`);
+  }
+
   const crawl = clickDepth(entries, distDir);
   for (const route of crawl.unreachable) {
     failures.push(`sitemap URL is unreachable from /: ${route}`);
@@ -136,16 +142,16 @@ export function auditDiscovery({ distDir = path.join(ROOT, '.pages-dist'), root 
 
   const reports = readJson(path.join(root, 'data', 'reports', 'index.json'), { offices: {} });
   const perOffice = {};
+  const robotsOf = (html) => (html.match(/<meta[^>]+name=["']robots["'][^>]*>/i) || [])[0] || '';
+  const datedFiles = [];
   for (const [slug, list] of Object.entries(reports.offices || {})) {
     const dates = distinctReports(list).map((entry) => iso(entry.report_date));
     perOffice[slug] = dates;
-    for (const date of dates) {
-      if (!seen.has(`/reports/${slug}/${date}`)) failures.push(`report permalink missing from sitemap: /reports/${slug}/${date}`);
-    }
   }
 
-  // /all-pages was retired; the sitemap and the office pages are the crawl
-  // path now. Check the files those links promise actually exist.
+  // /all-pages was retired; the office pages are the crawl path now, and the
+  // dated report pages are noindex, follow. Each office page must carry a real
+  // link to every dated report page and to each eligible date page.
   for (const [slug, dates] of Object.entries(perOffice)) {
     const officeFile = path.join(distDir, slug + '-visa-decisions.html');
     if (!fs.existsSync(officeFile)) {
@@ -154,33 +160,51 @@ export function auditDiscovery({ distDir = path.join(ROOT, '.pages-dist'), root 
     }
     const office = read(officeFile);
     if (!office.includes('/reports/' + slug)) failures.push(slug + ' office page does not link its report index');
-    const latest = dates[0];
-    if (latest && !office.includes('/reports/' + slug + '/' + latest)) {
-      failures.push(slug + ' office page does not link its latest report permalink (' + latest + ')');
-    }
-    for (const date of dates) {
-      if (!fs.existsSync(path.join(distDir, 'reports', slug, date + '.html'))) {
-        failures.push('missing report permalink file: /reports/' + slug + '/' + date);
+    if (!office.includes('data-office-date-picker="' + slug + '"')) failures.push(slug + ' office page has no date picker');
+    if (!office.includes('type="date"')) failures.push(slug + ' office page has no date input');
+    for (const link of officeDateLinks(root, slug)) {
+      if (!office.includes(`href="${link.reportRoute}"`)) {
+        failures.push(`${slug} office page does not link ${link.reportRoute}`);
+      }
+      if (link.decisionRoute && !office.includes(`href="${link.decisionRoute}"`)) {
+        failures.push(`${slug} office page does not link ${link.decisionRoute}`);
       }
     }
-  }
-
-  for (const entry of entries) {
-    if (!entry.pathname.startsWith('/decisions/')) continue;
-    const date = entry.pathname.slice('/decisions/'.length);
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) {
-      failures.push(`invalid date archive URL: ${entry.pathname}`);
-      continue;
+    for (const date of dates) {
+      const route = `/reports/${slug}/${date}`;
+      const file = fileForRoute(route, distDir);
+      if (!file) {
+        failures.push('missing report permalink file: ' + route);
+        continue;
+      }
+      datedFiles.push({ route, file });
     }
-    const day = new Date(`${date}T00:00:00Z`);
-    if (day.getUTCDay() === 0 || day.getUTCDay() === 6) failures.push(`date archive is a weekend: ${date}`);
-    if (entry.lastmod !== date) failures.push(`date archive lastmod ${entry.lastmod} does not match ${date}`);
-    if (!fs.existsSync(path.join(distDir, 'decisions', `${date}.html`))) failures.push(`date archive file missing: ${date}`);
   }
 
-  for (const entry of entries) {
-    const match = entry.pathname.match(/^\/reports\/[a-z0-9-]+\/(\d{4}-\d{2}-\d{2})$/);
-    if (match && entry.lastmod !== match[1]) failures.push(`report lastmod ${entry.lastmod} does not match ${match[1]}`);
+  const decisionDir = path.join(distDir, 'decisions');
+  if (fs.existsSync(decisionDir)) {
+    for (const name of fs.readdirSync(decisionDir)) {
+      const match = name.match(/^(\d{4}-\d{2}-\d{2})\.html$/);
+      if (!match) continue;
+      const date = match[1];
+      const day = new Date(`${date}T00:00:00Z`);
+      if (day.getUTCDay() === 0 || day.getUTCDay() === 6) failures.push(`date archive is a weekend: ${date}`);
+      datedFiles.push({ route: `/decisions/${date}`, file: path.join(decisionDir, name) });
+    }
+  }
+  const monthlyDir = path.join(distDir, 'monthly-report');
+  if (fs.existsSync(monthlyDir)) {
+    for (const name of fs.readdirSync(monthlyDir)) {
+      const match = name.match(/^(\d{4}-\d{2})\.html$/);
+      if (!match) continue;
+      datedFiles.push({ route: `/monthly-report/${match[1]}`, file: path.join(monthlyDir, name) });
+    }
+  }
+  for (const { route, file } of datedFiles) {
+    if (seen.has(route)) failures.push(`dated page is in the sitemap: ${route}`);
+    if (!robotsOf(read(file)).includes(DATE_PAGE_ROBOTS)) {
+      failures.push(`dated page lacks ${DATE_PAGE_ROBOTS}: ${route}`);
+    }
   }
 
   const indexFile = path.join(distDir, 'index.html');
@@ -198,14 +222,12 @@ export function auditDiscovery({ distDir = path.join(ROOT, '.pages-dist'), root 
   if (!fs.existsSync(robots)) failures.push('missing robots.txt');
   else if (!read(robots).includes('Sitemap:')) failures.push('robots.txt has no Sitemap line');
 
-  const reportPermalinks = entries.filter((entry) => /^\/reports\/[^/]+\/\d{4}-\d{2}-\d{2}$/.test(entry.pathname)).length;
-  const datePages = entries.filter((entry) => /^\/decisions\/\d{4}-\d{2}-\d{2}$/.test(entry.pathname)).length;
   return {
     failures,
     warnings,
     checked: entries.length,
-    reportPermalinks,
-    datePages,
+    reportPermalinks: datedFiles.filter((item) => item.route.startsWith('/reports/')).length,
+    datePages: datedFiles.length,
     sitemapDocuments: sitemapDocuments.length,
     maxDepth: crawl.maxDepth,
   };
@@ -214,7 +236,7 @@ export function auditDiscovery({ distDir = path.join(ROOT, '.pages-dist'), root 
 const isMain = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
 if (isMain) {
   const result = auditDiscovery();
-  console.log(`Discovery audit: ${result.checked} sitemap URLs, ${result.reportPermalinks} report permalinks, ${result.datePages} date pages, max crawl depth ${result.maxDepth}.`);
+  console.log(`Discovery audit: ${result.checked} sitemap URLs, ${result.datePages} dated pages (${result.reportPermalinks} report pages), max crawl depth ${result.maxDepth}.`);
   for (const warning of result.warnings) console.warn(`Warning: ${warning}`);
   if (result.failures.length) {
     for (const failure of result.failures) console.error(`FAIL: ${failure}`);

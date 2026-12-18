@@ -15,6 +15,9 @@
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:image" content="https://irishvisaupdatetracker.pages.dev/assets/social/surface-wait-times.png">
+  <link rel="preload" href="/fonts/chakra-petch-600.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/ibm-plex-sans-var.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/ibm-plex-mono-400.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/site-chrome.css">
   <link rel="stylesheet" href="/styles/blueprint.css">
   <link rel="stylesheet" href="/styles/wait-times.css">
@@ -22,7 +25,8 @@
   "@context": "https://schema.org",
   "@type": "WebPage",
   "name": "Community visa wait times — Irish Visa Decision Tracker",
-  "description": "Anonymous wait-time reports from applicants. See median, 75th and 90th percentile wait times by office and visa type. Submit your own experience."
+  "description": "Anonymous wait-time reports from applicants. See median, 75th and 90th percentile wait times by office and visa type. Submit your own experience.",
+  "url": "https://irishvisaupdatetracker.pages.dev/wait-times"
 }</script>
 </head>
 <body>
@@ -35,9 +39,9 @@
         <span class="brand-full">Irish Visa Decision Tracker</span>
         <span class="brand-short">Irish Visa Tracker</span>
       </a>
-      <p class="sitebar-date"><span class="sitebar-date-label">Data</span> <time datetime="2026-12-13">13 Dec</time></p>
+      <p class="sitebar-date"><span class="sitebar-date-label">Data</span> <time datetime="2026-12-17">17 Dec</time></p>
       <nav class="sitebar-nav" aria-label="Site">
-        <a href="/">Today</a>
+        <a href="/">Latest</a>
         <a href="/visa?tab=alerts">Alerts</a>
         <a href="/#offices">Offices</a>
         <a href="/visa-processing-times">Processing times</a>
@@ -65,7 +69,7 @@
       <details class="sitebar-menu">
         <summary aria-label="Open menu"><span class="sitebar-menu-bars" aria-hidden="true"></span><span class="sitebar-menu-label">Menu</span></summary>
         <div class="sitebar-more-panel sitebar-menu-panel">
-          <a href="/">Today</a>
+          <a href="/">Latest</a>
           <a href="/#offices">Offices</a>
           <a href="/check">Check a case</a>
           <a href="/help">Help</a>
@@ -94,9 +98,9 @@
       </details>
     </div>
   </header>
-  <p class="iv-stamp" data-iv-stamp role="complementary" aria-label="Data freshness"><span class="iv-stamp-label">Last updated</span> <time datetime="2026-12-13">13 December 2026</time> <span aria-hidden="true">&middot;</span> checked <time datetime="2026-12-15T02:29:58.527Z">15 Dec 2026, 02:29 UTC</time></p>
+  <p class="iv-stamp" data-iv-stamp role="complementary" aria-label="Data freshness"><span class="iv-stamp-label">Last updated</span> <time datetime="2026-12-17">17 December 2026</time> <span aria-hidden="true">&middot;</span> checked <time datetime="2026-12-18T08:46:44.050Z">18 Dec 2026, 08:46 UTC</time></p>
   <nav class="mobile-tabbar" aria-label="Main">
-    <a href="/">Today</a>
+    <a href="/">Latest</a>
     <a href="/#offices">Offices</a>
     <a href="/check">Check case</a>
     <a href="/help">Help</a>
@@ -115,7 +119,7 @@
       <h2>Current community statistics</h2>
       <p class="small-note" id="stats-meta">Loading…</p>
       <div class="table-wrap" role="region" aria-label="Wait time statistics by office and visa type" tabindex="0">
-        <table class="office-table" id="stats-table">
+        <table class="office-table stack-table" id="stats-table">
           <caption>Community-reported wait times (days from application to decision)</caption>
           <thead>
             <tr>
@@ -265,6 +269,8 @@
           <div>
             <p class="sitebar-footer-title">Help</p>
             <a href="/help">Help</a>
+            <a href="/contact">Contact and corrections</a>
+            <a href="/corrections">Correction ledger</a>
             <a href="/check">Check a case</a>
             <a href="/check#saved">Saved cases</a>
             <a href="/about">About the project</a>
@@ -276,7 +282,7 @@
     </div>
     <div class="sitebar-footer-bottom">
       <p>&copy; 2026 Parth Soni &middot; Dublin, Ireland</p>
-      <p><strong>Sitemap:</strong> <a href="/sitemap.xml">every report and guide</a> &middot; <a href="/page-index">All pages</a></p>
+      <p><strong>Sitemap:</strong> <a href="/sitemap.xml">main pages and guides</a> &middot; <a href="/page-index">All pages</a></p>
     </div>
   </footer>
   <script src="/scripts/state-copy.js" defer></script>

@@ -9,6 +9,9 @@
 # not a public page; keep old bookmarks landing on the data status page.
 /search-coverage /status 301
 /search-coverage.html /status 301
+# The dated-reports sitemap was removed; keep the retired URL on the current
+# sitemap index once the old cached response clears.
+/sitemap-reports.xml /sitemap.xml 301
 
 # Community timelines merged into the single community surface.
 

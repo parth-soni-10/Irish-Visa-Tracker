@@ -2,48 +2,15 @@ import fs from 'fs';
 import path from 'path';
 import { createHash } from 'node:crypto';
 import { execSync } from 'child_process';
-import { fileURLToPath } from 'url';
 import { decisionRowsFromFile } from '../../shared/office-decisions.js';
 import { writeFileIfChanged } from './write-json.mjs';
-import { buildSearchFallback } from '../search/build-search-fallback.mjs';
-import { buildSearchPreview } from '../search/build-search-preview.mjs';
-import { buildVisaCompact } from './build-visa-compact.mjs';
 import { splitCssForFirstPaint } from './css-split.mjs';
-import { buildInsightPages } from './insight-pages.mjs';
-import { buildGrowthPages } from './growth-pages.mjs';
-import { buildMonthlyPages } from './monthly-pages.mjs';
-import { mergePages } from './merge-pages.mjs';
-import { buildHtmlIndex } from './html-index.mjs';
-import { buildDecisionsByOffice } from '../data/decisions-by-office.mjs';
-import { injectTableCitations } from './table-citations.mjs';
-import { injectStatusQuality } from './status-quality.mjs';
-import { injectFeedLinks } from './feed-links.mjs';
-import { buildSocialCards } from './social-cards.mjs';
-import { injectSurfaceOg } from './surface-og.mjs';
-import { stampInfo, stampMarkup, sitebarDateMarkup } from './site-chrome.mjs';
-import { buildLastmodMap, formatLastmodResult, updateSitemap } from './sitemap-lastmod.mjs';
-import { splitSitemap } from './sitemap-index.mjs';
-import { officeAnalysis, officeAnalysisHtml } from './office-analysis.mjs';
-import { distinctReports } from './report-entries.mjs';
-import { injectDailyRecent } from '../lib/daily-recent.mjs';
-import { loadFreshness, writeFreshness, longDate, checkedStamp, timeHTML, SNAPSHOT_OFFICES } from '../data/freshness.mjs';
-import { deriveOfficeHistory, summarizeDecisions } from '../data/office-history.mjs';
-import { freshnessFooterHTML, freshnessHistoryHTML } from './freshness-ui.mjs';
-import { loadStreamFreshness, reliabilityAsOf } from '../data/reliability.mjs';
-import { injectStreamsSection } from './reliability-ui.mjs';
-import { versionAssets } from './version-assets.mjs';
 import { withInlineStyleHashes } from './csp-headers.mjs';
-import { cspModuleSource, findBlockedInlineStyles, styleHashesInHeaders } from './csp-inline-styles.mjs';
-import { auditDiscovery } from '../qa/audit-discovery.mjs';
-import { officeTitle, officeDescription, compactDate } from './office-seo.mjs';
-import { refusalFigure } from './office-refusal.mjs';
-import { reportSource } from './report-sources.mjs';
-import { wrapPageCoversInDir } from './page-cover.mjs';
+import { cspModuleSource } from './csp-inline-styles.mjs';
 import { transformSync } from 'esbuild';
 import { SITE_ORIGIN, DEFAULT_SITE_ORIGIN } from './site-config.mjs';
 import { OFFICE_SLUGS } from '../../shared/offices.js';
-
-import { __dirname, args, assetsDir, outDir, rootDir, assetsRootDir, distDir, assetsToCopy, dirsToCopy } from './deploy-config.mjs';
+import { rootDir, assetsRootDir, distDir } from './deploy-config.mjs';
 
 export async function copyFile(src, dest) {
   const destDir = path.dirname(dest);
@@ -320,6 +287,7 @@ export const INLINE_STYLE_PAGES = [
   // Inlining its three sheets also lets the build preload the body and mono
   // faces, so the line cannot reflow after first paint.
   /^data-study\.html$/,
+  /^(check|data|status|reports)\.html$/,
   /^(about|contact|privacy|terms)\.html$/,
 ];
 
@@ -519,18 +487,12 @@ export function inlineOfficePageStyles() {
   const displayUrl = (split.critical.match(/url\('?([^')]*chakra-petch-600[^')]*)'?\)/) || [])[1];
   const monoUrl = (split.critical.match(/url\('?([^')]*ibm-plex-mono-400[^')]*)'?\)/) || [])[1];
   const bodyUrl = (split.critical.match(/url\('?([^')]*ibm-plex-sans-var[^')]*)'?\)/) || [])[1];
-  const resourceHints = [
-    '<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>',
-    '<link rel="dns-prefetch" href="https://cdn.jsdelivr.net">',
-    '<link rel="preconnect" href="https://irishvisaupdatetracker.pages.dev" crossorigin>',
-  ].join('\n    ');
   const replacement = [
     displayUrl ? `<link rel="preload" href="${displayUrl}" as="font" type="font/woff2" crossorigin>` : '',
     monoUrl ? `<link rel="preload" href="${monoUrl}" as="font" type="font/woff2" crossorigin>` : '',
     bodyUrl ? `<link rel="preload" href="${bodyUrl}" as="font" type="font/woff2" crossorigin>` : '',
     `<style>${split.critical}</style>`,
     `<noscript><link rel="stylesheet" href="/styles/${deferredName}"></noscript>`,
-    resourceHints,
   ].filter(Boolean).join('\n');
 
   let inlined = 0;
@@ -587,6 +549,16 @@ export function inlineContentPageStyles() {
       if (/^[0-9-]+\.html$/.test(name)) targets.push(path.resolve(decisionsDir, name));
     }
   }
+  const reportsDir = path.resolve(distDir, 'reports');
+  if (fs.existsSync(reportsDir)) {
+    for (const entry of fs.readdirSync(reportsDir, { withFileTypes: true })) {
+      if (!entry.isDirectory()) continue;
+      const officeDir = path.resolve(reportsDir, entry.name);
+      for (const name of fs.readdirSync(officeDir)) {
+        if (/^[0-9-]+\.html$/.test(name)) targets.push(path.resolve(officeDir, name));
+      }
+    }
+  }
 
   let canonical = null;
   let inlined = 0;
@@ -623,14 +595,6 @@ export function inlineContentPageStyles() {
     // a document-wide reflow looks like when the body font swaps in after first
     // paint. Preload it with the other faces used above the fold.
     const bodyUrl = (css.match(/url\('?([^')]*ibm-plex-sans-var[^')]*)'?\)/) || [])[1];
-    // Add resource hints for faster third-party connections (same as homepage)
-    const resourceHints = [
-      '<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>',
-      '<link rel="dns-prefetch" href="https://cdn.jsdelivr.net">',
-      // Font origin (self-hosted) - preconnect helps with font preloads
-      '<link rel="preconnect" href="https://irishvisaupdatetracker.pages.dev" crossorigin>',
-    ].join('\n    ');
-
     const replacement = [
       displayUrl ? `<link rel="preload" href="${displayUrl}" as="font" type="font/woff2" crossorigin>` : '',
       monoUrl ? `<link rel="preload" href="${monoUrl}" as="font" type="font/woff2" crossorigin>` : '',
@@ -642,7 +606,7 @@ export function inlineContentPageStyles() {
       if (!isStylesheetLink(tag)) return tag;
       if (inserted) return '';
       inserted = true;
-      return replacement + '\n    ' + resourceHints;
+      return replacement;
     });
     fs.writeFileSync(file, next);
     inlined += 1;
@@ -730,12 +694,6 @@ export function inlineIndexStyles() {
     }
   }
   fs.writeFileSync(path.resolve(distDir, 'styles', extrasName), homeSplit.deferred);
-  const resourceHints = [
-    '<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>',
-    '<link rel="dns-prefetch" href="https://cdn.jsdelivr.net">',
-    '<link rel="preconnect" href="https://irishvisaupdatetracker.pages.dev" crossorigin>',
-  ].join('\n    ');
-  const newHead = `    ${resourceHints}\n  </head>`;
   let inlined = 0;
   const hashes = [];
   for (const page of pages) {
@@ -744,7 +702,7 @@ export function inlineIndexStyles() {
     const withStyle = page.html
       .replace(linkPattern, `<style>${split.critical}</style>`)
       .replace(/<html\b([^>]*)>/i, `<html$1 data-late-css="/styles/${extrasName}">`);
-    fs.writeFileSync(path.resolve(distDir, page.name), withStyle.replace('</head>', newHead));
+    fs.writeFileSync(path.resolve(distDir, page.name), withStyle);
     hashes.push(inlineStyleHash(split.critical));
     inlined += 1;
   }

@@ -402,10 +402,11 @@ no cron trigger on the Cloudflare account, so adding scheduled work means
 adding a workflow. `track_1g.yml` keeps all seven of its daily attempts.
 
 Every workflow that writes repository data publishes through
-`tools/ops/publish-data-pr.sh`. The helper pushes a per-run branch, opens a PR,
-approves the `action_required` Tests run, waits for the two required checks,
-squash-merges, and dispatches the production gate; no data workflow pushes
-directly to `main`.
+`tools/ops/publish-data-pr.sh`. The helper reuses the newest open same-family
+data PR branch, closes older same-family open data PRs as superseded, and falls
+back to a fresh `data/ci-<run-id>` branch if reuse fails. It approves the
+`action_required` Tests run, waits for the two required checks, squash-merges,
+and dispatches the production gate; no data workflow pushes directly to `main`.
 
 The GitHub alert and digest workflows call their `/api/*` endpoints with
 `X-Cron-Secret` and skip with a workflow warning when the repository’s

@@ -150,7 +150,10 @@ All scheduled data workflows call `tools/ops/publish-data-pr.sh`:
   publisher stages generated files separately.
 - The helper refreshes generated output for any branch that changes `data/`
   before the first push, so a page built before the probe wrote the new
-  observation cannot reach the PR. It syncs current `main`, opens the PR,
+  observation cannot reach the PR. It syncs current `main`, then reuses the
+  newest open same-family data PR branch and pushes the new commit onto it.
+  Older same-family open data PRs are closed as superseded; if reuse fails, the
+  helper closes the old PR and opens a fresh `data/ci-<run-id>` branch. It
   approves the token-created `pull_request` Tests run if GitHub pauses it at
   `action_required`, waits for the run to finish (`test` and `chrome` on a PR;
   deep suites skipped), and squash-merges.

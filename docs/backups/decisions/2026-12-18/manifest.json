@@ -1,0 +1,86 @@
+{
+  "date": "2026-12-18",
+  "created_at": "2026-12-18T08:47:00.027Z",
+  "files": [
+    {
+      "path": "data/visa_decisions.json",
+      "size": 2372366,
+      "sha256": "796544c1ee51d6681b45268ac67fb0343e2c7d451c669ee48933f8cec12a26a5"
+    },
+    {
+      "path": "data/embassy-abu-dhabi.json",
+      "size": 570443,
+      "sha256": "c5a2494da07303b57cf2a2fcc9459c6120bb14200b62910711548a2ddc79ccfc"
+    },
+    {
+      "path": "data/embassy-abuja.json",
+      "size": 529271,
+      "sha256": "f5affb0bb276ee82ef9291d4aa5995cf9525de49ebf31be9b7ee5f8f61bab0c0"
+    },
+    {
+      "path": "data/embassy-ankara.json",
+      "size": 236807,
+      "sha256": "a2be41d6c85246a726ca14cf075ee8abe46f4ef72778fc909257fa99d9aa7e68"
+    },
+    {
+      "path": "data/embassy-beijing.json",
+      "size": 2546951,
+      "sha256": "10438a4f1f613778e0077471d0f469e437c9dbea6bdab841fbed97638404ee15"
+    },
+    {
+      "path": "data/embassy-dublin.json",
+      "size": 755011,
+      "sha256": "680378893d8149071b5c5a2f2e2c77976f7e53e664cd45a1ad571cd4e7242698"
+    },
+    {
+      "path": "data/embassy-new-delhi.json",
+      "size": 8016446,
+      "sha256": "578b0e266d788e494919836fb70cb82c0b222a6b980913c3e1f358967c35e07e"
+    },
+    {
+      "path": "data/visa_meta.json",
+      "size": 470,
+      "sha256": "aa7001cdbc8d19c52d0d88fc91d6dfff2126d26419901149f8b499bd1623daeb"
+    },
+    {
+      "path": "data/data_manifest.json",
+      "size": 9933,
+      "sha256": "46ce4d2caea83c9dffe756359a211ec9b311979994ee2250c0de1c369fa5a71b"
+    },
+    {
+      "path": "data/freshness.json",
+      "size": 21317,
+      "sha256": "1c6b8c7a485cf9423a65ec5cf5af9b038aa0041fbc2f9b8ac446c2591c111593"
+    },
+    {
+      "path": "data/last-updated.json",
+      "size": 163,
+      "sha256": "50a3a66012f21e101321832986b69c2e0b05fba3576cbc5edd734a66851702c0"
+    },
+    {
+      "path": "data/office-figure-history.json",
+      "size": 7238,
+      "sha256": "084d509b4d3f435a77a9b0620310cdad7902b0f621da7e622d97e9c39e46f341"
+    },
+    {
+      "path": "data/stream-freshness.json",
+      "size": 3175,
+      "sha256": "eba7746f725b8ff58a8e77a218dda532d11878f9776eb9cd09230e3c981f605d"
+    },
+    {
+      "path": "data/run-slo.json",
+      "size": 3144,
+      "sha256": "f92e24c19430e17530d15919a4a251ec5d70865864d0090b13522d4f7307ca08"
+    },
+    {
+      "path": "data/reports/index.json",
+      "size": 35374,
+      "sha256": "b26ee80e562555956b6015d65348d6bda9a422239e8b74a7357a59a28f43a55e"
+    },
+    {
+      "path": "data/source-artifacts/index.json",
+      "size": 36957,
+      "sha256": "f24582921368e0dc490fc6410430b71991a3de346e29c6860f7fe8455c1ffa10"
+    }
+  ]
+}
