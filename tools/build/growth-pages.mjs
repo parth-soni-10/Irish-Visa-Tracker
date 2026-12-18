@@ -1256,8 +1256,8 @@ function howToReadPage(data) {
   const route = '/how-to-read-irish-visa-decision-list';
   return shell({
     route,
-    title: 'How to read an Irish visa decision list: 46,384, 10 Dec 2026',
-    description: 'The latest New Delhi decision list has 46,384 published decisions to 10 December 2026. Learn what the columns mean. Not an approval rate.',
+    title: 'How to read an Irish visa decision list: columns, dates and codes',
+    description: 'What the columns and dates in an Irish visa decision list mean, why a missing number is not a refusal, and how to check a row against the official source.',
     body,
     jsonLd: {
       '@context': 'https://schema.org',
