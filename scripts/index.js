@@ -554,6 +554,7 @@
             let pastPageSize = 100;
             let pastVisibleLimit = 100;
             let dailyVisibleLimit = 21;
+            let pendingViewFocus = null;
             const DAILY_PAGE_SIZE = 21;
 
             // ---- visit tracking + stale-data state ----
@@ -660,6 +661,7 @@
             // decision file is only fetched on real intent: warming that for
             // everyone would cost more than the tab it saves.
             function primeQuietly() {
+                if (document.visibilityState === 'hidden' || document.hidden) return;
                 var connection = navigator.connection || navigator.mozConnection
                     || navigator.webkitConnection;
                 if (connection && (connection.saveData
@@ -1614,12 +1616,14 @@
                         var historyBtn = e.target.closest && e.target.closest('[data-history-view]');
                         if (historyBtn) {
                             activeView = historyBtn.getAttribute('data-history-view');
+                            pendingViewFocus = ['history', 'data-history-view', activeView];
                             switchTab('history');
                             return;
                         }
                         var toolsBtn = e.target.closest && e.target.closest('[data-tools-view]');
                         if (toolsBtn) {
                             activeView = toolsBtn.getAttribute('data-tools-view');
+                            pendingViewFocus = ['tools', 'data-tools-view', activeView];
                             switchTab('tools');
                             return;
                         }
@@ -1908,21 +1912,13 @@
                     syncUrl('replace');
                 });
                 // Daily Summary drill-down: delegated handler survives re-renders;
-                // clicking (or Enter/Space on) a day's date cell toggles the
-                // detail row beneath it listing that day's applications.
+                // clicking a day's button toggles the detail row beneath it listing
+                // that day's applications.
                 var dailyTbody = document.querySelector('#tab-body .daily-table tbody');
                 if (dailyTbody) {
                     dailyTbody.onclick = function(e) {
                         var t = e.target && e.target.closest ? e.target.closest('.dd-toggle') : null;
                         if (!t) return;
-                        var detail = t.closest('tr') && t.closest('tr').nextElementSibling;
-                        if (detail && detail.classList.contains('dd-row')) toggleDayDetail(t, detail);
-                    };
-                    dailyTbody.onkeydown = function(e) {
-                        if (e.key !== 'Enter' && e.key !== ' ') return;
-                        var t = e.target && e.target.closest ? e.target.closest('.dd-toggle') : null;
-                        if (!t) return;
-                        e.preventDefault();
                         var detail = t.closest('tr') && t.closest('tr').nextElementSibling;
                         if (detail && detail.classList.contains('dd-row')) toggleDayDetail(t, detail);
                     };
@@ -2171,6 +2167,17 @@
                 } else if (tabId === 'tools') tabBody.innerHTML = renderToolsLayout();
                 else if (tabId === 'alerts') tabBody.innerHTML = renderAlertsLayout();
                 wireTabListeners();
+                if (pendingViewFocus) {
+                    if (pendingViewFocus[0] !== tabId) {
+                        pendingViewFocus = null;
+                    } else {
+                        var pendingAttr = pendingViewFocus[1];
+                        var pendingValue = pendingViewFocus[2];
+                        pendingViewFocus = null;
+                        var viewButton = tabBody.querySelector('[' + pendingAttr + '="' + pendingValue + '"]');
+                        if (viewButton) viewButton.focus({ preventScroll: true });
+                    }
+                }
                 if (tabId === 'search') {
                     paintHomeRows();
                     paintHomeFreshness();
@@ -2624,7 +2631,7 @@
                     '<a href="/reports">Official reports</a>' +
                     '<a href="/help">Help</a>' +
                     '</nav>' +
-                    '<p class="home-lookup-copy" id="home-lookup-copy">Search all six offices at once. Use the 8-digit application number on your receipt; an IRL prefix, spaces and dashes are optional. Example: <strong>12345678</strong> (example number, not a published application).</p>' +
+                    '<p class="home-lookup-copy" id="home-lookup-copy">Search all six offices at once. Use the application number on your receipt (usually 8 digits); an IRL prefix, spaces and dashes are optional. Example: <strong>12345678</strong> (example number, not a published application).</p>' +
                     '<form class="home-lookup-form" id="home-lookup-form" role="search" novalidate>' +
                     '<div class="home-lookup-field home-lookup-number">' +
                     '<div class="home-lookup-field-head">' +
@@ -2634,7 +2641,7 @@
                     '<p class="home-lookup-count" id="home-search-count" role="status" aria-live="polite"></p>' +
                     '</div>' +
                     '<div class="searchbar">' + searchIcon() +
-                    '<input type="text" id="home-search" name="q" inputmode="numeric" autocomplete="off" maxlength="15" aria-describedby="home-lookup-copy home-search-format home-number-help" aria-label="Search by application number" placeholder="8-digit application number" value="' +
+                    '<input type="text" id="home-search" name="q" inputmode="numeric" autocomplete="off" maxlength="15" aria-describedby="home-lookup-copy home-search-format home-number-help" aria-label="Search by application number" placeholder="Application number (usually 8 digits)" value="' +
                     escapeHtml(homeSearchTerm) + '"></div></div>' +
                     '<button class="btn secondary home-paste" type="button" id="home-paste" aria-label="Paste an application number from the clipboard">Paste</button>' +
                     '<button class="btn home-lookup-submit" type="submit" id="home-lookup-submit">Search all offices</button>' +
@@ -4373,9 +4380,9 @@
                     const diff = prevCount === null ? null : real.length - prevCount;
                     const acc = (model.acceptedByDate.get(date) || 0) / real.length;
                     const rej = (model.rejectedByDate.get(date) || 0) / real.length;
-                    return '<tr><td class="mono dd-toggle" role="button" tabindex="0" aria-expanded="false" title="Show the applications behind this day\u2019s numbers">' +
+                    return '<tr><td class="mono"><button type="button" class="dd-toggle" aria-expanded="false" title="Show the applications behind this day\u2019s numbers">' +
                         '<span class="dd-caret" aria-hidden="true">\u25b8</span><time datetime="' + escapeHtml(date) + '">' +
-                        escapeHtml(humanDate(date)) + '</time></td><td>' + real.length + '</td><td>' +
+                        escapeHtml(humanDate(date)) + '</time></button></td><td>' + real.length + '</td><td>' +
                         (diff === null ? '-' : ('<span class="pill ' + (diff >= 0 ? 'green' : 'red') + '">' + (
                             diff >= 0 ? '+' : '') + diff + '</span>')) +
                         '</td><td title="Based on ' + real.length + ' published decisions">' + fmtPct(acc) + '</td><td title="Based on ' + real.length + ' published decisions">' + fmtPct(rej) + '</td></tr>' +
@@ -5020,7 +5027,7 @@
             }
 
 async function renderLandingPage() {
-                document.title = 'Irish visa decision list: 46,384 New Delhi, 10 Dec 2026';
+                document.title = 'Ireland visa decisions: 47,231 New Delhi, 17 Dec 2026';
                 if (!_homepageViewTracked) {
                     _homepageViewTracked = true;
                     trackConversion('homepage_view', 'landing');
@@ -5043,7 +5050,7 @@ async function renderLandingPage() {
                     '</div>' +
                     '<form id="case-watch-form" class="case-watch-form" novalidate autocomplete="off">' +
                     '<div class="case-watch-field"><label for="case-watch-number">Application number</label>' +
-                    '<input type="text" id="case-watch-number" inputmode="numeric" autocomplete="off" maxlength="20" placeholder="8-digit number" aria-describedby="case-watch-form-status" required></div>' +
+                    '<input type="text" id="case-watch-number" inputmode="numeric" autocomplete="off" maxlength="20" placeholder="Application number" aria-describedby="case-watch-form-status" required></div>' +
                     '<div class="case-watch-field"><label for="case-watch-office">Visa office</label>' +
                     '<select id="case-watch-office"><option value="new-delhi">New Delhi</option><option value="beijing">Beijing</option><option value="dublin">Dublin</option><option value="abu-dhabi">Abu Dhabi</option><option value="abuja">Abuja</option><option value="ankara">Ankara</option></select></div>' +
                     '<div class="case-watch-field"><label for="case-watch-visa">Visa type</label>' +
@@ -5289,7 +5296,7 @@ async function renderLandingPage() {
                 if (!hasStaticShell) {
                     // The served /visa document carries the static shell. A legacy
                     // SPA entry navigates there instead of rebuilding it in script.
-                    window.location.href = '/visa';
+                    window.location.href = '/visa' + location.search;
                     return;
                 }
 
@@ -5366,7 +5373,7 @@ async function renderLandingPage() {
                     // Preserve a value/focus the reader gave the input while the
                     // request was in flight; a rebuild must not clear it.
                     var searchInput = document.getElementById('home-search');
-                    var searchValue = searchInput ? searchInput.value : homeSearchTerm;
+                    var searchValue = (searchInput && searchInput.value) || homeSearchTerm;
                     var searchHadFocus = !!searchInput && document.activeElement === searchInput;
                     paintTabBody('search', cache || []);
                     var nextSearchInput = document.getElementById('home-search');

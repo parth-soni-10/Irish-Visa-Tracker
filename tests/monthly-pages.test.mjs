@@ -208,8 +208,9 @@ test("the latest monthly report is static and keeps the interactive shell (+2 mo
     "the current month belongs on /monthly-report, not a duplicate archive URL",
   );
 
+  assert.match(archive, /<meta name="robots" content="noindex, follow">/, "the archive is noindex, follow");
   const sitemap = await readFile(path.join(dist, "sitemap.xml"), "utf8");
-  assert.ok(sitemap.includes(`${SITE}/monthly-report/${previousMonth}`), "the archive is in the sitemap");
+  assert.ok(!sitemap.includes(`${SITE}/monthly-report/${previousMonth}`), "the archive stays out of the sitemap");
   assert.ok(!sitemap.includes(`${SITE}/monthly-report/${latestMonth}<`), "the current month is not duplicated in the sitemap");
 })(t);
 });

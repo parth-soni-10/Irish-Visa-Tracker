@@ -31,9 +31,40 @@ concurrency:
   group: tests-${{ github.ref }}
   cancel-in-progress: ${{ github.event_name != 'schedule' }}
 
+permissions:
+  contents: read
+
 jobs:
+  changes:
+    name: Classify changed files
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      data_only: ${{ steps.scope.outputs.data_only }}
+    steps:
+      - name: Check out repo
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Classify changed files
+        id: scope
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
+          PR_HEAD: ${{ github.event.pull_request.head.sha }}
+          PUSH_BEFORE: ${{ github.event.before }}
+          PUSH_AFTER: ${{ github.sha }}
+        run: node tools/ops/classify-data-change.mjs >> "$GITHUB_OUTPUT"
+
   test:
-    if: ${{ !inputs.deploy_only }}
+    # Code changes run the full site suite. A data-only pull request or push
+    # skips it: its figures change on every scrape, so full-suite assertions
+    # pinned to old figures must not block the publish. data-sanity runs the
+    # light build and load check instead.
+    if: ${{ !inputs.deploy_only && needs.changes.outputs.data_only != 'true' }}
+    needs: changes
     runs-on: ubuntu-latest
     # Every other job is bounded; without a bound a hung fetch inside
     # `node --test` held this job (and the deploy that needs it) for hours.
@@ -136,9 +167,11 @@ jobs:
     # data/run-slo.json and the CSP module, so every run produced a diff that
     # only a reviewer would notice. Separate from `test` because that job runs
     # `npm run rebuild:pages` first, and that regeneration legitimately rewrites
-    # date-stamped pages.
+    # date-stamped pages. A data-only change runs the same check inside
+    # data-sanity, which also loads the data files.
     name: Build leaves the tree clean
-    if: ${{ !inputs.deploy_only }}
+    if: ${{ !inputs.deploy_only && needs.changes.outputs.data_only != 'true' }}
+    needs: changes
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -471,11 +504,72 @@ jobs:
         # behaviour is the part worth checking on a second engine.
         run: npx playwright test chrome-tests.js --project="Mobile Safari" --timeout=120000 --workers=1
 
+  data-sanity:
+    # The light check for a data-only change. Parth's rule is that scraped data
+    # must not run the test suites; this job only proves the data parses, the
+    # manifest and office files agree, the site builds, the build is clean and
+    # the built home page carries the data.
+    name: Data build and load check
+    if: ${{ !inputs.deploy_only && needs.changes.outputs.data_only == 'true' }}
+    needs: changes
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out repo
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up Node
+        uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: package-lock.json
+
+      - name: Install Node dependencies
+        run: npm ci --ignore-scripts
+
+      - name: Build the data and the site
+        env:
+          SITE_ORIGIN: ${{ vars.SITE_ORIGIN || vars.APP_BASE_URL || '' }}
+        run: npm run build
+
+      - name: Load the data and check the built files
+        run: node tools/qa/data-load-check.mjs
+
+      - name: Fail if the build changed tracked files
+        # Same determinism guard as build-clean: a data branch must commit the
+        # generated pages it publishes. data/freshness.json is allowed because
+        # it embeds the current time and is refreshed by rebuild:pages.
+        run: |
+          changes=$(git status --porcelain | grep -v '^ M data/freshness.json$' | grep -v '^?? data/freshness.json$' || true)
+          if [ -n "$changes" ]; then
+            echo "::error::npm run build changed tracked files on this data change; regenerate the committed pages before publishing."
+            echo "$changes"
+            echo
+            echo '--- diff (first 200 lines) ---'
+            git diff --unified=2 | head -200
+            exit 1
+          fi
+          echo "Build left the tree clean (data/freshness.json changes are allowed)."
+
+      - name: Upload built site for deployment
+        # The data-only main push has no test job artifact; this job provides
+        # the same .pages-dist for the deploy job.
+        if: (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: pages-dist
+          path: .pages-dist
+          if-no-files-found: error
+          include-hidden-files: true
+
   chrome:
     # One of the two required PR checks. It also runs nightly, on manual
     # branch dispatches, and on push to main (the merge commit needs its own
-    # checks because squash-merge creates a new commit).
-    if: (github.event_name == 'pull_request' || github.event_name == 'push' || github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && !inputs.deploy_only
+    # checks because squash-merge creates a new commit). A data-only change
+    # skips it; its skipped check still satisfies branch protection.
+    if: (github.event_name == 'pull_request' || github.event_name == 'push' || github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && !inputs.deploy_only && needs.changes.outputs.data_only != 'true'
+    needs: changes
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
@@ -560,18 +654,18 @@ jobs:
   deploy:
     name: Deploy production (main only)
     # Direct upload replaces the Cloudflare Git integration. A push to main is
-    # the deploy event: its PR already passed the required `test` and `chrome`
-    # checks, so the fast test job is the only gate needed here. Branch
-    # protection enforces both checks on the PR; main-only dispatches stay on
-    # the same fast path.
+    # the deploy event: a code PR already passed the required `test` and
+    # `chrome` checks, so the fast test job is the only gate needed here. A
+    # data-only push passed data-sanity instead, and its skipped required checks
+    # satisfied branch protection on the PR.
     #
-    # A data publish dispatches deploy_only after its PR merged. That PR ran
-    # `test` and `chrome` on the same tree, so the main test job is a duplicate;
-    # this path skips it and builds the artifact here. A normal push still waits
-    # for `test` and deploys its artifact. The deploy guard (artifact compare,
-    # smoke, canary) is unchanged on both paths.
-    needs: [test]
-    if: always() && (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main' && (inputs.deploy_only || needs.test.result == 'success')
+    # A data publish dispatches deploy_only after its PR merged. That PR
+    # passed the data-only build and load check on the same tree, so the main
+    # test job is a duplicate; this path skips it and builds the artifact here.
+    # A normal code push waits for `test` and deploys its artifact. The deploy
+    # guard (artifact compare, smoke, canary) is unchanged on both paths.
+    needs: [changes, test, data-sanity]
+    if: always() && (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main' && (inputs.deploy_only || (needs.changes.outputs.data_only != 'true' && needs.test.result == 'success') || (needs.changes.outputs.data_only == 'true' && needs.data-sanity.result == 'success'))
     runs-on: ubuntu-latest
     timeout-minutes: 20
     permissions:

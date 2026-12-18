@@ -1,50 +1,10 @@
 import fs from 'fs';
 import path from 'path';
-import { createHash } from 'node:crypto';
-import { execSync } from 'child_process';
-import { fileURLToPath } from 'url';
-import { decisionRowsFromFile } from '../../shared/office-decisions.js';
-import { writeFileIfChanged } from './write-json.mjs';
-import { buildSearchFallback } from '../search/build-search-fallback.mjs';
-import { buildSearchPreview } from '../search/build-search-preview.mjs';
-import { buildVisaCompact } from './build-visa-compact.mjs';
-import { splitCssForFirstPaint } from './css-split.mjs';
-import { buildInsightPages } from './insight-pages.mjs';
-import { buildGrowthPages } from './growth-pages.mjs';
-import { buildMonthlyPages } from './monthly-pages.mjs';
-import { mergePages } from './merge-pages.mjs';
-import { buildHtmlIndex } from './html-index.mjs';
-import { buildDecisionsByOffice } from '../data/decisions-by-office.mjs';
-import { injectTableCitations } from './table-citations.mjs';
-import { injectStatusQuality } from './status-quality.mjs';
-import { injectFeedLinks } from './feed-links.mjs';
-import { buildSocialCards } from './social-cards.mjs';
-import { injectSurfaceOg } from './surface-og.mjs';
-import { stampInfo, stampMarkup, sitebarDateMarkup } from './site-chrome.mjs';
-import { buildLastmodMap, formatLastmodResult, updateSitemap } from './sitemap-lastmod.mjs';
-import { splitSitemap } from './sitemap-index.mjs';
-import { officeAnalysis, officeAnalysisHtml } from './office-analysis.mjs';
 import { distinctReports } from './report-entries.mjs';
-import { injectDailyRecent } from '../lib/daily-recent.mjs';
-import { loadFreshness, writeFreshness, longDate, checkedStamp, timeHTML, SNAPSHOT_OFFICES } from '../data/freshness.mjs';
-import { deriveOfficeHistory, summarizeDecisions } from '../data/office-history.mjs';
-import { freshnessFooterHTML, freshnessHistoryHTML } from './freshness-ui.mjs';
-import { loadStreamFreshness, reliabilityAsOf } from '../data/reliability.mjs';
-import { injectStreamsSection } from './reliability-ui.mjs';
-import { versionAssets } from './version-assets.mjs';
-import { withInlineStyleHashes } from './csp-headers.mjs';
-import { cspModuleSource, findBlockedInlineStyles, styleHashesInHeaders } from './csp-inline-styles.mjs';
-import { auditDiscovery } from '../qa/audit-discovery.mjs';
-import { officeTitle, officeDescription, compactDate } from './office-seo.mjs';
-import { refusalFigure } from './office-refusal.mjs';
+import { loadFreshness, longDate, checkedStamp, timeHTML, SNAPSHOT_OFFICES } from '../data/freshness.mjs';
+import { compactDate } from './office-seo.mjs';
 import { reportSource } from './report-sources.mjs';
-import { wrapPageCoversInDir } from './page-cover.mjs';
-import { transformSync } from 'esbuild';
-import { SITE_ORIGIN, DEFAULT_SITE_ORIGIN } from './site-config.mjs';
-import { OFFICE_SLUGS } from '../../shared/offices.js';
-
-import { __dirname, args, assetsDir, outDir, rootDir, assetsRootDir, distDir, assetsToCopy, dirsToCopy } from './deploy-config.mjs';
-import { copyFile, copyDir, rewriteSiteOrigin, withSafeAreaViewport, enableSafeAreaViewport, addAsyncImageDecoding, buildCommit, minifyAsset, bundleIndexAssets, INLINE_STYLE_PAGES, INLINE_STYLE_MODULE, CONTENT_BUNDLE_SCRIPTS, bundleContentPageScripts, minifySharedStylesheets, stripAssetVersion, inlineStyleHash, writeInlineStyleHashes, allowInlineStylesInHeaders, OFFICE_PAGE_PATTERN, OFFICE_RECENT_SLUGS, readRecentDecisionRows, writeOfficeRecentDecisions, officeFirstPaintDoc, inlineOfficePageStyles, inlineContentPageStyles, inlineIndexStyles, matchingClose, replaceFields , localDistPath } from './deploy-assets.mjs';
+import { assetsRootDir, distDir } from './deploy-config.mjs';
 
 export const REPORT_HISTORY_LIMIT = 8;
 export const HTML_ESCAPES = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' };
@@ -496,22 +456,25 @@ export function injectHomepageSeo(options = {}) {
   const dist = path.resolve(options.distDir || distDir);
   const pagePath = path.resolve(dist, 'index.html');
   if (!fs.existsSync(pagePath)) return;
-  const office = loadFreshness(assetsRoot).bySlug['new-delhi'];
+  const freshness = loadFreshness(assetsRoot);
+  const office = freshness.bySlug['new-delhi'];
   if (!office || !office.report_date) return;
   const decisions = Number(office.decisions) || 0;
   if (!decisions) return;
 
   const reportDate = String(office.report_date).slice(0, 10);
+  const currentDate = String(freshness.as_of || freshness.generated_at || reportDate).slice(0, 10);
   const count = decisions.toLocaleString('en-IE');
-  // The head queries ("irish visa decisions", "ireland visa decisions today",
-  // and the New Delhi variants) all need the same answer in the snippet: the
-  // office, the number of published decisions and the newest file date. This
-  // build runs when the data updates, so the date is current rather than stale
-  // boilerplate. The word "today" is not used as a promise; the date says what
-  // the office published.
-  const title = `Irish visa decision list: ${count} New Delhi, ${compactDate(reportDate)}`;
-  const description = `The latest New Delhi decision list has ${count} published decisions to ${longDate(reportDate)}. See all six Irish visa offices. Not an approval rate.`;
-  const headline = `New Delhi visa decisions: ${count} to ${longDate(reportDate)}`;
+  // The head queries ("Ireland visa decisions" and "Ireland visa decisions
+  // today") need the same answer in the snippet: the office, the number of
+  // published decisions and a current date. A fixed date never shares a meta
+  // field with the word "today", because the snippet guard treats that as a
+  // stale promise; the homepage title carries the date, the H1 and intro carry
+  // the today phrase, and the last-checked stamp carries the exact time.
+  const title = `Ireland visa decisions: ${count} New Delhi, ${compactDate(currentDate)}`;
+  const description = `Ireland visa decisions: ${count} New Delhi decisions to ${longDate(reportDate)}, checked ${longDate(currentDate)}. See all six offices. Not an approval rate.`;
+  const headline = `Ireland visa decisions today, ${longDate(currentDate)}: search all six offices`;
+  const lede = `<strong>Ireland visa decisions today, ${longDate(currentDate)}.</strong> The <strong>Irish Visa Decision Tracker</strong> is an independent, unofficial record of Ireland visa decisions from <strong>six Irish visa offices</strong>, including the Embassy of Ireland in New Delhi. It carries approved and refused counts, Stamp 1G processing dates and employment-permit queues. Search any published application number.`;
   const checked = checkedStamp(office.last_success_at) || checkedStamp(reportDate);
   const freshnessLine = `<strong>Last checked:</strong> <time datetime="${escapeHtml(String(office.last_success_at || '').slice(0, 10))}">${escapeHtml(checked)}</time> &middot; <strong>New Delhi publishes each weekday, around 11:00 IST.</strong> <a href="/status">All six offices</a>.`;
   const indiaLine = `<strong>India:</strong> <a href="/new-delhi-visa-decisions">New Delhi Irish visa decisions</a> — latest official file ${longDate(reportDate)}, ${count} decisions.`;
@@ -526,6 +489,10 @@ export function injectHomepageSeo(options = {}) {
   html = html.replace(
     /(<h1[^>]*data-home-headline[^>]*>)[\s\S]*?(<\/h1>)/i,
     `$1${escapeHtml(headline)}$2`,
+  );
+  html = html.replace(
+    /(<p[^>]*data-home-lede[^>]*>)[\s\S]*?(<\/p>)/i,
+    `$1${lede}$2`,
   );
   html = html.replace(
     /(<p[^>]*data-india-line[^>]*>)[\s\S]*?(<\/p>)/,

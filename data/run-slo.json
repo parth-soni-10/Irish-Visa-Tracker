@@ -1,16 +1,16 @@
 {
-  "generated_at": "2026-12-15T04:04:41.488Z",
+  "generated_at": "2026-12-17T21:59:06.938Z",
   "offices": [
     {
       "office": "new-delhi",
-      "due_at": "2026-12-14T00:00:00.000Z",
+      "due_at": "2026-12-17T00:00:00.000Z",
       "overdue": false,
-      "detection_at": "2026-12-14T08:47:12.812Z",
+      "detection_at": "2026-12-17T08:46:41.769Z",
       "detection_hours": 8.8,
-      "first_success_at": "2026-12-14T08:47:12.812Z",
+      "first_success_at": "2026-12-17T08:46:41.769Z",
       "ingest_hours": 8.8,
-      "last_success_at": "2026-12-14T08:46:16.057Z",
-      "last_attempt_at": "2026-12-14T16:37:27.377Z"
+      "last_success_at": "2026-12-17T08:46:17.954Z",
+      "last_attempt_at": "2026-12-17T21:54:20.586Z"
     },
     {
       "office": "beijing",
@@ -20,8 +20,8 @@
       "detection_hours": null,
       "first_success_at": null,
       "ingest_hours": null,
-      "last_success_at": "2026-12-14T08:46:19.144Z",
-      "last_attempt_at": "2026-12-14T16:37:27.377Z"
+      "last_success_at": "2026-12-16T08:46:19.280Z",
+      "last_attempt_at": "2026-12-17T21:54:20.586Z"
     },
     {
       "office": "abu-dhabi",
@@ -32,47 +32,47 @@
       "first_success_at": null,
       "ingest_hours": null,
       "last_success_at": "2026-12-12T08:29:55.031Z",
-      "last_attempt_at": "2026-12-14T16:37:27.377Z"
+      "last_attempt_at": "2026-12-17T21:54:20.586Z"
     },
     {
       "office": "abuja",
-      "due_at": "2026-12-13T00:00:00.000Z",
-      "overdue": true,
-      "detection_at": "2026-12-13T08:47:27.778Z",
-      "detection_hours": 8.8,
-      "first_success_at": "2026-12-13T08:47:27.778Z",
-      "ingest_hours": 8.8,
-      "last_success_at": "2026-12-08T13:25:22.765Z",
-      "last_attempt_at": "2026-12-14T16:37:27.377Z"
+      "due_at": "2026-12-20T00:00:00.000Z",
+      "overdue": false,
+      "detection_at": null,
+      "detection_hours": null,
+      "first_success_at": null,
+      "ingest_hours": null,
+      "last_success_at": "2026-12-17T21:54:18.172Z",
+      "last_attempt_at": "2026-12-17T21:54:20.586Z"
     },
     {
       "office": "ankara",
-      "due_at": "2026-12-13T00:00:00.000Z",
-      "overdue": true,
-      "detection_at": "2026-12-13T08:47:27.780Z",
-      "detection_hours": 8.8,
-      "first_success_at": "2026-12-13T08:47:27.780Z",
-      "ingest_hours": 8.8,
-      "last_success_at": "2026-12-09T11:59:32.054Z",
-      "last_attempt_at": "2026-12-14T16:37:27.377Z"
+      "due_at": "2026-12-20T00:00:00.000Z",
+      "overdue": false,
+      "detection_at": null,
+      "detection_hours": null,
+      "first_success_at": null,
+      "ingest_hours": null,
+      "last_success_at": "2026-12-16T08:46:21.763Z",
+      "last_attempt_at": "2026-12-17T21:54:20.586Z"
     },
     {
       "office": "dublin",
       "due_at": "2026-12-15T00:00:00.000Z",
-      "overdue": false,
+      "overdue": true,
       "detection_at": "2026-12-15T02:29:54.181Z",
       "detection_hours": 2.5,
       "first_success_at": "2026-12-15T02:29:54.181Z",
       "ingest_hours": 2.5,
       "last_success_at": "2026-12-09T12:00:33.229Z",
-      "last_attempt_at": "2026-12-14T16:37:27.377Z"
+      "last_attempt_at": "2026-12-17T21:54:20.586Z"
     }
   ],
   "streams": [
     {
       "stream": "stamp-1g",
       "due_at": "2026-12-22T04:01:50.000Z",
-      "status": "ok",
+      "status": "skipped",
       "detection_at": null,
       "detection_hours": null,
       "first_success_at": null,
@@ -80,7 +80,7 @@
     },
     {
       "stream": "work-permits",
-      "due_at": "2026-12-16T04:04:41.488Z",
+      "due_at": "2026-12-18T08:31:04.452Z",
       "status": "ok",
       "detection_at": null,
       "detection_hours": null,
@@ -90,7 +90,7 @@
     {
       "stream": "source-contract",
       "due_at": "2026-12-16T03:55:09.496Z",
-      "status": "ok",
+      "status": "stale",
       "detection_at": null,
       "detection_hours": null,
       "first_success_at": null,
@@ -105,7 +105,7 @@
     "source": "ingest-ledger.json"
   },
   "summary": {
-    "overdue_offices": 2,
-    "stalled_streams": 0
+    "overdue_offices": 1,
+    "stalled_streams": 2
   }
 }

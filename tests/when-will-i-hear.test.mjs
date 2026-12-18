@@ -185,7 +185,8 @@ test('an office with no official average has no window and says so', () => {
     assert.match(html, /No window can be shown|no window can be shown/);
     assert.match(html, /No figure to list/);
   }
-  assert.match(read('when-will-i-hear-abuja.html'), /636/, 'Abuja should show its real four-week count');
+  const abujaCount = formatNumber(officeThroughput('abuja', reports.abuja).count);
+  assert.ok(read('when-will-i-hear-abuja.html').includes(abujaCount), 'Abuja should show its real four-week count');
   assert.match(read('when-will-i-hear-dublin.html'), /10/, 'Dublin should show the newest Tuesday count');
 });
 

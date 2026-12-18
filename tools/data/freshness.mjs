@@ -178,7 +178,8 @@ function freshnessWarning(office) {
     const report = longDate(office.report_date);
     return `The ${office.name || 'office'} source was unavailable at the last check` +
       (checked ? ` (last successful check ${checked})` : '') +
-      (report ? `; the latest official report shown is ${report}.` : '.');
+      (report ? `; the latest official report shown is ${report}.` : '.') +
+      ' Newer official data may exist.';
   }
   if (office.overdue) {
     const gap = officeGapActive(office) ? office.reviewed_gap : null;

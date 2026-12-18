@@ -14,6 +14,7 @@ import { fileURLToPath } from 'node:url';
 import { SITE_ORIGIN } from './site-config.mjs';
 import { writeFileIfChanged } from './write-json.mjs';
 import { distinctReports } from './report-entries.mjs';
+import { isDatePage } from './date-page-policy.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July',
@@ -150,19 +151,6 @@ export function buildLastmodMap(assetsRoot = ROOT) {
     map.set('/visa-processing-times', maxDate([stampDate, permitDate]));
   }
 
-  // New traffic-growth pages
-  const editorialLatest = latest || '';
-  const newPages = [
-    '/refusal-reasons',
-    '/wait-times',
-    '/check',
-    '/accuracy',
-    '/seasonal',
-  ];
-  for (const route of newPages) {
-    map.set(route, editorialLatest);
-  }
-
   const monthlyDir = path.join(assetsRoot, 'monthly-report');
   if (latestMonth) map.set(`/monthly-report/${latestMonth}`, latest);
   if (fs.existsSync(monthlyDir)) {
@@ -220,9 +208,9 @@ export function formatLastmodResult(result) {
 export function updateSitemap(file, map, pageRoot = ROOT) {
   if (!fs.existsSync(file)) return { ...UNCHANGED };
   let xml = fs.readFileSync(file, 'utf8');
-  // After `splitSitemap` the deployed file is an index of four children. Its
-  // children own the URLs; appending urlset entries here would corrupt it, so
-  // a `--dist` run on an already-built tree is a no-op instead.
+  // After `splitSitemap` the deployed file is an index of the non-empty
+  // children. Its children own the URLs; appending urlset entries here would
+  // corrupt it, so a `--dist` run on an already-built tree is a no-op instead.
   if (/<sitemapindex[\s>]/.test(xml)) return { ...UNCHANGED };
   const redirects = redirectedPaths(pageRoot);
   let updated = 0;
@@ -239,6 +227,12 @@ export function updateSitemap(file, map, pageRoot = ROOT) {
     const pathname = (() => {
       try { return new URL(loc).pathname; } catch { return loc; }
     })();
+    if (isDatePage(pathname)) {
+      // Dated pages are noindex, follow: they stay reachable but leave the
+      // sitemap. Starting here also removes any already in the file.
+      pruned += 1;
+      return '';
+    }
     seenPaths.add(pathname);
     if (!routeExists(pathname, pageRoot, redirects)) {
       pruned += 1;
@@ -258,7 +252,7 @@ export function updateSitemap(file, map, pageRoot = ROOT) {
   // Add missing URLs from the map that aren't in the sitemap
   const newUrls = [];
   for (const [pathname, lastmod] of map.entries()) {
-    if (!seenPaths.has(pathname) && routeExists(pathname, pageRoot, redirects)) {
+    if (!seenPaths.has(pathname) && !isDatePage(pathname) && routeExists(pathname, pageRoot, redirects)) {
       const loc = new URL(pathname, SITE_ORIGIN).toString();
       const lastmodTag = lastmod ? `\n    <lastmod>${lastmod}</lastmod>` : '';
       newUrls.push(`  <url>\n    <loc>${loc}</loc>${lastmodTag}\n  </url>`);
