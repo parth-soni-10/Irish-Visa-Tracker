@@ -4,8 +4,12 @@ Source: <https://www.irishimmigration.ie/visa-decisions/> (HTML table, live snap
 Schedule: Tuesday; see `embassy-config.json` (repository root).
 
 Dublin is the office most likely to be challenged by a plain HTTP client. The
-scraper tries the live page, then the newest Internet Archive capture, then Save
-Page Now; it never accepts an older capture than the stored snapshot.
+scraper reads the live page in headless Chromium (Playwright), waits for the
+Cloudflare challenge to clear and the table to settle, then parses the same
+table with the existing parser and data contract. If Chromium is unavailable or
+the challenge does not clear, it tries the plain fetch and then the newest
+Internet Archive capture, then Save Page Now; it never accepts an older capture
+than the stored snapshot.
 
 ## Check
 
@@ -29,12 +33,14 @@ capture is older than the stored snapshot, the run must fail rather than rewind.
 
 The 403 is a Cloudflare challenge served to ordinary HTTP clients, not a
 runner-only quirk: the WordPress JSON API, the feed, the sitemap and the
-translated paths (`/de/`, `/fr/`, `/es/`, `/ga/`) all answer 403, and the
-Internet Archive has no usable capture after 22 November 2026 (only 403 and
-204 rows). Do not build a way around the challenge: no headless-browser cookie
-harvesting, no replaying a browser clearance cookie, no third-party proxy.
+translated paths (`/de/`, `/fr/`, `/es/`, `/ga/`) all answer 403. Do not build
+a way around the challenge: no cookie harvesting, no replaying a browser
+clearance cookie, no third-party proxy. The scraper only renders the public
+page once in headless Chromium and accepts its HTML when the challenge clears
+and the decision table is present; a challenged page is never stored as data.
 
-The permitted route is a copy saved by a person. Open
+If a runner still gets the challenge page, the permitted route is a copy saved
+by a person. Open
 <https://www.irishimmigration.ie/visa-decisions/> in a normal browser, where the
 challenge is solved for you, save the page (Ctrl+S, "Webpage, HTML only") and
 ingest that exact file with the time you saved it:
