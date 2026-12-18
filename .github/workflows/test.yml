@@ -199,19 +199,23 @@ jobs:
         # shows up here too, which is why the message names both fixes.
         # data/freshness.json is allowed to change because it embeds the current
         # time in operational_status; it is refreshed by rebuild:pages before
-        # data PRs are published.
+        # data PRs are published. status.html is allowed to change with it
+        # because its office table is rendered from freshness.json: around a
+        # due date the clock alone can turn a report overdue before the morning
+        # scrape publishes it. The tests check that the committed status page
+        # matches the committed freshness data.
         run: |
-          # Collect all changes except data/freshness.json
-          changes=$(git status --porcelain | grep -v '^ M data/freshness.json$' | grep -v '^?? data/freshness.json$' || true)
+          # Collect all changes except data/freshness.json and status.html
+          changes=$(git status --porcelain | grep -v '^ M data/freshness.json$' | grep -v '^?? data/freshness.json$' | grep -v '^ M status.html$' | grep -v '^?? status.html$' || true)
           if [ -n "$changes" ]; then
-            echo "::error::npm run build changed tracked files (excluding data/freshness.json), so the build is not deterministic. Run npm run build and commit the result; if only data/*.json freshness rows moved, refresh them with npm run rebuild:pages."
+            echo "::error::npm run build changed tracked files (excluding data/freshness.json and status.html), so the build is not deterministic. Run npm run build and commit the result; if only data/*.json freshness rows moved, refresh them with npm run rebuild:pages."
             echo "$changes"
             echo
             echo '--- diff (first 200 lines) ---'
             git diff --unified=2 | head -200
             exit 1
           fi
-          echo "Build left the tree clean (data/freshness.json changes are allowed)."
+          echo "Build left the tree clean (data/freshness.json and status.html changes are allowed)."
 
   accessibility:
     # Deep check, not a PR gate: run it nightly and on manual branch
