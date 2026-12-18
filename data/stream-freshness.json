@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-17T21:59:06.938Z",
-  "as_of": "2026-12-17",
+  "generated_at": "2026-12-18T08:14:36.315Z",
+  "as_of": "2026-12-18",
   "streams": [
     {
       "id": "stamp-1g",
@@ -11,13 +11,13 @@
       "expected_runs_per_day": 7,
       "last_success_at": "2026-12-15T04:01:50.000Z",
       "last_verified_at": "2026-12-15T04:01:50.000Z",
-      "last_attempt_at": "2026-12-17T21:59:06.938Z",
+      "last_attempt_at": "2026-12-18T08:14:36.315Z",
       "next_due_at": "2026-12-22T04:01:50.000Z",
       "age_days": 3,
       "stale": false,
-      "failure_reason": "the live page answered HTTP 403 Cloudflare challenge; the Internet Archive refused Save Page Now with HTTP 429 (429 Too Many Requests Too many requests Your request is being blocked because our system has flagged it as suspected abusive bot traffic that is degrading the performance of the Wayback Machine. We recognize this might be a false positive d). Nothing was written; check the page manually: https://www.irishimmigration.ie/registering-your-immigration-permission/how-to-renew-your-current-permission/renewing-your-registration-permission-if-you-live-in-the-republic-of-ireland/ (2 consecutive day(s) without a verified read)",
+      "failure_reason": "the live page answered HTTP 403 Cloudflare challenge and the Internet Archive has no capture of it. Nothing was written; check the page manually: https://www.irishimmigration.ie/registering-your-immigration-permission/how-to-renew-your-current-permission/renewing-your-registration-permission-if-you-live-in-the-republic-of-ireland/ (3 consecutive day(s) without a verified read)",
       "last_outcome": "skipped",
-      "last_reason": "the live page answered HTTP 403 Cloudflare challenge; the Internet Archive refused Save Page Now with HTTP 429 (429 Too Many Requests Too many requests Your request is being blocked because our system has flagged it as suspected abusive bot traffic that is degrading the performance of the Wayback Machine. We recognize this might be a false positive d). Nothing was written; check the page manually: https://www.irishimmigration.ie/registering-your-immigration-permission/how-to-renew-your-current-permission/renewing-your-registration-permission-if-you-live-in-the-republic-of-ireland/ (2 consecutive day(s) without a verified read)",
+      "last_reason": "the live page answered HTTP 403 Cloudflare challenge and the Internet Archive has no capture of it. Nothing was written; check the page manually: https://www.irishimmigration.ie/registering-your-immigration-permission/how-to-renew-your-current-permission/renewing-your-registration-permission-if-you-live-in-the-republic-of-ireland/ (3 consecutive day(s) without a verified read)",
       "last_actor": "parth-soni-10",
       "source": "irishimmigration.ie",
       "workflow": "track_1g.yml",
