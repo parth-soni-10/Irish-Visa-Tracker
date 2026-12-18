@@ -6,7 +6,10 @@ import { spawnSync } from 'node:child_process';
 import { test } from 'node:test';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
-const probe = fileURLToPath(new URL('../tools/source-contract-probe.mjs', import.meta.url));
+import { ROOT as PROBE_ROOT } from '../tools/qa/source-contract-probe.mjs';
+
+const probe = fileURLToPath(new URL('../tools/qa/source-contract-probe.mjs', import.meta.url));
+const REPO_ROOT = path.resolve(fileURLToPath(new URL('../', import.meta.url)));
 
 function fixture() {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'source-contract-'));
@@ -54,6 +57,12 @@ function runProbe(root, extraArgs = []) {
   assert.equal(result.status, 0, `${result.stdout}\n${result.stderr}`);
   return JSON.parse(fs.readFileSync(path.join(root, 'data/source-contract-status.json'), 'utf8'));
 }
+
+test('the probe defaults to the repository root, not its own tools directory', () => {
+  assert.equal(PROBE_ROOT, REPO_ROOT);
+  assert.ok(fs.existsSync(path.join(PROBE_ROOT, 'embassy-config.json')));
+  assert.ok(fs.existsSync(path.join(PROBE_ROOT, 'data', 'source-contracts.json')));
+});
 
 test('a blocked-only probe is green, writes blocked evidence, and leaves the contract alone', () => {
   const { root, data, baseline } = fixture();

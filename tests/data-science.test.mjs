@@ -4,7 +4,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { test } from 'node:test';
 
-import { decomposeSeasonality, detectChangePoints, survivalFromDurations } from '../tools/data-science.mjs';
+import { decomposeSeasonality, detectChangePoints, survivalFromDurations } from '../tools/data/data-science.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 

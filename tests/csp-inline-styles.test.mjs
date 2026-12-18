@@ -18,7 +18,7 @@ import {
   styleHashesInHeaders,
   styleHashesInHtml,
   styleHashesInPolicy,
-} from '../tools/csp-inline-styles.mjs';
+} from '../tools/build/csp-inline-styles.mjs';
 
 const hashOf = (css) => 'sha256-' + createHash('sha256').update(css, 'utf8').digest('base64');
 
@@ -87,9 +87,34 @@ test('the generated module is stable, sorted and deduplicated', () => {
 test('the deploy job derives the CSP module from the deployed artifact', () => {
   const workflow = fs.readFileSync(new URL('../.github/workflows/test.yml', import.meta.url), 'utf8');
   const deploy = workflow.slice(workflow.indexOf('  deploy:'));
-  const align = deploy.indexOf('--write-module functions/_csp-inline-style.js');
+  const align = deploy.indexOf('--write-module functions/_lib/http/_csp-inline-style.js');
   const upload = deploy.search(/wrangler\S* pages deploy/);
   assert.ok(align > 0, 'the deploy job must align the CSP hashes before uploading');
   assert.ok(upload > align, 'the alignment must run before the upload');
   assert.match(deploy.slice(0, upload), /--dist \.pages-dist/);
+});
+
+test('report date pages inline the shared CSS and preload the body fonts', () => {
+  const html = fs.readFileSync(new URL('../.pages-dist/reports/new-delhi/2026-11-24.html', import.meta.url), 'utf8');
+  assert.match(html, /<style>[\s\S]*font-family/, 'report date page has its shared CSS inline');
+  for (const face of ['chakra-petch-600', 'ibm-plex-mono-400', 'ibm-plex-sans-var']) {
+    assert.match(
+      html,
+      new RegExp(`<link rel="preload" href="[^"]*${face}[^"]*" as="font" type="font/woff2" crossorigin>`),
+      `report date page preloads ${face}`,
+    );
+  }
+  assert.doesNotMatch(
+    html,
+    /<link[^>]+rel="stylesheet"[^>]+href="\/(?:pages\.css|site-chrome\.css|styles\/blueprint\.css)/,
+    'report date page does not leave a render-blocking shared stylesheet link',
+  );
+});
+
+test('inline style hashes cover only CSS, not unrelated asset versions', () => {
+  const build = fs.readFileSync(new URL('../tools/build/deploy-assets.mjs', import.meta.url), 'utf8');
+  assert.match(build, /function stripAssetVersion\(css\)[\s\S]*?\?v=/);
+  assert.match(build, /splitCssForFirstPaint\(stripAssetVersion\(css\), docs\)/);
+  assert.match(build, /stripAssetVersion\(minifyAsset\(/);
+  assert.match(build, /stripAssetVersion\(raw\n/);
 });

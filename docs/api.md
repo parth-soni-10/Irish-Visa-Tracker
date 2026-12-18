@@ -65,11 +65,11 @@ and `tests/ask-evals.test.mjs` runs it.
 `GET /data/verified-summaries.json` contains one statement per office and for the
 latest month. Each statement is assembled from the manifest, the office file and
 the monthly aggregator, and carries the date, source and checksum. Regenerate it
-with `node tools/verified-summaries.mjs --write`.
+with `node tools/data/verified-summaries.mjs --write`.
 
 ## Model Context Protocol
 
-`node tools/mcp-server.mjs` (or `npm run mcp`) is a read-only stdio MCP server
+`node tools/search/mcp-server.mjs` (or `npm run mcp`) is a read-only stdio MCP server
 with three tools - `get_freshness`, `search_decisions` and `get_reports` - and
 the resources `tracker://freshness` and `tracker://reports`. It reads the same
 committed data files and never writes.

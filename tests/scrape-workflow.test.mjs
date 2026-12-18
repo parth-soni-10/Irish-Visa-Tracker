@@ -30,9 +30,9 @@ test('the post-suite invariant flags a writer below the suite and allows the pub
     '      - name: Run the full Node suite',
     '        run: node --test tests/*.test.mjs',
     '      - name: Rewrite the tree',
-    '        run: node tools/office-pages.mjs --write',
+    '        run: node tools/build/office-pages.mjs --write',
     '      - name: Publish data through the protected gate',
-    '        run: bash tools/publish-data-pr.sh "data: record"'
+    '        run: bash tools/ops/publish-data-pr.sh "data: record"'
   ].join('\n');
   const { suiteIndex, offenders } = postSuiteWriters(workflow);
   assert.equal(suiteIndex, 0);
@@ -42,18 +42,18 @@ test('the post-suite invariant flags a writer below the suite and allows the pub
 
 test('the post-suite write detector sees writers and leaves readers alone', () => {
   // Guard against a parser that silently matches nothing.
-  assert.ok(writeCommands('node tools/office-pages.mjs --write').length > 0,
+  assert.ok(writeCommands('node tools/build/office-pages.mjs --write').length > 0,
     'a direct write flag must be recognised');
-  assert.ok(writeCommands('node tools/readme-facts.mjs --write').length > 0,
+  assert.ok(writeCommands('node tools/lib/readme-facts.mjs --write').length > 0,
     'a direct --write must be recognised');
   assert.ok(writeCommands('npm run rebuild:pages').length > 0,
     'the detector must follow `npm run` into package.json');
-  assert.ok(writeCommands('node tools/status-sync.mjs').length > 0,
+  assert.ok(writeCommands('node tools/ops/status-sync.mjs').length > 0,
     'a tool that writes on every run must be recognised without a flag');
   assert.ok(writeCommands('echo updated > data/visa_decisions.json').length > 0,
     'a shell redirect must be recognised');
-  assert.deepEqual(writeCommands('node tools/verify-data-invariants.mjs --require-official'), [],
+  assert.deepEqual(writeCommands('node tools/qa/verify-data-invariants.mjs --require-official'), [],
     'a read-only verification (its write mode needs --write-baseline) must not be flagged');
-  assert.deepEqual(writeCommands('bash tools/publish-data-pr.sh "data: record"'), [],
+  assert.deepEqual(writeCommands('bash tools/ops/publish-data-pr.sh "data: record"'), [],
     'the publish wrapper is not a generator');
 });

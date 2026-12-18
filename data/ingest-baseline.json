@@ -1,35 +1,35 @@
 {
-  "generated_at": "2026-12-08T13:25:46.615Z",
+  "generated_at": "2026-12-18T08:46:47.353Z",
   "offices": {
     "abu-dhabi": {
-      "total": 3154,
-      "report_date": "2026-12-04",
-      "checksum": "080a4c01d68f0396"
+      "total": 3376,
+      "report_date": "2026-12-11",
+      "checksum": "bcd76aae23a10b1e"
     },
     "abuja": {
-      "total": 2989,
-      "report_date": "2026-12-06",
-      "checksum": "6ea2583d995be6df"
+      "total": 3215,
+      "report_date": "2026-12-13",
+      "checksum": "bdac5ee22154f41b"
     },
     "ankara": {
-      "total": 1180,
-      "report_date": "2026-11-29",
-      "checksum": "5547741802078074"
+      "total": 1422,
+      "report_date": "2026-12-13",
+      "checksum": "ee54da3e443eac9f"
     },
     "beijing": {
-      "total": 14826,
-      "report_date": "2026-12-01",
-      "checksum": "d985cedd8bc27d48"
+      "total": 15263,
+      "report_date": "2026-12-15",
+      "checksum": "ad14114398cc62ec"
     },
     "dublin": {
       "total": 4848,
-      "report_date": "2026-11-30",
+      "report_date": "2026-12-09",
       "checksum": "bcefedf1a39f8722"
     },
     "new-delhi": {
-      "total": 45679,
-      "report_date": "2026-12-07",
-      "checksum": "5f0a3e4e5f3880cb"
+      "total": 47477,
+      "report_date": "2026-12-17",
+      "checksum": "aa4966e9714f3c60"
     }
   }
 }

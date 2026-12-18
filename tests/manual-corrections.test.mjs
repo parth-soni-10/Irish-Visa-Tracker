@@ -4,7 +4,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { test } from 'node:test';
 
-import { verifyManualCorrections } from '../tools/verify-manual-corrections.mjs';
+import { verifyManualCorrections } from '../tools/qa/verify-manual-corrections.mjs';
 
 async function fixture(files) {
   const dir = await mkdtemp(path.join(os.tmpdir(), 'iv-corrections-'));

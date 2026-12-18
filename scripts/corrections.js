@@ -2,6 +2,7 @@
   var summary = document.getElementById('correction-summary');
   var list = document.getElementById('correction-list');
   if (!summary || !list) return;
+  summary.textContent = 'Loading changes…';
 
   function escapeHtml(value) {
     return String(value == null ? '' : value)

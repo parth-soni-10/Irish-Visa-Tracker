@@ -4,8 +4,8 @@ import os from 'node:os';
 import path from 'node:path';
 import { test } from 'node:test';
 
-import { auditSeo } from '../tools/seo-audit.mjs';
-import { checkAssetBudget } from '../tools/asset-budget.mjs';
+import { auditSeo } from '../tools/qa/seo-audit.mjs';
+import { checkAssetBudget } from '../tools/qa/asset-budget.mjs';
 
 const snippetPage = (title, description, ogDescription = '') => `<!doctype html><html><head><title>${title}</title>` +
   `<meta name="description" content="${description}">` +
@@ -19,6 +19,33 @@ test('the built pages pass the SEO invariants', () => {
   assert.deepEqual(failures, []);
   assert.deepEqual(warnings.filter((warning) => /title is \d+ chars/.test(warning)), []);
   assert.deepEqual(warnings.filter((warning) => /description is \d+ chars/.test(warning)), []);
+});
+
+test('every built page description is 45 to 155 characters', () => {
+  // A search result shows about 155 characters of a description, and a
+  // description under 45 wastes the snippet. The audit warns outside this
+  // range; this test fails the build, so a page cannot drift back over it.
+  assert.ok(fs.existsSync('.pages-dist'), 'run npm run build first');
+  const offenders = [];
+  const walk = (dir) => {
+    for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+      const file = path.join(dir, entry.name);
+      if (entry.isDirectory()) {
+        walk(file);
+        continue;
+      }
+      if (!entry.name.endsWith('.html')) continue;
+      const html = fs.readFileSync(file, 'utf8');
+      const description = (html.match(/<meta name="description" content="([^"]*)"/i) || [])[1];
+      if (description == null) {
+        offenders.push(`${file}: missing description`);
+      } else if (description.length < 45 || description.length > 155) {
+        offenders.push(`${file}: description is ${description.length} characters`);
+      }
+    }
+  };
+  walk('.pages-dist');
+  assert.deepEqual(offenders, []);
 });
 
 test('the audit catches frozen dates, copied descriptions and copied archives', () => {
@@ -152,22 +179,45 @@ test('the recency guard reads the date formats the site emits', () => {
   }
 });
 
-test('the homepage snippet leads with what the head queries ask for', () => {
-  // These six queries are the page's whole search business; the title and the
-  // opening of the description must name the approved/refused lists and the
-  // number search rather than a roll-call of offices, and stay inside the
-  // length a result snippet can show.
+test('the homepage snippet leads with the newest New Delhi file', () => {
+  // The head queries ask for the office, the decision count and the newest
+  // published date. The title and the opening of the description say those
+  // first, without the old "Ireland visa tracker" filler, and stay inside the
+  // length a result snippet can show. Read the count and date from the same
+  // manifest the build reads, so a new official file does not look like a
+  // regression.
+  const manifest = JSON.parse(fs.readFileSync('data/data_manifest.json', 'utf8'));
+  const newDelhi = manifest.offices.find((office) => office.slug === 'new-delhi');
+  assert.ok(newDelhi, 'data_manifest.json must contain New Delhi');
+  const count = Number(newDelhi.decisions).toLocaleString('en-IE');
+  const longDate = new Intl.DateTimeFormat('en-IE', {
+    day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC',
+  }).format(new Date(`${newDelhi.report_date}T00:00:00Z`));
+  const shortDate = new Intl.DateTimeFormat('en-IE', {
+    day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC',
+  }).format(new Date(`${newDelhi.report_date}T00:00:00Z`));
+  const freshness = JSON.parse(fs.readFileSync('data/freshness.json', 'utf8'));
+  const currentDate = String(freshness.as_of || freshness.generated_at).slice(0, 10);
+  const shortCurrent = new Intl.DateTimeFormat('en-IE', {
+    day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC',
+  }).format(new Date(`${currentDate}T00:00:00Z`));
+  const longCurrent = new Intl.DateTimeFormat('en-IE', {
+    day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC',
+  }).format(new Date(`${currentDate}T00:00:00Z`));
   const html = fs.readFileSync('.pages-dist/index.html', 'utf8');
   const title = (html.match(/<title>([\s\S]*?)<\/title>/i) || [])[1];
   const description = (html.match(/<meta name="description" content="([^"]*)"/i) || [])[1];
-  assert.equal(title, 'Ireland Visa Decisions Today — Approved and Refused Lists');
-  assert.match(description, /^Ireland visa decisions for all six offices — approved and refused/);
-  assert.match(description, /search by application number/);
+  assert.equal(title, `Ireland visa decisions: ${count} New Delhi, ${shortCurrent}`);
+  assert.match(description, new RegExp(`^Ireland visa decisions: ${count} New Delhi decisions to ${longDate}, checked ${longCurrent}\\.`));
+  assert.match(description, /See all six offices/);
+  assert.match(description, /Not an approval rate/);
+  assert.match(html, /<h1 data-home-headline>Ireland visa decisions today, \d{1,2} [A-Z][a-z]+ \d{4}: search all six offices<\/h1>/);
+  assert.match(html, /<p class="static-lede" data-home-lede>[\s\S]*Ireland visa decisions today, \d{1,2} [A-Z][a-z]+ \d{4}\.[\s\S]*Ireland visa decisions from/);
   assert.ok(title.length <= 60, `title is ${title.length} chars`);
-  assert.ok(description.length <= 160, `description is ${description.length} chars`);
+  assert.ok(description.length <= 155, `description is ${description.length} chars`);
 });
 
-test('the homepage freshness proof does not rot', () => {
+test('the homepage snippet names the newest file date and count', () => {
   // The title promises "Today". A calendar date in the description is fixed at
   // build time, so it disagrees with that promise within days and the snippet
   // reads stale on the very query it targets. The proof has to be a cadence
@@ -175,11 +225,9 @@ test('the homepage freshness proof does not rot', () => {
   // decision count stays as the substance behind it.
   const html = fs.readFileSync('.pages-dist/index.html', 'utf8');
   const description = (html.match(/<meta name="description" content="([^"]*)"/i) || [])[1];
-  assert.match(description, /New Delhi: [\d,]+ decisions, checked every weekday\./);
-  assert.doesNotMatch(
-    description,
-    /\b\d{1,2} (January|February|March|April|May|June|July|August|September|October|November|December) \d{4}\b/,
-  );
+  assert.match(description, /Ireland visa decisions: [\d,]+ New Delhi decisions to \d{1,2} [A-Z][a-z]+ \d{4}, checked \d{1,2} [A-Z][a-z]+ \d{4}\./);
+  assert.match(description, /Not an approval rate\./);
+  assert.doesNotMatch(description, /checked every weekday/);
   assert.doesNotMatch(description, /\b\d{4}-\d{2}-\d{2}\b/);
   // The body line under the "Today" title must not date the build either: it
   // names the newest official publication, which stays true until a newer file
@@ -197,6 +245,28 @@ test('the homepage freshness proof does not rot', () => {
   // The adjacent freshness line must not forecast a fixed date under "Today".
   assert.match(html, /New Delhi publishes each weekday, around 11:00 IST\./);
   assert.doesNotMatch(html, /Next expected New Delhi update: \d{1,2} [A-Z][a-z]+ \d{4}/);
+});
+
+test('the date archive carries the current date, both phrases and the checked time', () => {
+  const freshness = JSON.parse(fs.readFileSync('data/freshness.json', 'utf8'));
+  const asOf = String(freshness.as_of || freshness.generated_at).slice(0, 10);
+  const shortAsOf = new Intl.DateTimeFormat('en-IE', {
+    day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC',
+  }).format(new Date(`${asOf}T00:00:00Z`));
+  const longAsOf = new Intl.DateTimeFormat('en-IE', {
+    day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC',
+  }).format(new Date(`${asOf}T00:00:00Z`));
+  const html = fs.readFileSync('.pages-dist/decisions.html', 'utf8');
+  const title = (html.match(/<title>([\s\S]*?)<\/title>/i) || [])[1];
+  assert.ok(title.includes(`Ireland visa decisions by date — ${shortAsOf}`), title);
+  assert.match(html, new RegExp(`Ireland visa decisions today, ${longAsOf.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}:`));
+  assert.match(html, /<h1>Ireland visa decisions today and by date — \d{1,2} [A-Z][a-z]+ \d{4}<\/h1>/);
+  assert.match(html, /Ireland visa decisions today, \d{1,2} [A-Z][a-z]+ \d{4}:/);
+  assert.match(html, /data-page-updated><strong>Last updated:<\/strong> <time datetime="\d{4}-\d{2}-\d{2}">/);
+  assert.match(html, /<strong>Last checked:<\/strong> <time datetime="[^"]+"/);
+  for (const href of ['/india-visa-decisions', '/nigeria-visa-decisions', '/beijing-visa-decisions', '/dublin-visa-decisions']) {
+    assert.ok(html.includes(`href="${href}"`), `decisions page is missing ${href}`);
+  }
 });
 
 test('the today page does not repeat the homepage snippet', () => {

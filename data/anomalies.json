@@ -1,32 +1,11 @@
 {
-  "generated_at": "2026-12-08T14:11:40.058Z",
-  "as_of": "2026-12-08",
-  "findings": [
-    {
-      "id": "abu-dhabi:count_drop:2026-12-04",
-      "office": "abu-dhabi",
-      "kind": "count_drop",
-      "severity": "high",
-      "message": "abu-dhabi published 73 decisions against a recent median of 277.5.",
-      "observed": 73,
-      "expected_median": 277.5,
-      "report_date": "2026-12-04"
-    },
-    {
-      "id": "abuja:count_jump:2026-12-06",
-      "office": "abuja",
-      "kind": "count_jump",
-      "severity": "high",
-      "message": "abuja published 420 decisions against a recent median of 59.5.",
-      "observed": 420,
-      "expected_median": 59.5,
-      "report_date": "2026-12-06"
-    }
-  ],
+  "generated_at": "2026-12-18T09:15:13.219Z",
+  "as_of": "2026-12-18",
+  "findings": [],
   "counts": {
-    "total": 2,
-    "high": 2,
+    "total": 0,
+    "high": 0,
     "review": 0,
-    "offices": 2
+    "offices": 0
   }
 }

@@ -6,7 +6,7 @@ import { test } from 'node:test';
 
 import * as XLSX from 'xlsx';
 
-import { readSheetRows } from '../tools/xlsx-isolate.mjs';
+import { readSheetRows } from '../tools/data/xlsx-isolate.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -29,7 +29,7 @@ test('the isolated reader returns the first sheet as a grid', () => {
 });
 
 test('the live ingestion modules no longer import xlsx directly', () => {
-  for (const file of ['tools/scrape-embassies.mjs', 'tools/source-contract-probe.mjs']) {
+  for (const file of ['tools/data/scrape-embassies.mjs', 'tools/qa/source-contract-probe.mjs']) {
     const source = fs.readFileSync(path.join(ROOT, file), 'utf8');
     assert.doesNotMatch(source, /from\s+['"]xlsx['"]/, `${file} must use the subprocess wrapper`);
     assert.match(source, /xlsx-isolate\.mjs/, `${file} must use the subprocess wrapper`);

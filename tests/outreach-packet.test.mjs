@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { buildOutreachPacket } from "../tools/outreach-packet.mjs";
+import { buildOutreachPacket } from "../tools/ops/outreach-packet.mjs";
 
 test("the monthly outreach packet uses the report figures and keeps pitches distinct (+1 more)", async () => {
   await (async () => {

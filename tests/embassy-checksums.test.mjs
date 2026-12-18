@@ -3,8 +3,8 @@ import assert from 'node:assert/strict';
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
-import { decisionChecksum } from '../tools/embassy-checksum.mjs';
-import { verifyEmbassyChecksums } from '../tools/verify-embassy-checksums.mjs';
+import { decisionChecksum } from '../tools/data/embassy-checksum.mjs';
+import { verifyEmbassyChecksums } from '../tools/qa/verify-embassy-checksums.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const DATA = path.join(ROOT, 'data');

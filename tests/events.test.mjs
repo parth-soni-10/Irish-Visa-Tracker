@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { handleEvents } from '../functions/events.js';
+import { handleEvents } from '../functions/_lib/http/events.js';
 
 function request(body, method = 'POST') {
   return new Request('https://tracker.test/api/events', {

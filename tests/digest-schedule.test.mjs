@@ -10,7 +10,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { handleReports } from '../functions/reports.js';
+import { handleReports } from '../functions/_lib/content/reports.js';
 
 /** D1 stand-in: `announced` lists the months already in digest_broadcasts. */
 function stubDB({ announced = [] } = {}) {

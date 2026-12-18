@@ -9,11 +9,11 @@
  * backtesting only after the minimum sample gate is met.
  */
 
-import { readCalibration } from '../calibration.js';
-import { ensureSchema } from '../db-schema.js';
-import { checkRateLimit, getClientIp } from '../rate-limit.js';
+import { readCalibration } from '../_lib/data/calibration.js';
+import { ensureSchema } from '../_lib/data/db-schema.js';
+import { checkRateLimit, getClientIp } from '../_lib/data/rate-limit.js';
 import { estimateBaseline, MODEL_METADATA } from './predict.js';
-import { MAX_JSON_BODY_BYTES, readJsonBody } from '../_json-body.js';
+import { MAX_JSON_BODY_BYTES, readJsonBody } from '../_lib/http/_json-body.js';
 
 const MAX_DAYS = 730;
 const DAILY_LIMIT = 5;

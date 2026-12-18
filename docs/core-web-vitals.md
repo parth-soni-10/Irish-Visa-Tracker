@@ -10,7 +10,7 @@ Window: **1–29 November 2026** (28 days). Element-level detail comes from the
 Reproduce with:
 
 ```sh
-node tools/cloudflare-analytics.mjs --days=28          # needs CLOUDFLARE_API_TOKEN
+node tools/ops/cloudflare-analytics.mjs --days=28          # needs CLOUDFLARE_API_TOKEN
 ```
 
 The GraphQL endpoint also accepted this machine's authenticated Wrangler
@@ -181,7 +181,7 @@ aggregates clear it, so no per-URL claim is currently supportable for the other
 140 pages.
 
 **0.3 Extend the reader.** Add `--since=`, `--by=path|element|interaction` and
-`--json` output to `tools/cloudflare-analytics.mjs`, reusing `buildReport`.
+`--json` output to `tools/ops/cloudflare-analytics.mjs`, reusing `buildReport`.
 Emit `perf/field-<date>.json` so runs are diffable like `perf/BASELINE.md`.
 
 **0.4 Schedule it.** Add `.github/workflows/perf-field.yml` (weekly, plus
@@ -275,7 +275,7 @@ equivalent. That is the rule that keeps LCP out of render-delay territory.
 After each phase deploys, wait 7 days, then:
 
 ```sh
-node tools/cloudflare-analytics.mjs --since=<deploy-date> --by=path --json
+node tools/ops/cloudflare-analytics.mjs --since=<deploy-date> --by=path --json
 npm run lighthouse
 npm test
 ```
@@ -309,7 +309,7 @@ low-end devices.
 
 | Item | Status | What changed |
 |---|---|---|
-| 0.1 Window per deploy | done | `--since=YYYY-MM-DD` and `--until=YYYY-MM-DD` on `tools/cloudflare-analytics.mjs`; the report states the window it used. |
+| 0.1 Window per deploy | done | `--since=YYYY-MM-DD` and `--until=YYYY-MM-DD` on `tools/ops/cloudflare-analytics.mjs`; the report states the window it used. |
 | 0.2 Sample floor | done | `MIN_SESSIONS = 50`; rows below it print `insufficient data (n<50)` and are excluded from the gate. |
 | 0.3 Extend the reader | done | `--by=path,element,interaction,device`, `--gate`, `--markdown`, and `--write-field` which writes `perf/field-<until>.json`. `buildReport` keeps its old four-argument signature. |
 | 0.4 Schedule it | done | `.github/workflows/perf-field.yml`: Monday 06:17 UTC plus `workflow_dispatch`, p75/p95/p99 tables in the run summary, snapshot artifact, non-zero exit on a regression at p75 or p95. Skips with an explicit note when the two secrets are absent. |
@@ -343,7 +343,7 @@ deterministic. Confirm with a clean window after the next deploy:
 
 ```sh
 npm run lighthouse
-node tools/cloudflare-analytics.mjs --since=<deploy date> --by=all --gate --write-field
+node tools/ops/cloudflare-analytics.mjs --since=<deploy date> --by=all --gate --write-field
 npm test
 ```
 
@@ -446,7 +446,7 @@ assets layer, which applies the existing `_headers` policy: browser
 revalidation plus `CDN-Cache-Control: public, s-maxage=60,
 stale-while-revalidate=300`. Dynamic pages (`/reports/*`, office pages,
 `/search-coverage`, APIs) still reach the Function for Markdown negotiation and
-redirects. `tools/deploy-pages.mjs` copies `_routes.json` into `.pages-dist`;
+redirects. `tools/build/deploy-pages.mjs` copies `_routes.json` into `.pages-dist`;
 `tests/routes-policy.test.mjs` pins the exclusions. The scheduled field gate now
 uses a **7-day** window, so it judges the deployed build rather than a 28-day
 mix of old and new samples.
@@ -491,7 +491,7 @@ external arm was not shipped; the result is recorded in `perf/BASELINE.md`.
 Judge the deploy on a clean **7-day** p75/p95 window, not the 28-day mixed view:
 
 ```sh
-node tools/cloudflare-analytics.mjs --since=<deploy-date> --by=all --gate --write-field --markdown
+node tools/ops/cloudflare-analytics.mjs --since=<deploy-date> --by=all --gate --write-field --markdown
 ```
 
 `perf-field.yml` finds that date itself: it reads the deployed
@@ -579,7 +579,7 @@ from `#landing-q` on 29 November, before the `afterNextPaint()` yield.
 ### Verified locally
 
 - `npm run build` passes; 266/266 Node tests pass; `npm run lint:css` and
-  `node tools/check-js-syntax.mjs` pass.
+  `node tools/qa/check-js-syntax.mjs` pass.
 - `npm run lighthouse` passes all six URLs and all three runs. Homepage LCP
   median 1,006 ms, CLS 0, TBT 281 ms; content pages CLS 0–0.014.
 - Throttled Playwright probe (390×844, 6× CPU, 2.4 Mbps): homepage top CLS 0,
@@ -673,7 +673,7 @@ regression.
 1. **Content pages load one shared script instead of four.**
    `freshness.js`, `error-reporting.js`, `time-mode.js` and `site-chrome.js`
    appeared, in the same order, on almost every page. They are independent
-   IIFEs, so `bundleContentPageScripts()` in `tools/deploy-pages.mjs` writes one
+   IIFEs, so `bundleContentPageScripts()` in `tools/build/deploy-pages.mjs` writes one
    minified `/scripts/site-bundle.js` (16.0 KiB) and replaces the four tags on
    the 169 non-home pages. The bundle is version-addressed and immutable, so a
    visitor pays for it once per build and repeat visits hit the HTTP cache. A
@@ -687,7 +687,7 @@ regression.
    top of the three faces the cover does use. Preloads are now Chakra Petch 600,
    IBM Plex Mono 400 and IBM Plex Sans (60.1 KiB, down from 115.6 KiB).
 3. **The fonts are subset to the characters the site prints.**
-   `tools/subset-fonts.mjs` (`npm run fonts:subset`) reads the repository text,
+   `tools/build/subset-fonts.mjs` (`npm run fonts:subset`) reads the repository text,
    keeps ASCII, Latin-1 and every character found in the HTML, data, scripts
    and styles, then rebuilds the six fonts with `pyftsubset`. Total face bytes
    for a content page fall from 134.9 KiB to 80.5 KiB. Latin-1 is always kept,
@@ -700,7 +700,7 @@ regression.
    `srcset` do not apply; the generated Open Graph cards stay PNG because social
    consumers do not reliably accept WebP and no page loads them.
 5. **The service worker still stores nothing, and that is verified.**
-   `tools/smoke-deploy.mjs` now proves both halves of the design: `/about`
+   `tools/qa/smoke-deploy.mjs` now proves both halves of the design: `/about`
    references the versioned shared bundle, the bundle serves, and its response
    carries `max-age=31536000, immutable`. The existing check that `sw.js` has no
    fetch handler and no Cache Storage stays. Caching assets in the worker would
@@ -711,7 +711,7 @@ regression.
 - **Cloudflare Insights stays in the CSP.** The beacon is not unused: Cloudflare
   Pages injects `static.cloudflareinsights.com/beacon.min.js` and the page POSTs
   to `cloudflareinsights.com/cdn-cgi/rum` (verified in the browser on the live
-  origin). That RUM feed is the source for `tools/cloudflare-analytics.mjs` and
+  origin). That RUM feed is the source for `tools/ops/cloudflare-analytics.mjs` and
   the `perf-field` gate. Removing the two CSP entries would block it and leave
   the weekly field check with no data, which is what the 3 December fix
   (`#48`, `#49`) restored.
@@ -730,7 +730,7 @@ regression.
   reference `site-bundle.js`, none reference the four individual scripts.
 - 292/292 Node tests pass (`node --test tests/*.test.mjs`), including the new
   font-subset test.
-- `node tools/check-chrome-layout.mjs --base http://127.0.0.1:4174` passes
+- `node tools/qa/check-chrome-layout.mjs --base http://127.0.0.1:4174` passes
   59 pages x 7 widths; `npm run lint:css` and `check-js-syntax.mjs` pass.
 - Browser checks on the built tree: theme bootstrap, the cover wrapper, the
   freshness line and time formatting all still run from the bundle; no console
@@ -788,7 +788,7 @@ surfaces no static shell renders - results tables, history rows, saved
 applications, alerts, the tools tab - and they still had to arrive before
 anything painted.
 
-`tools/css-split.mjs` splits the sheet at build time. A rule stays inline when
+`tools/build/css-split.mjs` splits the sheet at build time. A rule stays inline when
 it matches an element of the served shell, including a state variant of one the
 scripts later mark (`.navpill.active` on a `.navpill` that is already in the
 shell), plus every `:root`, `@font-face` and `@keyframes` block. The rest is
@@ -895,7 +895,7 @@ described code that was no longer serving anyone.
 `perf-field.yml` now gates the window the live build owns:
 
 ```sh
-node tools/cloudflare-analytics.mjs --deploy-window --gate --by=all --write-field
+node tools/ops/cloudflare-analytics.mjs --deploy-window --gate --by=all --write-field
 ```
 
 - The window starts at the deployed `/build-info.json` `built_at` and stops at
@@ -957,12 +957,12 @@ Two guards keep this from passing silently again:
   and exits non-zero unless the beacon is present. `perf-field.yml` runs it
   before the gate, so the next schedule names a starved gate instead of
   reporting an unmeasured build.
-- `tools/smoke-deploy.mjs` checks the homepage, `/visa` and a content page
+- `tools/qa/smoke-deploy.mjs` checks the homepage, `/visa` and a content page
   (`/about`, which uses the other shell). It warns when the beacon is missing:
   a dashboard switch is not a bad upload, and the deploy is what carries the
   fix. A second tag still fails the deploy, because Pages already injects one
   and a manual snippet would double-count every visitor.
 
-`tools/verify-deploy.mjs` deliberately strips the Pages-injected snippet when it
+`tools/qa/verify-deploy.mjs` deliberately strips the Pages-injected snippet when it
 compares local and live output, so that comparison cannot catch this. The smoke
 warning and `--check` are the only checks that can.

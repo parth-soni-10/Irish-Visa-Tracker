@@ -1,10 +1,11 @@
 /**
- * Chrome interaction tests for the shared header.
+ * Shared header tests for the current site bar.
  *
- * The only coverage of site-chrome.js was an `openPreferences()` helper used
- * by tracker tests. These assert the behaviour users rely on: one current page
- * per nav, Escape/outside-click closing, focus return, theme persistence, and
- * a mobile sheet that stays on screen (including a landscape phone).
+ * The header has one desktop nav (`nav.sitebar-nav`), one menu sheet
+ * (`details.sitebar-menu`) below 960px, and a Preferences disclosure inside
+ * the desktop nav. These tests check the current page marker, Escape and
+ * outside-click close, focus return, theme persistence, reduced motion and the
+ * phone sheet at normal and landscape height.
  */
 
 import { test, expect } from '@playwright/test';
@@ -14,9 +15,7 @@ test.describe('shared header semantics', () => {
   for (const [route, currentHref] of [
     ['/', '/'],
     ['/about', '/about'],
-    ['/privacy', '/privacy'],
-    ['/contact', '/contact'],
-    ['/corrections', '/corrections'],
+    ['/visa-processing-times', '/visa-processing-times'],
   ]) {
     test(`marks exactly one current page on ${route}`, async ({ page }) => {
       await page.goto(route);
@@ -25,32 +24,37 @@ test.describe('shared header semantics', () => {
       await expect(current).toHaveCount(1);
       await expect(current).toHaveAttribute('href', currentHref);
 
-      // The disclosure summary is a control, not the page. Marking it current
-      // made assistive tech announce two current pages inside one nav.
-      const summary = page.locator('details.sitebar-more:not(.sitebar-offices) > summary');
+      // The menu summary is a control, not the page. Marking it current made
+      // assistive tech announce two current pages inside one header.
+      const summary = page.locator('details.sitebar-menu > summary');
       expect(await summary.getAttribute('aria-current')).toBeNull();
     });
   }
+
+  test('does not mark a current page where the header has no match', async ({ page }) => {
+    await page.goto('/privacy');
+    await expect(page.locator('nav.sitebar-nav [aria-current="page"]')).toHaveCount(0);
+  });
 });
 
 test.describe('shared header interaction', () => {
-  // These exercise the desktop disclosures. The mobile project has its own
-  // menu button and its own sheet test below.
+  // These exercise the desktop navigation and the Preferences disclosure. The
+  // menu sheet has its own tests below.
   test.use({ viewport: { width: 1280, height: 800 } });
 
-  test('Escape closes the panel and returns focus to its summary', async ({ page }) => {
+  test('Escape closes Preferences and returns focus to its summary', async ({ page }) => {
     await page.goto('/');
-    const more = page.locator('details.sitebar-more:not(.sitebar-offices)');
-    const summary = more.locator('summary');
+    const prefs = page.locator('details.sitebar-prefs');
+    const summary = prefs.locator('summary');
     await summary.click();
-    await expect(more).toHaveAttribute('open', '');
+    await expect(prefs).toHaveAttribute('open', '');
 
     await page.keyboard.press('Escape');
-    await expect(more).not.toHaveAttribute('open', '');
+    await expect(prefs).not.toHaveAttribute('open', '');
     await expect(summary).toBeFocused();
   });
 
-  test('clicking outside closes an open panel', async ({ page }) => {
+  test('clicking outside closes Preferences', async ({ page }) => {
     await page.goto('/');
     const prefs = page.locator('details.sitebar-prefs');
     await prefs.locator('summary').click();
@@ -58,18 +62,6 @@ test.describe('shared header interaction', () => {
 
     await page.locator('h1').first().click();
     await expect(prefs).not.toHaveAttribute('open', '');
-  });
-
-  test('opening Preferences closes More', async ({ page }) => {
-    await page.goto('/');
-    const more = page.locator('details.sitebar-more:not(.sitebar-offices)');
-    const prefs = page.locator('details.sitebar-prefs');
-    await more.locator('summary').click();
-    await expect(more).toHaveAttribute('open', '');
-
-    await prefs.locator('summary').click();
-    await expect(prefs).toHaveAttribute('open', '');
-    await expect(more).not.toHaveAttribute('open', '');
   });
 
   test('theme choice persists across the site', async ({ page }) => {
@@ -88,29 +80,34 @@ test.describe('shared header interaction', () => {
 
     await page.goto('/about');
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
-    await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(10, 10, 10)');
+    // The script also sets color-scheme inline, which is what the page uses to
+    // paint form controls and scrollbars dark. Do not pin the theme's colour:
+    // the Blueprint palette owns it, and it changes independently of this test.
+    const scheme = await page.evaluate(() => document.documentElement.style.colorScheme);
+    expect(scheme).toBe('dark');
   });
 
   test('respects prefers-reduced-motion', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.goto('/');
-    await page.locator('details.sitebar-more:not(.sitebar-offices) > summary').click();
-    const panel = page.locator('details.sitebar-more:not(.sitebar-offices) .sitebar-more-panel');
-    const animation = await panel.evaluate((element) => getComputedStyle(element).animationName);
-    expect(animation).toBe('none');
+    const summary = page.locator('details.sitebar-prefs > summary');
+    const transition = await summary.evaluate((element) => getComputedStyle(element).transitionDuration);
+    // Chromium reports a disabled transition as 0.01ms (1e-05s), so compare
+    // the number, not the formatted string.
+    expect(Number.parseFloat(transition)).toBeLessThan(0.05);
   });
 });
 
-test.describe('mobile sheet contrast', () => {
+test.describe('menu sheet contrast', () => {
   test.use({ viewport: { width: 375, height: 667 } });
 
   test('keeps the open menu labels readable on Blueprint pages', async ({ page }) => {
     await page.goto('/new-delhi-visa-decisions');
-    await page.locator('details.sitebar-mobile > summary').click();
-    await expect(page.locator('details.sitebar-mobile .sitebar-mobile-panel')).toBeVisible();
+    await page.locator('details.sitebar-menu > summary').click();
+    await expect(page.locator('details.sitebar-menu .sitebar-menu-panel')).toBeVisible();
 
     const results = await new AxeBuilder({ page })
-      .include('details.sitebar-mobile')
+      .include('details.sitebar-menu')
       .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
       .analyze();
     const serious = results.violations
@@ -120,13 +117,26 @@ test.describe('mobile sheet contrast', () => {
   });
 });
 
-test.describe('mobile sheet on a short viewport', () => {
+test.describe('menu sheet on a short viewport', () => {
   test.use({ viewport: { width: 667, height: 375 } });
+
+  test('Escape closes the menu and returns focus to its summary', async ({ page }) => {
+    await page.goto('/privacy');
+    await page.waitForFunction(() => document.documentElement.hasAttribute('data-theme'));
+    const menu = page.locator('details.sitebar-menu');
+    const summary = menu.locator('summary');
+    await summary.click();
+    await expect(menu).toHaveAttribute('open', '');
+
+    await page.keyboard.press('Escape');
+    await expect(menu).not.toHaveAttribute('open', '');
+    await expect(summary).toBeFocused();
+  });
 
   test('stays inside a landscape phone and scrolls its overflow', async ({ page }) => {
     await page.goto('/privacy');
-    await page.locator('details.sitebar-mobile > summary').click();
-    const panel = page.locator('details.sitebar-mobile .sitebar-mobile-panel');
+    await page.locator('details.sitebar-menu > summary').click();
+    const panel = page.locator('details.sitebar-menu .sitebar-menu-panel');
     await expect(panel).toBeVisible();
 
     const box = await panel.boundingBox();

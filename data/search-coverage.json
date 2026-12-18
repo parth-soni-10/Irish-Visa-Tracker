@@ -420,7 +420,6 @@
     "notes": "Desktop 1440x900, 0.4 Mbps, 500 ms, 1x CPU: LCP 2.656s after the performance work (was 3.82s). Mobile 390x844, 1.6 Mbps, 150 ms, 4x CPU: LCP 1.944s. The search fallback and full history are not fetched on first paint. Lab numbers are regression guards, not field data."
   },
   "errors": [
-    "Search Console credentials were not provided; the seeded Search Console section was kept.",
     "Bing Webmaster credentials were not provided; the seeded Bing section was kept.",
     "Cloudflare Web Analytics: not authorized for that account"
   ],

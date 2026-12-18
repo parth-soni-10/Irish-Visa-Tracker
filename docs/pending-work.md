@@ -16,7 +16,7 @@ becomes a tracked issue; this is a record of the gaps, not a backlog promise.
 
 | Item | Why it is open | Next action |
 | --- | --- | --- |
-| SheetJS risk sign-off | **Signed 2026-12-05.** Accepted with the parser isolated in `tools/xlsx-parse-worker.mjs`; the risk record is at `docs/security/xlsx-risk.md`. | No action; review 2027-03-04 or when a fixed release appears. |
+| SheetJS risk sign-off | **Signed 2026-12-05.** Accepted with the parser isolated in `tools/data/xlsx-parse-worker.mjs`; the risk record is at `docs/security/xlsx-risk.md`. | No action; review 2027-03-04 or when a fixed release appears. |
 | Community timelines vs wait times | **Decided and closed 2026-12-05:** `/wait-times` is the only live community surface. The 1G/visa timeline forms are retired, `/api/community-submissions` is gone, and the frozen one-row archive (`community_timelines.json`, its schema and meta file) was removed on 2026-12-06 along with the 1G median box and the dead "Share your timeline" CTA. | No action; do not reopen the timeline sync. |
 | Browser push | **Removed 2026-12-05:** the unproven push path (route, client script, subscriptions and VAPID settings) was deleted, and migration 8 drops its table from databases that still have it. Telegram is the only alert channel. | No action beyond the post-deploy schema check above. |
 | Custom domain | **Decided 5 December 2026:** stay on `pages.dev` until 28 November 2027; no domain is bought. The code side of a cutover stays ready, and the decision is reviewed on 28 May and 28 November 2027. | Reopen only if the office pages become indexed, an earned link arrives, a sponsor covers the domain, or Search Console shows a host-trust problem. |
@@ -30,13 +30,13 @@ a signature, not another implementation. The ordered checklist is
 | Item | Artifact | What is left |
 | --- | --- | --- |
 | Manual a11y pass | `docs/a11y/manual-2026-12-05.md`, `docs/runbooks/manual-a11y.md` | **Automated evidence done 2026-12-05:** skip-link and result-focus pass, 200% zoom and forced-colour screenshots captured. Sign the human checklist (screen reader, zoom, high contrast, reduced motion), then replace the report's `Result: pending — automated evidence only` with `pass`, `pass with notes` or `fail`. |
-| DOI deposit | `tools/doi-readiness.mjs`, `.cache/zenodo/2026-12-04/` | Bundle staged with 16 files, `SHA256SUMS` and a `.tar.gz`; upload it to Zenodo, then set `doi`/`doiUrl` in `data/dataset-identity.json`. |
-| Pre-2026 history | `tools/backfill-pre2026.mjs`, `docs/pre-2026-backfill.md` | Supply a real checksummed pre-2026 archive; the tool writes `data/history/pre-2026.json`. |
-| Admin token cleanup | `docs/security/token-rotation.md`, `tools/token-audit.mjs` | **Local name removed 2026-12-05.** Deleted the value from the secret store if it was stored there; no route accepts it. |
-| Wikidata / catalogs | `tools/wikidata-proposal.mjs`, `docs/wikidata.md` | Check notability and QIDs, disclose the conflict of interest, then add the item or use the DOI route. |
-| Bluesky / Mastodon | `tools/social-post.mjs`, `docs/social-posting.md` | Add the platform secrets; the daily workflow then posts one file once. |
-| Newsletter | `tools/newsletter.mjs`, `docs/newsletter/2026-12.md` | Draft committed; publish or send it through the chosen channel. |
-| Outreach | `docs/outreach/drafts-2026-12-05.md`, `tools/outreach-status.mjs` | Drafts are ready for ICOS, IUA and University College Dublin; send them and update each status. |
+| DOI deposit | `tools/lib/doi-readiness.mjs`, `.cache/zenodo/2026-12-04/` | Bundle staged with 16 files, `SHA256SUMS` and a `.tar.gz`; upload it to Zenodo, then set `doi`/`doiUrl` in `data/dataset-identity.json`. |
+| Pre-2026 history | `tools/data/backfill-pre2026.mjs`, `docs/pre-2026-backfill.md` | Supply a real checksummed pre-2026 archive; the tool writes `data/history/pre-2026.json`. |
+| Admin token cleanup | `docs/security/token-rotation.md`, `tools/qa/token-audit.mjs` | **Local name removed 2026-12-05.** Deleted the value from the secret store if it was stored there; no route accepts it. |
+| Wikidata / catalogs | `tools/data/wikidata-proposal.mjs`, `docs/wikidata.md` | Check notability and QIDs, disclose the conflict of interest, then add the item or use the DOI route. |
+| Bluesky / Mastodon | `tools/ops/social-post.mjs`, `docs/social-posting.md` | Add the platform secrets; the daily workflow then posts one file once. |
+| Newsletter | `tools/data/newsletter.mjs`, `docs/newsletter/2026-12.md` | Draft committed; publish or send it through the chosen channel. |
+| Outreach | `docs/outreach/drafts-2026-12-05.md`, `tools/data/outreach-status.mjs` | Drafts are ready for ICOS, IUA and University College Dublin; send them and update each status. |
 
 ## Waiting on time or a measurement
 

@@ -5,7 +5,7 @@ import path from 'node:path';
 import zlib from 'node:zlib';
 import { test } from 'node:test';
 
-import { precompressSearch } from '../tools/precompress-search.mjs';
+import { precompressSearch } from '../tools/search/precompress-search.mjs';
 
 test('search payloads get brotli and gzip siblings and round-trip', () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'iv-precompress-'));

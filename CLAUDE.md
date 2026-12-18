@@ -7,8 +7,8 @@
   `pages.css` and `site-chrome.css`.
 - Hosting: Cloudflare Pages project `irishvisaupdatetracker`.
 - Server: `functions/[[path]].js` catches every request and delegates to
-  `functions/_router.js`. The Pages app has no separate Worker.
-- Monitoring: GitHub Actions only. `monitor.yml` runs `tools/monitor.mjs` every
+  `functions/_lib/core/_router.js`. The Pages app has no separate Worker.
+- Monitoring: GitHub Actions only. `monitor.yml` runs `tools/ops/monitor.mjs` every
   six hours (readiness, per-office freshness, stream contracts, Stamp 1G), and
   hosts the daily funnel and cost checks, the weekly source-contract digest and
   weekly coverage; one notify job opens the failure issue and a `resolve` job
@@ -28,14 +28,17 @@
 - Scheduled work: GitHub Actions, because Pages Functions do not support cron
   triggers. Alert and digest endpoints require `X-Cron-Secret`.
 - Data workflows (scrape, track_1g, track_permits) publish to `main`
-  via PRs opened by `tools/publish-data-pr.sh`. The PR goes through the two
+  via PRs opened by `tools/ops/publish-data-pr.sh`. The PR goes through the two
   required Tests checks (test, chrome); the deeper accessibility, qa-sweep,
   e2e, lighthouse and webkit suites run nightly and on manual dispatch.
   The publisher refreshes generated output for a data branch before the first
   push, syncs current main, then merges the PR after the required checks pass.
   It approves the token-created `pull_request` run when GitHub marks it
-  `action_required`; it never uses `workflow_dispatch`, whose checks are not
-  eligible for branch protection. A failed refresh or raw-data sync stops the
+  `action_required`; the PR gate is never a `workflow_dispatch`, whose checks
+  are not eligible for branch protection. After the merge it dispatches Tests
+  with `deploy_only=true`: the PR gate tested the same tree, so main skips the
+  duplicate `test` and `chrome` jobs, builds in the deploy job, and still runs
+  the artifact compare, smoke and canary guards. A failed refresh or raw-data sync stops the
   publish and the pre-merge branch/PR is retained for review. A `DATA_WRITER_TOKEN` (PAT with
   repo scope) can be set as a fallback for the PR authoring token; otherwise
   `GITHUB_TOKEN` is used. Direct pushes to main are blocked by branch protection.
@@ -49,8 +52,8 @@ official report is a gap; never infer or backfill invented rows.
 Current integrity checks:
 
 ```bash
-node tools/verify-embassy-checksums.mjs
-node tools/verify-ankara.mjs
+node tools/qa/verify-embassy-checksums.mjs
+node tools/qa/verify-ankara.mjs
 node --test tests/*.test.mjs
 ```
 
@@ -79,8 +82,8 @@ Two gates, both measured:
   `CLOUDFLARE_ACCOUNT_ID`; until those exist it reports the gap and skips.
 
 ```bash
-node tools/cloudflare-analytics.mjs --since=2026-11-29 --by=all --gate
-node tools/cloudflare-analytics.mjs --days=28 --write-field --markdown
+node tools/ops/cloudflare-analytics.mjs --since=2026-11-29 --by=all --gate
+node tools/ops/cloudflare-analytics.mjs --days=28 --write-field --markdown
 ```
 
 A percentile over fewer than 50 sessions is `insufficient data`, never `good`.
@@ -132,9 +135,9 @@ not part of the product.
 - `cron-failure-alerts.yml`: records failed non-monitor workflows in a GitHub
   issue.
 
-Reliability commands: `node tools/activation-preflight.mjs`,
-`node tools/reliability.mjs --write`, `node tools/archive-maintenance.mjs`,
-`node tools/ocr-review.mjs --refresh`, `node tools/reconcile-source.mjs`.
+Reliability commands: `node tools/qa/activation-preflight.mjs`,
+`node tools/data/reliability.mjs --write`, `node tools/qa/archive-maintenance.mjs`,
+`node tools/lib/ocr-review.mjs --refresh`, `node tools/qa/reconcile-source.mjs`.
 See `docs/runbooks/README.md`; do not hand-edit an office file to clear a gate.
 
 ## Deploy
@@ -142,7 +145,7 @@ See `docs/runbooks/README.md`; do not hand-edit an office file to clear a gate.
 ```bash
 npm run build
 npx wrangler pages deploy .pages-dist --project-name=irishvisaupdatetracker --branch=main
-node tools/smoke-deploy.mjs
+node tools/qa/smoke-deploy.mjs
 ```
 
 The GitHub deployment workflow also deploys on a push to `main`. Do not push,
@@ -168,3 +171,15 @@ Both are observers - they read what `scripts/index.js` writes and never drive it
 `data-<machine>-state` on the host is the inspection view, a bubbling
 `machine:change` event is the runtime view, and `window.StateMachine.snapshot()`
 is the agent view.
+
+## Data tests and the PR gate (2026-12-08)
+
+The required PR `test` job runs `npm run test:site:coverage`, the site/CI suite;
+the Python ingestion tests and the explicit `tests/data-suite.json` Node list
+run only in the scheduled/manual `Data tests` workflow. The 1G and permit
+workflows run their own parser tests before publishing. A real data change
+still needs a data PR because `main` requires `test` and `chrome` even for
+admins; never open a telemetry-only data PR, and do not disable branch
+protection to bypass the last gate without an explicit owner decision.
+
+The Node `tests/data-suite.json` suite includes VFS and the publisher's `data-changed` behavior and has its own 66/58/65 coverage floor; the Python data job keeps 74%. The generated-artifact stale check runs in Data tests, not the PR test.

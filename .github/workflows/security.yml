@@ -19,8 +19,41 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  # Security scanning is a code check. Automated data pull requests and main
+  # pushes that only change scraped data and generated pages skip it; every
+  # code change, the weekly schedule and the full main scan still run it.
+  scope:
+    name: Classify changed files
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      data_only: ${{ steps.classify.outputs.data_only }}
+    steps:
+      - name: Check out repo
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Classify changed files
+        id: classify
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
+          PR_HEAD: ${{ github.event.pull_request.head.sha }}
+          PUSH_BEFORE: ${{ github.event.before }}
+          PUSH_AFTER: ${{ github.sha }}
+        run: node tools/ops/classify-data-change.mjs >> "$GITHUB_OUTPUT"
+
   gitleaks:
     name: Secret scan
+    # Automated data branches (data/ci-*) carry observations and regenerated
+    # pages, never code. Scanning them re-checks the tree main already scans,
+    # and a GITHUB_TOKEN-created pull request holds the run for approval, so an
+    # unapproved data PR reported this check as failed. Skip it there; main
+    # pushes, the weekly schedule and every code PR still scan.
+    needs: scope
+    if: needs.scope.outputs.data_only != 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -36,6 +69,9 @@ jobs:
 
   analyze:
     name: Analyze (${{ matrix.language }})
+    # Same reason as the secret scan: no code change on a data-only change.
+    needs: scope
+    if: needs.scope.outputs.data_only != 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     permissions:

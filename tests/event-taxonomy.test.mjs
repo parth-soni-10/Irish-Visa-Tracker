@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { test } from 'node:test';
 
-import { CLIENT_EVENTS, SERVER_EVENTS } from '../functions/events.js';
+import { CLIENT_EVENTS, SERVER_EVENTS } from '../functions/_lib/http/events.js';
 
 function readDir(dir, extension) {
   return fs.readdirSync(dir)
@@ -20,10 +20,12 @@ test('every client event is used by client code', () => {
 });
 
 test('every server event is used by server code', () => {
-  const functions = fs.readdirSync('functions')
-    .filter((name) => name.endsWith('.js') && name !== 'events.js')
-    .map((name) => fs.readFileSync(path.join('functions', name), 'utf8'))
-    .join('\n');
+  const walk = (dir) => fs.readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
+    const full = path.join(dir, entry.name);
+    if (entry.isDirectory()) return walk(full);
+    return entry.name.endsWith('.js') && entry.name !== 'events.js' ? [fs.readFileSync(full, 'utf8')] : [];
+  });
+  const functions = walk('functions').join('\n');
   for (const event of SERVER_EVENTS) {
     assert.ok(functions.includes(event), `${event} is in the vocabulary but no server code records it`);
   }

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
-import { buildMonthlyReport, buildWeeklyChanges, dateOffset, loadReportData } from '../functions/report-data.js';
+import { buildMonthlyReport, buildWeeklyChanges, dateOffset, loadReportData } from '../functions/_lib/data/report-data.js';
 
 const rows = [
   { date: '2026-09-28', number: 'A1', decision: 'Approved', office: 'new-delhi' },

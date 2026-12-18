@@ -21,6 +21,12 @@
     if (document.querySelector('script[data-deferred]')) return;
     started = true;
 
+    var loader = document.currentScript || document.querySelector('script[src*="index-loader.js"]');
+    var version = loader && (loader.src.match(/[?&]v=([^&]+)/) || [])[1];
+    function assetUrl(pathname) {
+      return pathname + (version ? '?v=' + encodeURIComponent(version) : '');
+    }
+
     var late = document.documentElement.getAttribute('data-late-css');
     if (late) {
       var extras = document.createElement('link');
@@ -31,11 +37,11 @@
 
     var style = document.createElement('link');
     style.rel = 'stylesheet';
-    style.href = '/styles/index-deferred.css';
+    style.href = assetUrl('/styles/index-deferred.css');
     document.head.appendChild(style);
 
     var script = document.createElement('script');
-    script.src = '/scripts/index-deferred.js';
+    script.src = assetUrl('/scripts/index-deferred.js');
     script.async = false;
     script.onerror = function () {
       // A failed optional bundle must not break the core tracker.

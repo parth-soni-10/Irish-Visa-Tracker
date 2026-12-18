@@ -5,13 +5,13 @@
 #
 # There is no Worker config and no Worker. What answers a form POST or serves
 # `data/` is a Pages Function: `functions/[[path]].js` catches every request and
-# hands it to `functions/_router.js`. The production Pages deploy compiles those
+# hands it to `functions/_lib/core/_router.js`. The production Pages deploy compiles those
 # files itself, so nothing is bundled here and `wrangler deploy` is not a
 # command this repository has any use for. PR previews differ: the deploy job
 # has no checkout, so `.github/workflows/preview.yml` prebuilds the Functions
 # into `_worker.js` in the uploaded preview tree.
 #
-# `pages_build_output_dir` names the upload tools/deploy-pages.mjs stages from
+# `pages_build_output_dir` names the upload tools/build/deploy-pages.mjs stages from
 # this repository (the repository root, minus `.assetsignore`), and `_headers`
 # carries the response headers - the old netlify.toml is gone, since Cloudflare
 # ignored it and every directive it held is in there now.
