@@ -1,5 +1,5 @@
 {
-  "as_of": "2026-12-09",
+  "as_of": "2026-12-18",
   "source_url": "https://www.irishimmigration.ie/visa-decisions/",
   "categories": [
     {
@@ -9,8 +9,8 @@
     },
     {
       "category": "Employment",
-      "applications_received": "2026-10-07",
-      "appeals_received": "2026-04-01"
+      "applications_received": "2026-10-12",
+      "appeals_received": "2026-04-13"
     },
     {
       "category": "Join family (Sponsor is in Category B*)",
@@ -24,7 +24,7 @@
     },
     {
       "category": "Family Member of EU/EEA/Swiss Citizen***",
-      "applications_received": "2026-08-04",
+      "applications_received": "2026-10-02",
       "appeals_received": "2026-10-02"
     },
     {
@@ -35,7 +35,7 @@
     {
       "category": "Tourism or visit a family/friend",
       "applications_received": "2025-10-09",
-      "appeals_received": "2025-09-19"
+      "appeals_received": "2025-09-30"
     },
     {
       "category": "Family Member of UK National",
@@ -44,13 +44,13 @@
     },
     {
       "category": "Minister of Religion",
-      "applications_received": "2026-09-08",
-      "appeals_received": "2026-03-30"
+      "applications_received": "2026-09-22",
+      "appeals_received": "2026-04-15"
     },
     {
       "category": "Volunteer",
-      "applications_received": "2026-10-05",
-      "appeals_received": "2026-04-20"
+      "applications_received": "2026-10-08",
+      "appeals_received": "2026-04-27"
     },
     {
       "category": "De Facto (unmarried) Partner of Irish National",

@@ -1,6 +1,6 @@
 {
   "date": "2026-12-18",
-  "created_at": "2026-12-18T13:16:20.725Z",
+  "created_at": "2026-12-18T14:22:07.994Z",
   "files": [
     {
       "path": "data/visa_decisions.json",
@@ -29,8 +29,8 @@
     },
     {
       "path": "data/embassy-dublin.json",
-      "size": 755011,
-      "sha256": "680378893d8149071b5c5a2f2e2c77976f7e53e664cd45a1ad571cd4e7242698"
+      "size": 1128195,
+      "sha256": "a50a1f5a0a44f52c9eb6fa186d3c8f72c5fef48ab94b26ac709f4a94678f52c8"
     },
     {
       "path": "data/embassy-new-delhi.json",
@@ -44,43 +44,43 @@
     },
     {
       "path": "data/data_manifest.json",
-      "size": 10327,
-      "sha256": "c351e43d6ade9d3ea7a7705b09095a0a42d439894134b8f957bc747b1a097370"
+      "size": 9995,
+      "sha256": "c94351f024a2482b9cf67bb986270bd238a51e01253c54a59586521ab51ed88a"
     },
     {
       "path": "data/freshness.json",
-      "size": 21625,
-      "sha256": "59d7a5e583db2a748b333f06bcef4345bd183605ad072578f76d807f7db0319c"
+      "size": 20995,
+      "sha256": "472e19abb86fd1d76a0b23892da06faf0598a7d13e0996fcb9d0955bca988edd"
     },
     {
       "path": "data/last-updated.json",
       "size": 163,
-      "sha256": "d04c5891951e4b8855a5becf95fb602d461fbc23b1aaa56c4e8cc3b0bf37cbe1"
+      "sha256": "b54eff6cc18361b72b9f0acc0ebdaafd78ff99427dd3b6a98c7b1e01e372c363"
     },
     {
       "path": "data/office-figure-history.json",
-      "size": 7238,
-      "sha256": "a2f82663b6fe6d382f2ef55a146660604aad62ffe0b0d9b3607e004b5d369419"
+      "size": 7246,
+      "sha256": "17b987d21df4b4e029f2247ff6a9f3630ebbbf4e9c8b55aba530e5ff42f54c48"
     },
     {
       "path": "data/stream-freshness.json",
-      "size": 3175,
-      "sha256": "d6f6f0f116bed9b30323de076434c5e992b2d37020f234e3a84de31d44befc79"
+      "size": 3133,
+      "sha256": "81588c07f231259119f3b7305551660044780bab8f18daa40ea4baa124133f80"
     },
     {
       "path": "data/run-slo.json",
-      "size": 3102,
-      "sha256": "0c4a3528fc11951eae3ad07183f36ce83ead4d4d879d057f167c4807580f43be"
+      "size": 3058,
+      "sha256": "32535b87a9eaeb497aea3b2708f5d18909ec641012066689583071431e878a88"
     },
     {
       "path": "data/reports/index.json",
-      "size": 35767,
-      "sha256": "005f926943930085aa559861b58545271e34ef7d8ee742beca32132e68baca12"
+      "size": 36295,
+      "sha256": "3e83e1a358dabf663c863324bd4fa222468cf5cc20a0e6fdc95da2700faae383"
     },
     {
       "path": "data/source-artifacts/index.json",
-      "size": 37636,
-      "sha256": "5ee55d6ab39a433061d1b7e75263428e56fd131edfe309b34999a98306ce3748"
+      "size": 38270,
+      "sha256": "2510ae991989f6a36875726c48914188b371bf24388be031ee85ec7609106064"
     }
   ]
 }

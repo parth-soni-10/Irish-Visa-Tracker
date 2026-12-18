@@ -324,10 +324,10 @@
     {
       "date": "2026-12-18",
       "office": "dublin",
-      "report_date": "2026-12-09",
-      "decisions": 10,
-      "approved": 2,
-      "refused": 8
+      "report_date": "2026-12-18",
+      "decisions": 5577,
+      "approved": 3510,
+      "refused": 2067
     },
     {
       "date": "2026-12-18",
