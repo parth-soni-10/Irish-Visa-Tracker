@@ -17,6 +17,7 @@ import path from 'node:path';
 import { writeFileIfChanged } from './write-json.mjs';
 import { fileURLToPath } from 'node:url';
 import { scopeTableHeaders } from './html-tables.mjs';
+import { officeDatePickerHtml } from './office-dates.mjs';
 
 import { SITE_ORIGIN } from './site-config.mjs';
 import { longDate, SNAPSHOT_OFFICES } from '../data/freshness.mjs';
@@ -532,7 +533,7 @@ function schemaFor(office) {
       '@id': `${SITE}${office.route}#breadcrumb`,
       itemListElement: [
         { '@type': 'ListItem', position: 1, name: 'Tracker', item: `${SITE}/` },
-        { '@type': 'ListItem', position: 2, name: 'Visa offices', item: `${SITE}/` },
+        { '@type': 'ListItem', position: 2, name: 'Visa offices', item: `${SITE}/decisions-by-office` },
         { '@type': 'ListItem', position: 3, name: `${office.name} visa decisions`, item: `${SITE}${office.route}` },
       ],
     },
@@ -654,7 +655,9 @@ function reportHistory(office) {
           </tbody>
         </table>
       </div>
-      <p class="small-note date-links" data-report-dates="${office.slug}"><a href="/decisions">All dates in the archive</a></p>
+      <div data-office-date-picker-block="${office.slug}">
+        ${officeDatePickerHtml(ROOT, office.slug, office.name)}
+      </div>
       <p class="small-note">Approval rate is approved decisions divided by the decisions in that report. The latest official file table above remains the authority for the current counts. <a href="/reports/${office.slug}">Open the full ${office.name} report archive</a> for every dated report with its checksum and official file.</p>
     </section>`;
 }
@@ -867,7 +870,7 @@ ${schemaFor(office)}
   <main id="main-content" tabindex="-1" class="page">
     ${breadcrumbNav([
       { name: 'Home', href: '/' },
-      { name: 'Visa offices', href: '/' },
+      { name: 'Visa offices', href: '/decisions-by-office' },
       { name: `${office.name} visa decisions` },
     ])}
     <p class="page-kicker">${office.kicker}</p>
@@ -1001,6 +1004,7 @@ ${office.decisionsList ? '    ' + storedDecisionsSection(office) + '\n' : ''}
   <script src="/site-chrome.js" defer></script>
   <script src="/scripts/time-mode.js" defer></script>
   <script src="/scripts/office-deferred.js" defer></script>
+  <script src="/scripts/office-date-picker.js" defer></script>
 ${office.decisionsList ? '  <script src="/scripts/office-decisions.js" defer></script>\n' : ''}</body>
 </html>
 `.replace(/[ \t]+$/gm, '');

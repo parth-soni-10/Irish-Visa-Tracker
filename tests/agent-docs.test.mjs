@@ -296,7 +296,7 @@ test("every page title the app sets carries the brand (+2 more)", async () => {
   const titles = [...core.matchAll(/document\.title = '([^']+)'/g)].map((match) => match[1]);
   // Core app has 2 titles: landing page + search tab. Tabs module adds 2 more.
   assert.ok(titles.length >= 2, "expected core app titles");
-  const homeTitle = 'Irish visa decision list: 46,384 New Delhi, 10 Dec 2026';
+  const homeTitle = 'Ireland visa decisions: 47,231 New Delhi, 17 Dec 2026';
   assert.ok(titles.includes(homeTitle), 'the home page title is missing');
   for (const title of titles) {
     if (title === homeTitle) continue;
@@ -399,6 +399,16 @@ test("every negotiated document maps to a Markdown alternate and an HTML file", 
     assert.ok(doc.alternate.endsWith(".md"), path);
     assert.ok(MARKDOWN_ALIASES.has(doc.alternate), path);
     assert.ok(doc.file.endsWith(".html"), path);
+  }
+});
+
+test("robots.txt uses only standard directives and has no Feed lines", async () => {
+  const robots = await read("robots.txt");
+  assert.doesNotMatch(robots, /^\s*Feed:/m);
+  const directives = robots.split(/\r?\n/).map((line) => line.trim())
+    .filter((line) => line && !line.startsWith('#'));
+  for (const line of directives) {
+    assert.match(line, /^(?:User-agent|Allow|Disallow|Sitemap):\s*\S+/, `unexpected robots.txt directive: ${line}`);
   }
 });
 

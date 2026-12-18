@@ -95,7 +95,6 @@ export function defaultAuditPaths(key = findIndexNowKey()) {
     '/sitemap.xml',
     '/sitemap-offices.xml',
     '/sitemap-pages.xml',
-    '/sitemap-reports.xml',
     '/sitemap-decisions.xml',
     '/robots.txt',
     '/all-pages',

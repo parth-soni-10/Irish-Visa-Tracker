@@ -1,0 +1,1624 @@
+{
+  "version": 1,
+  "captured_at": "2026-12-15",
+  "captured_commit": "1074d49df444da2f4f5ec5bf9304e21f2b827822",
+  "reason": "Recorded before the dated pages changed to noindex, follow and left the sitemap (item 182).",
+  "method": "referring_urls lists every in-site page in the built tree that links the dated page with an <a href>. in_sitemap records the committed sitemap before the change. search holds Google Search Console page figures already committed in the repository; no per-URL referral log is committed, so external referrers beyond these search rows are not known.",
+  "totals": {
+    "pages": 125,
+    "decisionDatePages": 34,
+    "reportDatePages": 80,
+    "monthlyArchivePages": 11
+  },
+  "pages": {
+    "/decisions/2026-09-11": {
+      "kind": "decision-date",
+      "in_sitemap": true,
+      "referring_urls": [
+        "/decisions",
+        "/decisions/2026-09-18",
+        "/irish-visa-decisions-today",
+        "/page-index"
+      ]
+    },
+    "/decisions/2026-09-18": {
+      "kind": "decision-date",
+      "in_sitemap": true,
+      "referring_urls": [
+        "/decisions",
+        "/decisions/2026-09-11",
+        "/decisions/2026-09-25",
+        "/irish-visa-decisions-today",
+        "/page-index"
+      ]
+    },
+    "/decisions/2026-09-25": {
+      "kind": "decision-date",
+      "in_sitemap": true,
+      "referring_urls": [
+        "/decisions",
+        "/decisions/2026-09-18",
+        "/decisions/2026-10-02",
+        "/irish-visa-decisions-today",
+        "/page-index"
+      ]
+    },
+    "/decisions/2026-10-02": {
+      "kind": "decision-date",
+      "in_sitemap": true,
+      "referring_urls": [
+        "/decisions",
+        "/decisions/2026-09-25",
+        "/decisions/2026-10-09",
+        "/irish-visa-decisions-today",
+        "/page-index"
+      ]
+    },
+    "/decisions/2026-10-09": {
+      "kind": "decision-date",
+      "in_sitemap": true,
+      "referring_urls": [
+        "/decisions",
+        "/decisions/2026-10-02",
+        "/decisions/2026-10-16",
+        "/irish-visa-decisions-today",
+        "/page-index"
+      ]
+    },
+    "/decisions/2026-10-16": {
+      "kind": "decision-date",
+      "in_sitemap": true,
+      "referring_urls": [
+        "/decisions",
+        "/decisions/2026-10-09",
+        "/decisions/2026-10-23",
+        "/irish-visa-decisions-today",
+        "/page-index"
+      ]
+    },
+    "/decisions/2026-10-23": {
+      "kind": "decision-date",
+      "in_sitemap": true,
+      "referring_urls": [
+        "/abu-dhabi-visa-decisions",
+        "/decisions",
+        "/decisions/2026-10-16",
+        "/decisions/2026-10-30",
+        "/irish-visa-decisions-today",
+        "/page-index"
+      ]
+    },
+    "/decisions/2026-10-30": {
+      "kind": "decision-date",
+      "in_sitemap": true,
+      "referring_urls": [
+        "/abu-dhabi-visa-decisions",
+        "/decisions",
+        "/decisions/2026-10-23",
+        "/decisions/2026-11-05",
+        "/irish-visa-decisions-today",
+        "/page-index"
+      ]
+    },
+    "/decisions/2026-11-05": {
+      "kind": "decision-date",
+      "in_sitemap": true,
+      "referring_urls": [
+        "/decisions",
+        "/decisions/2026-10-30",
+        "/decisions/2026-11-06",
+        "/irish-visa-decisions-today",
+        "/page-index"
+      ]
+    },
+    "/decisions/2026-11-06": {
+      "kind": "decision-date",
+      "in_sitemap": true,
+      "referring_urls": [
+        "/abu-dhabi-visa-decisions",
+        "/decisions",
+        "/decisions/2026-11-05",
+        "/decisions/2026-11-10",
+        "/irish-visa-decisions-today",
+        "/page-index"
+      ]
+    },
+    "/decisions/2026-11-10": {
+      "kind": "decision-date",
+      "in_sitemap": true,
+      "referring_urls": [
+        "/decisions",
+        "/decisions/2026-11-06",
+        "/decisions/2026-11-11",
+        "/irish-visa-decisions-today",
+        "/page-index"
+      ]
+    },
+    "/decisions/2026-11-11": {
+      "kind": "decision-date",
+      "in_sitemap": true,
+      "referring_urls": [
+        "/decisions",
+        "/decisions/2026-11-10",
+        "/decisions/2026-11-12",
+        "/irish-visa-decisions-today",
+        "/page-index"
+      ]
+    },
+    "/decisions/2026-11-12": {
+      "kind": "decision-date",
+      "in_sitemap": true,
+      "referring_urls": [
+        "/decisions",
+        "/decisions/2026-11-11",
+        "/decisions/2026-11-13",
+        "/irish-visa-decisions-today",
+        "/page-index"
+      ]
+    },
+    "/decisions/2026-11-13": {
+      "kind": "decision-date",
+      "in_sitemap": true,
+      "referring_urls": [
+        "/abu-dhabi-visa-decisions",
+        "/decisions",
+        "/decisions/2026-11-12",
+        "/decisions/2026-11-16",
+        "/irish-visa-decisions-today",
+        "/page-index"
+      ]
+    },
+    "/decisions/2026-11-16": {
+      "kind": "decision-date",
+      "in_sitemap": true,
+      "referring_urls": [
+        "/decisions",
+        "/decisions/2026-11-13",
+        "/decisions/2026-11-17",
+        "/dublin-visa-decisions",
+        "/irish-visa-decisions-today",
+        "/page-index"
+      ]
+    },
+    "/decisions/2026-11-17": {
+      "kind": "decision-date",
+      "in_sitemap": true,
+      "referring_urls": [
+        "/decisions",
+        "/decisions/2026-11-16",
+        "/decisions/2026-11-18",
+        "/irish-visa-decisions-today",
+        "/page-index"
+      ]
+    },
+    "/decisions/2026-11-18": {
+      "kind": "decision-date",
+      "in_sitemap": true,
+      "referring_urls": [
+        "/decisions",
+        "/decisions/2026-11-17",
+        "/decisions/2026-11-19",
+        "/irish-visa-decisions-today",
+        "/page-index"
+      ]
+    },
+    "/decisions/2026-11-19": {
+      "kind": "decision-date",
+      "in_sitemap": true,
+      "referring_urls": [
+        "/decisions",
+        "/decisions/2026-11-18",
+        "/decisions/2026-11-20",
+        "/irish-visa-decisions-today",
+        "/page-index"
+      ]
+    },
+    "/decisions/2026-11-20": {
+      "kind": "decision-date",
+      "in_sitemap": true,
+      "referring_urls": [
+        "/abu-dhabi-visa-decisions",
+        "/decisions",
+        "/decisions/2026-11-19",
+        "/decisions/2026-11-23",
+        "/irish-visa-decisions-today",
+        "/page-index"
+      ]
+    },
+    "/decisions/2026-11-23": {
+      "kind": "decision-date",
+      "in_sitemap": true,
+      "referring_urls": [
+        "/decisions",
+        "/decisions/2026-11-20",
+        "/decisions/2026-11-24",
+        "/dublin-visa-decisions",
+        "/irish-visa-decisions-today",
+        "/page-index"
+      ]
+    },
+    "/decisions/2026-11-24": {
+      "kind": "decision-date",
+      "in_sitemap": true,
+      "referring_urls": [
+        "/decisions",
+        "/decisions/2026-11-23",
+        "/decisions/2026-11-25",
+        "/irish-visa-decisions-today",
+        "/page-index"
+      ]
+    },
+    "/decisions/2026-11-25": {
+      "kind": "decision-date",
+      "in_sitemap": true,
+      "referring_urls": [
+        "/decisions",
+        "/decisions/2026-11-24",
+        "/decisions/2026-11-26",
+        "/irish-visa-decisions-today",
+        "/page-index"
+      ]
+    },
+    "/decisions/2026-11-26": {
+      "kind": "decision-date",
+      "in_sitemap": true,
+      "referring_urls": [
+        "/decisions",
+        "/decisions/2026-11-25",
+        "/decisions/2026-11-27",
+        "/irish-visa-decisions-today",
+        "/page-index"
+      ]
+    },
+    "/decisions/2026-11-27": {
+      "kind": "decision-date",
+      "in_sitemap": true,
+      "referring_urls": [
+        "/abu-dhabi-visa-decisions",
+        "/decisions",
+        "/decisions/2026-11-26",
+        "/decisions/2026-11-30",
+        "/irish-visa-decisions-today",
+        "/page-index"
+      ]
+    },
+    "/decisions/2026-11-30": {
+      "kind": "decision-date",
+      "in_sitemap": true,
+      "referring_urls": [
+        "/decisions",
+        "/decisions/2026-11-27",
+        "/decisions/2026-12-01",
+        "/dublin-visa-decisions",
+        "/irish-visa-decisions-today",
+        "/page-index"
+      ]
+    },
+    "/decisions/2026-12-01": {
+      "kind": "decision-date",
+      "in_sitemap": true,
+      "referring_urls": [
+        "/beijing-visa-decisions",
+        "/decisions",
+        "/decisions/2026-11-30",
+        "/decisions/2026-12-02",
+        "/irish-visa-decisions-today",
+        "/new-delhi-visa-decisions",
+        "/page-index"
+      ]
+    },
+    "/decisions/2026-12-02": {
+      "kind": "decision-date",
+      "in_sitemap": true,
+      "referring_urls": [
+        "/decisions",
+        "/decisions/2026-12-01",
+        "/decisions/2026-12-03",
+        "/irish-visa-decisions-today",
+        "/new-delhi-visa-decisions",
+        "/page-index"
+      ]
+    },
+    "/decisions/2026-12-03": {
+      "kind": "decision-date",
+      "in_sitemap": true,
+      "referring_urls": [
+        "/decisions",
+        "/decisions/2026-12-02",
+        "/decisions/2026-12-04",
+        "/irish-visa-decisions-today",
+        "/new-delhi-visa-decisions",
+        "/page-index"
+      ]
+    },
+    "/decisions/2026-12-04": {
+      "kind": "decision-date",
+      "in_sitemap": true,
+      "referring_urls": [
+        "/abu-dhabi-visa-decisions",
+        "/decisions",
+        "/decisions/2026-12-03",
+        "/decisions/2026-12-07",
+        "/irish-visa-decisions-today",
+        "/page-index"
+      ]
+    },
+    "/decisions/2026-12-07": {
+      "kind": "decision-date",
+      "in_sitemap": true,
+      "referring_urls": [
+        "/decisions",
+        "/decisions/2026-12-04",
+        "/decisions/2026-12-08",
+        "/irish-visa-decisions-today",
+        "/new-delhi-visa-decisions",
+        "/page-index"
+      ],
+      "search": {
+        "source": "docs/seo-baseline.md",
+        "window": "12 September 2026 to 11 December 2026",
+        "clicks": 0,
+        "impressions": 2
+      }
+    },
+    "/decisions/2026-12-08": {
+      "kind": "decision-date",
+      "in_sitemap": true,
+      "referring_urls": [
+        "/beijing-visa-decisions",
+        "/decisions",
+        "/decisions/2026-12-07",
+        "/decisions/2026-12-09",
+        "/irish-visa-decisions-today",
+        "/new-delhi-visa-decisions",
+        "/page-index"
+      ]
+    },
+    "/decisions/2026-12-09": {
+      "kind": "decision-date",
+      "in_sitemap": true,
+      "referring_urls": [
+        "/decisions",
+        "/decisions/2026-12-08",
+        "/decisions/2026-12-10",
+        "/dublin-visa-decisions",
+        "/irish-visa-decisions-today",
+        "/new-delhi-visa-decisions",
+        "/page-index"
+      ]
+    },
+    "/decisions/2026-12-10": {
+      "kind": "decision-date",
+      "in_sitemap": true,
+      "referring_urls": [
+        "/decisions",
+        "/decisions/2026-12-09",
+        "/decisions/2026-12-11",
+        "/irish-visa-decisions-today",
+        "/new-delhi-visa-decisions",
+        "/page-index"
+      ]
+    },
+    "/decisions/2026-12-11": {
+      "kind": "decision-date",
+      "in_sitemap": true,
+      "referring_urls": [
+        "/",
+        "/abu-dhabi-visa-decisions",
+        "/decisions",
+        "/decisions/2026-12-10",
+        "/irish-visa-decisions-today",
+        "/page-index"
+      ]
+    },
+    "/monthly-report/2026-01": {
+      "kind": "monthly-archive",
+      "in_sitemap": true,
+      "referring_urls": [
+        "/",
+        "/monthly-report",
+        "/monthly-report/2026-02",
+        "/monthly-report/2026-03",
+        "/monthly-report/2026-04",
+        "/monthly-report/2026-05",
+        "/monthly-report/2026-06",
+        "/monthly-report/2026-07",
+        "/monthly-report/2026-08",
+        "/monthly-report/2026-09",
+        "/monthly-report/2026-10",
+        "/monthly-report/2026-11",
+        "/page-index"
+      ]
+    },
+    "/monthly-report/2026-02": {
+      "kind": "monthly-archive",
+      "in_sitemap": true,
+      "referring_urls": [
+        "/",
+        "/monthly-report",
+        "/monthly-report/2026-01",
+        "/monthly-report/2026-03",
+        "/monthly-report/2026-04",
+        "/monthly-report/2026-05",
+        "/monthly-report/2026-06",
+        "/monthly-report/2026-07",
+        "/monthly-report/2026-08",
+        "/monthly-report/2026-09",
+        "/monthly-report/2026-10",
+        "/monthly-report/2026-11",
+        "/page-index"
+      ]
+    },
+    "/monthly-report/2026-03": {
+      "kind": "monthly-archive",
+      "in_sitemap": true,
+      "referring_urls": [
+        "/",
+        "/monthly-report",
+        "/monthly-report/2026-01",
+        "/monthly-report/2026-02",
+        "/monthly-report/2026-04",
+        "/monthly-report/2026-05",
+        "/monthly-report/2026-06",
+        "/monthly-report/2026-07",
+        "/monthly-report/2026-08",
+        "/monthly-report/2026-09",
+        "/monthly-report/2026-10",
+        "/monthly-report/2026-11",
+        "/page-index"
+      ]
+    },
+    "/monthly-report/2026-04": {
+      "kind": "monthly-archive",
+      "in_sitemap": true,
+      "referring_urls": [
+        "/",
+        "/monthly-report",
+        "/monthly-report/2026-01",
+        "/monthly-report/2026-02",
+        "/monthly-report/2026-03",
+        "/monthly-report/2026-05",
+        "/monthly-report/2026-06",
+        "/monthly-report/2026-07",
+        "/monthly-report/2026-08",
+        "/monthly-report/2026-09",
+        "/monthly-report/2026-10",
+        "/monthly-report/2026-11",
+        "/page-index"
+      ]
+    },
+    "/monthly-report/2026-05": {
+      "kind": "monthly-archive",
+      "in_sitemap": true,
+      "referring_urls": [
+        "/",
+        "/monthly-report",
+        "/monthly-report/2026-01",
+        "/monthly-report/2026-02",
+        "/monthly-report/2026-03",
+        "/monthly-report/2026-04",
+        "/monthly-report/2026-06",
+        "/monthly-report/2026-07",
+        "/monthly-report/2026-08",
+        "/monthly-report/2026-09",
+        "/monthly-report/2026-10",
+        "/monthly-report/2026-11",
+        "/page-index"
+      ]
+    },
+    "/monthly-report/2026-06": {
+      "kind": "monthly-archive",
+      "in_sitemap": true,
+      "referring_urls": [
+        "/",
+        "/monthly-report",
+        "/monthly-report/2026-01",
+        "/monthly-report/2026-02",
+        "/monthly-report/2026-03",
+        "/monthly-report/2026-04",
+        "/monthly-report/2026-05",
+        "/monthly-report/2026-07",
+        "/monthly-report/2026-08",
+        "/monthly-report/2026-09",
+        "/monthly-report/2026-10",
+        "/monthly-report/2026-11",
+        "/page-index"
+      ]
+    },
+    "/monthly-report/2026-07": {
+      "kind": "monthly-archive",
+      "in_sitemap": true,
+      "referring_urls": [
+        "/",
+        "/monthly-report",
+        "/monthly-report/2026-01",
+        "/monthly-report/2026-02",
+        "/monthly-report/2026-03",
+        "/monthly-report/2026-04",
+        "/monthly-report/2026-05",
+        "/monthly-report/2026-06",
+        "/monthly-report/2026-08",
+        "/monthly-report/2026-09",
+        "/monthly-report/2026-10",
+        "/monthly-report/2026-11",
+        "/page-index"
+      ]
+    },
+    "/monthly-report/2026-08": {
+      "kind": "monthly-archive",
+      "in_sitemap": true,
+      "referring_urls": [
+        "/",
+        "/monthly-report",
+        "/monthly-report/2026-01",
+        "/monthly-report/2026-02",
+        "/monthly-report/2026-03",
+        "/monthly-report/2026-04",
+        "/monthly-report/2026-05",
+        "/monthly-report/2026-06",
+        "/monthly-report/2026-07",
+        "/monthly-report/2026-09",
+        "/monthly-report/2026-10",
+        "/monthly-report/2026-11",
+        "/page-index"
+      ]
+    },
+    "/monthly-report/2026-09": {
+      "kind": "monthly-archive",
+      "in_sitemap": true,
+      "referring_urls": [
+        "/",
+        "/about",
+        "/monthly-report",
+        "/monthly-report/2026-01",
+        "/monthly-report/2026-02",
+        "/monthly-report/2026-03",
+        "/monthly-report/2026-04",
+        "/monthly-report/2026-05",
+        "/monthly-report/2026-06",
+        "/monthly-report/2026-07",
+        "/monthly-report/2026-08",
+        "/monthly-report/2026-10",
+        "/monthly-report/2026-11",
+        "/page-index"
+      ]
+    },
+    "/monthly-report/2026-10": {
+      "kind": "monthly-archive",
+      "in_sitemap": true,
+      "referring_urls": [
+        "/",
+        "/about",
+        "/monthly-report",
+        "/monthly-report/2026-01",
+        "/monthly-report/2026-02",
+        "/monthly-report/2026-03",
+        "/monthly-report/2026-04",
+        "/monthly-report/2026-05",
+        "/monthly-report/2026-06",
+        "/monthly-report/2026-07",
+        "/monthly-report/2026-08",
+        "/monthly-report/2026-09",
+        "/monthly-report/2026-11",
+        "/page-index"
+      ]
+    },
+    "/monthly-report/2026-11": {
+      "kind": "monthly-archive",
+      "in_sitemap": true,
+      "referring_urls": [
+        "/",
+        "/monthly-report",
+        "/monthly-report/2026-01",
+        "/monthly-report/2026-02",
+        "/monthly-report/2026-03",
+        "/monthly-report/2026-04",
+        "/monthly-report/2026-05",
+        "/monthly-report/2026-06",
+        "/monthly-report/2026-07",
+        "/monthly-report/2026-08",
+        "/monthly-report/2026-09",
+        "/monthly-report/2026-10",
+        "/page-index"
+      ]
+    },
+    "/reports/abu-dhabi/2026-09-11": {
+      "kind": "report-date",
+      "in_sitemap": true,
+      "referring_urls": [
+        "/decisions/2026-09-11",
+        "/page-index",
+        "/reports",
+        "/reports/abu-dhabi",
+        "/reports/abu-dhabi/2026-09-18"
+      ]
+    },
+    "/reports/abu-dhabi/2026-09-18": {
+      "kind": "report-date",
+      "in_sitemap": true,
+      "referring_urls": [
+        "/decisions/2026-09-18",
+        "/page-index",
+        "/reports",
+        "/reports/abu-dhabi",
+        "/reports/abu-dhabi/2026-09-11",
+        "/reports/abu-dhabi/2026-09-25"
+      ]
+    },
+    "/reports/abu-dhabi/2026-09-25": {
+      "kind": "report-date",
+      "in_sitemap": true,
+      "referring_urls": [
+        "/decisions/2026-09-25",
+        "/page-index",
+        "/reports",
+        "/reports/abu-dhabi",
+        "/reports/abu-dhabi/2026-09-18",
+        "/reports/abu-dhabi/2026-10-02"
+      ]
+    },
+    "/reports/abu-dhabi/2026-10-02": {
+      "kind": "report-date",
+      "in_sitemap": true,
+      "referring_urls": [
+        "/decisions/2026-10-02",
+        "/page-index",
+        "/reports",
+        "/reports/abu-dhabi",
+        "/reports/abu-dhabi/2026-09-25",
+        "/reports/abu-dhabi/2026-10-09"
+      ]
+    },
+    "/reports/abu-dhabi/2026-10-09": {
+      "kind": "report-date",
+      "in_sitemap": true,
+      "referring_urls": [
+        "/decisions/2026-10-09",
+        "/page-index",
+        "/reports",
+        "/reports/abu-dhabi",
+        "/reports/abu-dhabi/2026-10-02",
+        "/reports/abu-dhabi/2026-10-16"
+      ]
+    },
+    "/reports/abu-dhabi/2026-10-16": {
+      "kind": "report-date",
+      "in_sitemap": true,
+      "referring_urls": [
+        "/decisions/2026-10-16",
+        "/page-index",
+        "/reports",
+        "/reports/abu-dhabi",
+        "/reports/abu-dhabi/2026-10-09",
+        "/reports/abu-dhabi/2026-10-23"
+      ]
+    },
+    "/reports/abu-dhabi/2026-10-23": {
+      "kind": "report-date",
+      "in_sitemap": true,
+      "referring_urls": [
+        "/abu-dhabi-visa-decisions",
+        "/decisions/2026-10-23",
+        "/page-index",
+        "/reports",
+        "/reports/abu-dhabi",
+        "/reports/abu-dhabi/2026-10-16",
+        "/reports/abu-dhabi/2026-10-30"
+      ]
+    },
+    "/reports/abu-dhabi/2026-10-30": {
+      "kind": "report-date",
+      "in_sitemap": true,
+      "referring_urls": [
+        "/abu-dhabi-visa-decisions",
+        "/decisions/2026-10-30",
+        "/page-index",
+        "/reports",
+        "/reports/abu-dhabi",
+        "/reports/abu-dhabi/2026-10-23",
+        "/reports/abu-dhabi/2026-11-06"
+      ]
+    },
+    "/reports/abu-dhabi/2026-11-06": {
+      "kind": "report-date",
+      "in_sitemap": true,
+      "referring_urls": [
+        "/abu-dhabi-visa-decisions",
+        "/decisions/2026-11-06",
+        "/page-index",
+        "/reports",
+        "/reports/abu-dhabi",
+        "/reports/abu-dhabi/2026-10-30",
+        "/reports/abu-dhabi/2026-11-13"
+      ]
+    },
+    "/reports/abu-dhabi/2026-11-13": {
+      "kind": "report-date",
+      "in_sitemap": true,
+      "referring_urls": [
+        "/abu-dhabi-visa-decisions",
+        "/decisions/2026-11-13",
+        "/page-index",
+        "/reports",
+        "/reports/abu-dhabi",
+        "/reports/abu-dhabi/2026-11-06",
+        "/reports/abu-dhabi/2026-11-20"
+      ]
+    },
+    "/reports/abu-dhabi/2026-11-20": {
+      "kind": "report-date",
+      "in_sitemap": true,
+      "referring_urls": [
+        "/abu-dhabi-visa-decisions",
+        "/decisions/2026-11-20",
+        "/page-index",
+        "/reports",
+        "/reports/abu-dhabi",
+        "/reports/abu-dhabi/2026-11-13",
+        "/reports/abu-dhabi/2026-11-27"
+      ]
+    },
+    "/reports/abu-dhabi/2026-11-27": {
+      "kind": "report-date",
+      "in_sitemap": true,
+      "referring_urls": [
+        "/abu-dhabi-visa-decisions",
+        "/decisions/2026-11-27",
+        "/page-index",
+        "/reports",
+        "/reports/abu-dhabi",
+        "/reports/abu-dhabi/2026-11-20",
+        "/reports/abu-dhabi/2026-12-04"
+      ]
+    },
+    "/reports/abu-dhabi/2026-12-04": {
+      "kind": "report-date",
+      "in_sitemap": true,
+      "referring_urls": [
+        "/abu-dhabi-visa-decisions",
+        "/decisions/2026-12-04",
+        "/page-index",
+        "/reports",
+        "/reports/abu-dhabi",
+        "/reports/abu-dhabi/2026-11-27",
+        "/reports/abu-dhabi/2026-12-11"
+      ]
+    },
+    "/reports/abu-dhabi/2026-12-11": {
+      "kind": "report-date",
+      "in_sitemap": true,
+      "referring_urls": [
+        "/",
+        "/abu-dhabi-visa-decisions",
+        "/decisions/2026-12-11",
+        "/page-index",
+        "/reports",
+        "/reports/abu-dhabi",
+        "/reports/abu-dhabi/2026-12-04"
+      ]
+    },
+    "/reports/abuja/2026-01-04": {
+      "kind": "report-date",
+      "in_sitemap": true,
+      "referring_urls": [
+        "/page-index",
+        "/reports",
+        "/reports/abuja",
+        "/reports/abuja/2026-01-18"
+      ]
+    },
+    "/reports/abuja/2026-01-18": {
+      "kind": "report-date",
+      "in_sitemap": true,
+      "referring_urls": [
+        "/page-index",
+        "/reports",
+        "/reports/abuja",
+        "/reports/abuja/2026-01-04",
+        "/reports/abuja/2026-01-25"
+      ]
+    },
+    "/reports/abuja/2026-01-25": {
+      "kind": "report-date",
+      "in_sitemap": true,
+      "referring_urls": [
+        "/page-index",
+        "/reports",
+        "/reports/abuja",
+        "/reports/abuja/2026-01-18",
+        "/reports/abuja/2026-02-01"
+      ]
+    },
+    "/reports/abuja/2026-02-01": {
+      "kind": "report-date",
+      "in_sitemap": true,
+      "referring_urls": [
+        "/page-index",
+        "/reports",
+        "/reports/abuja",
+        "/reports/abuja/2026-01-25",
+        "/reports/abuja/2026-03-22"
+      ]
+    },
+    "/reports/abuja/2026-03-22": {
+      "kind": "report-date",
+      "in_sitemap": true,
+      "referring_urls": [
+        "/page-index",
+        "/reports",
+        "/reports/abuja",
+        "/reports/abuja/2026-02-01",
+        "/reports/abuja/2026-03-29"
+      ]
+    },
+    "/reports/abuja/2026-03-29": {
+      "kind": "report-date",
+      "in_sitemap": true,
+      "referring_urls": [
+        "/page-index",
+        "/reports",
+        "/reports/abuja",
+        "/reports/abuja/2026-03-22",
+        "/reports/abuja/2026-04-05"
+      ]
+    },
+    "/reports/abuja/2026-04-05": {
+      "kind": "report-date",
+      "in_sitemap": true,
+      "referring_urls": [
+        "/page-index",
+        "/reports",
+        "/reports/abuja",
+        "/reports/abuja/2026-03-29",
+        "/reports/abuja/2026-04-19"
+      ]
+    },
+    "/reports/abuja/2026-04-19": {
+      "kind": "report-date",
+      "in_sitemap": true,
+      "referring_urls": [
+        "/page-index",
+        "/reports",
+        "/reports/abuja",
+        "/reports/abuja/2026-04-05",
+        "/reports/abuja/2026-04-26"
+      ]
+    },
+    "/reports/abuja/2026-04-26": {
+      "kind": "report-date",
+      "in_sitemap": true,
+      "referring_urls": [
+        "/page-index",
+        "/reports",
+        "/reports/abuja",
+        "/reports/abuja/2026-04-19",
+        "/reports/abuja/2026-05-03"
+      ]
+    },
+    "/reports/abuja/2026-05-03": {
+      "kind": "report-date",
+      "in_sitemap": true,
+      "referring_urls": [
+        "/page-index",
+        "/reports",
+        "/reports/abuja",
+        "/reports/abuja/2026-04-26",
+        "/reports/abuja/2026-05-10"
+      ]
+    },
+    "/reports/abuja/2026-05-10": {
+      "kind": "report-date",
+      "in_sitemap": true,
+      "referring_urls": [
+        "/page-index",
+        "/reports",
+        "/reports/abuja",
+        "/reports/abuja/2026-05-03",
+        "/reports/abuja/2026-05-31"
+      ]
+    },
+    "/reports/abuja/2026-05-31": {
+      "kind": "report-date",
+      "in_sitemap": true,
+      "referring_urls": [
+        "/page-index",
+        "/reports",
+        "/reports/abuja",
+        "/reports/abuja/2026-05-10",
+        "/reports/abuja/2026-06-07"
+      ]
+    },
+    "/reports/abuja/2026-06-07": {
+      "kind": "report-date",
+      "in_sitemap": true,
+      "referring_urls": [
+        "/page-index",
+        "/reports",
+        "/reports/abuja",
+        "/reports/abuja/2026-05-31",
+        "/reports/abuja/2026-07-19"
+      ]
+    },
+    "/reports/abuja/2026-07-19": {
+      "kind": "report-date",
+      "in_sitemap": true,
+      "referring_urls": [
+        "/page-index",
+        "/reports",
+        "/reports/abuja",
+        "/reports/abuja/2026-06-07",
+        "/reports/abuja/2026-07-26"
+      ]
+    },
+    "/reports/abuja/2026-07-26": {
+      "kind": "report-date",
+      "in_sitemap": true,
+      "referring_urls": [
+        "/page-index",
+        "/reports",
+        "/reports/abuja",
+        "/reports/abuja/2026-07-19",
+        "/reports/abuja/2026-08-02"
+      ]
+    },
+    "/reports/abuja/2026-08-02": {
+      "kind": "report-date",
+      "in_sitemap": true,
+      "referring_urls": [
+        "/page-index",
+        "/reports",
+        "/reports/abuja",
+        "/reports/abuja/2026-07-26",
+        "/reports/abuja/2026-08-09"
+      ]
+    },
+    "/reports/abuja/2026-08-09": {
+      "kind": "report-date",
+      "in_sitemap": true,
+      "referring_urls": [
+        "/page-index",
+        "/reports",
+        "/reports/abuja",
+        "/reports/abuja/2026-08-02",
+        "/reports/abuja/2026-08-16"
+      ]
+    },
+    "/reports/abuja/2026-08-16": {
+      "kind": "report-date",
+      "in_sitemap": true,
+      "referring_urls": [
+        "/page-index",
+        "/reports",
+        "/reports/abuja",
+        "/reports/abuja/2026-08-09",
+        "/reports/abuja/2026-08-23"
+      ]
+    },
+    "/reports/abuja/2026-08-23": {
+      "kind": "report-date",
+      "in_sitemap": true,
+      "referring_urls": [
+        "/page-index",
+        "/reports",
+        "/reports/abuja",
+        "/reports/abuja/2026-08-16",
+        "/reports/abuja/2026-08-30"
+      ]
+    },
+    "/reports/abuja/2026-08-30": {
+      "kind": "report-date",
+      "in_sitemap": true,
+      "referring_urls": [
+        "/page-index",
+        "/reports",
+        "/reports/abuja",
+        "/reports/abuja/2026-08-23",
+        "/reports/abuja/2026-09-06"
+      ]
+    },
+    "/reports/abuja/2026-09-06": {
+      "kind": "report-date",
+      "in_sitemap": true,
+      "referring_urls": [
+        "/page-index",
+        "/reports",
+        "/reports/abuja",
+        "/reports/abuja/2026-08-30",
+        "/reports/abuja/2026-09-13"
+      ]
+    },
+    "/reports/abuja/2026-09-13": {
+      "kind": "report-date",
+      "in_sitemap": true,
+      "referring_urls": [
+        "/page-index",
+        "/reports",
+        "/reports/abuja",
+        "/reports/abuja/2026-09-06",
+        "/reports/abuja/2026-09-20"
+      ]
+    },
+    "/reports/abuja/2026-09-20": {
+      "kind": "report-date",
+      "in_sitemap": true,
+      "referring_urls": [
+        "/abuja-visa-decisions",
+        "/page-index",
+        "/reports",
+        "/reports/abuja",
+        "/reports/abuja/2026-09-13",
+        "/reports/abuja/2026-09-27"
+      ]
+    },
+    "/reports/abuja/2026-09-27": {
+      "kind": "report-date",
+      "in_sitemap": true,
+      "referring_urls": [
+        "/abuja-visa-decisions",
+        "/page-index",
+        "/reports",
+        "/reports/abuja",
+        "/reports/abuja/2026-09-20",
+        "/reports/abuja/2026-10-04"
+      ]
+    },
+    "/reports/abuja/2026-10-04": {
+      "kind": "report-date",
+      "in_sitemap": true,
+      "referring_urls": [
+        "/abuja-visa-decisions",
+        "/page-index",
+        "/reports",
+        "/reports/abuja",
+        "/reports/abuja/2026-09-27",
+        "/reports/abuja/2026-10-11"
+      ]
+    },
+    "/reports/abuja/2026-10-11": {
+      "kind": "report-date",
+      "in_sitemap": true,
+      "referring_urls": [
+        "/abuja-visa-decisions",
+        "/page-index",
+        "/reports",
+        "/reports/abuja",
+        "/reports/abuja/2026-10-04",
+        "/reports/abuja/2026-10-18"
+      ]
+    },
+    "/reports/abuja/2026-10-18": {
+      "kind": "report-date",
+      "in_sitemap": true,
+      "referring_urls": [
+        "/abuja-visa-decisions",
+        "/page-index",
+        "/reports",
+        "/reports/abuja",
+        "/reports/abuja/2026-10-11",
+        "/reports/abuja/2026-11-07"
+      ]
+    },
+    "/reports/abuja/2026-11-07": {
+      "kind": "report-date",
+      "in_sitemap": true,
+      "referring_urls": [
+        "/abuja-visa-decisions",
+        "/page-index",
+        "/reports",
+        "/reports/abuja",
+        "/reports/abuja/2026-10-18",
+        "/reports/abuja/2026-11-21"
+      ]
+    },
+    "/reports/abuja/2026-11-21": {
+      "kind": "report-date",
+      "in_sitemap": true,
+      "referring_urls": [
+        "/abuja-visa-decisions",
+        "/page-index",
+        "/reports",
+        "/reports/abuja",
+        "/reports/abuja/2026-11-07",
+        "/reports/abuja/2026-12-06"
+      ]
+    },
+    "/reports/abuja/2026-12-06": {
+      "kind": "report-date",
+      "in_sitemap": true,
+      "referring_urls": [
+        "/",
+        "/abuja-visa-decisions",
+        "/page-index",
+        "/reports",
+        "/reports/abuja",
+        "/reports/abuja/2026-11-21"
+      ],
+      "search": {
+        "source": "docs/seo-baseline.md",
+        "window": "12 September 2026 to 11 December 2026",
+        "clicks": 0,
+        "impressions": 17
+      }
+    },
+    "/reports/ankara/2026-11-01": {
+      "kind": "report-date",
+      "in_sitemap": true,
+      "referring_urls": [
+        "/ankara-visa-decisions",
+        "/page-index",
+        "/reports",
+        "/reports/ankara",
+        "/reports/ankara/2026-11-15"
+      ]
+    },
+    "/reports/ankara/2026-11-15": {
+      "kind": "report-date",
+      "in_sitemap": true,
+      "referring_urls": [
+        "/ankara-visa-decisions",
+        "/page-index",
+        "/reports",
+        "/reports/ankara",
+        "/reports/ankara/2026-11-01",
+        "/reports/ankara/2026-11-22"
+      ]
+    },
+    "/reports/ankara/2026-11-22": {
+      "kind": "report-date",
+      "in_sitemap": true,
+      "referring_urls": [
+        "/ankara-visa-decisions",
+        "/page-index",
+        "/reports",
+        "/reports/ankara",
+        "/reports/ankara/2026-11-15",
+        "/reports/ankara/2026-11-29"
+      ]
+    },
+    "/reports/ankara/2026-11-29": {
+      "kind": "report-date",
+      "in_sitemap": true,
+      "referring_urls": [
+        "/ankara-visa-decisions",
+        "/page-index",
+        "/reports",
+        "/reports/ankara",
+        "/reports/ankara/2026-11-22",
+        "/reports/ankara/2026-12-06"
+      ]
+    },
+    "/reports/ankara/2026-12-06": {
+      "kind": "report-date",
+      "in_sitemap": true,
+      "referring_urls": [
+        "/",
+        "/ankara-visa-decisions",
+        "/page-index",
+        "/reports",
+        "/reports/ankara",
+        "/reports/ankara/2026-11-29"
+      ]
+    },
+    "/reports/beijing/2026-11-01": {
+      "kind": "report-date",
+      "in_sitemap": true,
+      "referring_urls": [
+        "/beijing-visa-decisions",
+        "/page-index",
+        "/reports",
+        "/reports/beijing",
+        "/reports/beijing/2026-11-22"
+      ]
+    },
+    "/reports/beijing/2026-11-22": {
+      "kind": "report-date",
+      "in_sitemap": true,
+      "referring_urls": [
+        "/beijing-visa-decisions",
+        "/page-index",
+        "/reports",
+        "/reports/beijing",
+        "/reports/beijing/2026-11-01",
+        "/reports/beijing/2026-12-01"
+      ],
+      "search": {
+        "source": "docs/seo-baseline.md",
+        "window": "12 September 2026 to 11 December 2026",
+        "clicks": 0,
+        "impressions": 4
+      }
+    },
+    "/reports/beijing/2026-12-01": {
+      "kind": "report-date",
+      "in_sitemap": true,
+      "referring_urls": [
+        "/beijing-visa-decisions",
+        "/decisions/2026-12-01",
+        "/page-index",
+        "/reports",
+        "/reports/beijing",
+        "/reports/beijing/2026-11-22",
+        "/reports/beijing/2026-12-08"
+      ]
+    },
+    "/reports/beijing/2026-12-08": {
+      "kind": "report-date",
+      "in_sitemap": true,
+      "referring_urls": [
+        "/beijing-visa-decisions",
+        "/decisions/2026-12-08",
+        "/page-index",
+        "/reports",
+        "/reports/beijing",
+        "/reports/beijing/2026-12-01",
+        "/reports/beijing/2026-12-13"
+      ]
+    },
+    "/reports/beijing/2026-12-13": {
+      "kind": "report-date",
+      "in_sitemap": true,
+      "referring_urls": [
+        "/",
+        "/beijing-visa-decisions",
+        "/page-index",
+        "/reports",
+        "/reports/beijing",
+        "/reports/beijing/2026-12-08"
+      ]
+    },
+    "/reports/dublin/2026-11-16": {
+      "kind": "report-date",
+      "in_sitemap": true,
+      "referring_urls": [
+        "/decisions/2026-11-16",
+        "/dublin-visa-decisions",
+        "/page-index",
+        "/reports",
+        "/reports/dublin",
+        "/reports/dublin/2026-11-23"
+      ]
+    },
+    "/reports/dublin/2026-11-23": {
+      "kind": "report-date",
+      "in_sitemap": true,
+      "referring_urls": [
+        "/decisions/2026-11-23",
+        "/dublin-visa-decisions",
+        "/page-index",
+        "/reports",
+        "/reports/dublin",
+        "/reports/dublin/2026-11-16",
+        "/reports/dublin/2026-11-30"
+      ]
+    },
+    "/reports/dublin/2026-11-30": {
+      "kind": "report-date",
+      "in_sitemap": true,
+      "referring_urls": [
+        "/decisions/2026-11-30",
+        "/dublin-visa-decisions",
+        "/page-index",
+        "/reports",
+        "/reports/dublin",
+        "/reports/dublin/2026-11-23",
+        "/reports/dublin/2026-12-09"
+      ]
+    },
+    "/reports/dublin/2026-12-09": {
+      "kind": "report-date",
+      "in_sitemap": true,
+      "referring_urls": [
+        "/",
+        "/decisions/2026-12-09",
+        "/dublin-visa-decisions",
+        "/page-index",
+        "/reports",
+        "/reports/dublin",
+        "/reports/dublin/2026-11-30"
+      ]
+    },
+    "/reports/new-delhi/2026-11-05": {
+      "kind": "report-date",
+      "in_sitemap": true,
+      "referring_urls": [
+        "/data-study",
+        "/decisions/2026-11-05",
+        "/page-index",
+        "/reports",
+        "/reports/new-delhi",
+        "/reports/new-delhi/2026-11-10"
+      ]
+    },
+    "/reports/new-delhi/2026-11-10": {
+      "kind": "report-date",
+      "in_sitemap": true,
+      "referring_urls": [
+        "/data-study",
+        "/decisions/2026-11-10",
+        "/page-index",
+        "/reports",
+        "/reports/new-delhi",
+        "/reports/new-delhi/2026-11-05",
+        "/reports/new-delhi/2026-11-11"
+      ]
+    },
+    "/reports/new-delhi/2026-11-11": {
+      "kind": "report-date",
+      "in_sitemap": true,
+      "referring_urls": [
+        "/data-study",
+        "/decisions/2026-11-11",
+        "/page-index",
+        "/reports",
+        "/reports/new-delhi",
+        "/reports/new-delhi/2026-11-10",
+        "/reports/new-delhi/2026-11-12"
+      ]
+    },
+    "/reports/new-delhi/2026-11-12": {
+      "kind": "report-date",
+      "in_sitemap": true,
+      "referring_urls": [
+        "/data-study",
+        "/decisions/2026-11-12",
+        "/page-index",
+        "/reports",
+        "/reports/new-delhi",
+        "/reports/new-delhi/2026-11-11",
+        "/reports/new-delhi/2026-11-15"
+      ]
+    },
+    "/reports/new-delhi/2026-11-15": {
+      "kind": "report-date",
+      "in_sitemap": true,
+      "referring_urls": [
+        "/data-study",
+        "/page-index",
+        "/reports",
+        "/reports/new-delhi",
+        "/reports/new-delhi/2026-11-12",
+        "/reports/new-delhi/2026-11-16"
+      ]
+    },
+    "/reports/new-delhi/2026-11-16": {
+      "kind": "report-date",
+      "in_sitemap": true,
+      "referring_urls": [
+        "/data-study",
+        "/decisions/2026-11-16",
+        "/page-index",
+        "/reports",
+        "/reports/new-delhi",
+        "/reports/new-delhi/2026-11-15",
+        "/reports/new-delhi/2026-11-17"
+      ]
+    },
+    "/reports/new-delhi/2026-11-17": {
+      "kind": "report-date",
+      "in_sitemap": true,
+      "referring_urls": [
+        "/data-study",
+        "/decisions/2026-11-17",
+        "/page-index",
+        "/reports",
+        "/reports/new-delhi",
+        "/reports/new-delhi/2026-11-16",
+        "/reports/new-delhi/2026-11-18"
+      ]
+    },
+    "/reports/new-delhi/2026-11-18": {
+      "kind": "report-date",
+      "in_sitemap": true,
+      "referring_urls": [
+        "/data-study",
+        "/decisions/2026-11-18",
+        "/page-index",
+        "/reports",
+        "/reports/new-delhi",
+        "/reports/new-delhi/2026-11-17",
+        "/reports/new-delhi/2026-11-19"
+      ]
+    },
+    "/reports/new-delhi/2026-11-19": {
+      "kind": "report-date",
+      "in_sitemap": true,
+      "referring_urls": [
+        "/data-study",
+        "/decisions/2026-11-19",
+        "/page-index",
+        "/reports",
+        "/reports/new-delhi",
+        "/reports/new-delhi/2026-11-18",
+        "/reports/new-delhi/2026-11-23"
+      ]
+    },
+    "/reports/new-delhi/2026-11-23": {
+      "kind": "report-date",
+      "in_sitemap": true,
+      "referring_urls": [
+        "/data-study",
+        "/decisions/2026-11-23",
+        "/page-index",
+        "/reports",
+        "/reports/new-delhi",
+        "/reports/new-delhi/2026-11-19",
+        "/reports/new-delhi/2026-11-24"
+      ]
+    },
+    "/reports/new-delhi/2026-11-24": {
+      "kind": "report-date",
+      "in_sitemap": true,
+      "referring_urls": [
+        "/data-study",
+        "/decisions/2026-11-24",
+        "/page-index",
+        "/reports",
+        "/reports/new-delhi",
+        "/reports/new-delhi/2026-11-23",
+        "/reports/new-delhi/2026-11-25"
+      ]
+    },
+    "/reports/new-delhi/2026-11-25": {
+      "kind": "report-date",
+      "in_sitemap": true,
+      "referring_urls": [
+        "/data-study",
+        "/decisions/2026-11-25",
+        "/page-index",
+        "/reports",
+        "/reports/new-delhi",
+        "/reports/new-delhi/2026-11-24",
+        "/reports/new-delhi/2026-11-26"
+      ]
+    },
+    "/reports/new-delhi/2026-11-26": {
+      "kind": "report-date",
+      "in_sitemap": true,
+      "referring_urls": [
+        "/data-study",
+        "/decisions/2026-11-26",
+        "/page-index",
+        "/reports",
+        "/reports/new-delhi",
+        "/reports/new-delhi/2026-11-25",
+        "/reports/new-delhi/2026-11-30"
+      ]
+    },
+    "/reports/new-delhi/2026-11-30": {
+      "kind": "report-date",
+      "in_sitemap": true,
+      "referring_urls": [
+        "/data-study",
+        "/decisions/2026-11-30",
+        "/page-index",
+        "/reports",
+        "/reports/new-delhi",
+        "/reports/new-delhi/2026-11-26",
+        "/reports/new-delhi/2026-12-01"
+      ]
+    },
+    "/reports/new-delhi/2026-12-01": {
+      "kind": "report-date",
+      "in_sitemap": true,
+      "referring_urls": [
+        "/daily-summaries",
+        "/data-study",
+        "/decisions/2026-12-01",
+        "/new-delhi-visa-decisions",
+        "/page-index",
+        "/reports",
+        "/reports/new-delhi",
+        "/reports/new-delhi/2026-11-30",
+        "/reports/new-delhi/2026-12-02"
+      ]
+    },
+    "/reports/new-delhi/2026-12-02": {
+      "kind": "report-date",
+      "in_sitemap": true,
+      "referring_urls": [
+        "/daily-summaries",
+        "/data-study",
+        "/decisions/2026-12-02",
+        "/new-delhi-visa-decisions",
+        "/page-index",
+        "/reports",
+        "/reports/new-delhi",
+        "/reports/new-delhi/2026-12-01",
+        "/reports/new-delhi/2026-12-03"
+      ]
+    },
+    "/reports/new-delhi/2026-12-03": {
+      "kind": "report-date",
+      "in_sitemap": true,
+      "referring_urls": [
+        "/daily-summaries",
+        "/data-study",
+        "/decisions/2026-12-03",
+        "/new-delhi-visa-decisions",
+        "/page-index",
+        "/reports",
+        "/reports/new-delhi",
+        "/reports/new-delhi/2026-12-02",
+        "/reports/new-delhi/2026-12-07"
+      ]
+    },
+    "/reports/new-delhi/2026-12-07": {
+      "kind": "report-date",
+      "in_sitemap": true,
+      "referring_urls": [
+        "/data-study",
+        "/decisions/2026-12-07",
+        "/new-delhi-visa-decisions",
+        "/page-index",
+        "/reports",
+        "/reports/new-delhi",
+        "/reports/new-delhi/2026-12-03",
+        "/reports/new-delhi/2026-12-08"
+      ],
+      "search": {
+        "source": "docs/seo-baseline.md",
+        "window": "12 September 2026 to 11 December 2026",
+        "clicks": 0,
+        "impressions": 14
+      }
+    },
+    "/reports/new-delhi/2026-12-08": {
+      "kind": "report-date",
+      "in_sitemap": true,
+      "referring_urls": [
+        "/daily-summaries",
+        "/data-study",
+        "/decisions/2026-12-08",
+        "/new-delhi-visa-decisions",
+        "/page-index",
+        "/reports",
+        "/reports/new-delhi",
+        "/reports/new-delhi/2026-12-07",
+        "/reports/new-delhi/2026-12-09"
+      ]
+    },
+    "/reports/new-delhi/2026-12-09": {
+      "kind": "report-date",
+      "in_sitemap": true,
+      "referring_urls": [
+        "/daily-summaries",
+        "/data-study",
+        "/decisions/2026-12-09",
+        "/new-delhi-visa-decisions",
+        "/page-index",
+        "/reports",
+        "/reports/new-delhi",
+        "/reports/new-delhi/2026-12-08",
+        "/reports/new-delhi/2026-12-10"
+      ]
+    },
+    "/reports/new-delhi/2026-12-10": {
+      "kind": "report-date",
+      "in_sitemap": true,
+      "referring_urls": [
+        "/daily-summaries",
+        "/data-study",
+        "/decisions/2026-12-10",
+        "/new-delhi-visa-decisions",
+        "/page-index",
+        "/reports",
+        "/reports/new-delhi",
+        "/reports/new-delhi/2026-12-09",
+        "/reports/new-delhi/2026-12-13"
+      ]
+    },
+    "/reports/new-delhi/2026-12-13": {
+      "kind": "report-date",
+      "in_sitemap": true,
+      "referring_urls": [
+        "/",
+        "/data-study",
+        "/new-delhi-visa-decisions",
+        "/page-index",
+        "/reports",
+        "/reports/new-delhi",
+        "/reports/new-delhi/2026-12-10"
+      ]
+    }
+  }
+}

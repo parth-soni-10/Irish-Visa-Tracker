@@ -42,7 +42,7 @@ A 99.5% monthly target leaves about **3h 36m** of error budget in a 30-day month
 
 - `node tools/ops/monitor.mjs` and `node tools/search/search-probe.mjs` in the consolidated
   monitor.
-- `tools/latency-alert.mjs` for the deploy-window latency gate.
+- `tools/qa/latency-probe.mjs` for the deploy-window latency gate.
 - `tools/qa/source-contract-digest.mjs` for the weekly contract review.
 - `.github/workflows/perf-field.yml` for the field Core Web Vitals gate. It also
   reports the window since the deployed build, read from `/build-info.json`,

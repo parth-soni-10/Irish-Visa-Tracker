@@ -338,7 +338,7 @@ export async function buildSocialCards(options = {}) {
     fs.writeFileSync(target, png);
     count += 1;
   }
-  return { count, skipped: 0, latestMonth, months: months.length, surfaces: SURFACES.length, outRoot };
+  return { count, latestMonth, months: months.length, surfaces: SURFACES.length, outRoot };
 }
 
 const isMain = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
