@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-18T13:15:53.424Z",
+  "generated_at": "2026-12-18T14:21:34.917Z",
   "attempts": [
     {
       "id": "debb4b2a-bb69-49c9-ba35-e23bdc5794f0",
@@ -6824,6 +6824,120 @@
         "manifest_status": "error",
         "decisions": 10,
         "archive_decisions": 4848
+      }
+    },
+    {
+      "id": "82222d9d-f89e-42e5-927d-ccdf89b74ce9",
+      "stream": "embassy-ingest",
+      "office": "new-delhi",
+      "attempted_at": "2026-12-18T14:21:34.882Z",
+      "source_url": "https://www.ireland.ie/5459/20261217_NDVO_Visa_Decisions.ods",
+      "artifact_sha256": null,
+      "parser_version": null,
+      "outcome": "success",
+      "reason": null,
+      "actor": "local",
+      "run_url": null,
+      "report_date": "2026-12-17",
+      "details": {
+        "manifest_status": "official",
+        "decisions": 47477,
+        "archive_decisions": 47477
+      }
+    },
+    {
+      "id": "dfe79298-9da3-460d-8053-bd597bd6acff",
+      "stream": "embassy-ingest",
+      "office": "beijing",
+      "attempted_at": "2026-12-18T14:21:34.889Z",
+      "source_url": "https://www.ireland.ie/5456/Visa_decision_list_01_Jan_2026_to_15_Dec_2026.ods",
+      "artifact_sha256": null,
+      "parser_version": null,
+      "outcome": "success",
+      "reason": null,
+      "actor": "local",
+      "run_url": null,
+      "report_date": "2026-12-15",
+      "details": {
+        "manifest_status": "official",
+        "decisions": 15263,
+        "archive_decisions": 15263
+      }
+    },
+    {
+      "id": "deb0bd70-22c3-4cd3-b866-a5e4ee3d790e",
+      "stream": "embassy-ingest",
+      "office": "abu-dhabi",
+      "attempted_at": "2026-12-18T14:21:34.897Z",
+      "source_url": "https://www.ireland.ie/5461/Decisions_for_period_from_13-12-2026_to_18-12-2026.pdf",
+      "artifact_sha256": null,
+      "parser_version": null,
+      "outcome": "success",
+      "reason": null,
+      "actor": "local",
+      "run_url": null,
+      "report_date": "2026-12-18",
+      "details": {
+        "manifest_status": "official",
+        "decisions": 268,
+        "archive_decisions": 3644
+      }
+    },
+    {
+      "id": "9c0b68fb-49ec-4150-9627-a72b12e2c788",
+      "stream": "embassy-ingest",
+      "office": "abuja",
+      "attempted_at": "2026-12-18T14:21:34.904Z",
+      "source_url": "https://www.ireland.ie/5455/Abuja_Visa_Decisions_07_December_to_13_December_2026.pdf",
+      "artifact_sha256": null,
+      "parser_version": null,
+      "outcome": "success",
+      "reason": null,
+      "actor": "local",
+      "run_url": null,
+      "report_date": "2026-12-13",
+      "details": {
+        "manifest_status": "official",
+        "decisions": 261,
+        "archive_decisions": 3215
+      }
+    },
+    {
+      "id": "421e5cd2-6ad7-44a3-9696-b1380eb47b0d",
+      "stream": "embassy-ingest",
+      "office": "ankara",
+      "attempted_at": "2026-12-18T14:21:34.910Z",
+      "source_url": "https://www.ireland.ie/5453/Ankara_Visa_Decisions_05_December_2026_to_13_December_2026.pdf",
+      "artifact_sha256": null,
+      "parser_version": null,
+      "outcome": "success",
+      "reason": "Scanned PDF extracted with poppler+tesseract at 300 DPI (4 pages, mean confidence 96.5).",
+      "actor": "local",
+      "run_url": null,
+      "report_date": "2026-12-13",
+      "details": {
+        "manifest_status": "official",
+        "decisions": 110,
+        "archive_decisions": 1422
+      }
+    },
+    {
+      "id": "8fe15c19-f407-48d5-adab-8a504240ae39",
+      "stream": "embassy-ingest",
+      "office": "dublin",
+      "attempted_at": "2026-12-18T14:21:34.917Z",
+      "source_url": "https://www.irishimmigration.ie/visa-decisions/",
+      "artifact_sha256": null,
+      "parser_version": null,
+      "outcome": "success",
+      "reason": "Human-saved copy of https://www.irishimmigration.ie/visa-decisions/, captured 2026-12-18T14:21:29.934Z; no live request was made.",
+      "actor": "local",
+      "run_url": null,
+      "report_date": "2026-12-18",
+      "details": {
+        "manifest_status": "official",
+        "decisions": 5577,
+        "archive_decisions": 7245
       }
     }
   ]
