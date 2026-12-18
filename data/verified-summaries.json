@@ -1,13 +1,13 @@
 {
-  "generated_at": "2026-12-18T11:12:35.554Z",
+  "generated_at": "2026-12-18T14:21:45.532Z",
   "source": "data/data_manifest.json + data/embassy-*.json + the monthly aggregator",
   "overall": {
     "offices": 6,
-    "decisions": 63389,
-    "approved": 52713,
-    "refused": 10676,
-    "approval_rate": 83.2,
-    "statement": "The latest files from 6 offices contain 63,389 decisions: 52,713 approved and 10,676 refused (83.2% approved)."
+    "decisions": 68956,
+    "approved": 56221,
+    "refused": 12735,
+    "approval_rate": 81.5,
+    "statement": "The latest files from 6 offices contain 68,956 decisions: 56,221 approved and 12,735 refused (81.5% approved)."
   },
   "offices": [
     {
@@ -78,15 +78,15 @@
     {
       "office": "dublin",
       "name": "Dublin",
-      "report_date": "2026-12-09",
-      "decisions": 10,
-      "approved": 2,
-      "refused": 8,
-      "approval_rate": 20,
+      "report_date": "2026-12-18",
+      "decisions": 5577,
+      "approved": 3510,
+      "refused": 2067,
+      "approval_rate": 62.9,
       "source_url": "https://www.irishimmigration.ie/visa-decisions/",
       "source_file": "https://www.irishimmigration.ie/visa-decisions/",
-      "checksum": "bcefedf1a39f8722",
-      "statement": "Dublin published 10 decisions dated 2026-12-09: 2 approved and 8 refused (20.0% approved). Source: https://www.irishimmigration.ie/visa-decisions/."
+      "checksum": "09a2e295549c4562",
+      "statement": "Dublin published 5,577 decisions dated 2026-12-18: 3,510 approved and 2,067 refused (62.9% approved). Source: https://www.irishimmigration.ie/visa-decisions/."
     }
   ],
   "monthly": {

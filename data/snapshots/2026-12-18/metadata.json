@@ -14,10 +14,10 @@
   ],
   "totals": {
     "offices": 6,
-    "decisions": 63389,
-    "approved": 52713,
-    "refused": 10676,
-    "approval_rate": "83.2%"
+    "decisions": 68956,
+    "approved": 56221,
+    "refused": 12735,
+    "approval_rate": "81.5%"
   },
   "offices": [
     {
@@ -73,11 +73,11 @@
     {
       "slug": "dublin",
       "name": "Dublin",
-      "report_date": "2026-12-09",
-      "decisions": 10,
-      "approved": 2,
-      "refused": 8,
-      "approval_rate": "20.0%",
+      "report_date": "2026-12-18",
+      "decisions": 5577,
+      "approved": 3510,
+      "refused": 2067,
+      "approval_rate": "62.9%",
       "source_url": "https://www.irishimmigration.ie/visa-decisions/"
     }
   ],

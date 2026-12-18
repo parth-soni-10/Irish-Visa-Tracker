@@ -10,7 +10,7 @@
       "first_success_at": "2026-12-18T08:46:40.562Z",
       "ingest_hours": 8.8,
       "last_success_at": "2026-12-18T08:46:18.703Z",
-      "last_attempt_at": "2026-12-18T13:15:53.338Z"
+      "last_attempt_at": "2026-12-18T14:21:34.697Z"
     },
     {
       "office": "beijing",
@@ -21,7 +21,7 @@
       "first_success_at": null,
       "ingest_hours": null,
       "last_success_at": "2026-12-16T08:46:19.280Z",
-      "last_attempt_at": "2026-12-18T13:15:53.338Z"
+      "last_attempt_at": "2026-12-18T14:21:34.697Z"
     },
     {
       "office": "abu-dhabi",
@@ -32,7 +32,7 @@
       "first_success_at": null,
       "ingest_hours": null,
       "last_success_at": "2026-12-18T11:10:29.325Z",
-      "last_attempt_at": "2026-12-18T13:15:53.338Z"
+      "last_attempt_at": "2026-12-18T14:21:34.697Z"
     },
     {
       "office": "abuja",
@@ -43,7 +43,7 @@
       "first_success_at": null,
       "ingest_hours": null,
       "last_success_at": "2026-12-17T21:54:18.172Z",
-      "last_attempt_at": "2026-12-18T13:15:53.338Z"
+      "last_attempt_at": "2026-12-18T14:21:34.697Z"
     },
     {
       "office": "ankara",
@@ -54,18 +54,18 @@
       "first_success_at": null,
       "ingest_hours": null,
       "last_success_at": "2026-12-16T08:46:21.763Z",
-      "last_attempt_at": "2026-12-18T13:15:53.338Z"
+      "last_attempt_at": "2026-12-18T14:21:34.697Z"
     },
     {
       "office": "dublin",
-      "due_at": "2026-12-15T00:00:00.000Z",
-      "overdue": true,
-      "detection_at": "2026-12-15T02:29:54.181Z",
-      "detection_hours": 2.5,
-      "first_success_at": "2026-12-15T02:29:54.181Z",
-      "ingest_hours": 2.5,
-      "last_success_at": "2026-12-09T12:00:33.229Z",
-      "last_attempt_at": "2026-12-18T13:15:53.338Z"
+      "due_at": "2026-12-22T00:00:00.000Z",
+      "overdue": false,
+      "detection_at": null,
+      "detection_hours": null,
+      "first_success_at": null,
+      "ingest_hours": null,
+      "last_success_at": "2026-12-18T14:21:29.934Z",
+      "last_attempt_at": "2026-12-18T14:21:34.697Z"
     }
   ],
   "streams": [
@@ -105,7 +105,7 @@
     "source": "ingest-ledger.json"
   },
   "summary": {
-    "overdue_offices": 1,
+    "overdue_offices": 0,
     "stalled_streams": 1
   }
 }
