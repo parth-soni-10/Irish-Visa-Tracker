@@ -20,31 +20,16 @@
  *   * Submissions land in the `submissions` table, keyed by form name.
  */
 
-import { handleHealthCheck } from "../http/health.js";
-import { handleWaitTimes, WAIT_TIMES_COMPARE_PATH, WAIT_TIMES_PATH, WAIT_TIMES_JSON_PATH } from "../http/_wait-times.js";
-import { getRequestId, logEvent, logRequest, withRequestId } from "../http/monitoring.js";
-import { ensureSchema } from "../data/db-schema.js";
+import { handleHealthCheck } from '../http/health.js';
+import { handleWaitTimes, WAIT_TIMES_COMPARE_PATH, WAIT_TIMES_PATH, WAIT_TIMES_JSON_PATH } from '../http/_wait-times.js';
+import { getRequestId, logRequest, withRequestId } from '../http/monitoring.js';
+import { ensureSchema } from '../data/db-schema.js';
 export { ensureSchema };
-import { checkRateLimit, getClientIp } from "../data/rate-limit.js";
-import { NOTIFIABLE_FORMS, notifyFeedback } from "../telegram/feedback-notify.js";
-import { getDb } from "../data/db-guard.js";
-import {
-  DOCUMENTS,
-  MARKDOWN_ALIASES,
-  NOT_ACCEPTABLE_MARKDOWN,
-  OFFICE_MARKDOWN_PATHS,
-  STATUS_MARKDOWN_PATHS,
-  liveOfficeMarkdown,
-  liveStatusMarkdown,
-  markdownResponse,
-  negotiate,
-  notFoundMarkdown,
-} from "../content/_agent-docs.js";
-
-import { INLINE_STYLE_SHA256S } from '../http/_csp-inline-style.js';
-import { OFFICE_SLUGS } from '../../../shared/offices.js';
-
-import { FORM_NAMES, FORM_SUBMISSIONS_PER_HOUR, CORRECTION_OFFICES, CORRECTION_ISSUES, FEEDBACK_TOPICS, EMAIL_PATTERN, TELEGRAM_PATHS, TELEGRAM_LINK_STATUS_PATH, PREDICT_PATH, PREDICT_FEEDBACK_PATH, TELEGRAM_BROADCAST_PATH, CALENDAR_PATH, OFFICES_CALENDAR_PATH, LIST_DATES_PATH, OFFICIAL_FEED_PATHS, NEW_LISTS_FEED_PATHS, CHECKLIST_PATH, VFS_APPOINTMENTS_PATH, SEARCH_PATH, ASK_PATH, ALERTS_PATH, CONFIG_PATH, EVENTS_PATH, CLIENT_ERRORS_PATH, CSP_REPORT_PATH, REPORT_PATHS, MAX_BODY, NOT_FOUND_PATHS, LEGACY_REDIRECTS, REPO_RAW, NO_STORE, HTML_CACHE, SHARED_HTML_CACHE, SHARED_HTML_CDN, ASSET_CACHE, STATIC_CACHE, IMMUTABLE_ROOTS, NO_STORE_ASSETS, PRECOMPRESSED_DATA, setNoStore, setSharedHtmlCache, setHtmlCache, isImmutableAsset, setAssetCache, setStaticCache, contentSecurityPolicy, addSecurityHeaders, handleCspReport, mergeVary, ack, SPAM_PATTERN, looksLikeSpam, invalidField, isISODate, isHttpUrl, rateLimited, submissionId, json, fetchDocument, notFoundPage, notFoundResponse, agentDocumentResponse } from './_router-shared.js';
+import { checkRateLimit, getClientIp } from '../data/rate-limit.js';
+import { NOTIFIABLE_FORMS, notifyFeedback } from '../telegram/feedback-notify.js';
+import { getDb } from '../data/db-guard.js';
+import { DOCUMENTS, MARKDOWN_ALIASES, NOT_ACCEPTABLE_MARKDOWN, OFFICE_MARKDOWN_PATHS, STATUS_MARKDOWN_PATHS, liveOfficeMarkdown, liveStatusMarkdown, markdownResponse, negotiate } from '../content/_agent-docs.js';
+import { FORM_NAMES, FORM_SUBMISSIONS_PER_HOUR, TELEGRAM_PATHS, TELEGRAM_LINK_STATUS_PATH, PREDICT_PATH, PREDICT_FEEDBACK_PATH, TELEGRAM_BROADCAST_PATH, CALENDAR_PATH, OFFICES_CALENDAR_PATH, LIST_DATES_PATH, OFFICIAL_FEED_PATHS, NEW_LISTS_FEED_PATHS, CHECKLIST_PATH, VFS_APPOINTMENTS_PATH, SEARCH_PATH, ASK_PATH, ALERTS_PATH, CONFIG_PATH, EVENTS_PATH, CLIENT_ERRORS_PATH, CSP_REPORT_PATH, REPORT_PATHS, MAX_BODY, NOT_FOUND_PATHS, LEGACY_REDIRECTS, NO_STORE_ASSETS, PRECOMPRESSED_DATA, setNoStore, setSharedHtmlCache, setHtmlCache, isImmutableAsset, setAssetCache, setStaticCache, contentSecurityPolicy, addSecurityHeaders, handleCspReport, mergeVary, ack, looksLikeSpam, invalidField, rateLimited, submissionId, json, fetchDocument, notFoundResponse, agentDocumentResponse } from './_router-shared.js';
 export { LEGACY_REDIRECTS, contentSecurityPolicy, handleCspReport } from './_router-shared.js';
 
 async function handleRequest(request, env, ctx) {
@@ -563,128 +548,5 @@ export default {
         headers: { 'Content-Type': 'application/json', 'X-Request-Id': requestId }
       });
     }
-  },
-
-  // Scheduled handler for cron triggers (multi-embassy scraping)
-  async scheduled(controller, env, ctx) {
-    const { cron } = controller;
-    const startedAt = Date.now();
-    logEvent('info', 'scheduled_start', { cron });
-
-    // Map cron patterns to embassies
-    const cronToEmbassy = {
-      "30 5 * * *": "new-delhi",      // Daily at 11:00 IST (05:30 UTC)
-      "0 6 * * 1": "beijing",         // Weekly Monday 06:00 UTC
-      "0 6 * * 2": "dublin",          // Weekly Tuesday 06:00 UTC
-      "0 6 * * 5": "abu-dhabi",       // Weekly Friday 06:00 UTC
-      "0 6 * * 0": ["abuja", "ankara"], // Weekly Sunday 06:00 UTC
-    };
-
-    const embassies = cronToEmbassy[cron] || [];
-    const embassyList = Array.isArray(embassies) ? embassies : [embassies];
-
-    // Load embassy config
-    const configResp = await fetch(`${REPO_RAW}/embassy-config.json`);
-    if (!configResp.ok) {
-      logEvent('error', 'scheduled_config_error', { cron, status: configResp.status });
-      return;
-    }
-    const embassyConfig = await configResp.json();
-
-    const scrapeEmbassy = async (embassy) => {
-      try {
-        let decisions = [];
-        
-        if (embassy.parser === "ods") {
-          const { parseODS } = await import("../../../tools/parsers/ods-cumulative.js");
-          decisions = await parseODS(embassy.url, embassy.slug);
-        } else if (embassy.parser === "html") {
-          const { parseHTML } = await import("../../../tools/parsers/html-paginated.js");
-          decisions = await parseHTML(embassy.url, embassy.slug);
-        } else if (embassy.parser === "pdf") {
-          const { parsePDFWeekly } = await import("../../../tools/parsers/pdf-weekly.js");
-          const pdfUrl = await getLatestPDFUrl(embassy.url);
-          if (!pdfUrl) return [];
-          decisions = await parsePDFWeekly(pdfUrl, embassy.slug);
-        }
-        
-        const existing = await loadExistingDecisions(embassy.slug);
-        return mergeDecisions(existing, decisions);
-      } catch (error) {
-        logEvent('error', 'scheduled_embassy_error', {
-          cron,
-          embassy: embassy.slug,
-          error: { name: String(error.name || 'Error'), message: String(error.message || error).slice(0, 500) }
-        });
-        return [];
-      }
-    };
-
-    const getLatestPDFUrl = async (listingUrl) => {
-      try {
-        const response = await fetch(listingUrl, {
-          headers: {
-            'Accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
-            'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36',
-          },
-          cf: { cacheTtl: 300, cacheEverything: true },
-        });
-        if (!response.ok) throw new Error(`${response.status} ${response.statusText}`);
-        const html = await response.text();
-        
-        // Find the latest PDF link
-        const pdfLinkRegex = /href=["']([^"']+\.pdf)["']/gi;
-        let match;
-        const pdfLinks = [];
-        while ((match = pdfLinkRegex.exec(html)) !== null) {
-          pdfLinks.push(match[1]);
-        }
-        
-        if (pdfLinks.length === 0) return null;
-        
-        // Return the first (latest) PDF link, make it absolute
-        const pdfUrl = pdfLinks[0];
-        return pdfUrl.startsWith('http') ? pdfUrl : new URL(pdfUrl, listingUrl).href;
-      } catch (error) {
-        console.error(`[Scheduled] Failed to get PDF URL:`, error);
-        return null;
-      }
-    };
-
-    const loadExistingDecisions = async (slug) => {
-      try {
-        const response = await fetch(`${REPO_RAW}/data/embassy-${slug}.json`);
-        if (!response.ok) return [];
-        const data = await response.json();
-        return data.decisions || [];
-      } catch {
-        return [];
-      }
-    };
-
-    const mergeDecisions = (existing, incoming) => {
-      const seen = new Map();
-      for (const d of existing) seen.set(d.number, d);
-      for (const d of incoming) seen.set(d.number, d);
-      return Array.from(seen.values()).sort((a, b) => b.number.localeCompare(a.number));
-    };
-
-    for (const embassySlug of embassyList) {
-      const embassy = embassyConfig.embassies.find(e => e.slug === embassySlug);
-      if (!embassy || !embassy.enabled) continue;
-
-      const decisions = await scrapeEmbassy(embassy);
-      console.log(`[Scheduled][${embassySlug}] Scraped ${decisions.length} decisions`);
-
-      // Note: In production, you'd push the updated data to GitHub via API
-      // For now, the GitHub Actions workflow will pick up the changes on next run
-      // or you can use a GitHub token to commit the updated JSON files
-    }
-
-    logEvent('info', 'scheduled_complete', {
-      cron,
-      duration_ms: Date.now() - startedAt,
-      embassies: embassyList.length
-    });
   },
 };

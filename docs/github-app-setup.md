@@ -12,9 +12,9 @@ The repository has branch protection on `main` requiring two status checks (`tes
 
 Data workflows now use a PR-based approach via `tools/ops/publish-data-pr.sh`:
 
-1. Stage raw data changes and the regenerated derived files on a temporary branch (`data/ci-<run-id>`)
+1. Stage raw data changes and the regenerated derived files
 2. Refresh generated output for data branches, then sync current `main`
-3. Push the branch and open a PR; if the refresh or sync fails, the pre-merge PR is still published for review
+3. Reuse the newest open same-family data PR branch and push the new commit onto it, closing older same-family open data PRs as superseded; if reuse fails, close the old PR and open a fresh `data/ci-<run-id>` branch. If the refresh or sync fails, the pre-merge PR is still published for review
 4. The PR's `pull_request` Tests run (`test` and `chrome`) starts on the branch head. A PR created or updated by `GITHUB_TOKEN` starts it in `action_required`; the script approves it. `workflow_dispatch` is never used because its checks are not eligible for branch protection.
 5. Squash-merge the PR when the required checks pass
 6. Queue a new Tests run on `main` to deploy the merged data
@@ -47,7 +47,7 @@ This script is the single writer allowed to update `main`:
 
 1. **Stages changes** with the provided message and paths
 2. **Refreshes generated files** for a data branch, then commits raw and generated output together
-3. **Syncs current `main`, pushes a data branch** (`data/ci-<GITHUB_RUN_ID>`) and **opens a PR** against `main` with the commit message as title
+3. **Syncs current `main`** and **reuses the newest open same-family data PR branch** when one exists, pushing the new commit onto that branch and closing older same-family open data PRs as superseded. If reuse fails, it closes the old PR and opens a fresh `data/ci-<GITHUB_RUN_ID>` branch and PR against `main` with the commit message as title
 4. **Approves the Tests run** created by the token (bypasses the `action_required` pause). This is a `pull_request` run; `workflow_dispatch` is never used because its checks cannot satisfy branch protection.
 5. **Waits for the Tests run to finish**; on a PR that means `test` and `chrome` pass while the deep suites are skipped. If `main` advances or the branch conflicts, it merges `main`, regenerates the derived tree for data branches, pushes, and retries. A second sync after the PR exists catches a main advance during creation; a raw conflict leaves the pre-merge PR for review.
 6. **Squash-merges** the PR
@@ -84,7 +84,7 @@ Example from `scrape.yml`:
 ## Testing
 
 1. Trigger a workflow manually (e.g., `scrape.yml` with `confirm: run`)
-2. Watch for the data PR to be created
+2. Watch for the data PR to be created or reused
 3. Verify the `test` and `chrome` checks run on the PR
 4. Verify squash-merge and deploy queue
 

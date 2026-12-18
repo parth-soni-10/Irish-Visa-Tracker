@@ -8,13 +8,6 @@
  * a second copy of the app's layout system.
  */
 
-@font-face {
-  font-family: 'Inter';
-  font-style: normal;
-  font-weight: 400 800;
-  font-display: swap;
-  src: url('/fonts/inter-latin.woff2') format('woff2');
-}
 :root {
   color-scheme: light;
   --ink: #171717;
@@ -33,7 +26,7 @@
   --r-container: 8px;
   --r-control: 6px;
 
-  --sans: 'Inter', 'Inter Fallback', -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif;
+  --sans: var(--bp-font-body, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif);
   --mono: ui-monospace, 'SF Mono', Consolas, Menlo, monospace;
 }
 
@@ -281,7 +274,7 @@ button.small-note {
   font-size: 14px;
   line-height: 1.45;
 }
-.page .answer-links a { font-weight: 600; color: #065f46 !important; }
+.page .answer-links a { font-weight: 600; color: var(--bp-accent-2); }
 @media (min-width: 640px) {
   .page .answer-links {
     flex-direction: row;
@@ -2058,7 +2051,7 @@ html[data-theme="dark"] .model-card .model-gate { color: #fbbf24; }
 .check-tabs a {
   display: inline-flex;
   align-items: center;
-  min-height: 40px;
+  min-height: 44px;
   padding: 6px 14px;
   border: 1px solid var(--border);
   border-radius: 999px;

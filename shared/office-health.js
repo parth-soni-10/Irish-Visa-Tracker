@@ -35,7 +35,7 @@ function ageDays(value, now) {
  *
  * A missing timestamp, an `error` status or an age beyond cadence + one day is
  * `down`; anything older than the cadence itself is `stale`. This is the same
- * limit tools/dead-man.mjs applies to the external monitor.
+ * limit tools/lib/dead-man.mjs applies to the external monitor.
  */
 export function operationalHealth(office, now = Date.now()) {
   const record = office || {};

@@ -1,20 +1,9 @@
-import fs from 'node:fs';
-import path from 'node:path';
-import { fileURLToPath } from 'node:url';
-import { PAGES, splice } from './site-chrome.mjs';
-import { SITE_ORIGIN } from './site-config.mjs';
-import { loadFreshness, SNAPSHOT_OFFICES, timeHTML } from '../data/freshness.mjs';
+import { timeHTML } from '../data/freshness.mjs';
 import { expectedAfter, expectedDate } from '../../shared/publication-schedule.js';
 import { longDate } from '../../shared/dates.js';
-import { freshnessFooterHTML, freshnessHistoryHTML } from './freshness-ui.mjs';
-import { OFFICE_SERIES_KIND } from './office-analysis.mjs';
 import { reportSource } from './report-sources.mjs';
-import { breadcrumbNav } from './breadcrumbs.mjs';
-import { fragmentBody } from './merge-pages.mjs';
 import { distinctReports } from './report-entries.mjs';
-import { OFFICE_SLUGS, WEEKLY_OFFICE_SLUGS } from '../../shared/offices.js';
-
-import { ROOT, SITE, MONTHS, WEEKDAYS, OFFICE_ORDER, OFFICE_META, CONTENT_PAGES, CSV_HEADER, readJson, loadInsightData, canonicalFreshness, publicationDateCopy, officeEntries, reportHistory, latestStats, monthlyVolume, newDelhiFileGrowth, reportArchiveStats, pct, num, shortDate, weekdayDate, HTML_ESCAPES, esc, csvCell, csv, shell, svgBarChart, barList, wilsonInterval, approvalRows, approvalChart, approvalBars, volumeRows, volumeChart, volumeBars, firstMonthLabel } from './insight-data.mjs';
+import { SITE, CONTENT_PAGES, canonicalFreshness, publicationDateCopy, officeEntries, reportHistory, latestStats, monthlyVolume, newDelhiFileGrowth, reportArchiveStats, pct, num, shortDate, weekdayDate, esc, shell, wilsonInterval, approvalChart, approvalBars, volumeBars, firstMonthLabel } from './insight-data.mjs';
 
 export function studyPage(data) {
   const stats = latestStats(data);
@@ -362,6 +351,16 @@ export function todayPage(data) {
     <p class="small-note"><strong>Office decision pages:</strong>
       ${fresh.map((office) => `<a href="/${esc(office.slug)}-visa-decisions">${esc(todayOfficeAnchor(office))}</a>`).join(' · ')}
     </p>
+    <p class="small-note"><strong>By country:</strong>
+      <a href="/india-visa-decisions">India Irish visa decisions</a> ·
+      <a href="/bangladesh-visa-decisions">Bangladesh Irish visa decisions</a> ·
+      <a href="/nepal-visa-decisions">Nepal Irish visa decisions</a> ·
+      <a href="/sri-lanka-visa-decisions">Sri Lanka Irish visa decisions</a> ·
+      <a href="/nigeria-visa-decisions">Nigeria Irish visa decisions</a> ·
+      <a href="/beijing-visa-decisions">China Irish visa decisions — Beijing office</a> ·
+      <a href="/dublin-visa-decisions">Pakistan Irish visa decisions — Dublin office</a> ·
+      <a href="/south-africa-visa-decisions">South Africa Irish visa decisions</a>
+    </p>
 
     <p class="page-nav"><strong>Daily cross-office views:</strong>
       <a href="/decisions">All dates</a> &middot;
@@ -384,7 +383,7 @@ export function todayPage(data) {
 
     <section id="changes">
       <h2>What changed since the previous report</h2>
-      <p class="small-note">Each office’s newest official file compared with that office’s previous distinct file. New Delhi and Dublin publish cumulative files, so their change is the number of decisions added since the previous file. Abu Dhabi, Abuja and Ankara publish period totals, so their change compares one period with the previous period and can be negative. Beijing publishes snapshots, and a repeated snapshot shows no change.</p>
+      <p class="small-note">Each office’s newest official file compared with that office’s previous distinct file. New Delhi publishes a cumulative file, so its change is the number of decisions added since the previous file. Dublin publishes snapshots, so its change compares the newest snapshot with the previous one; a smaller snapshot is not a removal. Abu Dhabi, Abuja and Ankara publish period totals, so their change compares one period with the previous period and can be negative. Beijing publishes snapshots, and a repeated snapshot shows no change.</p>
       <div class="table-wrap" role="region" aria-label="Change since each office's previous official report" tabindex="0">
         <table class="office-table stack-table">
           <caption>Latest distinct file from each office compared with the one before it, as of ${esc(longDate(today))}</caption>

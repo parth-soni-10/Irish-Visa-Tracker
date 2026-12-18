@@ -533,7 +533,7 @@ function schemaFor(office) {
       '@id': `${SITE}${office.route}#breadcrumb`,
       itemListElement: [
         { '@type': 'ListItem', position: 1, name: 'Tracker', item: `${SITE}/` },
-        { '@type': 'ListItem', position: 2, name: 'Visa offices', item: `${SITE}/` },
+        { '@type': 'ListItem', position: 2, name: 'Visa offices', item: `${SITE}/decisions-by-office` },
         { '@type': 'ListItem', position: 3, name: `${office.name} visa decisions`, item: `${SITE}${office.route}` },
       ],
     },
@@ -870,7 +870,7 @@ ${schemaFor(office)}
   <main id="main-content" tabindex="-1" class="page">
     ${breadcrumbNav([
       { name: 'Home', href: '/' },
-      { name: 'Visa offices', href: '/' },
+      { name: 'Visa offices', href: '/decisions-by-office' },
       { name: `${office.name} visa decisions` },
     ])}
     <p class="page-kicker">${office.kicker}</p>

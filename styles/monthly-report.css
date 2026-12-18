@@ -3,13 +3,13 @@
    and tables. Green, red and amber only communicate a state. */
 :root {
   color-scheme: light;
-  --ink: #171717;
+  --ink: var(--bp-ink);
   --muted: #525252;
   /* 5.33:1 on white and 4.95:1 on Blueprint's paper tint (#f3f7fa), so
      secondary text stays AA even if a later body rule supplies the tint. */
   --faint: #6b6b6b;
   --line: #e5e5e5;
-  --paper: #ffffff;
+  --paper: var(--bp-paper);
   --card: #ffffff;
   --raised: #fafafa;
   --green: #0f7a43;
@@ -21,12 +21,14 @@
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; }
 /* site-chrome.css and Blueprint load after this sheet. Scope the report's
-   paper to html body so their later body rule cannot replace the white page. */
+   paper token to html body so their later body rule keeps the Blueprint paper. */
 html body {
   margin: 0;
   background: var(--paper);
   color: var(--ink);
-  font: 16px/1.6 "Inter", -apple-system, "Segoe UI", Helvetica, Arial, sans-serif;
+  font-family: var(--bp-font-body);
+  font-size: 16px;
+  line-height: 1.6;
   -webkit-font-smoothing: antialiased;
   letter-spacing: -.005em;
 }
@@ -93,7 +95,7 @@ input[type=month] {
   min-height: 42px;
   padding: 9px 11px;
   border: 1px solid var(--line);
-  border-radius: 6px;
+  border-radius: var(--r-control);
   background: var(--paper);
   color: var(--ink);
   font-size: 14px;
@@ -108,7 +110,7 @@ button, .button {
   min-height: 42px;
   padding: 9px 14px;
   border: 1px solid var(--ink);
-  border-radius: 6px;
+  border-radius: var(--r-control);
   background: var(--ink);
   color: #fff;
   font-size: 13px;
@@ -245,8 +247,8 @@ tbody tr:hover td { background: var(--raised); }
 .note-tight { margin-top: -4px; }
 .bars { display: flex; align-items: end; gap: 4px; height: 110px; padding: 8px 0 0; overflow-x: auto; }
 .bar { position: relative; flex: 1; min-width: 8px; border-radius: 2px 2px 0 0; background: #a3a3a3; }
-.bar span { position: absolute; right: 0; bottom: -20px; left: 0; color: var(--faint); font-size: 9px; text-align: center; white-space: nowrap; }
-.bars-wrap { padding-bottom: 22px; overflow: hidden; }
+.bar span { position: absolute; right: 0; bottom: -20px; left: 0; color: var(--faint); font-size: 12px; line-height: 1.2; text-align: center; white-space: nowrap; }
+.bars-wrap { padding-bottom: 26px; overflow: hidden; }
 .table-wrap { max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
 .table-cite { overflow-wrap: anywhere; }
 .table-wrap:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
@@ -274,6 +276,7 @@ footer.site a { color: var(--muted); }
   button, .button { min-height: 44px; }
   .table-wrap { overflow: visible; }
   .table-wrap table { display: block; min-width: 0; font-size: 14px; }
+  .table-wrap caption { display: block; width: auto; }
   /* Blueprint's shared table minimum loads after this sheet. The monthly
      tables already become one block per row here, so they need no 560px
      minimum and must not push their headers past the phone's right edge. */
@@ -334,11 +337,11 @@ footer.site a { color: var(--muted); }
 }
 html[data-theme="dark"] {
   color-scheme: dark;
-  --ink: #ededed;
+  --ink: var(--bp-ink);
   --muted: #a3a3a3;
   --faint: #8f8f8f;
   --line: #2a2a2a;
-  --paper: #0a0a0a;
+  --paper: var(--bp-paper);
   --card: #0a0a0a;
   --raised: #141414;
   --green: #4ade80;
