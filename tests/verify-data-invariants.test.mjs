@@ -38,17 +38,29 @@ function copyData() {
   return dir;
 }
 
+// Use the newest report date in the manifest as "today" so a newer official
+// file does not look like a future date in these tests.
+function latestReportDate(dir) {
+  const manifest = JSON.parse(fs.readFileSync(path.join(dir, 'data_manifest.json'), 'utf8'));
+  return manifest.offices
+    .map((office) => office.report_date)
+    .filter((date) => /^\d{4}-\d{2}-\d{2}$/.test(String(date)))
+    .sort()
+    .at(-1);
+}
+
 test('a corrupt baseline fails even with --write-baseline and is left untouched', () => {
   const dir = copyData();
   try {
     const baselineFile = path.join(dir, 'ingest-baseline.json');
     fs.writeFileSync(baselineFile, '{ not json');
     const before = fs.readFileSync(baselineFile, 'utf8');
-    const manifest = JSON.parse(fs.readFileSync(path.join(dir, 'data_manifest.json'), 'utf8'));
+    // Use the latest report date as "today" so this test isolates the
+    // corrupt baseline from a newer official file.
     const result = verifyDataInvariants({
       dataDir: dir,
       writeBaseline: true,
-      today: manifest.offices[0].report_date,
+      today: latestReportDate(dir),
     });
     assert.equal(result.errors.length, 1, result.errors.join('\n'));
     assert.match(
@@ -65,7 +77,11 @@ test('a missing baseline fails even with --write-baseline', () => {
   const dir = copyData();
   try {
     fs.rmSync(path.join(dir, 'ingest-baseline.json'));
-    const result = verifyDataInvariants({ dataDir: dir, writeBaseline: true, today: '2026-12-15' });
+    const result = verifyDataInvariants({
+      dataDir: dir,
+      writeBaseline: true,
+      today: latestReportDate(dir),
+    });
     assert.equal(result.errors.length, 1, result.errors.join('\n'));
     assert.match(result.errors[0], /data\/ingest-baseline\.json is unreadable; refusing to write a new baseline \(file is missing\)/);
     assert.equal(fs.existsSync(path.join(dir, 'ingest-baseline.json')), false, 'no new baseline may be written');

@@ -171,6 +171,11 @@ html[data-theme='dark'] {
   --green-text: var(--bp-accent-2);
 }
 
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
 html,
 body {
   overflow-x: clip;
@@ -739,6 +744,11 @@ time {
      the scrollbar-gutter shift that pushed mobile cover text 7.5px left. */
   padding: var(--bp-cover-pad) max(18px, calc((100vw - 100%) / 2)) clamp(38px, 5vw, 58px);
 }
+/* A merged guide's cover is a card inside the reading column, not the
+   full-bleed hero, so its side padding must not use the viewport inset. */
+.page section > .bp-page-cover {
+  padding-inline: var(--bp-cover-pad);
+}
 .bp-page-cover > h1,
 .bp-page-cover > .page-kicker,
 .bp-page-cover > .page-subhead,
@@ -912,14 +922,27 @@ time {
   margin: 14px 0 0;
   color: var(--bp-cover-muted);
   font-family: var(--bp-font-mono);
-  font-size: 10.5px;
-  line-height: 1.55;
+  font-size: 12px;
+  line-height: 1.5;
 }
 .bp-page-cover .office-freshness .freshness-chip {
   border-color: var(--bp-cover-rule-2);
   background: transparent;
   color: var(--bp-cover-ink);
 }
+/* Headings and notes inside a cover use cover ink, including the latest-list
+   block on office pages and the nested office guides on /refusal-reasons. */
+.bp-page-cover > h2,
+.page .bp-page-cover > h2,
+.bp-page-cover .latest-list > h2 {
+  padding-top: 0;
+  border-top: 0;
+  color: var(--bp-cover-ink);
+}
+.bp-page-cover .latest-list > .small-note { color: var(--bp-cover-muted); }
+.bp-page-cover .latest-list > .small-note a { color: var(--bp-cover-ink); }
+.bp-page-cover .office-freshness-observation { color: var(--bp-cover-muted); }
+.bp-page-cover .office-freshness-warning { color: oklch(84% 0.12 80); }
 .bp-page-cover + * {
   margin-top: 32px !important;
 }
@@ -1259,8 +1282,8 @@ textarea:focus-visible {
   margin: 12px 0 0;
   color: var(--bp-muted);
   font-family: var(--bp-font-mono);
-  font-size: 10.5px;
-  line-height: 1.6;
+  font-size: 12px;
+  line-height: 1.5;
 }
 .freshness-chip,
 .status-pill {
@@ -1271,10 +1294,10 @@ textarea:focus-visible {
   background: transparent;
   color: var(--bp-ink-soft);
   font-family: var(--bp-font-mono);
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 400;
   letter-spacing: 0.01em;
-  line-height: 1.6;
+  line-height: 1.5;
   white-space: nowrap;
 }
 .freshness-chip.is-warn,
@@ -1401,6 +1424,10 @@ html[data-theme="dark"] .status-pill.is-warn {
 .page .callout code {
   color: var(--bp-accent-2);
 }
+.callout.callout-warning {
+  border-left-color: var(--bp-pending);
+  background: var(--bp-pending-soft);
+}
 .feed-section .feed-links {
   display: flex;
   flex-wrap: wrap;
@@ -1510,8 +1537,8 @@ html[data-theme="dark"] .status-pill.is-warn {
 @media (max-width: 640px) {
   .page .office-table.latest-list-table th,
   .page .office-table.latest-list-table td {
-    padding: 10px 6px;
-    font-size: 11.5px;
+    padding: 8px 4px;
+    font-size: 13px;
   }
   .page .office-table.latest-list-table thead th {
     font-size: 9.5px;
@@ -2643,6 +2670,19 @@ main.wrap .office-table tbody tr:nth-child(even) > * { background: var(--bp-pape
   color: var(--bp-muted);
   font-family: var(--bp-font-mono);
   font-size: 10px;
+}
+.office-directory-list .office-directory-warning,
+.latest-official-warning {
+  color: var(--bp-pending);
+  font-family: var(--bp-font-mono);
+  font-size: 10px;
+  font-weight: 600;
+}
+.office-directory-list .office-directory-warning {
+  margin-top: 4px;
+}
+.latest-official-warning {
+  margin-left: 6px;
 }
 @media (max-width: 760px) {
   .latest-official,
@@ -4928,15 +4968,13 @@ html, body { max-width: 100%; overflow-x: clip; }
 }
 
 /* Phone-only search dock for the six office pages. The cover keeps the full
-   form on wide screens; on a phone this line and chip rail stay under the
-   sticky header so a long decision table never hides the search box. */
+   form on wide screens; on a phone this line and chip rail scroll with the page
+   instead of sticking over a long decision table. */
 .office-dock { display: none; }
 @media (max-width: 760px) {
   .office-dock {
     display: block;
-    position: sticky;
-    top: 56px;
-    z-index: 70;
+    position: static;
     /* The page gutter is 18px on a phone, so a -24px bleed pushed the dock
        6px past each viewport edge. overflow-x: clip hid the scroll, but the
        document still measured 6px wider than the screen. Match the gutter. */
@@ -5048,10 +5086,19 @@ html .sitebar-allpages-grid a:hover { color: var(--bp-cover-ink, #f8fbff); }
   .latest-official-more a,
   .office-directory-more a,
   .page-nav a,
-  .home-task-strip a {
+  .tracking-row h4 a,
+  .breadcrumbs a {
     display: inline-flex;
     align-items: center;
     min-height: 44px;
+  }
+  .home-task-strip a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 6px;
   }
   #visa-dash .landing-search { flex-wrap: nowrap; }
   #visa-dash .landing-search-number { flex: 1 1 auto; min-width: 0; }
@@ -5482,4 +5529,11 @@ html[data-theme='dark'] #visa-dash .results-table time {
   .when-community-retry { width: 100%; margin-top: 10px; }
   .when-community-pair { grid-template-columns: 1fr; }
   .when-community-card strong { font-size: 1.3rem; }
+}
+/* Keep the home search placeholder whole on a narrow phone without changing
+   the copy; the input text stays at 17px. */
+@media (max-width: 420px) {
+  body.home-page #visa-dash .bp-home-cover .landing-search .searchbar input::placeholder {
+    font-size: 14px;
+  }
 }

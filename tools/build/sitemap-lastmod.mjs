@@ -151,19 +151,6 @@ export function buildLastmodMap(assetsRoot = ROOT) {
     map.set('/visa-processing-times', maxDate([stampDate, permitDate]));
   }
 
-  // New traffic-growth pages
-  const editorialLatest = latest || '';
-  const newPages = [
-    '/refusal-reasons',
-    '/wait-times',
-    '/check',
-    '/accuracy',
-    '/seasonal',
-  ];
-  for (const route of newPages) {
-    map.set(route, editorialLatest);
-  }
-
   const monthlyDir = path.join(assetsRoot, 'monthly-report');
   if (latestMonth) map.set(`/monthly-report/${latestMonth}`, latest);
   if (fs.existsSync(monthlyDir)) {
@@ -221,9 +208,9 @@ export function formatLastmodResult(result) {
 export function updateSitemap(file, map, pageRoot = ROOT) {
   if (!fs.existsSync(file)) return { ...UNCHANGED };
   let xml = fs.readFileSync(file, 'utf8');
-  // After `splitSitemap` the deployed file is an index of four children. Its
-  // children own the URLs; appending urlset entries here would corrupt it, so
-  // a `--dist` run on an already-built tree is a no-op instead.
+  // After `splitSitemap` the deployed file is an index of the non-empty
+  // children. Its children own the URLs; appending urlset entries here would
+  // corrupt it, so a `--dist` run on an already-built tree is a no-op instead.
   if (/<sitemapindex[\s>]/.test(xml)) return { ...UNCHANGED };
   const redirects = redirectedPaths(pageRoot);
   let updated = 0;

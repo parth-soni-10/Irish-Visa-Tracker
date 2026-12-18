@@ -94,7 +94,19 @@ test('the sitemap holds no dated page and still lists the 57 real pages', () => 
 
 test('every dated page exists, is reachable by a real link, and carries noindex, follow', () => {
   const pages = datedFiles();
-  assert.equal(pages.length, 125, 'dated page file count');
+  // PR #542 added three dated pages on 16 December 2026
+  // (/decisions/2026-12-15, /reports/ankara/2026-12-13 and
+  // /reports/beijing/2026-12-15), taking the count from 125 to 128.
+  // PR #552 added the 15 December 2026 New Delhi report
+  // (/reports/new-delhi/2026-12-15), taking the count from 128 to 129.
+  // PR #583 added the 16 December 2026 New Delhi report
+  // (/reports/new-delhi/2026-12-16) and its decision view
+  // (/decisions/2026-12-16), taking the count from 129 to 131.
+  // The 13 December 2026 Abuja report (/reports/abuja/2026-12-13)
+  // takes the count from 131 to 132. The 17 December 2026 New Delhi report
+  // (/reports/new-delhi/2026-12-17) and its decision view
+  // (/decisions/2026-12-17) take the count from 132 to 134.
+  assert.equal(pages.length, 134, 'dated page file count');
   assert.ok(fs.existsSync(DIST), 'run npm run build first');
   for (const [route, relative] of pages) {
     const html = read(relative);
@@ -144,11 +156,16 @@ test('every office page has a date picker and links all its dated pages', () => 
 
 test('the dated pages have a referrer record from before the status change', () => {
   const record = JSON.parse(read('data/date-page-referrers.json'));
-  const pages = datedFiles();
+  const currentRoutes = new Set(datedFiles().map(([route]) => route));
   assert.equal(record.totals.pages, 125);
-  for (const [route] of pages) {
-    const entry = record.pages[route];
-    assert.ok(entry, `${route} has no referrer record`);
+  const recorded = Object.entries(record.pages);
+  assert.equal(recorded.length, record.totals.pages);
+  // PR #542 added /decisions/2026-12-15, /reports/ankara/2026-12-13 and
+  // /reports/beijing/2026-12-15, and PR #552 added
+  // /reports/new-delhi/2026-12-15, after this baseline was recorded, so the
+  // pre-change record covers only the 125 pages that existed before them.
+  for (const [route, entry] of recorded) {
+    assert.ok(currentRoutes.has(route), `${route} recorded before the status change no longer exists`);
     assert.equal(entry.in_sitemap, true, `${route} was not recorded as in the sitemap before the change`);
     assert.ok(entry.referring_urls.length > 0, `${route} has no recorded referring URL`);
   }

@@ -826,6 +826,84 @@
       "schema_version": 1,
       "file": "source-artifacts/dublin/20261215T084654Z-ffc2fb5d5dc6c2482b5360554b189a89c7befc48e368d55b5dafdf1c3809b942.html",
       "first_seen_at": "2026-12-15T08:46:54.505Z"
+    },
+    {
+      "office": "new-delhi",
+      "sha256": "ade21bbdf4c4164fa2f50f9732f3592307911b8342cb6eba601a155534afec61",
+      "bytes": 494722,
+      "content_type": "application/vnd.oasis.opendocument.spreadsheet",
+      "url": "https://www.ireland.ie/5457/20261215_NDVO_Visa_Decisions.ods",
+      "fetched_at": "2026-12-16T08:46:06Z",
+      "report_date": "2026-12-15",
+      "source_checksum": "76a8cedef57836bd",
+      "file": "source-artifacts/new-delhi/20261216T084606Z-ade21bbdf4c4164fa2f50f9732f3592307911b8342cb6eba601a155534afec61.ods",
+      "first_seen_at": "2026-12-16T08:46:06Z"
+    },
+    {
+      "office": "beijing",
+      "sha256": "713f264d2d0203edcf0ffe33d6a0cbdb834e290ec7544b66f748682cfa35a99a",
+      "bytes": 168212,
+      "content_type": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+      "url": "https://www.ireland.ie/5456/Visa_decision_list_01_Jan_2026_to_15_Dec_2026.ods",
+      "fetched_at": "2026-12-16T08:46:19.280Z",
+      "report_date": "2026-12-15",
+      "source_checksum": "ad14114398cc62ec",
+      "parser_version": "scrape-embassies-2026-12-01",
+      "schema_version": 1,
+      "file": "source-artifacts/beijing/20261216T084619Z-713f264d2d0203edcf0ffe33d6a0cbdb834e290ec7544b66f748682cfa35a99a.ods",
+      "first_seen_at": "2026-12-16T08:46:19.280Z"
+    },
+    {
+      "office": "ankara",
+      "sha256": "4dac52650596cc21a4ef3c24db7d06c8b6ab0dcd1be5c9a246338865ed6afc64",
+      "bytes": 355499,
+      "content_type": "application/pdf",
+      "url": "https://www.ireland.ie/5453/Ankara_Visa_Decisions_05_December_2026_to_13_December_2026.pdf",
+      "fetched_at": "2026-12-16T08:46:21.763Z",
+      "report_date": "2026-12-13",
+      "source_checksum": "b353d5eceea0c72f",
+      "parser_version": "scrape-embassies-2026-12-01",
+      "schema_version": 1,
+      "file": "source-artifacts/ankara/20261216T084621Z-4dac52650596cc21a4ef3c24db7d06c8b6ab0dcd1be5c9a246338865ed6afc64.pdf",
+      "first_seen_at": "2026-12-16T08:46:21.763Z"
+    },
+    {
+      "office": "new-delhi",
+      "sha256": "6a48b8aea3f2864b1754eefdcf7a8b9512a6fd5a03d0badfe7fade3accb6c8de",
+      "bytes": 496704,
+      "content_type": "application/vnd.oasis.opendocument.spreadsheet",
+      "url": "https://www.ireland.ie/5458/20261216_NDVO_Visa_Decisions.ods",
+      "fetched_at": "2026-12-17T08:46:08Z",
+      "report_date": "2026-12-16",
+      "source_checksum": "7be433fef6e8e548",
+      "file": "source-artifacts/new-delhi/20261217T084608Z-6a48b8aea3f2864b1754eefdcf7a8b9512a6fd5a03d0badfe7fade3accb6c8de.ods",
+      "first_seen_at": "2026-12-17T08:46:08Z"
+    },
+    {
+      "office": "abuja",
+      "sha256": "c5ea882f8744e848aff96bb4b4e28d7b4e87e995d6bfdbcbd86701d86f59a4e2",
+      "bytes": 27909,
+      "content_type": "application/pdf",
+      "url": "https://www.ireland.ie/5455/Abuja_Visa_Decisions_07_December_to_13_December_2026.pdf",
+      "fetched_at": "2026-12-17T21:54:18.172Z",
+      "report_date": "2026-12-13",
+      "source_checksum": "95efebce801bc42b",
+      "parser_version": "scrape-embassies-2026-12-01",
+      "schema_version": 1,
+      "file": "source-artifacts/abuja/20261217T215418Z-c5ea882f8744e848aff96bb4b4e28d7b4e87e995d6bfdbcbd86701d86f59a4e2.pdf",
+      "first_seen_at": "2026-12-17T21:54:18.172Z"
+    },
+    {
+      "office": "new-delhi",
+      "sha256": "e11a50974d90d3d101e921d148422f5f22d3733621274ed8c217b7e7a18291a3",
+      "bytes": 499395,
+      "content_type": "application/vnd.oasis.opendocument.spreadsheet",
+      "url": "https://www.ireland.ie/5459/20261217_NDVO_Visa_Decisions.ods",
+      "fetched_at": "2026-12-18T08:46:08Z",
+      "report_date": "2026-12-17",
+      "source_checksum": "aa4966e9714f3c60",
+      "file": "source-artifacts/new-delhi/20261218T084608Z-e11a50974d90d3d101e921d148422f5f22d3733621274ed8c217b7e7a18291a3.ods",
+      "first_seen_at": "2026-12-18T08:46:08Z"
     }
   ]
 }

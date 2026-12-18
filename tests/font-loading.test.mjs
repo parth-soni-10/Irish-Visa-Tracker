@@ -65,12 +65,11 @@ test("the latin-ext subset stays behind its own unicode-range (+2 more)", async 
   assert.deepEqual(homepage, []);
 })();
   await (async () => {
-  // The trust pages and the shared site chrome carry no latin-ext text, so they
-  // declare one face instead of two. Only the dashboard stylesheet knows the
-  // extended subset, and its unicode-range keeps it unloaded until it is needed.
+  // The trust pages and the shared site chrome take their face from Blueprint
+  // (IBM Plex Sans), so they neither declare nor load the old Inter subsets.
   for (const file of ['pages.css', 'site-chrome.css']) {
     const source = read(file);
-    assert.ok(source.includes('/fonts/inter-latin.woff2'), `${file} uses the latin subset`);
+    assert.ok(!source.includes('/fonts/inter-latin.woff2'), `${file} does not load the old Inter subset`);
     assert.ok(!source.includes('/fonts/inter-latin-ext.woff2'), `${file} does not reference the latin-ext subset`);
     assert.ok(!source.includes('unicode-range'), `${file} declares no ranged faces to evaluate`);
   }
