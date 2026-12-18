@@ -159,6 +159,16 @@ test("the sitemap lastmod and redirect map stay in step (+1 more)", async () => 
     const expected = editorial && editorial > office.report_date ? editorial : office.report_date;
     assert.equal(map.get(route), expected, office.slug);
   }
+  for (const route of ["/refusal-reasons", "/wait-times", "/check", "/accuracy", "/seasonal"]) {
+    assert.ok(contentDates.pages[route], `${route} has a recorded review date`);
+    assert.equal(map.get(route), contentDates.pages[route], `${route} lastmod must use its recorded review date`);
+  }
+  const committedSitemap = await readFile(path.join(ROOT, "sitemap.xml"), "utf8");
+  for (const route of ["/refusal-reasons", "/wait-times", "/check", "/accuracy", "/seasonal"]) {
+    const block = committedSitemap.match(new RegExp(`<loc>https://irishvisaupdatetracker\\.pages\\.dev${route}</loc>\\s*<lastmod>([^<]+)</lastmod>`));
+    assert.ok(block, `${route} is missing from sitemap.xml`);
+    assert.equal(block[1], map.get(route), `${route} sitemap lastmod is stale`);
+  }
   assert.equal(map.get("/about"), "2026-11-28");
   assert.equal(map.get("/how-to-read-irish-visa-decision-list"), "2026-11-28");
   assert.equal(map.get("/methodology"), "2026-11-28");

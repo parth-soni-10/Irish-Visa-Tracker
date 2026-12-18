@@ -18,6 +18,9 @@ on:
     - cron: '28 5 * * *'
     - cron: '46 7 * * *'
 
+permissions:
+  contents: read
+
 jobs:
   track-permits:
     concurrency:

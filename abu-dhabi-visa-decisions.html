@@ -100,7 +100,7 @@
           "@type": "ListItem",
           "position": 2,
           "name": "Visa offices",
-          "item": "https://irishvisaupdatetracker.pages.dev/"
+          "item": "https://irishvisaupdatetracker.pages.dev/decisions-by-office"
         },
         {
           "@type": "ListItem",
@@ -194,9 +194,9 @@
         <span class="brand-full">Irish Visa Decision Tracker</span>
         <span class="brand-short">Irish Visa Tracker</span>
       </a>
-      <p class="sitebar-date"><span class="sitebar-date-label">Data</span> <time datetime="2026-12-13">13 Dec</time></p>
+      <p class="sitebar-date"><span class="sitebar-date-label">Data</span> <time datetime="2026-12-17">17 Dec</time></p>
       <nav class="sitebar-nav" aria-label="Site">
-        <a href="/" aria-current="page">Today</a>
+        <a href="/" aria-current="page">Latest</a>
         <a href="/visa?tab=alerts">Alerts</a>
         <a href="/#offices">Offices</a>
         <a href="/visa-processing-times">Processing times</a>
@@ -224,7 +224,7 @@
       <details class="sitebar-menu">
         <summary aria-label="Open menu"><span class="sitebar-menu-bars" aria-hidden="true"></span><span class="sitebar-menu-label">Menu</span></summary>
         <div class="sitebar-more-panel sitebar-menu-panel">
-          <a href="/">Today</a>
+          <a href="/">Latest</a>
           <a href="/#offices">Offices</a>
           <a href="/check">Check a case</a>
           <a href="/help">Help</a>
@@ -253,16 +253,16 @@
       </details>
     </div>
   </header>
-  <p class="iv-stamp" data-iv-stamp role="complementary" aria-label="Data freshness"><span class="iv-stamp-label">Last updated</span> <time datetime="2026-12-13">13 December 2026</time> <span aria-hidden="true">&middot;</span> checked <time datetime="2026-12-15T02:29:58.527Z">15 Dec 2026, 02:29 UTC</time></p>
+  <p class="iv-stamp" data-iv-stamp role="complementary" aria-label="Data freshness"><span class="iv-stamp-label">Last updated</span> <time datetime="2026-12-17">17 December 2026</time> <span aria-hidden="true">&middot;</span> checked <time datetime="2026-12-18T08:46:44.050Z">18 Dec 2026, 08:46 UTC</time></p>
   <nav class="mobile-tabbar" aria-label="Main">
-    <a href="/">Today</a>
+    <a href="/">Latest</a>
     <a href="/#offices" aria-current="page">Offices</a>
     <a href="/check">Check case</a>
     <a href="/help">Help</a>
   </nav>
   <!-- site-chrome:end -->
   <main id="main-content" tabindex="-1" class="page">
-    <nav class="breadcrumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/">Visa offices</a></li><li><span aria-current="page">Abu Dhabi visa decisions</span></li></ol></nav>
+    <nav class="breadcrumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/decisions-by-office">Visa offices</a></li><li><span aria-current="page">Abu Dhabi visa decisions</span></li></ol></nav>
     <p class="page-kicker">Abu Dhabi visa office</p>
     <h1>Abu Dhabi Irish visa decisions</h1>
     <p class="page-subhead"><span data-office="refusal-line">Latest list: 222 decisions, 64 refused — 28.8%.</span> Ireland visa decisions for the UAE, Gulf and North Africa.</p>
@@ -426,7 +426,39 @@
           </tbody>
         </table>
       </div>
-      <p class="small-note date-links" data-report-dates="abu-dhabi"><a href="/decisions">All dates in the archive</a></p>
+      <div data-office-date-picker-block="abu-dhabi">
+        <div class="office-date-picker" data-office-date-picker="abu-dhabi" data-office-report-base="/reports/abu-dhabi">
+        <h3 id="abu-dhabi-date-picker-title">Open a Abu Dhabi report by date</h3>
+        <p class="small-note">Choose a date to open the Abu Dhabi report for that day. Every dated report stays linked below, so the page works without JavaScript.</p>
+        <form class="office-search" action="/reports/abu-dhabi" method="get" data-office-date-form>
+          <label for="abu-dhabi-report-date">Report date</label>
+          <div class="office-search-row">
+            <input id="abu-dhabi-report-date" name="date" type="date" min="2026-09-11" max="2026-12-11" value="2026-12-11" data-office-date-input>
+            <button class="btn primary" type="submit">Open that date</button>
+          </div>
+          <p class="small-note" data-office-date-status role="status" aria-live="polite"></p>
+        </form>
+        <details class="office-date-list">
+          <summary>All 14 Abu Dhabi report dates</summary>
+          <ul class="study-list">
+            <li><a href="/reports/abu-dhabi/2026-12-11"><time datetime="2026-12-11">11 December 2026</time></a> &middot; <a href="/decisions/2026-12-11">Date page</a></li>
+            <li><a href="/reports/abu-dhabi/2026-12-04"><time datetime="2026-12-04">4 December 2026</time></a> &middot; <a href="/decisions/2026-12-04">Date page</a></li>
+            <li><a href="/reports/abu-dhabi/2026-11-27"><time datetime="2026-11-27">27 November 2026</time></a> &middot; <a href="/decisions/2026-11-27">Date page</a></li>
+            <li><a href="/reports/abu-dhabi/2026-11-20"><time datetime="2026-11-20">20 November 2026</time></a> &middot; <a href="/decisions/2026-11-20">Date page</a></li>
+            <li><a href="/reports/abu-dhabi/2026-11-13"><time datetime="2026-11-13">13 November 2026</time></a> &middot; <a href="/decisions/2026-11-13">Date page</a></li>
+            <li><a href="/reports/abu-dhabi/2026-11-06"><time datetime="2026-11-06">6 November 2026</time></a> &middot; <a href="/decisions/2026-11-06">Date page</a></li>
+            <li><a href="/reports/abu-dhabi/2026-10-30"><time datetime="2026-10-30">30 October 2026</time></a> &middot; <a href="/decisions/2026-10-30">Date page</a></li>
+            <li><a href="/reports/abu-dhabi/2026-10-23"><time datetime="2026-10-23">23 October 2026</time></a> &middot; <a href="/decisions/2026-10-23">Date page</a></li>
+            <li><a href="/reports/abu-dhabi/2026-10-16"><time datetime="2026-10-16">16 October 2026</time></a> &middot; <a href="/decisions/2026-10-16">Date page</a></li>
+            <li><a href="/reports/abu-dhabi/2026-10-09"><time datetime="2026-10-09">9 October 2026</time></a> &middot; <a href="/decisions/2026-10-09">Date page</a></li>
+            <li><a href="/reports/abu-dhabi/2026-10-02"><time datetime="2026-10-02">2 October 2026</time></a> &middot; <a href="/decisions/2026-10-02">Date page</a></li>
+            <li><a href="/reports/abu-dhabi/2026-09-25"><time datetime="2026-09-25">25 September 2026</time></a> &middot; <a href="/decisions/2026-09-25">Date page</a></li>
+            <li><a href="/reports/abu-dhabi/2026-09-18"><time datetime="2026-09-18">18 September 2026</time></a> &middot; <a href="/decisions/2026-09-18">Date page</a></li>
+            <li><a href="/reports/abu-dhabi/2026-09-11"><time datetime="2026-09-11">11 September 2026</time></a> &middot; <a href="/decisions/2026-09-11">Date page</a></li>
+          </ul>
+        </details>
+      </div>
+      </div>
       <p class="small-note">Approval rate is approved decisions divided by the decisions in that report. The latest official file table above remains the authority for the current counts. <a href="/reports/abu-dhabi">Open the full Abu Dhabi report archive</a> for every dated report with its checksum and official file.</p>
     </section>
 
@@ -570,6 +602,8 @@
           <div>
             <p class="sitebar-footer-title">Help</p>
             <a href="/help">Help</a>
+            <a href="/contact">Contact and corrections</a>
+            <a href="/corrections">Correction ledger</a>
             <a href="/check">Check a case</a>
             <a href="/check#saved">Saved cases</a>
             <a href="/about">About the project</a>
@@ -581,7 +615,7 @@
     </div>
     <div class="sitebar-footer-bottom">
       <p>&copy; 2026 Parth Soni &middot; Dublin, Ireland</p>
-      <p><strong>Sitemap:</strong> <a href="/sitemap.xml">every report and guide</a> &middot; <a href="/page-index">All pages</a></p>
+      <p><strong>Sitemap:</strong> <a href="/sitemap.xml">main pages and guides</a> &middot; <a href="/page-index">All pages</a></p>
     </div>
   </footer>
   <script src="/scripts/state-copy.js" defer></script>
@@ -592,5 +626,6 @@
   <script src="/site-chrome.js" defer></script>
   <script src="/scripts/time-mode.js" defer></script>
   <script src="/scripts/office-deferred.js" defer></script>
+  <script src="/scripts/office-date-picker.js" defer></script>
 </body>
 </html>

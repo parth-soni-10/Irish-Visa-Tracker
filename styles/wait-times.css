@@ -10,6 +10,13 @@
 .wait-times-loading { text-align: center; }
 #stats-table td { font-family: var(--bp-font-mono); }
 #stats-table td:first-child { font-family: var(--bp-font-body); font-weight: 600; }
+@media (min-width: 900px) {
+  #stats-table th,
+  #stats-table td {
+    padding: 12px 10px;
+    white-space: nowrap;
+  }
+}
 
 .wait-time-form-section {
   margin: 32px 0;
@@ -80,6 +87,45 @@
   .wait-time-form .form-row { grid-template-columns: 1fr; }
   .wait-time-form .form-actions { flex-direction: column; }
   .wait-time-form .form-actions button { width: 100%; }
+  #stats-table.stack-table {
+    display: block;
+    width: 100%;
+    min-width: 0;
+  }
+  #stats-table.stack-table caption {
+    display: block;
+    width: auto;
+  }
+  #stats-table.stack-table thead { display: none; }
+  #stats-table.stack-table tbody,
+  #stats-table.stack-table tr { display: block; width: 100%; }
+  #stats-table.stack-table tr {
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--bp-rule);
+  }
+  #stats-table.stack-table td {
+    display: grid;
+    grid-template-columns: minmax(110px, 42%) minmax(0, 1fr);
+    gap: 10px;
+    width: 100%;
+    padding: 5px 0;
+    border: 0;
+    overflow-wrap: anywhere;
+  }
+  #stats-table.stack-table td::before {
+    content: attr(data-label);
+    color: var(--bp-muted);
+    font-family: var(--bp-font-body);
+    font-size: 13px;
+    font-weight: 600;
+  }
+  #stats-table.stack-table td.wait-times-empty,
+  #stats-table.stack-table td.wait-times-loading {
+    display: block;
+    padding: 8px 0;
+  }
+  #stats-table.stack-table td.wait-times-empty::before,
+  #stats-table.stack-table td.wait-times-loading::before { content: none; }
 }
 /* The result panel after a share. All copy is 16px or larger because this is
    the part a person reads on a phone immediately after pressing send. */

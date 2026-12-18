@@ -37,6 +37,14 @@ test('no static redirect rule points at another redirect', () => {
   }
 });
 
+test('the retired reports sitemap points at the current sitemap index', () => {
+  const rules = staticRules();
+  assert.equal(rules.get('/sitemap-reports.xml'), '/sitemap.xml');
+  const line = fs.readFileSync('_redirects', 'utf8').split(/\r?\n/)
+    .find((entry) => entry.trim().startsWith('/sitemap-reports.xml '));
+  assert.equal(line?.trim(), '/sitemap-reports.xml /sitemap.xml 301');
+});
+
 test('every legacy route and its .html form still answers with a 301', async () => {
   const rules = staticRules();
   for (const [from, to] of LEGACY_REDIRECTS) {

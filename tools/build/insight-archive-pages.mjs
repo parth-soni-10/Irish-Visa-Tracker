@@ -1,21 +1,10 @@
-import fs from 'node:fs';
-import path from 'node:path';
-import { fileURLToPath } from 'node:url';
-import { PAGES, splice } from './site-chrome.mjs';
-import { SITE_ORIGIN } from './site-config.mjs';
-import { loadFreshness, SNAPSHOT_OFFICES, timeHTML } from '../data/freshness.mjs';
-import { expectedAfter, expectedDate } from '../../shared/publication-schedule.js';
+import { SNAPSHOT_OFFICES, timeHTML } from '../data/freshness.mjs';
 import { longDate } from '../../shared/dates.js';
-import { freshnessFooterHTML, freshnessHistoryHTML } from './freshness-ui.mjs';
-import { OFFICE_SERIES_KIND } from './office-analysis.mjs';
 import { reportSource } from './report-sources.mjs';
 import { breadcrumbNav } from './breadcrumbs.mjs';
-import { fragmentBody } from './merge-pages.mjs';
 import { distinctReports } from './report-entries.mjs';
-import { OFFICE_SLUGS, WEEKLY_OFFICE_SLUGS } from '../../shared/offices.js';
-
-import { ROOT, SITE, MONTHS, WEEKDAYS, OFFICE_ORDER, OFFICE_META, CONTENT_PAGES, CSV_HEADER, readJson, loadInsightData, canonicalFreshness, publicationDateCopy, officeEntries, reportHistory, latestStats, monthlyVolume, newDelhiFileGrowth, reportArchiveStats, pct, num, shortDate, weekdayDate, HTML_ESCAPES, esc, csvCell, csv, shell, svgBarChart, barList, wilsonInterval, approvalRows, approvalChart, approvalBars, volumeRows, volumeChart, volumeBars, firstMonthLabel } from './insight-data.mjs';
-import { studyPage, dublinNow, todayOfficeAnchor, todayPage, schedulePage, dataPage, pressPage } from './insight-pages-core.mjs';
+import { DATE_PAGE_ROBOTS } from './date-page-policy.mjs';
+import { SITE, OFFICE_ORDER, CONTENT_PAGES, canonicalFreshness, officeEntries, reportHistory, latestStats, reportArchiveStats, pct, num, shortDate, esc, csv, shell } from './insight-data.mjs';
 
 export function badgeAlt(office) {
   return `${office.name}: ${num(office.decisions)} decisions in the latest official file, ${longDate(office.report_date)}`;
@@ -354,6 +343,13 @@ export function reportDetailPage(data, office, entry, prior, next) {
   const officialPage = httpUrl(office.source_url);
   const route = `/reports/${office.slug}/${date}`;
   const correctionHref = `/contact?office=${office.slug}&report_date=${date}&source_url=${encodeURIComponent(sourceFile || office.source_url)}#report-error`;
+  const fresh = data.freshness && data.freshness.bySlug ? data.freshness.bySlug[office.slug] : null;
+  const currentWarning = fresh && fresh.status === 'error'
+    ? 'Source unavailable'
+    : fresh && fresh.overdue ? 'Report overdue' : '';
+  const currentWarningHtml = currentWarning
+    ? `\n    <p class="callout callout-warning"><strong>Latest office check: ${esc(currentWarning)}.</strong> This page preserves the last successful report${fresh.last_success_label ? ` (${esc(fresh.last_success_label)})` : ''}. <a href="/status">See office status</a>.</p>`
+    : '';
 
   const body = `    ${breadcrumbNav([
     { name: 'Home', href: '/' },
@@ -361,7 +357,7 @@ export function reportDetailPage(data, office, entry, prior, next) {
     { name: office.name, href: `/reports/${office.slug}` },
     { name: longDate(date) },
   ])}
-    <p class="page-kicker">Official report</p>
+    <p class="page-kicker">Official report</p>${currentWarningHtml}
     <h1>${esc(office.name)} visa decisions — ${esc(longDate(date))}</h1>
     <p class="page-meta">${esc(office.basis)} &bull; ${num(decisions)} decisions &bull; Independent and unofficial</p>
 
@@ -439,6 +435,7 @@ export function reportDetailPage(data, office, entry, prior, next) {
     title: reportTitle(office, entry),
     description,
     body,
+    robots: DATE_PAGE_ROBOTS,
     jsonLd: {
       '@context': 'https://schema.org',
       '@graph': [
