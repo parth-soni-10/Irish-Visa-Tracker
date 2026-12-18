@@ -15,7 +15,10 @@
  *   dublin     irishimmigration.ie   (HTML table, updated weekly)
  *
  * irishimmigration.ie answers plain HTTP clients with Cloudflare's bot
- * challenge. When that happens the Dublin table and the IRP queue fall back to
+ * challenge. The Dublin table is read in headless Chromium (Playwright), which
+ * waits for the challenge to clear and the table to settle, then uses the same
+ * parser and data contract. If the browser is unavailable or still challenged,
+ * the plain fetch is tried and the Dublin table and the IRP queue fall back to
  * the newest Internet Archive capture, and only when that capture is newer
  * than the snapshot already stored.
  *
@@ -221,6 +224,132 @@ async function fetchText(url, referer = 'https://www.ireland.ie/') {
 async function fetchBuffer(url, referer) {
   const res = await fetchText(url, referer);
   return Buffer.from(await res.arrayBuffer());
+}
+
+const CHALLENGE_PAGE = /just a moment|attention required|performing security verification|checking your browser|verify you are human|cf-chl-/i;
+
+/** True when a response title or HTML is still a bot-challenge page. */
+export function isChallengePage(title, html) {
+  return CHALLENGE_PAGE.test(`${title || ''}\n${html || ''}`);
+}
+
+/**
+ * Render an office page in headless Chromium and return the settled HTML.
+ *
+ * Cloudflare answers a plain fetch with a challenge page, so Dublin is read in
+ * a real browser engine. The browser waits for the challenge to clear and for
+ * at least one table to render, then reads the page HTML; the existing parser,
+ * markers, minimum row count and monotonic checks still decide what is stored.
+ * A page that stays challenged throws an error that carries the HTTP status and
+ * `cf-mitigated` header, so the caller can record the real upstream block.
+ */
+export async function renderPageWithBrowser(pageUrl, options = {}) {
+  const waitMs = Number.isFinite(options.waitMs) ? options.waitMs : 90_000;
+  const pollMs = Number.isFinite(options.pollMs) ? options.pollMs : 1_000;
+  const settleMs = Number.isFinite(options.settleMs) ? options.settleMs : 1_500;
+  const networkIdleMs = Number.isFinite(options.networkIdleMs) ? options.networkIdleMs : 15_000;
+  const log = options.log === false ? () => {} : options.log || console.log;
+  let chromiumImpl = options.chromium;
+  if (!chromiumImpl && !options.launch) {
+    try {
+      ({ chromium: chromiumImpl } = await import('playwright'));
+    } catch (error) {
+      throw new Error(`headless Chromium unavailable: ${error.message}`);
+    }
+  }
+  let browser = null;
+  try {
+    browser = options.launch
+      ? await options.launch()
+      : await chromiumImpl.launch({
+          headless: true,
+          args: ['--disable-blink-features=AutomationControlled'],
+        });
+    const context = await browser.newContext({
+      userAgent: UA,
+      viewport: { width: 1366, height: 900 },
+      locale: 'en-IE',
+      timezoneId: 'Europe/Dublin',
+    });
+    const page = await context.newPage();
+    const response = await page.goto(pageUrl, {
+      waitUntil: 'domcontentloaded',
+      timeout: Number.isFinite(options.navigationTimeoutMs) ? options.navigationTimeoutMs : 60_000,
+    });
+    const status = Number(response && typeof response.status === 'function' ? response.status() : 0) || 0;
+    const header = (name) => {
+      try {
+        if (response && response.headers && typeof response.headers[name] === 'string') {
+          return response.headers[name];
+        }
+        if (response && response.headers && typeof response.headers.get === 'function') {
+          return response.headers.get(name);
+        }
+      } catch {
+        // a response without readable headers is treated as having none
+      }
+      return null;
+    };
+    const cfMitigated = header('cf-mitigated');
+    log(
+      `dublin browser: ${pageUrl} -> HTTP ${status || 'no response'}` +
+        `${cfMitigated ? ` (cf-mitigated: ${cfMitigated})` : ''}`
+    );
+
+    const deadline = Date.now() + waitMs;
+    let cleared = false;
+    while (Date.now() <= deadline) {
+      const snapshot = await page
+        .evaluate(() => ({
+          title: document.title || '',
+          body: document.body ? String(document.body.innerText || '').slice(0, 4000) : '',
+          tables: document.querySelectorAll('table').length,
+          ready: document.readyState || 'complete',
+        }))
+        .catch(() => null);
+      if (
+        snapshot &&
+        snapshot.ready !== 'loading' &&
+        !isChallengePage(snapshot.title, snapshot.body) &&
+        Number(snapshot.tables) > 0
+      ) {
+        cleared = true;
+        break;
+      }
+      if (Date.now() + pollMs > deadline) break;
+      await page.waitForTimeout(pollMs);
+    }
+    try {
+      await page.waitForLoadState('networkidle', { timeout: networkIdleMs });
+    } catch {
+      // A page that keeps a connection open still has usable HTML.
+    }
+    if (settleMs > 0) await page.waitForTimeout(settleMs);
+    const title = await page.title();
+    const html = await page.content();
+    if (isChallengePage(title, html)) {
+      throw new Error(
+        `HTTP ${status || 403} Cloudflare challenge for ${pageUrl}` +
+          `${cfMitigated ? ` (cf-mitigated: ${cfMitigated})` : ''}; ` +
+          `the challenge did not clear in ${Math.round(waitMs / 1000)}s.`
+      );
+    }
+    if (status >= 400 && !/<table/i.test(html)) {
+      throw new Error(`HTTP ${status} for ${pageUrl} after browser render`);
+    }
+    if (!cleared && !/<table/i.test(html)) {
+      throw new Error(
+        `browser render of ${pageUrl} returned no table after ${Math.round(waitMs / 1000)}s`
+      );
+    }
+    const headers = new Headers();
+    headers.set('content-type', header('content-type') || 'text/html');
+    return { text: async () => html, status, headers, browser: true };
+  } finally {
+    if (browser && typeof browser.close === 'function') {
+      await browser.close().catch(() => {});
+    }
+  }
 }
 
 function archiveTimestampISO(timestamp) {
@@ -1018,6 +1147,7 @@ export async function ingestOffice(slug, config, context = {}) {
   const reportIndexState = context.reportIndex || reportIndex;
   const manifestBySlugState = context.manifestBySlug || manifestBySlug;
   const fetchPage = context.fetchPage || fetchText;
+  const browserPage = context.browserPage || null;
   const fetchFile = context.fetchFile || fetchBuffer;
   const previous = readJSON(path.join(dataDir, `embassy-${slug}.json`), { decisions: [] });
   const fetchArchived = context.fetchArchivedPage || fetchArchivedPage;
@@ -1063,26 +1193,40 @@ export async function ingestOffice(slug, config, context = {}) {
     }
     pageResponse = { text: async () => savedPage.html };
   } else {
-    try {
-      pageResponse = await fetchPage(noCacheUrl(config.page));
-    } catch (error) {
-      // Cloudflare now challenges every plain request to irishimmigration.ie.
-      // Both the Dublin table and the IRP queue also exist in the Internet
-      // Archive, so use the newest usable capture instead - but never one older
-      // than the snapshot already stored, or the site would move backwards while
-      // the live page stays blocked.
-      if (config.kind !== 'html') throw error;
-      const recovered = await recoverBlockedPage({
-        url: config.page,
-        liveError: error,
-        previous,
-        fetchArchived,
-        savePageNow: requestSavePageNow,
-      });
-      fetchedAt = recovered.capturedAt;
-      archiveNote = recovered.note;
-      pageResponse = { text: async () => recovered.html };
-      console.warn(`${slug}: ${archiveNote}`);
+    let browserError = null;
+    if (config.kind === 'html' && browserPage) {
+      try {
+        pageResponse = await browserPage(config.page);
+      } catch (error) {
+        browserError = error;
+        console.warn(`${slug}: headless browser read failed: ${error.message}`);
+      }
+    }
+    if (!pageResponse) {
+      try {
+        pageResponse = await fetchPage(noCacheUrl(config.page));
+      } catch (error) {
+        // Cloudflare challenges plain requests to irishimmigration.ie. Both the
+        // Dublin table and the IRP queue also exist in the Internet Archive, so
+        // use the newest usable capture instead - but never one older than the
+        // snapshot already stored, or the site would move backwards while the
+        // live page stays blocked.
+        if (config.kind !== 'html') throw error;
+        const liveError = browserError
+          ? new Error(`${error.message}; headless browser: ${browserError.message}`)
+          : error;
+        const recovered = await recoverBlockedPage({
+          url: config.page,
+          liveError,
+          previous,
+          fetchArchived,
+          savePageNow: requestSavePageNow,
+        });
+        fetchedAt = recovered.capturedAt;
+        archiveNote = recovered.note;
+        pageResponse = { text: async () => recovered.html };
+        console.warn(`${slug}: ${archiveNote}`);
+      }
     }
   }
   const html = await pageResponse.text();
@@ -1570,9 +1714,12 @@ async function main() {
   for (const [slug, config] of targets) {
     if (!config) throw new Error(`Unknown office: ${slug}`);
     try {
+      const browserPage = !capture && config.kind === 'html'
+        ? (url) => renderPageWithBrowser(url)
+        : null;
       await ingestOffice(slug, config, capture
         ? { savedPage: { html: savedHtml, capturedAt: capture.capturedAt }, allowSmallerCapture }
-        : { allowSmallerCapture });
+        : { allowSmallerCapture, ...(browserPage ? { browserPage } : {}) });
     } catch (error) {
       if (capture) {
         // A bad saved file is an operator error, not a source outage: fail the
