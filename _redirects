@@ -80,3 +80,8 @@
 # The standalone feedback page folded into the contact page.
 /feedback /contact#feedback 301
 /feedback.html /contact#feedback 301
+
+# Decision-time trends was retired: it held only office-month counts that
+# already live on the monthly report and decisions-by-office pages.
+/decision-time-trends /monthly-report 301
+/decision-time-trends.html /monthly-report 301

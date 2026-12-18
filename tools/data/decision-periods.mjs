@@ -1,11 +1,9 @@
 /**
- * Period lookup and monthly outcome summaries from the stored official files.
+ * Period lookup from the stored official files.
  *
  * The stored decision rows carry an office, a decision, an outcome and a date
  * with a stated basis (report period end, or fetch/capture date for Dublin).
- * They carry no application date. This module therefore never calculates an
- * application-to-decision wait, a share of applications decided, or a date for
- * a specific application. It aggregates only the rows that are stored.
+ * This module aggregates only the rows that are stored.
  */
 
 import fs from 'node:fs';
@@ -40,13 +38,6 @@ export function weekStart(value) {
 
 export function monthKey(value) {
   return isIsoDate(value) ? String(value).slice(0, 7) : '';
-}
-
-export function monthLabel(month) {
-  const raw = String(month || '');
-  if (!/^\d{4}-\d{2}$/.test(raw)) return raw;
-  const [year, number] = raw.split('-');
-  return `${MONTHS[Number(number) - 1] || number} ${year}`;
 }
 
 export function longDate(value) {
@@ -151,40 +142,6 @@ export function loadDecisionPeriods(assetsRoot = ROOT) {
       ...aggregates,
     };
   });
-}
-
-/**
- * Monthly outcome counts per office. A month is sufficient only at or above
- * the minimum sample; a thin month is kept separately and never shows a share.
- */
-export function buildTrends(offices, { minSample = MIN_SAMPLE } = {}) {
-  const rows = [];
-  const thin = [];
-  for (const office of Array.isArray(offices) ? offices : []) {
-    for (const [month, bucket] of Object.entries(office.month || {})) {
-      const item = {
-        slug: office.slug,
-        office: office.name,
-        month,
-        monthLabel: monthLabel(month),
-        total: bucket.total,
-        approved: bucket.approved,
-        refused: bucket.refused,
-        medianDays: null,
-      };
-      if (bucket.total >= minSample) {
-        rows.push({
-          ...item,
-          approvedShare: bucket.total ? (bucket.approved / bucket.total) * 100 : 0,
-        });
-      } else {
-        thin.push(item);
-      }
-    }
-  }
-  rows.sort((left, right) => right.month.localeCompare(left.month) || left.office.localeCompare(right.office));
-  thin.sort((left, right) => right.month.localeCompare(left.month) || left.office.localeCompare(right.office));
-  return { rows, thin, minSample };
 }
 
 /** Compact, self-contained data for the My place page. */

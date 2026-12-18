@@ -136,7 +136,6 @@ test("the growth hub has a plain link path and a quality-gated date archive (+2 
     'approved-or-refused.html',
     'bangladesh-visa-decisions.html',
     'check.html',
-    'decision-time-trends.html',
     'decisions.html',
     'how-to-read-irish-visa-decision-list.html',
     'india-visa-decisions.html',

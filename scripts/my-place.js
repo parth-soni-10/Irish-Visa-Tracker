@@ -121,10 +121,6 @@
         '<div class="mp-card"><span class="mp-card-label">Refused</span><strong>' + num(result.refused) + '</strong></div>' +
         '<div class="mp-card"><span class="mp-card-label">Approved share</span><strong>' + approvedShare + '</strong><span class="mp-card-note">Base: ' + num(result.total) + ' stored records</span></div>' +
       '</div>' +
-      '<dl class="mp-missing">' +
-        '<div><dt>Share of applications decided</dt><dd>Not available: official files do not store application or submission dates.</dd></div>' +
-        '<div><dt>Median days from application to decision</dt><dd>Not calculated: no application date is stored.</dd></div>' +
-      '</dl>' +
       '<p class="small-note">Historic data from official published decisions. It is not a prediction or advice and cannot say when a specific application will be decided. ' +
       'The period is based on the ' + esc(result.office.dateBasisLabel || 'date recorded in the official file') + '.</p>';
   }
