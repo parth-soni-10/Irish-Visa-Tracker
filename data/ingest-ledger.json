@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-18T08:31:32.770Z",
+  "generated_at": "2026-12-18T08:46:40.616Z",
   "attempts": [
     {
       "id": "debb4b2a-bb69-49c9-ba35-e23bdc5794f0",
@@ -6453,6 +6453,120 @@
       "run_url": null,
       "report_date": null,
       "details": null
+    },
+    {
+      "id": "8d3bd83a-877f-423a-90de-68f9ba20f248",
+      "stream": "embassy-ingest",
+      "office": "new-delhi",
+      "attempted_at": "2026-12-18T08:46:40.562Z",
+      "source_url": "https://www.ireland.ie/5459/20261217_NDVO_Visa_Decisions.ods",
+      "artifact_sha256": null,
+      "parser_version": null,
+      "outcome": "success",
+      "reason": null,
+      "actor": "parth-soni-10",
+      "run_url": null,
+      "report_date": "2026-12-17",
+      "details": {
+        "manifest_status": "official",
+        "decisions": 47477,
+        "archive_decisions": 47477
+      }
+    },
+    {
+      "id": "87fd4696-6f30-4572-b4ec-fc604e5c9d0f",
+      "stream": "embassy-ingest",
+      "office": "beijing",
+      "attempted_at": "2026-12-18T08:46:40.566Z",
+      "source_url": "https://www.ireland.ie/5456/Visa_decision_list_01_Jan_2026_to_15_Dec_2026.ods",
+      "artifact_sha256": null,
+      "parser_version": null,
+      "outcome": "success",
+      "reason": null,
+      "actor": "parth-soni-10",
+      "run_url": null,
+      "report_date": "2026-12-15",
+      "details": {
+        "manifest_status": "official",
+        "decisions": 15263,
+        "archive_decisions": 15263
+      }
+    },
+    {
+      "id": "4fe824f4-2575-431f-8248-85105cc4ebcc",
+      "stream": "embassy-ingest",
+      "office": "abu-dhabi",
+      "attempted_at": "2026-12-18T08:46:40.574Z",
+      "source_url": "https://www.ireland.ie/5444/Decisions_for_period_from_06-12-2026_to_11-12-2026.pdf",
+      "artifact_sha256": null,
+      "parser_version": null,
+      "outcome": "success",
+      "reason": null,
+      "actor": "parth-soni-10",
+      "run_url": null,
+      "report_date": "2026-12-11",
+      "details": {
+        "manifest_status": "official",
+        "decisions": 222,
+        "archive_decisions": 3376
+      }
+    },
+    {
+      "id": "fb225d2a-7b1c-418a-9c1c-954662c6da5c",
+      "stream": "embassy-ingest",
+      "office": "abuja",
+      "attempted_at": "2026-12-18T08:46:40.576Z",
+      "source_url": "https://www.ireland.ie/5455/Abuja_Visa_Decisions_07_December_to_13_December_2026.pdf",
+      "artifact_sha256": null,
+      "parser_version": null,
+      "outcome": "success",
+      "reason": null,
+      "actor": "parth-soni-10",
+      "run_url": null,
+      "report_date": "2026-12-13",
+      "details": {
+        "manifest_status": "official",
+        "decisions": 261,
+        "archive_decisions": 3215
+      }
+    },
+    {
+      "id": "bf22225b-4a71-406a-b2e5-099288240414",
+      "stream": "embassy-ingest",
+      "office": "ankara",
+      "attempted_at": "2026-12-18T08:46:40.613Z",
+      "source_url": "https://www.ireland.ie/5453/Ankara_Visa_Decisions_05_December_2026_to_13_December_2026.pdf",
+      "artifact_sha256": null,
+      "parser_version": null,
+      "outcome": "success",
+      "reason": "Scanned PDF extracted with poppler+tesseract at 300 DPI (4 pages, mean confidence 96.5).",
+      "actor": "parth-soni-10",
+      "run_url": null,
+      "report_date": "2026-12-13",
+      "details": {
+        "manifest_status": "official",
+        "decisions": 110,
+        "archive_decisions": 1422
+      }
+    },
+    {
+      "id": "fb794ee4-64fa-494c-b418-29607bf7f437",
+      "stream": "embassy-ingest",
+      "office": "dublin",
+      "attempted_at": "2026-12-18T08:46:40.616Z",
+      "source_url": "https://www.irishimmigration.ie/visa-decisions/",
+      "artifact_sha256": null,
+      "parser_version": null,
+      "outcome": "source_unavailable",
+      "reason": "HTTP 403 for https://www.irishimmigration.ie/visa-decisions/?_cb=1797583593049; the Internet Archive has no capture of the page; Save Page Now also failed: Save Page Now refused the capture with HTTP 429.",
+      "actor": "parth-soni-10",
+      "run_url": null,
+      "report_date": "2026-12-09",
+      "details": {
+        "manifest_status": "error",
+        "decisions": 10,
+        "archive_decisions": 4848
+      }
     }
   ]
 }
