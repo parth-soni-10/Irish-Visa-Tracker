@@ -5,7 +5,7 @@ import path from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 
-import { injectDailyRecent, recentDays, recentDaysHtml } from "../tools/daily-recent.mjs";
+import { injectDailyRecent, recentDays, recentDaysHtml } from "../tools/lib/daily-recent.mjs";
 
 const ROOT = fileURLToPath(new URL("../", import.meta.url));
 

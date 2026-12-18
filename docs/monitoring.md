@@ -23,7 +23,7 @@ curl -fsS https://irishvisaupdatetracker.pages.dev/api/health
 
 ## Application error logs
 
-`functions/monitoring.js` emits one JSON object per API request, failed static
+`functions/_lib/http/monitoring.js` emits one JSON object per API request, failed static
 request or uncaught exception. The shape is stable and contains no request
 bodies, query strings, IP addresses, cookies or email addresses:
 
@@ -67,9 +67,9 @@ report, so the new-file cadence is "within an hour of the deploy that publishes
 the file". The first call seeds the existing history instead of backfilling the
 channel, and an unconfigured bot is a skip rather than a failed alert run.
 
-The daily **Scrape Visa Decisions** workflow runs `tools/retention-purge.sh`
+The daily **Scrape Visa Decisions** workflow runs `tools/ops/retention-purge.sh`
 after the data commit, and the manual **Manual operations** workflow (`purge`
-job) re-runs it. The script runs `tools/d1-retention.mjs`, which needs
+job) re-runs it. The script runs `tools/data/d1-retention.mjs`, which needs
 `CLOUDFLARE_API_TOKEN` (D1: Edit) and `CLOUDFLARE_ACCOUNT_ID` and queries D1
 directly. The response reports both the expired rows `found` and the rows
 `deleted`, and a count or delete failure, or a table with more expired rows
@@ -87,8 +87,10 @@ Actions:
 
 | Check | Where | Cadence |
 | --- | --- | --- |
-| Readiness, per-office freshness, stream contracts, Stamp 1G | `monitor.yml` → `tools/monitor.mjs` | every six hours |
-| Search coverage | `monitor.yml` → `tools/coverage-dashboard.mjs` + `coverage-alert.mjs` | weekly |
+| Readiness, per-office freshness, stream contracts, Stamp 1G | `monitor.yml` → `tools/ops/monitor.mjs` | every six hours |
+| Search coverage | `monitor.yml` → `tools/data/coverage-dashboard.mjs` + `coverage-alert.mjs` | weekly |
+| Daily Search Console read (off) | `tools/search/search-console-daily.mjs`, no schedule | none — the repo has no `GSC_SERVICE_ACCOUNT_JSON` secret |
+| Official data publish | `monitor.yml` → `tools/qa/check-data-publish.mjs` | every monitor run |
 | Decision alerts | `alerts.yml` → `POST /api/alerts/run` | hourly, separate |
 | Data jobs and the retention purge | `scrape.yml`, `track_1g.yml`, `track_permits.yml` | their own schedules |
 | Failed monitor run | `monitor.yml` notify job | on failure |
@@ -100,6 +102,34 @@ it spends no Cloudflare request, cron or Logpush quota, and `/api/health`
 plus the alert, scrape and failure workflows cover the rest. The four check
 jobs in `monitor.yml` never report on their own: one `notify` job turns any
 combination of failures into one GitHub issue. Decision alerts remain in `alerts.yml`.
+
+## Daily Search Console read
+
+This read is off on purpose. It needs a `GSC_SERVICE_ACCOUNT_JSON` secret, the
+repository has none, and Parth will not add one, so a scheduled run could only
+fail with `Search Console token: missing`. The tool and its history file stay
+in the repo; run it by hand once the secret exists. The weekly search-coverage
+snapshot runs without it (`--sources=bing,cloudflare`).
+
+When it runs, the read takes one finished Search Console day and appends it
+to `data/search-console-daily.json`: one row per day with clicks, impressions,
+click-through rate, average position and the 7-day median, plus one row per
+page in the day's top ten. The read is three days behind today because Search
+Console finalises a day two to three days late; comparing a half-filled day with
+finished ones is how a reporting lag becomes a false drop.
+
+A day more than 30% below the 7-day median fails the read, so a manual run
+reports it with one line that names the number, the median and the change. A weekend day, a median under 5 clicks and a baseline under four days
+never warn. Each known failure prints one labelled line and fails the check:
+`Search Console token: missing`, `Search Console token: refused`,
+`Search Console rate limit` and `Search Console empty day`. When the day's data
+has not arrived yet the job prints `Search Console not ready` and stays green.
+
+```bash
+node tools/search/search-console-daily.mjs                     # read and print only
+node tools/search/search-console-daily.mjs --write             # update the history
+node tools/search/search-console-daily.mjs --date=2026-12-11 --write
+```
 
 ## Manual Stamp 1G observation
 
@@ -129,9 +159,14 @@ while GitHub's best-effort scheduler is not asked for 96 runs a day. The
 uptime job checks:
 
 1. `/api/health` returns HTTP 200 with healthy D1 and asset checks.
-2. `/data/freshness.json` has every office within its own `cadence_days + 1`
-   limit. There is no flat maximum age: Beijing is expected to be quiet for
-   weeks while New Delhi is checked daily.
+2. `/data/freshness.json` reports no office as publication-overdue, and every
+   office's last successful read is within its own `cadence_days + 1` limit.
+   Overdue is independent of a successful read: a scraper can read the same old
+   file every day, so a stranded data PR still fails the monitor. The monitor
+   compares `due_at` with the probe time, not just the build-time `overdue`
+   flag, so a site built before the due date cannot stay green. There is no flat
+   maximum age: Beijing is expected to be quiet for weeks while New Delhi is
+   checked daily.
 3. `/data/stamp_1g.json` has a verified 1G row within the source's weekly
    cadence. ISD updates the renewal table weekly, normally on Monday, so
    carried-forward placeholders between updates are expected. A carried row
@@ -153,6 +188,29 @@ uptime service can watch `/api/health` independently (for example, an HTTP monit
 every five minutes expecting the body `"status": "healthy"`); no additional
 application code is needed.
 
+## Official data publish
+
+`monitor.yml` → `tools/qa/check-data-publish.mjs` reports two silent stalls. One is
+an open official-data pull request that has waited longer than 12 hours, which
+is two monitor cycles. Every workflow that publishes through the protected gate
+is watched: a `data:*` title (the scrape record, a backfill) and a `permits:*`
+title (the permit tracker). The other is a weekday the scraper was due with no
+`data: record` commit on `main`. Each finding is one plain line that names the
+pull request number or the missing date, the job fails, and the notifier puts
+that line in the `Monitor failure` issue. A weekend, and a weekday the scrape
+schedule does not cover, never fails the job. The due weekdays are read from
+`scrape.yml`, so a schedule edit moves the check with it. A day is judged only
+after its scrape and a four-hour publish window have passed.
+
+If the check cannot read GitHub, it fails: a check that cannot see the state
+must not report it as healthy.
+
+```bash
+node tools/qa/check-data-publish.mjs                    # live state
+node tools/qa/check-data-publish.mjs --now=2026-12-14T18:17:00Z \
+  --pr-list=prs.json --commit-list=commits.json      # a made-up state
+```
+
 ## Failed cron runs
 
 `.github/workflows/cron-failure-alerts.yml` listens for failed runs of the
@@ -168,8 +226,8 @@ The consolidated monitor is not listed in `cron-failure-alerts.yml`: its own
 `notify` job is the single notifier for every monitor check, and its `resolve`
 job closes the issue only on a fully green weekly run (a six-hour success
 cannot clear a weekly digest or coverage failure). Both notifiers use
-`tools/record-failure-issue.mjs`, and the monitor uses
-`tools/summarize-failed-checks.mjs` for its combined label list.
+`tools/data/record-failure-issue.mjs`, and the monitor uses
+`tools/qa/summarize-failed-checks.mjs` for its combined label list.
 
 A failed `Tests` run on `main` is the production-deploy failure, and
 `tests-failure-alert.yml` records it in a `Tests failure on main` issue and
@@ -198,8 +256,10 @@ No secret values are stored in this repository.
 ## Verification
 
 ```bash
-node --test tests/health.test.mjs tests/monitoring.test.mjs
-node tools/check-js-syntax.mjs
-node tools/activation-preflight.mjs
-MONITOR_BASE_URL=http://127.0.0.1:8801 node tools/monitor.mjs
+node --test tests/health.test.mjs tests/monitoring.test.mjs tests/monitor-overdue.integration.test.mjs
+npm run test:site:coverage   # PR gate, includes the real-monitor integration test
+npm run test:data
+node tools/qa/check-js-syntax.mjs
+node tools/qa/activation-preflight.mjs
+MONITOR_BASE_URL=http://127.0.0.1:8801 node tools/ops/monitor.mjs
 ```

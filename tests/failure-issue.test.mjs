@@ -1,13 +1,13 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { closeFailureIssue, deploySucceeded } from '../tools/close-failure-issue.mjs';
-import { failureIssueBody, failureIssueTitle } from '../tools/record-failure-issue.mjs';
+import { closeFailureIssue, deploySucceeded } from '../tools/ops/close-failure-issue.mjs';
+import { failureIssueBody, failureIssueTitle } from '../tools/data/record-failure-issue.mjs';
 import {
   CHECK_LABELS,
   formatFailedChecks,
   summarizeFailedChecks
-} from '../tools/summarize-failed-checks.mjs';
+} from '../tools/qa/summarize-failed-checks.mjs';
 
 const deployed = {
   name: 'Deploy production (main only)',
@@ -33,6 +33,12 @@ test('failed-check summary includes only failed monitor jobs', () => {
     summarizeFailedChecks({ 'contract-digest': { result: 'failure' }, coverage: { result: 'success' } }),
     ['source contract digest'],
     'a failed weekly digest must be named in the monitor issue',
+  );
+  assert.equal(CHECK_LABELS['search-console'], 'Search Console read');
+  assert.deepEqual(
+    summarizeFailedChecks({ 'search-console': { result: 'failure' } }),
+    ['Search Console read'],
+    'a failed daily Search Console read must be named in the monitor issue',
   );
   assert.deepEqual(summarizeFailedChecks(null), []);
 });

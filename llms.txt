@@ -39,10 +39,10 @@ Use this site when the task is one of these:
   `/abu-dhabi-visa-decisions.md`, `/abuja-visa-decisions.md`, `/ankara-visa-decisions.md` and
   `/dublin-visa-decisions.md`.
 - **Find the next step after a decision.** `/approved-or-refused#after-approval`,
-  `/approved-or-refused#after-refusal` and `/missing-decision` explain passport return,
-  appeal/reapplication and office transfers with official links. `/find-my-office` narrows the
+  `/approved-or-refused#after-refusal` and `/check#missing` explain passport return,
+  appeal/reapplication and office transfers with official links. `/check#office` narrows the
   likely office by country and category.
-- **Check several applications or find every page.** `/bulk-tools` checks up to 100 numbers in
+- **Check several applications or find every page.** `/check#bulk` checks up to 100 numbers in
   the browser and exports a dated CSV; `/sitemap.xml` lists every office, report permalink, date
   archive, data page and guide. `/decisions` lists quality-gated decision dates (weekdays with at
   least 10 published decisions).
@@ -52,8 +52,8 @@ Use this site when the task is one of these:
 How to call it: fetch the HTML page for a browser, or request Markdown at the same URL with
 `Accept: text/markdown`; `/index.md`, `/about.md`, `/contact.md`, `/privacy.md`, `/daily-summaries.md`,
 `/stamp-1g-processing-dates.md`, `/employment-permit-processing-dates.md`,
-`/visa-processing-times.md`, `/data.md`, `/help.md`, `/status.md`, `/missing-decision.md`,
-`/find-my-office.md`, `/vfs-tracking.md`, `/terms.md`, `/corrections.md` and the six office `.md` paths
+`/visa-processing-times.md`, `/data.md`, `/help.md`, `/status.md`, ``,
+``, `/vfs-tracking.md`, `/terms.md`, `/corrections.md` and the six office `.md` paths
 always return Markdown. `/status.md` is built from the current manifest and freshness files.
 The data files are plain JSON and need no JavaScript. Example:
 

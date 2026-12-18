@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { buildOfficialFeed, buildJsonFeed } from '../functions/official-feed.js';
+import { buildOfficialFeed, buildJsonFeed } from '../functions/_lib/content/official-feed.js';
 
 const options = {
   manifest: { offices: [{ slug: 'new-delhi', name: 'New Delhi' }] },

@@ -16,8 +16,6 @@ import { test, expect } from '@playwright/test';
 import fs from 'node:fs';
 import path from 'node:path';
 
-const BASE_URL = process.env.E2E_BASE_URL || 'http://127.0.0.1:8788';
-
 function readSitemapRoutes() {
   const dist = process.env.SITE_HTML_BASE || '.pages-dist';
   const families = ['offices', 'decisions', 'pages', 'reports'];
@@ -75,7 +73,7 @@ for (const viewport of VIEWPORTS) {
     for (const route of ROUTES) {
       test(`${route} — no overflow or clipped text`, async ({ page }) => {
         test.setTimeout(60000);
-        await page.goto(BASE_URL + route, { waitUntil: 'domcontentloaded' });
+        await page.goto(route, { waitUntil: 'domcontentloaded' });
         await page.evaluate(() => (document.fonts ? document.fonts.ready : Promise.resolve()));
         await page.waitForTimeout(150);
 

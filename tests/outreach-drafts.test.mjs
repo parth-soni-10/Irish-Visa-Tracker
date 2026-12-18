@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { buildDrafts, selectTargets } from '../tools/outreach-drafts.mjs';
+import { buildDrafts, selectTargets } from '../tools/data/outreach-drafts.mjs';
 
 const DATA = {
   targets: [

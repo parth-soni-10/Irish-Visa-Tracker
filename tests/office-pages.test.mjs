@@ -2,9 +2,9 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { test } from "node:test";
 
-import { officeTitle } from "../tools/office-seo.mjs";
-import { longDate } from "../tools/freshness.mjs";
-import { officeFileKind } from "../tools/office-history.mjs";
+import { officeTitle } from "../tools/build/office-seo.mjs";
+import { longDate } from "../tools/data/freshness.mjs";
+import { officeFileKind } from "../tools/data/office-history.mjs";
 
 const ROOT = new URL("../", import.meta.url);
 const SITE = "https://irishvisaupdatetracker.pages.dev";
@@ -32,12 +32,98 @@ async function read(name) {
   return readFile(new URL(name, ROOT), "utf8");
 }
 
+test("every office page has a share card of the size its markup declares", async () => {
+  const manifest = JSON.parse(await read("data/data_manifest.json"));
+  for (const page of PAGES) {
+    const html = await read(page.file);
+    assert.match(
+      html,
+      new RegExp(`<meta property="og:image" content="${SITE}/assets/social/office-${page.slug}\\.png">`),
+      page.file,
+    );
+    assert.match(html, /<meta property="og:image:width" content="1200">/, page.file);
+    assert.match(html, /<meta property="og:image:height" content="630">/, page.file);
+    assert.match(html, /<meta name="twitter:card" content="summary_large_image">/, page.file);
+    const png = await readFile(new URL(`assets/social/office-${page.slug}.png`, ROOT));
+    assert.equal(png.subarray(1, 4).toString(), "PNG", page.file);
+    assert.equal(png.readUInt32BE(16), 1200, page.file);
+    assert.equal(png.readUInt32BE(20), 630, page.file);
+    assert.match(html, /href="\/visa-list-dates\.ics"/, page.file);
+    assert.match(html, /one all-day event per office/, page.file);
+
+    const office = manifest.offices.find((item) => item.slug === page.slug);
+    assert.ok(office, page.file);
+    assert.ok(html.includes(office.name), page.file);
+    assert.ok(html.includes(Number(office.decisions).toLocaleString("en-IE")), page.file);
+    assert.ok(html.includes(longDate(office.report_date)), page.file);
+  }
+});
+
+test("the case-check page links the calendar in its static HTML", async () => {
+  const html = await read("check.html");
+  assert.match(html, /href="\/visa-list-dates\.ics"/);
+  assert.match(html, /one all-day event per office/);
+});
+
+test("every office page states the counts its stored file holds", async () => {
+  const manifest = JSON.parse(await read("data/data_manifest.json"));
+  const digits = (value) => Number(String(value || "").replace(/[^0-9]/g, ""));
+  for (const page of PAGES) {
+    const html = await read(page.file);
+    const file = JSON.parse(await read(`data/embassy-${page.slug}.json`));
+    const storedRows = Array.isArray(file.decisions) ? file.decisions.length : 0;
+    const record = (manifest.offices || []).find((office) => office.slug === page.slug) || {};
+    const latest = Number(record.decisions);
+    const shownLatest = digits((html.match(/data-office="decisions">([^<]*)/) || [])[1]);
+    assert.equal(
+      shownLatest,
+      latest,
+      `${page.file} shows ${shownLatest} latest decisions; the stored latest file holds ${latest}`,
+    );
+    assert.equal(
+      Number(record.archive_decisions),
+      storedRows,
+      `${page.file}: the manifest says ${record.archive_decisions} stored decisions; data/embassy-${page.slug}.json holds ${storedRows}`,
+    );
+    const archiveText = (html.match(/data-office="archive">([^<]*)/) || [])[1] || "";
+    const archiveCount = archiveText.match(/([0-9,]+)\s+decisions/);
+    if (archiveCount) {
+      assert.equal(
+        digits(archiveCount[1]),
+        storedRows,
+        `${page.file} shows ${digits(archiveCount[1])} stored decisions; data/embassy-${page.slug}.json holds ${storedRows}`,
+      );
+    }
+    if (latest !== storedRows) {
+      assert.match(
+        html,
+        /In the latest (?:official table|file|report)/,
+        `${page.file} shows ${latest} latest decisions beside ${storedRows} stored rows without naming the latest file`,
+      );
+    }
+  }
+});
+
+test("the Dublin page pages through every stored decision, and other offices do not", async () => {
+  const html = await read("dublin-visa-decisions.html");
+  assert.match(html, /<section id="dublin-decisions" data-office-decisions="dublin" data-office-decisions-src="\/data\/embassy-dublin\.json" data-office-decisions-preview-src="\/data\/office-recent-decisions\.json" data-office-decisions-preview-size="100">/);
+  assert.match(html, /data-office-decisions-start>Load the list</);
+  assert.match(html, /data-office-decisions-size/);
+  assert.match(html, /data-office-decisions-rows/);
+  assert.match(html, /src="\/scripts\/office-decisions\.js" defer/);
+  for (const page of PAGES.filter((item) => item.slug !== "dublin")) {
+    const other = await read(page.file);
+    assert.doesNotMatch(other, /data-office-decisions=/, `${page.file} carries the Dublin list`);
+    assert.doesNotMatch(other, /scripts\/office-decisions\.js/, `${page.file} loads the Dublin list script`);
+  }
+});
+
 test("office pages carry unique crawl metadata and working schema (+2 more)", async () => {
   await (async () => {
   for (const page of PAGES) {
     const html = await read(page.file);
     assert.match(html, new RegExp(`<title>[^<]*${page.name}[^<]*</title>`), page.file);
-    assert.match(html, new RegExp(`<title>${page.name} Ireland Visa Decisions .*— \\d{1,2} [A-Z][a-z]+ \\d{4}`), page.file);
+    assert.match(html, new RegExp(`<title>${page.name} Irish visa decision list — (?:[\\d.]+% refused|[\\d,]+ decisions, no firm rate)</title>`), page.file);
     assert.match(html, new RegExp(`<h1>[^<]*${page.name}[^<]*</h1>`), page.file);
     assert.match(html, /<section class="page-answer"/, page.file);
     assert.match(html, /What this page answers/, page.file);
@@ -51,7 +137,7 @@ test("office pages carry unique crawl metadata and working schema (+2 more)", as
     assert.match(html, new RegExp(`<link rel="canonical" href="${SITE}${page.route}">`), page.file);
     assert.doesNotMatch(html, /<meta name="robots"[^>]*noindex/i, page.file);
     assert.doesNotMatch(html, /X-Robots-Tag/i, page.file);
-    assert.match(html, /"@type": "Dataset"/);
+    assert.doesNotMatch(html, /"@type": "Dataset"/);
     assert.match(html, /"@type": "FAQPage"/);
     assert.match(html, /"@type": "BreadcrumbList"/);
     assert.match(html, COUNTRY_INTENT[page.slug], `${page.file}: country intent missing from visible copy`);
@@ -110,17 +196,18 @@ test("office pages carry unique crawl metadata and working schema (+2 more)", as
     assert.match(html, /<section id="report-history">/);
     assert.match(html, /aria-label="Recent [^"]+ report history"/);
 
-    // The header lists all six offices on every page, so the footer no longer
-    // repeats them and keeps only the reporting entry point.
-    const header = html.slice(html.indexOf('<header'), html.indexOf('</header>'));
+    // The office strip lists all six offices on every office page, so the
+    // footer does not repeat them and keeps only the reporting entry point.
+    const header = html.match(/<nav class="office-chips"[\s\S]*?<\/nav>/)?.[0] || '';
+    assert.ok(header, `${page.file} has no office strip`);
+    assert.equal((header.match(/<a\b/g) || []).length, PAGES.length, `${page.file} office strip must list the six offices once`);
     for (const other of PAGES) {
-      assert.match(header, new RegExp(`href="${other.route}"`), `${page.file} header is missing ${other.route}`);
+      assert.match(header, new RegExp(`href="${other.route}"`), `${page.file} office strip is missing ${other.route}`);
     }
+    assert.match(header, new RegExp(`href="${page.route}" aria-current="page"`), `${page.file} office strip does not mark its own page`);
     const footer = html.slice(html.indexOf('<footer'), html.indexOf('</footer>'));
     assert.match(footer, /href="\/status"/, `${page.file} footer is missing the office reports link`);
-    for (const other of PAGES) {
-      assert.doesNotMatch(footer, new RegExp(`href="${other.route}"`), `${page.file} footer repeats ${other.route}`);
-    }
+    assert.match(footer, /href="\/sitemap.xml"/, `${page.file} footer is missing the sitemap link`);
   }
 })();
 });
@@ -152,7 +239,7 @@ test("office page titles and latest-file FAQ follow current report dates", async
 
     const html = await read(page.file);
     const reportDate = longDate(current.report_date);
-    const title = officeTitle(page.slug, current.report_date);
+    const title = officeTitle(page.slug, current.report_date, current.decisions, current.refused);
     const kind = officeFileKind(page.slug);
     const answer = `The latest official ${kind} is dated ${reportDate} and contains ` +
       `${Number(current.decisions).toLocaleString("en-IE")} decisions: ` +
@@ -239,7 +326,7 @@ test("the sitemap lists every office page with a lastmod (+1 more)", async () =>
   assert.ok(!abuDhabi.countries.includes("Pakistan"));
   assert.ok(dublin.countries.includes("Pakistan"));
 
-  const generator = await read("tools/office-pages.mjs");
+  const generator = await read("tools/build/office-pages.mjs");
   const abuDhabiSource = generator.slice(
     generator.indexOf("slug: 'abu-dhabi'"),
     generator.indexOf("slug: 'abuja'"),
@@ -249,7 +336,7 @@ test("the sitemap lists every office page with a lastmod (+1 more)", async () =>
   assert.doesNotMatch(abuDhabiSource, /coverage: \[[^\]]*Pakistan/);
   assert.match(abuDhabiSource, /href="\/dublin-visa-decisions"/);
 
-  const agentDocs = await read("functions/_agent-docs.js");
+  const agentDocs = await read("functions/_lib/content/_agent-docs.js");
   const abuDhabiDocs = agentDocs.slice(
     agentDocs.indexOf("export const ABU_DHABI_MARKDOWN"),
     agentDocs.indexOf("export const ABUJA_MARKDOWN"),

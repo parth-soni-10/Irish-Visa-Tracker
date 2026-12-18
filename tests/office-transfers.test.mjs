@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { test } from 'node:test';
 
-import { detectTransfers } from '../tools/detect-transfers.mjs';
+import { detectTransfers } from '../tools/data/detect-transfers.mjs';
 
 const office = (slug, rows, official = true) => ({
   office: slug,

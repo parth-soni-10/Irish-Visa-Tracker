@@ -8,7 +8,7 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const read = (file) => fs.readFileSync(path.join(ROOT, file), 'utf8');
 
 test('the manual a11y pass covers search, result, alert and status', () => {
-  const script = read('tools/a11y-manual-check.mjs');
+  const script = read('tools/qa/a11y-manual-check.mjs');
   assert.match(script, /skip-link/);
   assert.match(script, /result-focus/);
   assert.match(script, /lookup-result-title/);

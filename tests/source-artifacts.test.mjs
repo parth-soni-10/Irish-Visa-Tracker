@@ -9,7 +9,7 @@ import {
   archiveSourceArtifact,
   artifactIndexPath,
   readArtifactIndex,
-} from '../tools/source-artifacts.mjs';
+} from '../tools/qa/source-artifacts.mjs';
 
 test('raw source bytes are archived once by SHA-256', () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'irish-visa-artifacts-'));

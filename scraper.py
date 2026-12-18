@@ -650,11 +650,17 @@ def push_new_rows(rows, new_rows):
         existing.add(key)
 
 
-def validate_source_shape(source_rows, fetch_date, existing_rows, today_dt):
+def validate_source_shape(source_rows, fetch_date, existing_rows, today_dt,
+                          stored_report_date=None):
     """Reject a 200 response that cannot be the official cumulative file.
 
     The existing rows are passed so a future check can compare identity, but
     the hard total/date checks live in validate_cumulative_source().
+
+    stored_report_date is the report date of the snapshot already on record.
+    A late file that is still the newest file on offer is a quiet office, not
+    a bad one: its snapshot stays and the gap is recorded. Only a file that
+    went backwards, or one that cannot be compared, fails the late window.
     """
     if len(source_rows) < MIN_SOURCE_ROWS:
         raise ValueError(
@@ -674,25 +680,73 @@ def validate_source_shape(source_rows, fetch_date, existing_rows, today_dt):
         raise ValueError(f"source shape: future report date {fetch_date}")
     latest_allowed = today_dt.date() - timedelta(days=MAX_LATE_BUSINESS_DAYS)
     if fetch_date < latest_allowed.isoformat():
-        raise ValueError(
+        # Say which case this is, in one line. An older file that is still the
+        # newest on offer is a quiet office, not a fault: the last snapshot
+        # stays and the run records the gap. A file that went backwards is a
+        # fault and is refused.
+        window = latest_allowed.isoformat()
+        if not stored_report_date:
+            raise ValueError(
+                f"source shape: report {fetch_date} is older than the allowed "
+                f"window ({window}) and no stored report date proves it is the "
+                "newest file on offer - a fault; refusing the file."
+            )
+        if fetch_date < stored_report_date:
+            raise ValueError(
+                f"source shape: report {fetch_date} is older than the allowed "
+                f"window ({window}) and went backwards from the stored "
+                f"{stored_report_date} - a fault; refusing the file."
+            )
+        print(
             f"source shape: report {fetch_date} is older than the allowed "
-            f"window ({latest_allowed.isoformat()})"
+            f"window ({window}) but is still the newest on offer "
+            f"(stored {stored_report_date}) - not a fault; keeping the last "
+            "snapshot and recording the gap.",
+            flush=True,
         )
 
 
+def _newest_index_report_date():
+    """The newest New Delhi report date already recorded in the artifact index.
+
+    Every fetched decision file is recorded in data/source-artifacts/index.json
+    before it is validated, and the file is committed with the data. It is the
+    durable proof of which file is the newest one the office has offered, even
+    when a run fetched no file and the meta file stores a null fileDate.
+    """
+    try:
+        index = json.loads(
+            (DATA_DIR / "source-artifacts" / "index.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError, TypeError):
+        return None
+    entries = index.get("artifacts") if isinstance(index, dict) else index
+    if not isinstance(entries, list):
+        return None
+    dates = [
+        entry.get("report_date") for entry in entries
+        if isinstance(entry, dict) and entry.get("office") == "new-delhi"
+    ]
+    dates = [value for value in dates if isinstance(value, str) and value]
+    return max(dates) if dates else None
+
+
 def _stored_file_date():
-    """The report date from the previous run's meta, if it is readable.
+    """The newest New Delhi report date already on record.
 
     History rows are stamped with the scrape date, not the file's report date,
     so they cannot prove whether a new file moved backwards. The meta file
-    records the previous fileDate explicitly.
+    records the previous fileDate, but it is null on a run that fetched no
+    file. The artifact index is the committed fallback: it holds every file we
+    have seen, so the guard can always tell a quiet office from a regression.
     """
     try:
-        meta = json.loads((DATA_DIR / META_FILENAME).read_text(encoding="utf-8"))
+        meta = json.loads(_meta_path().read_text(encoding="utf-8"))
         value = meta.get("fileDate")
-        return value if isinstance(value, str) and value else None
+        if isinstance(value, str) and value:
+            return value
     except (OSError, ValueError, TypeError):
-        return None
+        pass
+    return _newest_index_report_date()
 
 
 def validate_cumulative_source(existing_rows, source_rows, fetch_date,
@@ -1071,9 +1125,11 @@ def _run(existing_rows):
 
         # Validate before reconcile_rows mutates existing_rows. A failure keeps
         # the last good snapshot and marks the run failed in meta.
-        validate_source_shape(source_rows, fetch_date, existing_rows, today_dt)
+        stored_report_date = _stored_file_date()
+        validate_source_shape(source_rows, fetch_date, existing_rows, today_dt,
+                              stored_report_date)
         validate_cumulative_source(
-            existing_rows, source_rows, fetch_date, _stored_file_date())
+            existing_rows, source_rows, fetch_date, stored_report_date)
 
         new_rows, corrected, removed, prune_skipped = reconcile_rows(
             existing_rows, source_rows, today_ist,

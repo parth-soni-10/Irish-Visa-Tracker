@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
-import { closeFailureIssue, recoveryComment } from '../tools/close-failure-issue.mjs';
+import { closeFailureIssue, recoveryComment } from '../tools/ops/close-failure-issue.mjs';
 
 test('a recovered workflow closes the issue its failure opened', () => {
   const calls = [];

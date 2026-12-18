@@ -13,7 +13,7 @@
  * are read-only computations; preview search may attempt a D1 metrics write,
  * which the binding guard rejects without changing the search response.
  */
-import { getDb, isPreviewEnvironment } from './db-guard.js';
+import { getDb, isPreviewEnvironment } from './_lib/data/db-guard.js';
 
 const SAFE_METHODS = new Set(['GET', 'HEAD', 'OPTIONS']);
 const READ_ONLY_POST_PATHS = new Set([

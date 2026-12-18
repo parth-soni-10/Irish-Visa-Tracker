@@ -22,6 +22,6 @@ test('the homepage and static assets bypass the catch-all Pages Function', async
   for (const path of ['/api/*', '/reports/*', '/new-delhi-visa-decisions', '/search-coverage']) {
     assert.ok(!routes.exclude.includes(path), `${path} must stay on the Function`);
   }
-  const deploy = await read('tools/deploy-pages.mjs');
+  const deploy = await read('tools/build/deploy-config.mjs');
   assert.match(deploy, /'_routes\.json'/);
 });

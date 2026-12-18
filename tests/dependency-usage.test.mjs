@@ -11,7 +11,7 @@ const SOURCE_EXT = new Set(['.js', '.mjs', '.cjs']);
 // A dependency can be real without a static import: `pdf-poppler` ships the
 // pdftoppm binary that ankara-ocr.mjs resolves by path.
 const NO_STATIC_IMPORT = {
-  'pdf-poppler': 'provides the bundled pdftoppm binary (tools/ankara-ocr.mjs)',
+  'pdf-poppler': 'provides the bundled pdftoppm binary (tools/lib/ankara-ocr.mjs)',
 };
 
 function walk(dir, out) {

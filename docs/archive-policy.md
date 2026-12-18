@@ -28,9 +28,9 @@ only if the project is willing to make LFS a required developer dependency.
 ## Caps and checks
 
 - Retention is **30 artifacts per office**, newest by `first_seen_at`
-  (`DEFAULT_RETENTION` in `tools/source-artifacts.mjs`).
+  (`DEFAULT_RETENTION` in `tools/qa/source-artifacts.mjs`).
 - A single artifact is limited to **25 MiB** by the Pages/file policy.
-- `node tools/archive-maintenance.mjs --restore` verifies every indexed file's
+- `node tools/qa/archive-maintenance.mjs --restore` verifies every indexed file's
   size and SHA-256, reports orphan files, enforces the retention cap, and
   copies the latest artifact per office to a temporary directory for a restore
   test. It does not write unless `--apply` is passed.
@@ -44,7 +44,7 @@ only if the project is willing to make LFS a required developer dependency.
 ## Pruning and correction
 
 Pruning never deletes the latest report for an office. A legitimate correction
-keeps the previous artifact; `tools/reconcile-source.mjs` writes an audit
+keeps the previous artifact; `tools/qa/reconcile-source.mjs` writes an audit
 record in `data/reconciliations/` and updates the ingest baseline only after a
 named approver accepts the replay diff. Do not delete an artifact to bypass a
 rejection: use the reconciliation path, so the correction has a reason,
@@ -53,9 +53,9 @@ artifact hash and approver.
 ## Restore
 
 ```bash
-node tools/archive-maintenance.mjs --restore
-node tools/replay-source.mjs --office abuja --sha <sha256>
-node tools/replay-archive.mjs --office abuja
+node tools/qa/archive-maintenance.mjs --restore
+node tools/qa/replay-source.mjs --office abuja --sha <sha256>
+node tools/qa/replay-archive.mjs --office abuja
 ```
 
 A restore is successful only when the copied bytes hash to the indexed SHA-256

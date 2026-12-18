@@ -10,14 +10,14 @@ human decides whether they are acceptable.
 - The hot paths are `/api/search` (read), the alert runner (read/write) and the
   retention purge (delete). A jump with no traffic jump usually means a missing
   cache or a retry loop.
-- `node tools/schema-inventory.mjs` lists the active tables; a legacy table in
+- `node tools/lib/schema-inventory.mjs` lists the active tables; a legacy table in
   the list is a cleanup item.
 
 ## Cache hit ratio
 
 - Cloudflare dashboard → Caching → Analytics. Static assets should be close to
   100% hit; HTML revalidates; `/api/*` is `no-store` except a number-only search.
-- `node tools/cloudflare-analytics.mjs --days=28 --by=path,element` shows the
+- `node tools/ops/cloudflare-analytics.mjs --days=28 --by=path,element` shows the
   RUM side and the slowest paths.
 
 ## Worker CPU and latency
@@ -31,7 +31,7 @@ human decides whether they are acceptable.
 - Pages Function logs are retained by Cloudflare's plan; the tracker does not
   copy them anywhere. They contain path, method, status and duration only.
 - `rate_limits`, `conversion_events`, `client_errors` and feedback rows are
-  pruned by `tools/retention-purge.sh`; the schedule is documented in
+  pruned by `tools/ops/retention-purge.sh`; the schedule is documented in
   `docs/retention.md`.
 - If a log line ever contains a query string or a body, that is a bug: the
   privacy test in `tests/log-privacy.test.mjs` exists to catch it.

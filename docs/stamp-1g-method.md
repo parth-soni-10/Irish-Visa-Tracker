@@ -89,8 +89,8 @@ A day with no run at all stays missing. The fix for that is a run, not a guess.
 
 ```bash
 python -m pytest test_track_1g.py -q
-node tools/dead-man.mjs
-node tools/reliability.mjs --write
+node tools/lib/dead-man.mjs
+node tools/data/reliability.mjs --write
 ```
 
 `docs/pending-work.md` tracks the days that remain reviewed gaps.

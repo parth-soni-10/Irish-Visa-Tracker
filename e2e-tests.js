@@ -10,10 +10,8 @@ import fs from 'node:fs/promises';
 import { test, expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 
-const BASE_URL = process.env.E2E_BASE_URL || 'http://127.0.0.1:8788';
-
 async function gotoHome(page) {
-  await page.goto(`${BASE_URL}/`, { waitUntil: 'networkidle' });
+  await page.goto(`/`, { waitUntil: 'networkidle' });
   await expect(page.locator('h1, h2, .static-kicker').first()).toBeVisible({ timeout: 15000 });
 }
 
@@ -70,7 +68,7 @@ test.describe('SPA shell', () => {
 
   test('loads the landing page', async ({ page }) => {
     await gotoHome(page);
-    await expect(page.locator('h1').first()).toContainText('Check your Irish visa decision');
+    await expect(page.locator('h1[data-home-headline]')).toContainText('visa decisions');
     await expect(page.locator('.tracker-card')).toHaveCount(3);
   });
 
@@ -402,7 +400,7 @@ test.describe('Time zone toggle', () => {
     expect(localTimestamp).toContain('03:20');
     expect(localTimestamp).not.toContain('UTC');
 
-    await page.goto(`${BASE_URL}/?tracker=visa&tab=search`, { waitUntil: 'networkidle' });
+    await page.goto(`/?tracker=visa&tab=search`, { waitUntil: 'networkidle' });
     await expect(page.locator('#home-search')).toBeVisible({ timeout: 15000 });
     await openPreferences(page);
     await expect(toggle).toHaveAttribute('data-mode', 'local');
@@ -439,7 +437,7 @@ test.describe('Status page clocks', () => {
       }),
     }));
 
-    await page.goto(`${BASE_URL}/status`, { waitUntil: 'networkidle' });
+    await page.goto(`/status`, { waitUntil: 'networkidle' });
     await expect(page.locator('#status-summary')).toContainText('17 Nov 2026, 08:50');
     await expect(page.locator('#status-summary')).not.toContainText('UTC');
     await openPreferences(page);
@@ -453,7 +451,7 @@ test.describe('Status page clocks', () => {
 test.describe('Removed account surface', () => {
   test('no account API is mounted', async ({ request }) => {
     for (const path of ['/api/auth/me', '/api/user/watchlist', '/api/portal/overview']) {
-      const response = await request.get(`${BASE_URL}${path}`);
+      const response = await request.get(`${path}`);
       // Page-load funnel requests can fill the shared local limiter, which may
       // answer 429 before route resolution. Either way no account handler runs.
       expect([404, 429], path).toContain(response.status());
@@ -463,7 +461,7 @@ test.describe('Removed account surface', () => {
 
 test.describe('Advanced Search API', () => {
   test('returns filter pagination without saved-search state', async ({ request }) => {
-    const search = await request.post(`${BASE_URL}/api/search`, {
+    const search = await request.post(`/api/search`, {
       data: { mode: 'filter', filters: { embassy: 'new-delhi' }, limit: 3, offset: 0, sort: 'number_asc' },
     });
     expect(search.ok()).toBe(true);
@@ -479,7 +477,7 @@ test.describe('Advanced Search API', () => {
 
 test.describe('ML Predict API', () => {
   test('returns a prediction for a study visa application', async ({ request }) => {
-    const res = await request.post(`${BASE_URL}/api/predict`, {
+    const res = await request.post(`/api/predict`, {
       data: {
         application_number: 'IRL2026123456',
         application_date: '2026-01-15',
@@ -497,7 +495,7 @@ test.describe('ML Predict API', () => {
   });
 
   test('rejects invalid input', async ({ request }) => {
-    const res = await request.post(`${BASE_URL}/api/predict`, {
+    const res = await request.post(`/api/predict`, {
       data: { application_date: 'not-a-date' },
     });
     expect(res.ok()).toBe(false);
@@ -506,7 +504,7 @@ test.describe('ML Predict API', () => {
 
 test.describe('Document Checklist API', () => {
   test('generates a study visa checklist', async ({ request }) => {
-    const res = await request.post(`${BASE_URL}/api/checklist`, {
+    const res = await request.post(`/api/checklist`, {
       data: { visa_type: 'study', embassy: 'new-delhi' },
     });
     expect(res.ok()).toBe(true);
@@ -520,7 +518,7 @@ test.describe('Mobile responsiveness', () => {
 
   test('renders the landing page on a mobile viewport', async ({ page }) => {
     await gotoHome(page);
-    await expect(page.locator('h1').first()).toContainText('Check your Irish visa decision');
+    await expect(page.locator('h1[data-home-headline]')).toContainText('visa decisions');
     await expect(page.locator('.tracker-card')).toHaveCount(3);
   });
 
@@ -574,7 +572,7 @@ test.describe('Five-tab deep links', () => {
 
   test('loads each tab from its own URL', async ({ page }) => {
     for (const item of tabs) {
-      await page.goto(`${BASE_URL}/?tracker=visa&tab=${item.tab}`, { waitUntil: 'domcontentloaded' });
+      await page.goto(`/?tracker=visa&tab=${item.tab}`, { waitUntil: 'domcontentloaded' });
       await expect(page.locator('.navpill')).toHaveCount(5);
       const active = page.locator(`.navpill[data-tab="${item.tab}"]`);
       await expect(active).toHaveClass(/active/);
@@ -585,7 +583,7 @@ test.describe('Five-tab deep links', () => {
 
   test('keeps all five tabs current inside the mobile viewport', async ({ page }) => {
     await page.setViewportSize({ width: 375, height: 667 });
-    await page.goto(`${BASE_URL}/?tracker=visa&tab=search`, { waitUntil: 'domcontentloaded' });
+    await page.goto(`/?tracker=visa&tab=search`, { waitUntil: 'domcontentloaded' });
     const pills = page.locator('.navpills .navpill');
     await expect(pills).toHaveCount(5);
     await expect(pills.first()).toBeVisible();
@@ -694,7 +692,7 @@ test.describe('All-office search result cards', () => {
       });
     });
 
-    await page.goto(`${BASE_URL}/?tracker=visa&tab=search`, { waitUntil: 'domcontentloaded' });
+    await page.goto(`/?tracker=visa&tab=search`, { waitUntil: 'domcontentloaded' });
     await expect(page.locator('#home-search')).toBeVisible();
     await expect(page.locator('#home-office')).toHaveValue('all');
     await page.locator('#home-search').fill('44078322');
@@ -803,7 +801,7 @@ test.describe('All-office search result cards', () => {
         }),
       }));
 
-      await page.goto(`${BASE_URL}/?tracker=visa&tab=search`, { waitUntil: 'domcontentloaded' });
+      await page.goto(`/?tracker=visa&tab=search`, { waitUntil: 'domcontentloaded' });
       await page.locator('#home-search').fill('44078322');
       await page.locator('#home-search').press('Enter');
       await expect(page.locator('.home-lookup-fallback')).toContainText('Live search is unavailable');
@@ -832,10 +830,10 @@ test.describe('All-office search result cards', () => {
       }),
     }));
 
-    await page.goto(`${BASE_URL}/?tracker=visa&tab=search`, { waitUntil: 'domcontentloaded' });
+    await page.goto(`/?tracker=visa&tab=search`, { waitUntil: 'domcontentloaded' });
     await page.locator('#home-search').fill('99999999');
     await page.locator('#home-search').press('Enter');
-    await expect(page.locator('.home-lookup-empty h3')).toContainText('No matching decision in the reports we could check');
+    await expect(page.locator('.home-lookup-empty h3')).toContainText('No published decision matches that number yet.');
     // The freshness line renders a <time> element, never its escaped markup.
     await expect(page.locator('.home-lookup-empty')).not.toContainText('<time');
     expect(await seriousA11yViolations(page, '.home-lookup-empty')).toEqual([]);
@@ -878,7 +876,7 @@ test.describe('All-office search result cards', () => {
 
 test.describe('History and Help routes', () => {
   test('shows more daily rows without leaving History', async ({ page }) => {
-    await page.goto(`${BASE_URL}/?tracker=visa&tab=history`, { waitUntil: 'domcontentloaded' });
+    await page.goto(`/?tracker=visa&tab=history`, { waitUntil: 'domcontentloaded' });
     const rows = page.locator('.daily-table tbody tr:not(.dd-row)');
     await expect(page.locator('.daily-table')).toBeVisible({ timeout: 15000 });
     await expect(rows).toHaveCount(21);
@@ -890,7 +888,7 @@ test.describe('History and Help routes', () => {
   });
 
   test('serves the Help and FAQ route', async ({ page }) => {
-    const response = await page.goto(`${BASE_URL}/help`, { waitUntil: 'domcontentloaded' });
+    const response = await page.goto(`/help`, { waitUntil: 'domcontentloaded' });
     expect(response.status()).toBe(200);
     await expect(page).toHaveTitle(/How to Check Your Irish Visa Application Status/);
     await expect(page.locator('h1')).toContainText('How to check your Irish visa application status');
@@ -900,7 +898,7 @@ test.describe('History and Help routes', () => {
   });
 
   test('shows work-only checklist fields only for a work visa', async ({ page }) => {
-    await page.goto(`${BASE_URL}/?tracker=visa&tab=tools`, { waitUntil: 'domcontentloaded' });
+    await page.goto(`/?tracker=visa&tab=tools`, { waitUntil: 'domcontentloaded' });
     await expect(page.locator('#checklist-form')).toBeVisible({ timeout: 15000 });
     const workFields = page.locator('[data-checklist-for="work"]');
     await expect(workFields).toHaveCount(2);

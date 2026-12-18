@@ -9,11 +9,11 @@
  * Delhi last month" }`.
  */
 
-import { MAX_JSON_BODY_BYTES, readJsonBody } from '../_json-body.js';
-import { askBodySchema, validate } from '../_schemas.js';
+import { MAX_JSON_BODY_BYTES, readJsonBody } from '../_lib/http/_json-body.js';
+import { askBodySchema, validate } from '../_lib/data/_schemas.js';
 import { __searchInternals } from './search.js';
-import { checkRateLimit, getClientIp } from '../rate-limit.js';
-import { logEvent } from '../monitoring.js';
+import { checkRateLimit, getClientIp } from '../_lib/data/rate-limit.js';
+import { logEvent } from '../_lib/http/monitoring.js';
 
 const MONTHS = {
   january: 1, february: 2, march: 3, april: 4, may: 5, june: 6,

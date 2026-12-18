@@ -9,7 +9,7 @@ unofficial dataset.
 | Surface | Target | Measurement |
 | --- | --- | --- |
 | Public HTML | 99.5% monthly | `/api/health` every six hours + Cloudflare RUM |
-| Search API | 99.0% monthly | `tools/search-probe.mjs` every six hours |
+| Search API | 99.0% monthly | `tools/search/search-probe.mjs` every six hours |
 | Official-file feeds | 99.0% monthly | monitor `/feed.xml` and `/official-file-feed.json` |
 
 A 99.5% monthly target leaves about **3h 36m** of error budget in a 30-day month.
@@ -40,10 +40,10 @@ A 99.5% monthly target leaves about **3h 36m** of error budget in a 30-day month
 
 ## How the objectives are checked
 
-- `node tools/monitor.mjs` and `node tools/search-probe.mjs` in the consolidated
+- `node tools/ops/monitor.mjs` and `node tools/search/search-probe.mjs` in the consolidated
   monitor.
-- `tools/latency-alert.mjs` for the deploy-window latency gate.
-- `tools/source-contract-digest.mjs` for the weekly contract review.
+- `tools/qa/latency-probe.mjs` for the deploy-window latency gate.
+- `tools/qa/source-contract-digest.mjs` for the weekly contract review.
 - `.github/workflows/perf-field.yml` for the field Core Web Vitals gate. It also
   reports the window since the deployed build, read from `/build-info.json`,
   without gating it, so a red week names the build the failing rows belong to.

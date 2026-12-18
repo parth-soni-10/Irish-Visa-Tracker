@@ -13,7 +13,7 @@ recovery, with the returned `previous_bookmark` recorded for roll-forward.
 
 ```bash
 CLOUDFLARE_API_TOKEN=... CLOUDFLARE_ACCOUNT_ID=... \
-  node tools/d1-restore-drill.mjs --timestamp=2026-12-04T00:00:00Z --counts
+  node tools/qa/d1-restore-drill.mjs --timestamp=2026-12-04T00:00:00Z --counts
 ```
 
 This returns the nearest bookmark at or before the timestamp and the row counts
@@ -23,18 +23,18 @@ of the stable tables. It never writes. The response includes
 ## Drill into a scratch database
 
 ```bash
-node tools/d1-restore-drill.mjs --plan --timestamp=2026-12-04T00:00:00Z
+node tools/qa/d1-restore-drill.mjs --plan --timestamp=2026-12-04T00:00:00Z
 ```
 
 The plan prints the `wrangler d1 time-travel info`, `d1 export`, `d1 create` and
 `d1 execute` commands. Run them with a token scoped to D1, then compare counts:
 
 ```bash
-node tools/d1-restore-drill.mjs --database=<drill-uuid> --counts
+node tools/qa/d1-restore-drill.mjs --database=<drill-uuid> --counts
 ```
 
 Expected: the same table list and the same counts as the preflight, and the
-migrations table lists every migration in `functions/db-schema.js`. Record the
+migrations table lists every migration in `functions/_lib/data/db-schema.js`. Record the
 bookmark, timestamp, both count sets and the operator in the recovery log.
 Delete the scratch database afterwards.
 
@@ -57,7 +57,7 @@ previous bookmark is the roll-forward path if the restored state is wrong.
 The tool's `--restore` path exists only for scratch databases and requires
 `--allow-in-place`.
 
-4. Run `node tools/smoke-deploy.mjs` and check `/api/health` reports D1 healthy.
+4. Run `node tools/qa/smoke-deploy.mjs` and check `/api/health` reports D1 healthy.
 5. Record what was lost between the bookmark and the failure.
 
 ## What not to do

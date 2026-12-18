@@ -3,16 +3,16 @@
     "build",
     "rebuild:pages"
   ],
-  "steps": 24,
-  "writes": 17,
-  "gates": 4,
+  "steps": 28,
+  "writes": 20,
+  "gates": 5,
   "publishes": 3,
   "ok": true,
   "results": [
     {
       "script": "build",
-      "command": "node tools/site-chrome.mjs --check",
-      "tool": "tools/site-chrome.mjs",
+      "command": "node tools/lib/last-updated.mjs --check",
+      "tool": "tools/lib/last-updated.mjs",
       "role": "gate",
       "exists": true,
       "duplicate": false,
@@ -20,8 +20,8 @@
     },
     {
       "script": "build",
-      "command": "node tools/verify-manual-corrections.mjs",
-      "tool": "tools/verify-manual-corrections.mjs",
+      "command": "node tools/build/site-chrome.mjs --check",
+      "tool": "tools/build/site-chrome.mjs",
       "role": "gate",
       "exists": true,
       "duplicate": false,
@@ -29,8 +29,17 @@
     },
     {
       "script": "build",
-      "command": "node tools/reliability.mjs --write",
-      "tool": "tools/reliability.mjs",
+      "command": "node tools/qa/verify-manual-corrections.mjs",
+      "tool": "tools/qa/verify-manual-corrections.mjs",
+      "role": "gate",
+      "exists": true,
+      "duplicate": false,
+      "ok": true
+    },
+    {
+      "script": "build",
+      "command": "node tools/data/reliability.mjs --write",
+      "tool": "tools/data/reliability.mjs",
       "role": "write",
       "exists": true,
       "duplicate": false,
@@ -38,8 +47,8 @@
     },
     {
       "script": "build",
-      "command": "node tools/build-search-index.mjs --write",
-      "tool": "tools/build-search-index.mjs",
+      "command": "node tools/search/build-search-index.mjs --write",
+      "tool": "tools/search/build-search-index.mjs",
       "role": "write",
       "exists": true,
       "duplicate": false,
@@ -47,8 +56,8 @@
     },
     {
       "script": "build",
-      "command": "node tools/validate-data.mjs",
-      "tool": "tools/validate-data.mjs",
+      "command": "node tools/data/validate-data.mjs",
+      "tool": "tools/data/validate-data.mjs",
       "role": "gate",
       "exists": true,
       "duplicate": false,
@@ -56,8 +65,8 @@
     },
     {
       "script": "build",
-      "command": "node tools/deploy-pages.mjs",
-      "tool": "tools/deploy-pages.mjs",
+      "command": "node tools/build/deploy-pages.mjs",
+      "tool": "tools/build/deploy-pages.mjs",
       "role": "publish",
       "exists": true,
       "duplicate": false,
@@ -65,8 +74,8 @@
     },
     {
       "script": "build",
-      "command": "node tools/precompress-search.mjs",
-      "tool": "tools/precompress-search.mjs",
+      "command": "node tools/search/precompress-search.mjs",
+      "tool": "tools/search/precompress-search.mjs",
       "role": "publish",
       "exists": true,
       "duplicate": false,
@@ -74,8 +83,8 @@
     },
     {
       "script": "build",
-      "command": "node tools/status-sync.mjs",
-      "tool": "tools/status-sync.mjs",
+      "command": "node tools/ops/status-sync.mjs",
+      "tool": "tools/ops/status-sync.mjs",
       "role": "publish",
       "exists": true,
       "duplicate": false,
@@ -83,8 +92,8 @@
     },
     {
       "script": "build",
-      "command": "node tools/verify-data-invariants.mjs --pages .pages-dist",
-      "tool": "tools/verify-data-invariants.mjs",
+      "command": "node tools/qa/verify-data-invariants.mjs --pages .pages-dist",
+      "tool": "tools/qa/verify-data-invariants.mjs",
       "role": "gate",
       "exists": true,
       "duplicate": false,
@@ -92,8 +101,8 @@
     },
     {
       "script": "rebuild:pages",
-      "command": "node tools/freshness.mjs --write",
-      "tool": "tools/freshness.mjs",
+      "command": "node tools/data/freshness.mjs --write",
+      "tool": "tools/data/freshness.mjs",
       "role": "write",
       "exists": true,
       "duplicate": false,
@@ -101,8 +110,8 @@
     },
     {
       "script": "rebuild:pages",
-      "command": "node tools/reliability.mjs --write",
-      "tool": "tools/reliability.mjs",
+      "command": "node tools/lib/last-updated.mjs --write",
+      "tool": "tools/lib/last-updated.mjs",
       "role": "write",
       "exists": true,
       "duplicate": false,
@@ -110,8 +119,8 @@
     },
     {
       "script": "rebuild:pages",
-      "command": "node tools/anomaly-check.mjs --write",
-      "tool": "tools/anomaly-check.mjs",
+      "command": "node tools/build/site-chrome.mjs --write",
+      "tool": "tools/build/site-chrome.mjs",
       "role": "write",
       "exists": true,
       "duplicate": false,
@@ -119,8 +128,8 @@
     },
     {
       "script": "rebuild:pages",
-      "command": "node tools/build-search-index.mjs --write",
-      "tool": "tools/build-search-index.mjs",
+      "command": "node tools/data/reliability.mjs --write",
+      "tool": "tools/data/reliability.mjs",
       "role": "write",
       "exists": true,
       "duplicate": false,
@@ -128,8 +137,8 @@
     },
     {
       "script": "rebuild:pages",
-      "command": "node tools/cohort-analysis.mjs --write",
-      "tool": "tools/cohort-analysis.mjs",
+      "command": "node tools/qa/anomaly-check.mjs --write",
+      "tool": "tools/qa/anomaly-check.mjs",
       "role": "write",
       "exists": true,
       "duplicate": false,
@@ -137,8 +146,8 @@
     },
     {
       "script": "rebuild:pages",
-      "command": "node tools/country-pages.mjs --write",
-      "tool": "tools/country-pages.mjs",
+      "command": "node tools/search/build-search-index.mjs --write",
+      "tool": "tools/search/build-search-index.mjs",
       "role": "write",
       "exists": true,
       "duplicate": false,
@@ -146,8 +155,8 @@
     },
     {
       "script": "rebuild:pages",
-      "command": "node tools/verified-summaries.mjs --write",
-      "tool": "tools/verified-summaries.mjs",
+      "command": "node tools/data/cohort-analysis.mjs --write",
+      "tool": "tools/data/cohort-analysis.mjs",
       "role": "write",
       "exists": true,
       "duplicate": false,
@@ -155,8 +164,8 @@
     },
     {
       "script": "rebuild:pages",
-      "command": "node tools/design-tokens.mjs --write",
-      "tool": "tools/design-tokens.mjs",
+      "command": "node tools/build/country-pages.mjs --write",
+      "tool": "tools/build/country-pages.mjs",
       "role": "write",
       "exists": true,
       "duplicate": false,
@@ -164,8 +173,8 @@
     },
     {
       "script": "rebuild:pages",
-      "command": "node tools/data-science.mjs --write",
-      "tool": "tools/data-science.mjs",
+      "command": "node tools/data/verified-summaries.mjs --write",
+      "tool": "tools/data/verified-summaries.mjs",
       "role": "write",
       "exists": true,
       "duplicate": false,
@@ -173,8 +182,8 @@
     },
     {
       "script": "rebuild:pages",
-      "command": "node tools/office-pages.mjs --write",
-      "tool": "tools/office-pages.mjs",
+      "command": "node tools/qa/design-tokens.mjs --write",
+      "tool": "tools/qa/design-tokens.mjs",
       "role": "write",
       "exists": true,
       "duplicate": false,
@@ -182,8 +191,8 @@
     },
     {
       "script": "rebuild:pages",
-      "command": "node tools/insight-pages.mjs --write",
-      "tool": "tools/insight-pages.mjs",
+      "command": "node tools/data/data-science.mjs --write",
+      "tool": "tools/data/data-science.mjs",
       "role": "write",
       "exists": true,
       "duplicate": false,
@@ -191,8 +200,8 @@
     },
     {
       "script": "rebuild:pages",
-      "command": "node tools/growth-pages.mjs --write",
-      "tool": "tools/growth-pages.mjs",
+      "command": "node tools/build/office-pages.mjs --write",
+      "tool": "tools/build/office-pages.mjs",
       "role": "write",
       "exists": true,
       "duplicate": false,
@@ -200,8 +209,8 @@
     },
     {
       "script": "rebuild:pages",
-      "command": "node tools/daily-recent.mjs --write",
-      "tool": "tools/daily-recent.mjs",
+      "command": "node tools/build/when-pages.mjs --write",
+      "tool": "tools/build/when-pages.mjs",
       "role": "write",
       "exists": true,
       "duplicate": false,
@@ -209,8 +218,8 @@
     },
     {
       "script": "rebuild:pages",
-      "command": "node tools/monthly-pages.mjs --write",
-      "tool": "tools/monthly-pages.mjs",
+      "command": "node tools/build/insight-pages.mjs --write",
+      "tool": "tools/build/insight-pages.mjs",
       "role": "write",
       "exists": true,
       "duplicate": false,
@@ -218,13 +227,40 @@
     },
     {
       "script": "rebuild:pages",
-      "command": "node tools/sitemap-lastmod.mjs --write",
-      "tool": "tools/sitemap-lastmod.mjs",
+      "command": "node tools/build/growth-pages.mjs --write",
+      "tool": "tools/build/growth-pages.mjs",
+      "role": "write",
+      "exists": true,
+      "duplicate": false,
+      "ok": true
+    },
+    {
+      "script": "rebuild:pages",
+      "command": "node tools/lib/daily-recent.mjs --write",
+      "tool": "tools/lib/daily-recent.mjs",
+      "role": "write",
+      "exists": true,
+      "duplicate": false,
+      "ok": true
+    },
+    {
+      "script": "rebuild:pages",
+      "command": "node tools/build/monthly-pages.mjs --write",
+      "tool": "tools/build/monthly-pages.mjs",
+      "role": "write",
+      "exists": true,
+      "duplicate": false,
+      "ok": true
+    },
+    {
+      "script": "rebuild:pages",
+      "command": "node tools/build/sitemap-lastmod.mjs --write",
+      "tool": "tools/build/sitemap-lastmod.mjs",
       "role": "write",
       "exists": true,
       "duplicate": false,
       "ok": true
     }
   ],
-  "generated_at": "2026-12-05T13:48:16.860Z"
+  "generated_at": "2026-12-14T16:37:58.103Z"
 }

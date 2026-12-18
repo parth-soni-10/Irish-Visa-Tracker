@@ -4,7 +4,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { test } from 'node:test';
 
-import { buildZenodoBundle } from '../tools/zenodo-bundle.mjs';
+import { buildZenodoBundle } from '../tools/data/zenodo-bundle.mjs';
 
 function fixture() {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'iv-zenodo-'));

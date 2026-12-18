@@ -10,9 +10,9 @@ A public, unofficial tracker for Irish visa decisions, with a searchable archive
 
 - **New Delhi, Beijing, Abu Dhabi, Abuja, Ankara and Dublin** official decision publications.
 <!-- data-facts:start -->
-- **66,020 latest-report rows** across the six offices; the dated archives contain **72,676 rows**.
-- New Delhi’s daily tracker contains **45,679 decisions plus 59 dated placeholders** (45,738 tracker rows).
-- Weekly PDF offices keep their historical report dates: Abu Dhabi has 13 dated reports, Abuja 30 and Ankara 7.
+- **63,097 latest-report rows** across the six offices; the dated archives contain **75,355 rows**.
+- New Delhi’s daily tracker contains **47,231 decisions plus 62 dated placeholders** (47,293 tracker rows).
+- Weekly PDF offices keep their historical report dates: Abu Dhabi has 14 dated reports, Abuja 31 and Ankara 9.
 <!-- data-facts:end -->
 - Only official public files are ingested. A missing official file is left as a gap, never filled with inferred decisions.
 
@@ -51,9 +51,9 @@ The tracker sends no email. The monthly report is announced as one post in the T
 npm ci
 python -m pytest test_scraper.py test_track_1g.py test_permits.py test_timelines.py -q
 node --test tests/*.test.mjs
-python tools/check_html_scripts.py
-node tools/check-js-syntax.mjs
-node tools/check-dead-code.mjs
+python tools/qa/check_html_scripts.py
+node tools/qa/check-js-syntax.mjs
+node tools/qa/check-dead-code.mjs
 npx playwright test --project=chromium --timeout=120000
 npm run build
 ```
@@ -61,8 +61,8 @@ npm run build
 The archive-specific checks are:
 
 ```bash
-node tools/verify-embassy-checksums.mjs
-node tools/verify-ankara.mjs
+node tools/qa/verify-embassy-checksums.mjs
+node tools/qa/verify-ankara.mjs
 ```
 
 Fonts in `fonts/` are subset to the characters the site actually prints. After
@@ -74,20 +74,42 @@ npm run fonts:subset
 node --test tests/font-subset.test.mjs
 ```
 
+## Page speed
+
+The `Page speed` workflow runs Lighthouse CI on every pull request and every push to `main`. It measures the built tree in `.pages-dist`, so the numbers come from the same files the deploy uploads.
+
+- Pages: the home page and the six office pages (New Delhi, Beijing, Dublin, Abu Dhabi, Abuja, Ankara).
+- Settings: phone first (412×823, simulated 4G) for all seven pages, then desktop (1350×940, no throttling) for the home page only, which keeps the job short.
+- Budgets live in four configs: `lighthouserc.phone.cjs` (six office pages), `lighthouserc.home.cjs` (home page, three runs, median), `lighthouserc.quality.cjs` (accessibility, best practices and SEO scores) and `lighthouserc.desktop.cjs`. The measured baseline for every page is a comment at the top of `.github/workflows/lighthouse.yml`.
+- Timings and quality scores come from different runs. The quality categories inject axe-core into the page, and that work counts toward blocking time, so the timing runs keep performance only. A shared runner is not a quiet host: each office page runs twice and the budget takes the better run, and the home page runs three times and the budget takes the median.
+- The check is red when performance drops under 85, accessibility, best practices or SEO drops under 90, or a timing passes its floor: largest contentful paint 4.0 s on a phone (3.0 s on desktop), total blocking time 600 ms, layout shift 0.1. The floors sit below the measured baseline, so a normal change passes.
+- Results: the score table is one comment on the pull request and the job summary. The full Lighthouse reports are the `lighthouse-results` artifact.
+
+Run it on the PC, after the build:
+
+```bash
+npm run build
+npx lhci collect --config=lighthouserc.phone.cjs
+npx lhci assert --config=lighthouserc.phone.cjs
+node tools/qa/lighthouse-summary.mjs
+```
+
+Lighthouse CI needs Chrome. Set `CHROME_PATH` when Chrome is not in the default place. `npm run lighthouse` still runs the nightly budgets in `lighthouserc.cjs`, which cover more pages.
+
 ## Deployment
 
-The site is a Cloudflare Pages project (`irishvisaupdatetracker`). Pages compiles `functions/` and serves the assets staged in `.pages-dist` by `tools/deploy-pages.mjs`. Dashboard and page JavaScript live under `scripts/`; extracted styles live under `styles/`. The strict CSP in `_headers` forbids inline executable scripts and `<style>` elements, so new code must be served from those directories.
+The site is a Cloudflare Pages project (`irishvisaupdatetracker`). Pages compiles `functions/` and serves the assets staged in `.pages-dist` by `tools/build/deploy-pages.mjs`. Dashboard and page JavaScript live under `scripts/`; extracted styles live under `styles/`. The strict CSP in `_headers` forbids inline executable scripts and `<style>` elements, so new code must be served from those directories.
 
-Production is deployed by the `Tests` workflow's `Deploy production` job after the fast `test` job passes. The merged PR already ran the two required checks (`test`, `chrome`); the deeper accessibility, QA, E2E, WebKit and Lighthouse suites run nightly and on manual branch dispatches, not on PRs or main pushes. It runs for a push to `main` and for the dispatch `tools/publish-data-pr.sh` queues after a data PR merges; work on a branch and merge to deploy. The job needs the repository secrets `CLOUDFLARE_API_TOKEN` (Pages: Edit; D1: Edit for retention) and `CLOUDFLARE_ACCOUNT_ID`. Cloudflare Pages' Git integration must be disconnected, or it will build every push independently of that gate and consume the build quota.
+Production is deployed by the `Tests` workflow's `Deploy production` job after the fast `test` job passes. The merged PR already ran the two required checks (`test`, `chrome`); the deeper accessibility, QA, E2E and WebKit suites run nightly and on manual branch dispatches, not on PRs or main pushes. Page speed has its own workflow and runs on both. It runs for a push to `main` and for the dispatch `tools/ops/publish-data-pr.sh` queues after a data PR merges; work on a branch and merge to deploy. The job needs the repository secrets `CLOUDFLARE_API_TOKEN` (Pages: Edit; D1: Edit for retention) and `CLOUDFLARE_ACCOUNT_ID`. Cloudflare Pages' Git integration must be disconnected, or it will build every push independently of that gate and consume the build quota.
 
-Every same-repository pull request gets a public, read-only Cloudflare Pages preview from `.github/workflows/preview.yml`; a preview is advisory, not a required check. The preview uses the production D1 binding; `functions/_middleware.js` rejects unsafe methods before routing, and `functions/db-guard.js` blocks D1 writes from non-`main` branches and fails closed when a Pages deployment has no branch. It can still read production data, so previews are limited to trusted same-repository PRs. See [branching and previews](docs/branching-and-previews.md) for the branch model, protected data PR path and break-glass rules.
+Every same-repository pull request gets a public, read-only Cloudflare Pages preview from `.github/workflows/preview.yml`; a preview is advisory, not a required check. The preview uses the production D1 binding; `functions/_middleware.js` rejects unsafe methods before routing, and `functions/_lib/data/db-guard.js` blocks D1 writes from non-`main` branches and fails closed when a Pages deployment has no branch. It can still read production data, so previews are limited to trusted same-repository PRs. See [branching and previews](docs/branching-and-previews.md) for the branch model, protected data PR path and break-glass rules.
 
 For manual recovery only:
 
 ```bash
 npm run build
 npx wrangler pages deploy .pages-dist --project-name=irishvisaupdatetracker --branch=main
-node tools/smoke-deploy.mjs
+node tools/qa/smoke-deploy.mjs
 ```
 
 Scheduled GitHub Actions cover scraping, Stamp 1G and permit snapshots, the `/wait-times` community data, decision alerts and monthly digests. Pages Functions cannot define Cloudflare cron triggers, so these workflows call the secret-protected endpoints.
@@ -105,3 +127,4 @@ The native iOS/Android app is **deferred**. The supported mobile product is the 
 - Unofficial; always confirm a decision on the official source.
 - Community timelines are submissions, not official decisions.
 - A run that finds no new publication fails loudly.
+- Each successful scrape copies the stored decision files to `docs/backups/decisions/<date>/` and keeps 30 days. To restore one, run `node tools/data/restore-decisions.mjs --from docs/backups/decisions/<date> --to .`. The script checks every file against the manifest hash.

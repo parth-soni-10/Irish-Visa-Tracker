@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { handleHealthCheck } from '../functions/health.js';
+import { handleHealthCheck } from '../functions/_lib/http/health.js';
 
 function healthRequest(method = 'GET') {
   return new Request('https://tracker.test/api/health', { method });

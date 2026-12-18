@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { clsElementRows, deployAttribution, deployGateOutcome, deployWindow, fieldSnapshotName, gateFailures, isAuthorizationError, metricStatusFor, readErrorOutcome } from '../tools/cloudflare-analytics.mjs';
+import { clsElementRows, deployAttribution, deployGateOutcome, deployWindow, fieldSnapshotName, gateFailures, isAuthorizationError, metricStatusFor, readErrorOutcome } from '../tools/ops/cloudflare-analytics.mjs';
 
 const good = {
   samples: 100,

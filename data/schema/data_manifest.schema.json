@@ -62,6 +62,24 @@
           "checksum": {
             "type": "string",
             "pattern": "^[0-9a-f]{16}$"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "official",
+              "unverified",
+              "ocr_required",
+              "error"
+            ]
+          },
+          "data_status": {
+            "type": "string",
+            "enum": [
+              "official",
+              "unverified",
+              "ocr_required",
+              "error"
+            ]
           }
         }
       }

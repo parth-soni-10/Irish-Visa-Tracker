@@ -5,8 +5,9 @@ import path from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 
-import { injectOfficePages } from "../tools/deploy-pages.mjs";
-import { OFFICE_SEO, officeTitle } from "../tools/office-seo.mjs";
+import { injectOfficePages } from "../tools/build/deploy-pages.mjs";
+import { OFFICE_SEO, officeDescription, officeTitle } from "../tools/build/office-seo.mjs";
+import { refusalFigure } from "../tools/build/office-refusal.mjs";
 
 const ROOT = fileURLToPath(new URL("../", import.meta.url));
 
@@ -70,6 +71,11 @@ test("deploy office-page injection writes current manifest data into a temporary
     "refused",
     "approval-share",
     "refused-share",
+    "refusal-rate",
+    "refusal-month",
+    "refusal-sample",
+    "refusal-scope",
+    "refusal-line",
     "history",
     "archive",
     "latest-day",
@@ -104,12 +110,19 @@ test("deploy office-page injection writes current manifest data into a temporary
     assert.doesNotMatch(html, /STALE-/, `${file}: injector left a stale field`);
     assert.match(
       html,
-      new RegExp(`<title>${escapeRegExp(officeTitle(office.slug, office.report_date).replace(/&/g, "&amp;"))}<\\/title>`),
+      new RegExp(`<title>${escapeRegExp(officeTitle(office.slug, office.report_date, office.decisions, office.refused).replace(/&/g, "&amp;"))}<\\/title>`),
       `${file}: title is not the office intent title`,
     );
+    const description = officeDescription(
+      office.slug,
+      office.report_date,
+      office.decisions,
+      office.approved,
+      office.refused,
+    ) || OFFICE_SEO[office.slug].description;
     assert.match(
       html,
-      new RegExp(`<meta name="description" content="${escapeRegExp(OFFICE_SEO[office.slug].description)}"`),
+      new RegExp(`<meta name="description" content="${escapeRegExp(description)}"`),
       `${file}: description is not the office intent description`,
     );
     if (office.slug === "beijing" && office.status === "error") {
@@ -129,6 +142,18 @@ test("deploy office-page injection writes current manifest data into a temporary
       : "0.0%";
     assertOfficeField(html, "approval-share", approvalShare, file);
     assertOfficeField(html, "refused-share", refusedShare, file);
+
+    const refusal = refusalFigure({
+      slug: office.slug,
+      decisions: office.decisions,
+      refused: office.refused,
+      latest: office.report_date,
+    });
+    assertOfficeField(html, "refusal-rate", refusal.rateText, file);
+    assertOfficeField(html, "refusal-month", refusal.month, file);
+    assertOfficeField(html, "refusal-sample", refusal.sample, file);
+    assertOfficeField(html, "refusal-scope", refusal.scope, file);
+    assertOfficeField(html, "refusal-line", refusal.line, file);
 
     const sourceLink = html.match(/<a[^>]*data-office="source-file"[^>]*href="([^"]+)"/i);
     assert.ok(sourceLink, `${file}: missing source-file link`);
@@ -172,22 +197,31 @@ test("deploy office-page injection writes current manifest data into a temporary
     );
     assert.ok((rows.match(/<tr>/g) || []).length <= 8, `${file}: report history should list at most 8 reports`);
     if (office.slug === "ankara") {
+      // PR #542 added the 13 December 2026 Ankara report, so Ankara now has 9
+      // archived reports; the history still lists the newest 8 (the report
+      // history limit), dropping 11 October 2026 from the table.
+      const shown = office.archive_reports.slice(0, 8);
       assert.equal(
         (rows.match(/<tr>/g) || []).length,
-        office.archive_reports.length,
-        `${file}: every archived Ankara report date should be listed`,
+        shown.length,
+        `${file}: every displayed Ankara report date should be listed`,
       );
-      for (const report of office.archive_reports) {
+      for (const report of shown) {
         assert.match(rows, new RegExp(`<time datetime="${report.report_date}">`), `${file}: missing ${report.report_date}`);
       }
+      assert.doesNotMatch(
+        rows,
+        /<time datetime="2026-10-11">/,
+        `${file}: the report history should stay capped at 8 rows`,
+      );
       assert.match(
         rows,
-        /<td>167<\/td><td>142<\/td><td>25<\/td><td>85\.0%<\/td>/,
-        `${file}: missing OCR-derived outcomes for the 11 October 2026 report`,
+        /<td>141<\/td><td>128<\/td><td>13<\/td><td>90\.8%<\/td>/,
+        `${file}: missing OCR-derived outcomes for the 18 October 2026 report`,
       );
       assert.doesNotMatch(
         rows,
-        /href="\/reports\/ankara\/2026-10-11"/,
+        /href="\/reports\/ankara\/2026-10-18"/,
         `${file}: dates without a report permalink must not link to a missing page`,
       );
     }

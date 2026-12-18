@@ -38,7 +38,13 @@ test('preview is a separate pull_request workflow with sticky comments', () => {
   assert.doesNotMatch(previewWithoutComments, /pull_request_target/);
   assert.match(preview, /persist-credentials:\s*false/);
   assert.match(preview, /ref:\s*\$\{\{\s*github\.event\.pull_request\.head\.sha\s*\}\}/);
-  assert.match(preview, /if:\s*github\.event\.pull_request\.head\.repo\.full_name\s*==\s*github\.repository/);
+  // Same-repository PRs only, and never an automated data branch: those carry
+  // observations and generated pages, and a GITHUB_TOKEN-created PR holds the
+  // run for approval until it expires as a failed check.
+  assert.match(
+    preview,
+    /if:\s*>-\s*\n\s+github\.event\.pull_request\.head\.repo\.full_name\s*==\s*github\.repository\s*&&\s*\n\s+!startsWith\(github\.head_ref, 'data\/'\)/,
+  );
   assert.match(preview, /permissions:\s*\n\s+contents:\s*read\s*\n\s+pull-requests:\s*write/);
   assert.match(preview, /concurrency:\s*\n\s+group:\s*preview-pr-\$\{\{\s*github\.event\.pull_request\.number\s*\}\}\s*\n\s+cancel-in-progress:\s*true/);
   assert.match(preview, /cloudflare-pages-preview/);
@@ -158,12 +164,15 @@ test('the Tests workflow keeps two required PR checks and the deep suites', () =
   }
   assert.doesNotMatch(tests, /^\s{2}preview:/m, 'preview deployment belongs in preview.yml');
 
-  assert.doesNotMatch(jobBlock('test'), /^    if:/m, 'the fast test job must run on every event');
+  const testIf = jobBlock('test').split('\n').find((line) => line.trim().startsWith('if:')) || '';
+  assert.match(testIf, /!inputs\.deploy_only/, 'a data publish must still skip the duplicate test job');
+  assert.match(testIf, /needs\.changes\.outputs\.data_only != 'true'/, 'a data-only change skips the test suites');
+  assert.doesNotMatch(testIf, /github\.event_name/, 'the test job is not narrowed by event name');
   assert.match(jobBlock('chrome'), /^    if:.*github\.event_name == 'pull_request'/m, 'chrome must remain a PR check');
-  assert.doesNotMatch(
+  assert.match(
     jobBlock('chrome').split('\n').find((line) => line.trim().startsWith('if:')) || '',
     /github\.event_name == 'push'/,
-    'chrome must not run on a main push'
+    'chrome must run on push for branch protection on the merge commit'
   );
 
   for (const job of ['accessibility', 'qa-sweep', 'e2e', 'webkit', 'lighthouse']) {
@@ -175,10 +184,30 @@ test('the Tests workflow keeps two required PR checks and the deep suites', () =
   }
 });
 
+test('the nightly browser suites build the tree their Playwright server serves', () => {
+  // playwright.config.js serves `.pages-dist`. The e2e and webkit jobs used to
+  // start the server on an unbuilt tree, so every request was a 404 and the run
+  // died on "Timed out waiting 180000ms from config.webServer".
+  const runs = { e2e: 'Run Chromium E2E', webkit: 'Run WebKit chrome tests' };
+  for (const [job, step] of Object.entries(runs)) {
+    const block = jobBlock(job);
+    const build = block.indexOf('Build static assets');
+    assert.ok(build >= 0, `${job} must build .pages-dist before Playwright serves it`);
+    assert.ok(block.indexOf('npm run build') > build, `${job} must run npm run build`);
+    assert.ok(build < block.indexOf(step), `${job} must build before it runs the tests`);
+    assert.match(
+      block,
+      /SITE_ORIGIN: \$\{\{ vars\.SITE_ORIGIN \|\| vars\.APP_BASE_URL \|\| '' \}\}/,
+      `${job} must build with the same site origin as the other jobs`
+    );
+  }
+});
+
 test('main pushes deploy on the fast test job without repeating browser suites', () => {
   const deploy = jobBlock('deploy');
   const deployIf = deploy.split('\n').find((line) => line.trim().startsWith('if:')) || '';
-  assert.match(deploy, /needs: \[test\]/, 'the main push deploy must need only the fast test job');
+  assert.match(deploy, /needs: \[changes, test, data-sanity\]/, 'the main push deploy must need the code test job or the data sanity job');
+  assert.match(deployIf, /needs\.data-sanity\.result == 'success'/, 'a data-only push deploys after the light check');
   assert.match(deployIf, /github\.event_name == 'push'/, 'a main push must deploy');
   assert.match(deployIf, /github\.event_name == 'workflow_dispatch'/, 'a main dispatch must deploy');
   assert.match(deployIf, /github\.ref == 'refs\/heads\/main'/, 'deploy must stay main-only');
@@ -191,7 +220,7 @@ test('no workflow bypasses the protected data-publishing gate with a direct push
     assert.doesNotMatch(
       body,
       /^\s*git(?:\s+-C\s+\S+)?\s+push\b/m,
-      `${name} must publish through tools/publish-data-pr.sh`
+      `${name} must publish through tools/ops/publish-data-pr.sh`
     );
   }
 });

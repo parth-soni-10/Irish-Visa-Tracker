@@ -22,7 +22,7 @@
       <text x="0" y="141" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="13" fill="#4b5563">April 2026</text>
       <rect x="160" y="130" width="430" height="14" rx="7" fill="#f1f5f9"/>
       <rect x="160" y="130" width="39" height="14" rx="7" fill="#6b7280"/>
-      <text x="604" y="141" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="13" font-weight="600" fill="#111827">385</text>
+      <text x="604" y="141" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="13" font-weight="600" fill="#111827">384</text>
     </g>
 <g>
       <text x="0" y="173" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="13" fill="#4b5563">May 2026</text>
@@ -40,7 +40,7 @@
       <text x="0" y="237" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="13" fill="#4b5563">July 2026</text>
       <rect x="160" y="226" width="430" height="14" rx="7" fill="#f1f5f9"/>
       <rect x="160" y="226" width="18" height="14" rx="7" fill="#6b7280"/>
-      <text x="604" y="237" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="13" font-weight="600" fill="#111827">181</text>
+      <text x="604" y="237" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="13" font-weight="600" fill="#111827">180</text>
     </g>
 <g>
       <text x="0" y="269" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="13" fill="#4b5563">August 2026</text>
@@ -69,7 +69,7 @@
 <g>
       <text x="0" y="397" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="13" fill="#4b5563">December 2026</text>
       <rect x="160" y="386" width="430" height="14" rx="7" fill="#f1f5f9"/>
-      <rect x="160" y="386" width="157" height="14" rx="7" fill="#6b7280"/>
-      <text x="604" y="397" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="13" font-weight="600" fill="#111827">1,540</text>
+      <rect x="160" y="386" width="385" height="14" rx="7" fill="#6b7280"/>
+      <text x="604" y="397" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="13" font-weight="600" fill="#111827">3,784</text>
     </g>
 </svg>

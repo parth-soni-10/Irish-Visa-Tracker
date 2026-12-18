@@ -1,0 +1,79 @@
+    <h1>My case</h1>
+    <p class="page-meta page-byline">Everything here is stored on this device. No account, no upload and no application number is kept by the server.</p>
+    <p class="page-lede">Re-check the applications you saved, revisit numbers you looked up, keep a saved search, read the decision dates as a timeline, and work out an appeal deadline from the dates printed in your decision letter.</p>
+
+    <section>
+      <h2>Saved applications</h2>
+      <p>The same list as the tracker's Saved tab. A re-check reads the current published files; it does not create an alert.</p>
+      <div class="case-actions">
+        <button class="btn" type="button" id="my-case-recheck">Re-check all saved applications</button>
+        <a class="btn secondary" href="/visa?tab=saved">Open the tracker's Saved tab</a>
+      </div>
+      <p id="my-case-recheck-status" class="contact-form-status" role="status" aria-live="polite"></p>
+      <div id="my-case-watchlist" class="case-list"></div>
+    </section>
+
+    <section>
+      <h2>Decision timeline</h2>
+      <p>Dates from each saved application's latest match, newest first. A missing date means the number is not in the current files yet.</p>
+      <ol id="my-case-timeline" class="case-timeline"></ol>
+    </section>
+
+    <section>
+      <h2>Recent and saved searches</h2>
+      <p>Recent lookups are read from this browser. Save a search to keep the number and office together.</p>
+      <div id="my-case-recent" class="case-chips"></div>
+      <form id="my-case-saved-form" class="case-form" novalidate>
+        <div class="case-form-grid">
+          <label>Number or term
+            <input id="my-case-saved-query" type="text" maxlength="200" autocomplete="off" placeholder="e.g. 12345678" required>
+          </label>
+          <label>Office
+            <select id="my-case-saved-office">
+              <option value="all">All offices</option>
+              <option value="new-delhi">New Delhi</option>
+              <option value="beijing">Beijing</option>
+              <option value="dublin">Dublin</option>
+              <option value="abu-dhabi">Abu Dhabi</option>
+              <option value="abuja">Abuja</option>
+              <option value="ankara">Ankara</option>
+            </select>
+          </label>
+        </div>
+        <button class="btn" type="submit">Save this search</button>
+        <p id="my-case-saved-status" class="contact-form-status" role="status" aria-live="polite"></p>
+      </form>
+      <ul id="my-case-saved-list" class="case-saved-list"></ul>
+    </section>
+
+    <section>
+      <h2>Bulk re-check</h2>
+      <p>Paste up to 20 numbers, one per line, to check several applications at once. For a larger list use the <a href="/bulk-tools">bulk tools</a> and export a dated CSV.</p>
+      <form id="my-case-bulk-form" class="case-form" novalidate>
+        <label>Application numbers
+          <textarea id="my-case-bulk-numbers" rows="4" placeholder="12345678&#10;12345679"></textarea>
+        </label>
+        <button class="btn" type="submit">Check these numbers</button>
+        <label class="case-check"><input type="checkbox" id="my-case-bulk-save"> Also save matched numbers to my watchlist (up to 10)</label>
+        <p id="my-case-bulk-status" class="contact-form-status" role="status" aria-live="polite"></p>
+      </form>
+      <div id="my-case-bulk-results" class="case-list"></div>
+    </section>
+
+    <section>
+      <h2>Appeal or review deadline</h2>
+      <p>Use the number of days printed in your decision letter. The tracker does not assume a deadline: rights and time limits depend on the visa type and the decision, and short-stay appeals changed on 1 June 2026. Read <a href="/approved-or-refused#after-refusal">what to check after a refusal</a> first.</p>
+      <form id="my-case-appeal-form" class="case-form" novalidate>
+        <div class="case-form-grid">
+          <label>Decision date
+            <input id="my-case-appeal-date" type="date" min="2020-01-01" required>
+          </label>
+          <label>Days allowed (from your letter)
+            <input id="my-case-appeal-days" type="number" min="1" max="365" inputmode="numeric" required>
+          </label>
+        </div>
+        <button class="btn" type="submit">Work out the deadline</button>
+        <p id="my-case-appeal-result" class="case-callout" role="status" aria-live="polite"></p>
+      </form>
+      <p class="small-note">This is arithmetic on the dates you enter, not legal advice. Confirm the deadline with the office that decided the application.</p>
+    </section>

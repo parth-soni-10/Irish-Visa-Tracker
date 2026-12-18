@@ -19,7 +19,7 @@ per month and concurrent deployments, not a Pages build container.
 | Workers requests per day | 100,000 | Pages Functions; the 60-second edge cache absorbs repeated exact-number lookups |
 
 These are planning budgets, not a bill. `data/cost-budget.json` is the single
-source; `node tools/cost-guard.mjs --usage usage.json` fails when a metric is
+source; `node tools/ops/cost-guard.mjs --usage usage.json` fails when a metric is
 over and warns at 80%. With no usage export it reports `insufficient` and exits
 0, because an unmeasured month is not a cheap month.
 
@@ -29,14 +29,14 @@ over and warns at 80%. With no usage export it reports `insufficient` and exits
 classifies 17 as writes, 4 as gates and 3 as publish steps:
 
 ```bash
-node tools/build-audit.mjs --write
+node tools/build/build-audit.mjs --write
 ```
 
 The audit fails if a step points at a missing tool, repeats another step, or is
 not a node tool. That is how a dead build step is caught: a step that no longer
 writes a consumed output is removed rather than left to spend a minute per
 build. The earlier `tools/parsers/` modules were removed for this reason; the
-live scraper uses `tools/xlsx-parse-worker.mjs`.
+live scraper uses `tools/data/xlsx-parse-worker.mjs`.
 
 ## Concurrency
 
@@ -45,7 +45,7 @@ live scraper uses `tools/xlsx-parse-worker.mjs`.
   before it announces.
 - The nightly schedule never cancels a deploy, because a scheduled run does not
   deploy and cancelling would leave production on the previous commit.
-- Data workflows publish through `tools/publish-data-pr.sh`, which waits for the
+- Data workflows publish through `tools/ops/publish-data-pr.sh`, which waits for the
   two required checks and updates a branch that fell behind.
 
 ## Review trigger

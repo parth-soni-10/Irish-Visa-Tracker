@@ -116,7 +116,7 @@ binding as production. Writes are blocked centrally, not endpoint by endpoint:
    outright. This prevents a
    preview from reaching Telegram, alert, digest, scraper or retention
    handlers even when the D1 binding is read-only.
-2. `functions/db-guard.js` treats any `CF_PAGES_BRANCH` other than `main` as a
+2. `functions/_lib/data/db-guard.js` treats any `CF_PAGES_BRANCH` other than `main` as a
    preview and exposes only read SQL (`SELECT`, read-only CTEs and safe
    `PRAGMA` forms). A Pages deployment with no branch fails closed; a bare local
    unit-test environment with no `CF_PAGES` marker stays writable for mocks.
@@ -143,20 +143,23 @@ do not receive them; a variable needed by both must be set for both.
 The chosen data-writer policy is **data pull requests**, not a GitHub App bypass
 or a broad PAT.
 
-All scheduled data workflows call `tools/publish-data-pr.sh`:
+All scheduled data workflows call `tools/ops/publish-data-pr.sh`:
 
 - The workflow stages its raw data changes and the generated pages and derived
   JSON it rebuilt. Naming raw paths does not drop the generated tree: the
   publisher stages generated files separately.
 - The helper refreshes generated output for any branch that changes `data/`
   before the first push, so a page built before the probe wrote the new
-  observation cannot reach the PR. It syncs current `main`, opens the PR,
+  observation cannot reach the PR. It syncs current `main`, then reuses the
+  newest open same-family data PR branch and pushes the new commit onto it.
+  Older same-family open data PRs are closed as superseded; if reuse fails, the
+  helper closes the old PR and opens a fresh `data/ci-<run-id>` branch. It
   approves the token-created `pull_request` Tests run if GitHub pauses it at
   `action_required`, waits for the run to finish (`test` and `chrome` on a PR;
   deep suites skipped), and squash-merges.
 - If `main` advances, or GitHub reports `BEHIND` or `DIRTY`, the helper merges
   current `main`, resets conflicted generated files to main, runs
-  `node tools/generated-in-step.mjs --write`, pushes, and retries. Raw
+  `node tools/build/generated-in-step.mjs --write`, pushes, and retries. Raw
   observations and append-only ledgers are never auto-resolved. The first
   refresh and sync run before the first push; if either fails, the pre-merge
   branch and PR are still published for review. A second sync after the PR
@@ -198,7 +201,7 @@ nightly and on manual branch dispatches, not on PRs or main pushes.
 ```bash
 npm run build
 npx wrangler pages deploy .pages-dist --project-name=irishvisaupdatetracker --branch=main
-node tools/smoke-deploy.mjs
+node tools/qa/smoke-deploy.mjs
 ```
 
 ## Break-glass procedure

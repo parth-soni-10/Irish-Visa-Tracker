@@ -8,24 +8,6 @@
  * alongside both the dashboard's inline styles and pages.css.
  */
 
-@font-face {
-  font-family: 'Inter';
-  font-style: normal;
-  font-weight: 400 800;
-  font-display: swap;
-  src: url('/fonts/inter-latin.woff2') format('woff2');
-}
-/* Metric-matched fallback: Arial scaled to Inter's advance widths, so text
-   wraps the same way before and after the swap. Without this the h1 gains a
-   second line only when Inter arrives, shifting the page by a line height. */
-@font-face {
-  font-family: 'Inter Fallback';
-  src: local('Arial'), local('Helvetica Neue'), local('Liberation Sans');
-  size-adjust: 109.3%;
-  ascent-override: 90.2%;
-  descent-override: 22.48%;
-  line-gap-override: 0%;
-}
 :root {
   --sc-ink: #171717;
   --sc-ink-soft: #525252;
@@ -35,7 +17,7 @@
   --sc-hover: #f5f5f5;
   --sc-border: #e5e5e5;
   --sc-accent: #171717;
-  --sc-sans: 'Inter', 'Inter Fallback', -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;
+  --sc-sans: var(--bp-font-body, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif);
 }
 
 /* The dashboard stores its theme on both #visa-dash and the document root.
@@ -43,8 +25,7 @@
    Also honour prefers-color-scheme so the dark palette applies immediately
    when the browser context requests dark mode (e.g. accessibility audits),
    before the JavaScript theme controller runs. */
-html[data-theme="dark"],
-@media (prefers-color-scheme: dark) {
+html[data-theme="dark"] {
   --sc-ink: #ededed;
   --sc-ink-soft: #a3a3a3;
   --sc-muted: #8f8f8f;
@@ -56,8 +37,24 @@ html[data-theme="dark"],
   color-scheme: dark;
   background: #0a0a0a;
 }
-html[data-theme="dark"] body,
-@media (prefers-color-scheme: dark) body { background: #0a0a0a; }
+@media (prefers-color-scheme: dark) {
+  html:not([data-theme="light"]) {
+    --sc-ink: #ededed;
+    --sc-ink-soft: #a3a3a3;
+    --sc-muted: #8f8f8f;
+    --sc-surface: #0a0a0a;
+    --sc-raised: #141414;
+    --sc-hover: #1c1c1c;
+    --sc-border: #2a2a2a;
+    --sc-accent: #ededed;
+    color-scheme: dark;
+    background: #0a0a0a;
+  }
+}
+html[data-theme="dark"] body { background: #0a0a0a; }
+@media (prefers-color-scheme: dark) {
+  html:not([data-theme="light"]) body { background: #0a0a0a; }
+}
 
 .sitebar {
   position: relative;
@@ -104,11 +101,16 @@ html[data-theme="dark"] body,
   flex: 0 0 auto;
 }
 html[data-theme="dark"] .sitebar .brand img,
-html[data-theme="dark"] .sitebar-footer .brand img,
-@media (prefers-color-scheme: dark) .sitebar .brand img,
-@media (prefers-color-scheme: dark) .sitebar-footer .brand img {
+html[data-theme="dark"] .sitebar-footer .brand img {
   border-radius: 6px;
   box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.16);
+}
+@media (prefers-color-scheme: dark) {
+  html:not([data-theme="light"]) .sitebar .brand img,
+  html:not([data-theme="light"]) .sitebar-footer .brand img {
+    border-radius: 6px;
+    box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.16);
+  }
 }
 
 /* Ensure header navigation links and skip link use the dark-mode ink colour
@@ -116,12 +118,16 @@ html[data-theme="dark"] .sitebar-footer .brand img,
 html[data-theme="dark"] .sitebar-nav > a,
 html[data-theme="dark"] .sitebar-more > summary,
 html[data-theme="dark"] .sitebar-prefs > summary,
-html[data-theme="dark"] .skip-link,
-@media (prefers-color-scheme: dark) .sitebar-nav > a,
-@media (prefers-color-scheme: dark) .sitebar-more > summary,
-@media (prefers-color-scheme: dark) .sitebar-prefs > summary,
-@media (prefers-color-scheme: dark) .skip-link {
+html[data-theme="dark"] .skip-link {
   color: var(--sc-ink);
+}
+@media (prefers-color-scheme: dark) {
+  html:not([data-theme="light"]) .sitebar-nav > a,
+  html:not([data-theme="light"]) .sitebar-more > summary,
+  html:not([data-theme="light"]) .sitebar-prefs > summary,
+  html:not([data-theme="light"]) .skip-link {
+    color: var(--sc-ink);
+  }
 }
 
 .sitebar .brand:hover,
@@ -227,34 +233,7 @@ html[data-theme="dark"] .skip-link,
 .sitebar-mobile > summary::-webkit-details-marker { display: none; }
 .sitebar-mobile > summary:hover { background: var(--sc-hover); color: var(--sc-ink); }
 .sitebar-mobile > summary:focus-visible { outline: 2px solid var(--sc-accent); outline-offset: 2px; }
-.sitebar-mobile-bars {
-  display: inline-block;
-  position: relative;
-  width: 16px;
-  height: 2px;
-  margin-right: 8px;
-  border-radius: 2px;
-  background: currentColor;
-}
-.sitebar-mobile-bars::before,
-.sitebar-mobile-bars::after {
-  content: '';
-  position: absolute;
-  left: 0;
-  width: 16px;
-  height: 2px;
-  border-radius: 2px;
-  background: currentColor;
-}
-.sitebar-mobile-bars::before { top: -5px; }
-.sitebar-mobile-bars::after { top: 5px; }
 .sitebar-mobile:not([open]) > .sitebar-mobile-panel { display: none; }
-.sitebar-mobile-panel {
-  min-width: 300px;
-  max-height: calc(100dvh - 100px);
-  overflow-y: auto;
-  overscroll-behavior: contain;
-}
 .sitebar-mobile-title {
   margin: 10px 10px 4px;
   color: var(--sc-muted);
@@ -263,7 +242,6 @@ html[data-theme="dark"] .skip-link,
   letter-spacing: 0;
   text-transform: none;
 }
-.sitebar-mobile-panel > a { padding: 9px 10px; }
 .sitebar-mobile-panel .sitebar-pref-row { margin-top: 2px; }
 
 @media (max-width: 960px) {
@@ -382,15 +360,8 @@ html[data-theme="dark"] .skip-link,
   .sitebar-nav::-webkit-scrollbar-track { background: transparent; }
   .sitebar-nav::-webkit-scrollbar-thumb { background: var(--sc-border); border-radius: 3px; }
   .sitebar-nav > a, .sitebar-more > summary, .sitebar-prefs > summary { white-space: nowrap; }
-}
-
-@media (max-width: 760px) {
+}@media (max-width: 760px){
   .sitebar-inner { min-height: 56px; padding: 6px 16px; gap: 8px 12px; }
-  .sitebar-mobile-panel {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    column-gap: 8px;
-  }
   .sitebar-mobile-title,
   .sitebar-mobile-panel .sitebar-pref-row { grid-column: 1 / -1; }
   .sitebar-more { position: static; }
@@ -406,12 +377,6 @@ html[data-theme="dark"] .skip-link,
     overflow-y: auto;
     overscroll-behavior: contain;
     padding-bottom: max(24px, env(safe-area-inset-bottom));
-  }
-  .sitebar-mobile-panel > a {
-    display: flex;
-    align-items: center;
-    min-height: 44px;
-    padding: 10px 12px;
   }
 }
 
@@ -448,21 +413,6 @@ html[data-theme="dark"] .skip-link,
   line-height: 1.3;
   text-transform: none;
 }
-.sitebar-footer-col ul {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: grid;
-  gap: 10px;
-}
-.sitebar-footer-col a {
-  color: var(--sc-ink-soft);
-  font-size: 13px;
-  line-height: 1.35;
-  text-decoration: none;
-}
-.sitebar-footer-col a:hover { color: var(--sc-ink); text-decoration: underline; text-underline-offset: 3px; }
-.sitebar-footer-col a:focus-visible { outline: 2px solid var(--sc-accent); outline-offset: 2px; border-radius: 3px; }
 .sitebar-footer-bottom {
   max-width: 1128px;
   margin: 0 auto;
@@ -485,12 +435,9 @@ html[data-theme="dark"] .skip-link,
 
 @media (max-width: 960px) {
   .sitebar-footer-inner { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px 24px; }
-}
-
-@media (max-width: 760px) {
+}@media (max-width: 760px){
   .sitebar-footer-inner { grid-template-columns: 1fr; gap: 24px; padding: 24px 16px 16px; }
   .sitebar-footer-brand p { max-width: 100%; }
-  .sitebar-footer-col:last-child { display: none; }
   .sitebar-footer-bottom { padding: 16px 16px 12px; }
 }
 
@@ -516,3 +463,15 @@ html[data-theme="dark"] .skip-link,
   .brand,
   .sitebar-mobile > summary { min-height: 44px; }
 }
+
+/* One inline icon size for the brand mark. It was 20px in the header and
+   22px in the footer, from the same 24px source; 18px matches the 16px text
+   next to it and keeps the baseline of both rows identical. */
+.sitebar .brand img,
+.sitebar-footer .brand img {
+  width: 18px;
+  height: 18px;
+  align-self: center;
+}
+.sitebar .brand,
+.sitebar-footer .brand { gap: 8px; }

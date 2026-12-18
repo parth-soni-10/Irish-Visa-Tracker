@@ -2,6 +2,105 @@
   "offices": {
     "new-delhi": [
       {
+        "report_date": "2026-12-16",
+        "fetched_at": "2026-12-17T08:46:17.954Z",
+        "decisions": 47231,
+        "approved": 39524,
+        "refused": 7707,
+        "source_file": "https://www.ireland.ie/5458/20261216_NDVO_Visa_Decisions.ods",
+        "checksum": "7be433fef6e8e548",
+        "added": 197,
+        "removed": 0,
+        "changed": []
+      },
+      {
+        "report_date": "2026-12-15",
+        "fetched_at": "2026-12-16T08:46:17.161Z",
+        "decisions": 47034,
+        "approved": 39359,
+        "refused": 7675,
+        "source_file": "https://www.ireland.ie/5457/20261215_NDVO_Visa_Decisions.ods",
+        "checksum": "76a8cedef57836bd",
+        "added": 455,
+        "removed": 0,
+        "changed": []
+      },
+      {
+        "report_date": "2026-12-13",
+        "fetched_at": "2026-12-14T08:46:16.057Z",
+        "decisions": 46579,
+        "approved": 38968,
+        "refused": 7611,
+        "source_file": "https://www.ireland.ie/5449/20261213_NDVO_Visa_Decisions.ods",
+        "checksum": "da587c18fa9a1ad2",
+        "added": 195,
+        "removed": 0,
+        "changed": []
+      },
+      {
+        "report_date": "2026-12-10",
+        "fetched_at": "2026-12-11T04:16:23.476Z",
+        "decisions": 46384,
+        "approved": 38817,
+        "refused": 7567,
+        "source_file": "https://www.ireland.ie/5443/20261210_NDVO_Visa_Decisions.ods",
+        "checksum": "9e39afca25d5bb0a",
+        "added": 244,
+        "removed": 0,
+        "changed": [
+          {
+            "number": "84775132",
+            "from": "Refused",
+            "to": "Approved"
+          }
+        ]
+      },
+      {
+        "report_date": "2026-12-09",
+        "fetched_at": "2026-12-10T08:46:20.940Z",
+        "decisions": 46140,
+        "approved": 38624,
+        "refused": 7516,
+        "source_file": "https://www.ireland.ie/5442/20261209_NDVO_Visa_Decisions.ods",
+        "checksum": "2e66aac47bf7fe70",
+        "added": 231,
+        "removed": 0,
+        "changed": [
+          {
+            "number": "84526882",
+            "from": "Refused",
+            "to": "Approved"
+          },
+          {
+            "number": "84551112",
+            "from": "Refused",
+            "to": "Approved"
+          },
+          {
+            "number": "84716022",
+            "from": "Refused",
+            "to": "Approved"
+          },
+          {
+            "number": "84797202",
+            "from": "Refused",
+            "to": "Approved"
+          }
+        ]
+      },
+      {
+        "report_date": "2026-12-08",
+        "fetched_at": "2026-12-09T08:46:49.339Z",
+        "decisions": 45909,
+        "approved": 38448,
+        "refused": 7461,
+        "source_file": "https://www.ireland.ie/5438/20261208_NDVO_Visa_Decisions.ods",
+        "checksum": "8de2f61ecb3e11b7",
+        "added": 230,
+        "removed": 0,
+        "changed": []
+      },
+      {
         "report_date": "2026-12-07",
         "fetched_at": "2026-12-08T13:25:17.105Z",
         "decisions": 45679,
@@ -226,6 +325,69 @@
     ],
     "beijing": [
       {
+        "report_date": "2026-12-15",
+        "fetched_at": "2026-12-16T08:46:19.280Z",
+        "decisions": 15263,
+        "approved": 12663,
+        "refused": 2600,
+        "source_file": "https://www.ireland.ie/5456/Visa_decision_list_01_Jan_2026_to_15_Dec_2026.ods",
+        "checksum": "ad14114398cc62ec",
+        "added": 29,
+        "removed": 0,
+        "changed": []
+      },
+      {
+        "report_date": "2026-12-13",
+        "fetched_at": "2026-12-14T08:46:19.144Z",
+        "decisions": 15234,
+        "approved": 12641,
+        "refused": 2593,
+        "source_file": "https://www.ireland.ie/5448/Visa_decision_list_01_Jan_2026_to_13_Dec_2026.ods",
+        "checksum": "5b2339403367d9cf",
+        "added": 175,
+        "removed": 0,
+        "changed": [
+          {
+            "number": "86020812",
+            "from": "Refused",
+            "to": "Approved"
+          },
+          {
+            "number": "86341652",
+            "from": "Refused",
+            "to": "Approved"
+          },
+          {
+            "number": "86381472",
+            "from": "Refused",
+            "to": "Approved"
+          },
+          {
+            "number": "86565332",
+            "from": "Refused",
+            "to": "Approved"
+          }
+        ]
+      },
+      {
+        "report_date": "2026-12-08",
+        "fetched_at": "2026-12-09T08:46:51.418Z",
+        "decisions": 15059,
+        "approved": 12499,
+        "refused": 2560,
+        "source_file": "https://www.ireland.ie/5437/Visa_decision_list_01_Jan_2026_to_08_Dec_2026.ods",
+        "checksum": "56ee1089e60d8ccf",
+        "added": 233,
+        "removed": 0,
+        "changed": [
+          {
+            "number": "86355702",
+            "from": "Refused",
+            "to": "Approved"
+          }
+        ]
+      },
+      {
         "report_date": "2026-12-01",
         "fetched_at": "2026-12-02T08:48:37.150Z",
         "decisions": 14826,
@@ -274,6 +436,18 @@
       }
     ],
     "abu-dhabi": [
+      {
+        "report_date": "2026-12-11",
+        "fetched_at": "2026-12-12T08:29:55.031Z",
+        "decisions": 222,
+        "approved": 158,
+        "refused": 64,
+        "source_file": "https://www.ireland.ie/5444/Decisions_for_period_from_06-12-2026_to_11-12-2026.pdf",
+        "checksum": "196712682375294d",
+        "added": 222,
+        "removed": 0,
+        "changed": []
+      },
       {
         "report_date": "2026-12-04",
         "fetched_at": "2026-12-04T15:14:57.508Z",
@@ -440,6 +614,18 @@
       }
     ],
     "abuja": [
+      {
+        "report_date": "2026-12-13",
+        "fetched_at": "2026-12-17T21:54:18.172Z",
+        "decisions": 261,
+        "approved": 105,
+        "refused": 156,
+        "source_file": "https://www.ireland.ie/5455/Abuja_Visa_Decisions_07_December_to_13_December_2026.pdf",
+        "checksum": "95efebce801bc42b",
+        "added": 226,
+        "removed": 0,
+        "changed": []
+      },
       {
         "report_date": "2026-12-06",
         "fetched_at": "2026-12-08T13:25:22.765Z",
@@ -828,6 +1014,30 @@
     ],
     "ankara": [
       {
+        "report_date": "2026-12-13",
+        "fetched_at": "2026-12-16T08:46:21.763Z",
+        "decisions": 110,
+        "approved": 88,
+        "refused": 22,
+        "source_file": "https://www.ireland.ie/5453/Ankara_Visa_Decisions_05_December_2026_to_13_December_2026.pdf",
+        "checksum": "b353d5eceea0c72f",
+        "added": 110,
+        "removed": 0,
+        "changed": []
+      },
+      {
+        "report_date": "2026-12-06",
+        "fetched_at": "2026-12-09T11:59:32.054Z",
+        "decisions": 132,
+        "approved": 113,
+        "refused": 19,
+        "source_file": "https://www.ireland.ie/5441/Ankara_Visa_Decisions_28_November_2026_to_06_December_2026.pdf",
+        "checksum": "cdc8442f90b0882c",
+        "added": 132,
+        "removed": 0,
+        "changed": []
+      },
+      {
         "report_date": "2026-11-29",
         "fetched_at": "2026-12-01T23:41:28.868Z",
         "decisions": 174,
@@ -877,6 +1087,18 @@
       }
     ],
     "dublin": [
+      {
+        "report_date": "2026-12-09",
+        "fetched_at": "2026-12-09T12:00:33.229Z",
+        "decisions": 10,
+        "approved": 2,
+        "refused": 8,
+        "source_file": "https://www.irishimmigration.ie/visa-decisions/",
+        "checksum": "76edc10314a3bbdc",
+        "added": 0,
+        "removed": 0,
+        "changed": []
+      },
       {
         "report_date": "2026-11-30",
         "fetched_at": "2026-11-30T10:19:32.968Z",

@@ -30,7 +30,7 @@ Fork PRs are intentionally not previewed.
 ## Data and security
 
 - [ ] No direct push to `main`; data workflows use
-      `tools/publish-data-pr.sh` and the protected PR gate.
+      `tools/ops/publish-data-pr.sh` and the protected PR gate.
 - [ ] No secrets, `.env`, `.dev.vars`, preview credentials or generated
       test output were committed.
 - [ ] New writes are not exposed from preview branches; the central

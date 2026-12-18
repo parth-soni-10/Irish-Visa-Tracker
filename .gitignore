@@ -75,3 +75,4 @@ design-audit/
 *.err
 *.tmp.mjs
 /.wrangler/
+lighthouse-comment.md

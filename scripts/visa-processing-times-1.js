@@ -114,7 +114,7 @@
 
       /* ---- trends: the same figures 30 days apart ---- */
       if (Array.isArray(g1) && g1.length) {
-        var g1pts = series(g1, 'Other');
+        var g1pts = series(g1, '1G');
         var g1last = lastOf(g1pts);
         if (g1last) queueObservations.push(g1last[0]);
         var g1then = g1last ? atOrBefore(g1pts, isoMinusDays(g1last[0], 30)) : null;

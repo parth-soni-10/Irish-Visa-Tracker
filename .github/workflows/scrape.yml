@@ -23,6 +23,9 @@ on:
     - cron: '0 8 * * 0,2,5,6' # Dublin Tue, Abu Dhabi Fri, Abuja Sat, Ankara Sun (06:00–08:00 UTC)
     # Beijing has no fixed schedule; whichever run follows a snapshot catches it.
 
+permissions:
+  contents: read
+
 jobs:
   scrape:
     # Scheduled runs never see the input; a dispatch without confirm=run is
@@ -54,27 +57,40 @@ jobs:
         with:
           python-version: '3.11'
 
-      - name: Install dependencies
-        run: pip install -r requirements.txt
-
-      - name: Install OCR dependencies
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y poppler-utils tesseract-ocr tesseract-ocr-eng
-
-      - name: Run scraper
-        id: scrape
-        run: python scraper.py
-
       - name: Set up Node
         uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
         with:
           # tests/db-schema-fresh.test.mjs uses node:sqlite, which Node 20 does not ship.
           # Keep this in step with the version the Tests workflow uses.
           node-version: '22'
+          cache: npm
+          cache-dependency-path: package-lock.json
 
-      - name: Install ingestion dependencies
-        run: npm ci --ignore-scripts
+      - name: Install dependencies
+        # Python, OCR and Node installs are independent. Running them at once
+        # takes the longest one instead of the sum, and the scrape starts sooner.
+        run: |
+          pip install -r requirements.txt &
+          pip_pid=$!
+          # The canvas headers let the share-card build fall back to a source
+          # build when no prebuilt binary matches the runner. Liberation Sans
+          # is the card font: it is metric-compatible with Arial, so a card
+          # drawn here looks like one drawn on a machine that has Arial.
+          sudo apt-get update && sudo apt-get install -y poppler-utils tesseract-ocr tesseract-ocr-eng fonts-liberation libcairo2-dev libpango1.0-dev libjpeg-dev libgif-dev librsvg2-dev &
+          apt_pid=$!
+          npm ci --ignore-scripts &
+          npm_pid=$!
+          wait "$pip_pid"
+          wait "$apt_pid"
+          wait "$npm_pid"
+          # --ignore-scripts leaves canvas without its native binding, and the
+          # share-card step below cannot draw without it. Rebuild that one
+          # package; every other install script stays skipped.
+          npm rebuild canvas
+
+      - name: Run scraper
+        id: scrape
+        run: python scraper.py
 
       - name: Ingest official office decisions
         id: ingest
@@ -82,7 +98,7 @@ jobs:
         # A source that blocked us is recorded as a gap and exits 0; any other
         # failure exits 1 and the final gate turns the run red.
         continue-on-error: true
-        run: node tools/scrape-embassies.mjs
+        run: node tools/data/scrape-embassies.mjs
         env:
           # A challenged source (Dublin) can only be refreshed through an
           # authenticated Save Page Now capture. Without these the scraper
@@ -92,13 +108,41 @@ jobs:
 
       - name: Record per-office ingestion attempts
         if: always()
-        run: node tools/record-attempt.mjs --stream embassies --from-manifest
+        run: node tools/data/record-attempt.mjs --stream embassies --from-manifest
 
       - name: Verify embassy checksums
-        run: node tools/verify-embassy-checksums.mjs
+        run: node tools/qa/verify-embassy-checksums.mjs
 
       - name: Verify Ankara OCR decisions
-        run: node tools/verify-ankara.mjs
+        run: node tools/qa/verify-ankara.mjs
+
+      - name: Record office figure history
+        # One entry per office per day from the validated manifest. This runs
+        # before the page rebuild so /visa-tracking sees the day it just
+        # recorded. The file never backfills earlier days.
+        run: node tools/data/office-figure-history.mjs --write
+
+      - name: Rebuild the office share cards
+        id: cards
+        # The cards are committed PNGs and the deploy serves the committed
+        # files, so a data change without this step left the previous report
+        # date and counts on every share preview. Draw them in the same run
+        # that new data lands. A failure does not stop the rest of the run: the
+        # deploy keeps the last committed cards, and the gate below turns the
+        # run red so the failure is not silent.
+        continue-on-error: true
+        run: npm run social:cards
+
+      - name: Verify the share cards match the served figures
+        # Fails when a card shows a figure the site no longer serves for that
+        # office, and names the office and the figure in the failure line.
+        run: node tools/qa/verify-social-cards.mjs
+
+      - name: Fail when the share cards could not be rebuilt
+        if: always() && steps.cards.outcome != 'success'
+        run: |
+          echo "::error::The office share cards could not be rebuilt, so the deploy keeps the last committed cards. See the 'Rebuild the office share cards' step."
+          exit 1
 
       - name: Rebuild derived pages
         # The pages under status.html, reports/, monthly-report/ and the
@@ -111,15 +155,15 @@ jobs:
         # Runs after freshness.json is rebuilt, so the manifest, office files
         # and freshness agree. A total that fell or a report date that moved
         # backwards aborts here; a bad ingest can never bless itself.
-        run: node tools/verify-data-invariants.mjs --write-baseline
+        run: node tools/qa/verify-data-invariants.mjs --write-baseline
 
       - name: Record anomaly review candidates
         if: always()
-        run: node tools/anomaly-check.mjs --write
+        run: node tools/qa/anomaly-check.mjs --write
 
       - name: Refresh OCR quarantine queue
         if: always()
-        run: node tools/ocr-review.mjs --refresh
+        run: node tools/lib/ocr-review.mjs --refresh
 
       - name: Verify the full site build
         id: build
@@ -141,7 +185,15 @@ jobs:
         # required `test` check exercises the generated output, and this
         # workflow's gates are the data invariants, checksums, source contracts
         # and the build.
-        run: node tools/readme-facts.mjs --write
+        run: node tools/lib/readme-facts.mjs --write
+
+      - name: Back up the stored decision files
+        id: backup
+        # The dated copy lives outside the site output in docs/backups/decisions
+        # and the same run removes copies older than 30 days. The publish below
+        # requires this step, so a failed backup stops the data PR and deploy.
+        if: always() && steps.scrape.outcome == 'success' && steps.build.outcome == 'success'
+        run: node tools/data/decision-backup.mjs --write
 
       - name: Check whether the scrape changed any source data
         id: changed
@@ -149,15 +201,11 @@ jobs:
         # Telemetry and timestamps are not a release. A poll that fetched the
         # same files must not open a data PR just because the run stamped
         # freshness or ingest-attempt files; the 8 December no-op scrape did
-        # exactly that and was rejected. A new decision row, office file or
-        # source artifact is a real publish.
-        run: |
-          if git diff --quiet origin/main -- \
-            data/visa_decisions.json data/embassy-*.json data/source-artifacts; then
-            echo "changed=false" >> "$GITHUB_OUTPUT"
-          else
-            echo "changed=true" >> "$GITHUB_OUTPUT"
-          fi
+        # exactly that and was rejected. A new decision row, office file,
+        # source artifact, daily backup or day's office figure history is a
+        # real publish; the backup and the history are records, not timestamps.
+        # data-changed also sees untracked files, which `git diff` misses.
+        run: node tools/data/data-changed.mjs data/visa_decisions.json 'data/embassy-*.json' data/source-artifacts data/office-figure-history.json docs/backups/decisions >> "$GITHUB_OUTPUT"
 
       - name: Publish data through the protected gate
         id: commit
@@ -167,14 +215,14 @@ jobs:
         # to. Invariants and the build still have to pass, so invalid data or
         # stale derived pages are never committed.
         #
-        # tools/publish-data-pr.sh opens a PR, gets the required Tests gate
+        # tools/ops/publish-data-pr.sh opens a PR, gets the required Tests gate
         # green, merges, and queues the deploy. It is the only writer allowed
         # to update main; direct pushes are rejected by branch protection.
-        if: always() && steps.invariants.outcome == 'success' && steps.build.outcome == 'success' && steps.changed.outputs.changed == 'true'
+        if: always() && steps.invariants.outcome == 'success' && steps.build.outcome == 'success' && steps.backup.outcome == 'success' && steps.changed.outputs.changed == 'true'
         env:
           GH_TOKEN: ${{ secrets.DATA_WRITER_TOKEN || github.token }}
         run: >-
-          bash tools/publish-data-pr.sh
+          bash tools/ops/publish-data-pr.sh
           "data: record $(date -u +%F) official decisions"
 
       # The retention workflow is manual-only, so the daily purge rides this
@@ -189,7 +237,7 @@ jobs:
           RATE_LIMIT_RETENTION_HOURS: ${{ vars.RATE_LIMIT_RETENTION_HOURS }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID || vars.CLOUDFLARE_ACCOUNT_ID }}
-        run: bash tools/retention-purge.sh
+        run: bash tools/ops/retention-purge.sh
 
       - name: Fail when an office could not refresh
         # The commit above deliberately preserves good offices. A source that
@@ -209,12 +257,12 @@ jobs:
             exit 1
           fi
           # First, require all offices to have official status.
-          if node tools/verify-data-invariants.mjs --require-official $page_args; then
+          if node tools/qa/verify-data-invariants.mjs --require-official $page_args; then
             exit 0
           fi
           # If not all official, check for consecutive failure streaks.
           # Allow up to 10 consecutive days of upstream blocks before failing.
-          if node tools/check-consecutive-failures.mjs --threshold=10; then
+          if node tools/qa/check-consecutive-failures.mjs --threshold=10; then
             echo "::warning::Some offices lack official status, but no office exceeds 10 consecutive failure days. Keeping previous snapshots and recording gaps."
             exit 0
           fi
