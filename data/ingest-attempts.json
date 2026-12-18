@@ -48,10 +48,10 @@
   },
   "offices": {
     "embassy-ingest:new-delhi": {
-      "id": "286ed268-72d1-461d-9cc2-6ec9228d1f64",
+      "id": "c295ae2c-c4e6-4a68-8cf1-d4128bffdeed",
       "stream": "embassy-ingest",
       "office": "new-delhi",
-      "attempted_at": "2026-12-18T11:12:30.818Z",
+      "attempted_at": "2026-12-18T13:15:53.406Z",
       "source_url": "https://www.ireland.ie/5459/20261217_NDVO_Visa_Decisions.ods",
       "artifact_sha256": null,
       "parser_version": null,
@@ -67,10 +67,10 @@
       }
     },
     "embassy-ingest:beijing": {
-      "id": "cd3e446d-bc73-4d37-a1c3-9e2717fbc483",
+      "id": "f87ba918-cceb-48ba-b043-a67b1e623f23",
       "stream": "embassy-ingest",
       "office": "beijing",
-      "attempted_at": "2026-12-18T11:12:30.821Z",
+      "attempted_at": "2026-12-18T13:15:53.411Z",
       "source_url": "https://www.ireland.ie/5456/Visa_decision_list_01_Jan_2026_to_15_Dec_2026.ods",
       "artifact_sha256": null,
       "parser_version": null,
@@ -86,10 +86,10 @@
       }
     },
     "embassy-ingest:abu-dhabi": {
-      "id": "f5c45f78-b9e9-465d-8a3b-71e0b8628fbb",
+      "id": "ea988760-cd5f-4cf7-b454-1168a91712a9",
       "stream": "embassy-ingest",
       "office": "abu-dhabi",
-      "attempted_at": "2026-12-18T11:12:30.824Z",
+      "attempted_at": "2026-12-18T13:15:53.414Z",
       "source_url": "https://www.ireland.ie/5461/Decisions_for_period_from_13-12-2026_to_18-12-2026.pdf",
       "artifact_sha256": null,
       "parser_version": null,
@@ -105,10 +105,10 @@
       }
     },
     "embassy-ingest:abuja": {
-      "id": "3e3a082a-bf50-40d4-ba20-d8e9c507da36",
+      "id": "3781af54-7467-4bc2-89dd-6e06acbd7a2d",
       "stream": "embassy-ingest",
       "office": "abuja",
-      "attempted_at": "2026-12-18T11:12:30.826Z",
+      "attempted_at": "2026-12-18T13:15:53.417Z",
       "source_url": "https://www.ireland.ie/5455/Abuja_Visa_Decisions_07_December_to_13_December_2026.pdf",
       "artifact_sha256": null,
       "parser_version": null,
@@ -124,10 +124,10 @@
       }
     },
     "embassy-ingest:ankara": {
-      "id": "e0768ba4-dc62-48ce-8c62-ca46ebf3c095",
+      "id": "32fa9ede-0aca-4fe1-a85d-660903e741e6",
       "stream": "embassy-ingest",
       "office": "ankara",
-      "attempted_at": "2026-12-18T11:12:30.827Z",
+      "attempted_at": "2026-12-18T13:15:53.420Z",
       "source_url": "https://www.ireland.ie/5453/Ankara_Visa_Decisions_05_December_2026_to_13_December_2026.pdf",
       "artifact_sha256": null,
       "parser_version": null,
@@ -143,15 +143,15 @@
       }
     },
     "embassy-ingest:dublin": {
-      "id": "74aabb90-647b-41d3-9397-f43389536dcd",
+      "id": "e04c8fbc-ee65-4d3a-ab5d-7fbc58428c9d",
       "stream": "embassy-ingest",
       "office": "dublin",
-      "attempted_at": "2026-12-18T11:12:30.829Z",
+      "attempted_at": "2026-12-18T13:15:53.424Z",
       "source_url": "https://www.irishimmigration.ie/visa-decisions/",
       "artifact_sha256": null,
       "parser_version": null,
       "outcome": "source_unavailable",
-      "reason": "HTTP 403 for https://www.irishimmigration.ie/visa-decisions/?_cb=1797592344590; headless browser: HTTP 403 Cloudflare challenge for https://www.irishimmigration.ie/visa-decisions/ (cf-mitigated: challenge); the challenge did not clear in 90s.; the Internet Archive has no capture of the page; Save Page Now also failed: Save Page Now job spn2-e695f379b5ef1ed10c1116358744d1c2407e0e1a failed (error:no-request; The target server blocks access to https://www.irishimmigration.ie/visa-decisions/. (HTTP status=403)).",
+      "reason": "HTTP 403 for https://www.irishimmigration.ie/visa-decisions/?_cb=1797599747004; headless browser: HTTP 403 Cloudflare challenge for https://www.irishimmigration.ie/visa-decisions/ (cf-mitigated: challenge); the challenge did not clear in 90s.; the Internet Archive has no capture of the page; Save Page Now also failed: Save Page Now job spn2-e695f379b5ef1ed10c1116358744d1c2407e0e1a failed (error:no-request; The target server blocks access to https://www.irishimmigration.ie/visa-decisions/. (HTTP status=403)).",
       "actor": "parth-soni-10",
       "run_url": null,
       "report_date": "2026-12-09",
