@@ -27,6 +27,7 @@ import { fragmentBody } from './merge-pages.mjs';
 import { distinctReports } from './report-entries.mjs';
 import { HISTORY_START, buildVisaTracking, weekCell, weekLabel } from '../data/visa-tracking.mjs';
 import { OFFICE_SLUGS } from '../../shared/offices.js';
+import { loadDecisionPeriods, buildTrends, buildMyPlaceDataset, MIN_SAMPLE, INSUFFICIENT_MESSAGE } from '../data/decision-periods.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const SITE = SITE_ORIGIN;
@@ -1527,6 +1528,163 @@ function methodologyPage(data) {
   });
 }
 
+function storedPeriodRows(periods) {
+  const byOffice = new Map(periods.map((office) => [office.slug, office]));
+  return OFFICES.map((slug) => byOffice.get(slug)).filter(Boolean).map((office) => {
+    const meta = OFFICE_META[office.slug] || {};
+    const dates = Object.keys(office.exact || {});
+    const range = dates.length === 1
+      ? longDate(dates[0])
+      : dates.length > 1 ? `${longDate(dates[0])} to ${longDate(dates[dates.length - 1])}` : 'No dated rows';
+    return `<tr><th scope="row"><a href="${esc(meta.route || `/${office.slug}-visa-decisions`)}">${esc(office.name)}</a></th><td class="num">${num(office.rows)}</td><td>${esc(range)}</td><td>${esc(office.dateBasisLabel)}</td></tr>`;
+  }).join('\n');
+}
+
+function myPlacePage(periods) {
+  const dataset = buildMyPlaceDataset(periods);
+  const embedded = JSON.stringify(dataset).replace(/</g, '\\u003c').replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029');
+  const options = periods.map((office) => `<option value="${esc(office.slug)}">${esc(office.name)}</option>`).join('');
+  const first = periods[0] || { minDate: '', maxDate: '', name: '' };
+  const body = `    <p class="page-kicker">Historic official decision data</p>
+    <h1>My place: decisions recorded by office and period</h1>
+    <p class="page-meta">Historic data from official published decision files &bull; Not a prediction or advice</p>
+    <p class="page-lede">Choose a visa office and a date, then pick an exact day, the week containing that date, or the month containing that date. The result counts the decision records the stored official files place in that period.</p>
+    <div class="callout" role="note">
+      <p><strong>Application dates are not stored.</strong> The official decision files carry an application number, an outcome and a report or capture date, but no application or submission date. So this page cannot show how many applications submitted in a period have a decision, a share decided, or median days from application to decision. It also cannot say when a specific application will be decided.</p>
+    </div>
+
+    <section id="lookup" aria-labelledby="lookup-title">
+      <h2 id="lookup-title">Check an office and period</h2>
+      <form id="my-place-form" class="mp-form">
+        <div class="mp-field">
+          <label for="mp-office">Visa office</label>
+          <select id="mp-office" name="office" required>${options}</select>
+        </div>
+        <div class="mp-field">
+          <label for="mp-date">Date to check</label>
+          <input id="mp-date" name="date" type="date" required min="${esc(first.minDate)}" max="${esc(first.maxDate)}" value="${esc(first.maxDate)}">
+          <p class="small-note" id="mp-date-hint">Dates stored for the selected office: <span id="mp-range">${esc(first.minDate)} to ${esc(first.maxDate)}</span>.</p>
+        </div>
+        <div class="mp-field">
+          <label for="mp-window">Period window</label>
+          <select id="mp-window" name="window">
+            <option value="exact">Exact date</option>
+            <option value="week">Week containing this date (Monday to Sunday)</option>
+            <option value="month">Month containing this date</option>
+          </select>
+        </div>
+        <button class="btn mp-submit" type="submit">Look up stored decisions</button>
+      </form>
+      <div id="my-place-result" class="mp-result" role="status" aria-live="polite" aria-atomic="true">
+        <p>Choose an office and a date, then select <strong>Look up stored decisions</strong>.</p>
+      </div>
+      <noscript><p class="small-note">This lookup needs JavaScript. The coverage table below lists the stored dates for each office.</p></noscript>
+    </section>
+
+    <section>
+      <h2>What the stored files cover</h2>
+      <p>These are the rows held in the tracker's stored official decision files. A report date is the end of a reporting period or the capture date of a saved copy; it is not the date an application was submitted or necessarily the date an individual decision was made.</p>
+      <div class="table-wrap" role="region" aria-label="Stored decision coverage by office" tabindex="0">
+        <table class="office-table compare-table">
+          <caption>Stored decision rows, date range and date basis by office</caption>
+          <thead><tr><th scope="col">Office</th><th scope="col" class="num">Stored rows</th><th scope="col">Stored date range</th><th scope="col">What the stored date means</th></tr></thead>
+          <tbody>
+${storedPeriodRows(periods)}
+          </tbody>
+        </table>
+      </div>
+      <p class="small-note">A summary is shown only when a period has at least ${num(MIN_SAMPLE)} stored decision records. A smaller period says &ldquo;${esc(INSUFFICIENT_MESSAGE)}&rdquo;. Approved share is approved records divided by all stored records in the period, with its base printed. The counts are historic records, not an approval rate for future applications.</p>
+    </section>
+
+    <section>
+      <h2>How to read this page</h2>
+      <ul class="study-list">
+        <li><strong>Historic only.</strong> This is stored official decision data, not a prediction, guarantee or immigration advice.</li>
+        <li><strong>No application dates.</strong> Share decided and median application-to-decision days cannot be calculated from these files.</li>
+        <li><strong>Report date is not application date.</strong> A row appears under the date the office reported or the saved copy was captured. It does not tell you when that person applied.</li>
+        <li><strong>Snapshot and cumulative files.</strong> New Delhi, Beijing and Dublin publish cumulative or snapshot lists, so their rows describe a file rather than a month of decisions made.</li>
+      </ul>
+      <p class="page-nav"><a href="/decision-time-trends">Decision time trends and the missing date</a> &middot; <a href="/decisions-by-office">Decisions by office and month</a> &middot; <a href="/monthly-report">Monthly report</a> &middot; <a href="/methodology">Methodology</a></p>
+    </section>
+    <script type="application/json" id="my-place-data">${embedded}</script>`;
+  const route = '/my-place';
+  return shell({
+    route,
+    title: 'My Place: Irish Visa Decisions by Office and Period | Tracker',
+    description: 'Historic Irish visa decision counts by office and date, week or month from stored official files. No application dates are stored; not advice.',
+    body,
+    jsonLd: {
+      '@context': 'https://schema.org',
+      '@type': 'WebPage',
+      name: 'My place: decisions recorded by office and period',
+      description: 'Historic official decision counts by office and period. Application dates are not stored and the page is not a prediction.',
+      url: `${SITE}${route}`,
+      inLanguage: 'en',
+      isPartOf: { '@id': `${SITE}/#website` },
+    },
+    extraScripts: '  <script src="/scripts/my-place.js" defer></script>\n',
+  });
+}
+
+function decisionTimeTrendsPage(periods) {
+  const trends = buildTrends(periods);
+  const qualifiedRows = trends.rows.map((row) => `<tr><th scope="row"><a href="/${esc(row.slug)}-visa-decisions">${esc(row.office)}</a></th><td><time datetime="${esc(row.month)}-01">${esc(row.monthLabel)}</time></td><td class="num">${num(row.total)}</td><td class="num">${num(row.approved)}</td><td class="num">${num(row.refused)}</td><td class="num">${pct(row.approved, row.total)}</td><td>Not available</td></tr>`).join('\n');
+  const thinRows = trends.thin.map((row) => `${esc(row.office)} ${esc(row.monthLabel)} (${num(row.total)} record${row.total === 1 ? '' : 's'})`).join('; ');
+  const thinNote = trends.thin.length
+    ? `<p class="callout"><strong>${esc(INSUFFICIENT_MESSAGE)}.</strong> Months below the ${num(trends.minSample)}-record minimum are left out of the table: ${thinRows}.</p>`
+    : `<p class="small-note">Every office-month currently listed has at least ${num(trends.minSample)} stored records. A thinner month would be left out and named here.</p>`;
+  const body = `    <p class="page-kicker">Decision time &bull; Data limit</p>
+    <h1>Decision time trends by office and month</h1>
+    <p class="page-meta">Official decision files &bull; Not a prediction or advice</p>
+    <p class="page-lede">This page checks what the stored official files can support for decision time. They support counts of outcomes recorded by office and month. They do not support a median number of days from application to decision.</p>
+    <div class="callout" role="note">
+      <p><strong>No application date is stored.</strong> The official files hold an application number, an outcome and a report or capture date. Without an application or submission date, a median application-to-decision time cannot be calculated for any office, month or outcome. No median-days chart is drawn here because any number would be invented.</p>
+    </div>
+
+    <section aria-labelledby="recorded-outcomes-title">
+      <h2 id="recorded-outcomes-title">Outcomes recorded by office and month</h2>
+      <p>Counts below come from the stored official decision rows. Months with fewer than ${num(trends.minSample)} stored records are treated as too thin for a split and are named under the table instead of shown with a share.</p>
+      <div class="table-wrap" role="region" aria-label="Recorded outcomes by office and month" tabindex="0">
+        <table class="office-table compare-table">
+          <caption>Stored decisions per office and month, split approved and refused; median application-to-decision days are not available</caption>
+          <thead><tr><th scope="col">Office</th><th scope="col">Month</th><th scope="col" class="num">Recorded decisions</th><th scope="col" class="num">Approved</th><th scope="col" class="num">Refused</th><th scope="col" class="num">Approved share</th><th scope="col">Median application-to-decision days</th></tr></thead>
+          <tbody>
+${qualifiedRows || '<tr><td colspan="7">No month has enough stored records yet.</td></tr>'}
+          </tbody>
+        </table>
+      </div>
+      ${thinNote}
+      <p class="small-note">Approved share is approved records divided by all recorded decisions in that office-month. The count is the base. Snapshot and cumulative files (New Delhi, Beijing and Dublin) describe a stored file or saved copy, not a month of decisions made, and rows should not be read as an application-level monthly flow.</p>
+    </section>
+
+    <section>
+      <h2>How this complements the monthly comparison</h2>
+      <ul class="study-list">
+        <li><strong>Monthly office comparison.</strong> The <a href="/monthly-report">monthly report</a> compares dated decision counts and offices by month. Its wait figure is the time from a list date to the tracker first reading that list, not an application wait.</li>
+        <li><strong>Office-month detail.</strong> <a href="/decisions-by-office">Decisions by office and month</a> holds the full office-by-office table and its small-group rule.</li>
+        <li><strong>My place lookup.</strong> <a href="/my-place">My place</a> looks up the stored records for one office and a day, week or month.</li>
+        <li><strong>What would unblock median days.</strong> An official file that linked each decision to an application or submission date would be needed. The tracker cannot add that date from the existing rows.</li>
+      </ul>
+      <p class="page-nav"><a href="/my-place">My place lookup</a> &middot; <a href="/decisions-by-office">Decisions by office and month</a> &middot; <a href="/monthly-report">Monthly report</a> &middot; <a href="/methodology">Methodology</a> &middot; <a href="/data">Open data</a></p>
+    </section>`;
+  const route = '/decision-time-trends';
+  return shell({
+    route,
+    title: 'Irish Visa Decision Time Trends by Office and Month | Tracker',
+    description: 'Official Irish visa decisions by office and month, split approved and refused. Application dates are missing, so median decision days cannot be shown.',
+    body,
+    jsonLd: {
+      '@context': 'https://schema.org',
+      '@type': 'WebPage',
+      name: 'Decision time trends by office and month',
+      description: 'Recorded outcome counts by office and month. Median application-to-decision days cannot be calculated because application dates are not stored.',
+      url: `${SITE}${route}`,
+      inLanguage: 'en',
+      isPartOf: { '@id': `${SITE}/#website` },
+    },
+  });
+}
+
 function appendSitemap(distDir, additions) {
   const file = path.join(distDir, 'sitemap.xml');
   if (!fs.existsSync(file)) return 0;
@@ -1557,9 +1715,12 @@ export function buildGrowthPages(options = {}) {
   const outDir = writeSource ? assetsRoot : distDir;
   const only = options.only ? new Set(options.only) : null;
   const data = loadGrowthData(assetsRoot);
+  const periods = loadDecisionPeriods(assetsRoot);
   const archives = buildDateArchives(data);
   const pages = {
     'check.html': checkPage(),
+    'my-place.html': myPlacePage(periods),
+    'decision-time-trends.html': decisionTimeTrendsPage(periods),
     'decisions.html': decisionsIndexPage(data, archives),
     'irish-visa-decision-dates-2026.html': irishVisaDecisionDates2026Page(data, archives),
     'how-to-read-irish-visa-decision-list.html': howToReadPage(data),
