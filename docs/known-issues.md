@@ -34,7 +34,7 @@ the [contact form](https://irishvisaupdatetracker.pages.dev/contact).
   error.
 - Ankara rows are OCR-extracted from a scanned PDF; the tracker compares them
   with the report dates but OCR can still misread a number.
-- Community timelines are self-selected and are shown only above a minimum
+- Community wait times are self-selected and are shown only above a minimum
   sample. They are anecdotes, not a representative sample.
 
 ## Search and alerts

@@ -4408,7 +4408,7 @@
 
             // Alerts are the first thing in the tab: Telegram opens the bot
             // handoff, browser push uses an application already in the local
-            // watchlist. Feedback and timeline sharing live on /contact now.
+            // watchlist. Feedback lives on /contact and community wait times live on /wait-times.
             // Minimum time the 1G timeline "Submitting…" state stays visible -
             // on a fast connection the fetch can resolve in a few ms, which
             // would flash the success card before the label was ever readable.

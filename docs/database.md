@@ -48,7 +48,7 @@ contains seeded submissions; never copy its rows into production.
 Created by migration 1: `submissions`, `wait_times`, `embassy_config`,
 `visa_type_rules`, `vac_transit_rules`, `rate_limits`, `conversion_events`,
 `prediction_feedback`, `client_errors`. Migrations 2 and 3 add
-the funnel columns and the community-timeline link to `prediction_feedback`.
+the funnel columns and the verified-source link field on `prediction_feedback`.
 Migration 6 creates the Telegram and feedback tables. `schema_migrations` is
 created by the runner.
 

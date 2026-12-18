@@ -34,8 +34,8 @@ claim that a review has happened.
 4. **Analytics.** The site uses Cloudflare Web Analytics and a privacy-light
    conversion event with a fixed vocabulary, no cookie and an in-memory session
    key. Does this need a consent banner in Ireland/the EU?
-5. **User-provided timelines.** A community timeline is an anecdote, not a
-   statistical sample, and is labelled as such. What moderation or takedown
+5. **User-provided wait times.** A community wait time on `/wait-times` is an anecdote,
+   not a statistical sample, and is labelled as such. What moderation or takedown
    wording should accompany it?
 6. **Third-party links.** The site links to official offices, VFS Global and the
    Ombudsman. Is the current "external link" disclaimer sufficient?

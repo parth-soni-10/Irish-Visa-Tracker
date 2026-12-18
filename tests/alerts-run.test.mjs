@@ -120,6 +120,14 @@ test("rejects a wrong cron secret (+2 more)", async () => {
 })();
 });
 
+test("a query-string cron secret is rejected", async () => {
+  const response = await handleAlertsRun(
+    new Request('https://tracker.test/api/alerts/run?secret=' + encodeURIComponent(SECRET), { method: 'POST' }),
+    { ALERTS_CRON_SECRET: SECRET, DB: stubDB() }
+  );
+  assert.equal(response.status, 401);
+});
+
 test("preferred hour and timezone gate the digest window (+2 more)", async () => {
   await (async () => {
   const lastSent = "2026-11-16T09:00:00Z";

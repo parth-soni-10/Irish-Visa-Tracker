@@ -3,6 +3,7 @@ import { ensureSchema } from '../data/db-schema.js';
 export { ensureSchema };
 import { NOT_ACCEPTABLE_MARKDOWN, markdownResponse, negotiate, notFoundMarkdown } from '../content/_agent-docs.js';
 import { INLINE_STYLE_SHA256S } from '../http/_csp-inline-style.js';
+import { readJsonBody } from '../http/_json-body.js';
 import { OFFICE_SLUGS } from '../../../shared/offices.js';
 
 export const FORM_NAMES = new Set(["suggestions", "corrections", "feedback"]);
@@ -14,9 +15,8 @@ export const CORRECTION_ISSUES = new Set(["wrong_decision", "missing_row", "wron
 export const FEEDBACK_TOPICS = new Set(["suggestion", "complaint"]);
 // One reply-address rule for every form that accepts an optional email.
 export const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
-// Read-only feed for the nightly community sync. Deliberately narrow: only the
-// three timeline form names are ever returned, never `suggestions`, which holds
-// a visitor's name and free text.
+// Telegram bot start and webhook routes. The webhook is authenticated with the
+// Telegram secret token before any update is handled.
 export const TELEGRAM_PATHS = new Set(["/api/telegram/start", "/api/telegram/webhook"]);
 export const TELEGRAM_LINK_STATUS_PATH = "/api/telegram/link/status";
 export const PREDICT_PATH = "/api/predict";
@@ -249,14 +249,9 @@ export function addSecurityHeaders(response) {
 }
 
 export async function handleCspReport(request) {
-  const length = Number(request.headers.get("content-length") || 0);
-  if (length > 16 * 1024) return new Response(null, { status: 413 });
-  let payload = null;
-  try {
-    payload = await request.json();
-  } catch {
-    payload = null;
-  }
+  const parsed = await readJsonBody(request, 16 * 1024);
+  if (parsed.tooLarge) return new Response(null, { status: 413 });
+  const payload = parsed.invalid ? null : parsed.body;
   const entry = (payload && (payload["csp-report"] || (Array.isArray(payload) ? payload[0] : payload))) || {};
   const documentPath = (() => {
     try { return new URL(String(entry["document-uri"] || "")).pathname.slice(0, 200); } catch { return ""; }

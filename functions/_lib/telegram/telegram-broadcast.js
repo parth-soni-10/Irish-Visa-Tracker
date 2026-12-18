@@ -13,6 +13,7 @@
 
 import { ensureTelegramSchema, isTelegramConfigured, sendTelegramChannel } from './telegram.js';
 import { buildOfficialFeed } from '../content/official-feed.js';
+import { authorizedCron } from '../http/cron-secret.js';
 
 const DEFAULT_BASE = 'https://irishvisaupdatetracker.pages.dev';
 const BATCH_SIZE = 8;
@@ -22,11 +23,6 @@ function json(body, status = 200) {
     status,
     headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' }
   });
-}
-
-function suppliedSecret(request) {
-  const url = new URL(request.url);
-  return request.headers.get('X-Cron-Secret') || url.searchParams.get('secret') || '';
 }
 
 
@@ -98,7 +94,7 @@ export async function handleTelegramBroadcast(request, env) {
   if (request.method !== 'POST') return json({ error: 'Method not allowed' }, 405);
   const expected = env.ALERTS_CRON_SECRET || env.SCRAPER_CRON_SECRET;
   if (!expected) return json({ error: 'Broadcast secret is not configured' }, 503);
-  if (suppliedSecret(request) !== expected) return json({ error: 'Invalid or missing cron secret' }, 401);
+  if (!authorizedCron(request, env)) return json({ error: 'Invalid or missing cron secret' }, 401);
   if (!env.DB) return json({ error: 'Database not configured' }, 503);
   if (!isTelegramConfigured(env) || !String(env.TELEGRAM_CHANNEL_ID || '').trim()) {
     return json({ ok: true, skipped: 'telegram_channel_not_configured', seeded: 0, sent: 0 });
