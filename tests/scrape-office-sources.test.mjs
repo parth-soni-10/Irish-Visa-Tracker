@@ -832,7 +832,7 @@ function browserFixture({ status = 403, headers = { 'cf-mitigated': 'challenge',
   const page = {
     goto: async () => ({
       status: () => status,
-      headers,
+      headers: () => headers,
     }),
     evaluate: async () => {
       const snapshot = snapshots[Math.min(index, snapshots.length - 1)];

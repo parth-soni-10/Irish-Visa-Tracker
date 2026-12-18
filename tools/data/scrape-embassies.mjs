@@ -279,12 +279,17 @@ export async function renderPageWithBrowser(pageUrl, options = {}) {
     const status = Number(response && typeof response.status === 'function' ? response.status() : 0) || 0;
     const header = (name) => {
       try {
-        if (response && response.headers && typeof response.headers[name] === 'string') {
-          return response.headers[name];
+        if (!response || !response.headers) return null;
+        // Playwright exposes response.headers() as a method; some wrappers use
+        // a plain object or the Web Headers interface.
+        if (typeof response.headers === 'function') {
+          const values = response.headers();
+          return values && typeof values[name] === 'string' ? values[name] : null;
         }
-        if (response && response.headers && typeof response.headers.get === 'function') {
+        if (typeof response.headers.get === 'function') {
           return response.headers.get(name);
         }
+        return typeof response.headers[name] === 'string' ? response.headers[name] : null;
       } catch {
         // a response without readable headers is treated as having none
       }
