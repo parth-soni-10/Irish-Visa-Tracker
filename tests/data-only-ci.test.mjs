@@ -97,3 +97,13 @@ test('code-only checks skip a data-only change but still run on code changes', (
     }
   }
 });
+
+test('the clean-build gate allows the clock-driven freshness data and the status page rendered from it', () => {
+  const config = load('test.yml');
+  const steps = config.jobs['build-clean'].steps || [];
+  const gate = steps.find((step) => /Fail if the build changed tracked files/.test(String(step.name || '')));
+  assert.ok(gate, 'the clean-build gate step is missing');
+  const run = String(gate.run || '');
+  assert.match(run, /grep -v '\^ M data\/freshness\.json\$'/, 'freshness.json stays allowed');
+  assert.match(run, /grep -v '\^ M status\.html\$'/, 'status.html stays allowed because it is rendered from freshness.json');
+});
