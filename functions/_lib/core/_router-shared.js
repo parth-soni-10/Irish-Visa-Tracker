@@ -115,6 +115,8 @@ export const LEGACY_REDIRECTS = new Map([
   ["/seasonal/autumn-intake.html", "/seasonal#autumn-intake"],
   ["/seasonal/holiday-season", "/seasonal#holiday-season"],
   ["/seasonal/holiday-season.html", "/seasonal#holiday-season"],
+  ["/decision-time-trends", "/monthly-report"],
+  ["/decision-time-trends.html", "/monthly-report"],
 ]);
 
 // The dashboard's data files are written by the GitHub Actions job

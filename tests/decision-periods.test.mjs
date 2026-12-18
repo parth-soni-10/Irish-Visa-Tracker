@@ -10,7 +10,6 @@ import {
   INSUFFICIENT_MESSAGE,
   aggregateRows,
   buildMyPlaceDataset,
-  buildTrends,
   isIsoDate,
   loadDecisionPeriods,
   lookupPeriod,
@@ -88,28 +87,6 @@ test('small samples stay insufficient while a full sample carries its base', () 
   assert.equal(full.approved + full.refused, full.total);
 });
 
-test('monthly trends split approved and refused, keep thin months out and never fabricate a median', () => {
-  const offices = [{
-    slug: 'abuja',
-    name: 'Abuja',
-    month: {
-      '2026-11': { total: 60, approved: 40, refused: 20 },
-      '2026-12': { total: 49, approved: 30, refused: 19 },
-    },
-  }];
-  const trends = buildTrends(offices);
-  assert.equal(trends.rows.length, 1);
-  assert.equal(trends.rows[0].month, '2026-11');
-  assert.equal(trends.rows[0].approved, 40);
-  assert.equal(trends.rows[0].refused, 20);
-  assert.equal(trends.rows[0].medianDays, null);
-  assert.ok(Math.abs(trends.rows[0].approvedShare - 66.666) < 0.01);
-  assert.equal(trends.thin.length, 1);
-  assert.equal(trends.thin[0].month, '2026-12');
-  assert.equal(trends.thin[0].total, 49);
-  assert.equal(Object.hasOwn(trends.thin[0], 'approvedShare'), false);
-});
-
 test('the client lookup resolves exact, week and month keys and gates small samples', () => {
   const myPlace = client();
   const aggregates = aggregateRows([
@@ -140,7 +117,7 @@ test('the client lookup resolves exact, week and month keys and gates small samp
   assert.match(empty, /Choose an office and a valid date/);
 });
 
-test('the client result states the missing application date instead of inventing share decided or days', () => {
+test('the client result shows stored counts and approved share without median or share-decided text', () => {
   const myPlace = client();
   const rows = [];
   for (let i = 0; i < MIN_SAMPLE; i += 1) rows.push({ date: '2026-12-18', decision: i < 40 ? 'Approved' : 'Refused' });
@@ -156,12 +133,13 @@ test('the client result states the missing application date instead of inventing
   }]);
   const html = myPlace.buildResultMarkup(data, { office: 'dublin', mode: 'exact', date: '2026-12-18' });
   assert.match(html, /50 stored decision records|50/);
+  assert.match(html, /Approved/);
+  assert.match(html, /Refused/);
   assert.match(html, /Approved share/);
   assert.match(html, /80\.0%/);
-  assert.match(html, /Share of applications decided/);
-  assert.match(html, /Not available: official files do not store application or submission dates/);
-  assert.match(html, /Median days from application to decision/);
-  assert.match(html, /Not calculated: no application date is stored/);
+  assert.doesNotMatch(html, /median/i);
+  assert.doesNotMatch(html, /share of applications decided/i);
+  assert.doesNotMatch(html, /share decided/i);
   assert.match(html, /not a prediction or advice/i);
   assert.match(html, /cannot say when a specific application will be decided/);
 });

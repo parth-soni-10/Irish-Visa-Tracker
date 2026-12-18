@@ -129,7 +129,6 @@ export function buildLastmodMap(assetsRoot = ROOT) {
       '/reports',
       '/irish-visa-decision-dates-2026',
       '/my-place',
-      '/decision-time-trends',
       '/page-index',
       '/decisions-by-office',
     ]) {

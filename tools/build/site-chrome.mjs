@@ -174,7 +174,6 @@ export const PAGES = [
   { file: 'page-index.html', route: '/page-index', current: null, skip: 'content' },
   { file: 'decisions-by-office.html', route: '/decisions-by-office', current: null, skip: 'content' },
   { file: 'my-place.html', route: '/my-place', current: null, skip: 'content' },
-  { file: 'decision-time-trends.html', route: '/decision-time-trends', current: null, skip: 'content' },
   { file: 'about.html', route: '/about', current: '/about', skip: 'content' },
   { file: 'data.html', route: '/data', current: null, skip: 'content' },
   // The study serves on its own URL; the /data#study anchor is the merged copy.
