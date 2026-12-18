@@ -1,33 +1,31 @@
 {
-  "generated_at": "2026-12-15T03:55:09.496Z",
-  "attempted_at": "2026-12-15T03:55:09.497Z",
+  "generated_at": "2026-12-18T14:09:28.086Z",
+  "attempted_at": "2026-12-18T14:09:28.086Z",
   "outcome": "success",
   "baseline_missing": [],
   "violations": [],
-  "blocked": [],
+  "blocked": [
+    "dublin: page unavailable (HTTP 403; HTTP 403)"
+  ],
   "source_fallbacks": [],
   "content_changes": [
     "new-delhi: sha256",
-    "new-delhi: bytes 468749 -> 489863",
-    "new-delhi: rows 44632 -> 46579",
+    "new-delhi: bytes 468749 -> 499395",
+    "new-delhi: rows 44632 -> 47477",
     "beijing: sha256",
-    "beijing: bytes 163406 -> 168017",
-    "beijing: rows 14826 -> 15239",
-    "dublin: content type parameters text/html -> text/html; charset=UTF-8",
-    "dublin: sha256",
-    "dublin: bytes 2144591 -> 1740288",
-    "dublin: rows 4475 -> 10",
+    "beijing: bytes 163406 -> 168212",
+    "beijing: rows 14826 -> 15268",
     "abu-dhabi: sha256",
-    "abu-dhabi: bytes 102431 -> 111342",
-    "abu-dhabi: rows 182 -> 222",
+    "abu-dhabi: bytes 102431 -> 123398",
+    "abu-dhabi: rows 182 -> 268",
     "abuja: sha256",
     "abuja: bytes 24544 -> 40260",
     "abuja: rows 216 -> 420",
     "ankara: sha256",
-    "ankara: bytes 539131 -> 412241",
-    "ankara: rows 174 -> 132"
+    "ankara: bytes 539131 -> 355499",
+    "ankara: rows 174 -> 110"
   ],
-  "offices": 6,
+  "offices": 5,
   "accepted_at": "2026-12-03T15:13:53.868Z",
   "baseline_accepted": true
 }
