@@ -362,9 +362,6 @@ export const json = (body, status = 200) => {
   return addSecurityHeaders(new Response(JSON.stringify(body), { status, headers }));
 };
 
-/** Serve the timeline rows the sync job reads. No credential: the same rows are
- *  committed to a public data file, so this exposes nothing the pipeline does
- *  not already publish. */
 /** Fetch a negotiated HTML document, falling back to its .html file if the
  *  assets layer does not resolve the clean URL itself. */
 export async function fetchDocument(env, request, document) {

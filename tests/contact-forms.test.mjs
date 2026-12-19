@@ -50,6 +50,20 @@ test('the retired timeline form and its client branch are gone', () => {
   assert.doesNotMatch(script, /timeline-form|validateTimeline|timeline has been shared/i);
 });
 
+test('router and notifier comments do not describe the removed timeline API', () => {
+  for (const file of [
+    'functions/[[path]].js',
+    'functions/_lib/core/_router.js',
+    'functions/_lib/core/_router-shared.js',
+    'functions/_lib/telegram/feedback-notify.js'
+  ]) {
+    const source = fs.readFileSync(path.join(ROOT, file), 'utf8');
+    assert.doesNotMatch(source, /\/api\/community-submissions/, file);
+    assert.doesNotMatch(source, /Serve the timeline rows the sync job reads/, file);
+    assert.doesNotMatch(source, /Timeline rows are deliberately excluded/, file);
+  }
+});
+
 test('form validation accepts each live form with valid fields', () => {
   assert.equal(invalidField('feedback', {
     name: 'Aoife',
