@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-18T14:21:34.697Z",
+  "generated_at": "2026-12-19T13:54:53.532Z",
   "offices": [
     {
       "slug": "new-delhi",
@@ -343,8 +343,8 @@
       "report_date": "2026-12-18",
       "as_of": "2026-12-18",
       "fetched_at": "2026-12-18T14:21:29.934Z",
-      "status": "official",
-      "note": "Human-saved copy of https://www.irishimmigration.ie/visa-decisions/, captured 2026-12-18T14:21:29.934Z; no live request was made.",
+      "status": "error",
+      "note": "HTTP 403 for https://www.irishimmigration.ie/visa-decisions/?_cb=1797688485479; headless browser: HTTP 403 Cloudflare challenge for https://www.irishimmigration.ie/visa-decisions/ (cf-mitigated: challenge); the challenge did not clear in 90s.; the Internet Archive has no capture of the page; Save Page Now also failed: Save Page Now job spn2-e695f379b5ef1ed10c1116358744d1c2407e0e1a failed (error:no-request; The target server blocks access to https://www.irishimmigration.ie/visa-decisions/. (HTTP status=403)).",
       "capture_mode": "saved-page",
       "decisions": 5577,
       "archive_decisions": 7245,
