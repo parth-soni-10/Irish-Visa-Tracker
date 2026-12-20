@@ -21,7 +21,7 @@ the [contact form](https://irishvisaupdatetracker.pages.dev/contact).
   by a day or more; the status page marks it overdue rather than inventing one.
 - **Beijing** publishes irregular snapshots. A repeated snapshot is not a new
   file.
-- **New Delhi** publishes a cumulative file on weekdays. A row can be observed
+- **New Delhi** publishes a cumulative file on Tuesdays and Thursdays. A row can be observed
   by the tracker before the next official file contains it; the result card
   labels that as a tracker observation.
 
@@ -34,7 +34,7 @@ the [contact form](https://irishvisaupdatetracker.pages.dev/contact).
   error.
 - Ankara rows are OCR-extracted from a scanned PDF; the tracker compares them
   with the report dates but OCR can still misread a number.
-- Community timelines are self-selected and are shown only above a minimum
+- Community wait times are self-selected and are shown only above a minimum
   sample. They are anecdotes, not a representative sample.
 
 ## Search and alerts

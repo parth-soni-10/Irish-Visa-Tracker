@@ -95,6 +95,23 @@ test("digest rejects a wrong cron secret (+2 more)", async () => {
 })();
 });
 
+test('a query-string cron secret is rejected by preview and send', async () => {
+  const preview = await handleReports(
+    new Request('https://tracker.test/api/digest/preview?month=2026-10&secret=right', { method: 'GET' }),
+    { DB: stubDB(), SCRAPER_CRON_SECRET: 'right' }
+  );
+  assert.equal(preview.status, 401);
+  const send = await handleReports(
+    new Request('https://tracker.test/api/digest/send?secret=right', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ month: '2026-10' })
+    }),
+    { DB: stubDB(), SCRAPER_CRON_SECRET: 'right' }
+  );
+  assert.equal(send.status, 401);
+});
+
 test("digest accepts the alerts cron secret when the scraper secret is unset", async () => {
   await (async () => {
   const response = await handleReports(previewRequest('alerts-only'), {

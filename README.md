@@ -1,6 +1,6 @@
 # Irish Visa Decision Tracker
 
-A public, unofficial tracker for Irish visa decisions, with a searchable archive, community processing timelines, local watchlists, reports and anonymous alerts.
+A public, unofficial tracker for Irish visa decisions, with a searchable archive, community wait times, local watchlists, reports and anonymous alerts.
 
 **Live:** https://irishvisaupdatetracker.pages.dev
 
@@ -10,9 +10,9 @@ A public, unofficial tracker for Irish visa decisions, with a searchable archive
 
 - **New Delhi, Beijing, Abu Dhabi, Abuja, Ankara and Dublin** official decision publications.
 <!-- data-facts:start -->
-- **63,343 latest-report rows** across the six offices; the dated archives contain **75,601 rows**.
-- New Delhi’s daily tracker contains **47,477 decisions plus 62 dated placeholders** (47,539 tracker rows).
-- Weekly PDF offices keep their historical report dates: Abu Dhabi has 14 dated reports, Abuja 31 and Ankara 9.
+- **68,956 latest-report rows** across the six offices; the dated archives contain **78,266 rows**.
+- New Delhi’s daily tracker contains **47,477 decisions plus 64 dated placeholders** (47,541 tracker rows).
+- Weekly PDF offices keep their historical report dates: Abu Dhabi has 15 dated reports, Abuja 31 and Ankara 9.
 <!-- data-facts:end -->
 - Only official public files are ingested. A missing official file is left as a gap, never filled with inferred decisions.
 
@@ -30,7 +30,7 @@ The Abuja **31 August–6 September 2026** report, long listed as missing, was r
   and surface name.
 - The monthly report announced as one Telegram channel post, with no address to collect or verify.
 - Document checklist, public analytics and a transparent decision-time baseline.
-- A model card with a minimum-sample calibration gate and anonymous finished-application feedback verified against shared community wait times; the synthetic-data ML tree is paused until it can beat the baseline on real outcomes.
+- A model card with a minimum-sample calibration gate and an `/accuracy` page that compares the transparent baseline with anonymous community wait times; the retired calibration feedback form is closed, and the synthetic-data ML tree is paused until it can beat the baseline on real outcomes.
 - A public RSS/JSON feed of new official office files, optional Telegram channel announcements, a rolling all-office webcal subscription at `/api/calendar/offices.ics` with explicit expected and published events, and a source-linked correction ledger at `/corrections` with a structured error-report form.
 - Agent-facing HTML/Markdown negotiation, `/llms.txt`, sitemap and accessible trust pages.
 
@@ -49,7 +49,7 @@ The tracker sends no email. The monthly report is announced as one post in the T
 
 ```bash
 npm ci
-python -m pytest test_scraper.py test_track_1g.py test_permits.py test_timelines.py -q
+python -m pytest test_scraper.py test_track_1g.py test_permits.py -q
 node --test tests/*.test.mjs
 python tools/qa/check_html_scripts.py
 node tools/qa/check-js-syntax.mjs
@@ -125,6 +125,6 @@ The native iOS/Android app is **deferred**. The supported mobile product is the 
 ## Notes
 
 - Unofficial; always confirm a decision on the official source.
-- Community timelines are submissions, not official decisions.
+- Community wait times are submissions, not official decisions.
 - A run that finds no new publication fails loudly.
 - Each successful scrape copies the stored decision files to `docs/backups/decisions/<date>/` and keeps 30 days. To restore one, run `node tools/data/restore-decisions.mjs --from docs/backups/decisions/<date> --to .`. The script checks every file against the manifest hash.

@@ -369,6 +369,12 @@
       return;
     }
 
+    const today = new Date().toISOString().slice(0, 10);
+    if (data.appliedDate > data.decidedDate || data.decidedDate > today) {
+      setStatus(statusEl, 'Enter real dates: the decision cannot be before the application date or in the future.', true);
+      return;
+    }
+
     if (sharedToday(data.office)) {
       setStatus(statusEl, shareLimitText(data.office), true);
       return;
@@ -432,6 +438,11 @@
   }
 
   document.addEventListener('DOMContentLoaded', () => {
+    const today = new Date().toISOString().slice(0, 10);
+    ['wt-applied', 'wt-decided'].forEach((id) => {
+      const input = document.getElementById(id);
+      if (input) input.max = today;
+    });
     loadStats();
 
     document.getElementById('wt-applied').addEventListener('change', calcDays);

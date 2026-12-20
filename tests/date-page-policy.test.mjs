@@ -62,9 +62,9 @@ test('the date page policy covers the three dated page families only', () => {
   }
 });
 
-test('the sitemap holds no dated page and still lists the 57 real pages', () => {
+test('the sitemap holds no dated page and still lists the 58 real pages', () => {
   const rootRoutes = sitemapRoutes(read('sitemap.xml'));
-  assert.equal(rootRoutes.length, 57, 'sitemap.xml URL count');
+  assert.equal(rootRoutes.length, 58, 'sitemap.xml URL count');
   for (const route of rootRoutes) {
     assert.equal(isDatePage(route), false, `${route} is a dated page in sitemap.xml`);
   }
@@ -89,7 +89,7 @@ test('the sitemap holds no dated page and still lists the 57 real pages', () => 
       assert.equal(isDatePage(route), false, `${route} is a dated page in ${child}`);
     }
   }
-  assert.equal(total, 57, 'sitemap index URL count');
+  assert.equal(total, 58, 'sitemap index URL count');
 });
 
 test('every dated page exists, is reachable by a real link, and carries noindex, follow', () => {
@@ -106,7 +106,9 @@ test('every dated page exists, is reachable by a real link, and carries noindex,
   // takes the count from 131 to 132. The 17 December 2026 New Delhi report
   // (/reports/new-delhi/2026-12-17) and its decision view
   // (/decisions/2026-12-17) take the count from 132 to 134.
-  assert.equal(pages.length, 134, 'dated page file count');
+  // The 18 December 2026 office updates added three dated pages, taking the
+  // count from 134 to 137.
+  assert.equal(pages.length, 137, 'dated page file count');
   assert.ok(fs.existsSync(DIST), 'run npm run build first');
   for (const [route, relative] of pages) {
     const html = read(relative);

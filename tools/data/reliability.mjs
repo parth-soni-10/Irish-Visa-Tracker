@@ -3,7 +3,7 @@
  * Shared reliability state for every data stream.
  *
  * The six embassy offices already have freshness.json and a cadence-aware
- * dead-man. Stamp 1G, employment permits and community timelines do not. This
+ * dead-man. Stamp 1G and employment permits do not. This
  * module adds one model for those streams, plus an append-only attempt ledger
  * and a small SLO summary so a stopped workflow is distinguishable from a
  * source that was read successfully but had no new file.

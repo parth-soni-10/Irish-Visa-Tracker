@@ -1,6 +1,5 @@
 // Office page search metadata. Both the checked-in page generator and the
 // build-time injector read this map so the title/description do not drift.
-import { refusalFigure } from './office-refusal.mjs';
 
 export const OFFICE_SEO = {
   'new-delhi': {
@@ -61,28 +60,28 @@ export function fullDate(value) {
 }
 
 /**
- * Office, the phrase people type ("visa decision list"), the real count and the
- * newest published date. Every office title stays under 60 characters; the
- * longest (New Delhi) is 56 with the current 46,384-row file.
+ * Office search title: the query wording people type ("Ireland visa decisions
+ * + office"), the real published count and the newest report date. The day
+ * and month keep every title within 60 characters; the full year is in the
+ * matching description with the phrase "Irish visa decision list" and the
+ * "Not an approval rate" warning.
  */
 export function officeTitle(slug, latest = '', decisions = 0, refused = null) {
-  const entry = OFFICE_SEO[slug] || { title: 'Irish visa decision list' };
-  const date = compactDate(latest);
+  const entry = OFFICE_SEO[slug] || { place: 'Ireland' };
+  const date = compactDate(latest).replace(/ \d{4}$/, '');
   const count = Number(decisions);
-  if (Number.isFinite(count) && count > 0 && refused !== null && refused !== undefined) {
-    const refusal = refusalFigure({ slug, decisions: count, refused, latest });
-    return `${entry.title} — ${refusal.title}`;
-  }
+  const lead = `Ireland visa decisions ${entry.place || 'Ireland'}`;
   if (date && Number.isFinite(count) && count > 0) {
-    return `${entry.title} — ${count.toLocaleString('en-IE')}, ${date}`;
+    return `${lead}: ${count.toLocaleString('en-IE')} decisions, ${date}`;
   }
-  return date ? `${entry.title} — ${date}` : entry.title;
+  return date ? `${lead}: ${date}` : lead;
 }
 
 /**
  * What the newest published list holds, its date and its limit, in one
- * description under 160 characters. It states the office's own refusal rate
- * and keeps the warning that this is not an approval rate.
+ * description under 160 characters. It leads with the office query, keeps the
+ * phrase "Irish visa decision list" and keeps the warning that this is not an
+ * approval rate.
  */
 export function officeDescription(slug, latest = '', decisions = 0, approved = 0, refused = 0) {
   const entry = OFFICE_SEO[slug] || { description: 'Published Irish visa decisions.' };
@@ -91,11 +90,7 @@ export function officeDescription(slug, latest = '', decisions = 0, approved = 0
   if (!date || !Number.isFinite(count) || count <= 0) return entry.description;
   const approvedCount = Number(approved) || 0;
   const refusedCount = Number(refused) || 0;
-  const refusal = refusalFigure({ slug, decisions: count, refused: refusedCount, latest });
-  const base = `The ${entry.place || 'office'} Irish visa decision list is dated ${date}: ` +
-    `${count.toLocaleString('en-IE')} decisions, ${approvedCount.toLocaleString('en-IE')} approved and ` +
-    `${refusedCount.toLocaleString('en-IE')} refused`;
-  return refusal.firm
-    ? `${base} (${refusal.rateText}). Not an approval rate.`
-    : `${base}. Too few for a refusal rate. Not an approval rate.`;
+  return `Ireland visa decisions ${entry.place || 'Ireland'}: ` +
+    `${count.toLocaleString('en-IE')} decisions, ${approvedCount.toLocaleString('en-IE')} approved, ` +
+    `${refusedCount.toLocaleString('en-IE')} refused in the ${date} Irish visa decision list. Not an approval rate.`;
 }

@@ -309,10 +309,9 @@ time {
   font-family: var(--bp-font-display);
   font-size: 14px;
   font-weight: 600;
-  letter-spacing: 0.005em;
+  letter-spacing: 0;
   line-height: 1.1;
   text-decoration: none;
-  text-transform: uppercase;
   white-space: nowrap;
 }
 .sitebar .brand {
@@ -591,18 +590,17 @@ time {
   margin: 0;
   color: var(--bp-cover-muted);
   font-family: var(--bp-font-mono);
-  font-size: 10.5px;
+  font-size: 12px;
   line-height: 1.55;
 }
 .sitebar-footer-title {
   margin: 0 0 13px;
   color: var(--bp-cover-ink);
   font-family: var(--bp-font-mono);
-  font-size: 10.5px;
+  font-size: 12px;
   font-weight: 400;
-  letter-spacing: 0.025em;
+  letter-spacing: 0;
   line-height: 1.4;
-  text-transform: uppercase;
 }
 .sitebar-footer-bottom {
   display: flex;
@@ -616,7 +614,7 @@ time {
   border-top: 1px solid var(--bp-cover-rule);
   color: var(--bp-cover-muted);
   font-family: var(--bp-font-mono);
-  font-size: 10px;
+  font-size: 12px;
   line-height: 1.5;
 }
 .sitebar-footer-bottom p {
@@ -2129,8 +2127,7 @@ main.wrap .office-table tbody tr:nth-child(even) > * { background: var(--bp-pape
   font-family: var(--bp-font-display);
   font-size: 14px;
   font-weight: 600;
-  letter-spacing: 0.01em;
-  text-transform: uppercase;
+  letter-spacing: 0;
 }
 #visa-dash .bp-home-cover .landing-search .btn:hover {
   background: var(--bp-cover-2);
@@ -2232,7 +2229,7 @@ main.wrap .office-table tbody tr:nth-child(even) > * { background: var(--bp-pape
   text-align: left;
 }
 #visa-dash .bp-home-cover .landing-freshness.is-warn {
-  color: var(--bp-pending);
+  color: var(--bp-cover-muted);
 }
 
 /* The three tracker entries become one register, with the visa lead block
@@ -2266,7 +2263,12 @@ main.wrap .office-table tbody tr:nth-child(even) > * { background: var(--bp-pape
   box-shadow: none;
   text-align: left;
   cursor: pointer;
-  transition: background-color 180ms ease;
+  /* No background transition on load. The visa card's blue background lives
+     in the deferred index-extras.css, so animating the change from transparent
+     made the nightly axe audit sample a half-faded card and report four
+     false colour-contrast failures. The resting and hover colours are the
+     same; only the fade is gone. */
+  transition: none;
 }
 #visa-dash .tracker-card:last-child {
   border-right: 0;
@@ -2322,7 +2324,7 @@ main.wrap .office-table tbody tr:nth-child(even) > * { background: var(--bp-pape
 #visa-dash .tracker-card.permits .tracker-meta {
   color: var(--bp-muted);
   font-family: var(--bp-font-mono);
-  font-size: 10.5px;
+  font-size: 12px;
   line-height: 1.5;
 }
 #visa-dash .tracker-cta,
@@ -2331,12 +2333,11 @@ main.wrap .office-table tbody tr:nth-child(even) > * { background: var(--bp-pape
   margin-top: 7px;
   color: var(--bp-ink);
   font-family: var(--bp-font-mono);
-  font-size: 10.5px;
+  font-size: 12px;
   font-weight: 500;
   line-height: 1.4;
   text-decoration: underline;
   text-underline-offset: 0.18em;
-  text-transform: uppercase;
 }
 #visa-dash .tracker-card[data-tracker='visa'] .tracker-title,
 #visa-dash .tracker-card[data-tracker='visa'] .tracker-cta {
@@ -2417,7 +2418,7 @@ main.wrap .office-table tbody tr:nth-child(even) > * { background: var(--bp-pape
   padding-top: 2px;
   color: var(--bp-muted);
   font-family: var(--bp-font-mono);
-  font-size: 10px;
+  font-size: 12px;
   line-height: 1.4;
 }
 #visa-dash .landing-guides a:hover,
@@ -2431,8 +2432,7 @@ main.wrap .office-table tbody tr:nth-child(even) > * { background: var(--bp-pape
   font-size: 16px;
   font-weight: 600;
   line-height: 1.1;
-  letter-spacing: 0.004em;
-  text-transform: uppercase;
+  letter-spacing: 0;
 }
 #visa-dash .landing-guides span {
   margin-top: 4px;
@@ -2459,8 +2459,7 @@ main.wrap .office-table tbody tr:nth-child(even) > * { background: var(--bp-pape
   color: var(--bp-cover-ink);
   font-family: var(--bp-font-display);
   font-weight: 600;
-  letter-spacing: 0.005em;
-  text-transform: uppercase;
+  letter-spacing: 0;
 }
 #visa-dash .landing-alert-line a {
   color: var(--bp-cover-ink);
@@ -2500,21 +2499,20 @@ main.wrap .office-table tbody tr:nth-child(even) > * { background: var(--bp-pape
   margin: 4px 0 0;
   color: var(--bp-muted);
   font-family: var(--bp-font-mono);
-  font-size: 10.5px;
+  font-size: 12px;
   line-height: 1.55;
 }
 #visa-dash .landing-overview-head > a {
   flex: 0 0 auto;
   color: var(--bp-ink);
   font-family: var(--bp-font-mono);
-  font-size: 10.5px;
-  text-transform: uppercase;
+  font-size: 12px;
   text-underline-offset: 0.18em;
 }
 #visa-dash .landing-overview-foot {
   margin: 12px 0 0;
   color: var(--bp-muted);
-  font-size: 11.5px;
+  font-size: 12px;
   line-height: 1.55;
 }
 #visa-dash .landing-overview-foot a {
@@ -2532,7 +2530,7 @@ main.wrap .office-table tbody tr:nth-child(even) > * { background: var(--bp-pape
   border-top: 1px solid var(--bp-rule);
   color: var(--bp-muted);
   font-family: var(--bp-font-mono);
-  font-size: 10px;
+  font-size: 12px;
   line-height: 1.55;
   text-align: left;
 }
@@ -2598,12 +2596,11 @@ main.wrap .office-table tbody tr:nth-child(even) > * { background: var(--bp-pape
   font-family: var(--bp-font-display);
   font-size: 14px;
   font-weight: 600;
-  text-transform: uppercase;
 }
 .latest-official-report time {
   color: var(--bp-muted);
   font-family: var(--bp-font-mono);
-  font-size: 10.5px;
+  font-size: 12px;
 }
 .latest-official-report:hover time {
   text-decoration: underline;
@@ -2657,25 +2654,24 @@ main.wrap .office-table tbody tr:nth-child(even) > * { background: var(--bp-pape
   font-size: 15px;
   font-weight: 600;
   line-height: 1.05;
-  text-transform: uppercase;
 }
 .office-directory-list span {
   display: block;
   color: var(--bp-muted);
-  font-size: 11px;
+  font-size: 12px;
   line-height: 1.45;
 }
 .office-directory-list .office-directory-stat {
   margin-top: 7px;
   color: var(--bp-muted);
   font-family: var(--bp-font-mono);
-  font-size: 10px;
+  font-size: 12px;
 }
 .office-directory-list .office-directory-warning,
 .latest-official-warning {
   color: var(--bp-pending);
   font-family: var(--bp-font-mono);
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 600;
 }
 .office-directory-list .office-directory-warning {
@@ -3469,7 +3465,7 @@ main.wrap .story-summary {
     margin-top: 8px;
   }
   #visa-dash .landing-overview-head .note2 {
-    font-size: 10px;
+    font-size: 12px;
   }
   #visa-dash .table-wrap .landing-recent-table {
     table-layout: fixed;
@@ -3965,8 +3961,8 @@ body.home-page #visa-dash .bp-home-copy {
   max-width: 920px;
 }
 body.home-page #visa-dash .bp-home-cover h1 {
-  max-width: 18ch;
-  font-size: clamp(2.9rem, 5vw, 5rem);
+  max-width: 22ch;
+  font-size: clamp(2.6rem, 4.6vw, 4.4rem);
   line-height: 0.95;
   letter-spacing: -0.03em;
 }
@@ -3985,9 +3981,8 @@ body.home-page .bp-search-label {
   font-family: var(--bp-font-mono);
   font-size: 12px;
   font-weight: 500;
-  letter-spacing: 0.07em;
+  letter-spacing: 0;
   line-height: 1.4;
-  text-transform: uppercase;
 }
 body.home-page #visa-dash .bp-home-cover .landing-search {
   grid-template-columns: minmax(0, 1fr) 196px auto;
@@ -4046,10 +4041,8 @@ body.home-page #visa-dash .bp-home-cover .landing-freshness {
   white-space: normal;
 }
 body.home-page #visa-dash .bp-home-cover .landing-freshness.is-warn {
-  padding-left: 10px;
-  border-left: 3px solid color-mix(in oklab, var(--bp-pending) 45%, var(--bp-cover-ink));
-  color: var(--bp-cover-ink);
-  font-weight: 600;
+  color: var(--bp-cover-muted);
+  font-weight: 400;
 }
 body.home-page #visa-dash .bp-home-cover .landing-freshness::before {
   content: '';
@@ -4062,7 +4055,7 @@ body.home-page #visa-dash .bp-home-cover .landing-freshness::before {
   vertical-align: 1px;
 }
 body.home-page #visa-dash .bp-home-cover .landing-freshness.is-warn::before {
-  background: var(--bp-pending);
+  background: var(--bp-cover-muted);
 }
 
 @media (max-width: 760px) {
@@ -4767,7 +4760,7 @@ body #visa-dash .site-freshness {
   margin: 0 0 0 auto;
   color: var(--bp-cover-muted);
   font-family: var(--bp-font-mono);
-  font-size: 11px;
+  font-size: 12px;
   line-height: 1.2;
   letter-spacing: 0.04em;
   text-transform: uppercase;
@@ -4845,7 +4838,7 @@ body #visa-dash .site-freshness {
 .iv-stamp time { color: var(--bp-ink-soft); font-weight: 600; }
 .iv-stamp-label {
   color: var(--bp-ink-soft);
-  font-size: 10.5px;
+  font-size: 12px;
   font-weight: 600;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -4889,7 +4882,7 @@ body #visa-dash .site-freshness {
     min-height: 56px;
     padding: 6px 2px;
     color: var(--bp-ink-soft);
-    font: 500 11.5px/1.2 var(--bp-font-body);
+    font: 500 12px/1.2 var(--bp-font-body);
     text-align: center;
     text-decoration: none;
   }
@@ -5247,24 +5240,24 @@ html[data-theme='dark'] #visa-dash .results-table time {
 }
 
 @media (max-width: 360px) {
-  .sitebar .brand { gap: 6px; font-size: 11px; }
-  .sitebar .brand span { font-size: 11px; letter-spacing: -0.03em; white-space: nowrap; }
+  .sitebar .brand { gap: 6px; font-size: 12px; }
+  .sitebar .brand span { font-size: 12px; letter-spacing: 0; white-space: nowrap; }
   .sitebar .brand img { width: 18px; height: 18px; }
-  .sitebar-date { font-size: 10px; gap: 4px; }
+  .sitebar-date { font-size: 12px; gap: 4px; }
   .sitebar-menu > summary { padding: 8px 9px; }
 }
 
 /* These selectors are more specific than the older mobile brand rule, which
    can arrive in the deferred sheet after the inline first-paint rules. */
 @media (max-width: 360px) {
-  html .sitebar .brand { gap: 6px; font-size: 11px; }
+  html .sitebar .brand { gap: 6px; font-size: 12px; }
   html .sitebar .brand span {
-    font-size: 11px;
-    letter-spacing: -0.03em;
+    font-size: 12px;
+    letter-spacing: 0;
     white-space: nowrap;
   }
   html .sitebar .brand img { width: 18px; height: 18px; }
-  html .sitebar-date { font-size: 10px; gap: 4px; }
+  html .sitebar-date { font-size: 12px; gap: 4px; }
   html .sitebar-menu > summary { padding: 8px 9px; }
 }
 

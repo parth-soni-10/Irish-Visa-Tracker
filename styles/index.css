@@ -1082,7 +1082,7 @@
             text-decoration-thickness: 1px;
             text-underline-offset: 2px;
         }
-        #visa-dash .landing-freshness.is-warn { color: var(--amber-text); }
+        #visa-dash .landing-freshness.is-warn { color: var(--ink-muted); font-weight: 400; }
         #visa-dash .landing-search {
             display: flex;
             gap: 8px;
@@ -1430,10 +1430,9 @@
     #visa-dash .case-watch-kicker {
         margin: 0 0 4px;
         color: var(--green-deep);
-        font-size: 11px;
+        font-size: 12px;
         font-weight: 700;
-        letter-spacing: 0.12em;
-        text-transform: uppercase;
+        letter-spacing: 0;
     }
     #visa-dash .case-watch h2 { margin: 0 0 6px; font-size: 18px; color: var(--ink); }
     #visa-dash .case-watch h2:focus { outline: none; }
@@ -1466,7 +1465,7 @@
         border-color: var(--green);
     }
     #visa-dash .case-watch-actions .btn { min-height: 44px; white-space: nowrap; }
-    #visa-dash .case-watch-privacy { grid-column: 1 / -1; margin: 0; color: var(--ink-muted); font-size: 11.5px; line-height: 1.5; }
+    #visa-dash .case-watch-privacy { grid-column: 1 / -1; margin: 0; color: var(--ink-muted); font-size: 12px; line-height: 1.5; }
     #visa-dash .case-watch-status { grid-column: 1 / -1; margin: 0; min-height: 1.2em; }
     #visa-dash .case-watch-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
     #visa-dash .case-watch-top h3 { margin: 0; color: var(--ink); font-size: 15px; }
@@ -1524,7 +1523,7 @@
     #visa-dash .case-watch-note { display: block; margin-top: 3px; color: var(--ink-muted); font-size: 11.5px; font-weight: 400; line-height: 1.45; }
     #visa-dash .case-watch-note a { color: inherit; text-decoration: underline; }
     #visa-dash .case-watch-disclaimer { margin: 14px 0 0; padding-top: 10px; border-top: 1px solid var(--border); color: var(--ink-soft); font-size: 12px; line-height: 1.5; }
-    #visa-dash .case-watch-privacy { margin: 6px 0 0; color: var(--ink-muted); font-size: 11px; }
+    #visa-dash .case-watch-privacy { margin: 6px 0 0; color: var(--ink-muted); font-size: 12px; }
     #visa-dash .case-watch-loading { margin: 0; color: var(--ink-soft); font-size: 12.5px; }
     @media (max-width: 980px) {
         #visa-dash .case-watch-form { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -2142,13 +2141,12 @@
 }
 #visa-dash .home-today p { margin: 0; }
 #visa-dash .home-today p + p { margin-top: 4px; }
-#visa-dash .home-today-label {
-    font-size: 10.5px;
-    font-weight: 700;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: var(--ink-soft);
-}
+    #visa-dash .home-today-label {
+        font-size: 12px;
+        font-weight: 600;
+        letter-spacing: 0;
+        color: var(--ink-soft);
+    }
 #visa-dash .home-today .static-freshness { color: var(--ink-soft); }
 @media (max-width: 760px) {
     #visa-dash .home-today { font-size: 13px; }
@@ -2676,6 +2674,65 @@
     #visa-dash .lookup-result-actions .btn { width: 100%; }
     #visa-dash .lookup-result-more,
     #visa-dash .lookup-result-more > summary { width: 100%; }
+}
+
+/* Office pins on the homepage directory. Pins keep an office first in the
+   list and stay in this browser only. */
+.office-directory-list li { position: relative; }
+.office-directory-list li .office-pin {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 0;
+  padding: 2px 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--bp-ink-soft);
+  font: inherit;
+  font-size: 12px;
+  line-height: 1.3;
+  cursor: pointer;
+}
+.office-directory-list li .office-pin::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  flex: 0 0 auto;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+  background: transparent;
+}
+.office-directory-list li .office-pin:hover,
+.office-directory-list li .office-pin:focus-visible {
+  color: var(--bp-ink);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.office-directory-list li .office-pin:focus-visible {
+  outline: 2px solid var(--bp-ink);
+  outline-offset: 2px;
+}
+.office-directory-list li .office-pin[aria-pressed="true"] {
+  color: var(--bp-ink);
+  font-weight: 600;
+}
+.office-directory-list li .office-pin[aria-pressed="true"]::before {
+  background: currentColor;
+}
+.office-directory-list li.is-pinned {
+  background: var(--bp-wash);
+  box-shadow: inset 3px 0 0 var(--bp-ink);
+}
+.office-directory-list li.is-pinned a { padding-right: 92px; }
+.office-directory-list li .office-pin { max-width: calc(100% - 20px); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.office-pin-note { color: var(--bp-muted); }
+@media (max-width: 760px) {
+  .office-directory-list li .office-pin { min-height: 36px; padding: 6px 0; }
 }
 
 /* ===== Compact search-first tabs ===== */
