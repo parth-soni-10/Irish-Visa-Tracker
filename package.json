@@ -73,7 +73,7 @@
     "zenodo:bundle": "node tools/data/zenodo-bundle.mjs --write --tar"
   },
   "dependencies": {
-    "canvas": "^3.2.3",
+    "canvas": "^3.2.5",
     "cheerio": "^1.2.0",
     "pdf-parse": "^2.4.5",
     "pdf-poppler": "^0.2.3",
