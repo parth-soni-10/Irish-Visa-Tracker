@@ -1,7 +1,7 @@
 # New Delhi runbook
 
 Source: <https://www.ireland.ie/en/india/newdelhi/services/visas/processing-times-and-decisions/> (ODS, cumulative).
-Schedule: weekday mornings; see `data/embassy-config.json`.
+Schedule: Tuesday and Thursday mornings; see `embassy-config.json` and the official office page.
 
 ## Check
 

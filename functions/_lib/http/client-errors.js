@@ -7,6 +7,8 @@
  * deploy without turning it into a shadow analytics log.
  */
 
+import { readJsonBody } from './_json-body.js';
+
 const KINDS = new Set([
   'script_error',
   'unhandled_rejection',
@@ -34,14 +36,10 @@ export async function handleClientError(request, env) {
   if (request.method !== 'POST') return json({ error: 'Method not allowed' }, 405);
   if (!env.DB) return json({ error: 'Database not configured' }, 503);
 
-  let body;
-  try {
-    const length = Number(request.headers.get('Content-Length') || 0);
-    if (length > MAX_BODY_BYTES) return json({ error: 'Payload too large' }, 413);
-    body = await request.json();
-  } catch {
-    return json({ error: 'Invalid JSON' }, 400);
-  }
+  const parsed = await readJsonBody(request, MAX_BODY_BYTES);
+  if (parsed.tooLarge) return json({ error: 'Payload too large' }, 413);
+  if (parsed.invalid) return json({ error: 'Invalid JSON' }, 400);
+  const body = parsed.body;
 
   if (!body || typeof body !== 'object' || Array.isArray(body)) {
     return json({ error: 'Invalid report' }, 400);

@@ -192,17 +192,36 @@ export function violationsFor(office, config, current, previous, accept = false)
   }
   if (previous) {
     // A reviewed accept may clear a file-type or MIME-type transition; the
-    // row, marker and report-date guards below still have to pass.
-    if (!accept && previous.file_extension && current.file_extension && previous.file_extension !== current.file_extension) {
+    // row, marker and report-date guards below still have to pass. An office
+    // can also declare several accepted extensions when its official page
+    // alternates between equivalent spreadsheet formats (New Delhi .ods and
+    // .xlsx): that transition is content drift, not a structural change.
+    const acceptedExtensions = new Set(
+      (Array.isArray(config.acceptedExtensions) ? config.acceptedExtensions : [])
+        .map((extension) => String(extension || '').toLowerCase())
+        .filter(Boolean),
+    );
+    const extensionChanged = Boolean(
+      previous.file_extension && current.file_extension && previous.file_extension !== current.file_extension,
+    );
+    const acceptedExtensionTransition = extensionChanged
+      && acceptedExtensions.has(String(previous.file_extension).toLowerCase())
+      && acceptedExtensions.has(String(current.file_extension).toLowerCase());
+    if (!accept && extensionChanged && !acceptedExtensionTransition) {
       violations.push(`${office}: file type changed from ${previous.file_extension} to ${current.file_extension}`);
+    } else if (extensionChanged) {
+      changes.push(`${office}: file type ${previous.file_extension} -> ${current.file_extension}`);
     }
-    if (!accept && previous.content_type && current.content_type
-      && mediaType(previous.content_type) !== mediaType(current.content_type)) {
-      violations.push(`${office}: content type changed from ${previous.content_type} to ${current.content_type}`);
-    } else if (previous.content_type && current.content_type
-      && previous.content_type !== current.content_type) {
-      // Same type, different parameters: record it, never fail on it.
-      changes.push(`${office}: content type parameters ${previous.content_type} -> ${current.content_type}`);
+    if (previous.content_type && current.content_type && previous.content_type !== current.content_type) {
+      const typeChanged = mediaType(previous.content_type) !== mediaType(current.content_type);
+      if (typeChanged && !accept && !acceptedExtensionTransition) {
+        violations.push(`${office}: content type changed from ${previous.content_type} to ${current.content_type}`);
+      } else if (typeChanged) {
+        changes.push(`${office}: content type ${previous.content_type} -> ${current.content_type}`);
+      } else {
+        // Same type, different parameters: record it, never fail on it.
+        changes.push(`${office}: content type parameters ${previous.content_type} -> ${current.content_type}`);
+      }
     }
     if (previous.report_date && current.report_date && current.report_date < previous.report_date) {
       violations.push(`${office}: report date moved backwards from ${previous.report_date} to ${current.report_date}`);
@@ -424,6 +443,9 @@ async function main() {
             report_date: shape.report_date,
             min_rows: office.minRows,
             required_markers: office.requiredMarkers || [],
+            ...(Array.isArray(office.acceptedExtensions) && office.acceptedExtensions.length
+              ? { accepted_extensions: office.acceptedExtensions }
+              : {}),
             reviewed_by: reviewBy,
             reviewed_at: new Date().toISOString(),
             review_reason: reviewReason,

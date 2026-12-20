@@ -173,6 +173,7 @@ export const PAGES = [
   ...OFFICES.map((office) => ({ file: `when-will-i-hear-${office.slug}.html`, route: `/when-will-i-hear-${office.slug}`, current: '/#offices', skip: 'content' })),
   { file: 'page-index.html', route: '/page-index', current: null, skip: 'content' },
   { file: 'decisions-by-office.html', route: '/decisions-by-office', current: null, skip: 'content' },
+  { file: 'my-place.html', route: '/my-place', current: null, skip: 'content' },
   { file: 'about.html', route: '/about', current: '/about', skip: 'content' },
   { file: 'data.html', route: '/data', current: null, skip: 'content' },
   // The study serves on its own URL; the /data#study anchor is the merged copy.

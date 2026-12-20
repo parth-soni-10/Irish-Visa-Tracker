@@ -214,7 +214,7 @@ node tools/qa/check-data-publish.mjs --now=2026-12-14T18:17:00Z \
 ## Failed cron runs
 
 `.github/workflows/cron-failure-alerts.yml` listens for failed runs of the
-scraper, alerts, digest, exports, ML retraining, community timeline, Stamp 1G
+scraper, alerts, digest, exports, ML retraining, community waits, Stamp 1G
 and permit workflows, whatever triggered them (schedule, workflow_dispatch or
 push). It records the workflow name, conclusion, trigger and run URL in a
 GitHub issue, one open issue per workflow, commented on for each later failure,

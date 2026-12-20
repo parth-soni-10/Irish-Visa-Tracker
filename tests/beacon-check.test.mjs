@@ -1,7 +1,11 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
 import { beaconPolicy, beaconVerdict, cloudflareBeaconCount, fetchBeacon, hasCloudflareBeacon } from '../tools/qa/beacon-check.mjs';
+import { injectCloudflareBeacon } from '../tools/build/deploy-pages.mjs';
 
 test('detects the Pages-injected Web Analytics beacon', () => {
   const html = '<script defer src="https://static.cloudflareinsights.com/beacon.min.js" ' +
@@ -40,6 +44,24 @@ test('fetchBeacon reads the live HTML with a cache-busting probe', async () => {
 test('fetchBeacon fails on a non-OK live response', async () => {
   const fetchImpl = async () => new Response('unavailable', { status: 503 });
   await assert.rejects(() => fetchBeacon('https://example.test', { fetchImpl }), /HTTP 503/);
+});
+
+test('the build adds one manual beacon to HTML pages and never doubles it', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'beacon-inject-'));
+  try {
+    fs.writeFileSync(path.join(dir, 'index.html'), '<html><body><h1>Tracker</h1></body></html>');
+    const first = injectCloudflareBeacon({ distDir: dir });
+    const html = fs.readFileSync(path.join(dir, 'index.html'), 'utf8');
+    assert.equal(first.injected, 1);
+    assert.equal(cloudflareBeaconCount(html), 1);
+    assert.match(html, /data-cf-beacon='\{"token":"02b43b03c45f4ceab8c50b2cd3779ff5"\}'/);
+    const second = injectCloudflareBeacon({ distDir: dir });
+    assert.equal(second.injected, 0);
+    assert.equal(second.present, 1);
+    assert.equal(cloudflareBeaconCount(fs.readFileSync(path.join(dir, 'index.html'), 'utf8')), 1);
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
 });
 
 test('counts beacon tags so a doubled injection is visible', () => {

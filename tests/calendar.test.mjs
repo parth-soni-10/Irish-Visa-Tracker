@@ -13,38 +13,43 @@ import {
 import { loadFreshness } from '../tools/data/freshness.mjs';
 import { NDVO_SOURCE_PAGE } from '../functions/_lib/data/_report-sources.js';
 
-test('calendar uses the next weekday 11:00 IST window before the update', () => {
-  // Monday 16 Nov 2026, 04:00 UTC = 09:30 IST.
-  const window = nextNewDelhiUpdate(new Date('2026-11-16T04:00:00Z'));
-  assert.equal(window.start.toISOString(), '2026-11-16T05:30:00.000Z');
-  assert.equal(window.end.toISOString(), '2026-11-16T06:30:00.000Z');
-});
-
-test('calendar rolls to the next weekday after 11:00 IST and over weekends', () => {
-  // Monday 06:00 UTC = 11:30 IST.
+test('calendar uses the next Tuesday or Thursday 11:00 IST window before the update', () => {
+  // Tuesday 17 Nov 2026, 04:00 UTC = 09:30 IST.
+  const window = nextNewDelhiUpdate(new Date('2026-11-17T04:00:00Z'));
+  assert.equal(window.start.toISOString(), '2026-11-17T05:30:00.000Z');
+  assert.equal(window.end.toISOString(), '2026-11-17T06:30:00.000Z');
+  // Monday 16 Nov 2026 is not a publishing day, so the next is Tuesday.
   assert.equal(
-    nextNewDelhiUpdate(new Date('2026-11-16T06:00:00Z')).start.toISOString(),
+    nextNewDelhiUpdate(new Date('2026-11-16T04:00:00Z')).start.toISOString(),
     '2026-11-17T05:30:00.000Z'
   );
-  // Saturday 08:00 UTC rolls to Monday.
+});
+
+test('calendar rolls to the next Tuesday or Thursday after 11:00 IST', () => {
+  // Tuesday 06:00 UTC = 11:30 IST, so the window rolls to Thursday.
+  assert.equal(
+    nextNewDelhiUpdate(new Date('2026-11-17T06:00:00Z')).start.toISOString(),
+    '2026-11-19T05:30:00.000Z'
+  );
+  // Saturday 08:00 UTC rolls to Tuesday.
   assert.equal(
     nextNewDelhiUpdate(new Date('2026-11-21T08:00:00Z')).start.toISOString(),
-    '2026-11-23T05:30:00.000Z'
+    '2026-11-24T05:30:00.000Z'
   );
 });
 
 test('calendar export is a valid one-event ICS with a caveat', () => {
   const ics = buildNewDelhiCalendar(new Date('2026-11-16T04:00:00Z'));
   assert.match(ics, /^BEGIN:VCALENDAR\r\n/);
-  assert.match(ics, /UID:new-delhi-update-20261116@irishvisaupdatetracker\.pages\.dev/);
-  assert.match(ics, /DTSTART:20261116T053000Z/);
+  assert.match(ics, /UID:new-delhi-update-20261117@irishvisaupdatetracker\.pages\.dev/);
+  assert.match(ics, /DTSTART:20261117T053000Z/);
   assert.match(ics, /SUMMARY:Irish visa update expected/);
   assert.match(ics, /not a guarantee/);
   assert.match(ics, /\r\nEND:VCALENDAR\r\n$/);
 });
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const NOW = new Date('2026-11-16T04:00:00Z');
+const NOW = new Date('2026-11-17T04:00:00Z');
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July',
   'August', 'September', 'October', 'November', 'December'];
 function longDate(value) {
@@ -84,7 +89,7 @@ function report(date) {
 function fixtureReports() {
   return {
     offices: {
-      'new-delhi': [report('2026-11-16'), report('2026-11-13')],
+      'new-delhi': [report('2026-11-17'), report('2026-11-12')],
       beijing: [report('2026-11-16'), report('2026-11-09')],
       dublin: [report('2026-11-10')],
       'abu-dhabi': [report('2026-11-13')],
@@ -140,15 +145,15 @@ test('all-office calendar uses stable expected and published UIDs for all six of
   }
   assert.ok(!expected.some((uid) => uid.startsWith('expected-beijing-')), 'Beijing has no fixed expected window');
   // A report published on an expected date replaces that day's expected event.
-  assert.ok(published.includes('published-new-delhi-20261116@irishvisaupdatetracker.pages.dev'));
+  assert.ok(published.includes('published-new-delhi-20261117@irishvisaupdatetracker.pages.dev'));
   assert.ok(published.includes('published-beijing-20261116@irishvisaupdatetracker.pages.dev'));
-  assert.ok(!expected.includes('expected-new-delhi-20261116@irishvisaupdatetracker.pages.dev'));
+  assert.ok(!expected.includes('expected-new-delhi-20261117@irishvisaupdatetracker.pages.dev'));
   assert.ok(!expected.includes('expected-beijing-20261116@irishvisaupdatetracker.pages.dev'));
 
-  assert.match(ics, /UID:published-new-delhi-20261113@irishvisaupdatetracker\.pages\.dev/);
-  assert.match(ics, /DTSTART;VALUE=DATE:20261113/);
+  assert.match(ics, /UID:published-new-delhi-20261112@irishvisaupdatetracker\.pages\.dev/);
+  assert.match(ics, /DTSTART;VALUE=DATE:20261112/);
   assert.match(ics, /SUMMARY:Published: New Delhi official decisions/);
-  assert.match(ics, /URL:https:\/\/www\.ireland\.ie\/files\/2026-11-13\.pdf/);
+  assert.match(ics, /URL:https:\/\/www\.ireland\.ie\/files\/2026-11-12\.pdf/);
   assert.match(ics, /STATUS:CONFIRMED/);
   assert.match(ics, /X-IRISH-VISA-EVENT:published/);
   assert.match(ics, /SUMMARY:Expected: New Delhi update window/);

@@ -60,6 +60,14 @@ test("announcement names the office, report facts and official source (+2 more)"
 })();
 });
 
+test('a query-string cron secret is rejected', async () => {
+  const response = await handleTelegramBroadcast(
+    new Request('https://tracker.test/api/telegram/broadcast?secret=right', { method: 'POST' }),
+    { ALERTS_CRON_SECRET: 'right', DB: {} }
+  );
+  assert.equal(response.status, 401);
+});
+
 test('a page-only snapshot is announced as an official page', () => {
   const message = buildAnnouncement({
     office_name: 'Dublin',

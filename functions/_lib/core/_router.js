@@ -28,6 +28,7 @@ export { ensureSchema };
 import { checkRateLimit, getClientIp } from '../data/rate-limit.js';
 import { NOTIFIABLE_FORMS, notifyFeedback } from '../telegram/feedback-notify.js';
 import { getDb } from '../data/db-guard.js';
+import { readFormData } from '../http/_json-body.js';
 import { DOCUMENTS, MARKDOWN_ALIASES, NOT_ACCEPTABLE_MARKDOWN, OFFICE_MARKDOWN_PATHS, STATUS_MARKDOWN_PATHS, liveOfficeMarkdown, liveStatusMarkdown, markdownResponse, negotiate } from '../content/_agent-docs.js';
 import { FORM_NAMES, FORM_SUBMISSIONS_PER_HOUR, TELEGRAM_PATHS, TELEGRAM_LINK_STATUS_PATH, PREDICT_PATH, PREDICT_FEEDBACK_PATH, TELEGRAM_BROADCAST_PATH, CALENDAR_PATH, OFFICES_CALENDAR_PATH, LIST_DATES_PATH, OFFICIAL_FEED_PATHS, NEW_LISTS_FEED_PATHS, CHECKLIST_PATH, VFS_APPOINTMENTS_PATH, SEARCH_PATH, ASK_PATH, ALERTS_PATH, CONFIG_PATH, EVENTS_PATH, CLIENT_ERRORS_PATH, CSP_REPORT_PATH, REPORT_PATHS, MAX_BODY, NOT_FOUND_PATHS, LEGACY_REDIRECTS, NO_STORE_ASSETS, PRECOMPRESSED_DATA, setNoStore, setSharedHtmlCache, setHtmlCache, isImmutableAsset, setAssetCache, setStaticCache, contentSecurityPolicy, addSecurityHeaders, handleCspReport, mergeVary, ack, looksLikeSpam, invalidField, rateLimited, submissionId, json, fetchDocument, notFoundResponse, agentDocumentResponse } from './_router-shared.js';
 export { LEGACY_REDIRECTS, contentSecurityPolicy, handleCspReport } from './_router-shared.js';
@@ -82,12 +83,6 @@ async function handleRequest(request, env, ctx) {
   // Health check endpoint (no rate limiting)
   if (pathname === '/api/health' || pathname === '/health') {
     return handleHealthCheck(env, request);
-  }
-
-  // Anonymous community wait-time reports. D1-backed and rate-limited inside
-  // the handler; no personal data is accepted or stored.
-  if (pathname === WAIT_TIMES_PATH || pathname === WAIT_TIMES_JSON_PATH || pathname === WAIT_TIMES_COMPARE_PATH) {
-    return handleWaitTimes(request, env);
   }
 
   // Public browser configuration. Only publishable values belong here; every
@@ -154,9 +149,11 @@ async function handleRequest(request, env, ctx) {
     return listDatesCalendarResponse(env, request);
   }
 
-  // Rate limiting for API endpoints. D1 is the shared counter, so one client
-  // cannot get a fresh budget by landing on another edge isolate.
-  if (pathname.startsWith('/api/')) {
+  // Rate limiting for API endpoints and the wait-times read feed. D1 is the
+  // shared counter, so one client cannot get a fresh budget by landing on
+  // another edge isolate.
+  const isWaitTimesRoute = pathname === WAIT_TIMES_PATH || pathname === WAIT_TIMES_COMPARE_PATH;
+  if (pathname.startsWith('/api/') || pathname === WAIT_TIMES_JSON_PATH) {
     const decision = await checkRateLimit(env, {
       bucket: 'api',
       subject: getClientIp(request),
@@ -172,6 +169,13 @@ async function handleRequest(request, env, ctx) {
         }
       });
     }
+  }
+
+  // Anonymous community wait-time reports. The public reads and comparisons
+  // passed through the shared API limiter above; the write path also keeps its
+  // own per-report budget inside the handler. No personal data is stored.
+  if (isWaitTimesRoute || pathname === WAIT_TIMES_JSON_PATH) {
+    return handleWaitTimes(request, env);
   }
 
   // Conversion funnel. Public, anonymous and deliberately narrow; the global
@@ -284,16 +288,10 @@ async function handleRequest(request, env, ctx) {
     if (!contentType.includes("application/x-www-form-urlencoded")) {
       return json({ error: "Unsupported content type" }, 415);
     }
-    if (Number(request.headers.get("Content-Length") || 0) > MAX_BODY) {
-      return json({ error: "Payload too large" }, 413);
-    }
-
-    let form;
-    try {
-      form = await request.formData();
-    } catch {
-      return json({ error: "Malformed body" }, 400);
-    }
+    const parsedForm = await readFormData(request, MAX_BODY);
+    if (parsedForm.tooLarge) return json({ error: "Payload too large" }, 413);
+    if (parsedForm.invalid) return json({ error: "Malformed body" }, 400);
+    const form = parsedForm.form;
 
     const formName = String(form.get("form-name") || "");
     if (!FORM_NAMES.has(formName)) {
@@ -316,9 +314,8 @@ async function handleRequest(request, env, ctx) {
     // Content spam gets the same quiet ack as the honeypot and records nothing.
     if (looksLikeSpam(fields)) return ack(request);
 
-    // Only the two forms a person writes by hand are rate limited. Timeline
-    // rows are structured, public by design and synced nightly, so a budget
-    // there would only punish someone correcting their own dates.
+    // Both live forms are written by hand, so each keeps a per-form, per-IP
+    // budget in the durable rate-limit table.
     const notifiable = NOTIFIABLE_FORMS.has(formName);
     if (notifiable) {
       const gate = await checkRateLimit(env, {
