@@ -2263,7 +2263,12 @@ main.wrap .office-table tbody tr:nth-child(even) > * { background: var(--bp-pape
   box-shadow: none;
   text-align: left;
   cursor: pointer;
-  transition: background-color 180ms ease;
+  /* No background transition on load. The visa card's blue background lives
+     in the deferred index-extras.css, so animating the change from transparent
+     made the nightly axe audit sample a half-faded card and report four
+     false colour-contrast failures. The resting and hover colours are the
+     same; only the fade is gone. */
+  transition: none;
 }
 #visa-dash .tracker-card:last-child {
   border-right: 0;
