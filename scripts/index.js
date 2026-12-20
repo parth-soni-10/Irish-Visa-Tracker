@@ -1554,32 +1554,23 @@
                 var issues = siteFreshnessIssues();
                 // Name the office. "One office report is stale" made the visitor
                 // open /status to learn which one the very next screen states.
-                var label = 'All six office reports current';
+                var label = 'All six office reports current.';
                 if (issues.length) {
                     var names = issues.map(function(office) { return officeName(office.slug); });
-                    var allOverdue = issues.every(function(office) {
-                        return office.freshness && office.freshness.overdue;
-                    });
-                    // Keep the copy honest for a partial or unknown office: it is
-                    // flagged, not "stale", when it is neither stale nor overdue.
-                    var allStale = issues.every(function(office) {
-                        return office.freshness && office.freshness.stale && !office.freshness.overdue;
-                    });
-                    var words = allOverdue ? 'overdue' : allStale ? 'stale' : 'flagged';
-                    if (names.length === 1) {
-                        label = names[0] + ' report ' + words;
-                    } else if (names.length === 2) {
-                        label = names[0] + ' and ' + names[1] + ' reports ' + words;
-                    } else {
-                        label = names.slice(0, -1).join(', ') + ' and ' + names[names.length - 1] + ' reports ' + words;
-                    }
+                    var who = names.length === 1
+                        ? names[0] + ' report needs attention'
+                        : names.slice(0, -1).join(', ') + ' and ' + names[names.length - 1] + ' reports need attention';
+                    // State the last refresh date and the consequence in one
+                    // plain sentence. The detail stays on /status.
+                    var stamp = document.querySelector('[data-iv-stamp] time[datetime]');
+                    var refreshed = stamp ? lookupFormatDate(stamp.getAttribute('datetime')) : '';
+                    label = who +
+                        (refreshed
+                            ? '; data was last refreshed on ' + refreshed + ', so some recent decisions may be missing.'
+                            : '; some recent decisions may be missing.');
                 }
-                var nd = officeLookupMeta && officeLookupMeta['new-delhi'];
-                var window = nd && nd.freshness ? freshnessWindowText(nd.freshness, 'new-delhi') : '';
                 el.classList.toggle('is-warn', issues.length > 0);
-                el.innerHTML = escapeHtml(label) +
-                    (window ? ' · <strong>' + window + '</strong>' : '') +
-                    ' · <a href="/status">Check data status</a>';
+                el.innerHTML = escapeHtml(label) + ' <a href="/status">Check data status</a>.';
             }
 
             function paintLandingFreshnessUnavailable() {
