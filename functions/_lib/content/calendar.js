@@ -2,7 +2,7 @@
  * Calendar exports: the legacy next-New-Delhi event and the rolling all-office
  * webcal feed.
  *
- * New Delhi publishes on weekdays at about 11:00 IST. This is an expected
+ * New Delhi publishes on Tuesdays and Thursdays at about 11:00 IST. This is an expected
  * window, not a guarantee: public holidays and late files happen. The event is
  * fixed to the IST schedule and exported in UTC so calendar clients do not
  * have to understand the time zone. The all-office feed adds explicit published
@@ -26,13 +26,15 @@ function shiftedDate(now) {
   return new Date(now.getTime() + IST_OFFSET_MINUTES * 60 * 1000);
 }
 
-function isWeekday(day) {
-  return day >= 1 && day <= 5;
+const NEW_DELHI_WEEKDAYS = PUBLICATION_SCHEDULES['new-delhi'].weekdays || [2, 4];
+
+function isNewDelhiPublishingDay(day) {
+  return NEW_DELHI_WEEKDAYS.includes(day);
 }
 
 /**
- * Return the next weekday 11:00 IST window. If today's window has already
- * started, skip to the next weekday. Weekends roll to Monday.
+ * Return the next New Delhi 11:00 IST window. If today's window has already
+ * started, skip to the next publishing day (Tuesday or Thursday).
  */
 export function nextNewDelhiUpdate(now = new Date()) {
   const local = shiftedDate(now);
@@ -41,14 +43,14 @@ export function nextNewDelhiUpdate(now = new Date()) {
   let day = local.getUTCDate();
   let candidate = new Date(Date.UTC(year, month, day, UPDATE_HOUR - 6, UPDATE_MINUTE + 30, 0, 0));
 
-  if (!isWeekday(new Date(Date.UTC(year, month, day)).getUTCDay()) || candidate.getTime() <= now.getTime()) {
+  if (!isNewDelhiPublishingDay(new Date(Date.UTC(year, month, day)).getUTCDay()) || candidate.getTime() <= now.getTime()) {
     do {
       const next = new Date(Date.UTC(year, month, day + 1));
       year = next.getUTCFullYear();
       month = next.getUTCMonth();
       day = next.getUTCDate();
       candidate = new Date(Date.UTC(year, month, day, UPDATE_HOUR - 6, UPDATE_MINUTE + 30, 0, 0));
-    } while (!isWeekday(new Date(Date.UTC(year, month, day)).getUTCDay()));
+    } while (!isNewDelhiPublishingDay(new Date(Date.UTC(year, month, day)).getUTCDay()));
   }
 
   return {
@@ -73,7 +75,7 @@ export function buildNewDelhiCalendar(now = new Date()) {
   const window = nextNewDelhiUpdate(now);
   const dateKey = window.start.toISOString().slice(0, 10).replace(/-/g, '');
   const description = [
-    'The official New Delhi visa decisions file usually appears around 11:00 IST on weekdays.',
+    'The official New Delhi visa decisions file usually appears around 11:00 IST on Tuesdays and Thursdays.',
     'This is an expected update window, not a guarantee. Public holidays and late files can move it.',
     'Check the official source and the tracker after the window.',
     'https://irishvisaupdatetracker.pages.dev/status'
@@ -176,8 +178,13 @@ function nextScheduledWindow(now, schedule) {
   for (let offset = 0; offset < 15; offset += 1) {
     const candidateDate = addUtcDays(today, offset);
     const day = candidateDate.getUTCDay();
-    if (schedule.kind === 'weekday' && schedule.weekday == null && (day === 0 || day === 6)) continue;
-    if (schedule.weekday != null && day !== schedule.weekday) continue;
+    if (schedule.kind === 'weekday' && Array.isArray(schedule.weekdays) && schedule.weekdays.length) {
+      if (!schedule.weekdays.includes(day)) continue;
+    } else if (schedule.kind === 'weekday' && schedule.weekday == null && (day === 0 || day === 6)) {
+      continue;
+    } else if (schedule.weekday != null && day !== schedule.weekday) {
+      continue;
+    }
     const window = windowForDate(candidateDate.toISOString().slice(0, 10), schedule);
     if (window.start.getTime() > now.getTime()) return window;
   }

@@ -16,12 +16,13 @@ export const PUBLICATION_SCHEDULES = Object.freeze({
     name: 'New Delhi',
     kind: 'weekday',
     weekday: null,
+    weekdays: [2, 4],
     intervalDays: 1,
     cadenceDays: 3,
     hourUtc: 5,
     minuteUtc: 30,
     durationMinutes: 60,
-    scheduleLabel: 'weekdays around 11:00 IST (05:30 UTC)',
+    scheduleLabel: 'Tuesdays and Thursdays around 11:00 IST (05:30 UTC)',
   },
   beijing: {
     name: 'Beijing',
@@ -111,6 +112,17 @@ export function nextWeekday(value) {
   return date;
 }
 
+/** Next occurrence of one of the allowed weekdays (0 Sunday ... 6 Saturday) after `value`. */
+export function nextWeekdayIn(value, weekdays) {
+  const allowed = new Set((Array.isArray(weekdays) ? weekdays : []).map(Number));
+  let date = addDays(value, 1);
+  for (let index = 0; date && index < 8; index += 1) {
+    if (allowed.has(weekday(date))) return date;
+    date = addDays(date, 1);
+  }
+  return date;
+}
+
 /** Next occurrence of a weekday (0 Sunday ... 6 Saturday) strictly after `value`. */
 export function nextWeekdayNumber(value, target) {
   let date = addDays(value, 1);
@@ -132,6 +144,7 @@ export function expectedRule(slug) {
   return {
     kind: schedule.kind,
     weekday: schedule.weekday,
+    weekdays: schedule.weekdays || null,
     interval: schedule.intervalDays,
   };
 }
@@ -141,6 +154,9 @@ export function expectedDate(reportDate, slug) {
   const latest = isoDate(reportDate);
   const schedule = scheduleFor(slug);
   if (!latest || !schedule || schedule.kind === 'irregular') return '';
+  if (schedule.kind === 'weekday' && Array.isArray(schedule.weekdays) && schedule.weekdays.length) {
+    return nextWeekdayIn(latest, schedule.weekdays);
+  }
   if (schedule.kind === 'weekday' && schedule.weekday == null) return nextWeekday(latest);
   if (schedule.kind === 'weekday') return nextWeekdayNumber(latest, schedule.weekday);
   return addDays(latest, schedule.intervalDays);

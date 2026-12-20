@@ -3,12 +3,12 @@
   "offices": [
     {
       "office": "new-delhi",
-      "due_at": "2026-12-18T00:00:00.000Z",
-      "overdue": true,
-      "detection_at": "2026-12-18T08:46:40.562Z",
-      "detection_hours": 8.8,
-      "first_success_at": "2026-12-18T08:46:40.562Z",
-      "ingest_hours": 8.8,
+      "due_at": "2026-12-22T00:00:00.000Z",
+      "overdue": false,
+      "detection_at": null,
+      "detection_hours": null,
+      "first_success_at": null,
+      "ingest_hours": null,
       "last_success_at": "2026-12-18T08:46:18.703Z",
       "last_attempt_at": "2026-12-20T09:30:26.226Z"
     },
@@ -105,7 +105,7 @@
     "source": "ingest-ledger.json"
   },
   "summary": {
-    "overdue_offices": 1,
+    "overdue_offices": 0,
     "stalled_streams": 1
   }
 }

@@ -21,7 +21,7 @@ the [contact form](https://irishvisaupdatetracker.pages.dev/contact).
   by a day or more; the status page marks it overdue rather than inventing one.
 - **Beijing** publishes irregular snapshots. A repeated snapshot is not a new
   file.
-- **New Delhi** publishes a cumulative file on weekdays. A row can be observed
+- **New Delhi** publishes a cumulative file on Tuesdays and Thursdays. A row can be observed
   by the tracker before the next official file contains it; the result card
   labels that as a tracker observation.
 

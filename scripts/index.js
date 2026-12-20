@@ -3187,7 +3187,7 @@
             function reportOverdueText(fresh, slug) {
                 if (!fresh) return '';
                 var due = fresh.due_at ? String(fresh.due_at).slice(0, 10) : '';
-                // New Delhi publishes on weekdays, and the visitor's UTC date
+                // New Delhi publishes on Tuesdays and Thursdays, and the visitor's UTC date
                 // can still be the previous day while the office has already
                 // opened. Judge "overdue" in the office's own day.
                 var today = slug === 'new-delhi' || !slug ? lookupNewDelhiToday() : '';
@@ -3913,9 +3913,9 @@
                     '<details class="home-freshness-details"><summary>How to read these dates</summary>' +
                     '<p>Decision date is the date attached to an individual row. For official report rows, Report date is the date of the office file that published it; for tracker observations it is left blank because the row is not in that file. They can differ, especially for weekly reports.</p>' +
                     '<p>The New Delhi row count is the tracker’s searchable history; the latest-file count is what the current official file contains. A cumulative file can add or drop rows between publications, so the two totals are close but not identical.</p>' +
-                    '<p>Next expected New Delhi update: weekdays around <strong>' +
+                    '<p>Next expected New Delhi update: Tuesdays and Thursdays around <strong>' +
                     scheduleTimeNode(NEW_DELHI_UPDATE_HOUR, NEW_DELHI_UPDATE_MINUTE) +
-                    '</strong>. The embassy does not publish on weekends or public holidays. ' +
+                    '</strong>. The embassy does not publish on other days or public holidays. ' +
                     '<a href="/api/calendar/offices.ics">Subscribe to expected windows for all six offices</a>.</p>' +
                     '</details></section>' +
                     '<section class="home-latest" aria-labelledby="home-latest-title">' +

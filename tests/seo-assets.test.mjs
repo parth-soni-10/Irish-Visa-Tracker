@@ -243,7 +243,7 @@ test('the homepage snippet names the newest file date and count', () => {
     `the line names one publication date: ${newestLine}`,
   );
   // The adjacent freshness line must not forecast a fixed date under "Today".
-  assert.match(html, /New Delhi publishes each weekday, around 11:00 IST\./);
+  assert.match(html, /New Delhi publishes each Tuesday and Thursday, around 11:00 IST\./);
   assert.doesNotMatch(html, /Next expected New Delhi update: \d{1,2} [A-Z][a-z]+ \d{4}/);
 });
 

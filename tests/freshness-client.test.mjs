@@ -61,17 +61,18 @@ test("relative age changes at the UTC midnight boundary (+2 more)", async () => 
   const freshness = loadClient();
   const delhi = office({ slug: "new-delhi", name: "New Delhi", report_date: "2026-11-26", cadence_days: 1 });
 
-  assert.equal(freshness.schedule(delhi, new Date("2026-11-27T12:00:00Z")).expected_at, "2026-11-27");
+  assert.equal(freshness.schedule(delhi, new Date("2026-11-27T12:00:00Z")).expected_at, "2026-12-01");
 
-  // 23:30 UTC on Friday is already Saturday in Delhi, so Friday's window closed
-  // without a file. The browser must keep naming 27 November, the same window
-  // the build publishes, instead of rolling the label forward to Monday.
-  const saturday = freshness.schedule(delhi, new Date("2026-11-27T23:30:00Z"));
-  assert.equal(saturday.due_at, "2026-11-27");
-  assert.equal(saturday.overdue, true);
-  const view = freshness.compute(delhi, new Date("2026-11-27T23:30:00Z"));
-  assert.match(view.due_label, /Due since 27 November 2026/);
-  assert.doesNotMatch(view.due_label, /Expected 30 November/);
+  // 23:30 UTC on Tuesday is already Wednesday in Delhi, so Tuesday's window
+  // closed without a file. The browser must keep naming 24 November, the same
+  // window the build publishes, instead of rolling the label forward to Thursday.
+  const prior = office({ slug: "new-delhi", name: "New Delhi", report_date: "2026-11-19", cadence_days: 1 });
+  const wednesday = freshness.schedule(prior, new Date("2026-11-24T23:30:00Z"));
+  assert.equal(wednesday.due_at, "2026-11-24");
+  assert.equal(wednesday.overdue, true);
+  const view = freshness.compute(prior, new Date("2026-11-24T23:30:00Z"));
+  assert.match(view.due_label, /Due since 24 November 2026/);
+  assert.match(view.next_due_label, /Next expected 26 November 2026/);
 })();
   await (async () => {
   const freshness = loadClient();
@@ -107,9 +108,11 @@ test("New Delhi weekend boundaries keep a Friday report expected, not overdue (+
   assert.equal(saturday.overdue, false);
   assert.equal(sunday.overdue, false);
   assert.equal(monday.overdue, false);
-  assert.match(saturday.due_label, /Expected 23 November 2026/);
-  assert.match(sunday.due_label, /Expected 23 November 2026/);
-  assert.equal(tuesday.overdue, true);
+  assert.match(saturday.due_label, /Expected 24 November 2026/);
+  assert.match(sunday.due_label, /Expected 24 November 2026/);
+  assert.equal(tuesday.overdue, false);
+  const thursday = freshness.compute(newDelhi, new Date("2026-11-26T12:00:00Z"));
+  assert.equal(thursday.overdue, true, "a missed Tuesday or Thursday window stays overdue");
 })();
   await (async () => {
   const officeBlock = { getAttribute: () => "abuja", innerHTML: "" };
