@@ -38,7 +38,14 @@ function json(body, status = 200, extra = {}) {
   return new Response(JSON.stringify(body), { status, headers });
 }
 
-function validateSubmission(body) {
+function isIsoDate(value) {
+  const raw = String(value || "");
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(raw)) return false;
+  const date = new Date(raw + "T00:00:00Z");
+  return !Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) === raw;
+}
+
+export function validateSubmission(body) {
   const errors = [];
   const office = String(body.office || "").toLowerCase();
   const visaType = String(body.visaType || "").toLowerCase();
@@ -46,17 +53,25 @@ function validateSubmission(body) {
   const decidedDate = String(body.decidedDate || "").trim();
   const outcome = String(body.outcome || "").toLowerCase();
   const daysWaited = parseInt(body.daysWaited, 10);
+  const today = new Date().toISOString().slice(0, 10);
 
   if (!VALID_OFFICES.includes(office)) errors.push("office must be one of: " + VALID_OFFICES.join(", "));
   if (!VALID_VISA_TYPES.includes(visaType)) errors.push("visaType must be one of: " + VALID_VISA_TYPES.join(", "));
   if (!/^\d{4}-\d{2}-\d{2}$/.test(appliedDate)) errors.push("appliedDate must be YYYY-MM-DD");
+  else if (!isIsoDate(appliedDate)) errors.push("appliedDate must be a real calendar date");
   if (!/^\d{4}-\d{2}-\d{2}$/.test(decidedDate)) errors.push("decidedDate must be YYYY-MM-DD");
+  else if (!isIsoDate(decidedDate)) errors.push("decidedDate must be a real calendar date");
   if (!VALID_OUTCOMES.includes(outcome)) errors.push("outcome must be one of: " + VALID_OUTCOMES.join(", "));
   if (!Number.isInteger(daysWaited) || daysWaited < 0 || daysWaited > 1000) {
     errors.push("daysWaited must be an integer 0-1000");
   }
-  if (appliedDate && decidedDate && decidedDate < appliedDate) {
-    errors.push("decidedDate cannot be before appliedDate");
+  if (isIsoDate(appliedDate) && isIsoDate(decidedDate)) {
+    if (decidedDate < appliedDate) {
+      errors.push("decidedDate cannot be before appliedDate");
+    }
+    if (decidedDate > today) {
+      errors.push("decidedDate cannot be in the future");
+    }
   }
 
   return {
@@ -136,15 +151,16 @@ function aggregateStats(submissions, { office, visaType, since, ownWait } = {}) 
 
 async function loadSubmissions(env) {
   const { results } = await env.DB.prepare(
-    "SELECT fields FROM wait_times ORDER BY id LIMIT ?"
+    "SELECT fields FROM wait_times ORDER BY id DESC LIMIT ?"
   ).bind(MAX_ROWS).all();
-  return (results || []).map((row) => {
+  const rows = (results || []).map((row) => {
     try {
       return JSON.parse(row.fields);
     } catch {
       return null;
     }
   }).filter(Boolean);
+  return rows.reverse();
 }
 
 async function handleGet(request, env) {
@@ -158,7 +174,11 @@ async function handleGet(request, env) {
     const visaType = url.searchParams.get("visaType") || null;
     const since = url.searchParams.get("since") || null;
     const submissions = await loadSubmissions(env);
-    return json({ ok: true, ...aggregateStats(submissions, { office, visaType, since }) });
+    return json(
+      { ok: true, ...aggregateStats(submissions, { office, visaType, since }) },
+      200,
+      { "Cache-Control": "public, max-age=60, stale-while-revalidate=120" }
+    );
   } catch (error) {
     console.error("wait-times read failed:", error);
     return json({ ok: false, error: "Could not read wait times" }, 500);

@@ -11,7 +11,7 @@ test("the homepage answers the query in visible copy and keeps freshness current
   assert.match(html, /What this page answers/);
   assert.match(html, /<strong>Is my number published\?<\/strong>/);
   assert.match(html, /data-freshness-line/);
-  assert.match(html, /New Delhi publishes each weekday/);
+  assert.match(html, /New Delhi publishes each Tuesday and Thursday/);
   assert.doesNotMatch(html, /Next expected New Delhi update/);
   assert.match(html, /Last checked/);
   // The checked-in no-build copy must be durable too, not just the built page.
@@ -35,7 +35,9 @@ test("the homepage answers the query in visible copy and keeps freshness current
   const [script, html] = await Promise.all([read('scripts/index.js'), read('index.html')]);
   const hero = html.match(/<div class="landing-wrap page-title-block" data-landing-hero>([\s\S]*?)<article class="static-fallback"/);
   assert.ok(hero, 'static landing hero is missing');
-  assert.match(hero[1], /<h1 data-home-headline>Ireland visa decisions today, \d{1,2} [A-Z][a-z]+ \d{4}: search all six offices<\/h1>/);
+  assert.match(hero[1], /<h1 data-home-headline>See if your Irish visa decision is published<\/h1>/);
+  assert.match(hero[1], /Search published Irish visa decisions from all six offices, including Dublin and New Delhi/);
+  assert.match(hero[1], /decision dates, employment permit queues and Stamp 1G processing dates/);
   assert.match(hero[1], /id="landing-q"/);
   assert.match(hero[1], /class="home-office-strip" aria-label="Official files by office"/);
   for (const route of ['new-delhi', 'beijing', 'abu-dhabi', 'abuja', 'ankara', 'dublin']) {

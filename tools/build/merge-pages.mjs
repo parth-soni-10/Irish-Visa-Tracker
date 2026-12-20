@@ -97,6 +97,7 @@ export const RETIRED = new Set([
   '/visa-tracking',
   '/find-my-office',
   '/bulk-tools',
+  '/decision-time-trends',
 ]);
 
 const LINK_MAP = [

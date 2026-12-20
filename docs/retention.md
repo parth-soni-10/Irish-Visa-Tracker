@@ -11,9 +11,8 @@ job) is a manual re-run.
 | `rate_limits` | Fixed-window counters | 48 hours | `RATE_LIMIT_RETENTION_HOURS` | The longest window is one hour. |
 | `client_errors` | Fixed failure kind + pathname | 30 days | `CLIENT_ERROR_RETENTION_DAYS` | Debugging window only. |
 
-Never deleted by this job: timeline submissions (they feed the public community
-aggregate), `prediction_feedback`, `wait_times`, `telegram_subscriptions` and
-the official decision files.
+Never deleted by this job: `wait_times` (the public community aggregate),
+`prediction_feedback`, `telegram_subscriptions` and the official decision files.
 
 ## Rules for a new table
 

@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-18T08:46:40.499Z",
+  "generated_at": "2026-12-18T14:21:34.697Z",
   "offices": [
     {
       "slug": "new-delhi",
@@ -24,7 +24,7 @@
       "approved": 39674,
       "refused": 7803,
       "corrections": 0,
-      "added": 247
+      "added": 0
     },
     {
       "slug": "beijing",
@@ -55,17 +55,21 @@
       "slug": "abu-dhabi",
       "name": "Abu Dhabi",
       "source_url": "https://www.ireland.ie/en/uae/abudhabi/services/visas/weekly-decision-reports/",
-      "source_file": "https://www.ireland.ie/5444/Decisions_for_period_from_06-12-2026_to_11-12-2026.pdf",
+      "source_file": "https://www.ireland.ie/5461/Decisions_for_period_from_13-12-2026_to_18-12-2026.pdf",
       "source_name": "Embassy of Ireland, Abu Dhabi",
-      "report_date": "2026-12-11",
-      "as_of": "2026-12-12",
-      "fetched_at": "2026-12-12T08:29:55.031Z",
+      "report_date": "2026-12-18",
+      "as_of": "2026-12-18",
+      "fetched_at": "2026-12-18T11:10:29.325Z",
       "status": "official",
       "note": null,
-      "decisions": 222,
-      "archive_decisions": 3376,
-      "historical_decisions": 3154,
+      "decisions": 268,
+      "archive_decisions": 3644,
+      "historical_decisions": 3376,
       "archive_reports": [
+        {
+          "report_date": "2026-12-18",
+          "decisions": 268
+        },
         {
           "report_date": "2026-12-11",
           "decisions": 222
@@ -123,8 +127,8 @@
           "decisions": 311
         }
       ],
-      "approved": 158,
-      "refused": 64,
+      "approved": 181,
+      "refused": 87,
       "corrections": 0,
       "added": 0
     },
@@ -336,32 +340,33 @@
       "source_url": "https://www.irishimmigration.ie/visa-decisions/",
       "source_file": "https://www.irishimmigration.ie/visa-decisions/",
       "source_name": "Immigration Service Delivery, Dublin Visa Office",
-      "report_date": "2026-12-09",
-      "as_of": "2026-12-09",
-      "fetched_at": "2026-12-09T12:00:33.229Z",
-      "status": "error",
-      "note": "HTTP 403 for https://www.irishimmigration.ie/visa-decisions/?_cb=1797583593049; the Internet Archive has no capture of the page; Save Page Now also failed: Save Page Now refused the capture with HTTP 429.",
-      "decisions": 10,
-      "archive_decisions": 4848,
-      "historical_decisions": 4838,
+      "report_date": "2026-12-18",
+      "as_of": "2026-12-18",
+      "fetched_at": "2026-12-18T14:21:29.934Z",
+      "status": "official",
+      "note": "Human-saved copy of https://www.irishimmigration.ie/visa-decisions/, captured 2026-12-18T14:21:29.934Z; no live request was made.",
+      "capture_mode": "saved-page",
+      "decisions": 5577,
+      "archive_decisions": 7245,
+      "historical_decisions": 1668,
       "archive_reports": [
         {
-          "report_date": "2026-12-09",
-          "decisions": 10
+          "report_date": "2026-12-18",
+          "decisions": 5577
         },
         {
           "report_date": "2026-11-30",
-          "decisions": 4838
+          "decisions": 1668
         }
       ],
-      "approved": 2,
-      "refused": 8,
-      "corrections": 0,
-      "added": 0
+      "approved": 3510,
+      "refused": 2067,
+      "corrections": 1,
+      "added": 2397
     }
   ],
   "dublin_queue": {
-    "as_of": "2026-12-09",
+    "as_of": "2026-12-18",
     "source_url": "https://www.irishimmigration.ie/visa-decisions/",
     "categories": 13
   },

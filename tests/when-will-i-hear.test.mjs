@@ -187,7 +187,8 @@ test('an office with no official average has no window and says so', () => {
   }
   const abujaCount = formatNumber(officeThroughput('abuja', reports.abuja).count);
   assert.ok(read('when-will-i-hear-abuja.html').includes(abujaCount), 'Abuja should show its real four-week count');
-  assert.match(read('when-will-i-hear-dublin.html'), /10/, 'Dublin should show the newest Tuesday count');
+  const dublinCount = formatNumber(officeThroughput('dublin', reports.dublin).count);
+  assert.ok(read('when-will-i-hear-dublin.html').includes(dublinCount), 'Dublin should show the newest Tuesday count');
 });
 
 test('throughput uses the dated reports and never invents a total', () => {

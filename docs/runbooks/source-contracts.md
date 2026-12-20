@@ -12,7 +12,10 @@ node tools/qa/source-contract-probe.mjs --accept --office beijing  # one office 
 `CONTRACT_REVIEWER` and `CONTRACT_REVIEW_REASON` are required for `--accept`; the
 baseline records both, plus `contract_version`, hashes, bytes and row counts.
 A reviewed `--accept` may clear a file-type or MIME-type transition, but the
-row, marker and report-date checks still apply. A blocked office and an office
+row, marker and report-date checks still apply. An office can list
+`acceptedExtensions` in `embassy-config.json` when its official page alternates
+between equivalent formats the same parser reads (New Delhi `.ods` and `.xlsx`);
+that transition is recorded as a content change and does not fail the probe. A blocked office and an office
 that needs OCR are carried forward from the previous baseline rather than
 recorded with missing data. `--office <slug>` limits the rewritten entries to
 that office; all others carry their previous reviewed entries forward. The run
