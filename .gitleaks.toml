@@ -23,4 +23,8 @@ regexes = [
   '''test[-_]?secret''',
   '''abc123''',
   '''not-a-real''',
+  # The Cloudflare Web Analytics site tag is public page metadata, already
+  # documented in docs/core-web-vitals.md. generic-api-key flags it when it
+  # sits beside the beacon's "token" field; it is not a credential.
+  '''02b43b03c45f4ceab8c50b2cd3779ff5''',
 ]
