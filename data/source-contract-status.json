@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-19T13:26:31.300Z",
-  "attempted_at": "2026-12-19T13:26:31.300Z",
+  "generated_at": "2026-12-20T11:48:16.700Z",
+  "attempted_at": "2026-12-20T11:48:16.700Z",
   "outcome": "success",
   "baseline_missing": [],
   "violations": [],
@@ -9,9 +9,6 @@
   ],
   "source_fallbacks": [],
   "content_changes": [
-    "new-delhi: sha256",
-    "new-delhi: bytes 468749 -> 499395",
-    "new-delhi: rows 44632 -> 47477",
     "beijing: sha256",
     "beijing: bytes 163406 -> 168212",
     "beijing: rows 14826 -> 15268",
@@ -26,6 +23,6 @@
     "ankara: rows 174 -> 110"
   ],
   "offices": 5,
-  "accepted_at": "2026-12-03T15:13:53.868Z",
+  "accepted_at": "2026-12-20T11:23:54.494Z",
   "baseline_accepted": true
 }
