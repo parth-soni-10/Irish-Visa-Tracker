@@ -1,25 +1,29 @@
 {
-  "generated_at": "2026-12-03T15:13:53.868Z",
+  "generated_at": "2026-12-20T11:23:54.494Z",
   "contract_version": 1,
-  "reviewed_by": "parth-soni-10",
-  "reviewed_at": "2026-12-03T15:13:53.868Z",
-  "review_reason": "Latest acceptance updated the Beijing source after verifying its 01 Jan-01 Dec 2026 ODS (163,406 bytes, SHA-256 dba488..., 14,826 rows, period ending 01/12/2026); every office entry keeps its own reviewer and reason below.",
+  "reviewed_by": "Parth Soni",
+  "reviewed_at": "2026-12-20T11:23:54.494Z",
+  "review_reason": "Checked official New Delhi page: it alternates between .ods and .xlsx cumulative spreadsheets, both read by the same parser; accepted both formats.",
   "offices": {
     "new-delhi": {
       "page_url": "https://www.ireland.ie/en/india/newdelhi/services/visas/processing-times-and-decisions/",
-      "file_url": "https://www.ireland.ie/5407/20261130_NDVO_Visa_Decisions.ods",
+      "file_url": "https://www.ireland.ie/5459/20261217_NDVO_Visa_Decisions.ods",
       "page_status": 200,
       "content_type": "application/vnd.oasis.opendocument.spreadsheet",
       "file_extension": ".ods",
-      "bytes": 468749,
-      "sha256": "27b2e79f132c6ede41983ef3d994c76015c5911b7c025206482641401618bc94",
-      "rows": 44632,
-      "report_date": "2026-11-30",
+      "bytes": 499395,
+      "sha256": "e11a50974d90d3d101e921d148422f5f22d3733621274ed8c217b7e7a18291a3",
+      "rows": 47477,
+      "report_date": "2026-12-17",
       "min_rows": 1000,
       "required_markers": [],
-      "reviewed_by": "parth-soni-10",
-      "reviewed_at": "2026-12-02T01:52:01.605Z",
-      "review_reason": "Accepted after verifying the six official source shapes and current stored report dates match the scraper output."
+      "accepted_extensions": [
+        ".ods",
+        ".xlsx"
+      ],
+      "reviewed_by": "Parth Soni",
+      "reviewed_at": "2026-12-20T11:23:54.494Z",
+      "review_reason": "Checked official New Delhi page: it alternates between .ods and .xlsx cumulative spreadsheets, both read by the same parser; accepted both formats."
     },
     "beijing": {
       "page_url": "https://www.ireland.ie/en/china/beijing/services/visas/visa-decisions/",

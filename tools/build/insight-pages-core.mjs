@@ -281,7 +281,7 @@ export function todayPage(data) {
     : 'Every office has a file dated today.';
   const todayFaq = [
     ['What Irish visa decisions were published today?', todayCopy],
-    ['Why is there no new file from every office today?', 'The six offices publish on different schedules: New Delhi on weekdays, Abu Dhabi, Abuja, Ankara and Dublin weekly, and Beijing irregularly. A single snapshot day will often contain a new file from some offices and not others.'],
+    ['Why is there no new file from every office today?', 'The six offices publish on different schedules: New Delhi on Tuesdays and Thursdays, Abu Dhabi, Abuja, Ankara and Dublin weekly, and Beijing irregularly. A single snapshot day will often contain a new file from some offices and not others.'],
     ['Does no new file today mean no decision?', 'No. A decision can be made before its file is published, and a file can be delayed or corrected. Check the office page and its latest report date before concluding that a number is missing.'],
   ];
 
@@ -373,7 +373,7 @@ export function todayPage(data) {
       <strong>Snapshot day:</strong> <time datetime="${today}">${esc(longDate(today))}</time> &middot;
       <strong>Newest official file:</strong> ${newest ? `<time datetime="${newest}">${esc(longDate(newest))}</time>` : '—'} &middot;
       <strong>Last checked:</strong> ${lastChecked ? timeHTML(lastChecked) : '—'} &middot;
-      <strong>Next expected New Delhi update:</strong> ${nextExpected ? `<time datetime="${nextExpected}">${esc(longDate(nextExpected))}</time> (weekdays around 11:00 IST)` : '—'} &middot;
+      <strong>Next expected New Delhi update:</strong> ${nextExpected ? `<time datetime="${nextExpected}">${esc(longDate(nextExpected))}</time> (Tuesdays and Thursdays around 11:00 IST)` : '—'} &middot;
       <strong>Page built:</strong> <time datetime="${esc(iso)}">${esc(label)}</time> Dublin time
     </p>
 
@@ -428,7 +428,7 @@ ${crossOfficeDates.map((date) => `        <li><a href="/decisions/${date}">${esc
     <section id="what-today-means">
       <h2>What “today” means here</h2>
       <ul>
-        <li><strong>New Delhi</strong> publishes a cumulative file each weekday morning. Its count is the total in the file, not the number added that day.</li>
+        <li><strong>New Delhi</strong> publishes a cumulative file each Tuesday and Thursday morning. Its count is the total in the file, not the number added that day.</li>
         <li><strong>Abu Dhabi, Abuja and Ankara</strong> publish weekly reports. The report date is the end of the period, not the date of an individual decision.</li>
         <li><strong>Beijing and Dublin</strong> publish snapshots. A newer check can return the same list, so a new observation is not always a new decision.</li>
         <li><strong>A missing number is not a refusal.</strong> It may be unpublished, with another office, or in a file the tracker has not seen yet.</li>
@@ -556,7 +556,7 @@ export function schedulePage(data) {
     <h1>When are Irish visa decisions published?</h1>
     <p class="page-meta">Expected windows as of ${esc(longDate(asOf))} &bull; Not guaranteed &bull; Independent and unofficial</p>
 
-    <p class="page-lede">Each Irish visa office publishes on its own rhythm. New Delhi updates a cumulative file on weekday mornings, three embassies publish weekly PDF reports, Dublin publishes every Tuesday and Beijing publishes irregular snapshots. This page turns the latest report dates into expected windows so you know when to look again.</p>
+    <p class="page-lede">Each Irish visa office publishes on its own rhythm. New Delhi updates a cumulative file on Tuesday and Thursday mornings, three embassies publish weekly PDF reports, Dublin publishes every Tuesday and Beijing publishes irregular snapshots. This page turns the latest report dates into expected windows so you know when to look again.</p>
 
     <p class="callout"><strong>Expectations, not promises.</strong> A public holiday, a local closure, a broken file link or a late upload can move any date. The office's own page is always the authority. Where a window has passed without a new file, the table says “due since” and also shows the next expected window; missed windows are not rolled forward.</p>
 

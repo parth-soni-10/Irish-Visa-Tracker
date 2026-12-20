@@ -248,7 +248,7 @@ export function whatChangedHtml(office, reports) {
   let nextText;
   if (next) {
     nextText = office.slug === 'new-delhi'
-      ? `The next weekday file is expected on ${longDate(next)}; New Delhi normally publishes each weekday morning.`
+      ? `The next New Delhi file is expected on ${longDate(next)}; New Delhi normally publishes each Tuesday and Thursday morning.`
       : `The next weekly report is expected on ${longDate(next)}.`;
   } else if (office.slug === 'dublin') {
     nextText = 'Dublin publishes its list on Tuesdays; the tracker checks daily for a newer snapshot.';
@@ -476,7 +476,7 @@ export function injectHomepageSeo(options = {}) {
   const headline = 'See if your Irish visa decision is published';
   const lede = `<strong>Ireland visa decisions today, ${longDate(currentDate)}.</strong> The <strong>Irish Visa Decision Tracker</strong> is an independent, unofficial record of Ireland visa decisions from <strong>six Irish visa offices</strong>, including the Embassy of Ireland in New Delhi. It carries approved and refused counts, Stamp 1G processing dates and employment-permit queues. Search any published application number.`;
   const checked = checkedStamp(office.last_success_at) || checkedStamp(reportDate);
-  const freshnessLine = `<strong>Last checked:</strong> <time datetime="${escapeHtml(String(office.last_success_at || '').slice(0, 10))}">${escapeHtml(checked)}</time> &middot; <strong>New Delhi publishes each weekday, around 11:00 IST.</strong> <a href="/status">All six offices</a>.`;
+  const freshnessLine = `<strong>Last checked:</strong> <time datetime="${escapeHtml(String(office.last_success_at || '').slice(0, 10))}">${escapeHtml(checked)}</time> &middot; <strong>New Delhi publishes each Tuesday and Thursday, around 11:00 IST.</strong> <a href="/status">All six offices</a>.`;
   const indiaLine = `<strong>India:</strong> <a href="/new-delhi-visa-decisions">New Delhi Irish visa decisions</a> — latest official file ${longDate(reportDate)}, ${count} decisions.`;
 
   let html = fs.readFileSync(pagePath, 'utf8');

@@ -39,6 +39,40 @@ export { withSafeAreaViewport } from './deploy-assets.mjs';
 export { injectHomepageSeo, injectLiveSummary, injectNewestPublicationLine, injectStaticFreshness, newestPublicationLine, staticFreshnessBannerHTML } from './deploy-inject-base.mjs';
 export { injectDailyToday, injectHomeLatestReports, injectHomeOfficeCards, injectProcessingFallbacks, injectLatestReports, injectOfficeFreshness, injectOfficePages, statusFreshnessBlocks } from './deploy-inject.mjs';
 
+// Cloudflare Pages stopped injecting its Web Analytics beacon for this project
+// (the live HTML carried none and the field gate starved). The RUM site still
+// exists, so the build adds the same beacon once to every served HTML page.
+// If Pages injection ever returns, the deployed page would carry two tags and
+// the deploy smoke check fails on the duplicate instead of double-counting.
+export const CLOUDFLARE_BEACON_TAG = '<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon=\'{"token":"02b43b03c45f4ceab8c50b2cd3779ff5"}\'></script>';
+
+export function injectCloudflareBeacon({ distDir: targetDir = distDir } = {}) {
+  const result = { injected: 0, present: 0, skipped: 0 };
+  const walk = (directory) => {
+    for (const entry of fs.readdirSync(directory, { withFileTypes: true })) {
+      const full = path.join(directory, entry.name);
+      if (entry.isDirectory()) {
+        walk(full);
+      } else if (entry.isFile() && entry.name.endsWith('.html')) {
+        const html = fs.readFileSync(full, 'utf8');
+        if ((html.match(/static\.cloudflareinsights\.com\/beacon\.min\.js/g) || []).length > 0) {
+          result.present += 1;
+          continue;
+        }
+        if (!/<\/body>/i.test(html)) {
+          result.skipped += 1;
+          continue;
+        }
+        const next = html.replace(/<\/body>/i, `  ${CLOUDFLARE_BEACON_TAG}\n</body>`);
+        fs.writeFileSync(full, next);
+        result.injected += 1;
+      }
+    }
+  };
+  if (targetDir && fs.existsSync(targetDir)) walk(targetDir);
+  return result;
+}
+
 async function main() {
   console.log('Building for Cloudflare Pages...');
 
@@ -365,6 +399,8 @@ function paginateDailySummaries({ distDir }) {
   ]);
   const headersPolicy = allowInlineStylesInHeaders(inlineHashes);
   console.log(`CSP inline style hashes: ${inlineHashes.length}${headersPolicy ? ' (also in _headers)' : ''}.`);
+  const beacon = injectCloudflareBeacon({ distDir });
+  console.log(`Web Analytics beacon: ${beacon.injected} page(s) injected, ${beacon.present} already present, ${beacon.skipped} skipped.`);
   // The hashes above come from the text this run inlined. Anything already
   // carrying a <style> from an earlier build would keep that older text and be
   // refused by the browser, so fail here rather than ship an unstyled page.

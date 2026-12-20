@@ -22,14 +22,14 @@
       "last_success_label": "18 Dec 2026, 08:46 UTC",
       "last_attempt_label": "20 Dec 2026, 09:30 UTC",
       "status": "official",
-      "status_label": "Report overdue",
+      "status_label": "Official",
       "operational_status": "healthy",
       "operational_status_label": "Source readable",
-      "publication_status": "overdue",
-      "publication_status_label": "Report overdue",
-      "health_label": "Report overdue",
-      "status_tone": "warn",
-      "attention": true,
+      "publication_status": "published",
+      "publication_status_label": "Current",
+      "health_label": "Official",
+      "status_tone": "",
+      "attention": false,
       "note": "",
       "reviewed_gap": null,
       "capture_mode": null,
@@ -42,15 +42,19 @@
       "expected_rule": {
         "kind": "weekday",
         "weekday": null,
+        "weekdays": [
+          2,
+          4
+        ],
         "interval": 1
       },
-      "due_at": "2026-12-18",
-      "next_due_at": "2026-12-21",
-      "overdue_days": 2,
-      "overdue": true,
-      "due_label": "Due since 18 December 2026 — not yet published",
-      "due_short_label": "Due since 18 Dec 2026",
-      "next_due_label": "Next expected 21 December 2026",
+      "due_at": "2026-12-22",
+      "next_due_at": "2026-12-22",
+      "overdue_days": 0,
+      "overdue": false,
+      "due_label": "Expected 22 December 2026",
+      "due_short_label": "",
+      "next_due_label": "",
       "observation_lag": {
         "sample_size": 25,
         "min_days": 1,
@@ -102,9 +106,9 @@
       "search_scope": "daily tracker",
       "observation_note": "Tracker observed decisions dated through 18 December 2026; these are not in the 17 December 2026 official file.",
       "summary_at_build": "New Delhi — report 17 December 2026 · 47,477 decisions · 3 days old at last build · checked 18 Dec 2026, 08:46 UTC",
-      "warning_at_build": "This office report is overdue: expected since 18 December 2026. Next expected 21 December 2026.",
+      "warning_at_build": "",
       "summary": "New Delhi — report 17 December 2026 · 47,477 decisions · 3 days old at last build · checked 18 Dec 2026, 08:46 UTC",
-      "warning": "This office report is overdue: expected since 18 December 2026. Next expected 21 December 2026."
+      "warning": ""
     },
     {
       "slug": "beijing",
@@ -146,6 +150,7 @@
       "expected_rule": {
         "kind": "irregular",
         "weekday": null,
+        "weekdays": null,
         "interval": null
       },
       "due_at": "",
@@ -250,6 +255,7 @@
       "expected_rule": {
         "kind": "weekly",
         "weekday": 5,
+        "weekdays": null,
         "interval": 7
       },
       "due_at": "2026-12-25",
@@ -354,6 +360,7 @@
       "expected_rule": {
         "kind": "weekly",
         "weekday": 6,
+        "weekdays": null,
         "interval": 7
       },
       "due_at": "2026-12-20",
@@ -458,6 +465,7 @@
       "expected_rule": {
         "kind": "weekly",
         "weekday": 0,
+        "weekdays": null,
         "interval": 7
       },
       "due_at": "2026-12-20",
@@ -562,6 +570,7 @@
       "expected_rule": {
         "kind": "weekday",
         "weekday": 2,
+        "weekdays": null,
         "interval": 7
       },
       "due_at": "2026-12-22",
