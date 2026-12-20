@@ -1113,21 +1113,15 @@
     "dublin": [
       {
         "report_date": "2026-12-18",
-        "fetched_at": "2026-12-18T14:21:29.934Z",
+        "fetched_at": "2026-12-20T09:30:16.969Z",
         "decisions": 5577,
         "approved": 3510,
         "refused": 2067,
         "source_file": "https://www.irishimmigration.ie/visa-decisions/",
         "checksum": "753f8c840a9e8633",
-        "added": 2397,
+        "added": 0,
         "removed": 0,
-        "changed": [
-          {
-            "number": "81451682",
-            "from": "Refused",
-            "to": "Approved"
-          }
-        ],
+        "changed": [],
         "capture_mode": "saved-page"
       },
       {
