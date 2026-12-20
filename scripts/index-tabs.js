@@ -183,7 +183,7 @@ function renderHistoryLayout(rows) {
                     { id: 'past', label: 'All decisions' }
                 ]) +
                     (view === 'past' ? renderPastLayout(rows) : '<div id="daily-view">' + ctx.renderDailySummary(rows) + '</div>') +
-                    '<p class="community-share-prompt">Have a timeline from your own application? <a href="/contact#share-timeline">Share it with the community</a>. It is an anecdote, not a statistical sample.</p>';
+                    '<p class="community-share-prompt">Have a wait from your own application? <a href="/wait-times">Share it with the community wait times</a>. It is an anecdote, not a statistical sample.</p>';
             }
 
   // ---- renderToolsLayout ----
@@ -809,7 +809,7 @@ function renderAlertsLayout() {
                             ctx.ALERT_FORM_HTML +
                         '</form>' +
                     '</div>' +
-                    '<p class="note2 alerts-help">Need to report a correction, send feedback or share your timeline? Those forms now live on <a href="/contact#feedback">Contact &amp; feedback</a>.</p>';
+                    '<p class="note2 alerts-help">Need to report a correction or send feedback? Those forms live on <a href="/contact#feedback">Contact &amp; feedback</a>. Community waits are on <a href="/wait-times">Wait times</a>.</p>';
             }
 
   // ---- startTelegramAlerts ----

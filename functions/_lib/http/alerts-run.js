@@ -15,6 +15,7 @@
 import { loadReportData } from '../data/report-data.js';
 import { isTelegramConfigured, ensureTelegramSchema, sendTelegram } from '../telegram/telegram.js';
 import { recordConversionEvent } from './events.js';
+import { authorizedCron } from './cron-secret.js';
 import {
   DIGEST_INTERVALS,
   buildDigestMessage,
@@ -349,11 +350,6 @@ function json(body, status = 200) {
   });
 }
 
-function suppliedSecret(request) {
-  const url = new URL(request.url);
-  return request.headers.get('X-Cron-Secret') || url.searchParams.get('secret') || '';
-}
-
 export async function handleAlertsRun(request, env) {
   if (request.method !== 'POST') {
     return json({ error: 'Method not allowed' }, 405);
@@ -363,7 +359,7 @@ export async function handleAlertsRun(request, env) {
   if (!expected) {
     return json({ error: 'Alert runner secret is not configured' }, 503);
   }
-  if (suppliedSecret(request) !== expected) {
+  if (!authorizedCron(request, env)) {
     return json({ error: 'Invalid or missing cron secret' }, 401);
   }
   if (!env.DB) {

@@ -64,18 +64,18 @@ test('the floor is 50 decisions', () => {
   assert.equal(below.firm, false);
 });
 
-test('the title and description carry the rate and keep the warning', () => {
+test('the title and description lead with the office query and keep the warning', () => {
   assert.equal(
     officeTitle('new-delhi', '2026-12-10', 46384, 7567),
-    'New Delhi Irish visa decision list — 16.3% refused',
+    'Ireland visa decisions New Delhi: 46,384 decisions, 10 Dec',
   );
   const firm = officeDescription('new-delhi', '2026-12-10', 46384, 38817, 7567);
-  assert.match(firm, /7,567 refused \(16\.3%\)/);
+  assert.match(firm, /^Ireland visa decisions New Delhi: 46,384 decisions, 38,817 approved, 7,567 refused in the 10 December 2026 Irish visa decision list\./);
   assert.match(firm, /Not an approval rate\./);
   assert.ok(firm.length <= 160, `description is ${firm.length} characters`);
 
   const small = officeDescription('dublin', '2026-12-09', 10, 2, 8);
-  assert.match(small, /Too few for a refusal rate/);
+  assert.match(small, /^Ireland visa decisions Dublin: 10 decisions, 2 approved, 8 refused in the 9 December 2026 Irish visa decision list\./);
   assert.match(small, /Not an approval rate\./);
   assert.ok(small.length <= 160, `description is ${small.length} characters`);
 });
@@ -130,9 +130,10 @@ test('every office page shows the block in the first screen with the stored coun
     assert.match(firstPaint, /not the chance that a person is refused/, `${file}: meaning is missing`);
 
     const title = (html.match(/<title>([^<]*)<\/title>/) || [])[1] || '';
-    assert.ok(
-      title.includes(refusal.firm ? `${refusal.rateText} refused` : 'no firm rate'),
-      `${file}: title has no refusal figure`,
+    assert.equal(
+      title,
+      officeTitle(office.slug, office.report_date, office.decisions, office.refused),
+      `${file}: title is not the office query title`,
     );
   }
 });

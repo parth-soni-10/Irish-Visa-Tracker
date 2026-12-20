@@ -110,11 +110,11 @@
     return WEEKDAYS[weekday(key)] + ' ' + longDate(key);
   }
 
-  function nextWeekday(value) {
+  function nextWeekdayIn(value, weekdays) {
+    var allowed = Array.isArray(weekdays) ? weekdays : [2, 4];
     var date = addDays(value, 1);
     for (var i = 0; date && i < 8; i += 1) {
-      var day = weekday(date);
-      if (day !== 0 && day !== 6) return date;
+      if (allowed.indexOf(weekday(date)) !== -1) return date;
       date = addDays(date, 1);
     }
     return date;
@@ -148,13 +148,16 @@
     if (rule) {
       if (rule.kind === 'irregular') return '';
       if (rule.kind === 'weekday') {
-        return rule.weekday == null ? nextWeekday(reportDate) : nextWeekdayNumber(reportDate, rule.weekday);
+        if (Array.isArray(rule.weekdays) && rule.weekdays.length) {
+          return nextWeekdayIn(reportDate, rule.weekdays);
+        }
+        return rule.weekday == null ? nextWeekdayIn(reportDate, [1, 2, 3, 4, 5]) : nextWeekdayNumber(reportDate, rule.weekday);
       }
       if (rule.interval) return addDays(reportDate, rule.interval);
     }
     var interval = EXPECTED_INTERVAL_DAYS[slug];
     if (!reportDate || interval == null) return '';
-    return slug === 'new-delhi' ? nextWeekday(reportDate) : addDays(reportDate, interval);
+    return slug === 'new-delhi' ? nextWeekdayIn(reportDate, [2, 4]) : addDays(reportDate, interval);
   }
 
   function expectedAfter(reportDate, slug, asOf, rule) {
@@ -163,7 +166,7 @@
       date = rule
         ? expectedDate(date, slug, rule)
         : slug === 'new-delhi'
-          ? nextWeekday(date)
+          ? nextWeekdayIn(date, [2, 4])
           : addDays(date, EXPECTED_INTERVAL_DAYS[slug]);
     }
     return date;
@@ -176,7 +179,7 @@
   function scheduleDate(reportDate, slug, rule) {
     if (rule) return expectedDate(reportDate, slug, rule);
     if (!reportDate || slug === 'beijing') return '';
-    if (slug === 'new-delhi') return nextWeekday(reportDate);
+    if (slug === 'new-delhi') return nextWeekdayIn(reportDate, [2, 4]);
     if (slug === 'dublin') return nextTuesday(reportDate);
     return addDays(reportDate, 7);
   }
@@ -187,7 +190,7 @@
       date = rule
         ? expectedDate(date, slug, rule)
         : slug === 'new-delhi'
-          ? nextWeekday(date)
+          ? nextWeekdayIn(date, [2, 4])
           : slug === 'dublin' ? nextTuesday(date) : addDays(date, 7);
     }
     return date;

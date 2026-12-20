@@ -270,56 +270,6 @@
           }).catch(function () {
             box.innerHTML = '<p>Model card data is unavailable right now. The endpoint remains <a href="/api/predict">/api/predict</a>.</p>';
           });
-
-        var form = document.getElementById('model-feedback-form');
-        if (!form) return;
-        var today = new Date().toISOString().slice(0, 10);
-        var applied = document.getElementById('model-feedback-applied');
-        var decided = document.getElementById('model-feedback-decided');
-        if (applied) applied.max = today;
-        if (decided) decided.max = today;
-        form.addEventListener('submit', function (event) {
-          event.preventDefault();
-          var status = document.getElementById('model-feedback-status');
-          var submit = document.getElementById('model-feedback-submit');
-          var office = document.getElementById('model-feedback-office');
-          var visa = document.getElementById('model-feedback-visa');
-          if (!office || !visa || !applied || !decided || !status || !submit) return;
-          if (!applied.value || !decided.value) {
-            status.textContent = 'Enter both dates.';
-            status.className = 'contact-form-status is-error';
-            return;
-          }
-          submit.disabled = true;
-          status.textContent = 'Checking the community timeline\u2026';
-          status.className = 'contact-form-status';
-          fetch('/api/predict/feedback', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              embassy: office.value,
-              visa_type: visa.value,
-              application_date: applied.value,
-              decision_date: decided.value
-            })
-          }).then(function (response) {
-            return response.json().catch(function () { return {}; }).then(function (body) {
-              if (!response.ok) throw new Error(body.error || 'Could not share dates');
-              return body;
-            });
-          }).then(function (body) {
-            status.textContent = 'Thanks. The dates matched a community timeline. The baseline error for it was ' +
-              body.baseline_error_days + ' days' + (body.within_14_days ? ' (within 14 days).' : '.') +
-              ' It is stored anonymously.';
-            status.className = 'contact-form-status is-success';
-            form.reset();
-          }).catch(function (error) {
-            status.textContent = error.message || 'Could not share dates.';
-            status.className = 'contact-form-status is-error';
-          }).finally(function () {
-            submit.disabled = false;
-          });
-        });
       }
       initDecisionWindow();
       initModelCard();
