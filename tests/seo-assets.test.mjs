@@ -211,7 +211,7 @@ test('the homepage snippet leads with the newest New Delhi file', () => {
   assert.match(description, new RegExp(`^Ireland visa decisions: ${count} New Delhi decisions to ${longDate}, checked ${longCurrent}\\.`));
   assert.match(description, /See all six offices/);
   assert.match(description, /Not an approval rate/);
-  assert.match(html, /<h1 data-home-headline>Ireland visa decisions today, \d{1,2} [A-Z][a-z]+ \d{4}: search all six offices<\/h1>/);
+  assert.match(html, /<h1 data-home-headline>See if your Irish visa decision is published<\/h1>/);
   assert.match(html, /<p class="static-lede" data-home-lede>[\s\S]*Ireland visa decisions today, \d{1,2} [A-Z][a-z]+ \d{4}\.[\s\S]*Ireland visa decisions from/);
   assert.ok(title.length <= 60, `title is ${title.length} chars`);
   assert.ok(description.length <= 155, `description is ${description.length} chars`);
@@ -243,7 +243,7 @@ test('the homepage snippet names the newest file date and count', () => {
     `the line names one publication date: ${newestLine}`,
   );
   // The adjacent freshness line must not forecast a fixed date under "Today".
-  assert.match(html, /New Delhi publishes each weekday, around 11:00 IST\./);
+  assert.match(html, /New Delhi publishes each Tuesday and Thursday, around 11:00 IST\./);
   assert.doesNotMatch(html, /Next expected New Delhi update: \d{1,2} [A-Z][a-z]+ \d{4}/);
 });
 

@@ -69,7 +69,7 @@
         <span class="brand-full">Irish Visa Decision Tracker</span>
         <span class="brand-short">Irish Visa Tracker</span>
       </a>
-      <p class="sitebar-date"><span class="sitebar-date-label">Data</span> <time datetime="2026-12-17">17 Dec</time></p>
+      <p class="sitebar-date"><span class="sitebar-date-label">Data</span> <time datetime="2026-12-18">18 Dec</time></p>
       <nav class="sitebar-nav" aria-label="Site">
         <a href="/">Latest</a>
         <a href="/visa?tab=alerts">Alerts</a>
@@ -128,7 +128,7 @@
       </details>
     </div>
   </header>
-  <p class="iv-stamp" data-iv-stamp role="complementary" aria-label="Data freshness"><span class="iv-stamp-label">Last updated</span> <time datetime="2026-12-17">17 December 2026</time> <span aria-hidden="true">&middot;</span> checked <time datetime="2026-12-18T08:46:44.050Z">18 Dec 2026, 08:46 UTC</time></p>
+  <p class="iv-stamp" data-iv-stamp role="complementary" aria-label="Data freshness"><span class="iv-stamp-label">Last updated</span> <time datetime="2026-12-18">18 December 2026</time> <span aria-hidden="true">&middot;</span> checked <time datetime="2026-12-20T08:48:18.403Z">20 Dec 2026, 08:48 UTC</time></p>
   <nav class="mobile-tabbar" aria-label="Main">
     <a href="/">Latest</a>
     <a href="/#offices">Offices</a>
@@ -139,12 +139,12 @@
 
   <main id="main-content" tabindex="-1" class="page">
     <h1>Privacy notice</h1>
-    <p class="page-meta">Last updated 17 November 2026 &bull; Parth Soni, Dublin, Ireland</p>
+    <p class="page-meta">Last updated 18 December 2026 &bull; Parth Soni, Dublin, Ireland</p>
 
     <p class="page-lede">
       The tracker has no accounts, no sign-in, no advertising and no analytics product. This page
-      explains the small amount of data it does handle: preferences stored in your browser, the
-      three kinds of form submissions, hosting logs and email.
+      explains the small amount of data it does handle: preferences stored in your browser,
+      form submissions, hosting logs and email.
     </p>
 
     <section>
@@ -157,10 +157,13 @@
       </p>
       <ul>
         <li><code>visa-theme</code> – light or dark preference.</li>
+        <li><code>visa-time-mode</code> – Local or UTC clock display.</li>
         <li><code>visa-last-visit</code> – when you last opened the tracker, used for the “since you last checked” line.</li>
-        <li><code>visa-snapshot-gz</code> / <code>visa-snapshot-plain</code> – a compressed copy of the last successful decision download, so the page can still show something when offline.</li>
-        <li><code>visa-recent-searches</code>, <code>visa-watchlist</code> – the application numbers you looked up or chose to watch.</li>
-        <li><code>stamp1g-category</code>, <code>stamp1g-apply-date</code>, <code>stamp1g-apply-mode</code>, <code>stamp1g-expiry</code>, <code>permits-category</code> – the filters and dates you last used in the Stamp 1G and permit estimators.</li>
+        <li><code>visa-cache-gz</code> / <code>visa-cache</code> – a compressed copy of the last successful decision download, so the page can still show something when offline.</li>
+        <li><code>visa-recent-searches</code>, <code>visa-watchlist</code>, <code>visa-watchlist-seen</code>, <code>visa-saved-searches</code> – the application numbers you looked up, chose to watch or saved, and when a watched application was last seen.</li>
+        <li><code>visa-case-watch</code> – one application you asked the “Check a case” page to watch in this browser.</li>
+        <li><code>stamp1g-category</code>, <code>stamp1g-apply-date</code>, <code>stamp1g-apply-mode</code>, <code>stamp1g-expiry</code>, <code>stamp1g-buffer</code>, <code>permits-category</code> – the filters and dates you last used in the Stamp 1G and permit estimators.</li>
+        <li><code>ivt-wait-share-v1</code>, <code>ivt-wait-share-day-v1</code> – your saved wait-time share and which offices you shared today.</li>
       </ul>
       <p>
         Clearing site data in your browser removes all of it. There is no cross-site tracker and
@@ -184,42 +187,39 @@
       </p>
       <ul>
         <li>
-          <strong>Timeline submissions</strong> (<code>timelines-visa</code>, <code>timelines-1g</code>)
-          are closed: no new rows are collected or published. The forms never asked for a name,
-          and the retired rows are not served. Live community waits are on
-          <a href="/wait-times">wait times</a>.
+          <strong>Anonymous community wait times</strong> (<code>wait_times</code>) store the office,
+          visa type, application date, decision date, outcome, days waited and a submission time.
+          No name, email, application number, IP address or free text is stored with the report.
+          Live aggregates are shown on <a href="/wait-times">wait times</a> only after the minimum
+          sample gate is met. A fixed-window client-IP counter in <code>rate_limits</code> enforces
+          one share per office per day.
         </li>
         <li>
           <strong>Feedback</strong> (<code>feedback</code>) stores the name, the free text you
           enter, whether you marked it a suggestion or a complaint, and the reply address if you
-          gave one. It is used to improve the tracker, is not published, and is not served by the
-          public submissions endpoint.
+          gave one. It is used to improve the tracker and is not published.
         </li>
         <li>
           <strong>Data error reports</strong> (<code>corrections</code>) store your name, the office,
           report date, official source URL, issue type, optional application number and description.
-          They are used to check the published row against the office file, are not published, and
-          are not served by the public submissions endpoint. The <a href="/corrections">correction
-          ledger</a> shows only differences detected automatically between official files.
+          They are used to check the published row against the office file and are not published.
+          The <a href="/corrections">correction ledger</a> shows only differences detected
+          automatically between official files.
         </li>
         <li>
-          <strong>Anonymous calibration dates</strong> (<code>prediction_feedback</code>) store the
-          office, visa type, application date, decision date, computed actual days, baseline days,
-          baseline error, model version and a timestamp. No application number, name, email or
-          free text is accepted, and the calibration row itself stores no IP address. Dates must
-          match a visa timeline already shared with the community, each timeline can calibrate at
-          most once, and the endpoint keeps a fixed-window client-IP counter in
-          <code>rate_limits</code> to stop one client manufacturing samples. Aggregate error
-          metrics are published only after the minimum verified-sample gate is met.
+          <strong>Calibration dates</strong> (<code>prediction_feedback</code>) are no longer
+          collected: the old feedback form is closed. Existing aggregate rows are used only for the
+          model card sample count and gate, and publish error metrics only after the minimum gate
+          is met.
         </li>
       </ul>
       <p>
         <strong>Suggestions, complaints and data-error reports</strong> are also forwarded to the
         operator's private Telegram chat when that is configured. The forward carries the name, the reply
         address if you gave one, and the message text; it is a notification, never a public post,
-        and nothing about it appears in <code>/api/community-submissions</code> or the public
-        channel. Telegram is the only third party that sees those messages. Operator chat ids live
-        in <code>feedback_notify_chats</code>, which holds no visitor data.
+        and nothing about it appears on the public site or channel. Telegram is the only third
+        party that sees those messages. Operator chat ids live in <code>feedback_notify_chats</code>,
+        which holds no visitor data.
       </p>
 
       <p>
@@ -232,10 +232,10 @@
       </p>
       <p>
         Rows carry a creation timestamp and are kept until they are no longer useful or you ask for
-        removal. Timeline rows have no automatic expiry. Suggestions, complaints and data-error
-        reports are deleted automatically seven days after they arrive, so the Telegram forward
-        becomes the copy that is kept; ask for earlier removal and it is deleted by hand. Bot-field
-        honeypot submissions are discarded.
+        removal. Anonymous wait-time reports have no automatic expiry. Suggestions, complaints and
+        data-error reports are deleted automatically seven days after they arrive, so the Telegram
+        forward becomes the copy that is kept; ask for earlier removal and it is deleted by hand.
+        Bot-field honeypot submissions are discarded.
       </p>
     </section>
 

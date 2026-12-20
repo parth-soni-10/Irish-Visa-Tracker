@@ -2200,6 +2200,87 @@ html[data-theme="dark"] .model-card .model-gate { color: #fbbf24; }
   }
 }
 
+/* My place lookup */
+.mp-form {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  align-items: end;
+  margin: 16px 0;
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: var(--r-container);
+  background: var(--surface-raised);
+}
+.mp-field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.mp-field label { font-size: 13px; font-weight: 700; color: var(--ink); }
+.mp-field select,
+.mp-field input[type="date"] {
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 10px;
+  border: 1px solid var(--border-strong);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  font-size: 15px;
+}
+.mp-field select:focus-visible,
+.mp-field input[type="date"]:focus-visible {
+  outline: 2px solid var(--green-text);
+  outline-offset: 2px;
+}
+.mp-field .small-note { margin: 0; }
+.mp-submit { min-height: 44px; justify-content: center; }
+.mp-result {
+  margin: 16px 0;
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: var(--r-container);
+  background: var(--surface);
+}
+.mp-result > :first-child { margin-top: 0; }
+.mp-result > :last-child { margin-bottom: 0; }
+.mp-period { margin: 0 0 12px; color: var(--ink); }
+.mp-cards {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  margin: 0 0 14px;
+}
+.mp-card {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface-raised);
+}
+.mp-card-label { font-size: 12px; color: var(--ink-muted); }
+.mp-card strong { font-size: 22px; line-height: 1.1; color: var(--ink); }
+.mp-card-note { font-size: 11px; color: var(--ink-muted); }
+.mp-missing {
+  display: grid;
+  gap: 8px;
+  margin: 0 0 12px;
+  padding: 0;
+}
+.mp-missing > div {
+  padding: 10px 12px;
+  border-left: 3px solid var(--border-strong);
+  background: var(--surface-raised);
+}
+.mp-missing dt { font-size: 12px; font-weight: 700; color: var(--ink); }
+.mp-missing dd { margin: 3px 0 0; font-size: 13px; color: var(--ink-soft); line-height: 1.5; }
+.mp-empty { margin: 0 0 8px; }
+@media (max-width: 760px) {
+  .mp-form { grid-template-columns: minmax(0, 1fr); }
+  .mp-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .mp-submit { width: 100%; }
+}
+
 /* Links in copy do not rely on colour alone. Nav and buttons stay on their own
    component styles; they are already visibly controls. */
 .page p a,

@@ -59,6 +59,7 @@ export const assetsToCopy = [
   'methodology.html',
   'decisions.html',
   'decisions-by-office.html',
+  'my-place.html',
 
   'stamp-1g-processing-dates.html',
   'visa-processing-times.html',

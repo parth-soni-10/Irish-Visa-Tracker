@@ -11,6 +11,7 @@ import { loadReportData, buildMonthlyReport, buildWeeklyChanges, buildCorrection
 import { MAX_JSON_BODY_BYTES, readJsonBody } from '../http/_json-body.js';
 import { isTelegramConfigured, sendTelegramChannel } from '../telegram/telegram.js';
 import { ensureSchema } from '../data/db-schema.js';
+import { authorizedCron } from '../http/cron-secret.js';
 
 const MONTH_RE = /^\d{4}-(0[1-9]|1[0-2])$/;
 
@@ -95,13 +96,10 @@ async function recordDigestSent(env, month) {
 }
 
 function authorized(request, env) {
-  const provided = request.headers.get('X-Cron-Secret') ||
-    new URL(request.url).searchParams.get('secret') ||
-    '';
   // A deployment may only carry the alerts secret; the alert and broadcast
   // handlers accept either, so the digest must too or it locks itself out.
-  const expected = env.ALERTS_CRON_SECRET || env.SCRAPER_CRON_SECRET;
-  return Boolean(expected && provided === expected);
+  // Only the X-Cron-Secret header is read, in constant time.
+  return authorizedCron(request, env);
 }
 
 async function monthlyResponse(request, env) {

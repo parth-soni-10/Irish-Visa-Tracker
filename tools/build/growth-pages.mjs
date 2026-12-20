@@ -27,6 +27,7 @@ import { fragmentBody } from './merge-pages.mjs';
 import { distinctReports } from './report-entries.mjs';
 import { HISTORY_START, buildVisaTracking, weekCell, weekLabel } from '../data/visa-tracking.mjs';
 import { OFFICE_SLUGS } from '../../shared/offices.js';
+import { loadDecisionPeriods, buildMyPlaceDataset, MIN_SAMPLE, INSUFFICIENT_MESSAGE } from '../data/decision-periods.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const SITE = SITE_ORIGIN;
@@ -1256,8 +1257,8 @@ function howToReadPage(data) {
   const route = '/how-to-read-irish-visa-decision-list';
   return shell({
     route,
-    title: 'How to read an Irish visa decision list: 46,384, 10 Dec 2026',
-    description: 'The latest New Delhi decision list has 46,384 published decisions to 10 December 2026. Learn what the columns mean. Not an approval rate.',
+    title: 'How to read an Irish visa decision list: columns, dates and codes',
+    description: 'What the columns and dates in an Irish visa decision list mean, why a missing number is not a refusal, and how to check a row against the official source.',
     body,
     jsonLd: {
       '@context': 'https://schema.org',
@@ -1527,6 +1528,101 @@ function methodologyPage(data) {
   });
 }
 
+function storedPeriodRows(periods) {
+  const byOffice = new Map(periods.map((office) => [office.slug, office]));
+  return OFFICES.map((slug) => byOffice.get(slug)).filter(Boolean).map((office) => {
+    const meta = OFFICE_META[office.slug] || {};
+    const dates = Object.keys(office.exact || {});
+    const range = dates.length === 1
+      ? longDate(dates[0])
+      : dates.length > 1 ? `${longDate(dates[0])} to ${longDate(dates[dates.length - 1])}` : 'No dated rows';
+    return `<tr><th scope="row"><a href="${esc(meta.route || `/${office.slug}-visa-decisions`)}">${esc(office.name)}</a></th><td class="num">${num(office.rows)}</td><td>${esc(range)}</td><td>${esc(office.dateBasisLabel)}</td></tr>`;
+  }).join('\n');
+}
+
+function myPlacePage(periods) {
+  const dataset = buildMyPlaceDataset(periods);
+  const embedded = JSON.stringify(dataset).replace(/</g, '\\u003c').replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029');
+  const options = periods.map((office) => `<option value="${esc(office.slug)}">${esc(office.name)}</option>`).join('');
+  const first = periods[0] || { minDate: '', maxDate: '', name: '' };
+  const body = `    <p class="page-kicker">Historic official decision data</p>
+    <h1>My place: decisions recorded by office and period</h1>
+    <p class="page-meta">Historic data from official published decision files &bull; Not a prediction or advice</p>
+    <p class="page-lede">Choose a visa office and a date, then pick an exact day, the week containing that date, or the month containing that date. The result counts the decision records the stored official files place in that period.</p>
+    <p class="small-note">This page shows historic data from official published decision files. It is not a prediction or advice.</p>
+
+    <section id="lookup" aria-labelledby="lookup-title">
+      <h2 id="lookup-title">Check an office and period</h2>
+      <form id="my-place-form" class="mp-form">
+        <div class="mp-field">
+          <label for="mp-office">Visa office</label>
+          <select id="mp-office" name="office" required>${options}</select>
+        </div>
+        <div class="mp-field">
+          <label for="mp-date">Date to check</label>
+          <input id="mp-date" name="date" type="date" required min="${esc(first.minDate)}" max="${esc(first.maxDate)}" value="${esc(first.maxDate)}">
+          <p class="small-note" id="mp-date-hint">Dates stored for the selected office: <span id="mp-range">${esc(first.minDate)} to ${esc(first.maxDate)}</span>.</p>
+        </div>
+        <div class="mp-field">
+          <label for="mp-window">Period window</label>
+          <select id="mp-window" name="window">
+            <option value="exact">Exact date</option>
+            <option value="week">Week containing this date (Monday to Sunday)</option>
+            <option value="month">Month containing this date</option>
+          </select>
+        </div>
+        <button class="btn mp-submit" type="submit">Look up stored decisions</button>
+      </form>
+      <div id="my-place-result" class="mp-result" role="status" aria-live="polite" aria-atomic="true">
+        <p>Choose an office and a date, then select <strong>Look up stored decisions</strong>.</p>
+      </div>
+      <noscript><p class="small-note">This lookup needs JavaScript. The coverage table below lists the stored dates for each office.</p></noscript>
+    </section>
+
+    <section>
+      <h2>What the stored files cover</h2>
+      <p>These are the rows held in the tracker's stored official decision files. A report date is the end of a reporting period or the capture date of a saved copy; it is not the date an application was submitted or necessarily the date an individual decision was made.</p>
+      <div class="table-wrap" role="region" aria-label="Stored decision coverage by office" tabindex="0">
+        <table class="office-table compare-table">
+          <caption>Stored decision rows, date range and date basis by office</caption>
+          <thead><tr><th scope="col">Office</th><th scope="col" class="num">Stored rows</th><th scope="col">Stored date range</th><th scope="col">What the stored date means</th></tr></thead>
+          <tbody>
+${storedPeriodRows(periods)}
+          </tbody>
+        </table>
+      </div>
+      <p class="small-note">A summary is shown only when a period has at least ${num(MIN_SAMPLE)} stored decision records. A smaller period says &ldquo;${esc(INSUFFICIENT_MESSAGE)}&rdquo;. Approved share is approved records divided by all stored records in the period, with its base printed. The counts are historic records, not an approval rate for future applications.</p>
+    </section>
+
+    <section>
+      <h2>How to read this page</h2>
+      <ul class="study-list">
+        <li><strong>Historic only.</strong> This is stored official decision data, not a prediction, guarantee or immigration advice.</li>
+        <li><strong>Report date is not application date.</strong> A row appears under the date the office reported or the saved copy was captured. It does not tell you when that person applied.</li>
+        <li><strong>Snapshot and cumulative files.</strong> New Delhi, Beijing and Dublin publish cumulative or snapshot lists, so their rows describe a file rather than a month of decisions made.</li>
+      </ul>
+      <p class="page-nav"><a href="/decisions-by-office">Decisions by office and month</a> &middot; <a href="/monthly-report">Monthly report</a> &middot; <a href="/methodology">Methodology</a></p>
+    </section>
+    <script type="application/json" id="my-place-data">${embedded}</script>`;
+  const route = '/my-place';
+  return shell({
+    route,
+    title: 'My Place: Irish Visa Decisions by Office and Period | Tracker',
+    description: 'Historic Irish visa decision counts by office and date, week or month from stored official files. No application dates are stored; not advice.',
+    body,
+    jsonLd: {
+      '@context': 'https://schema.org',
+      '@type': 'WebPage',
+      name: 'My place: decisions recorded by office and period',
+      description: 'Historic official decision counts by office and period. Application dates are not stored and the page is not a prediction.',
+      url: `${SITE}${route}`,
+      inLanguage: 'en',
+      isPartOf: { '@id': `${SITE}/#website` },
+    },
+    extraScripts: '  <script src="/scripts/my-place.js" defer></script>\n',
+  });
+}
+
 function appendSitemap(distDir, additions) {
   const file = path.join(distDir, 'sitemap.xml');
   if (!fs.existsSync(file)) return 0;
@@ -1557,9 +1653,11 @@ export function buildGrowthPages(options = {}) {
   const outDir = writeSource ? assetsRoot : distDir;
   const only = options.only ? new Set(options.only) : null;
   const data = loadGrowthData(assetsRoot);
+  const periods = loadDecisionPeriods(assetsRoot);
   const archives = buildDateArchives(data);
   const pages = {
     'check.html': checkPage(),
+    'my-place.html': myPlacePage(periods),
     'decisions.html': decisionsIndexPage(data, archives),
     'irish-visa-decision-dates-2026.html': irishVisaDecisionDates2026Page(data, archives),
     'how-to-read-irish-visa-decision-list.html': howToReadPage(data),

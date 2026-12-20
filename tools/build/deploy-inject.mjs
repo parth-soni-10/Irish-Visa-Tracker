@@ -314,14 +314,14 @@ export function injectHomeOfficeCards(options = {}) {
     // after the country span is what froze every card at its 24 November value:
     // the second build could no longer match, and the old numbers stayed.
     const pattern = new RegExp(
-      `(<li><a href="${route.replace(/[/-]/g, (char) => `\\${char}`)}"><strong>([^<]+)</strong><span>([^<]*)</span>)` +
+      `(<li(?: data-office="[^"]*")?><a href="${route.replace(/[/-]/g, (char) => `\\${char}`)}"><strong>([^<]+)</strong><span>([^<]*)</span>)` +
       `(?:<span class="office-directory-stat">[^<]*</span>)?` +
-      `(?:<span class="office-directory-warning">[^<]*</span>)?(</a></li>)`,
+      `(?:<span class="office-directory-warning">[^<]*</span>)?(</a>)([\\s\\S]*?)</li>`,
     );
     if (!pattern.test(html)) continue;
     const warningHtml = warning ? `<span class="office-directory-warning">${escapeHtml(warning)}</span>` : '';
-    html = html.replace(pattern, (match, open, name, countries, close) =>
-      `${open}<span class="office-directory-stat">${escapeHtml(stat)}</span>${warningHtml}${close}`);
+    html = html.replace(pattern, (match, open, name, countries, close, tail) =>
+      `${open}<span class="office-directory-stat">${escapeHtml(stat)}</span>${warningHtml}${close}${tail}</li>`);
     changed += 1;
   }
   if (!changed) return;

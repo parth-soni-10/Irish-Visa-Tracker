@@ -7,9 +7,6 @@
  * a pointer to the stored row, not a second copy of record, and it goes to the
  * operator's private chat rather than the public channel.
  *
- * Timeline rows are deliberately excluded. They are structured, public by
- * design and synced nightly, so a message per row would be noise.
- *
  * Retention is not this module's job. Rows are pruned by the scheduled D1
  * retention purge alone (`tools/data/d1-retention.mjs`); a submission must not also
  * spend a D1 write on a cleanup that only the schedule can bound.

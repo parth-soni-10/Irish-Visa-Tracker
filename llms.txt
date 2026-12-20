@@ -176,15 +176,15 @@ an official confirmation.
 The scraper runs on GitHub Actions and commits the data files; the site reads them, so the page
 can update without a redeploy. GitHub's scheduled runs can land late, and the embassy does not
 publish on weekends or public holidays. Always read `visa_meta.json` before saying the data is
-current. Community timelines and projections are estimates, not official processing times.
+current. Community wait times and projections are estimates, not official processing times.
 
 ## Contact
 
 - Email: soni.soni.parth@gmail.com (data corrections, privacy, general questions)
 - GitHub issues: https://github.com/parth-soni-10/Irish-Visa-Tracker/issues
 - Structured error report: https://irishvisaupdatetracker.pages.dev/contact#report-error
-- Feedback form: https://irishvisaupdatetracker.pages.dev/feedback
-- Timeline form: https://irishvisaupdatetracker.pages.dev/contact#share-timeline
+- Feedback form: https://irishvisaupdatetracker.pages.dev/contact#feedback
+- Community wait times: https://irishvisaupdatetracker.pages.dev/wait-times
 
 For an individual immigration case, contact the Embassy of Ireland in New Delhi, ISD or a
 qualified immigration adviser. This project cannot intervene in an application.

@@ -8,6 +8,7 @@
  */
 
 import { OFFICE_SLUGS } from '../../../shared/offices.js';
+import { readJsonBody } from './_json-body.js';
 
 export const CLIENT_EVENTS = new Set([
   'homepage_view',
@@ -102,14 +103,10 @@ export async function handleEvents(request, env) {
   if (request.method !== 'POST') return json({ error: 'Method not allowed' }, 405);
   if (!env.DB) return json({ error: 'Database not configured' }, 503);
 
-  let body;
-  try {
-    const length = Number(request.headers.get('Content-Length') || 0);
-    if (length > 4096) return json({ error: 'Payload too large' }, 413);
-    body = await request.json();
-  } catch {
-    return json({ error: 'Invalid JSON' }, 400);
-  }
+  const parsed = await readJsonBody(request, 4096);
+  if (parsed.tooLarge) return json({ error: 'Payload too large' }, 413);
+  if (parsed.invalid) return json({ error: 'Invalid JSON' }, 400);
+  const body = parsed.body;
 
   const event = String(body.event || '').trim();
   if (!EVENTS.has(event)) return json({ error: 'Unknown event' }, 400);
@@ -117,17 +114,16 @@ export async function handleEvents(request, env) {
   const sessionId = cleanSessionId(body.session_id);
 
   // A page-session key caps event floods without requiring a persistent
-  // identifier. Browsers that predate this field remain accepted.
-  if (sessionId) {
-    const { checkRateLimit } = await import('../data/rate-limit.js');
-    const decision = await checkRateLimit(env, {
-      bucket: 'conversion_event',
-      subject: sessionId,
-      limit: 40,
-      windowSeconds: 60
-    });
-    if (!decision.allowed) return json({ error: 'Event rate limit exceeded' }, 429);
-  }
+  // identifier. Browsers that predate this field still get the same budget,
+  // keyed by client IP for that window.
+  const { checkRateLimit, getClientIp } = await import('../data/rate-limit.js');
+  const decision = await checkRateLimit(env, {
+    bucket: 'conversion_event',
+    subject: sessionId || getClientIp(request),
+    limit: 40,
+    windowSeconds: 60
+  });
+  if (!decision.allowed) return json({ error: 'Event rate limit exceeded' }, 429);
 
   try {
     const { ensureSchema } = await import('../data/db-schema.js');

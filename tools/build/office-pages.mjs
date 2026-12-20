@@ -60,7 +60,7 @@ const OFFICES = [
     coverage: ['India', 'Bangladesh', 'Nepal', 'Sri Lanka'],
     lede: 'The Embassy of Ireland in New Delhi — the New Delhi Visa Office, or NDVO — publishes a cumulative list of Irish visa decisions each morning. It covers applicants from India, Bangladesh, Nepal and Sri Lanka. This page tracks the latest file, the office’s published processing times and what the list can and cannot tell you about an application.',
     historyHtml: (f) => `The tracker’s searchable history covers <strong data-office="history">${f.history}</strong>, from ${longDate(f.firstHistoryDate)}.`,
-    historyNote: 'New Delhi publishes one cumulative file each morning. A row’s count is the total in that day’s file, not the number added that day; the newest row is the latest official file.',
+    historyNote: 'New Delhi publishes one cumulative file on Tuesday and Thursday mornings. A row’s count is the total in that day’s file, not the number added that day; the newest row is the latest official file.',
     extraTableRow: (f) => `<tr><th>Latest official-file day</th><td><span data-office="latest-day">${esc(f.latestDay || '')}</span></td></tr>\n            <tr><th>Tracker’s latest day</th><td><span data-office="tracker-latest">${esc(f.trackerLatest || '')}</span></td></tr>`,
     whatHtml: `
       <p>Each morning, by about 11:00 Indian Standard Time, the Embassy publishes a cumulative spreadsheet of visa decisions made in 2026 up to the previous day. Each row is an application number and one outcome: <strong>Approved</strong> or <strong>Refused</strong>.</p>
