@@ -22,7 +22,7 @@ export const OFFICE_META = {
   'new-delhi': {
     short: 'New Delhi',
     route: '/new-delhi-visa-decisions',
-    cadence: 'Each weekday morning, usually by about 11:00 IST',
+    cadence: 'Tuesdays and Thursdays, usually by about 11:00 IST',
     next: 'weekday',
     basis: 'Cumulative official file',
   },

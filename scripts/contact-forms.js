@@ -48,21 +48,6 @@
     return field.getAttribute('name') || 'field';
   }
 
-  function validateTimeline(form) {
-    var applied = form.elements.applied.value;
-    var decided = form.elements.decided.value;
-    var today = new Date().toISOString().slice(0, 10);
-    if (!applied || !decided) {
-      setStatus(form, 'Please fill in both dates.', 'error');
-      return false;
-    }
-    if (applied < '2020-01-01' || applied > decided || decided > today) {
-      setStatus(form, 'Those dates don\u2019t look right - applied must come first and decided can\u2019t be in the future.', 'error');
-      return false;
-    }
-    return true;
-  }
-
   function prefillCorrection() {
     var form = document.getElementById('correction-form');
     if (!form || !window.location.search) return;
@@ -106,7 +91,6 @@
     form.addEventListener('submit', function(event) {
       event.preventDefault();
       if (form.dataset.submitting === '1') return;
-      if (form.id === 'timeline-form' && !validateTimeline(form)) return;
 
       var button = form.querySelector('button[type="submit"]');
       var original = button ? button.textContent : '';
@@ -130,11 +114,9 @@
         form.reset();
         setStatus(
           form,
-          form.id === 'timeline-form'
-            ? 'Thanks - your timeline has been shared. It appears after the nightly sync.'
-            : form.id === 'correction-form'
-              ? 'Thanks - your data error report has been received.'
-              : 'Thanks - your feedback has been received.',
+          form.id === 'correction-form'
+            ? 'Thanks - your data error report has been received.'
+            : 'Thanks - your feedback has been received.',
           'success'
         );
       }).catch(function() {

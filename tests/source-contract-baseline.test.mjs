@@ -28,6 +28,37 @@ test('targeted acceptance applies the accept policy only to the named office', (
   assert.equal(acceptsForOffice(false, 'beijing', 'beijing'), false);
 });
 
+test('configured spreadsheet extensions are accepted and listed as content changes', () => {
+  const config = {
+    minRows: 10,
+    requiredMarkers: [],
+    acceptedExtensions: ['.ods', '.xlsx'],
+  };
+  const previous = {
+    file_extension: '.ods',
+    content_type: 'application/vnd.oasis.opendocument.spreadsheet',
+    report_date: '2026-12-04',
+    bytes: 100,
+    rows: 10,
+    sha256: 'old',
+  };
+  const current = {
+    page_status: 200,
+    rows: 10,
+    file_extension: '.xlsx',
+    content_type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+    report_date: '2026-12-04',
+    bytes: 200,
+    sha256: 'new',
+    text: '',
+  };
+
+  const result = violationsFor('new-delhi', config, current, previous);
+  assert.deepEqual(result.violations, []);
+  assert.ok(result.changes.includes('new-delhi: file type .ods -> .xlsx'));
+  assert.ok(result.changes.includes('new-delhi: content type application/vnd.oasis.opendocument.spreadsheet -> application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'));
+});
+
 test('accept clears a reviewed file type and content type change', () => {
   const config = {
     minRows: 10,

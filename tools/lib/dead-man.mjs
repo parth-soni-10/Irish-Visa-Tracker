@@ -238,7 +238,7 @@ export function formatStaleStamp1G(rows, now = Date.now()) {
 }
 
 /**
- * Non-embassy streams (Stamp 1G, permits, community timelines) carry the same
+ * Non-embassy streams (Stamp 1G and permits) carry the same
  * contract: a successful observation, the last attempt and a reason when the
  * latest attempt failed. A missing record is not healthy.
  */

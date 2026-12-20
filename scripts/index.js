@@ -1554,32 +1554,23 @@
                 var issues = siteFreshnessIssues();
                 // Name the office. "One office report is stale" made the visitor
                 // open /status to learn which one the very next screen states.
-                var label = 'All six office reports current';
+                var label = 'All six office reports current.';
                 if (issues.length) {
                     var names = issues.map(function(office) { return officeName(office.slug); });
-                    var allOverdue = issues.every(function(office) {
-                        return office.freshness && office.freshness.overdue;
-                    });
-                    // Keep the copy honest for a partial or unknown office: it is
-                    // flagged, not "stale", when it is neither stale nor overdue.
-                    var allStale = issues.every(function(office) {
-                        return office.freshness && office.freshness.stale && !office.freshness.overdue;
-                    });
-                    var words = allOverdue ? 'overdue' : allStale ? 'stale' : 'flagged';
-                    if (names.length === 1) {
-                        label = names[0] + ' report ' + words;
-                    } else if (names.length === 2) {
-                        label = names[0] + ' and ' + names[1] + ' reports ' + words;
-                    } else {
-                        label = names.slice(0, -1).join(', ') + ' and ' + names[names.length - 1] + ' reports ' + words;
-                    }
+                    var who = names.length === 1
+                        ? names[0] + ' report needs attention'
+                        : names.slice(0, -1).join(', ') + ' and ' + names[names.length - 1] + ' reports need attention';
+                    // State the last refresh date and the consequence in one
+                    // plain sentence. The detail stays on /status.
+                    var stamp = document.querySelector('[data-iv-stamp] time[datetime]');
+                    var refreshed = stamp ? lookupFormatDate(stamp.getAttribute('datetime')) : '';
+                    label = who +
+                        (refreshed
+                            ? '; data was last refreshed on ' + refreshed + ', so some recent decisions may be missing.'
+                            : '; some recent decisions may be missing.');
                 }
-                var nd = officeLookupMeta && officeLookupMeta['new-delhi'];
-                var window = nd && nd.freshness ? freshnessWindowText(nd.freshness, 'new-delhi') : '';
                 el.classList.toggle('is-warn', issues.length > 0);
-                el.innerHTML = escapeHtml(label) +
-                    (window ? ' · <strong>' + window + '</strong>' : '') +
-                    ' · <a href="/status">Check data status</a>';
+                el.innerHTML = escapeHtml(label) + ' <a href="/status">Check data status</a>.';
             }
 
             function paintLandingFreshnessUnavailable() {
@@ -3196,7 +3187,7 @@
             function reportOverdueText(fresh, slug) {
                 if (!fresh) return '';
                 var due = fresh.due_at ? String(fresh.due_at).slice(0, 10) : '';
-                // New Delhi publishes on weekdays, and the visitor's UTC date
+                // New Delhi publishes on Tuesdays and Thursdays, and the visitor's UTC date
                 // can still be the previous day while the office has already
                 // opened. Judge "overdue" in the office's own day.
                 var today = slug === 'new-delhi' || !slug ? lookupNewDelhiToday() : '';
@@ -3922,9 +3913,9 @@
                     '<details class="home-freshness-details"><summary>How to read these dates</summary>' +
                     '<p>Decision date is the date attached to an individual row. For official report rows, Report date is the date of the office file that published it; for tracker observations it is left blank because the row is not in that file. They can differ, especially for weekly reports.</p>' +
                     '<p>The New Delhi row count is the tracker’s searchable history; the latest-file count is what the current official file contains. A cumulative file can add or drop rows between publications, so the two totals are close but not identical.</p>' +
-                    '<p>Next expected New Delhi update: weekdays around <strong>' +
+                    '<p>Next expected New Delhi update: Tuesdays and Thursdays around <strong>' +
                     scheduleTimeNode(NEW_DELHI_UPDATE_HOUR, NEW_DELHI_UPDATE_MINUTE) +
-                    '</strong>. The embassy does not publish on weekends or public holidays. ' +
+                    '</strong>. The embassy does not publish on other days or public holidays. ' +
                     '<a href="/api/calendar/offices.ics">Subscribe to expected windows for all six offices</a>.</p>' +
                     '</details></section>' +
                     '<section class="home-latest" aria-labelledby="home-latest-title">' +
@@ -4408,7 +4399,7 @@
 
             // Alerts are the first thing in the tab: Telegram opens the bot
             // handoff, browser push uses an application already in the local
-            // watchlist. Feedback and timeline sharing live on /contact now.
+            // watchlist. Feedback lives on /contact and community wait times live on /wait-times.
             // Minimum time the 1G timeline "Submitting…" state stays visible -
             // on a fast connection the fetch can resolve in a few ms, which
             // would flash the success card before the label was ever readable.

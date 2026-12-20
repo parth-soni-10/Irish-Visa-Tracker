@@ -1,11 +1,11 @@
 /**
- * Bounded JSON body reader for the Pages Functions.
+ * Bounded body readers for the Pages Functions.
  *
- * `request.json()` buffers whatever the caller sent, so an oversized or endless
- * body costs memory and CPU before the handler can reject it. The router caps
- * urlencoded form posts at 16 KB; this is the same ceiling for JSON, enforced
- * first on the declared length and again while the stream is read (a chunked
- * request has no Content-Length).
+ * `request.json()` and `request.formData()` buffer whatever the caller sent,
+ * so an oversized or endless body costs memory and CPU before the handler can
+ * reject it. The router caps urlencoded form posts at 16 KB; these helpers use
+ * the same ceiling and enforce it first on the declared length and again while
+ * the stream is read (a chunked request has no Content-Length).
  */
 
 export const MAX_JSON_BODY_BYTES = 16 * 1024;
@@ -20,13 +20,15 @@ function join(chunks, size) {
   return out;
 }
 
-/**
- * Resolve to `{ body }` on success, `{ tooLarge: true }` past the limit, or
- * `{ invalid: true }` for a missing, unreadable or non-JSON body.
- */
-export async function readJsonBody(request) {
+function limitFor(maxBytes) {
+  const limit = Number(maxBytes);
+  return Number.isFinite(limit) && limit > 0 ? limit : MAX_JSON_BODY_BYTES;
+}
+
+async function readBodyText(request, maxBytes) {
+  const limit = limitFor(maxBytes);
   const declared = Number(request.headers.get('Content-Length') || '');
-  if (Number.isFinite(declared) && declared > MAX_JSON_BODY_BYTES) return { tooLarge: true };
+  if (Number.isFinite(declared) && declared > limit) return { tooLarge: true };
   if (!request.body) return { invalid: true };
 
   const reader = request.body.getReader();
@@ -37,7 +39,7 @@ export async function readJsonBody(request) {
       const { done, value } = await reader.read();
       if (done) break;
       size += value.byteLength;
-      if (size > MAX_JSON_BODY_BYTES) {
+      if (size > limit) {
         await reader.cancel().catch(() => {});
         return { tooLarge: true };
       }
@@ -47,16 +49,35 @@ export async function readJsonBody(request) {
     return { invalid: true };
   }
 
-  let text;
   try {
-    text = new TextDecoder().decode(join(chunks, size));
+    return { text: new TextDecoder().decode(join(chunks, size)) };
   } catch {
     return { invalid: true };
   }
-  if (!text.trim()) return { invalid: true };
+}
+
+/**
+ * Resolve to `{ body }` on success, `{ tooLarge: true }` past the limit, or
+ * `{ invalid: true }` for a missing, unreadable or non-JSON body.
+ */
+export async function readJsonBody(request, maxBytes = MAX_JSON_BODY_BYTES) {
+  const parsed = await readBodyText(request, maxBytes);
+  if (parsed.tooLarge || parsed.invalid) return parsed;
+  if (!parsed.text.trim()) return { invalid: true };
   try {
-    return { body: JSON.parse(text) };
+    return { body: JSON.parse(parsed.text) };
   } catch {
     return { invalid: true };
   }
+}
+
+/**
+ * Bounded reader for an `application/x-www-form-urlencoded` body. The router
+ * checks the content type before calling this, and reads the stream itself so
+ * a chunked post cannot skip the size ceiling.
+ */
+export async function readFormData(request, maxBytes = MAX_JSON_BODY_BYTES) {
+  const parsed = await readBodyText(request, maxBytes);
+  if (parsed.tooLarge || parsed.invalid) return parsed;
+  return { form: new URLSearchParams(parsed.text) };
 }

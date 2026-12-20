@@ -127,7 +127,7 @@ The scheduled purge (`tools/ops/retention-purge.sh` running `tools/data/d1-reten
 deletes aggregate `conversion_events` older than `RETENTION_DAYS` (default 180),
 `rate_limits` rows older than `RATE_LIMIT_RETENTION_HOURS` (default 48), and
 `submissions` rows for the `suggestions`, `feedback` and `corrections` forms
-once they are more than 7 days old. It never touches timeline submissions,
+once they are more than 7 days old. It never touches anonymous wait-time reports,
 subscriptions, application rows or alert history. This is the only place those
 form rows are pruned: pruning only when a new form arrived could not bound a
 row's age, because the row that needs deleting is the one nothing new follows.

@@ -41,6 +41,7 @@ const minuteOf = (cron) => cron.hour * 60 + cron.minute;
 
 /** The weekdays an office publishes on. */
 function publishingDays(schedule) {
+  if (Array.isArray(schedule.weekdays) && schedule.weekdays.length) return schedule.weekdays;
   if (schedule.kind === 'weekday' && schedule.weekday == null) return [1, 2, 3, 4, 5];
   return [schedule.weekday];
 }
