@@ -4,7 +4,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { test } from 'node:test';
 
-import yaml from 'js-yaml';
+import * as yaml from 'js-yaml';
 
 import { isDataOnlyChange, isDataOnlyFile } from '../tools/ops/classify-data-change.mjs';
 
