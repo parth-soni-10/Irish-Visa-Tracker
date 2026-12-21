@@ -11,7 +11,7 @@
       "source_checksum": "cf96197d7c348895",
       "file": "source-artifacts/new-delhi/20261201T234057Z-27b2e79f132c6ede41983ef3d994c76015c5911b7c025206482641401618bc94.ods",
       "first_seen_at": "2026-12-01T23:40:57Z",
-      "replayed_at": "2026-12-14T22:42:37.550Z",
+      "replayed_at": "2026-12-21T13:00:34.464Z",
       "parser_version": "replay-2026-12-01",
       "replay_checksum": "cf96197d7c348895",
       "replay_status": "match",
@@ -36,7 +36,7 @@
       "schema_version": 1,
       "file": "source-artifacts/beijing/20261201T234125Z-f1b7240ebc593ffe5b1306cbc3aca2aed733d7922e3a8033aeb251a72fe19bf6.pdf",
       "first_seen_at": "2026-12-01T23:41:25.430Z",
-      "replayed_at": "2026-12-14T22:42:38.592Z",
+      "replayed_at": "2026-12-21T13:00:35.485Z",
       "replay_checksum": "83171c1b4f6a9eb5",
       "replay_status": "match",
       "replay_diff": {
@@ -60,7 +60,7 @@
       "schema_version": 1,
       "file": "source-artifacts/abu-dhabi/20261201T234128Z-ef845692ec5807a43d7f2571aec99ae3b539e1e56091433cfa04d8c48c223cf8.pdf",
       "first_seen_at": "2026-12-01T23:41:28.192Z",
-      "replayed_at": "2026-12-14T22:42:38.626Z",
+      "replayed_at": "2026-12-21T13:00:35.517Z",
       "replay_checksum": "100e6e1dc1bfb8e4",
       "replay_status": "match",
       "replay_diff": {
@@ -86,7 +86,7 @@
       "schema_version": 1,
       "file": "source-artifacts/abuja/20261201T234128Z-9a5b938374486ee4b80ff00cfb21a5d674fbdd90f67ae237c9a7463545b09b38.pdf",
       "first_seen_at": "2026-12-01T23:41:28.454Z",
-      "replayed_at": "2026-12-14T22:42:38.679Z",
+      "replayed_at": "2026-12-21T13:00:35.567Z",
       "replay_checksum": "60dfa42d389e682d",
       "replay_status": "match",
       "replay_diff": {
@@ -110,7 +110,7 @@
       "schema_version": 1,
       "file": "source-artifacts/ankara/20261201T234128Z-e8be270b792efa3be146de8c0ed3775baa4019293a3bbacfd057eb753b8bcf7b.pdf",
       "first_seen_at": "2026-12-01T23:41:28.868Z",
-      "replayed_at": "2026-12-14T22:42:53.204Z",
+      "replayed_at": "2026-12-21T13:00:50.064Z",
       "replay_checksum": "19965b3872c62d14",
       "replay_status": "match",
       "replay_diff": {
@@ -134,7 +134,7 @@
       "source_checksum": "2d113e25b739e5d5",
       "file": "source-artifacts/new-delhi/20261202T084814Z-e736a5f869a9f1a2004d5678a7f72bedbd1a1969b2cdcba066875be7c2bb9303.ods",
       "first_seen_at": "2026-12-02T08:48:14Z",
-      "replayed_at": "2026-12-14T22:42:54.454Z",
+      "replayed_at": "2026-12-21T13:00:51.298Z",
       "parser_version": "replay-2026-12-01",
       "replay_checksum": "2d113e25b739e5d5",
       "replay_status": "match",
@@ -159,7 +159,7 @@
       "schema_version": 1,
       "file": "source-artifacts/beijing/20261202T084837Z-dba4888510cabb3cf8b6bd50815eecc964e12ca3101de90189a6a56f387ad400.ods",
       "first_seen_at": "2026-12-02T08:48:37.150Z",
-      "replayed_at": "2026-12-14T22:42:55.048Z",
+      "replayed_at": "2026-12-21T13:00:51.873Z",
       "replay_checksum": "d985cedd8bc27d48",
       "replay_status": "match",
       "replay_diff": {
@@ -181,7 +181,7 @@
       "source_checksum": "53c8d31b6d4a778a",
       "file": "source-artifacts/new-delhi/20261203T080317Z-5fd28ea149581f6d7755866636161555949ed089def7801e09a12d2c65521125.ods",
       "first_seen_at": "2026-12-03T08:03:17Z",
-      "replayed_at": "2026-12-14T22:42:56.320Z",
+      "replayed_at": "2026-12-21T13:00:53.131Z",
       "parser_version": "replay-2026-12-01",
       "replay_checksum": "53c8d31b6d4a778a",
       "replay_status": "match",
@@ -204,7 +204,7 @@
       "source_checksum": "4c30c273e25db95a",
       "file": "source-artifacts/new-delhi/20261204T084602Z-c7dd9fae262146cee5773a33e80877af01cf08ee8fae325dd6e6fed9fecaeeb9.ods",
       "first_seen_at": "2026-12-04T08:46:02Z",
-      "replayed_at": "2026-12-14T22:42:57.606Z",
+      "replayed_at": "2026-12-21T13:00:54.395Z",
       "parser_version": "replay-2026-12-01",
       "replay_checksum": "4c30c273e25db95a",
       "replay_status": "match",
@@ -229,7 +229,7 @@
       "schema_version": 1,
       "file": "source-artifacts/abu-dhabi/20261204T151457Z-09151720f778e1b076fda166db0fad8d7dd1a05e73cefa40682c007ba09bea55.pdf",
       "first_seen_at": "2026-12-04T15:14:57.508Z",
-      "replayed_at": "2026-12-14T22:42:57.644Z",
+      "replayed_at": "2026-12-21T13:00:54.434Z",
       "replay_checksum": "b1ccebddb8591295",
       "replay_status": "match",
       "replay_diff": {
@@ -253,7 +253,7 @@
       "source_checksum": "5f0a3e4e5f3880cb",
       "file": "source-artifacts/new-delhi/20261208T132444Z-04f2fe8ce5db79d529f88577f7722c8d367630c9378c5db27d947d8b971ee39c.ods",
       "first_seen_at": "2026-12-08T13:24:44Z",
-      "replayed_at": "2026-12-14T22:42:58.895Z",
+      "replayed_at": "2026-12-21T13:00:55.676Z",
       "parser_version": "replay-2026-12-01",
       "replay_checksum": "5f0a3e4e5f3880cb",
       "replay_status": "match",
@@ -278,17 +278,15 @@
       "schema_version": 1,
       "file": "source-artifacts/abuja/20261208T132522Z-36503f36251391df82b0695937d03a4d94234d5f96ab06439f2abbaa3c31c645.pdf",
       "first_seen_at": "2026-12-08T13:25:22.765Z",
-      "replayed_at": "2026-12-14T22:42:58.955Z",
+      "replayed_at": "2026-12-21T13:00:55.743Z",
       "replay_checksum": "27e9961ec4735868",
       "replay_status": "match",
-      "replay_basis": "published",
+      "replay_basis": "archived_checksum",
       "replay_diff": {
         "missing": 0,
         "extra": 0,
         "changed": 0,
-        "sample_missing": [],
-        "sample_extra": [],
-        "sample_changed": []
+        "note": "historical artifact matches its archived checksum"
       }
     },
     {
@@ -302,7 +300,7 @@
       "source_checksum": "8de2f61ecb3e11b7",
       "file": "source-artifacts/new-delhi/20261209T084624Z-0595ef30ff84492e2639a89a13d67015af8e70173f25e1ca1f46551eebc71d76.ods",
       "first_seen_at": "2026-12-09T08:46:24Z",
-      "replayed_at": "2026-12-14T22:43:00.209Z",
+      "replayed_at": "2026-12-21T13:00:56.982Z",
       "parser_version": "replay-2026-12-01",
       "replay_checksum": "8de2f61ecb3e11b7",
       "replay_status": "match",
@@ -327,7 +325,7 @@
       "schema_version": 1,
       "file": "source-artifacts/beijing/20261209T084651Z-50ff11328f1b6dc6c4b20c776ad4a86908be54c1799277ff41d2a31f9e331860.ods",
       "first_seen_at": "2026-12-09T08:46:51.418Z",
-      "replayed_at": "2026-12-14T22:43:00.802Z",
+      "replayed_at": "2026-12-21T13:00:57.570Z",
       "replay_checksum": "56ee1089e60d8ccf",
       "replay_status": "match",
       "replay_basis": "archived_checksum",
@@ -351,7 +349,7 @@
       "schema_version": 1,
       "file": "source-artifacts/ankara/20261209T115932Z-64c9780c3d5f268f351a2e1bd4537e29b7c83aeebc2a1b50edd00b564668ddc0.pdf",
       "first_seen_at": "2026-12-09T11:59:32.054Z",
-      "replayed_at": "2026-12-14T22:43:12.187Z",
+      "replayed_at": "2026-12-21T13:01:08.762Z",
       "replay_checksum": "cdc8442f90b0882c",
       "replay_status": "match",
       "replay_basis": "published",
@@ -377,17 +375,15 @@
       "schema_version": 1,
       "file": "source-artifacts/dublin/20261209T120033Z-a3887daaf918ced301da8dc1ea8c298d50eaa15b95e474b63bb454135873b23b.html",
       "first_seen_at": "2026-12-09T12:00:33.229Z",
-      "replayed_at": "2026-12-14T22:43:12.465Z",
+      "replayed_at": "2026-12-21T13:01:09.003Z",
       "replay_checksum": "76edc10314a3bbdc",
       "replay_status": "match",
-      "replay_basis": "published",
+      "replay_basis": "archived_checksum",
       "replay_diff": {
         "missing": 0,
         "extra": 0,
         "changed": 0,
-        "sample_missing": [],
-        "sample_extra": [],
-        "sample_changed": []
+        "note": "historical artifact matches its archived checksum"
       }
     },
     {
@@ -401,7 +397,7 @@
       "source_checksum": "2e66aac47bf7fe70",
       "file": "source-artifacts/new-delhi/20261210T084601Z-f40f2b49014108e4fd0d345373e1544e1f0d3c54bb33e7e5f90e0b821f85d7e3.ods",
       "first_seen_at": "2026-12-10T08:46:01Z",
-      "replayed_at": "2026-12-14T22:43:13.725Z",
+      "replayed_at": "2026-12-21T13:01:10.312Z",
       "parser_version": "replay-2026-12-01",
       "replay_checksum": "2e66aac47bf7fe70",
       "replay_status": "match",
@@ -426,17 +422,15 @@
       "schema_version": 1,
       "file": "source-artifacts/dublin/20261210T190413Z-5bdb8c22aa2d57d88366eee44f958537575c3922e94164e88bb56d3b06e3a323.html",
       "first_seen_at": "2026-12-10T19:04:13.357Z",
-      "replayed_at": "2026-12-14T22:43:13.958Z",
+      "replayed_at": "2026-12-21T13:01:10.482Z",
       "replay_checksum": "76edc10314a3bbdc",
       "replay_status": "match",
-      "replay_basis": "published",
+      "replay_basis": "archived_checksum",
       "replay_diff": {
         "missing": 0,
         "extra": 0,
         "changed": 0,
-        "sample_missing": [],
-        "sample_extra": [],
-        "sample_changed": []
+        "note": "historical artifact matches its archived checksum"
       }
     },
     {
@@ -452,17 +446,15 @@
       "schema_version": 1,
       "file": "source-artifacts/dublin/20261210T232145Z-ed3d9d3d17ec5fdb4a50788e4f840a585d1184840d80b4112e8eba5df6e5734e.html",
       "first_seen_at": "2026-12-10T23:21:45.017Z",
-      "replayed_at": "2026-12-14T22:43:14.110Z",
+      "replayed_at": "2026-12-21T13:01:10.718Z",
       "replay_checksum": "76edc10314a3bbdc",
       "replay_status": "match",
-      "replay_basis": "published",
+      "replay_basis": "archived_checksum",
       "replay_diff": {
         "missing": 0,
         "extra": 0,
         "changed": 0,
-        "sample_missing": [],
-        "sample_extra": [],
-        "sample_changed": []
+        "note": "historical artifact matches its archived checksum"
       }
     },
     {
@@ -476,7 +468,7 @@
       "source_checksum": "9e39afca25d5bb0a",
       "file": "source-artifacts/new-delhi/20261211T041602Z-d82a7ce4517dda86ed16454b263da21ab4b5e12f7e71043792f7d936802b2553.ods",
       "first_seen_at": "2026-12-11T04:16:02Z",
-      "replayed_at": "2026-12-14T22:43:15.398Z",
+      "replayed_at": "2026-12-21T13:01:12.022Z",
       "parser_version": "replay-2026-12-01",
       "replay_checksum": "9e39afca25d5bb0a",
       "replay_status": "match",
@@ -501,17 +493,15 @@
       "schema_version": 1,
       "file": "source-artifacts/dublin/20261211T041635Z-30b5fbf09292b4fb903415a51d9f5ad3338240b7a664afc2aecde656ae0ddd83.html",
       "first_seen_at": "2026-12-11T04:16:35.896Z",
-      "replayed_at": "2026-12-14T22:43:15.557Z",
+      "replayed_at": "2026-12-21T13:01:12.164Z",
       "replay_checksum": "76edc10314a3bbdc",
       "replay_status": "match",
-      "replay_basis": "published",
+      "replay_basis": "archived_checksum",
       "replay_diff": {
         "missing": 0,
         "extra": 0,
         "changed": 0,
-        "sample_missing": [],
-        "sample_extra": [],
-        "sample_changed": []
+        "note": "historical artifact matches its archived checksum"
       }
     },
     {
@@ -527,17 +517,15 @@
       "schema_version": 1,
       "file": "source-artifacts/dublin/20261211T084624Z-448f96b51fe5c53e6d5d1582b45f804b68d2c72a5d04a82354613abbf1650554.html",
       "first_seen_at": "2026-12-11T08:46:24.697Z",
-      "replayed_at": "2026-12-14T22:43:15.726Z",
+      "replayed_at": "2026-12-21T13:01:12.325Z",
       "replay_checksum": "76edc10314a3bbdc",
       "replay_status": "match",
-      "replay_basis": "published",
+      "replay_basis": "archived_checksum",
       "replay_diff": {
         "missing": 0,
         "extra": 0,
         "changed": 0,
-        "sample_missing": [],
-        "sample_extra": [],
-        "sample_changed": []
+        "note": "historical artifact matches its archived checksum"
       }
     },
     {
@@ -553,7 +541,7 @@
       "schema_version": 1,
       "file": "source-artifacts/abu-dhabi/20261212T082955Z-88c46b628035f36cc3f3b79cad2218abe3f9d986560f0c783a78adf3803832f9.pdf",
       "first_seen_at": "2026-12-12T08:29:55.031Z",
-      "replayed_at": "2026-12-14T22:43:15.788Z",
+      "replayed_at": "2026-12-21T13:01:12.386Z",
       "replay_checksum": "196712682375294d",
       "replay_status": "match",
       "replay_basis": "published",
@@ -579,17 +567,15 @@
       "schema_version": 1,
       "file": "source-artifacts/dublin/20261212T083007Z-6d20a8e1811175f5485e46801c517fcfd4b1925813940b4995620e16fbf2188e.html",
       "first_seen_at": "2026-12-12T08:30:07.805Z",
-      "replayed_at": "2026-12-14T22:43:15.944Z",
+      "replayed_at": "2026-12-21T13:01:12.534Z",
       "replay_checksum": "76edc10314a3bbdc",
       "replay_status": "match",
-      "replay_basis": "published",
+      "replay_basis": "archived_checksum",
       "replay_diff": {
         "missing": 0,
         "extra": 0,
         "changed": 0,
-        "sample_missing": [],
-        "sample_extra": [],
-        "sample_changed": []
+        "note": "historical artifact matches its archived checksum"
       }
     },
     {
@@ -605,17 +591,15 @@
       "schema_version": 1,
       "file": "source-artifacts/dublin/20261212T084604Z-5aa77dcec7f44870f00ef4591ae53e21bc1e39de9d39ee91c105d6fe428951b6.html",
       "first_seen_at": "2026-12-12T08:46:04.263Z",
-      "replayed_at": "2026-12-14T22:43:16.113Z",
+      "replayed_at": "2026-12-21T13:01:12.703Z",
       "replay_checksum": "76edc10314a3bbdc",
       "replay_status": "match",
-      "replay_basis": "published",
+      "replay_basis": "archived_checksum",
       "replay_diff": {
         "missing": 0,
         "extra": 0,
         "changed": 0,
-        "sample_missing": [],
-        "sample_extra": [],
-        "sample_changed": []
+        "note": "historical artifact matches its archived checksum"
       }
     },
     {
@@ -631,17 +615,15 @@
       "schema_version": 1,
       "file": "source-artifacts/dublin/20261212T234255Z-966c3452140163979775897fac3ecd13c1b09dfd5a4fe9194a8b4772b4a28874.html",
       "first_seen_at": "2026-12-12T23:42:55.820Z",
-      "replayed_at": "2026-12-14T22:43:16.352Z",
+      "replayed_at": "2026-12-21T13:01:12.883Z",
       "replay_checksum": "76edc10314a3bbdc",
       "replay_status": "match",
-      "replay_basis": "published",
+      "replay_basis": "archived_checksum",
       "replay_diff": {
         "missing": 0,
         "extra": 0,
         "changed": 0,
-        "sample_missing": [],
-        "sample_extra": [],
-        "sample_changed": []
+        "note": "historical artifact matches its archived checksum"
       }
     },
     {
@@ -657,17 +639,15 @@
       "schema_version": 1,
       "file": "source-artifacts/dublin/20261213T084621Z-cf15ad2e2130196831b6f9c2fdc8065d70f87f01f9d0665668acceac4a08be4f.html",
       "first_seen_at": "2026-12-13T08:46:21.247Z",
-      "replayed_at": "2026-12-14T22:43:16.493Z",
+      "replayed_at": "2026-12-21T13:01:13.300Z",
       "replay_checksum": "76edc10314a3bbdc",
       "replay_status": "match",
-      "replay_basis": "published",
+      "replay_basis": "archived_checksum",
       "replay_diff": {
         "missing": 0,
         "extra": 0,
         "changed": 0,
-        "sample_missing": [],
-        "sample_extra": [],
-        "sample_changed": []
+        "note": "historical artifact matches its archived checksum"
       }
     },
     {
@@ -681,18 +661,16 @@
       "source_checksum": "da587c18fa9a1ad2",
       "file": "source-artifacts/new-delhi/20261214T084602Z-3f29cc90d9554016798d06b15a8fc5e03850bef5770a0acb515e1354e88c3ac6.ods",
       "first_seen_at": "2026-12-14T08:46:02Z",
-      "replayed_at": "2026-12-14T22:43:17.775Z",
+      "replayed_at": "2026-12-21T13:01:14.559Z",
       "parser_version": "replay-2026-12-01",
       "replay_checksum": "da587c18fa9a1ad2",
       "replay_status": "match",
-      "replay_basis": "published",
+      "replay_basis": "archived_checksum",
       "replay_diff": {
         "missing": 0,
         "extra": 0,
         "changed": 0,
-        "sample_missing": [],
-        "sample_extra": [],
-        "sample_changed": []
+        "note": "historical artifact matches its archived checksum"
       }
     },
     {
@@ -708,17 +686,15 @@
       "schema_version": 1,
       "file": "source-artifacts/beijing/20261214T084619Z-a72ec6fafd5a949a3c9c8258bb0921be16da151a6549fcc399c62b7ca99e90d8.ods",
       "first_seen_at": "2026-12-14T08:46:19.144Z",
-      "replayed_at": "2026-12-14T22:43:18.365Z",
+      "replayed_at": "2026-12-21T13:01:15.142Z",
       "replay_checksum": "5b2339403367d9cf",
       "replay_status": "match",
-      "replay_basis": "published",
+      "replay_basis": "archived_checksum",
       "replay_diff": {
         "missing": 0,
         "extra": 0,
         "changed": 0,
-        "sample_missing": [],
-        "sample_extra": [],
-        "sample_changed": []
+        "note": "historical artifact matches its archived checksum"
       }
     },
     {
@@ -734,17 +710,15 @@
       "schema_version": 1,
       "file": "source-artifacts/dublin/20261214T084636Z-7f47e111aa041d043b85130d75965df39c7db18f340d1442e554b98fe9a73477.html",
       "first_seen_at": "2026-12-14T08:46:36.346Z",
-      "replayed_at": "2026-12-14T22:43:18.513Z",
+      "replayed_at": "2026-12-21T13:01:15.297Z",
       "replay_checksum": "76edc10314a3bbdc",
       "replay_status": "match",
-      "replay_basis": "published",
+      "replay_basis": "archived_checksum",
       "replay_diff": {
         "missing": 0,
         "extra": 0,
         "changed": 0,
-        "sample_missing": [],
-        "sample_extra": [],
-        "sample_changed": []
+        "note": "historical artifact matches its archived checksum"
       }
     },
     {
@@ -760,17 +734,15 @@
       "schema_version": 1,
       "file": "source-artifacts/dublin/20261214T095559Z-23de84cf0ef1375d5daeed366b39b39d7f402e90cea76ed8bbefbd1ab1f7f76e.html",
       "first_seen_at": "2026-12-14T09:55:59.801Z",
-      "replayed_at": "2026-12-14T22:43:18.652Z",
+      "replayed_at": "2026-12-21T13:01:15.458Z",
       "replay_checksum": "76edc10314a3bbdc",
       "replay_status": "match",
-      "replay_basis": "published",
+      "replay_basis": "archived_checksum",
       "replay_diff": {
         "missing": 0,
         "extra": 0,
         "changed": 0,
-        "sample_missing": [],
-        "sample_extra": [],
-        "sample_changed": []
+        "note": "historical artifact matches its archived checksum"
       }
     },
     {
@@ -786,8 +758,225 @@
       "schema_version": 1,
       "file": "source-artifacts/dublin/20261214T163621Z-fbb5dedeb8a89b4dbbe796c3e83e8dbfbc57336ebe2504c8975cb107fcc187f2.html",
       "first_seen_at": "2026-12-14T16:36:21.195Z",
-      "replayed_at": "2026-12-14T22:43:18.800Z",
+      "replayed_at": "2026-12-21T13:01:15.609Z",
       "replay_checksum": "76edc10314a3bbdc",
+      "replay_status": "match",
+      "replay_basis": "archived_checksum",
+      "replay_diff": {
+        "missing": 0,
+        "extra": 0,
+        "changed": 0,
+        "note": "historical artifact matches its archived checksum"
+      }
+    },
+    {
+      "office": "dublin",
+      "sha256": "f2721eda2591b010726c7241a5b6f4e5818f38a705a524b5aa2dedcb45770055",
+      "bytes": 1740774,
+      "content_type": "text/html; charset=UTF-8",
+      "url": "https://www.irishimmigration.ie/visa-decisions/",
+      "fetched_at": "2026-12-15T02:29:42.580Z",
+      "report_date": "2026-12-09",
+      "source_checksum": "76edc10314a3bbdc",
+      "parser_version": "replay-2026-12-01",
+      "schema_version": 1,
+      "file": "source-artifacts/dublin/20261215T022942Z-f2721eda2591b010726c7241a5b6f4e5818f38a705a524b5aa2dedcb45770055.html",
+      "first_seen_at": "2026-12-15T02:29:42.580Z",
+      "replayed_at": "2026-12-21T13:01:15.775Z",
+      "replay_checksum": "76edc10314a3bbdc",
+      "replay_status": "match",
+      "replay_basis": "archived_checksum",
+      "replay_diff": {
+        "missing": 0,
+        "extra": 0,
+        "changed": 0,
+        "note": "historical artifact matches its archived checksum"
+      }
+    },
+    {
+      "office": "dublin",
+      "sha256": "ffc2fb5d5dc6c2482b5360554b189a89c7befc48e368d55b5dafdf1c3809b942",
+      "bytes": 1740774,
+      "content_type": "text/html; charset=UTF-8",
+      "url": "https://www.irishimmigration.ie/visa-decisions/",
+      "fetched_at": "2026-12-15T08:46:54.505Z",
+      "report_date": "2026-12-09",
+      "source_checksum": "76edc10314a3bbdc",
+      "parser_version": "replay-2026-12-01",
+      "schema_version": 1,
+      "file": "source-artifacts/dublin/20261215T084654Z-ffc2fb5d5dc6c2482b5360554b189a89c7befc48e368d55b5dafdf1c3809b942.html",
+      "first_seen_at": "2026-12-15T08:46:54.505Z",
+      "replayed_at": "2026-12-21T13:01:15.930Z",
+      "replay_checksum": "76edc10314a3bbdc",
+      "replay_status": "match",
+      "replay_basis": "archived_checksum",
+      "replay_diff": {
+        "missing": 0,
+        "extra": 0,
+        "changed": 0,
+        "note": "historical artifact matches its archived checksum"
+      }
+    },
+    {
+      "office": "new-delhi",
+      "sha256": "ade21bbdf4c4164fa2f50f9732f3592307911b8342cb6eba601a155534afec61",
+      "bytes": 494722,
+      "content_type": "application/vnd.oasis.opendocument.spreadsheet",
+      "url": "https://www.ireland.ie/5457/20261215_NDVO_Visa_Decisions.ods",
+      "fetched_at": "2026-12-16T08:46:06Z",
+      "report_date": "2026-12-15",
+      "source_checksum": "76a8cedef57836bd",
+      "file": "source-artifacts/new-delhi/20261216T084606Z-ade21bbdf4c4164fa2f50f9732f3592307911b8342cb6eba601a155534afec61.ods",
+      "first_seen_at": "2026-12-16T08:46:06Z",
+      "replayed_at": "2026-12-21T13:01:17.205Z",
+      "parser_version": "replay-2026-12-01",
+      "replay_checksum": "76a8cedef57836bd",
+      "replay_status": "match",
+      "replay_basis": "archived_checksum",
+      "replay_diff": {
+        "missing": 0,
+        "extra": 0,
+        "changed": 0,
+        "note": "historical artifact matches its archived checksum"
+      }
+    },
+    {
+      "office": "beijing",
+      "sha256": "713f264d2d0203edcf0ffe33d6a0cbdb834e290ec7544b66f748682cfa35a99a",
+      "bytes": 168212,
+      "content_type": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+      "url": "https://www.ireland.ie/5456/Visa_decision_list_01_Jan_2026_to_15_Dec_2026.ods",
+      "fetched_at": "2026-12-16T08:46:19.280Z",
+      "report_date": "2026-12-15",
+      "source_checksum": "ad14114398cc62ec",
+      "parser_version": "replay-2026-12-01",
+      "schema_version": 1,
+      "file": "source-artifacts/beijing/20261216T084619Z-713f264d2d0203edcf0ffe33d6a0cbdb834e290ec7544b66f748682cfa35a99a.ods",
+      "first_seen_at": "2026-12-16T08:46:19.280Z",
+      "replayed_at": "2026-12-21T13:01:17.792Z",
+      "replay_checksum": "ad14114398cc62ec",
+      "replay_status": "match",
+      "replay_basis": "archived_checksum",
+      "replay_diff": {
+        "missing": 0,
+        "extra": 0,
+        "changed": 0,
+        "note": "historical artifact matches its archived checksum"
+      }
+    },
+    {
+      "office": "ankara",
+      "sha256": "4dac52650596cc21a4ef3c24db7d06c8b6ab0dcd1be5c9a246338865ed6afc64",
+      "bytes": 355499,
+      "content_type": "application/pdf",
+      "url": "https://www.ireland.ie/5453/Ankara_Visa_Decisions_05_December_2026_to_13_December_2026.pdf",
+      "fetched_at": "2026-12-16T08:46:21.763Z",
+      "report_date": "2026-12-13",
+      "source_checksum": "b353d5eceea0c72f",
+      "parser_version": "replay-2026-12-01",
+      "schema_version": 1,
+      "file": "source-artifacts/ankara/20261216T084621Z-4dac52650596cc21a4ef3c24db7d06c8b6ab0dcd1be5c9a246338865ed6afc64.pdf",
+      "first_seen_at": "2026-12-16T08:46:21.763Z",
+      "replayed_at": "2026-12-21T13:01:27.936Z",
+      "replay_checksum": "b353d5eceea0c72f",
+      "replay_status": "match",
+      "replay_basis": "published",
+      "replay_diff": {
+        "missing": 0,
+        "extra": 0,
+        "changed": 0,
+        "sample_missing": [],
+        "sample_extra": [],
+        "sample_changed": []
+      }
+    },
+    {
+      "office": "new-delhi",
+      "sha256": "6a48b8aea3f2864b1754eefdcf7a8b9512a6fd5a03d0badfe7fade3accb6c8de",
+      "bytes": 496704,
+      "content_type": "application/vnd.oasis.opendocument.spreadsheet",
+      "url": "https://www.ireland.ie/5458/20261216_NDVO_Visa_Decisions.ods",
+      "fetched_at": "2026-12-17T08:46:08Z",
+      "report_date": "2026-12-16",
+      "source_checksum": "7be433fef6e8e548",
+      "file": "source-artifacts/new-delhi/20261217T084608Z-6a48b8aea3f2864b1754eefdcf7a8b9512a6fd5a03d0badfe7fade3accb6c8de.ods",
+      "first_seen_at": "2026-12-17T08:46:08Z",
+      "replayed_at": "2026-12-21T13:01:29.213Z",
+      "parser_version": "replay-2026-12-01",
+      "replay_checksum": "7be433fef6e8e548",
+      "replay_status": "match",
+      "replay_basis": "archived_checksum",
+      "replay_diff": {
+        "missing": 0,
+        "extra": 0,
+        "changed": 0,
+        "note": "historical artifact matches its archived checksum"
+      }
+    },
+    {
+      "office": "abuja",
+      "sha256": "c5ea882f8744e848aff96bb4b4e28d7b4e87e995d6bfdbcbd86701d86f59a4e2",
+      "bytes": 27909,
+      "content_type": "application/pdf",
+      "url": "https://www.ireland.ie/5455/Abuja_Visa_Decisions_07_December_to_13_December_2026.pdf",
+      "fetched_at": "2026-12-17T21:54:18.172Z",
+      "report_date": "2026-12-13",
+      "source_checksum": "95efebce801bc42b",
+      "parser_version": "replay-2026-12-01",
+      "schema_version": 1,
+      "file": "source-artifacts/abuja/20261217T215418Z-c5ea882f8744e848aff96bb4b4e28d7b4e87e995d6bfdbcbd86701d86f59a4e2.pdf",
+      "first_seen_at": "2026-12-17T21:54:18.172Z",
+      "replayed_at": "2026-12-21T13:01:29.256Z",
+      "replay_checksum": "95efebce801bc42b",
+      "replay_status": "match",
+      "replay_basis": "published",
+      "replay_diff": {
+        "missing": 0,
+        "extra": 0,
+        "changed": 0,
+        "sample_missing": [],
+        "sample_extra": [],
+        "sample_changed": []
+      }
+    },
+    {
+      "office": "new-delhi",
+      "sha256": "e11a50974d90d3d101e921d148422f5f22d3733621274ed8c217b7e7a18291a3",
+      "bytes": 499395,
+      "content_type": "application/vnd.oasis.opendocument.spreadsheet",
+      "url": "https://www.ireland.ie/5459/20261217_NDVO_Visa_Decisions.ods",
+      "fetched_at": "2026-12-18T08:46:08Z",
+      "report_date": "2026-12-17",
+      "source_checksum": "aa4966e9714f3c60",
+      "file": "source-artifacts/new-delhi/20261218T084608Z-e11a50974d90d3d101e921d148422f5f22d3733621274ed8c217b7e7a18291a3.ods",
+      "first_seen_at": "2026-12-18T08:46:08Z",
+      "replayed_at": "2026-12-21T13:01:30.524Z",
+      "parser_version": "replay-2026-12-01",
+      "replay_checksum": "aa4966e9714f3c60",
+      "replay_status": "match",
+      "replay_basis": "archived_checksum",
+      "replay_diff": {
+        "missing": 0,
+        "extra": 0,
+        "changed": 0,
+        "note": "historical artifact matches its archived checksum"
+      }
+    },
+    {
+      "office": "abu-dhabi",
+      "sha256": "98376caca9f8af311e397d3997567031a95e48fcc01c98e68fb1ff4ef52b981e",
+      "bytes": 123398,
+      "content_type": "application/pdf",
+      "url": "https://www.ireland.ie/5461/Decisions_for_period_from_13-12-2026_to_18-12-2026.pdf",
+      "fetched_at": "2026-12-18T11:10:29.325Z",
+      "report_date": "2026-12-18",
+      "source_checksum": "94b5a5c838d93a66",
+      "parser_version": "replay-2026-12-01",
+      "schema_version": 1,
+      "file": "source-artifacts/abu-dhabi/20261218T111029Z-98376caca9f8af311e397d3997567031a95e48fcc01c98e68fb1ff4ef52b981e.pdf",
+      "first_seen_at": "2026-12-18T11:10:29.325Z",
+      "replayed_at": "2026-12-21T13:01:30.573Z",
+      "replay_checksum": "94b5a5c838d93a66",
       "replay_status": "match",
       "replay_basis": "published",
       "replay_diff": {
@@ -801,126 +990,6 @@
     },
     {
       "office": "dublin",
-      "sha256": "f2721eda2591b010726c7241a5b6f4e5818f38a705a524b5aa2dedcb45770055",
-      "bytes": 1740774,
-      "content_type": "text/html; charset=UTF-8",
-      "url": "https://www.irishimmigration.ie/visa-decisions/",
-      "fetched_at": "2026-12-15T02:29:42.580Z",
-      "report_date": "2026-12-09",
-      "source_checksum": "76edc10314a3bbdc",
-      "parser_version": "scrape-embassies-2026-12-01",
-      "schema_version": 1,
-      "file": "source-artifacts/dublin/20261215T022942Z-f2721eda2591b010726c7241a5b6f4e5818f38a705a524b5aa2dedcb45770055.html",
-      "first_seen_at": "2026-12-15T02:29:42.580Z"
-    },
-    {
-      "office": "dublin",
-      "sha256": "ffc2fb5d5dc6c2482b5360554b189a89c7befc48e368d55b5dafdf1c3809b942",
-      "bytes": 1740774,
-      "content_type": "text/html; charset=UTF-8",
-      "url": "https://www.irishimmigration.ie/visa-decisions/",
-      "fetched_at": "2026-12-15T08:46:54.505Z",
-      "report_date": "2026-12-09",
-      "source_checksum": "76edc10314a3bbdc",
-      "parser_version": "scrape-embassies-2026-12-01",
-      "schema_version": 1,
-      "file": "source-artifacts/dublin/20261215T084654Z-ffc2fb5d5dc6c2482b5360554b189a89c7befc48e368d55b5dafdf1c3809b942.html",
-      "first_seen_at": "2026-12-15T08:46:54.505Z"
-    },
-    {
-      "office": "new-delhi",
-      "sha256": "ade21bbdf4c4164fa2f50f9732f3592307911b8342cb6eba601a155534afec61",
-      "bytes": 494722,
-      "content_type": "application/vnd.oasis.opendocument.spreadsheet",
-      "url": "https://www.ireland.ie/5457/20261215_NDVO_Visa_Decisions.ods",
-      "fetched_at": "2026-12-16T08:46:06Z",
-      "report_date": "2026-12-15",
-      "source_checksum": "76a8cedef57836bd",
-      "file": "source-artifacts/new-delhi/20261216T084606Z-ade21bbdf4c4164fa2f50f9732f3592307911b8342cb6eba601a155534afec61.ods",
-      "first_seen_at": "2026-12-16T08:46:06Z"
-    },
-    {
-      "office": "beijing",
-      "sha256": "713f264d2d0203edcf0ffe33d6a0cbdb834e290ec7544b66f748682cfa35a99a",
-      "bytes": 168212,
-      "content_type": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-      "url": "https://www.ireland.ie/5456/Visa_decision_list_01_Jan_2026_to_15_Dec_2026.ods",
-      "fetched_at": "2026-12-16T08:46:19.280Z",
-      "report_date": "2026-12-15",
-      "source_checksum": "ad14114398cc62ec",
-      "parser_version": "scrape-embassies-2026-12-01",
-      "schema_version": 1,
-      "file": "source-artifacts/beijing/20261216T084619Z-713f264d2d0203edcf0ffe33d6a0cbdb834e290ec7544b66f748682cfa35a99a.ods",
-      "first_seen_at": "2026-12-16T08:46:19.280Z"
-    },
-    {
-      "office": "ankara",
-      "sha256": "4dac52650596cc21a4ef3c24db7d06c8b6ab0dcd1be5c9a246338865ed6afc64",
-      "bytes": 355499,
-      "content_type": "application/pdf",
-      "url": "https://www.ireland.ie/5453/Ankara_Visa_Decisions_05_December_2026_to_13_December_2026.pdf",
-      "fetched_at": "2026-12-16T08:46:21.763Z",
-      "report_date": "2026-12-13",
-      "source_checksum": "b353d5eceea0c72f",
-      "parser_version": "scrape-embassies-2026-12-01",
-      "schema_version": 1,
-      "file": "source-artifacts/ankara/20261216T084621Z-4dac52650596cc21a4ef3c24db7d06c8b6ab0dcd1be5c9a246338865ed6afc64.pdf",
-      "first_seen_at": "2026-12-16T08:46:21.763Z"
-    },
-    {
-      "office": "new-delhi",
-      "sha256": "6a48b8aea3f2864b1754eefdcf7a8b9512a6fd5a03d0badfe7fade3accb6c8de",
-      "bytes": 496704,
-      "content_type": "application/vnd.oasis.opendocument.spreadsheet",
-      "url": "https://www.ireland.ie/5458/20261216_NDVO_Visa_Decisions.ods",
-      "fetched_at": "2026-12-17T08:46:08Z",
-      "report_date": "2026-12-16",
-      "source_checksum": "7be433fef6e8e548",
-      "file": "source-artifacts/new-delhi/20261217T084608Z-6a48b8aea3f2864b1754eefdcf7a8b9512a6fd5a03d0badfe7fade3accb6c8de.ods",
-      "first_seen_at": "2026-12-17T08:46:08Z"
-    },
-    {
-      "office": "abuja",
-      "sha256": "c5ea882f8744e848aff96bb4b4e28d7b4e87e995d6bfdbcbd86701d86f59a4e2",
-      "bytes": 27909,
-      "content_type": "application/pdf",
-      "url": "https://www.ireland.ie/5455/Abuja_Visa_Decisions_07_December_to_13_December_2026.pdf",
-      "fetched_at": "2026-12-17T21:54:18.172Z",
-      "report_date": "2026-12-13",
-      "source_checksum": "95efebce801bc42b",
-      "parser_version": "scrape-embassies-2026-12-01",
-      "schema_version": 1,
-      "file": "source-artifacts/abuja/20261217T215418Z-c5ea882f8744e848aff96bb4b4e28d7b4e87e995d6bfdbcbd86701d86f59a4e2.pdf",
-      "first_seen_at": "2026-12-17T21:54:18.172Z"
-    },
-    {
-      "office": "new-delhi",
-      "sha256": "e11a50974d90d3d101e921d148422f5f22d3733621274ed8c217b7e7a18291a3",
-      "bytes": 499395,
-      "content_type": "application/vnd.oasis.opendocument.spreadsheet",
-      "url": "https://www.ireland.ie/5459/20261217_NDVO_Visa_Decisions.ods",
-      "fetched_at": "2026-12-18T08:46:08Z",
-      "report_date": "2026-12-17",
-      "source_checksum": "aa4966e9714f3c60",
-      "file": "source-artifacts/new-delhi/20261218T084608Z-e11a50974d90d3d101e921d148422f5f22d3733621274ed8c217b7e7a18291a3.ods",
-      "first_seen_at": "2026-12-18T08:46:08Z"
-    },
-    {
-      "office": "abu-dhabi",
-      "sha256": "98376caca9f8af311e397d3997567031a95e48fcc01c98e68fb1ff4ef52b981e",
-      "bytes": 123398,
-      "content_type": "application/pdf",
-      "url": "https://www.ireland.ie/5461/Decisions_for_period_from_13-12-2026_to_18-12-2026.pdf",
-      "fetched_at": "2026-12-18T11:10:29.325Z",
-      "report_date": "2026-12-18",
-      "source_checksum": "94b5a5c838d93a66",
-      "parser_version": "scrape-embassies-2026-12-01",
-      "schema_version": 1,
-      "file": "source-artifacts/abu-dhabi/20261218T111029Z-98376caca9f8af311e397d3997567031a95e48fcc01c98e68fb1ff4ef52b981e.pdf",
-      "first_seen_at": "2026-12-18T11:10:29.325Z"
-    },
-    {
-      "office": "dublin",
       "sha256": "88d8251f6766d6d180ecec2053595d986fa34bc389ce6408ccb7bc8cdf3872cd",
       "bytes": 2218562,
       "content_type": "text/html",
@@ -928,10 +997,22 @@
       "fetched_at": "2026-12-18T14:21:29.934Z",
       "report_date": "2026-12-18",
       "source_checksum": "753f8c840a9e8633",
-      "parser_version": "scrape-embassies-2026-12-01",
+      "parser_version": "replay-2026-12-01",
       "schema_version": 1,
       "file": "source-artifacts/dublin/20261218T142129Z-88d8251f6766d6d180ecec2053595d986fa34bc389ce6408ccb7bc8cdf3872cd.html",
-      "first_seen_at": "2026-12-18T14:21:29.934Z"
+      "first_seen_at": "2026-12-18T14:21:29.934Z",
+      "replayed_at": "2026-12-21T13:01:31.049Z",
+      "replay_checksum": "753f8c840a9e8633",
+      "replay_status": "match",
+      "replay_basis": "published",
+      "replay_diff": {
+        "missing": 0,
+        "extra": 0,
+        "changed": 0,
+        "sample_missing": [],
+        "sample_extra": [],
+        "sample_changed": []
+      }
     },
     {
       "office": "dublin",
@@ -942,10 +1023,22 @@
       "fetched_at": "2026-12-20T09:30:16.969Z",
       "report_date": "2026-12-18",
       "source_checksum": "753f8c840a9e8633",
-      "parser_version": "scrape-embassies-2026-12-01",
+      "parser_version": "replay-2026-12-01",
       "schema_version": 1,
       "file": "source-artifacts/dublin/20261220T093016Z-a23cf1bf6e53195442e3b61d4931f9b3be79714daabed9f8ca43c5fabfbdfd1d.html",
-      "first_seen_at": "2026-12-20T09:30:16.969Z"
+      "first_seen_at": "2026-12-20T09:30:16.969Z",
+      "replayed_at": "2026-12-21T13:01:31.306Z",
+      "replay_checksum": "753f8c840a9e8633",
+      "replay_status": "match",
+      "replay_basis": "published",
+      "replay_diff": {
+        "missing": 0,
+        "extra": 0,
+        "changed": 0,
+        "sample_missing": [],
+        "sample_extra": [],
+        "sample_changed": []
+      }
     },
     {
       "office": "new-delhi",
@@ -957,7 +1050,20 @@
       "report_date": "2026-12-20",
       "source_checksum": "00d4e36f3a37999d",
       "file": "source-artifacts/new-delhi/20261221T084620Z-f628dadf1c00a07f40935e781c191fc1075be4ceed44f83efa164f1bd18fcda9.ods",
-      "first_seen_at": "2026-12-21T08:46:20Z"
+      "first_seen_at": "2026-12-21T08:46:20Z",
+      "replayed_at": "2026-12-21T13:01:32.598Z",
+      "parser_version": "replay-2026-12-01",
+      "replay_checksum": "00d4e36f3a37999d",
+      "replay_status": "match",
+      "replay_basis": "published",
+      "replay_diff": {
+        "missing": 0,
+        "extra": 0,
+        "changed": 0,
+        "sample_missing": [],
+        "sample_extra": [],
+        "sample_changed": []
+      }
     },
     {
       "office": "beijing",
@@ -968,10 +1074,22 @@
       "fetched_at": "2026-12-21T08:46:36.244Z",
       "report_date": "2026-12-21",
       "source_checksum": "295820ba3cb4643b",
-      "parser_version": "scrape-embassies-2026-12-01",
+      "parser_version": "replay-2026-12-01",
       "schema_version": 1,
       "file": "source-artifacts/beijing/20261221T084636Z-e0ad645190f6e9a010ded273dcc81bd5b195726e5fb65efbb6a272746fc5e34e.ods",
-      "first_seen_at": "2026-12-21T08:46:36.244Z"
+      "first_seen_at": "2026-12-21T08:46:36.244Z",
+      "replayed_at": "2026-12-21T13:01:33.177Z",
+      "replay_checksum": "295820ba3cb4643b",
+      "replay_status": "match",
+      "replay_basis": "published",
+      "replay_diff": {
+        "missing": 0,
+        "extra": 0,
+        "changed": 0,
+        "sample_missing": [],
+        "sample_extra": [],
+        "sample_changed": []
+      }
     },
     {
       "office": "dublin",
@@ -982,10 +1100,22 @@
       "fetched_at": "2026-12-21T09:30:18.646Z",
       "report_date": "2026-12-18",
       "source_checksum": "753f8c840a9e8633",
-      "parser_version": "scrape-embassies-2026-12-01",
+      "parser_version": "replay-2026-12-01",
       "schema_version": 1,
       "file": "source-artifacts/dublin/20261221T093018Z-afd19deab2e6b7d88bdb53daf91c82a71eaf2550cdaa6dea349a7f70b30c9fe2.html",
-      "first_seen_at": "2026-12-21T09:30:18.646Z"
+      "first_seen_at": "2026-12-21T09:30:18.646Z",
+      "replayed_at": "2026-12-21T13:01:33.424Z",
+      "replay_checksum": "753f8c840a9e8633",
+      "replay_status": "match",
+      "replay_basis": "published",
+      "replay_diff": {
+        "missing": 0,
+        "extra": 0,
+        "changed": 0,
+        "sample_missing": [],
+        "sample_extra": [],
+        "sample_changed": []
+      }
     }
   ]
 }
