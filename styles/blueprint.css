@@ -114,12 +114,10 @@
   --bp-type-base: 14px;
   --bp-type-md: 16px;
   --bp-type-lg: 18px;
-  --bp-type-metric: 26px;
   --bp-motion-xs: 120ms;
   --bp-motion-fast: 150ms;
   --bp-motion-base: 180ms;
   --bp-motion-reveal: 250ms;
-  --bp-motion-count: 300ms;
   --bp-motion-chart: 500ms;
   --bp-ease: cubic-bezier(0.4, 0, 0.2, 1);
   --bp-ease-out: cubic-bezier(0.22, 0.61, 0.36, 1);
@@ -5565,7 +5563,6 @@ html[data-theme='dark'] #visa-dash .results-table time {
 ::view-transition-old(root),
 ::view-transition-new(root) {
   animation-duration: var(--bp-motion-base);
-  animation-timing-function: var(--bp-ease);
 }
 @keyframes bp-reveal-in {
   from { opacity: 0; transform: translateY(var(--bp-reveal-offset)); }
@@ -5577,8 +5574,7 @@ html[data-theme='dark'] #visa-dash .results-table time {
    and a press settles 1px. .tracker-card keeps its transition: none. */
 .status-card, .lookup-result-card, .when-community-card, .when-community-row,
 .results-table tbody tr, .compare-table tbody tr, .office-table tbody tr,
-.correction-table tbody tr, .dublin-queue-table tbody tr, .table-wrap tbody tr,
-.btn, .export-btn, .navpill, .sitebar-pref-button {
+.table-wrap tbody tr, .btn, .export-btn, .navpill, .sitebar-pref-button {
   transition: background-color var(--bp-motion-fast) var(--bp-ease),
     border-color var(--bp-motion-fast) var(--bp-ease),
     color var(--bp-motion-fast) var(--bp-ease),

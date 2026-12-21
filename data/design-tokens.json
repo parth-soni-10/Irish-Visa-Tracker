@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-21T01:57:15.319Z",
+  "generated_at": "2026-12-21T02:09:26.502Z",
   "files": [
     {
       "file": "pages.css",
@@ -13,8 +13,8 @@
     },
     {
       "file": "styles/blueprint.css",
-      "definitions": 130,
-      "unique": 76
+      "definitions": 128,
+      "unique": 74
     },
     {
       "file": "styles/index.css",
@@ -27,7 +27,7 @@
       "unique": 0
     }
   ],
-  "total": 96,
+  "total": 94,
   "tokens": {
     "--ac-accent": [
       {
@@ -405,12 +405,6 @@
         "value": "500ms"
       }
     ],
-    "--bp-motion-count": [
-      {
-        "file": "styles/blueprint.css",
-        "value": "300ms"
-      }
-    ],
     "--bp-motion-fast": [
       {
         "file": "styles/blueprint.css",
@@ -593,12 +587,6 @@
       {
         "file": "styles/blueprint.css",
         "value": "16px"
-      }
-    ],
-    "--bp-type-metric": [
-      {
-        "file": "styles/blueprint.css",
-        "value": "26px"
       }
     ],
     "--bp-type-sm": [
