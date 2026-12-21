@@ -951,6 +951,17 @@ it: that double-counts pageviews. After the redeploy, `--check` must print
 `--check` still prints `auto_install` for diagnostics, but the field is off on
 every Pages site in this account, so it is not the switch to chase.
 
+**21 December: the manual beacon used the wrong token.** The 20 December build
+added a manual beacon with the site's `site_tag` (`02b43b03c45f4ceab8c50b2cd3779ff5`)
+as the `data-cf-beacon` token. The RUM endpoint expects the site's beacon token
+(`site_token`, `297d16a6e8a54b658049275a62044ce7`, the value in the Web Analytics
+dashboard snippet), and answers the site_tag with `404` and no
+`Access-Control-Allow-Origin` header. Every browser logged a CORS error at
+`https://cloudflareinsights.com/cdn-cgi/rum` and no pageview was recorded. The
+build now injects the snippet with the site token and `type="module"`; the CSP
+entries for `static.cloudflareinsights.com` and `cloudflareinsights.com` are
+unchanged.
+
 Two guards keep this from passing silently again:
 
 - `--check` prints `Beacon: present`, `Beacon: MISSING` or `Beacon: UNREADABLE`

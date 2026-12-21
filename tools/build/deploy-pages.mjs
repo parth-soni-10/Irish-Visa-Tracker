@@ -41,14 +41,18 @@ export { injectDailyToday, injectHomeLatestReports, injectHomeOfficeCards, injec
 
 // Cloudflare Pages stopped injecting its Web Analytics beacon for this project
 // (the live HTML carried none and the field gate starved). The RUM site still
-// exists, so the build adds the same beacon once to every served HTML page.
-// If Pages injection ever returns, the deployed page would carry two tags and
-// the deploy smoke check fails on the duplicate instead of double-counting.
-// Public Web Analytics site tag: it is served in the page HTML and is not a
+// exists, so the build adds its dashboard snippet once to every served HTML
+// page. The value in data-cf-beacon is the site's beacon token (the Web
+// Analytics site_token), not the site_tag identifier: the RUM endpoint answers
+// a site_tag with 404 and no CORS header, which logs a CORS error in every
+// browser and records nothing. If Pages injection ever returns, the deployed
+// page would carry two tags and the deploy smoke check fails on the duplicate
+// instead of double-counting.
+// Public Web Analytics token: it is served in the page HTML and is not a
 // credential. Kept out of the data-cf-beacon string literal because the secret
 // scanner sees the token field as a generic API key.
-export const CLOUDFLARE_ANALYTICS_SITE_TAG = '02b43b03c45f4ceab8c50b2cd3779ff5';
-export const CLOUDFLARE_BEACON_TAG = `<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='${JSON.stringify({ token: CLOUDFLARE_ANALYTICS_SITE_TAG })}'></script>`;
+export const CLOUDFLARE_ANALYTICS_SITE_TOKEN = '297d16a6e8a54b658049275a62044ce7';
+export const CLOUDFLARE_BEACON_TAG = `<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='${JSON.stringify({ token: CLOUDFLARE_ANALYTICS_SITE_TOKEN })}'></script>`;
 
 export function injectCloudflareBeacon({ distDir: targetDir = distDir } = {}) {
   const result = { injected: 0, present: 0, skipped: 0 };
