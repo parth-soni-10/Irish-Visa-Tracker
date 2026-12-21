@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-21T09:30:31.378Z",
+  "generated_at": "2026-12-21T16:01:04.406Z",
   "offices": [
     {
       "office": "new-delhi",
@@ -10,7 +10,7 @@
       "first_success_at": null,
       "ingest_hours": null,
       "last_success_at": "2026-12-21T08:46:32.960Z",
-      "last_attempt_at": "2026-12-21T09:30:31.137Z"
+      "last_attempt_at": "2026-12-21T16:01:04.331Z"
     },
     {
       "office": "beijing",
@@ -21,7 +21,7 @@
       "first_success_at": null,
       "ingest_hours": null,
       "last_success_at": "2026-12-21T08:46:36.244Z",
-      "last_attempt_at": "2026-12-21T09:30:31.137Z"
+      "last_attempt_at": "2026-12-21T16:01:04.331Z"
     },
     {
       "office": "abu-dhabi",
@@ -32,7 +32,7 @@
       "first_success_at": null,
       "ingest_hours": null,
       "last_success_at": "2026-12-18T11:10:29.325Z",
-      "last_attempt_at": "2026-12-21T09:30:31.137Z"
+      "last_attempt_at": "2026-12-21T16:01:04.331Z"
     },
     {
       "office": "abuja",
@@ -43,7 +43,7 @@
       "first_success_at": "2026-12-20T08:48:15.260Z",
       "ingest_hours": 8.8,
       "last_success_at": "2026-12-17T21:54:18.172Z",
-      "last_attempt_at": "2026-12-21T09:30:31.137Z"
+      "last_attempt_at": "2026-12-21T16:01:04.331Z"
     },
     {
       "office": "ankara",
@@ -54,7 +54,7 @@
       "first_success_at": "2026-12-20T08:48:15.263Z",
       "ingest_hours": 8.8,
       "last_success_at": "2026-12-16T08:46:21.763Z",
-      "last_attempt_at": "2026-12-21T09:30:31.137Z"
+      "last_attempt_at": "2026-12-21T16:01:04.331Z"
     },
     {
       "office": "dublin",
@@ -65,7 +65,7 @@
       "first_success_at": null,
       "ingest_hours": null,
       "last_success_at": "2026-12-21T09:30:18.646Z",
-      "last_attempt_at": "2026-12-21T09:30:31.137Z"
+      "last_attempt_at": "2026-12-21T16:01:04.331Z"
     }
   ],
   "streams": [
