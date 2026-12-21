@@ -1,6 +1,6 @@
 {
   "date": "2026-12-21",
-  "created_at": "2026-12-21T09:31:07.995Z",
+  "created_at": "2026-12-21T16:01:28.901Z",
   "files": [
     {
       "path": "data/visa_decisions.json",
@@ -39,18 +39,18 @@
     },
     {
       "path": "data/visa_meta.json",
-      "size": 470,
-      "sha256": "0a5ac2e3cd7b50e2f5fe88213bb602253d3fe7c42afd4bdbd85c279aca32d081"
+      "size": 468,
+      "sha256": "4a10ae29724e1b248833f9307d8e16166e542db4fa6ca65cd7258ae46943f432"
     },
     {
       "path": "data/data_manifest.json",
-      "size": 10205,
-      "sha256": "ffa1182ca1c07eff781812f6aef5b627f3b54e0d771761e88116786507fd2dbc"
+      "size": 10475,
+      "sha256": "f72de7873c85a24478076127d5d55d8e597aa6c0919af7fdc927e3d09ec537c6"
     },
     {
       "path": "data/freshness.json",
-      "size": 21862,
-      "sha256": "7ba59c274dca1d018392e0ad0090cadc4d10f3b8bd194843db3e2de54d471cda"
+      "size": 22525,
+      "sha256": "286b146e9950f24301d049fa3b61d703bc7c43f2f855c5d625033a083c274df9"
     },
     {
       "path": "data/last-updated.json",
@@ -65,12 +65,12 @@
     {
       "path": "data/stream-freshness.json",
       "size": 3133,
-      "sha256": "03bf72b9d72a349e8c81ce0d478e16e8529f71700c09bfcb6eb77bc34a8ced6f"
+      "sha256": "cd0a30d0a3c49245aafe2b9411ff04055e11ddc992ede081182b72925cc144de"
     },
     {
       "path": "data/run-slo.json",
       "size": 3098,
-      "sha256": "787133f7215365ef7090669a978539adba2fd2c9174fbd47320e48aa7c2f0dee"
+      "sha256": "069b428834c3e94034a86a9c8ddc4e82a79cc94eb83ad80633bde16e21bdf5f6"
     },
     {
       "path": "data/reports/index.json",
@@ -79,8 +79,8 @@
     },
     {
       "path": "data/source-artifacts/index.json",
-      "size": 40869,
-      "sha256": "998be38056213c72f1838426fedee0a739bce190605d1e5c819701b3f88eacae"
+      "size": 45534,
+      "sha256": "5b9603cbf747b9df96a2d9d251c67bd66e64cb9d38796a6173ba3f8b4223393d"
     }
   ]
 }
