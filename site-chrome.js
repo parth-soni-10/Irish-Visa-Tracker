@@ -140,4 +140,220 @@
   }
 
   wrapPageCover();
+
+  // ---- Motion polish -----------------------------------------------------
+  // One place for the shared motion: below-the-fold reveals, KPI count-up and
+  // the View Transitions helper used by the tracker's tab and filter redraws.
+  // Everything is off when prefers-reduced-motion: reduce matches, and every
+  // effect is an enhancement: no class is added without this script.
+  var motionQuery = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
+  var motionUpdating = false;
+  var revealObserver = null;
+  var countObserver = null;
+  var REVEAL_SELECTOR = 'main section, main .tracker-grid, main .landing-guides, main .landing-alert-line, main .landing-foot, .latest-official, .office-directory';
+  var COUNT_SELECTOR = '.status-card strong, .status-metric strong, .status-kpis strong, #stat-decisions, #stat-approval, .card .value';
+
+  function motionReduced() {
+    return !!(motionQuery && motionQuery.matches);
+  }
+
+  function runViewTransition(update) {
+    if (motionUpdating || motionReduced() || typeof document.startViewTransition !== 'function') {
+      return update();
+    }
+    try {
+      var transition = document.startViewTransition(function() {
+        motionUpdating = true;
+        try {
+          return update();
+        } finally {
+          motionUpdating = false;
+        }
+      });
+      return transition && transition.updateCallbackDone ? transition.updateCallbackDone : update();
+    } catch (error) {
+      return update();
+    }
+  }
+
+  function parseCount(text) {
+    var trimmed = String(text == null ? '' : text).trim();
+    if (!/^\d[\d,]*(?:\.\d+)?%?$/.test(trimmed)) return null;
+    var raw = trimmed.replace(/[,%]/g, '');
+    var value = Number(raw);
+    if (!isFinite(value)) return null;
+    return {
+      text: trimmed,
+      value: value,
+      decimals: (raw.split('.')[1] || '').length,
+      grouped: trimmed.indexOf(',') !== -1,
+      percent: /%$/.test(trimmed)
+    };
+  }
+
+  function formatCount(value, spec) {
+    var text = spec.grouped
+      ? value.toLocaleString('en-US', {
+          minimumFractionDigits: spec.decimals,
+          maximumFractionDigits: spec.decimals
+        })
+      : value.toFixed(spec.decimals);
+    return text + (spec.percent ? '%' : '');
+  }
+
+  function countElement(el) {
+    if (el.hasAttribute('data-bp-counted')) return;
+    var spec = parseCount(el.textContent);
+    if (!spec || !spec.value) {
+      el.setAttribute('data-bp-counted', '1');
+      return;
+    }
+    el.setAttribute('data-bp-counted', '1');
+    if (motionReduced()) return;
+    var live = el.closest ? el.closest('[aria-live]') : null;
+    var previousBusy = live ? live.getAttribute('aria-busy') : null;
+    if (live) live.setAttribute('aria-busy', 'true');
+    var start = null;
+    var duration = 300;
+    function finish() {
+      el.textContent = spec.text;
+      if (live) {
+        if (previousBusy === null) live.removeAttribute('aria-busy');
+        else live.setAttribute('aria-busy', previousBusy);
+      }
+    }
+    function frame(now) {
+      if (start === null) start = now;
+      var progress = Math.min(1, (now - start) / duration);
+      var eased = 1 - Math.pow(1 - progress, 3);
+      var step = Math.pow(10, spec.decimals);
+      el.textContent = formatCount(Math.round(spec.value * eased * step) / step, spec);
+      if (progress < 1) window.requestAnimationFrame(frame);
+      else finish();
+    }
+    if (typeof window.requestAnimationFrame !== 'function') {
+      finish();
+      return;
+    }
+    window.requestAnimationFrame(frame);
+  }
+
+  function revealElement(el) {
+    if (el.hasAttribute('data-bp-revealed')) return;
+    el.setAttribute('data-bp-revealed', '1');
+    el.classList.add('bp-reveal');
+    var done = false;
+    function clear() {
+      if (done) return;
+      done = true;
+      el.classList.remove('bp-reveal');
+      el.removeEventListener('animationend', onEnd);
+    }
+    function onEnd(event) {
+      if (event.target === el) clear();
+    }
+    el.addEventListener('animationend', onEnd);
+    window.setTimeout(clear, 700);
+  }
+
+  function ensureMotionObservers() {
+    if (revealObserver || countObserver || !('IntersectionObserver' in window)) return;
+    revealObserver = new IntersectionObserver(function(entries) {
+      for (var i = 0; i < entries.length; i++) {
+        if (!entries[i].isIntersecting) continue;
+        revealObserver.unobserve(entries[i].target);
+        revealElement(entries[i].target);
+      }
+    }, { rootMargin: '0px 0px -40px 0px', threshold: 0 });
+    countObserver = new IntersectionObserver(function(entries) {
+      for (var i = 0; i < entries.length; i++) {
+        if (!entries[i].isIntersecting) continue;
+        countObserver.unobserve(entries[i].target);
+        countElement(entries[i].target);
+      }
+    }, { rootMargin: '0px 0px -40px 0px', threshold: 0 });
+  }
+
+  function prepareReveal(el) {
+    if (!el.isConnected || el.hasAttribute('data-bp-motion')) return;
+    var rect = el.getBoundingClientRect();
+    if (!rect.width && !rect.height) return;
+    el.setAttribute('data-bp-motion', '1');
+    if (rect.top < (window.innerHeight || document.documentElement.clientHeight || 0)) {
+      // Already on screen (or above it): no entrance animation.
+      el.setAttribute('data-bp-revealed', '1');
+      return;
+    }
+    revealObserver.observe(el);
+  }
+
+  function prepareCount(el) {
+    if (!el.isConnected || el.hasAttribute('data-bp-motion')) return;
+    if (!parseCount(el.textContent)) return;
+    var rect = el.getBoundingClientRect();
+    if (!rect.width && !rect.height) return;
+    el.setAttribute('data-bp-motion', '1');
+    var viewport = window.innerHeight || document.documentElement.clientHeight || 0;
+    if (rect.top < viewport) {
+      if (rect.bottom > 0) {
+        window.requestAnimationFrame(function() { countElement(el); });
+      } else {
+        el.setAttribute('data-bp-counted', '1');
+      }
+      return;
+    }
+    countObserver.observe(el);
+  }
+
+  function scanMotion(root) {
+    if (motionReduced() || !('IntersectionObserver' in window)) return;
+    ensureMotionObservers();
+    if (!revealObserver || !countObserver) return;
+    var scope = root && root.querySelectorAll ? root : document;
+    var reveals = [];
+    var counts = [];
+    if (scope !== document && scope.nodeType === 1 && scope.matches) {
+      if (scope.matches(REVEAL_SELECTOR)) reveals.push(scope);
+      if (scope.matches(COUNT_SELECTOR)) counts.push(scope);
+    }
+    reveals = reveals.concat(Array.prototype.slice.call(scope.querySelectorAll(REVEAL_SELECTOR)));
+    counts = counts.concat(Array.prototype.slice.call(scope.querySelectorAll(COUNT_SELECTOR)));
+    for (var i = 0; i < reveals.length; i++) prepareReveal(reveals[i]);
+    for (var j = 0; j < counts.length; j++) prepareCount(counts[j]);
+  }
+
+  function startMotion() {
+    if (motionReduced()) return;
+    scanMotion(document);
+    if (!window.MutationObserver) return;
+    var scheduled = false;
+    var pending = [];
+    new MutationObserver(function(records) {
+      for (var i = 0; i < records.length; i++) {
+        var added = records[i].addedNodes;
+        for (var j = 0; j < added.length; j++) {
+          if (added[j].nodeType === 1) pending.push(added[j]);
+        }
+      }
+      if (!pending.length || scheduled) return;
+      scheduled = true;
+      window.requestAnimationFrame(function() {
+        scheduled = false;
+        var batch = pending;
+        pending = [];
+        for (var k = 0; k < batch.length; k++) {
+          if (batch[k].isConnected) scanMotion(batch[k]);
+        }
+      });
+    }).observe(document.body, { childList: true, subtree: true });
+  }
+
+  if (document.body) startMotion();
+  else document.addEventListener('DOMContentLoaded', startMotion);
+
+  window.IVTMotion = {
+    run: runViewTransition,
+    refresh: function(root) { scanMotion(root || document); },
+    reduced: motionReduced
+  };
 })();
