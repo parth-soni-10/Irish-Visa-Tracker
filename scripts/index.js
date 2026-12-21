@@ -2220,6 +2220,16 @@
                 }
             }
 
+            // Tab and filter redraws fade through the View Transitions API when
+            // the browser supports it and motion is allowed; otherwise the DOM
+            // updates immediately. scripts/site-chrome.js owns the helper.
+            function withViewTransition(update) {
+                if (window.IVTMotion && typeof window.IVTMotion.run === 'function') {
+                    return window.IVTMotion.run(update);
+                }
+                return update();
+            }
+
             async function switchTab(tabId, opts) {
                 if (!document.getElementById('tab-body')) return;
                 // The served tab is already on screen: only a real switch may
@@ -2261,7 +2271,7 @@
                     rows = cache || [];
                 }
                 if (paintSeq !== tabPaintSeq || activeTab !== tabId) return;
-                await paintTabBody(tabId, rows);
+                await withViewTransition(function() { return paintTabBody(tabId, rows); });
                 if (paintSeq === tabPaintSeq && activeTab === tabId) rememberTabHeight(tabId);
                 markVisited();
             }

@@ -246,7 +246,12 @@ tbody tr:hover td { background: var(--raised); }
 .month-nav a[aria-current="page"] { color: var(--ink); border-bottom-color: var(--ink); background: transparent; }
 .note-tight { margin-top: -4px; }
 .bars { display: flex; align-items: end; gap: 4px; height: 110px; padding: 8px 0 0; overflow-x: auto; }
+@keyframes monthly-bar-grow { from { transform: scaleY(0); } to { transform: scaleY(1); } }
 .bar { position: relative; flex: 1; min-width: 8px; border-radius: 2px 2px 0 0; background: #a3a3a3; }
+.bars[data-grow] .bar {
+  transform-origin: bottom;
+  animation: monthly-bar-grow var(--bp-motion-chart, 500ms) var(--bp-ease-out, cubic-bezier(.22,.61,.36,1)) both;
+}
 .bar span { position: absolute; right: 0; bottom: -20px; left: 0; color: var(--faint); font-size: 12px; line-height: 1.2; text-align: center; white-space: nowrap; }
 .bars-wrap { padding-bottom: 26px; overflow: hidden; }
 .table-wrap { max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
@@ -334,6 +339,7 @@ footer.site a { color: var(--muted); }
     animation-iteration-count: 1 !important;
     transition-duration: .01ms !important;
   }
+  .bars[data-grow] .bar { animation: none; transform: none; }
 }
 html[data-theme="dark"] {
   color-scheme: dark;

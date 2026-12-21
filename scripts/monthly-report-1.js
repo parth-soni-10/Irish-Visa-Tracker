@@ -91,6 +91,16 @@
       return '<tr><td data-label="Date"><time datetime="' + esc(day.date) + '">' + esc(longDate(day.date)) + '</time></td><td class="num" data-label="Decisions">' + num(day.total) + '</td><td class="num" data-label="Approved">' + num(day.approved) + '</td><td class="num" data-label="Refused">' + num(day.refused) + '</td></tr>';
     }).join('') : '<tr><td colspan="4" class="empty">No decisions in this month.</td></tr>';
     var max = daily.reduce(function (m, day) { return Math.max(m, day.total); }, 0) || 1;
+    // The bars grow in once on the first paint of the chart. Later month
+    // changes redraw them at full height so the chart stays quiet.
+    if (!barsEl.hasAttribute('data-grown')) {
+      barsEl.setAttribute('data-grown', '1');
+      var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (!reduce) {
+        barsEl.setAttribute('data-grow', '');
+        window.setTimeout(function() { barsEl.removeAttribute('data-grow'); }, 700);
+      }
+    }
     barsEl.innerHTML = daily.slice(-31).map(function (day) {
       var height = Math.max(4, Math.round((day.total / max) * 92));
       return '<div class="bar" style="height:' + height + 'px" title="' + esc(longDate(day.date)) + ': ' + day.total + '"><span>' + esc(day.date.slice(8)) + '</span></div>';
