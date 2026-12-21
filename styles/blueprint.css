@@ -103,6 +103,26 @@
   --bp-cover-pad: clamp(24px, 4vw, 38px);
   --bp-section-gap: 56px;
 
+  /* Spacing, type and motion values collected from this sheet. They use the
+     sizes the site already ships; no new colour or step is added. */
+  --bp-space-1: 4px;
+  --bp-space-2: 8px;
+  --bp-space-3: 12px;
+  --bp-space-4: 16px;
+  --bp-space-5: 24px;
+  --bp-type-sm: 12px;
+  --bp-type-base: 14px;
+  --bp-type-md: 16px;
+  --bp-type-lg: 18px;
+  --bp-motion-xs: 120ms;
+  --bp-motion-fast: 150ms;
+  --bp-motion-base: 180ms;
+  --bp-motion-reveal: 250ms;
+  --bp-motion-chart: 500ms;
+  --bp-ease: cubic-bezier(0.4, 0, 0.2, 1);
+  --bp-ease-out: cubic-bezier(0.22, 0.61, 0.36, 1);
+  --bp-reveal-offset: 10px;
+
   /* The existing sheets read these names; keep their contracts and move the
      values onto the Blueprint palette. */
   --ink: var(--bp-ink);
@@ -360,7 +380,7 @@ time {
   letter-spacing: 0;
   text-decoration: none;
   list-style: none;
-  transition: background-color 180ms ease, color 180ms ease;
+  transition: background-color var(--bp-motion-base) var(--bp-ease), color var(--bp-motion-base) var(--bp-ease);
 }
 .sitebar-nav > a:hover,
 .sitebar-more > summary:hover,
@@ -1171,7 +1191,7 @@ a.btn {
   text-decoration: none;
   cursor: pointer;
   box-shadow: none;
-  transition: background-color 180ms ease, border-color 180ms ease, color 180ms ease;
+  transition: background-color var(--bp-motion-base) var(--bp-ease), border-color var(--bp-motion-base) var(--bp-ease), color var(--bp-motion-base) var(--bp-ease);
 }
 .btn:hover {
   border-color: var(--bp-ink);
@@ -2407,7 +2427,7 @@ main.wrap .office-table tbody tr:nth-child(even) > * { background: var(--bp-pape
   background: transparent;
   color: var(--bp-ink-soft);
   text-decoration: none;
-  transition: background-color 180ms ease;
+  transition: background-color var(--bp-motion-base) var(--bp-ease);
 }
 #visa-dash .landing-guides a::before {
   content: counter(guide);
@@ -2640,7 +2660,7 @@ main.wrap .office-table tbody tr:nth-child(even) > * { background: var(--bp-pape
   background: transparent;
   color: var(--bp-ink-soft);
   text-decoration: none;
-  transition: background-color 180ms ease;
+  transition: background-color var(--bp-motion-base) var(--bp-ease);
 }
 .office-directory-list a:hover {
   border-color: var(--bp-rule);
@@ -2816,7 +2836,7 @@ main.wrap .office-table tbody tr:nth-child(even) > * { background: var(--bp-pape
   color: var(--bp-ink-soft);
   font-size: 13.5px;
   line-height: 1.45;
-  transition: background-color 0.12s ease;
+  transition: background-color var(--bp-motion-xs) var(--bp-ease);
 }
 #visa-dash table caption {
   caption-side: top;
@@ -5529,4 +5549,53 @@ html[data-theme='dark'] #visa-dash .results-table time {
   body.home-page #visa-dash .bp-home-cover .landing-search .searchbar input::placeholder {
     font-size: 14px;
   }
+}
+
+/* --------------------------------------------------------------------------
+   Motion polish
+
+   Quiet, fast feedback for the plain-stack pages. scripts/site-chrome.js adds
+   the reveal class only when a below-the-fold section scrolls into view and
+   removes it after the fade. All of it is off when prefers-reduced-motion:
+   reduce matches.
+   -------------------------------------------------------------------------- */
+@view-transition { navigation: auto; }
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: var(--bp-motion-base);
+}
+@keyframes bp-reveal-in {
+  from { opacity: 0; transform: translateY(var(--bp-reveal-offset)); }
+  to { opacity: 1; transform: none; }
+}
+.bp-reveal { animation: bp-reveal-in var(--bp-motion-reveal) var(--bp-ease-out) both; }
+
+/* Soft hover and press states. Existing hover colours stay; the change eases
+   and a press settles 1px. .tracker-card keeps its transition: none. */
+.status-card, .lookup-result-card, .when-community-card, .when-community-row,
+.results-table tbody tr, .compare-table tbody tr, .office-table tbody tr,
+.table-wrap tbody tr, .btn, .export-btn, .navpill, .sitebar-pref-button {
+  transition: background-color var(--bp-motion-fast) var(--bp-ease),
+    border-color var(--bp-motion-fast) var(--bp-ease),
+    color var(--bp-motion-fast) var(--bp-ease),
+    transform var(--bp-motion-fast) var(--bp-ease);
+}
+@media (hover: hover) {
+  main tbody tr:hover { background-color: var(--bp-wash); }
+  .status-card:hover, .lookup-result-card:hover, .when-community-card:hover, .when-community-row:hover {
+    border-color: var(--bp-rule-2);
+    transform: translateY(-1px);
+  }
+}
+.btn:active, .export-btn:active, .navpill:active, .sitebar-pref-button:active,
+.status-card:active, .lookup-result-card:active,
+#visa-dash .btn:active, #visa-dash .navpill:active, #visa-dash .card:active {
+  transform: translateY(1px);
+}
+@media (prefers-reduced-motion: reduce) {
+  @view-transition { navigation: none; }
+  ::view-transition-old(root), ::view-transition-new(root), .bp-reveal { animation: none; }
+  .btn:active, .export-btn:active, .navpill:active, .sitebar-pref-button:active,
+  .status-card:active, .lookup-result-card:active, #visa-dash .btn:active, #visa-dash .navpill:active,
+  #visa-dash .card:active, .status-card:hover, .lookup-result-card:hover { transform: none; }
 }

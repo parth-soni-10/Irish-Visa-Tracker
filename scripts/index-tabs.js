@@ -693,6 +693,13 @@ function renderPastLayout(rows) {
 
   // ---- paintPastRows ----
 function paintPastRows() {
+                if (window.IVTMotion && typeof window.IVTMotion.run === 'function') {
+                    return window.IVTMotion.run(paintPastRowsNow);
+                }
+                return paintPastRowsNow();
+            }
+
+function paintPastRowsNow() {
                 var tbody = document.getElementById('past-rows');
                 if (!tbody) return;
                 if (tbody._sentinelObs) { tbody._sentinelObs.disconnect(); tbody._sentinelObs = null; }
