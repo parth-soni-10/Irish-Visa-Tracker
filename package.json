@@ -73,13 +73,13 @@
     "zenodo:bundle": "node tools/data/zenodo-bundle.mjs --write --tar"
   },
   "dependencies": {
-    "canvas": "^3.2.3",
+    "canvas": "^3.2.5",
     "cheerio": "^1.2.0",
     "pdf-parse": "^2.4.5",
     "pdf-poppler": "^0.2.3",
     "tesseract.js": "^7.0.0",
     "xlsx": "^0.18.5",
-    "zod": "^4.6.6"
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",
