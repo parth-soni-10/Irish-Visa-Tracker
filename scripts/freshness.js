@@ -243,13 +243,26 @@
     return parts.join(' · ');
   }
 
+  function blockedSentence(note) {
+    var text = String(note || '');
+    if (!/HTTP 403|HTTP status=403|Cloudflare challenge|cf-mitigated: challenge/i.test(text)) return '';
+    var challenge = /Cloudflare challenge|cf-mitigated: challenge|Just a moment/i.test(text);
+    var forbidden = /HTTP 403|HTTP status=403/i.test(text);
+    var how = challenge
+      ? (forbidden ? 'an HTTP 403 Cloudflare challenge' : 'a Cloudflare challenge')
+      : 'an HTTP 403 block';
+    return 'The official site blocked automated checks with ' + how + '.';
+  }
+
   function warning(office, view) {
     if (office.status === 'error') {
       var checked = checkedStamp(office.last_success_at || office.checked_at);
       var report = longDate(office.report_date);
+      var blocked = blockedSentence(office.note);
       return 'The ' + (office.name || 'office') + ' source was unavailable at the ' +
-        'last check' + (checked ? ' (last successful check ' + checked + ')' : '') +
-        (report ? '; the latest official report shown is ' + report + '.' : '.');
+        'last check' + (checked ? ' (last successful check ' + checked + ')' : '') + '.' +
+        (blocked ? ' ' + blocked : '') +
+        (report ? ' The latest official report shown is ' + report + '.' : '');
     }
     if (view.overdue) {
       return 'This office report is overdue: expected since ' + longDate(view.due_at) + '.' +
@@ -266,7 +279,9 @@
     var report = longDate(view.report_date);
     var missing = ' A decision published after that may not appear in a search yet.';
     if (view.status === 'error') {
+      var blocked = blockedSentence(office.note);
       return 'The ' + name + ' source was unavailable at the last check.' +
+        (blocked ? ' ' + blocked : '') +
         (report ? ' The latest official report is ' + report + '.' : '') + missing;
     }
     if (view.overdue) {

@@ -625,9 +625,9 @@
       "search_scope": "snapshot plus earlier files",
       "observation_note": "",
       "summary_at_build": "Dublin — snapshot 18 December 2026 · 5,577 decisions · 3 days old at last build · checked 21 Dec 2026, 09:30 UTC",
-      "warning_at_build": "The Dublin source was unavailable at the last check (last successful check 21 Dec 2026, 09:30 UTC); the latest official report shown is 18 December 2026. Newer official data may exist.",
+      "warning_at_build": "The Dublin source was unavailable at the last check (last successful check 21 Dec 2026, 09:30 UTC). The official site blocked automated checks with an HTTP 403 Cloudflare challenge. The latest official report shown is 18 December 2026. Newer official data may exist.",
       "summary": "Dublin — snapshot 18 December 2026 · 5,577 decisions · 3 days old at last build · checked 21 Dec 2026, 09:30 UTC",
-      "warning": "The Dublin source was unavailable at the last check (last successful check 21 Dec 2026, 09:30 UTC); the latest official report shown is 18 December 2026. Newer official data may exist."
+      "warning": "The Dublin source was unavailable at the last check (last successful check 21 Dec 2026, 09:30 UTC). The official site blocked automated checks with an HTTP 403 Cloudflare challenge. The latest official report shown is 18 December 2026. Newer official data may exist."
     }
   ]
 }

@@ -172,13 +172,31 @@ function observationText(office) {
   return `Tracker observed decisions dated through ${observed}; these are not in the ${official} official file.`;
 }
 
+/**
+ * A plain sentence when the manifest note says the official site blocked the
+ * check (HTTP 403 or a Cloudflare challenge). The wording is derived from the
+ * recorded note, never assumed for an error that has another cause.
+ */
+export function blockedSourceSentence(note) {
+  const text = String(note || '');
+  if (!/HTTP 403|HTTP status=403|Cloudflare challenge|cf-mitigated: challenge/i.test(text)) return '';
+  const challenge = /Cloudflare challenge|cf-mitigated: challenge|Just a moment/i.test(text);
+  const forbidden = /HTTP 403|HTTP status=403/i.test(text);
+  const how = challenge
+    ? (forbidden ? 'an HTTP 403 Cloudflare challenge' : 'a Cloudflare challenge')
+    : 'an HTTP 403 block';
+  return `The official site blocked automated checks with ${how}.`;
+}
+
 function freshnessWarning(office) {
   if (office.status === 'error') {
     const checked = checkedStamp(office.last_success_at || office.checked_at);
     const report = longDate(office.report_date);
+    const blocked = blockedSourceSentence(office.note);
     return `The ${office.name || 'office'} source was unavailable at the last check` +
-      (checked ? ` (last successful check ${checked})` : '') +
-      (report ? `; the latest official report shown is ${report}.` : '.') +
+      (checked ? ` (last successful check ${checked})` : '') + '.' +
+      (blocked ? ` ${blocked}` : '') +
+      (report ? ` The latest official report shown is ${report}.` : '') +
       ' Newer official data may exist.';
   }
   if (office.overdue) {

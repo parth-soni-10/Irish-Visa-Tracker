@@ -14,7 +14,7 @@ import { refusalFigure } from './office-refusal.mjs';
 import { reportSource } from './report-sources.mjs';
 import { rootDir, assetsRootDir, distDir } from './deploy-config.mjs';
 import { replaceFields } from './deploy-assets.mjs';
-import { escapeHtml, officeUpdateLabel, replaceMetaContent, loadReportArchive, loadOfficeDecisionSummary, buildReportHistory, whatChangedHtml } from './deploy-inject-base.mjs';
+import { escapeHtml, officeUpdateLabel, replaceMetaContent, loadReportArchive, loadOfficeDecisionSummary, buildReportHistory, whatChangedHtml, blockedSourceSentence } from './deploy-inject-base.mjs';
 
 export function injectOfficePages(options = {}) {
   const assetsRoot = path.resolve(options.assetsRootDir || assetsRootDir);
@@ -619,7 +619,9 @@ export function injectLatestReports(options = {}) {
     const missing = ' A decision published after that may not appear in a search yet.';
     let impact;
     if (office.status === 'error') {
+      const blocked = blockedSourceSentence(office.note);
       impact = `The ${office.name} source was unavailable at the last check.` +
+        (blocked ? ` ${blocked}` : '') +
         (reportLabel ? ` The latest official report is ${reportLabel}.` : '') + missing;
     } else if (office.overdue) {
       impact = `The ${office.name} report is overdue` +

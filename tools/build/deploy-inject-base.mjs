@@ -373,12 +373,25 @@ export function shortDateLabel(value) {
  * banner and the hydrated banner must render the same markup, or the later one
  * becomes a larger LCP candidate and undoes the point of rendering it early.
  */
+export function blockedSourceSentence(note) {
+  const text = String(note || '');
+  if (!/HTTP 403|HTTP status=403|Cloudflare challenge|cf-mitigated: challenge/i.test(text)) return '';
+  const challenge = /Cloudflare challenge|cf-mitigated: challenge|Just a moment/i.test(text);
+  const forbidden = /HTTP 403|HTTP status=403/i.test(text);
+  const how = challenge
+    ? (forbidden ? 'an HTTP 403 Cloudflare challenge' : 'a Cloudflare challenge')
+    : 'an HTTP 403 block';
+  return `The official site blocked automated checks with ${how}.`;
+}
+
 export function staticOfficeImpact(office) {
   const name = office.name || office.slug;
   const report = shortDateLabel(office.report_date);
   const missing = ' A decision published after that may not appear in a search yet.';
   if (office.status === 'error') {
+    const blocked = blockedSourceSentence(office.note);
     return `The ${name} source was unavailable at the last check.` +
+      (blocked ? ` ${blocked}` : '') +
       (report ? ` The latest official report is ${report}.` : '') + missing;
   }
   if (office.overdue) {
