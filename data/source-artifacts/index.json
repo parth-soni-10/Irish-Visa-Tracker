@@ -946,6 +946,32 @@
       "schema_version": 1,
       "file": "source-artifacts/dublin/20261220T093016Z-a23cf1bf6e53195442e3b61d4931f9b3be79714daabed9f8ca43c5fabfbdfd1d.html",
       "first_seen_at": "2026-12-20T09:30:16.969Z"
+    },
+    {
+      "office": "new-delhi",
+      "sha256": "f628dadf1c00a07f40935e781c191fc1075be4ceed44f83efa164f1bd18fcda9",
+      "bytes": 500334,
+      "content_type": "application/vnd.oasis.opendocument.spreadsheet",
+      "url": "https://www.ireland.ie/5464/20261220_NDVO_Visa_Decisions.ods",
+      "fetched_at": "2026-12-21T08:46:20Z",
+      "report_date": "2026-12-20",
+      "source_checksum": "00d4e36f3a37999d",
+      "file": "source-artifacts/new-delhi/20261221T084620Z-f628dadf1c00a07f40935e781c191fc1075be4ceed44f83efa164f1bd18fcda9.ods",
+      "first_seen_at": "2026-12-21T08:46:20Z"
+    },
+    {
+      "office": "beijing",
+      "sha256": "e0ad645190f6e9a010ded273dcc81bd5b195726e5fb65efbb6a272746fc5e34e",
+      "bytes": 164324,
+      "content_type": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+      "url": "https://www.ireland.ie/5465/Beijing_Visa_Decisions_01_January_2026_to_21_December_2026.ods",
+      "fetched_at": "2026-12-21T08:46:36.244Z",
+      "report_date": "2026-12-21",
+      "source_checksum": "295820ba3cb4643b",
+      "parser_version": "scrape-embassies-2026-12-01",
+      "schema_version": 1,
+      "file": "source-artifacts/beijing/20261221T084636Z-e0ad645190f6e9a010ded273dcc81bd5b195726e5fb65efbb6a272746fc5e34e.ods",
+      "first_seen_at": "2026-12-21T08:46:36.244Z"
     }
   ]
 }
