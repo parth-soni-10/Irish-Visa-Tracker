@@ -2912,6 +2912,17 @@
                 };
             }
 
+            function blockedSentence(note) {
+                var text = String(note || '');
+                if (!/HTTP 403|HTTP status=403|Cloudflare challenge|cf-mitigated: challenge/i.test(text)) return '';
+                var challenge = /Cloudflare challenge|cf-mitigated: challenge|Just a moment/i.test(text);
+                var forbidden = /HTTP 403|HTTP status=403/i.test(text);
+                var how = challenge
+                    ? (forbidden ? 'an HTTP 403 Cloudflare challenge' : 'a Cloudflare challenge')
+                    : 'an HTTP 403 block';
+                return 'The official site blocked automated checks with ' + how + '.';
+            }
+
             function officeSearchImpact(office, meta) {
                 var fresh = meta && meta.freshness;
                 var name = officeName(office);
@@ -2919,7 +2930,9 @@
                 var report = lookupFormatDate(fresh.report_date || (meta && meta.report_date));
                 var missing = ' A decision published after that may not appear in a search yet.';
                 if (fresh.status === 'error') {
+                    var blocked = blockedSentence(fresh.note);
                     return 'The ' + name + ' source was unavailable at the last check.' +
+                        (blocked ? ' ' + blocked : '') +
                         (report ? ' The latest official report is ' + report + '.' : '') + missing;
                 }
                 if (fresh.overdue) {
@@ -5203,12 +5216,11 @@ async function renderLandingPage() {
                         paintSearchFormat(this, '[data-landing-search-format]');
                         if (this.value.trim()) trackSearchStarted('landing');
                     });
-                    // Focus the field so arriving from a search result does not
-                    // need a click first. Touch devices keep their keyboard down.
-                    if (document.body.dataset.env !== 'touch' && !homeSearchTerm.trim()) {
-                        try { landingInput.focus({ preventScroll: true }); } catch (error) { landingInput.focus(); }
-                    }
                 }
+                // Name the moment the landing form is wired so a browser test
+                // can wait for behaviour instead of markup. Focus is never
+                // moved here: the first Tab must reach the skip link.
+                if (root) root.setAttribute('data-landing-ready', 'true');
                 var lform = document.getElementById('landing-search');
                 if (lform) lform.addEventListener('submit', function(e) {
                     e.preventDefault();

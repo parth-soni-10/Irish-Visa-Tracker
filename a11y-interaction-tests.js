@@ -28,6 +28,21 @@ test.describe('keyboard, reflow and interaction latency', () => {
     }
   });
 
+  test('the landing page first Tab reaches the skip link, not the search field', async ({ page }) => {
+    await page.goto('/');
+    // The core bundle wires the landing form after the first paint. Wait for
+    // that moment so a late focus call cannot pass between goto and Tab.
+    await page.waitForSelector('#visa-dash[data-landing-ready="true"]');
+    await expect(page.locator('#landing-q')).not.toBeFocused();
+    await page.keyboard.press('Tab');
+    await expect(page.locator('a.skip-link').first()).toBeFocused();
+
+    // The search still takes a click and works; focus is not moved on load.
+    await page.locator('#landing-q').click();
+    await page.locator('#landing-q').fill('12345678');
+    await expect(page.locator('#landing-q')).toHaveValue('12345678');
+  });
+
   test('320px and 200% text do not create horizontal overflow', async ({ page }) => {
     await page.setViewportSize({ width: 320, height: 800 });
     for (const path of ['/', '/visa', '/help', '/status']) {

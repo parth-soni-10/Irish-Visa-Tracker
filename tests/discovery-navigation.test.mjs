@@ -105,7 +105,9 @@ test("the rendered homepage keeps task-first links after hydration (+1 more)", a
   // /decisions/2026-12-16 and /reports/new-delhi/2026-12-16.
   // Includes /reports/abuja/2026-12-13, the 13 December 2026 Abuja report,
   // and the 17 December 2026 New Delhi report and decision view. The 18
-  // December 2026 office updates added three dated pages.
-  assert.equal(result.datePages, 137, 'the audit did not read every dated page');
+  // December 2026 office updates added three dated pages. The 20 December
+  // 2026 New Delhi report, the 21 December 2026 Beijing report and its
+  // decision view take the count from 137 to 140.
+  assert.equal(result.datePages, 140, 'the audit did not read every dated page');
 })();
 });
