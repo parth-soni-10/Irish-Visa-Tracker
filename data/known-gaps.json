@@ -2,23 +2,23 @@
   "version": 1,
   "reviewed_by": "parth-soni-10",
   "reviewed_at": "2026-12-04",
-  "note": "Reviewed source gaps. A stream entry suppresses only that exact day for that stream and only until expires_at. It never backfills a row, and the weekly freshness check still applies. A real observation for the same date wins over the entry. An office entry excuses one office's exact report date from the missed-report alert while the source cannot be read; the page still shows the overdue window and the reason, and a newer official file clears it.",
+  "note": "Reviewed source gaps. A stream entry suppresses only that exact day for that stream and only until expires_at. It never backfills a row, and the weekly freshness check still applies. A real observation for the same date wins over the entry. An office entry excuses one office's exact report date from the missed-report alert while the next official report could not be confirmed published (the source was blocked, or a readable source still offers only that report); the page still shows the overdue window and the reason, and a newer official file clears it.",
   "offices": [
     {
       "slug": "abuja",
-      "report_date": "2026-12-06",
-      "reason": "The official Abuja page answers HTTP 403 to the cloud machine, so a newer weekly report could be neither read nor ruled out. The last successful read was 9 December. Reviewed source gap: no report is invented, and the next official file clears this entry.",
+      "report_date": "2026-12-13",
+      "reason": "The official Abuja page answered HTTP 200 on 21 December 2026 and its newest file is still the 07 to 13 December 2026 report. The scraper read the page and the same PDF successfully on 21 December, so the overdue window is a late official publication, not a missed ingest. No report is invented, and the next official file clears this entry.",
       "owner": "parth-soni-10",
-      "reviewed_at": "2026-12-14",
+      "reviewed_at": "2026-12-21",
       "expires_at": "2026-12-28",
       "source_url": "https://www.ireland.ie/en/nigeria/abuja/services/visas/weekly-decision-reports/"
     },
     {
       "slug": "ankara",
-      "report_date": "2026-12-06",
-      "reason": "The official Ankara page answers HTTP 403 to the cloud machine, so a newer weekly report could be neither read nor ruled out. The last successful read was 9 December. Reviewed source gap: no report is invented, and the next official file clears this entry.",
+      "report_date": "2026-12-13",
+      "reason": "The official Ankara page answered HTTP 200 on 21 December 2026 and its newest file is still the 05 to 13 December 2026 report. The scraper read the page and the same PDF successfully on 21 December, so the overdue window is a late official publication, not a missed ingest. No report is invented, and the next official file clears this entry.",
       "owner": "parth-soni-10",
-      "reviewed_at": "2026-12-14",
+      "reviewed_at": "2026-12-21",
       "expires_at": "2026-12-28",
       "source_url": "https://www.ireland.ie/en/turkiye/ankara/services/visas/weekly-decision-report/"
     }

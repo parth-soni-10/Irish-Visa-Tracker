@@ -66,7 +66,8 @@ export function officePublicationOverdue(office, now = Date.now()) {
   if (office.publication_status === 'error' || office.publication_status === 'snapshot') return false;
   // A reviewed gap names this exact report date. The page still shows the
   // overdue window, but the monitor must not call a report missed when the
-  // source itself could not be read or ruled out.
+  // source itself could not be read, or a readable source still offers only
+  // this report and has not published the next one yet.
   if (officeGapActive(office, now)) return false;
 
   const dueAt = isoDate(office.due_at);

@@ -349,7 +349,15 @@
       "status_tone": "warn",
       "attention": true,
       "note": "",
-      "reviewed_gap": null,
+      "reviewed_gap": {
+        "slug": "abuja",
+        "report_date": "2026-12-13",
+        "reason": "The official Abuja page answered HTTP 200 on 21 December 2026 and its newest file is still the 07 to 13 December 2026 report. The scraper read the page and the same PDF successfully on 21 December, so the overdue window is a late official publication, not a missed ingest. No report is invented, and the next official file clears this entry.",
+        "owner": "parth-soni-10",
+        "reviewed_at": "2026-12-21",
+        "expires_at": "2026-12-28",
+        "source_url": "https://www.ireland.ie/en/nigeria/abuja/services/visas/weekly-decision-reports/"
+      },
       "capture_mode": null,
       "snapshot": false,
       "stale": false,
@@ -421,9 +429,9 @@
       "search_scope": "dated reports",
       "observation_note": "",
       "summary_at_build": "Abuja — report 13 December 2026 · 261 decisions · 8 days old at last build · checked 17 Dec 2026, 21:54 UTC",
-      "warning_at_build": "This office report is overdue: expected since 20 December 2026. Next expected 27 December 2026.",
+      "warning_at_build": "This office report is overdue: expected since 20 December 2026. Reviewed source gap: The official Abuja page answered HTTP 200 on 21 December 2026 and its newest file is still the 07 to 13 December 2026 report. The scraper read the page and the same PDF successfully on 21 December, so the overdue window is a late official publication, not a missed ingest. No report is invented, and the next official file clears this entry. Next expected 27 December 2026.",
       "summary": "Abuja — report 13 December 2026 · 261 decisions · 8 days old at last build · checked 17 Dec 2026, 21:54 UTC",
-      "warning": "This office report is overdue: expected since 20 December 2026. Next expected 27 December 2026."
+      "warning": "This office report is overdue: expected since 20 December 2026. Reviewed source gap: The official Abuja page answered HTTP 200 on 21 December 2026 and its newest file is still the 07 to 13 December 2026 report. The scraper read the page and the same PDF successfully on 21 December, so the overdue window is a late official publication, not a missed ingest. No report is invented, and the next official file clears this entry. Next expected 27 December 2026."
     },
     {
       "slug": "ankara",
@@ -454,7 +462,15 @@
       "status_tone": "warn",
       "attention": true,
       "note": "Scanned PDF extracted with poppler+tesseract at 300 DPI (4 pages, mean confidence 96.5).",
-      "reviewed_gap": null,
+      "reviewed_gap": {
+        "slug": "ankara",
+        "report_date": "2026-12-13",
+        "reason": "The official Ankara page answered HTTP 200 on 21 December 2026 and its newest file is still the 05 to 13 December 2026 report. The scraper read the page and the same PDF successfully on 21 December, so the overdue window is a late official publication, not a missed ingest. No report is invented, and the next official file clears this entry.",
+        "owner": "parth-soni-10",
+        "reviewed_at": "2026-12-21",
+        "expires_at": "2026-12-28",
+        "source_url": "https://www.ireland.ie/en/turkiye/ankara/services/visas/weekly-decision-report/"
+      },
       "capture_mode": null,
       "snapshot": false,
       "stale": false,
@@ -526,9 +542,9 @@
       "search_scope": "dated reports",
       "observation_note": "",
       "summary_at_build": "Ankara — report 13 December 2026 · 110 decisions · 8 days old at last build · checked 16 Dec 2026, 08:46 UTC",
-      "warning_at_build": "This office report is overdue: expected since 20 December 2026. Next expected 27 December 2026.",
+      "warning_at_build": "This office report is overdue: expected since 20 December 2026. Reviewed source gap: The official Ankara page answered HTTP 200 on 21 December 2026 and its newest file is still the 05 to 13 December 2026 report. The scraper read the page and the same PDF successfully on 21 December, so the overdue window is a late official publication, not a missed ingest. No report is invented, and the next official file clears this entry. Next expected 27 December 2026.",
       "summary": "Ankara — report 13 December 2026 · 110 decisions · 8 days old at last build · checked 16 Dec 2026, 08:46 UTC",
-      "warning": "This office report is overdue: expected since 20 December 2026. Next expected 27 December 2026."
+      "warning": "This office report is overdue: expected since 20 December 2026. Reviewed source gap: The official Ankara page answered HTTP 200 on 21 December 2026 and its newest file is still the 05 to 13 December 2026 report. The scraper read the page and the same PDF successfully on 21 December, so the overdue window is a late official publication, not a missed ingest. No report is invented, and the next official file clears this entry. Next expected 27 December 2026."
     },
     {
       "slug": "dublin",
