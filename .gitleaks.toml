@@ -23,10 +23,10 @@ regexes = [
   '''test[-_]?secret''',
   '''abc123''',
   '''not-a-real''',
-  # The Cloudflare Web Analytics site tag is public page metadata, already
-  # documented in docs/core-web-vitals.md. generic-api-key flags it when it
-  # sits beside the beacon's "token" field; it is not a credential.
-  '''02b43b03c45f4ceab8c50b2cd3779ff5''',
+  # The Cloudflare Web Analytics beacon token is public page metadata, already
+  # served in every page's Web Analytics snippet. generic-api-key flags it when
+  # it sits beside the beacon's "token" field; it is not a credential.
+  '''297d16a6e8a54b658049275a62044ce7''',
   # The old app/core.js and .pages-dist-new/core.js (both removed in 03be2976)
   # used "stamp1g-expiry" as a localStorage field name. generic-api-key read
   # that name as a secret; it is not a credential and no key was ever issued.

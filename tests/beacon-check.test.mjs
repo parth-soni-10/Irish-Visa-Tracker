@@ -54,7 +54,7 @@ test('the build adds one manual beacon to HTML pages and never doubles it', () =
     const html = fs.readFileSync(path.join(dir, 'index.html'), 'utf8');
     assert.equal(first.injected, 1);
     assert.equal(cloudflareBeaconCount(html), 1);
-    assert.match(html, /data-cf-beacon='\{"token":"02b43b03c45f4ceab8c50b2cd3779ff5"\}'/);
+    assert.match(html, /data-cf-beacon='\{"token":"297d16a6e8a54b658049275a62044ce7"\}'/);
     const second = injectCloudflareBeacon({ distDir: dir });
     assert.equal(second.injected, 0);
     assert.equal(second.present, 1);
