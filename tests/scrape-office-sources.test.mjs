@@ -855,12 +855,12 @@ function browserFixture({ status = 403, headers = { 'cf-mitigated': 'challenge',
   return { browser, calls, launch: async () => browser };
 }
 
-test('Dublin is read in headless Chromium and waits for the challenge to clear', async () => {
+test('Dublin falls back to headless Chromium when the plain fetch is challenged', async () => {
   const state = setup();
   const fake = browserFixture({
     snapshots: [
-      { title: 'Just a moment...', body: 'Performing security verification', tables: 0, ready: 'complete' },
-      { title: 'Visa Decisions - Immigration Service Delivery', body: 'Application Number Application Decision', tables: 4, ready: 'complete' },
+      { title: 'Just a moment...', body: 'Performing security verification', tables: 0, decisionRows: 0, ready: 'complete' },
+      { title: 'Visa Decisions - Immigration Service Delivery', body: 'Application Number Application Decision', tables: 4, decisionRows: 10, ready: 'complete' },
     ],
     html: DUBLIN_HTML,
     title: 'Visa Decisions - Immigration Service Delivery',
@@ -871,7 +871,9 @@ test('Dublin is read in headless Chromium and waits for the challenge to clear',
     ...context(state, DUBLIN_HTML, {}),
     fetchPage: async () => {
       fetchPageCalls += 1;
-      return { text: async () => DUBLIN_HTML };
+      const error = new Error('HTTP 403 for https://example.test/dublin/visa-decisions/');
+      error.status = 403;
+      throw error;
     },
     browserPage: (url) => renderPageWithBrowser(url, {
       launch: fake.launch,
@@ -891,14 +893,69 @@ test('Dublin is read in headless Chromium and waits for the challenge to clear',
     assert.equal(summary.status, 'official');
     assert.equal(summary.decisions, 10);
     assert.equal(summary.report_date, new Date().toISOString().slice(0, 10));
-    assert.equal(fetchPageCalls, 0, 'the plain HTTP fetch was not needed');
+    assert.equal(fetchPageCalls, 1, 'the plain HTTP fetch is the first attempt');
     assert.ok(fake.calls.evaluate >= 2, 'the challenge page was polled until the table rendered');
     assert.match(logs[0], /HTTP 403.*cf-mitigated: challenge/);
     assert.equal(fake.calls.close, 1, 'the browser was closed');
     assert.match(fake.calls.context.userAgent, /Chrome\//);
+    assert.equal(summary.capture_mode, 'browser');
+    assert.match(summary.note, /Headless Chromium render/);
     const stored = JSON.parse(fs.readFileSync(path.join(state.dataDir, 'embassy-dublin.json'), 'utf8'));
     assert.equal(stored.data_status, 'official');
+    assert.equal(stored.capture_mode, 'browser');
     assert.equal(stored.decisions.length, 10);
+    assert.ok(stored.source_sha256, 'the rendered HTML is archived by SHA-256');
+    const artifact = state.dataDir && fs.existsSync(path.join(state.dataDir, 'source-artifacts', 'index.json'));
+    assert.ok(artifact, 'the source artifact index was written');
+  } finally {
+    fs.rmSync(state.dir, { recursive: true, force: true });
+  }
+});
+
+test('a normal 200 response from Dublin does not open the browser', async () => {
+  const state = setup();
+  let browserCalls = 0;
+  const summary = await ingestOffice('dublin', DUBLIN, {
+    ...context(state, DUBLIN_HTML, {}),
+    fetchPage: async () => ({ status: 200, text: async () => DUBLIN_HTML }),
+    browserPage: async () => {
+      browserCalls += 1;
+      return { status: 200, text: async () => DUBLIN_HTML };
+    },
+  });
+
+  try {
+    assert.equal(summary.status, 'official');
+    assert.equal(summary.decisions, 10);
+    assert.equal(browserCalls, 0, 'the browser is only a fallback for a challenged fetch');
+    assert.equal(summary.capture_mode, undefined);
+  } finally {
+    fs.rmSync(state.dir, { recursive: true, force: true });
+  }
+});
+
+test('a 200 response that is still a challenge page triggers the browser fallback', async () => {
+  const state = setup();
+  let browserCalls = 0;
+  const challengeHtml = '<html><head><title>Just a moment...</title></head><body>Performing security verification</body></html>';
+  const summary = await ingestOffice('dublin', DUBLIN, {
+    ...context(state, '', {}),
+    fetchPage: async () => ({
+      status: 200,
+      headers: new Headers({ 'cf-mitigated': 'challenge' }),
+      text: async () => challengeHtml,
+    }),
+    browserPage: async () => {
+      browserCalls += 1;
+      return { status: 200, text: async () => DUBLIN_HTML };
+    },
+  });
+
+  try {
+    assert.equal(browserCalls, 1);
+    assert.equal(summary.status, 'official');
+    assert.equal(summary.capture_mode, 'browser');
+    assert.match(summary.note, /challenge/i);
   } finally {
     fs.rmSync(state.dir, { recursive: true, force: true });
   }
@@ -907,7 +964,7 @@ test('Dublin is read in headless Chromium and waits for the challenge to clear',
 test('a page that stays challenged reports the HTTP status and cf-mitigated header', async () => {
   const fake = browserFixture({
     snapshots: [
-      { title: 'Just a moment...', body: 'Performing security verification', tables: 0, ready: 'complete' },
+      { title: 'Just a moment...', body: 'Performing security verification', tables: 0, decisionRows: 0, ready: 'complete' },
     ],
     html: '<html><head><title>Just a moment...</title></head><body>Performing security verification</body></html>',
     title: 'Just a moment...',
@@ -927,22 +984,32 @@ test('a page that stays challenged reports the HTTP status and cf-mitigated head
   assert.equal(fake.calls.close, 1, 'the browser is closed on failure');
 });
 
-test('Dublin uses the plain fetch when the browser read fails', async () => {
+test('a challenge-only page from the browser is rejected and keeps the previous snapshot', async () => {
   const state = setup();
-  let archiveCalls = 0;
-  const summary = await ingestOffice('dublin', DUBLIN, {
-    ...context(state, DUBLIN_HTML, {}),
-    browserPage: async () => { throw new Error('headless Chromium unavailable'); },
-    fetchArchivedPage: async () => {
-      archiveCalls += 1;
-      return { html: DUBLIN_HTML, capturedAt: '2026-12-16T12:00:00.000Z' };
-    },
-  });
+  const previousFile = path.join(state.dataDir, 'embassy-dublin.json');
+  fs.writeFileSync(
+    previousFile,
+    JSON.stringify({ decisions: [], report_date: '2026-11-30', fetched_at: '2026-11-30T10:19:00.000Z' })
+  );
+  const before = fs.readFileSync(previousFile, 'utf8');
+  const challengeHtml = '<html><head><title>Just a moment...</title></head><body>Performing security verification</body></html>';
 
   try {
-    assert.equal(summary.status, 'official');
-    assert.equal(summary.decisions, 10);
-    assert.equal(archiveCalls, 0, 'the plain fetch succeeded before the archive was needed');
+    await assert.rejects(
+      () => ingestOffice('dublin', DUBLIN, {
+        ...context(state, '', {}),
+        fetchPage: async () => {
+          const error = new Error('HTTP 403 for https://example.test/dublin/visa-decisions/');
+          error.status = 403;
+          throw error;
+        },
+        browserPage: async () => ({ status: 403, text: async () => challengeHtml }),
+        fetchArchivedPage: async () => null,
+        savePageNow: async () => { throw new Error('Save Page Now refused the capture with HTTP 403.'); },
+      }),
+      /HTTP 403.*headless browser: HTTP 403 Cloudflare challenge.*Save Page Now/
+    );
+    assert.equal(fs.readFileSync(previousFile, 'utf8'), before, 'the challenge page is never stored');
   } finally {
     fs.rmSync(state.dir, { recursive: true, force: true });
   }
