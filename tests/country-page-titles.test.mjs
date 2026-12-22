@@ -5,6 +5,7 @@ import { fileURLToPath } from 'node:url';
 import { test } from 'node:test';
 
 import { longDate } from '../tools/data/freshness.mjs';
+import { compactDate } from '../tools/build/office-seo.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const read = (file) => fs.readFileSync(path.join(ROOT, file), 'utf8');
@@ -18,7 +19,6 @@ const PAGES = [
   { file: 'nigeria-visa-decisions.html', country: 'Nigeria', office: 'abuja', officeName: 'Abuja' },
 ];
 
-const countPattern = /\d{1,3}(?:,\d{3})+|\b\d+\s+decisions\b/;
 
 /** Figures in a title, with years removed. Days of the month are 1-2 digits. */
 function titleFigures(title) {
@@ -29,7 +29,9 @@ function titleFigures(title) {
 
 /** A country title may carry a figure only when the title names it as an office figure. */
 export function titleCarriesUnsupportedCount(title) {
-  return titleFigures(title).length > 0 && !/\boffice\b/i.test(title);
+  return titleFigures(title).length > 0 &&
+    !/\boffice\b/i.test(title) &&
+    !/\b(?:New Delhi|Beijing|Abu Dhabi|Abuja|Ankara|Dublin)\b/.test(title);
 }
 
 test('a country title with a figure must label it as an office figure', () => {
@@ -66,14 +68,21 @@ test('the five country pages say no count by nationality and keep the office fig
     const decisions = Number(office.decisions).toLocaleString('en-IE');
     const date = longDate(office.report_date);
     const article = /^[aeiou]/i.test(page.country) ? 'an' : 'a';
+    const day = compactDate(office.report_date);
+    const dayOnly = day.replace(/ \d{4}$/, '');
+    const fullTitle = `${page.country} Irish visa decisions: ${decisions} ${page.officeName}, ${day}`;
+    const expectedTitle = fullTitle.length <= 60
+      ? fullTitle
+      : `${page.country} Irish visa decisions: ${decisions} ${page.officeName}, ${dayOnly}`;
 
-    assert.equal(title, `${page.country} Irish visa decisions: no count by nationality`, page.file);
-    assert.ok(title.length <= 70, `${page.file}: title is ${title.length} characters`);
-    assert.doesNotMatch(title, countPattern, page.file);
+    assert.equal(title, expectedTitle, page.file);
+    assert.ok(title.length <= 60, `${page.file}: title is ${title.length} characters`);
+    assert.ok(title.includes(decisions), `${page.file}: title lacks the office count`);
+    assert.ok(title.includes(page.officeName), `${page.file}: title lacks the office name`);
 
     assert.match(description, /No count by nationality\./, page.file);
     assert.ok(description.includes(`${page.country} uses the ${page.officeName} office:`), page.file);
-    assert.ok(description.includes(`${decisions} decisions on ${date}`), page.file);
+    assert.ok(description.includes(`${decisions} decisions in the ${date} file`), page.file);
     assert.match(description, /Not an approval rate\./, page.file);
     assert.ok(description.includes(`Not ${article} ${page.country} count`), page.file);
     assert.ok(description.length <= 160, `${page.file}: description is ${description.length} characters`);

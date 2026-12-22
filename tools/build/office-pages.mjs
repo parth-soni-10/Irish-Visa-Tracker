@@ -23,6 +23,7 @@ import { SITE_ORIGIN } from './site-config.mjs';
 import { longDate, SNAPSHOT_OFFICES } from '../data/freshness.mjs';
 import { OFFICE_SEO, officeTitle, officeDescription } from './office-seo.mjs';
 import { refusalFigure } from './office-refusal.mjs';
+import { officeWaitingStateHTML } from './freshness-ui.mjs';
 import { breadcrumbNav } from './breadcrumbs.mjs';
 import { deriveOfficeHistory, officeFileKind, summarizeDecisions } from '../data/office-history.mjs';
 
@@ -457,6 +458,12 @@ function hydrateOffice(office) {
   if (typeof freshness.observation_note === 'string' && freshness.observation_note.trim()) {
     fallback.observation = freshness.observation_note.trim();
   }
+  fallback.waiting = officeWaitingStateHTML({
+    name: office.name,
+    reportDate,
+    overdue: Boolean(freshness.overdue),
+    sourceUrl: office.sourceUrl,
+  });
   office.fallback = fallback;
   office.sourceFile = embassy.source_file;
 }
@@ -884,6 +891,7 @@ ${schemaFor(office)}
 
     ${officeSearch(office)}
     <p class="office-freshness" data-freshness="${office.slug}">${office.name} — latest official ${office.snapshot ? 'snapshot' : 'report'}: ${longDate(f.latest)} &middot; ${f.decisions.toLocaleString('en-IE')} decisions &middot; checked ${longDate(f.checked)} &middot; ${office.snapshot ? 'Snapshot' : 'Official'}${f.observation ? ` <span class="office-freshness-observation">${esc(f.observation)}</span>` : ''}</p>
+    <div data-office-waiting="${office.slug}">${f.waiting || ''}</div>
 
     <p class="page-lede">${office.lede}</p>
 

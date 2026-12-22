@@ -85,7 +85,15 @@ test("build renders the study, schedule, press, embed and community pages from t
       : `offices last successfully checked ${longDate(checkDates[0])} to ${longDate(checkDates[checkDates.length - 1])}`;
 
   const study = await readFile(path.join(dist, "data-study.html"), "utf8");
-  assert.match(study, /<title>Irish Visa Approval Rates by Office — 2026 Data Study<\/title>/);
+  const weeklyTotalForTitle = manifest.offices
+    .filter((office) => (OFFICE_SERIES_KIND[office.slug] || "weekly") === "weekly")
+    .reduce((sum, office) => sum + (Number(office.decisions) || 0), 0);
+  const studySeriesTotal = manifest.offices.reduce((sum, office) => sum + (Number(office.decisions) || 0), 0) - weeklyTotalForTitle;
+  const studyTitle = (study.match(/<title>([^<]+)<\/title>/) || [])[1] || "";
+  assert.match(studyTitle, new RegExp(`^Irish visa approval rates: ${studySeriesTotal.toLocaleString("en-IE")} decisions, \\d{1,2} [A-Z][a-z]{2} \\d{4}$`));
+  assert.ok(studyTitle.length <= 60, `data study title is ${studyTitle.length} characters`);
+  const studyDescription = (study.match(/<meta name="description" content="([^"]*)"/) || [])[1] || "";
+  assert.ok(studyDescription.length > 0 && studyDescription.length <= 155, `data study description is ${studyDescription.length} characters`);
   assert.match(study, /<h1>Irish visa approval rates by office<\/h1>/);
   assert.match(study, /<p class="page-meta">Updated <time datetime="\d{4}-\d{2}-\d{2}">\d{1,2} [A-Z][a-z]+ \d{4}<\/time>/);
   assert.doesNotMatch(study, /href="\/press"/);

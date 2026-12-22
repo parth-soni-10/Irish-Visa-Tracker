@@ -932,12 +932,18 @@ function countryDecisionPage(config, data) {
   const sourceFile = httpUrl(office.source_file);
   const sourceUrl = httpUrl(office.source_url);
   // The files do not record nationality, so the title must not promise a
-  // country count. The page and the description name the office whose figure
-  // the files actually publish.
-  const title = `${config.country} Irish visa decisions: no count by nationality`;
+  // country count. The title and description name the office whose figure the
+  // files actually publish, with its real date and count.
+  const countText = decisions.toLocaleString('en-IE');
+  const dayWithYear = shortDate(date);
+  const dayOnly = dayWithYear.replace(/ \d{4}$/, '');
+  const fullTitle = `${config.country} Irish visa decisions: ${countText} ${config.officeName}, ${dayWithYear}`;
+  const shortTitle = `${config.country} Irish visa decisions: ${countText} ${config.officeName}, ${dayOnly}`;
+  const title = fullTitle.length <= 60 ? fullTitle : shortTitle;
   const heading = config.h1 || `${config.country} visa decisions`;
   const countryArticle = /^[aeiou]/i.test(config.country) ? 'an' : 'a';
-  const description = `No count by nationality. ${config.country} uses the ${config.officeName} office: ${decisions.toLocaleString('en-IE')} decisions on ${longDate(date)}. Not ${countryArticle} ${config.country} count. Not an approval rate.`;
+  const description = `${config.country} uses the ${config.officeName} office: ${countText} decisions in the ${longDate(date)} file. ` +
+    `No count by nationality. Not ${countryArticle} ${config.country} count. Not an approval rate.`;
   const scope = config.officeFramed
     ? `    <p class="country-office-scope">This page is about the ${esc(config.officeName)} office, which serves ${esc(config.country)}. It is not a count of applicants from ${esc(config.country)}.</p>\n`
     : '';

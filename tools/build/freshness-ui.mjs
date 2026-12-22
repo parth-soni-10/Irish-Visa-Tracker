@@ -36,6 +36,23 @@ function expectedCopy(office) {
 }
 
 /**
+ * One honest line for an office whose official file is late. It names the
+ * last real date, says the file has not been updated since then and links the
+ * official source. No estimated or invented date is shown.
+ */
+export function officeWaitingStateHTML({ name, reportDate, overdue, sourceUrl } = {}) {
+  if (!overdue || !reportDate) return '';
+  const date = longDate(reportDate);
+  const place = esc(name || 'office');
+  const link = sourceUrl
+    ? `<a href="${esc(sourceUrl)}" target="_blank" rel="noopener noreferrer">official ${place} page</a>`
+    : `official ${place} page`;
+  return `<p class="office-waiting office-freshness-warning"><strong>Waiting for an official update:</strong> ` +
+    `the official ${place} file has not been updated since ${esc(date)}. ` +
+    `The last real date is ${esc(date)}. Check the ${link}.</p>`;
+}
+
+/**
  * Provenance footer. The timestamps carry data-iv-time so the site-wide
  * UTC/Local control updates them; the text fallback is always UTC.
  */

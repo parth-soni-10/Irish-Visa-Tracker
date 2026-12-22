@@ -13,6 +13,15 @@ export function studyPage(data) {
   const datedTotal = monthly.reduce((sum, bucket) => sum + bucket.total, 0);
   const growthTotal = growth.reduce((sum, row) => sum + Math.max(0, row.added || 0), 0);
   const asOf = stats.latestDate || String(data.meta.fileDate || '').slice(0, 10);
+  const studyTitle = `Irish visa approval rates: ${num(stats.series.decisions)} decisions, ${shortDate(stats.latestDate)}`;
+  const firstDay = longDate(stats.earliestDate).replace(/ \d{4}$/, '');
+  const sameMonth = String(stats.earliestDate).slice(0, 7) === String(stats.latestDate).slice(0, 7);
+  const dateRange = stats.earliestDate && stats.earliestDate !== stats.latestDate
+    ? (sameMonth
+      ? `${Number(String(stats.earliestDate).slice(8, 10))} to ${longDate(stats.latestDate)}`
+      : `${firstDay} to ${longDate(stats.latestDate)}`)
+    : longDate(stats.latestDate);
+  const studyDescription = `Approval rates for six Irish visa offices: ${num(stats.series.decisions)} decisions in the latest cumulative and snapshot files, dated ${dateRange}. Not a prediction.`;
   const updatedLabel = asOf
     ? `Updated <time datetime="${esc(asOf)}">${esc(longDate(asOf))}</time> &bull; `
     : '';
@@ -165,8 +174,8 @@ export function studyPage(data) {
 
   return shell({
     route: '/data-study',
-    title: CONTENT_PAGES.find((page) => page.route === '/data-study').title,
-    description: CONTENT_PAGES.find((page) => page.route === '/data-study').description,
+    title: studyTitle,
+    description: studyDescription,
     body,
     jsonLd: {
       '@context': 'https://schema.org',
@@ -175,8 +184,8 @@ export function studyPage(data) {
           '@type': 'WebPage',
           '@id': `${SITE}/data-study#webpage`,
           url: `${SITE}/data-study`,
-          name: 'Irish visa approval rates by office — 2026 data study',
-          description: 'Approval rates by office from the latest published Irish visa decision files, with volume, New Delhi file growth and method.',
+          name: studyTitle,
+          description: studyDescription,
           inLanguage: 'en',
           dateModified: asOf,
           isPartOf: { '@id': `${SITE}/#website` },

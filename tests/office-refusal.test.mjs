@@ -70,12 +70,12 @@ test('the title and description lead with the office query and keep the warning'
     'Ireland visa decisions New Delhi: 46,384 decisions, 10 Dec',
   );
   const firm = officeDescription('new-delhi', '2026-12-10', 46384, 38817, 7567);
-  assert.match(firm, /^Ireland visa decisions New Delhi: 46,384 decisions, 38,817 approved, 7,567 refused in the 10 December 2026 Irish visa decision list\./);
+  assert.match(firm, /^Ireland visa decisions New Delhi: 46,384 decisions in the 10 December 2026 official file, 38,817 approved and 7,567 refused\./);
   assert.match(firm, /Not an approval rate\./);
   assert.ok(firm.length <= 160, `description is ${firm.length} characters`);
 
   const small = officeDescription('dublin', '2026-12-09', 10, 2, 8);
-  assert.match(small, /^Ireland visa decisions Dublin: 10 decisions, 2 approved, 8 refused in the 9 December 2026 Irish visa decision list\./);
+  assert.match(small, /^Ireland visa decisions Dublin: 10 decisions in the 9 December 2026 official file, 2 approved and 8 refused\./);
   assert.match(small, /Not an approval rate\./);
   assert.ok(small.length <= 160, `description is ${small.length} characters`);
 });
