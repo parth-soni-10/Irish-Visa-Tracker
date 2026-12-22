@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-22T09:44:06.859Z",
+  "generated_at": "2026-12-22T14:04:10.748Z",
   "offices": [
     {
       "slug": "new-delhi",
@@ -344,33 +344,37 @@
       "source_url": "https://www.irishimmigration.ie/visa-decisions/",
       "source_file": "https://www.irishimmigration.ie/visa-decisions/",
       "source_name": "Immigration Service Delivery, Dublin Visa Office",
-      "report_date": "2026-12-18",
+      "report_date": "2026-12-22",
       "as_of": "2026-12-22",
-      "fetched_at": "2026-12-22T09:30:16.345Z",
-      "status": "error",
-      "note": "HTTP 403 for https://www.irishimmigration.ie/visa-decisions/?_cb=1797932531113; headless browser: HTTP 403 Cloudflare challenge for https://www.irishimmigration.ie/visa-decisions/ (cf-mitigated: challenge); the challenge did not clear in 90s.; the Internet Archive has no capture of the page; Save Page Now also failed: Save Page Now job spn2-e695f379b5ef1ed10c1116358744d1c2407e0e1a failed (error:no-request; The target server blocks access to https://www.irishimmigration.ie/visa-decisions/. (HTTP status=403)).",
-      "capture_mode": "saved-page",
-      "decisions": 5577,
-      "archive_decisions": 7245,
-      "historical_decisions": 1668,
+      "fetched_at": "2026-12-22T14:02:23.416Z",
+      "status": "official",
+      "note": "ZenRows full-table read of https://www.irishimmigration.ie/visa-decisions/ (5805 rows, 10 credits), captured 2026-12-22T14:02:23.416Z; the plain HTTP fetch was challenged (HTTP 403 for https://www.irishimmigration.ie/visa-decisions/?_cb=1797948036324); headless Chromium failed (HTTP 403 Cloudflare challenge for https://www.irishimmigration.ie/visa-decisions/ (cf-mitigated: challenge); the challenge did not clear in 90s.).",
+      "capture_mode": "zenrows",
+      "decisions": 5805,
+      "archive_decisions": 7977,
+      "historical_decisions": 2172,
       "archive_reports": [
         {
+          "report_date": "2026-12-22",
+          "decisions": 5805
+        },
+        {
           "report_date": "2026-12-18",
-          "decisions": 5577
+          "decisions": 504
         },
         {
           "report_date": "2026-11-30",
           "decisions": 1668
         }
       ],
-      "approved": 3510,
-      "refused": 2067,
+      "approved": 3629,
+      "refused": 2176,
       "corrections": 0,
-      "added": 0
+      "added": 732
     }
   ],
   "dublin_queue": {
-    "as_of": "2026-12-18",
+    "as_of": "2026-12-22",
     "source_url": "https://www.irishimmigration.ie/visa-decisions/",
     "categories": 13
   },
