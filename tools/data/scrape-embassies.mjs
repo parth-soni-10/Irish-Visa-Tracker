@@ -15,11 +15,13 @@
  *   dublin     irishimmigration.ie   (HTML table, updated weekly)
  *
  * irishimmigration.ie answers plain HTTP clients with Cloudflare's bot
- * challenge. The Dublin table is read in headless Chromium (Playwright), which
- * waits for the challenge to clear and the table to settle, then uses the same
- * parser and data contract. If the browser is unavailable or still challenged,
- * the plain fetch is tried and the Dublin table and the IRP queue fall back to
- * the newest Internet Archive capture, and only when that capture is newer
+ * challenge. The Dublin table is read by a plain HTTP fetch first, then in
+ * headless Chromium (Playwright), then through ZenRows when `ZENROWS_API_KEY`
+ * is set. The ZenRows read takes the rendered page and then calls the page's
+ * own TablePress server-side endpoint for every row, so the full table is
+ * ingested (not the first ten rows) and the same parser and data contract are
+ * used. If all live reads fail, the Dublin table and the IRP queue fall back
+ * to the newest Internet Archive capture, and only when that capture is newer
  * than the snapshot already stored.
  *
  * It also records provenance (report date, source file, checksum, change log)
@@ -1083,6 +1085,262 @@ export function parseDublin(html) {
   return { decisions, queue };
 }
 
+const ZENROWS_API_URL = 'https://api.zenrows.com/v1/';
+const ZENROWS_DUBLIN_AJAX = /ajax:\s*'([^']*\/wp-json\/tablepress\/v1\/ssp\/22\?[^']+)'/;
+const ZENROWS_PAGE_SIZE = 10_000;
+const ZENROWS_MAX_PAGES = 5;
+const ZENROWS_TIMEOUT_MS = 240_000;
+/** A full Dublin table carries thousands of rows; below this is a partial read. */
+export const DUBLIN_FULL_TABLE_FLOOR = 1000;
+
+/** The ZenRows API key from the environment (or a passed env object). */
+export function zenrowsApiKey(env = process.env) {
+  return String((env && env.ZENROWS_API_KEY) || '').trim();
+}
+
+function zenrowsErrorDetail(status, bodyText) {
+  try {
+    const payload = JSON.parse(bodyText);
+    const detail = payload.detail || payload.title || payload.error || payload.message || '';
+    const code = payload.code ? ` ${payload.code}` : '';
+    return `ZenRows HTTP ${status}${code}${detail ? `: ${detail}` : ''}`;
+  } catch {
+    const snippet = String(bodyText || '').replace(/\s+/g, ' ').trim().slice(0, 160);
+    return `ZenRows HTTP ${status}${snippet ? `: ${snippet}` : ''}`;
+  }
+}
+
+/** DataTables server-side query for every row from the start offset. */
+function dataTablesAllRowsQuery(start, length) {
+  const params = new URLSearchParams();
+  params.set('draw', '1');
+  params.set('start', String(start));
+  params.set('length', String(length));
+  for (let index = 0; index < 2; index += 1) {
+    params.set(`columns[${index}][data]`, String(index));
+    params.set(`columns[${index}][name]`, '');
+    params.set(`columns[${index}][searchable]`, 'true');
+    params.set(`columns[${index}][orderable]`, 'true');
+    params.set(`columns[${index}][search][value]`, '');
+    params.set(`columns[${index}][search][regex]`, 'false');
+  }
+  params.set('order[0][column]', '0');
+  params.set('order[0][dir]', 'asc');
+  params.set('search[value]', '');
+  params.set('search[regex]', 'false');
+  return params.toString();
+}
+
+/**
+ * Refuse a ZenRows Dublin table that is not the complete official list.
+ *
+ * The ZenRows path reads the TablePress endpoint directly, so a partial list
+ * would quietly replace thousands of stored rows with a page of ten. The
+ * returned row count must equal the endpoint's own recordsTotal, cover the
+ * full-table floor, and not suddenly collapse against the stored current
+ * report. `--allow-smaller-capture` is the documented override for a real
+ * collapse that a person confirmed in a browser.
+ */
+export function validateZenrowsDublinRows({
+  recordsTotal,
+  rows,
+  previousRows = null,
+  allowSmallerCapture = false,
+}) {
+  const total = Number(recordsTotal);
+  if (!Number.isFinite(total) || total <= 0) {
+    throw new Error(`ZenRows Dublin table reported no row total (${recordsTotal}).`);
+  }
+  const returned = Array.isArray(rows) ? rows.length : 0;
+  if (returned !== total) {
+    throw new Error(
+      `ZenRows Dublin table returned ${returned} of ${total} rows; refusing a partial list.`
+    );
+  }
+  if (total < DUBLIN_FULL_TABLE_FLOOR && !allowSmallerCapture) {
+    throw new Error(
+      `ZenRows Dublin table returned only ${total} rows, fewer than the ` +
+        `${DUBLIN_FULL_TABLE_FLOOR} rows a full table carries; refusing a partial list.`
+    );
+  }
+  if (
+    Number.isFinite(Number(previousRows)) &&
+    Number(previousRows) >= DUBLIN_FULL_TABLE_FLOOR &&
+    total < Number(previousRows) * 0.5 &&
+    !allowSmallerCapture
+  ) {
+    throw new Error(
+      `ZenRows Dublin table returned ${total} rows against ${previousRows} stored current rows; ` +
+        'refusing a partial list.'
+    );
+  }
+  return total;
+}
+
+/**
+ * Read the full Dublin decisions table through ZenRows.
+ *
+ * Two API requests are needed on the Free plan (5 credits each):
+ *   1. the rendered decisions page, which carries the TablePress endpoint URL
+ *      with its fresh request tokens, and
+ *   2. that endpoint with a DataTables server-side query for 10,000 rows,
+ *      repeated only when the table is larger than one page.
+ * The returned JSON rows are written into the page's own decisions table so
+ * the existing parser, markers, archive and provenance work unchanged.
+ */
+export async function fetchDublinViaZenrows(pageUrl, options = {}) {
+  const apiKey = String(options.apiKey || zenrowsApiKey() || '').trim();
+  if (!apiKey) throw new Error('ZENROWS_API_KEY is not set');
+  const fetchImpl = options.fetchImpl || fetch;
+  const apiUrl = options.apiUrl || ZENROWS_API_URL;
+  const pageSize = Number(options.pageSize) > 0 ? Number(options.pageSize) : ZENROWS_PAGE_SIZE;
+  const maxPages = Number(options.maxPages) > 0 ? Number(options.maxPages) : ZENROWS_MAX_PAGES;
+  const timeoutMs = Number(options.timeoutMs) > 0 ? Number(options.timeoutMs) : ZENROWS_TIMEOUT_MS;
+  const capturedAt = new Date(options.now || Date.now()).toISOString();
+  const log = options.log === false ? () => {} : options.log || (() => {});
+
+  const requestZenrows = async (targetUrl) => {
+    const query = new URLSearchParams({ apikey: apiKey, url: targetUrl, mode: 'auto' });
+    let response;
+    try {
+      response = await fetchImpl(`${apiUrl}?${query.toString()}`, {
+        headers: { 'User-Agent': UA, Accept: 'text/html,application/json,*/*' },
+        signal: AbortSignal.timeout(timeoutMs),
+      });
+    } catch (error) {
+      throw new Error(`ZenRows request failed: ${error.message}`);
+    }
+    const text = await response.text();
+    const status = Number(response.status) || 0;
+    if (!response.ok) throw new Error(zenrowsErrorDetail(status, text));
+    const headerCredits = response.headers && response.headers.get
+      ? Number(response.headers.get('x-request-credits'))
+      : NaN;
+    return { text, credits: Number.isFinite(headerCredits) ? headerCredits : null };
+  };
+
+  const page = await requestZenrows(pageUrl);
+  const html = page.text;
+  if (isChallengePage(htmlTitle(html), html)) {
+    throw new Error(`ZenRows returned a Cloudflare challenge page for ${pageUrl}`);
+  }
+  const ajaxMatch = html.match(ZENROWS_DUBLIN_AJAX);
+  if (!ajaxMatch) {
+    throw new Error('the ZenRows page HTML has no TablePress AJAX URL for the Dublin decisions table');
+  }
+  const ajaxUrl = ajaxMatch[1].replace(/&amp;/g, '&');
+
+  const rows = [];
+  let recordsTotal = null;
+  let credits = page.credits ?? 0;
+  let requests = 1;
+  for (let pageIndex = 0; pageIndex < maxPages; pageIndex += 1) {
+    const separator = ajaxUrl.includes('?') ? '&' : '?';
+    const part = await requestZenrows(
+      `${ajaxUrl}${separator}${dataTablesAllRowsQuery(rows.length, pageSize)}`
+    );
+    requests += 1;
+    if (part.credits != null) credits = (credits ?? 0) + part.credits;
+    let payload;
+    try {
+      payload = JSON.parse(part.text);
+    } catch {
+      throw new Error(
+        `ZenRows TablePress AJAX returned non-JSON: ${String(part.text || '').slice(0, 120)}`
+      );
+    }
+    if (!payload || !Array.isArray(payload.data)) {
+      const detail = payload && (payload.error || payload.message)
+        ? payload.error || payload.message
+        : 'no data array';
+      throw new Error(`ZenRows TablePress AJAX refused the request: ${String(detail).slice(0, 160)}`);
+    }
+    const total = Number(payload.recordsTotal);
+    if (!Number.isFinite(total) || total <= 0) {
+      throw new Error(`ZenRows Dublin table reported no row total (${payload.recordsTotal}).`);
+    }
+    if (payload.recordsFiltered != null && Number(payload.recordsFiltered) !== total) {
+      throw new Error(
+        `ZenRows Dublin table returned ${payload.recordsFiltered} filtered rows of ${total}; ` +
+          'refusing a partial list.'
+      );
+    }
+    if (recordsTotal == null) recordsTotal = total;
+    else if (total !== recordsTotal) {
+      throw new Error(
+        `ZenRows Dublin table total changed during paging (${recordsTotal} to ${total}); ` +
+          'refusing a partial list.'
+      );
+    }
+    rows.push(...payload.data);
+    if (rows.length >= recordsTotal || payload.data.length === 0) break;
+  }
+
+  validateZenrowsDublinRows({
+    recordsTotal,
+    rows,
+    previousRows: options.previousRows,
+    allowSmallerCapture: options.allowSmallerCapture,
+  });
+
+  const parsedRows = [];
+  for (const row of rows) {
+    const cells = Array.isArray(row) ? row : [row && row[0], row && row[1]];
+    const number = String(cells[0] ?? '').replace(/\s+/g, '').trim();
+    const decision = validDecision(cells[1]);
+    if (/^\d{6,}$/.test(number) && decision) parsedRows.push([number, decision]);
+  }
+  if (parsedRows.length !== recordsTotal) {
+    throw new Error(
+      `ZenRows Dublin table parsed ${parsedRows.length} valid decision rows from ` +
+        `${recordsTotal} returned rows; refusing a partial list.`
+    );
+  }
+
+  const $ = cheerio.load(html);
+  let table = $('#tablepress-22').first();
+  if (!table.length) {
+    table = $('table')
+      .filter((_, el) => /Application\s*Decision/i.test($(el).find('tr').first().text().replace(/\s+/g, ' ')))
+      .first();
+  }
+  if (!table.length) throw new Error('the ZenRows page HTML has no decisions table to fill');
+  const tbody = table.find('tbody').length ? table.find('tbody').first() : table;
+  tbody.find('tr').remove();
+  for (const [number, decision] of parsedRows) {
+    const tr = $('<tr></tr>');
+    tr.append($('<td></td>').text(number));
+    tr.append($('<td></td>').text(decision));
+    tbody.append(tr);
+  }
+  const info = $('#tablepress-22_info');
+  if (info.length) {
+    const formatted = parsedRows.length.toLocaleString('en-US');
+    info.text(`Showing 1 to ${formatted} of ${formatted} entries`);
+  }
+  const fullHtml = $.html();
+  const parsedFromHtml = parseDublin(fullHtml).decisions.length;
+  if (parsedFromHtml !== recordsTotal) {
+    throw new Error(
+      `ZenRows Dublin table HTML parsed ${parsedFromHtml} rows from ${recordsTotal} ` +
+        'returned rows; refusing a partial list.'
+    );
+  }
+  log(
+    `dublin zenrows: ${pageUrl} -> ${recordsTotal} rows via ${requests} request(s), ` +
+      `${credits ?? 'unknown'} credits`
+  );
+  return {
+    html: fullHtml,
+    recordsTotal,
+    rows: parsedRows.length,
+    credits,
+    requests,
+    capturedAt,
+    mode: 'zenrows',
+  };
+}
+
 function parseIrpQueue(html) {
   const $ = cheerio.load(html);
   const categories = [];
@@ -1206,7 +1464,9 @@ export async function ingestOffice(slug, config, context = {}) {
   let pageResponse;
   let archiveNote = null;
   let browserCapture = null;
+  let zenrowsCapture = null;
   let liveError = null;
+  let browserError = null;
   if (savedCapture) {
     // A saved copy makes no request at all, but it still must not rewind the
     // snapshot. Re-running the same command, or feeding an older download, is
@@ -1268,7 +1528,6 @@ export async function ingestOffice(slug, config, context = {}) {
     } catch (error) {
       liveError = error;
     }
-    let browserError = null;
     if (!pageResponse && browserPage && (isChallengeFailure(liveError) || liveError?.status === 403)) {
       try {
         pageResponse = await browserPage(config.page);
@@ -1301,15 +1560,49 @@ export async function ingestOffice(slug, config, context = {}) {
         console.warn(`${slug}: headless Chromium render succeeded after the plain fetch was challenged.`);
       }
     }
+    let zenrowsError = null;
+    const zenrowsKey = String(context.zenrowsKey ?? zenrowsApiKey() ?? '').trim();
+    if (!pageResponse && zenrowsKey) {
+      // Last live fallback for Dublin: ZenRows reads the rendered page and its
+      // TablePress endpoint for the complete table. Only used when the key is
+      // set and both the plain fetch and the headless browser failed.
+      try {
+        const previousCurrentRows = previous.report_date
+          ? (Array.isArray(previous.decisions) ? previous.decisions : [])
+              .filter((row) => row && row.date === previous.report_date).length
+          : 0;
+        const fetchZenrows = context.zenrowsPage || ((url) => fetchDublinViaZenrows(url, {
+          apiKey: zenrowsKey,
+          previousRows: previousCurrentRows,
+          allowSmallerCapture: context.allowSmallerCapture,
+          fetchImpl: context.fetchImpl,
+        }));
+        zenrowsCapture = await fetchZenrows(config.page);
+        pageResponse = {
+          status: 200,
+          headers: new Headers({ 'content-type': 'text/html; charset=utf-8' }),
+          text: async () => zenrowsCapture.html,
+        };
+        fetchedAt = zenrowsCapture.capturedAt || fetchedAt;
+        console.warn(
+          `${slug}: ZenRows fetched the full table (${zenrowsCapture.recordsTotal} rows, ` +
+            `${zenrowsCapture.credits ?? 'unknown'} credits) after the plain fetch and headless browser failed.`
+        );
+      } catch (error) {
+        zenrowsError = error;
+        console.warn(`${slug}: ZenRows read failed: ${error.message}`);
+      }
+    }
     if (!pageResponse) {
       // Cloudflare challenges plain requests to irishimmigration.ie. Both the
       // Dublin table and the IRP queue also exist in the Internet Archive, so
       // use the newest usable capture instead - but never one older than the
       // snapshot already stored, or the site would move backwards while the
       // live page stays blocked.
-      const failure = browserError
-        ? new Error(`${liveError ? liveError.message : 'live fetch failed'}; headless browser: ${browserError.message}`)
-        : liveError || new Error('live fetch failed');
+      const failureParts = [liveError ? liveError.message : 'live fetch failed'];
+      if (browserError) failureParts.push(`headless browser: ${browserError.message}`);
+      if (zenrowsError) failureParts.push(`ZenRows: ${zenrowsError.message}`);
+      const failure = new Error(failureParts.join('; '));
       const recovered = await recoverBlockedPage({
         url: config.page,
         liveError: failure,
@@ -1361,7 +1654,7 @@ export async function ingestOffice(slug, config, context = {}) {
         'the page may not have rendered. Check the source in a browser before ingesting.'
       );
     }
-    if (capturedRows < storedRows) {
+    if (capturedRows < storedRows && !zenrowsCapture) {
       shortTableNote =
         `The official table lists its newest ${capturedRows} rows; the tracker keeps ` +
         `${storedRows} stored decisions from earlier reads.`;
@@ -1394,6 +1687,14 @@ export async function ingestOffice(slug, config, context = {}) {
     if (browserCapture) {
       note = `Headless Chromium render of ${config.page}, captured ${fetchedAt}; ` +
         `the plain HTTP fetch was challenged (${liveError.message}).`;
+    }
+    if (zenrowsCapture) {
+      const reasons = [];
+      if (liveError) reasons.push(`the plain HTTP fetch was challenged (${liveError.message})`);
+      if (browserError) reasons.push(`headless Chromium failed (${browserError.message})`);
+      note = `ZenRows full-table read of ${config.page} (${zenrowsCapture.recordsTotal} rows, ` +
+        `${zenrowsCapture.credits ?? 'unknown'} credits), captured ${fetchedAt}` +
+        (reasons.length ? `; ${reasons.join('; ')}.` : '.');
     }
     // Keep the archive or saved-page provenance; the short-table sentence adds
     // to it instead of replacing where the rows came from.
@@ -1631,8 +1932,14 @@ export async function ingestOffice(slug, config, context = {}) {
   // A saved or browser-rendered copy records when it was captured, even when
   // the rows did not move: otherwise the note would name a time the capture
   // does not carry.
-  const activeCaptureMode = browserCapture ? 'browser' : savedCapture ? 'saved-page' : null;
-  const recordedCapture = Boolean(savedCapture || browserCapture);
+  const activeCaptureMode = zenrowsCapture
+    ? 'zenrows'
+    : browserCapture
+      ? 'browser'
+      : savedCapture
+        ? 'saved-page'
+        : null;
+  const recordedCapture = Boolean(savedCapture || browserCapture || zenrowsCapture);
   const stableFetchedAt = sameRows && previous.fetched_at && !recordedCapture
     ? previous.fetched_at
     : fetchedAt;

@@ -26,6 +26,12 @@ test('the scrape installs Playwright Chromium for the Dublin browser read', () =
     'the browser download is cached by the Playwright version');
 });
 
+test('the scrape passes the ZenRows key to the Dublin ingest step', () => {
+  const workflow = fs.readFileSync(workflowPath, 'utf8');
+  assert.match(workflow, /ZENROWS_API_KEY:\s*\$\{\{\s*secrets\.ZENROWS_API_KEY\s*\}\}/,
+    'the cloud runner needs the ZenRows secret for the last Dublin fallback');
+});
+
 test('the scrape does not run the site suite as a publish gate', () => {
   const { suiteIndex } = postSuiteWriters(fs.readFileSync(workflowPath, 'utf8'));
   assert.equal(suiteIndex, -1,

@@ -126,6 +126,10 @@ jobs:
           # falls back to the anonymous endpoint, which answers HTTP 520.
           IA_ACCESS_KEY: ${{ secrets.IA_ACCESS_KEY }}
           IA_SECRET_KEY: ${{ secrets.IA_SECRET_KEY }}
+          # Last live fallback for Dublin when the plain fetch and headless
+          # Chromium are challenged. Two Free-plan requests (10 credits) return
+          # the full TablePress table.
+          ZENROWS_API_KEY: ${{ secrets.ZENROWS_API_KEY }}
 
       - name: Record per-office ingestion attempts
         if: always()
