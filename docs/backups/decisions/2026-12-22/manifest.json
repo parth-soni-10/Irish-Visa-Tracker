@@ -1,6 +1,6 @@
 {
   "date": "2026-12-22",
-  "created_at": "2026-12-22T08:49:21.863Z",
+  "created_at": "2026-12-22T09:31:05.107Z",
   "files": [
     {
       "path": "data/visa_decisions.json",
@@ -30,7 +30,7 @@
     {
       "path": "data/embassy-dublin.json",
       "size": 1128302,
-      "sha256": "72f6406c3830273f96eae37f30df66dd4142ae9e57a3359df6a6db0634b9c62c"
+      "sha256": "f755ad9a42e7290a46b47c545b6879e29cf7bdafc93533bbf3d9591ae15cfe41"
     },
     {
       "path": "data/embassy-new-delhi.json",
@@ -44,13 +44,13 @@
     },
     {
       "path": "data/data_manifest.json",
-      "size": 10477,
-      "sha256": "69cb59559bfe4fbe56d2a4f1d744f6f016e8defa36d202cd2225b2833f373fbd"
+      "size": 10203,
+      "sha256": "c028688aeb474f44bb00fe1335f705c902a75055d91c74252c4551876d1bc063"
     },
     {
       "path": "data/freshness.json",
-      "size": 25423,
-      "sha256": "2c666ad55ceef5f24cd3675f2b6b5c57ad1826567b2c6f1d700b2a0eee66946e"
+      "size": 24596,
+      "sha256": "bae8e418ebae19b229a2137560c0a4e6ffded55ae1894fc7b277be6b01fbecf3"
     },
     {
       "path": "data/last-updated.json",
@@ -65,22 +65,22 @@
     {
       "path": "data/stream-freshness.json",
       "size": 3133,
-      "sha256": "e9878f98595b9caeeb45e612b244912752a9a130b1c2700d54f6cf32e03508b8"
+      "sha256": "6a53155bfdc3eb2e46eb029c077b0ccd5b0bf46972e84287f25c1eba1d25b17b"
     },
     {
       "path": "data/run-slo.json",
-      "size": 3182,
-      "sha256": "11f59c10bc87cc9ba40943b126f7a6692c1b428068c7db9cac3dd933212096a7"
+      "size": 3203,
+      "sha256": "475c9d8d44ee936e1f762381dcd6cf3ecb56c8bb04ee8163ae3ef18e0f3cbfec"
     },
     {
       "path": "data/reports/index.json",
       "size": 37326,
-      "sha256": "ded11499735d71efd79c3ce489e5ee885fdbc14c814444d6ed76f7f683cf61ff"
+      "sha256": "062129c4ea03036fd0d5270635560e92d572c7972eba2f65de26fa69c333c0ec"
     },
     {
       "path": "data/source-artifacts/index.json",
-      "size": 46132,
-      "sha256": "60f9dad8b057bab2a2688ad4cc36066c77c6688023e636c9a91d46be651662ef"
+      "size": 46766,
+      "sha256": "bbb51f793e79e70bb7bcf5974f2acb7e808db9c21551722ca947a509cf4df106"
     }
   ]
 }

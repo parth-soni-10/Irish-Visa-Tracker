@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-22T08:48:53.154Z",
+  "generated_at": "2026-12-22T09:30:28.234Z",
   "offices": [
     {
       "slug": "new-delhi",
@@ -345,10 +345,10 @@
       "source_file": "https://www.irishimmigration.ie/visa-decisions/",
       "source_name": "Immigration Service Delivery, Dublin Visa Office",
       "report_date": "2026-12-18",
-      "as_of": "2026-12-21",
-      "fetched_at": "2026-12-21T09:30:18.646Z",
-      "status": "error",
-      "note": "HTTP 403 for https://www.irishimmigration.ie/visa-decisions/?_cb=1797929322492; headless browser: HTTP 403 Cloudflare challenge for https://www.irishimmigration.ie/visa-decisions/ (cf-mitigated: challenge); the challenge did not clear in 90s.; the Internet Archive has no capture of the page; Save Page Now also failed: Save Page Now job spn2-e695f379b5ef1ed10c1116358744d1c2407e0e1a failed (error:no-request; The target server blocks access to https://www.irishimmigration.ie/visa-decisions/. (HTTP status=403)).",
+      "as_of": "2026-12-22",
+      "fetched_at": "2026-12-22T09:30:16.345Z",
+      "status": "official",
+      "note": "Human-saved copy of https://www.irishimmigration.ie/visa-decisions/, captured 2026-12-22T09:30:16.345Z; no live request was made. The official table lists its newest 5577 rows; the tracker keeps 7245 stored decisions from earlier reads.",
       "capture_mode": "saved-page",
       "decisions": 5577,
       "archive_decisions": 7245,
