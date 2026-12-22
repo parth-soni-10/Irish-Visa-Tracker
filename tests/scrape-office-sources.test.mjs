@@ -5,13 +5,18 @@ import os from 'node:os';
 import path from 'node:path';
 
 import {
+  DUBLIN_FULL_TABLE_FLOOR,
   fetchArchivedPage,
+  fetchDublinViaZenrows,
   ingestIrpQueue,
   ingestOffice,
+  parseDublin,
   renderPageWithBrowser,
   resolveSavedPage,
   savePageNow,
   validateOfficeSource,
+  validateZenrowsDublinRows,
+  zenrowsApiKey,
 } from '../tools/data/scrape-embassies.mjs';
 
 /**
@@ -1415,6 +1420,496 @@ test('a live Dublin read that did not render is refused and leaves the snapshot 
   } finally {
     fs.rmSync(state.dir, { recursive: true, force: true });
   }
+});
+
+/* ------------------------------------------------------------------ */
+/* Dublin ZenRows full-table fallback                                   */
+/* ------------------------------------------------------------------ */
+
+const ZENROWS_PAGE_URL = 'https://example.test/dublin/visa-decisions/';
+const ZENROWS_AJAX_URL =
+  'https://www.irishimmigration.ie/wp-json/tablepress/v1/ssp/22?r=fresh-request-token&n=fresh-nonce';
+
+const zenrowsTableRows = (count, start = 50000000) =>
+  Array.from({ length: count }, (_, index) => [
+    String(start + index),
+    index % 3 === 0 ? 'Approved' : 'Refused',
+  ]);
+
+// The ZenRows page HTML carries the server-rendered first ten rows and the
+// TablePress AJAX URL with its fresh tokens, exactly like the real page.
+const zenrowsPageHtml = (rows) =>
+  '<html><head><title>Visa Decisions - Immigration Service Delivery</title></head><body>' +
+  '<h1>Visa Decisions</h1>' +
+  '<table id="tablepress-22" data-tp-nonce="abc"><thead><tr><th>Application</th><th>Decision</th></tr></thead><tbody>' +
+  rows.slice(0, 10).map(([number, decision]) => `<tr><td>${number}</td><td>${decision}</td></tr>`).join('') +
+  '</tbody></table>' +
+  '<div id="tablepress-22_info">Showing 1 to 10 of 10 entries</div>' +
+  `<script>var DT_TP={}; jQuery(($)=>{ DT_TP['22']=new DataTable('#tablepress-22',` +
+  `{serverSide:true,ajax:'${ZENROWS_AJAX_URL}'}); });</script>` +
+  '</body></html>';
+
+/** Fake ZenRows API that serves the page and slices the TablePress rows. */
+function zenrowsFetchMock({ pageHtml, recordsTotal, rows, credits = 5, calls = [] }) {
+  return async (url) => {
+    const api = new URL(url);
+    const target = api.searchParams.get('url');
+    calls.push({
+      target,
+      mode: api.searchParams.get('mode'),
+      key: api.searchParams.get('apikey'),
+    });
+    if (target === ZENROWS_PAGE_URL) {
+      return {
+        ok: true,
+        status: 200,
+        headers: new Headers({ 'x-request-credits': String(credits) }),
+        text: async () => pageHtml,
+      };
+    }
+    if (target && target.startsWith(ZENROWS_AJAX_URL)) {
+      const targetUrl = new URL(target);
+      const start = Number(targetUrl.searchParams.get('start') || 0);
+      const length = Number(targetUrl.searchParams.get('length') || 10);
+      const data = rows.slice(start, start + length);
+      return {
+        ok: true,
+        status: 200,
+        headers: new Headers({ 'x-request-credits': String(credits) }),
+        text: async () => JSON.stringify({ draw: 1, recordsTotal, recordsFiltered: recordsTotal, data }),
+      };
+    }
+    throw new Error(`unexpected ZenRows target: ${target}`);
+  };
+}
+
+const fullDublinTableHtml = (rows) =>
+  '<html><body><table>' +
+  '<tr><td>Application Number</td><td>Application Decision</td></tr>' +
+  rows.map(([number, decision]) => `<tr><td>${number}</td><td>${decision}</td></tr>`).join('') +
+  '</table></body></html>';
+
+test('ZenRows reads the rendered page and every row from the TablePress endpoint', async () => {
+  const rows = zenrowsTableRows(1205);
+  const calls = [];
+  const fetchImpl = zenrowsFetchMock({
+    pageHtml: zenrowsPageHtml(rows),
+    recordsTotal: rows.length,
+    rows,
+    calls,
+  });
+  const capture = await fetchDublinViaZenrows(ZENROWS_PAGE_URL, {
+    apiKey: 'test-key',
+    fetchImpl,
+    now: Date.parse('2026-12-22T13:30:00Z'),
+    log: false,
+  });
+
+  assert.equal(calls.length, 2, 'one rendered page request and one table request');
+  assert.equal(calls[0].target, ZENROWS_PAGE_URL);
+  assert.equal(calls[0].mode, 'auto');
+  assert.equal(calls[0].key, 'test-key');
+  const tableCall = new URL(calls[1].target);
+  assert.equal(tableCall.origin + tableCall.pathname, 'https://www.irishimmigration.ie/wp-json/tablepress/v1/ssp/22');
+  assert.equal(tableCall.searchParams.get('r'), 'fresh-request-token', 'tokens from the fresh page are used');
+  assert.equal(tableCall.searchParams.get('n'), 'fresh-nonce');
+  assert.equal(tableCall.searchParams.get('start'), '0');
+  assert.equal(tableCall.searchParams.get('length'), '10000', 'the table is requested in one page, not ten rows');
+  assert.equal(tableCall.searchParams.get('columns[0][data]'), '0');
+  assert.equal(tableCall.searchParams.get('columns[1][data]'), '1');
+  assert.equal(tableCall.searchParams.get('draw'), '1');
+  assert.equal(capture.recordsTotal, rows.length);
+  assert.equal(capture.rows, rows.length);
+  assert.equal(capture.credits, 10, 'two Free-plan requests at 5 credits each');
+  assert.equal(capture.requests, 2);
+  assert.equal(capture.mode, 'zenrows');
+  assert.equal(capture.capturedAt, '2026-12-22T13:30:00.000Z');
+  const parsed = parseDublin(capture.html);
+  assert.equal(parsed.decisions.length, rows.length, 'every row is in the returned HTML');
+  assert.deepEqual(parsed.decisions[0], { number: rows[0][0], decision: rows[0][1] });
+  assert.deepEqual(parsed.decisions.at(-1), { number: rows.at(-1)[0], decision: rows.at(-1)[1] });
+  assert.match(capture.html, /Showing 1 to 1,205 of 1,205 entries/);
+});
+
+test('ZenRows reads another table page when a page holds fewer rows than the table', async () => {
+  const rows = zenrowsTableRows(2300, 60000000);
+  const calls = [];
+  const fetchImpl = zenrowsFetchMock({
+    pageHtml: zenrowsPageHtml(rows),
+    recordsTotal: rows.length,
+    rows,
+    calls,
+  });
+  const capture = await fetchDublinViaZenrows(ZENROWS_PAGE_URL, {
+    apiKey: 'k',
+    fetchImpl,
+    pageSize: 1000,
+    log: false,
+  });
+
+  assert.equal(calls.length, 4, 'the page request plus three table pages');
+  assert.equal(new URL(calls[1].target).searchParams.get('start'), '0');
+  assert.equal(new URL(calls[2].target).searchParams.get('start'), '1000');
+  assert.equal(new URL(calls[3].target).searchParams.get('start'), '2000');
+  assert.equal(capture.rows, 2300);
+  assert.equal(capture.credits, 20);
+  assert.equal(capture.requests, 4);
+});
+
+test('the ZenRows row-count guard refuses partial tables and accepts the collapse override', () => {
+  const rows = zenrowsTableRows(1205);
+  assert.equal(DUBLIN_FULL_TABLE_FLOOR, 1000);
+  assert.equal(validateZenrowsDublinRows({ recordsTotal: rows.length, rows, previousRows: 1100 }), 1205);
+  assert.throws(
+    () => validateZenrowsDublinRows({ recordsTotal: 5805, rows: rows.slice(0, 10) }),
+    /returned 10 of 5805 rows; refusing a partial list/
+  );
+  assert.throws(
+    () => validateZenrowsDublinRows({ recordsTotal: 10, rows: rows.slice(0, 10) }),
+    /returned only 10 rows.*refusing a partial list/
+  );
+  assert.equal(
+    validateZenrowsDublinRows({ recordsTotal: 10, rows: rows.slice(0, 10), allowSmallerCapture: true }),
+    10,
+    'a confirmed collapse can still be ingested explicitly'
+  );
+  assert.throws(
+    () => validateZenrowsDublinRows({ recordsTotal: 1205, rows, previousRows: 5577 }),
+    /returned 1205 rows against 5577 stored current rows; refusing a partial list/
+  );
+  assert.throws(
+    () => validateZenrowsDublinRows({ recordsTotal: 0, rows: [] }),
+    /reported no row total/
+  );
+});
+
+test('ZenRows refuses an AJAX response that carries fewer rows than it reports', async () => {
+  const rows = zenrowsTableRows(1205);
+  const calls = [];
+  const fetchImpl = zenrowsFetchMock({
+    pageHtml: zenrowsPageHtml(rows),
+    recordsTotal: 5805,
+    rows: rows.slice(0, 10),
+    calls,
+  });
+  await assert.rejects(
+    () => fetchDublinViaZenrows(ZENROWS_PAGE_URL, { apiKey: 'k', fetchImpl, log: false }),
+    /returned 10 of 5805 rows; refusing a partial list/
+  );
+});
+
+test('ZenRows surfaces an API or TablePress refusal with its real message', async () => {
+  const rows = zenrowsTableRows(1205);
+  const pageHtml = zenrowsPageHtml(rows);
+  const apiRefusal = async () => ({
+    ok: false,
+    status: 402,
+    headers: new Headers({ 'x-request-credits': '0' }),
+    text: async () => JSON.stringify({
+      code: 'AUTH010',
+      detail: 'Js_instructions is not available on the Free plan',
+      status: 402,
+      title: 'Js_instructions is not available on the Free plan (AUTH010)',
+    }),
+  });
+  await assert.rejects(
+    () => fetchDublinViaZenrows(ZENROWS_PAGE_URL, { apiKey: 'k', fetchImpl: apiRefusal, log: false }),
+    /ZenRows HTTP 402 AUTH010: Js_instructions is not available on the Free plan/
+  );
+
+  let call = 0;
+  const endpointRefusal = async (url) => {
+    call += 1;
+    if (call === 1) {
+      return { ok: true, status: 200, headers: new Headers(), text: async () => pageHtml };
+    }
+    return {
+      ok: true,
+      status: 200,
+      headers: new Headers({ 'x-request-credits': '5' }),
+      text: async () => JSON.stringify({ error: 'The REST API request parameter "columns" is invalid.' }),
+    };
+  };
+  await assert.rejects(
+    () => fetchDublinViaZenrows(ZENROWS_PAGE_URL, { apiKey: 'k', fetchImpl: endpointRefusal, log: false }),
+    /TablePress AJAX refused the request: The REST API request parameter "columns" is invalid/
+  );
+
+  const missingTokens = async () => ({
+    ok: true,
+    status: 200,
+    headers: new Headers(),
+    text: async () => '<html><head><title>Visa Decisions</title></head><body><table id="tablepress-22"></table></body></html>',
+  });
+  await assert.rejects(
+    () => fetchDublinViaZenrows(ZENROWS_PAGE_URL, { apiKey: 'k', fetchImpl: missingTokens, log: false }),
+    /no TablePress AJAX URL/
+  );
+});
+
+test('Dublin uses ZenRows after the plain fetch and headless browser are challenged', async () => {
+  const state = setup();
+  const file = path.join(state.dataDir, 'embassy-dublin.json');
+  const previous = Array.from({ length: 1200 }, (_, index) => ({
+    date: '2026-12-18',
+    number: String(40000000 + index),
+    decision: index % 2 === 0 ? 'Approved' : 'Refused',
+    embassy: 'dublin',
+    date_basis: 'fetched',
+  }));
+  fs.writeFileSync(file, JSON.stringify({
+    decisions: previous,
+    report_date: '2026-12-18',
+    fetched_at: '2026-12-22T09:30:00.000Z',
+    data_status: 'official',
+  }));
+  const rows = zenrowsTableRows(1205);
+  const calls = [];
+  const fetchImpl = zenrowsFetchMock({
+    pageHtml: zenrowsPageHtml(rows),
+    recordsTotal: rows.length,
+    rows,
+    calls,
+  });
+  const capturedAt = '2026-12-22T14:00:00.000Z';
+  let browserCalls = 0;
+  const ctx = {
+    ...context(state, '', {}),
+    fetchPage: async () => {
+      const error = new Error('HTTP 403 for https://example.test/dublin/visa-decisions/ (cf-mitigated: challenge)');
+      error.status = 403;
+      throw error;
+    },
+    browserPage: async () => {
+      browserCalls += 1;
+      throw new Error('HTTP 403 Cloudflare challenge for https://example.test/dublin/visa-decisions/ (cf-mitigated: challenge)');
+    },
+    zenrowsKey: 'test-key',
+    fetchImpl,
+    zenrowsPage: (url) => fetchDublinViaZenrows(url, {
+      apiKey: 'test-key',
+      fetchImpl,
+      previousRows: 1200,
+      now: Date.parse(capturedAt),
+      log: false,
+    }),
+    fetchArchivedPage: async () => { throw new Error('the archive must not be used when ZenRows succeeds'); },
+    savePageNow: async () => { throw new Error('Save Page Now must not be used when ZenRows succeeds'); },
+  };
+
+  try {
+    const summary = await ingestOffice('dublin', DUBLIN, ctx);
+
+    assert.equal(browserCalls, 1, 'the headless browser is still tried before ZenRows');
+    assert.equal(calls.length, 2, 'ZenRows made one page request and one table request');
+    assert.equal(summary.status, 'official');
+    assert.equal(summary.report_date, '2026-12-22');
+    assert.equal(summary.decisions, 1205, 'the full table is stored, not the first ten rows');
+    assert.equal(summary.capture_mode, 'zenrows');
+    assert.match(summary.note, /ZenRows full-table read of https:\/\/example\.test\/dublin\/visa-decisions\/ \(1205 rows, 10 credits\), captured 2026-12-22T14:00:00\.000Z/);
+    assert.match(summary.note, /headless Chromium failed/);
+    assert.equal(summary.as_of, '2026-12-22');
+
+    const stored = JSON.parse(fs.readFileSync(file, 'utf8'));
+    assert.equal(stored.data_status, 'official');
+    assert.equal(stored.capture_mode, 'zenrows');
+    assert.equal(stored.fetched_at, capturedAt);
+    assert.equal(stored.decisions.length, 2405, 'the earlier archive is kept beside the full current table');
+    assert.equal(stored.decisions.filter((row) => row.date === '2026-12-22').length, 1205);
+    assert.equal(stored.note.includes('newest'), false, 'a full-table read is not described as a short rolling page');
+    assert.ok(stored.source_sha256, 'the full-table HTML is archived by checksum');
+    assert.equal(state.manifestBySlug.get('dublin').status, 'official');
+    assert.equal(state.manifestBySlug.get('dublin').capture_mode, 'zenrows');
+  } finally {
+    fs.rmSync(state.dir, { recursive: true, force: true });
+  }
+});
+
+test('a partial ZenRows table is refused and the archive fallback still runs', async () => {
+  const state = setup();
+  const file = path.join(state.dataDir, 'embassy-dublin.json');
+  const previous = Array.from({ length: 1200 }, (_, index) => ({
+    date: '2026-12-18',
+    number: String(40000000 + index),
+    decision: index % 2 === 0 ? 'Approved' : 'Refused',
+    embassy: 'dublin',
+    date_basis: 'fetched',
+  }));
+  fs.writeFileSync(file, JSON.stringify({
+    decisions: previous,
+    report_date: '2026-12-18',
+    fetched_at: '2026-12-22T09:30:00.000Z',
+    data_status: 'official',
+  }));
+  const partialRows = zenrowsTableRows(1205).slice(0, 10);
+  const fetchImpl = zenrowsFetchMock({
+    pageHtml: zenrowsPageHtml(partialRows),
+    recordsTotal: 5805,
+    rows: partialRows,
+  });
+  const archivedRows = zenrowsTableRows(1205);
+  const ctx = {
+    ...context(state, '', {}),
+    fetchPage: async () => {
+      const error = new Error('HTTP 403 for https://example.test/dublin/visa-decisions/');
+      error.status = 403;
+      throw error;
+    },
+    browserPage: async () => {
+      throw new Error('HTTP 403 Cloudflare challenge for https://example.test/dublin/visa-decisions/');
+    },
+    zenrowsKey: 'test-key',
+    fetchImpl,
+    zenrowsPage: (url) => fetchDublinViaZenrows(url, {
+      apiKey: 'test-key',
+      fetchImpl,
+      previousRows: 1200,
+      log: false,
+    }),
+    fetchArchivedPage: async () => ({
+      html: fullDublinTableHtml(archivedRows),
+      capturedAt: '2026-12-22T15:00:00.000Z',
+    }),
+  };
+
+  try {
+    const summary = await ingestOffice('dublin', DUBLIN, ctx);
+
+    assert.equal(summary.status, 'official');
+    assert.equal(summary.report_date, '2026-12-22');
+    assert.equal(summary.decisions, 1205, 'the archive copy is whole; the ten-row ZenRows answer was not stored');
+    assert.match(summary.note, /Internet Archive capture from 2026-12-22/);
+    assert.match(summary.note, /ZenRows: ZenRows Dublin table returned 10 of 5805 rows; refusing a partial list/);
+    assert.equal(summary.capture_mode, undefined, 'an archive fallback is not labelled as a ZenRows read');
+    const stored = JSON.parse(fs.readFileSync(file, 'utf8'));
+    assert.equal(stored.decisions.filter((row) => row.date === '2026-12-22').length, 1205);
+  } finally {
+    fs.rmSync(state.dir, { recursive: true, force: true });
+  }
+});
+
+test('a partial ZenRows table with no usable archive leaves the snapshot untouched and reports the error', async () => {
+  const state = setup();
+  const file = path.join(state.dataDir, 'embassy-dublin.json');
+  const previous = Array.from({ length: 1200 }, (_, index) => ({
+    date: '2026-12-18',
+    number: String(40000000 + index),
+    decision: index % 2 === 0 ? 'Approved' : 'Refused',
+    embassy: 'dublin',
+    date_basis: 'fetched',
+  }));
+  fs.writeFileSync(file, JSON.stringify({
+    decisions: previous,
+    report_date: '2026-12-18',
+    fetched_at: '2026-12-22T09:30:00.000Z',
+    data_status: 'official',
+  }));
+  const before = fs.readFileSync(file, 'utf8');
+  const partialRows = zenrowsTableRows(1205).slice(0, 10);
+  const fetchImpl = zenrowsFetchMock({
+    pageHtml: zenrowsPageHtml(partialRows),
+    recordsTotal: 5805,
+    rows: partialRows,
+  });
+  const ctx = {
+    ...context(state, '', {}),
+    fetchPage: async () => {
+      const error = new Error('HTTP 403 for https://example.test/dublin/visa-decisions/');
+      error.status = 403;
+      throw error;
+    },
+    browserPage: async () => {
+      throw new Error('HTTP 403 Cloudflare challenge for https://example.test/dublin/visa-decisions/');
+    },
+    zenrowsKey: 'test-key',
+    fetchImpl,
+    zenrowsPage: (url) => fetchDublinViaZenrows(url, {
+      apiKey: 'test-key',
+      fetchImpl,
+      previousRows: 1200,
+      log: false,
+    }),
+    fetchArchivedPage: async () => null,
+    savePageNow: async () => { throw new Error('Save Page Now refused the capture with HTTP 403.'); },
+  };
+
+  try {
+    await assert.rejects(
+      () => ingestOffice('dublin', DUBLIN, ctx),
+      /ZenRows: ZenRows Dublin table returned 10 of 5805 rows; refusing a partial list.*Save Page Now also failed/
+    );
+    assert.equal(fs.readFileSync(file, 'utf8'), before, 'the stored snapshot is byte-identical');
+    assert.equal(
+      fs.existsSync(path.join(state.dataDir, 'source-artifacts', 'dublin')),
+      false,
+      'a refused partial read is not archived'
+    );
+  } finally {
+    fs.rmSync(state.dir, { recursive: true, force: true });
+  }
+});
+
+test('ZenRows is a last fallback: skipped when the plain read or browser succeeds, and without a key', async () => {
+  const state = setup();
+  let zenrowsCalls = 0;
+  const ctxPlain = {
+    ...context(state, DUBLIN_HTML, {}),
+    zenrowsKey: 'test-key',
+    fetchImpl: async () => { throw new Error('ZenRows API must not be called when the plain read succeeds'); },
+  };
+  const plainSummary = await ingestOffice('dublin', DUBLIN, ctxPlain);
+  assert.equal(plainSummary.status, 'official');
+  assert.equal(plainSummary.capture_mode, undefined);
+
+  const browserSummary = await ingestOffice('dublin', DUBLIN, {
+    ...context(state, '', {}),
+    fetchPage: async () => {
+      const error = new Error('HTTP 403 for https://example.test/dublin/visa-decisions/');
+      error.status = 403;
+      throw error;
+    },
+    browserPage: async () => ({
+      status: 200,
+      headers: new Headers({ 'content-type': 'text/html' }),
+      text: async () => DUBLIN_HTML,
+    }),
+    zenrowsKey: 'test-key',
+    fetchImpl: async () => { throw new Error('ZenRows API must not be called when the browser succeeds'); },
+  });
+  assert.equal(browserSummary.capture_mode, 'browser');
+  assert.equal(zenrowsCalls, 0);
+
+  const noKeySummary = await ingestOffice('dublin', DUBLIN, {
+    ...context(state, '', {}),
+    fetchPage: async () => {
+      const error = new Error('HTTP 403 for https://example.test/dublin/visa-decisions/');
+      error.status = 403;
+      throw error;
+    },
+    browserPage: async () => {
+      throw new Error('HTTP 403 Cloudflare challenge for https://example.test/dublin/visa-decisions/');
+    },
+    zenrowsKey: '',
+    fetchImpl: async () => {
+      zenrowsCalls += 1;
+      throw new Error('ZenRows API must not be called without a key');
+    },
+    fetchArchivedPage: async () => ({
+      html: fullDublinTableHtml([...DUBLIN_ROWS, ['99999999', 'Approved']]),
+      capturedAt: '2026-12-23T10:00:00.000Z',
+    }),
+  });
+  assert.equal(zenrowsCalls, 0, 'no key means no ZenRows request');
+  assert.equal(noKeySummary.status, 'official');
+  assert.equal(noKeySummary.report_date, '2026-12-23');
+  assert.match(noKeySummary.note, /Internet Archive capture from 2026-12-23/);
+  assert.equal(noKeySummary.capture_mode, undefined);
+});
+
+test('the ZenRows key is read from ZENROWS_API_KEY only when set', () => {
+  assert.equal(zenrowsApiKey({}), '');
+  assert.equal(zenrowsApiKey({ ZENROWS_API_KEY: '  ' }), '');
+  assert.equal(zenrowsApiKey({ ZENROWS_API_KEY: 'abc123' }), 'abc123');
 });
 
 test('a full-size archive recovery of 4,841 rows is accepted, not refused as a shrink', async () => {
