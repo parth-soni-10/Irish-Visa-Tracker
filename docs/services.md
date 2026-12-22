@@ -193,9 +193,13 @@ workflow's `run_date` input (with evidence in `note`) so the missing day is
 filled rather than today getting another row.
 
 The same challenge blocks the Dublin decisions table and the IRP renewal queue
-in `tools/data/scrape-embassies.mjs`. Both read the newest archive capture when the
-live read fails, then ask Save Page Now for a best-effort fresh capture when
-that copy is missing or older than the stored snapshot. When neither the live
+in `tools/data/scrape-embassies.mjs`. The Dublin read first tries the plain live
+fetch, then renders the page in headless Chromium when the response is a
+Cloudflare challenge; the rendered HTML uses the saved-page parse and SHA-256
+archive path (`capture_mode: "browser"`). The Dublin table and IRP queue still
+fall back to the newest archive capture when the live and browser reads fail,
+then ask Save Page Now for a best-effort fresh capture when that copy is
+missing or older than the stored snapshot. When neither the live
 page nor a newer archive copy is available, a maintainer can save the official
 page from a normal browser and ingest it with `--saved-page` and
 `--captured-at`; that path makes no request, archives the exact bytes by

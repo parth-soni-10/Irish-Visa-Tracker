@@ -217,7 +217,13 @@ async function fetchText(url, referer = 'https://www.ireland.ie/') {
     },
     redirect: 'follow',
   });
-  if (!res.ok) throw new Error(`HTTP ${res.status} for ${url}`);
+  if (!res.ok) {
+    const error = new Error(`HTTP ${res.status} for ${url}`);
+    error.status = res.status;
+    const cf = res.headers && res.headers.get ? res.headers.get('cf-mitigated') : null;
+    if (cf) error.cfMitigated = cf;
+    throw error;
+  }
   return res;
 }
 
@@ -233,12 +239,24 @@ export function isChallengePage(title, html) {
   return CHALLENGE_PAGE.test(`${title || ''}\n${html || ''}`);
 }
 
+function htmlTitle(html) {
+  const match = String(html || '').match(/<title[^>]*>([\s\S]*?)<\/title>/i);
+  return match ? match[1] : '';
+}
+
+/** True when a live-read error names Cloudflare's challenge or block. */
+export function isChallengeFailure(error) {
+  const message = String((error && error.message) || error || '');
+  return /HTTP 403\b|cf-mitigated: challenge|just a moment|attention required|performing security verification|checking your browser/i.test(message);
+}
+
 /**
  * Render an office page in headless Chromium and return the settled HTML.
  *
- * Cloudflare answers a plain fetch with a challenge page, so Dublin is read in
- * a real browser engine. The browser waits for the challenge to clear and for
- * at least one table to render, then reads the page HTML; the existing parser,
+ * This is the fallback for the Dublin page: a plain HTTP fetch answered with a
+ * Cloudflare challenge (HTTP 403 or challenge markers) sends the read here.
+ * The browser waits for the challenge to clear and for the real Dublin
+ * decisions table to render, then reads the page HTML; the existing parser,
  * markers, minimum row count and monotonic checks still decide what is stored.
  * A page that stays challenged throws an error that carries the HTTP status and
  * `cf-mitigated` header, so the caller can record the real upstream block.
@@ -263,10 +281,17 @@ export async function renderPageWithBrowser(pageUrl, options = {}) {
       ? await options.launch()
       : await chromiumImpl.launch({
           headless: true,
+          // The full Chromium build in new headless mode behaves more like a
+          // normal browser than the stripped headless shell.
+          channel: 'chromium',
           args: ['--disable-blink-features=AutomationControlled'],
         });
+    const version = browser && typeof browser.version === 'function' ? String(browser.version() || '') : '';
+    const browserUA = version
+      ? `Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/${version} Safari/537.36`
+      : UA;
     const context = await browser.newContext({
-      userAgent: UA,
+      userAgent: browserUA,
       viewport: { width: 1366, height: 900 },
       locale: 'en-IE',
       timezoneId: 'Europe/Dublin',
@@ -305,18 +330,38 @@ export async function renderPageWithBrowser(pageUrl, options = {}) {
     let cleared = false;
     while (Date.now() <= deadline) {
       const snapshot = await page
-        .evaluate(() => ({
-          title: document.title || '',
-          body: document.body ? String(document.body.innerText || '').slice(0, 4000) : '',
-          tables: document.querySelectorAll('table').length,
-          ready: document.readyState || 'complete',
-        }))
+        .evaluate(() => {
+          const tables = [...document.querySelectorAll('table')];
+          let decisionRows = 0;
+          for (const table of tables) {
+            const rows = [...table.querySelectorAll('tr')];
+            if (!rows.length) continue;
+            const head = String(rows[0].textContent || '').replace(/\s+/g, ' ').trim();
+            if (!/Application\s*Decision/i.test(head)) continue;
+            for (const tr of rows.slice(1)) {
+              const cells = tr.querySelectorAll('td');
+              if (cells.length < 2) continue;
+              const number = String(cells[0].textContent || '').replace(/\s+/g, '').trim();
+              const decision = String(cells[1].textContent || '').replace(/\s+/g, ' ').trim();
+              if (/^\d{6,}$/.test(number) && /^(?:approved|granted|refused|rejected)$/i.test(decision)) {
+                decisionRows += 1;
+              }
+            }
+          }
+          return {
+            title: document.title || '',
+            body: document.body ? String(document.body.innerText || '').slice(0, 4000) : '',
+            tables: tables.length,
+            decisionRows,
+            ready: document.readyState || 'complete',
+          };
+        })
         .catch(() => null);
       if (
         snapshot &&
         snapshot.ready !== 'loading' &&
         !isChallengePage(snapshot.title, snapshot.body) &&
-        Number(snapshot.tables) > 0
+        Number(snapshot.decisionRows) > 0
       ) {
         cleared = true;
         break;
@@ -339,12 +384,9 @@ export async function renderPageWithBrowser(pageUrl, options = {}) {
           `the challenge did not clear in ${Math.round(waitMs / 1000)}s.`
       );
     }
-    if (status >= 400 && !/<table/i.test(html)) {
-      throw new Error(`HTTP ${status} for ${pageUrl} after browser render`);
-    }
-    if (!cleared && !/<table/i.test(html)) {
+    if (!parseDublin(html).decisions.length) {
       throw new Error(
-        `browser render of ${pageUrl} returned no table after ${Math.round(waitMs / 1000)}s`
+        `browser render of ${pageUrl} returned no Dublin decisions table after ${Math.round(waitMs / 1000)}s`
       );
     }
     const headers = new Headers();
@@ -1158,11 +1200,14 @@ export async function ingestOffice(slug, config, context = {}) {
   const fetchArchived = context.fetchArchivedPage || fetchArchivedPage;
   const requestSavePageNow = context.savePageNow || savePageNow;
   const savedPage = context.savedPage || null;
+  const savedCapture = savedPage ? { ...savedPage, mode: 'saved-page' } : null;
   const contracts = readJSON(path.join(dataDir, 'source-contracts.json'), null);
-  let fetchedAt = savedPage ? savedPage.capturedAt : new Date().toISOString();
+  let fetchedAt = savedCapture ? savedCapture.capturedAt : new Date().toISOString();
   let pageResponse;
   let archiveNote = null;
-  if (savedPage) {
+  let browserCapture = null;
+  let liveError = null;
+  if (savedCapture) {
     // A saved copy makes no request at all, but it still must not rewind the
     // snapshot. Re-running the same command, or feeding an older download, is
     // an expected no-op: returning normally keeps the office healthy instead
@@ -1196,10 +1241,35 @@ export async function ingestOffice(slug, config, context = {}) {
       manifestBySlugState.set(slug, summary);
       return summary;
     }
-    pageResponse = { text: async () => savedPage.html };
-  } else {
+    pageResponse = { text: async () => savedCapture.html };
+  } else if (config.kind === 'html') {
+    // Existing live read first. A plain HTTP fetch still reads the page when
+    // the host answers it; only a Cloudflare challenge (HTTP 403 or challenge
+    // markers) sends Dublin to the headless Chromium fallback.
+    try {
+      const response = await fetchPage(noCacheUrl(config.page));
+      const text = await response.text();
+      if (isChallengePage(htmlTitle(text), text)) {
+        const status = Number(response.status) || 200;
+        const cf = response.headers && response.headers.get
+          ? response.headers.get('cf-mitigated')
+          : '';
+        liveError = new Error(
+          `HTTP ${status} Cloudflare challenge for ${config.page}` +
+            `${cf ? ` (cf-mitigated: ${cf})` : ''}: the response is a challenge page`
+        );
+      } else {
+        pageResponse = {
+          status: response.status || 200,
+          headers: response.headers,
+          text: async () => text,
+        };
+      }
+    } catch (error) {
+      liveError = error;
+    }
     let browserError = null;
-    if (config.kind === 'html' && browserPage) {
+    if (!pageResponse && browserPage && (isChallengeFailure(liveError) || liveError?.status === 403)) {
       try {
         pageResponse = await browserPage(config.page);
       } catch (error) {
@@ -1207,32 +1277,53 @@ export async function ingestOffice(slug, config, context = {}) {
         console.warn(`${slug}: headless browser read failed: ${error.message}`);
       }
     }
-    if (!pageResponse) {
-      try {
-        pageResponse = await fetchPage(noCacheUrl(config.page));
-      } catch (error) {
-        // Cloudflare challenges plain requests to irishimmigration.ie. Both the
-        // Dublin table and the IRP queue also exist in the Internet Archive, so
-        // use the newest usable capture instead - but never one older than the
-        // snapshot already stored, or the site would move backwards while the
-        // live page stays blocked.
-        if (config.kind !== 'html') throw error;
-        const liveError = browserError
-          ? new Error(`${error.message}; headless browser: ${browserError.message}`)
-          : error;
-        const recovered = await recoverBlockedPage({
-          url: config.page,
-          liveError,
-          previous,
-          fetchArchived,
-          savePageNow: requestSavePageNow,
-        });
-        fetchedAt = recovered.capturedAt;
-        archiveNote = recovered.note;
-        pageResponse = { text: async () => recovered.html };
-        console.warn(`${slug}: ${archiveNote}`);
+    if (pageResponse && liveError) {
+      const renderedHtml = await pageResponse.text();
+      if (isChallengePage(htmlTitle(renderedHtml), renderedHtml)) {
+        browserError = new Error(
+          `HTTP ${pageResponse.status || 403} Cloudflare challenge for ${config.page}: ` +
+            'the browser returned a challenge page'
+        );
+        pageResponse = null;
+      } else {
+        browserCapture = {
+          html: renderedHtml,
+          capturedAt: new Date().toISOString(),
+          mode: 'browser',
+        };
+        fetchedAt = browserCapture.capturedAt;
+        pageResponse = {
+          status: pageResponse.status,
+          headers: pageResponse.headers,
+          browser: true,
+          text: async () => renderedHtml,
+        };
+        console.warn(`${slug}: headless Chromium render succeeded after the plain fetch was challenged.`);
       }
     }
+    if (!pageResponse) {
+      // Cloudflare challenges plain requests to irishimmigration.ie. Both the
+      // Dublin table and the IRP queue also exist in the Internet Archive, so
+      // use the newest usable capture instead - but never one older than the
+      // snapshot already stored, or the site would move backwards while the
+      // live page stays blocked.
+      const failure = browserError
+        ? new Error(`${liveError ? liveError.message : 'live fetch failed'}; headless browser: ${browserError.message}`)
+        : liveError || new Error('live fetch failed');
+      const recovered = await recoverBlockedPage({
+        url: config.page,
+        liveError: failure,
+        previous,
+        fetchArchived,
+        savePageNow: requestSavePageNow,
+      });
+      fetchedAt = recovered.capturedAt;
+      archiveNote = recovered.note;
+      pageResponse = { text: async () => recovered.html };
+      console.warn(`${slug}: ${archiveNote}`);
+    }
+  } else {
+    pageResponse = await fetchPage(noCacheUrl(config.page));
   }
   const html = await pageResponse.text();
   const $ = cheerio.load(html);
@@ -1297,8 +1388,12 @@ export async function ingestOffice(slug, config, context = {}) {
     }
     sourceFile = config.page;
     if (archiveNote) note = archiveNote;
-    if (savedPage) {
+    if (savedCapture) {
       note = `Human-saved copy of ${config.page}, captured ${fetchedAt}; no live request was made.`;
+    }
+    if (browserCapture) {
+      note = `Headless Chromium render of ${config.page}, captured ${fetchedAt}; ` +
+        `the plain HTTP fetch was challenged (${liveError.message}).`;
     }
     // Keep the archive or saved-page provenance; the short-table sentence adds
     // to it instead of replacing where the rows came from.
@@ -1533,15 +1628,18 @@ export async function ingestOffice(slug, config, context = {}) {
     && Array.isArray(previous.decisions)
     && previous.decisions.length === fileRows.length
     && JSON.stringify(previous.decisions) === JSON.stringify(fileRows));
-  // A saved copy records when the person captured it, even when the rows did
-  // not move: otherwise the note would name a time the file does not carry.
-  const stableFetchedAt = sameRows && previous.fetched_at && !savedPage
+  // A saved or browser-rendered copy records when it was captured, even when
+  // the rows did not move: otherwise the note would name a time the capture
+  // does not carry.
+  const activeCaptureMode = browserCapture ? 'browser' : savedCapture ? 'saved-page' : null;
+  const recordedCapture = Boolean(savedCapture || browserCapture);
+  const stableFetchedAt = sameRows && previous.fetched_at && !recordedCapture
     ? previous.fetched_at
     : fetchedAt;
-  const stableAsOf = sameRows && previous.as_of && !savedPage
+  const stableAsOf = sameRows && previous.as_of && !recordedCapture
     ? previous.as_of
     : fetchedAt.slice(0, 10);
-  const stableNote = sameRows && previous.data_status === status && !savedPage ? previous.note : note;
+  const stableNote = sameRows && previous.data_status === status && !recordedCapture ? previous.note : note;
 
   const officeFile = {
     office: slug,
@@ -1555,7 +1653,7 @@ export async function ingestOffice(slug, config, context = {}) {
     data_status: parseOfficeStatus(status),
     date_basis: config.kind === 'html' ? 'fetched' : 'report_period_end',
     note: stableNote,
-    ...(savedPage ? { capture_mode: 'saved-page' } : {}),
+    ...(activeCaptureMode ? { capture_mode: activeCaptureMode } : {}),
     source_sha256: artifactEntry ? artifactEntry.sha256 : null,
     ocr_metrics: ocrMetrics,
     checksum: officeChecksum,
@@ -1577,13 +1675,13 @@ export async function ingestOffice(slug, config, context = {}) {
     added: diff.added,
     removed: diff.removed,
     changed: diff.changed.slice(0, 200),
-    ...(savedPage ? { capture_mode: 'saved-page' } : {}),
+    ...(activeCaptureMode ? { capture_mode: activeCaptureMode } : {}),
   };
   const existingEntry = entries.findIndex((candidate) => candidate.report_date === reportDate);
   if (existingEntry >= 0) {
     const previousEntry = entries[existingEntry];
     const provenanceMoved =
-      (previousEntry.capture_mode || null) !== (savedPage ? 'saved-page' : null) ||
+      (previousEntry.capture_mode || null) !== activeCaptureMode ||
       previousEntry.fetched_at !== stableFetchedAt;
     if (previousEntry.checksum !== reportChecksum || previousEntry.decisions !== rows.length || provenanceMoved) {
       entries[existingEntry] = entry;
@@ -1605,7 +1703,7 @@ export async function ingestOffice(slug, config, context = {}) {
     fetched_at: stableFetchedAt,
     status,
     note: stableNote,
-    ...(savedPage ? { capture_mode: 'saved-page' } : {}),
+    ...(activeCaptureMode ? { capture_mode: activeCaptureMode } : {}),
     decisions: rows.length,
     archive_decisions: fileRows.length,
     historical_decisions: Math.max(0, fileRows.length - rows.length),

@@ -660,7 +660,9 @@ export function injectLatestReports(options = {}) {
       `<dt>Searchable in tracker</dt><dd>${escapeHtml(searchWindowText(office))}</dd>` +
       (office.capture_mode === 'saved-page'
         ? `<dt>Capture</dt><dd>Official page saved by a person; the tracker made no live request</dd>`
-        : '') +
+        : office.capture_mode === 'browser'
+          ? `<dt>Capture</dt><dd>Official page rendered in headless Chromium after the plain fetch was challenged</dd>`
+          : '') +
       `<dt>Observation lag</dt><dd>${escapeHtml(lagText)}</dd></dl></details></td></tr>`;
   }).join('\n            ');
   const page = fs.readFileSync(pagePath, 'utf8');

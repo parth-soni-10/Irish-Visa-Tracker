@@ -4,12 +4,16 @@ Source: <https://www.irishimmigration.ie/visa-decisions/> (HTML table, live snap
 Schedule: Tuesday; see `embassy-config.json` (repository root).
 
 Dublin is the office most likely to be challenged by a plain HTTP client. The
-scraper reads the live page in headless Chromium (Playwright), waits for the
-Cloudflare challenge to clear and the table to settle, then parses the same
-table with the existing parser and data contract. If Chromium is unavailable or
-the challenge does not clear, it tries the plain fetch and then the newest
-Internet Archive capture, then Save Page Now; it never accepts an older capture
-than the stored snapshot.
+scraper first tries the plain HTTP live read. When that response is a
+Cloudflare challenge (HTTP 403 or challenge page markers), it renders the same
+URL in headless Chromium (Playwright), waits for the challenge to clear and the
+real Dublin decisions table to appear, then parses the rendered HTML through
+the saved-page path with the same parser, SHA-256 source archive and
+`capture_mode` handling (`capture_mode: "browser"`). If Chromium is unavailable,
+the challenge does not clear, or the table is not found, it keeps the previous
+snapshot and records the source error; the existing Internet Archive and Save
+Page Now fallback still runs before the office is marked unavailable and never
+accepts an older capture than the stored snapshot.
 
 ## Check
 
@@ -63,7 +67,10 @@ ISD really did publish a much smaller table, confirm that in the browser and add
 The ingest makes no network request. It parses the saved bytes with the same
 Dublin parser, required markers and minimum row count as a live read, archives
 the file and its SHA-256 under `data/source-artifacts`, and records
-`capture_mode: "saved-page"` plus a note naming the capture time. A capture
+`capture_mode: "saved-page"` plus a note naming the capture time. The
+headless Chromium fallback uses this same parse, archive and capture-mode path
+with `capture_mode: "browser"` and a note naming the challenged live fetch and
+the render time. A capture
 older than the stored snapshot, or an earlier same-day save, is a successful
 no-op: the snapshot and its timestamps stay as they are and Dublin is not
 marked unavailable, so a stale download cannot rewind the site. A newer save
