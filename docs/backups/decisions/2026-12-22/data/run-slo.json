@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-22T14:32:39.755Z",
+  "generated_at": "2026-12-22T15:39:27.016Z",
   "offices": [
     {
       "office": "new-delhi",
@@ -10,7 +10,7 @@
       "first_success_at": "2026-12-22T08:48:53.219Z",
       "ingest_hours": 8.8,
       "last_success_at": "2026-12-22T08:46:33.767Z",
-      "last_attempt_at": "2026-12-22T14:32:39.665Z"
+      "last_attempt_at": "2026-12-22T15:39:26.900Z"
     },
     {
       "office": "beijing",
@@ -21,7 +21,7 @@
       "first_success_at": null,
       "ingest_hours": null,
       "last_success_at": "2026-12-21T08:46:36.244Z",
-      "last_attempt_at": "2026-12-22T14:32:39.665Z"
+      "last_attempt_at": "2026-12-22T15:39:26.900Z"
     },
     {
       "office": "abu-dhabi",
@@ -32,7 +32,7 @@
       "first_success_at": null,
       "ingest_hours": null,
       "last_success_at": "2026-12-18T11:10:29.325Z",
-      "last_attempt_at": "2026-12-22T14:32:39.665Z"
+      "last_attempt_at": "2026-12-22T15:39:26.900Z"
     },
     {
       "office": "abuja",
@@ -43,7 +43,7 @@
       "first_success_at": "2026-12-20T08:48:15.260Z",
       "ingest_hours": 8.8,
       "last_success_at": "2026-12-17T21:54:18.172Z",
-      "last_attempt_at": "2026-12-22T14:32:39.665Z"
+      "last_attempt_at": "2026-12-22T15:39:26.900Z"
     },
     {
       "office": "ankara",
@@ -54,7 +54,7 @@
       "first_success_at": "2026-12-20T08:48:15.263Z",
       "ingest_hours": 8.8,
       "last_success_at": "2026-12-16T08:46:21.763Z",
-      "last_attempt_at": "2026-12-22T14:32:39.665Z"
+      "last_attempt_at": "2026-12-22T15:39:26.900Z"
     },
     {
       "office": "dublin",
@@ -64,8 +64,8 @@
       "detection_hours": null,
       "first_success_at": null,
       "ingest_hours": null,
-      "last_success_at": "2026-12-22T14:02:23.416Z",
-      "last_attempt_at": "2026-12-22T14:32:39.665Z"
+      "last_success_at": "2026-12-22T15:37:38.091Z",
+      "last_attempt_at": "2026-12-22T15:39:26.900Z"
     }
   ],
   "streams": [
@@ -89,7 +89,7 @@
     },
     {
       "stream": "source-contract",
-      "due_at": "2026-12-22T17:00:31.597Z",
+      "due_at": "2026-12-23T15:10:00.843Z",
       "status": "ok",
       "detection_at": null,
       "detection_hours": null,

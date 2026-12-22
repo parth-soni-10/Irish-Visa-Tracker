@@ -1149,13 +1149,13 @@
     "dublin": [
       {
         "report_date": "2026-12-22",
-        "fetched_at": "2026-12-22T14:02:23.416Z",
+        "fetched_at": "2026-12-22T15:37:38.091Z",
         "decisions": 5805,
         "approved": 3629,
         "refused": 2176,
         "source_file": "https://www.irishimmigration.ie/visa-decisions/",
         "checksum": "9e4023715cced164",
-        "added": 732,
+        "added": 0,
         "removed": 0,
         "changed": [],
         "capture_mode": "zenrows"
