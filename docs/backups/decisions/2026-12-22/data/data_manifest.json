@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-22T14:04:10.748Z",
+  "generated_at": "2026-12-22T14:32:39.665Z",
   "offices": [
     {
       "slug": "new-delhi",
@@ -347,8 +347,8 @@
       "report_date": "2026-12-22",
       "as_of": "2026-12-22",
       "fetched_at": "2026-12-22T14:02:23.416Z",
-      "status": "official",
-      "note": "ZenRows full-table read of https://www.irishimmigration.ie/visa-decisions/ (5805 rows, 10 credits), captured 2026-12-22T14:02:23.416Z; the plain HTTP fetch was challenged (HTTP 403 for https://www.irishimmigration.ie/visa-decisions/?_cb=1797948036324); headless Chromium failed (HTTP 403 Cloudflare challenge for https://www.irishimmigration.ie/visa-decisions/ (cf-mitigated: challenge); the challenge did not clear in 90s.).",
+      "status": "error",
+      "note": "HTTP 403 for https://www.irishimmigration.ie/visa-decisions/?_cb=1797949836948; headless browser: HTTP 403 Cloudflare challenge for https://www.irishimmigration.ie/visa-decisions/ (cf-mitigated: challenge); the challenge did not clear in 90s.; ZenRows: the ZenRows page HTML has no TablePress AJAX URL for the Dublin decisions table; the Internet Archive has no capture of the page; Save Page Now also failed: Save Page Now job spn2-e695f379b5ef1ed10c1116358744d1c2407e0e1a failed (error:no-request; The target server blocks access to https://www.irishimmigration.ie/visa-decisions/. (HTTP status=403)).",
       "capture_mode": "zenrows",
       "decisions": 5805,
       "archive_decisions": 7977,
