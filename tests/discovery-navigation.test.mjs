@@ -108,7 +108,8 @@ test("the rendered homepage keeps task-first links after hydration (+1 more)", a
   // December 2026 office updates added three dated pages. The 20 December
   // 2026 New Delhi report, the 21 December 2026 Beijing report and its
   // decision view take the count from 137 to 140. The 21 December 2026 New
-  // Delhi report takes the count from 140 to 141.
-  assert.equal(result.datePages, 141, 'the audit did not read every dated page');
+  // Delhi report takes the count from 140 to 141. The 22 December 2026
+  // Dublin report and its decision view take the count from 141 to 143.
+  assert.equal(result.datePages, 143, 'the audit did not read every dated page');
 })();
 });
