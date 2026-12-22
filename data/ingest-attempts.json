@@ -48,10 +48,10 @@
   },
   "offices": {
     "embassy-ingest:new-delhi": {
-      "id": "9088b42b-b542-409b-8a54-275f70337dfc",
+      "id": "bb7aa867-b206-4ad2-aad1-8a9c069ee3bf",
       "stream": "embassy-ingest",
       "office": "new-delhi",
-      "attempted_at": "2026-12-22T14:32:39.734Z",
+      "attempted_at": "2026-12-22T15:39:26.999Z",
       "source_url": "https://www.ireland.ie/5466/20261221_NDVO_Visa_Decisions.ods",
       "artifact_sha256": null,
       "parser_version": null,
@@ -67,10 +67,10 @@
       }
     },
     "embassy-ingest:beijing": {
-      "id": "e0caa24a-4b8e-4038-a107-abff3a9dbec2",
+      "id": "767de134-da26-4f04-8d78-e059a627e3a0",
       "stream": "embassy-ingest",
       "office": "beijing",
-      "attempted_at": "2026-12-22T14:32:39.740Z",
+      "attempted_at": "2026-12-22T15:39:27.004Z",
       "source_url": "https://www.ireland.ie/5465/Beijing_Visa_Decisions_01_January_2026_to_21_December_2026.ods",
       "artifact_sha256": null,
       "parser_version": null,
@@ -86,10 +86,10 @@
       }
     },
     "embassy-ingest:abu-dhabi": {
-      "id": "cb02f9b3-4258-4a69-829a-7ade55fc3c42",
+      "id": "06175b00-0413-4b14-9169-45e08bcbbf0d",
       "stream": "embassy-ingest",
       "office": "abu-dhabi",
-      "attempted_at": "2026-12-22T14:32:39.745Z",
+      "attempted_at": "2026-12-22T15:39:27.007Z",
       "source_url": "https://www.ireland.ie/5461/Decisions_for_period_from_13-12-2026_to_18-12-2026.pdf",
       "artifact_sha256": null,
       "parser_version": null,
@@ -105,10 +105,10 @@
       }
     },
     "embassy-ingest:abuja": {
-      "id": "32c0ca67-8895-453c-a554-423b785f198a",
+      "id": "da43bfc5-058e-476b-87d3-079ef5fd3c41",
       "stream": "embassy-ingest",
       "office": "abuja",
-      "attempted_at": "2026-12-22T14:32:39.748Z",
+      "attempted_at": "2026-12-22T15:39:27.009Z",
       "source_url": "https://www.ireland.ie/5455/Abuja_Visa_Decisions_07_December_to_13_December_2026.pdf",
       "artifact_sha256": null,
       "parser_version": null,
@@ -124,10 +124,10 @@
       }
     },
     "embassy-ingest:ankara": {
-      "id": "ba2b8a11-9ae7-4fa0-a74f-051712063da7",
+      "id": "335d1b7f-1f72-466d-9ea1-99f127cb41ab",
       "stream": "embassy-ingest",
       "office": "ankara",
-      "attempted_at": "2026-12-22T14:32:39.752Z",
+      "attempted_at": "2026-12-22T15:39:27.013Z",
       "source_url": "https://www.ireland.ie/5453/Ankara_Visa_Decisions_05_December_2026_to_13_December_2026.pdf",
       "artifact_sha256": null,
       "parser_version": null,
@@ -143,20 +143,20 @@
       }
     },
     "embassy-ingest:dublin": {
-      "id": "60de98cb-8359-4780-9587-bd53fa9d9b62",
+      "id": "510818a1-10ea-4ded-9436-e989952c35ae",
       "stream": "embassy-ingest",
       "office": "dublin",
-      "attempted_at": "2026-12-22T14:32:39.755Z",
+      "attempted_at": "2026-12-22T15:39:27.016Z",
       "source_url": "https://www.irishimmigration.ie/visa-decisions/",
       "artifact_sha256": null,
       "parser_version": null,
-      "outcome": "source_unavailable",
-      "reason": "HTTP 403 for https://www.irishimmigration.ie/visa-decisions/?_cb=1797949836948; headless browser: HTTP 403 Cloudflare challenge for https://www.irishimmigration.ie/visa-decisions/ (cf-mitigated: challenge); the challenge did not clear in 90s.; ZenRows: the ZenRows page HTML has no TablePress AJAX URL for the Dublin decisions table; the Internet Archive has no capture of the page; Save Page Now also failed: Save Page Now job spn2-e695f379b5ef1ed10c1116358744d1c2407e0e1a failed (error:no-request; The target server blocks access to https://www.irishimmigration.ie/visa-decisions/. (HTTP status=403)).",
+      "outcome": "success",
+      "reason": "ZenRows full-table read of https://www.irishimmigration.ie/visa-decisions/ (5805 rows, 10 credits), captured 2026-12-22T15:37:38.091Z; the plain HTTP fetch was challenged (HTTP 403 for https://www.irishimmigration.ie/visa-decisions/?_cb=1797953750721); headless Chromium failed (HTTP 403 Cloudflare challenge for https://www.irishimmigration.ie/visa-decisions/ (cf-mitigated: challenge); the challenge did not clear in 90s.).",
       "actor": "parth-soni-10",
       "run_url": null,
       "report_date": "2026-12-22",
       "details": {
-        "manifest_status": "error",
+        "manifest_status": "official",
         "decisions": 5805,
         "archive_decisions": 7977
       }
