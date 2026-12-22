@@ -13,8 +13,8 @@ const TARGETS = [
   { file: 'index.html', label: 'homepage', must: ['New Delhi', '21 December 2026'] },
   { file: 'nigeria-visa-decisions.html', label: 'Nigeria', must: ['Abuja', '13 December 2026'] },
   { file: 'ankara-visa-decisions.html', label: 'Ankara', must: ['Ankara', '13 December 2026'] },
-  { file: 'data-study.html', label: 'data study', must: ['approval rates', '21 December 2026'] },
-  { file: 'dublin-visa-decisions.html', label: 'Dublin', must: ['Dublin', '18 December 2026'] },
+  { file: 'data-study.html', label: 'data study', must: ['approval rates', '22 December 2026'] },
+  { file: 'dublin-visa-decisions.html', label: 'Dublin', must: ['Dublin', '22 December 2026'] },
 ];
 
 test('the pages with the weakest click rate state a real count, date and office', async () => {
