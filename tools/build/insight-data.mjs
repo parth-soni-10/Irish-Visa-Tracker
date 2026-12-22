@@ -73,8 +73,8 @@ export const CONTENT_PAGES = [
   {
     file: 'data-study.html',
     route: '/data-study',
-    title: 'Irish Visa Approval Rates by Office — 2026 Data Study',
-    description: 'Irish visa approval rates by office from the latest 2026 decision files, with New Delhi, Beijing, Abu Dhabi, Abuja, Ankara and Dublin volumes and method.',
+    title: 'Irish visa approval rates: 68,195 decisions, 21 Dec 2026',
+    description: 'Approval rates for six Irish visa offices: 68,195 decisions in the latest cumulative and snapshot files, dated 13 to 21 December 2026. Not a prediction.',
   },
   {
     file: 'when-are-visa-decisions-published.html',

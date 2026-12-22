@@ -68,20 +68,23 @@ export function fullDate(value) {
  */
 export function officeTitle(slug, latest = '', decisions = 0, refused = null) {
   const entry = OFFICE_SEO[slug] || { place: 'Ireland' };
-  const date = compactDate(latest).replace(/ \d{4}$/, '');
+  const full = compactDate(latest);
+  const short = full.replace(/ \d{4}$/, '');
   const count = Number(decisions);
   const lead = `Ireland visa decisions ${entry.place || 'Ireland'}`;
-  if (date && Number.isFinite(count) && count > 0) {
-    return `${lead}: ${count.toLocaleString('en-IE')} decisions, ${date}`;
+  if (full && Number.isFinite(count) && count > 0) {
+    const countText = count.toLocaleString('en-IE');
+    const withYear = `${lead}: ${countText} decisions, ${full}`;
+    if (withYear.length <= 60) return withYear;
+    return `${lead}: ${countText} decisions, ${short}`;
   }
-  return date ? `${lead}: ${date}` : lead;
+  return short ? `${lead}: ${short}` : lead;
 }
 
 /**
  * What the newest published list holds, its date and its limit, in one
- * description under 160 characters. It leads with the office query, keeps the
- * phrase "Irish visa decision list" and keeps the warning that this is not an
- * approval rate.
+ * description under 160 characters. It leads with the office query, names the
+ * official file date and keeps the warning that this is not an approval rate.
  */
 export function officeDescription(slug, latest = '', decisions = 0, approved = 0, refused = 0) {
   const entry = OFFICE_SEO[slug] || { description: 'Published Irish visa decisions.' };
@@ -91,6 +94,6 @@ export function officeDescription(slug, latest = '', decisions = 0, approved = 0
   const approvedCount = Number(approved) || 0;
   const refusedCount = Number(refused) || 0;
   return `Ireland visa decisions ${entry.place || 'Ireland'}: ` +
-    `${count.toLocaleString('en-IE')} decisions, ${approvedCount.toLocaleString('en-IE')} approved, ` +
-    `${refusedCount.toLocaleString('en-IE')} refused in the ${date} Irish visa decision list. Not an approval rate.`;
+    `${count.toLocaleString('en-IE')} decisions in the ${date} official file, ` +
+    `${approvedCount.toLocaleString('en-IE')} approved and ${refusedCount.toLocaleString('en-IE')} refused. Not an approval rate.`;
 }

@@ -49,9 +49,10 @@ test('office and country titles and descriptions fit the search-result limits', 
     assert.match(`${title} ${description}`, /(?:Dec|December) 2026/, `${file}: snippet lacks the newest date`);
   }
   for (const { file, title, description } of entries.filter((entry) => COUNTRY_FILES.has(entry.file))) {
-    assert.doesNotMatch(title, /\d[\d,]*/, `${file}: title still carries a figure`);
-    assert.match(title, /no count by nationality/, `${file}: title does not say the files lack a country count`);
+    assert.match(title, /\d[\d,]*/, `${file}: title lacks the office count`);
+    assert.match(title, /Irish visa decisions/, `${file}: title lacks the decisions phrase`);
     assert.match(description, /\d[\d,]*/, `${file}: description lacks the office count`);
+    assert.match(description, /No count by nationality\./, `${file}: description does not separate the office count`);
     assert.match(description, /not an? .* count/i, `${file}: description does not separate the office count`);
     assert.match(`${title} ${description}`, /(?:Dec|December) 2026/, `${file}: snippet lacks the newest date`);
   }

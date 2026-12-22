@@ -6,7 +6,7 @@ import { distinctReports } from './report-entries.mjs';
 import { officeDatePickerHtml } from './office-dates.mjs';
 import { loadFreshness, longDate, checkedStamp, timeHTML, SNAPSHOT_OFFICES } from '../data/freshness.mjs';
 import { deriveOfficeHistory, summarizeDecisions } from '../data/office-history.mjs';
-import { freshnessFooterHTML, freshnessHistoryHTML } from './freshness-ui.mjs';
+import { freshnessFooterHTML, freshnessHistoryHTML, officeWaitingStateHTML } from './freshness-ui.mjs';
 import { loadStreamFreshness, reliabilityAsOf } from '../data/reliability.mjs';
 import { injectStreamsSection } from './reliability-ui.mjs';
 import { officeTitle, officeDescription } from './office-seo.mjs';
@@ -139,6 +139,15 @@ export function injectOfficePages(options = {}) {
     }
 
     let html = replaceFields(fs.readFileSync(pagePath, 'utf8'), 'data-office', fields);
+    const waitingHtml = officeWaitingStateHTML({
+      name: office.name,
+      reportDate: latestDate,
+      overdue: Boolean(canonical && canonical.overdue),
+      sourceUrl: office.source_url,
+    });
+    html = replaceFields(html, 'data-office-waiting', {
+      [office.slug]: waitingHtml,
+    });
     const reportHistory = buildReportHistory(office, reports, decisionSummary);
     html = replaceFields(html, 'data-report-history', {
       [office.slug]: reportHistory.html,

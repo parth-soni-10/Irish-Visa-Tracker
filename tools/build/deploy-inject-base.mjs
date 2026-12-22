@@ -478,14 +478,16 @@ export function injectHomepageSeo(options = {}) {
   const reportDate = String(office.report_date).slice(0, 10);
   const currentDate = String(freshness.as_of || freshness.generated_at || reportDate).slice(0, 10);
   const count = decisions.toLocaleString('en-IE');
+  const approved = (Number(office.approved) || 0).toLocaleString('en-IE');
+  const refused = (Number(office.refused) || 0).toLocaleString('en-IE');
   // The head queries ("Ireland visa decisions" and "Ireland visa decisions
   // today") need the same answer in the snippet: the office, the number of
   // published decisions and a current date. A fixed date never shares a meta
   // field with the word "today", because the snippet guard treats that as a
   // stale promise; the homepage title carries the date, the H1 and intro carry
   // the today phrase, and the last-checked stamp carries the exact time.
-  const title = `Ireland visa decisions: ${count} New Delhi, ${compactDate(currentDate)}`;
-  const description = `Ireland visa decisions: ${count} New Delhi decisions to ${longDate(reportDate)}, checked ${longDate(currentDate)}. See all six offices. Not an approval rate.`;
+  const title = `Ireland visa decisions: ${count} New Delhi, ${compactDate(reportDate)}`;
+  const description = `Ireland visa decisions: ${count} New Delhi decisions on ${longDate(reportDate)} — ${approved} approved, ${refused} refused. Checked ${longDate(currentDate)}. Not an approval rate.`;
   const headline = 'See if your Irish visa decision is published';
   const lede = `<strong>Ireland visa decisions today, ${longDate(currentDate)}.</strong> The <strong>Irish Visa Decision Tracker</strong> is an independent, unofficial record of Ireland visa decisions from <strong>six Irish visa offices</strong>, including the Embassy of Ireland in New Delhi. It carries approved and refused counts, Stamp 1G processing dates and employment-permit queues. Search any published application number.`;
   const checked = checkedStamp(office.last_success_at) || checkedStamp(reportDate);
