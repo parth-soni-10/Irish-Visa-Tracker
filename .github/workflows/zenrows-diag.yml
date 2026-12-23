@@ -1,7 +1,10 @@
 name: ZenRows Dublin diagnostic
 
 on:
-  workflow_dispatch: {}
+  pull_request:
+    types: [opened, synchronize]
+    paths:
+      - 'tools/qa/dublin-zenrows-diag.mjs'
 
 permissions:
   contents: read
