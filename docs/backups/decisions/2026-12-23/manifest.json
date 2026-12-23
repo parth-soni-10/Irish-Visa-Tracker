@@ -1,6 +1,6 @@
 {
   "date": "2026-12-23",
-  "created_at": "2026-12-23T09:55:55.285Z",
+  "created_at": "2026-12-23T14:16:57.993Z",
   "files": [
     {
       "path": "data/visa_decisions.json",
@@ -30,7 +30,7 @@
     {
       "path": "data/embassy-dublin.json",
       "size": 1242359,
-      "sha256": "c5a57911be2e43a3d00dac747aa4cf2052b7adbc625f26eda7a054649d6bc39e"
+      "sha256": "4fba23b4b3e9d54723fe1900d99b3609faaeb94688f206f3fa23809c428ad1dd"
     },
     {
       "path": "data/embassy-new-delhi.json",
@@ -45,12 +45,12 @@
     {
       "path": "data/data_manifest.json",
       "size": 10474,
-      "sha256": "955f8ef5b212a7ce47aa4869ea8ef225a6a8544b7fe98264b8a9bff497bb1e65"
+      "sha256": "40d85f6d8e52054c7089051040d07bf8133f87f503031f040e41bdbf3e40a675"
     },
     {
       "path": "data/freshness.json",
       "size": 24972,
-      "sha256": "2abd0908ee01ecc394625ef7f02e22c275ad82ead556a39511d4605581c5805a"
+      "sha256": "3bece52df411b05c794c1963dd573d70d301604d3a0b6b79ba019a161ea44128"
     },
     {
       "path": "data/last-updated.json",
@@ -65,22 +65,22 @@
     {
       "path": "data/stream-freshness.json",
       "size": 3133,
-      "sha256": "8af454d334c9f11213e33f1a142fb2b26b84a55b0df626f5d02487c02b48ff24"
+      "sha256": "5ca69867d2a7a20d161066ef0efb028f2e4df79589ae242b800e3dd20b922451"
     },
     {
       "path": "data/run-slo.json",
       "size": 3119,
-      "sha256": "143b7692c68bf9a5298a7f169d0ebaabbe4f881379111d6afa4f1048547a6eb4"
+      "sha256": "ffc58db53da6e90b8bd835e73c2f632ab4b1bc35c5ad8b3afe21851a5446c853"
     },
     {
       "path": "data/reports/index.json",
       "size": 38098,
-      "sha256": "1e5785f83d23d3f72adccce731ee348e79f6b2fd907ea3b621954885ca44c33a"
+      "sha256": "431c74cd76c12f3c39d435225cbca497a82b65a1bb4d3fa49dd39a7dca6554b3"
     },
     {
       "path": "data/source-artifacts/index.json",
-      "size": 49945,
-      "sha256": "c9aa5b34c17831c6934a8d3ff4fceaa5573ade870123666f1b9846d9c96ba923"
+      "size": 50594,
+      "sha256": "ba788c230b08ae728f742230435230d6ddb0a8b5d6aa4689e151f342fda6abd4"
     }
   ]
 }
