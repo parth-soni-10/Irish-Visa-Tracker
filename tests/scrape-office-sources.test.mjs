@@ -8,6 +8,7 @@ import {
   DUBLIN_FULL_TABLE_FLOOR,
   fetchArchivedPage,
   fetchDublinViaZenrows,
+  findDublinAjaxUrl,
   ingestIrpQueue,
   ingestOffice,
   parseDublin,
@@ -1449,6 +1450,31 @@ const zenrowsPageHtml = (rows) =>
   `{serverSide:true,ajax:'${ZENROWS_AJAX_URL}'}); });</script>` +
   '</body></html>';
 
+// The live ZenRows page markup: classed body rows, nonce before id and no
+// DataTables info node until the script runs.
+const zenrowsCurrentPageHtml = (rows, ajaxUrl = ZENROWS_AJAX_URL) =>
+  '<html><head><title>Visa Decisions - Immigration Service Delivery</title></head><body>' +
+  '<table data-tp-nonce="abc" id="tablepress-22" class="tablepress tablepress-id-22">' +
+  '<thead><tr class="row-1"><th class="column-1">Application</th><th class="column-2">Decision</th></tr></thead>' +
+  '<tbody class="row-striping">' +
+  rows.slice(0, 10).map(([number, decision]) =>
+    `<tr class="row-2"><td class="column-1">${number}</td><td class="column-2">${decision}</td></tr>`
+  ).join('') +
+  '</tbody></table>' +
+  '<script id="tablepress-datatables-js-after">var DT_TP = {}; jQuery(($)=>{ ' +
+  `DT_TP['22']=new DataTable('#tablepress-22',{serverSide:true,ajax:'${ajaxUrl}'}); });</script>` +
+  '</body></html>';
+
+const zenrowsInlineTableHtml = (rows, className = '') =>
+  '<html><head><title>Visa Decisions - Immigration Service Delivery</title></head><body>' +
+  `<table ${className}id="tablepress-22"><thead><tr class="row-1">` +
+  '<th class="column-1">Application</th><th class="column-2">Decision</th></tr></thead>' +
+  '<tbody class="row-striping">' +
+  rows.map(([number, decision]) =>
+    `<tr class="row-2"><td class="column-1">${number}</td><td class="column-2">${decision}</td></tr>`
+  ).join('') +
+  '</tbody></table></body></html>';
+
 /** Fake ZenRows API that serves the page and slices the TablePress rows. */
 function zenrowsFetchMock({ pageHtml, recordsTotal, rows, credits = 5, calls = [] }) {
   return async (url) => {
@@ -1645,6 +1671,179 @@ test('ZenRows surfaces an API or TablePress refusal with its real message', asyn
     () => fetchDublinViaZenrows(ZENROWS_PAGE_URL, { apiKey: 'k', fetchImpl: missingTokens, log: false }),
     /no TablePress AJAX URL/
   );
+});
+
+test('ZenRows parses the live page markup with classed rows and a single-quoted endpoint', async () => {
+  const rows = zenrowsTableRows(1205);
+  const calls = [];
+  const fetchImpl = zenrowsFetchMock({
+    pageHtml: zenrowsCurrentPageHtml(rows),
+    recordsTotal: rows.length,
+    rows,
+    calls,
+  });
+  const capture = await fetchDublinViaZenrows(ZENROWS_PAGE_URL, {
+    apiKey: 'k',
+    fetchImpl,
+    now: Date.parse('2026-12-23T09:30:00Z'),
+    log: false,
+  });
+
+  assert.equal(calls.length, 2);
+  const tableCall = new URL(calls[1].target);
+  assert.equal(tableCall.searchParams.get('r'), 'fresh-request-token');
+  assert.equal(tableCall.searchParams.get('n'), 'fresh-nonce');
+  assert.equal(capture.rows, 1205);
+  assert.equal(capture.recordsTotal, 1205);
+  assert.equal(parseDublin(capture.html).decisions.length, 1205);
+  assert.deepEqual(parseDublin(capture.html).decisions[0], { number: rows[0][0], decision: rows[0][1] });
+});
+
+test('findDublinAjaxUrl accepts the endpoint in the variants a render can return', () => {
+  assert.equal(findDublinAjaxUrl(zenrowsCurrentPageHtml([['50000000', 'Approved']])), ZENROWS_AJAX_URL);
+  assert.equal(
+    findDublinAjaxUrl('ajax: "https:\\/\\/www.irishimmigration.ie\\/wp-json\\/tablepress\\/v1\\/ssp\\/22?r=a\\u0026n=b"'),
+    'https://www.irishimmigration.ie/wp-json/tablepress/v1/ssp/22?r=a&n=b'
+  );
+  assert.equal(
+    findDublinAjaxUrl("ajax:'https://www.irishimmigration.ie/wp-json/tablepress/v1/ssp/22?r=a&amp;n=b'"),
+    'https://www.irishimmigration.ie/wp-json/tablepress/v1/ssp/22?r=a&n=b'
+  );
+  assert.equal(
+    findDublinAjaxUrl('<script>var x="/wp-json/tablepress/v1/ssp/22?r=a&n=b";</script>'),
+    '/wp-json/tablepress/v1/ssp/22?r=a&n=b'
+  );
+  assert.equal(findDublinAjaxUrl('<html><body>no table</body></html>'), '');
+});
+
+test('ZenRows resolves a relative TablePress endpoint against the page URL', async () => {
+  const rows = zenrowsTableRows(1205);
+  const calls = [];
+  const relative = '/wp-json/tablepress/v1/ssp/22?r=fresh-request-token&n=fresh-nonce';
+  const fetchImpl = async (url) => {
+    const api = new URL(url);
+    const target = api.searchParams.get('url');
+    calls.push(target);
+    if (target === ZENROWS_PAGE_URL) {
+      return { ok: true, status: 200, headers: new Headers({ 'x-request-credits': '5' }), text: async () => zenrowsCurrentPageHtml(rows, relative) };
+    }
+    if (target && target.startsWith(`${new URL(ZENROWS_PAGE_URL).origin}${relative}`)) {
+      return {
+        ok: true,
+        status: 200,
+        headers: new Headers({ 'x-request-credits': '5' }),
+        text: async () => JSON.stringify({ draw: 1, recordsTotal: rows.length, recordsFiltered: rows.length, data: rows }),
+      };
+    }
+    throw new Error(`unexpected ZenRows target: ${target}`);
+  };
+  const capture = await fetchDublinViaZenrows(ZENROWS_PAGE_URL, { apiKey: 'k', fetchImpl, log: false });
+
+  assert.equal(calls.length, 2);
+  assert.match(calls[1], /^https:\/\/example\.test\/wp-json\/tablepress\/v1\/ssp\/22\?r=fresh-request-token&n=fresh-nonce&/);
+  assert.equal(capture.rows, 1205);
+});
+
+test('ZenRows reads a fully inline decisions table when the page has no AJAX URL', async () => {
+  const rows = zenrowsTableRows(1205);
+  const calls = [];
+  const fetchImpl = async (url) => {
+    const api = new URL(url);
+    calls.push(api.searchParams.get('url'));
+    return {
+      ok: true,
+      status: 200,
+      headers: new Headers({ 'x-request-credits': '5' }),
+      text: async () => zenrowsInlineTableHtml(rows),
+    };
+  };
+  const capture = await fetchDublinViaZenrows(ZENROWS_PAGE_URL, {
+    apiKey: 'k',
+    fetchImpl,
+    previousRows: 1200,
+    log: false,
+  });
+
+  assert.equal(calls.length, 1, 'no AJAX request is made when every row is already inline');
+  assert.equal(capture.recordsTotal, 1205);
+  assert.equal(capture.rows, 1205);
+  assert.equal(capture.credits, 5);
+  assert.equal(capture.requests, 1);
+  assert.equal(capture.mode, 'zenrows');
+  assert.equal(parseDublin(capture.html).decisions.length, 1205);
+});
+
+test('ZenRows retries the page once when a render has no usable table endpoint', async () => {
+  const rows = zenrowsTableRows(1205);
+  const calls = [];
+  let pageCalls = 0;
+  const fetchImpl = async (url) => {
+    const api = new URL(url);
+    const target = api.searchParams.get('url');
+    calls.push(target);
+    if (target === ZENROWS_PAGE_URL) {
+      pageCalls += 1;
+      const body = pageCalls === 1
+        ? '<html><head><title>Visa Decisions</title></head><body><table id="tablepress-22"></table></body></html>'
+        : zenrowsCurrentPageHtml(rows);
+      return { ok: true, status: 200, headers: new Headers({ 'x-request-credits': '5' }), text: async () => body };
+    }
+    if (target && target.startsWith(ZENROWS_AJAX_URL)) {
+      return {
+        ok: true,
+        status: 200,
+        headers: new Headers({ 'x-request-credits': '5' }),
+        text: async () => JSON.stringify({ draw: 1, recordsTotal: rows.length, recordsFiltered: rows.length, data: rows }),
+      };
+    }
+    throw new Error(`unexpected ZenRows target: ${target}`);
+  };
+  const capture = await fetchDublinViaZenrows(ZENROWS_PAGE_URL, { apiKey: 'k', fetchImpl, log: false });
+
+  assert.equal(pageCalls, 2, 'the page is requested once more after the unusable render');
+  assert.equal(calls.length, 3);
+  assert.equal(capture.rows, 1205);
+  assert.equal(capture.credits, 15);
+  assert.equal(capture.requests, 3);
+});
+
+test('ZenRows stops after the retry and reports the honest missing-endpoint error', async () => {
+  const calls = [];
+  const fetchImpl = async (url) => {
+    const api = new URL(url);
+    calls.push(api.searchParams.get('url'));
+    return {
+      ok: true,
+      status: 200,
+      headers: new Headers({ 'x-request-credits': '5' }),
+      text: async () => '<html><head><title>Visa Decisions</title></head><body><table id="tablepress-22"></table></body></html>',
+    };
+  };
+  await assert.rejects(
+    () => fetchDublinViaZenrows(ZENROWS_PAGE_URL, { apiKey: 'k', fetchImpl, log: false }),
+    /no TablePress AJAX URL/
+  );
+  assert.equal(calls.length, 2, 'one page request plus one retry, then an honest failure');
+});
+
+test('ZenRows refuses an incomplete inline table even after the page retry', async () => {
+  const rows = zenrowsTableRows(10);
+  const calls = [];
+  const fetchImpl = async (url) => {
+    const api = new URL(url);
+    calls.push(api.searchParams.get('url'));
+    return {
+      ok: true,
+      status: 200,
+      headers: new Headers({ 'x-request-credits': '5' }),
+      text: async () => zenrowsInlineTableHtml(rows),
+    };
+  };
+  await assert.rejects(
+    () => fetchDublinViaZenrows(ZENROWS_PAGE_URL, { apiKey: 'k', fetchImpl, log: false }),
+    /no TablePress AJAX URL.*only 10 rows.*refusing a partial list/
+  );
+  assert.equal(calls.length, 2);
 });
 
 test('Dublin uses ZenRows after the plain fetch and headless browser are challenged', async () => {

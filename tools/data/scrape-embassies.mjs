@@ -1086,10 +1086,31 @@ export function parseDublin(html) {
 }
 
 const ZENROWS_API_URL = 'https://api.zenrows.com/v1/';
-const ZENROWS_DUBLIN_AJAX = /ajax:\s*'([^']*\/wp-json\/tablepress\/v1\/ssp\/22\?[^']+)'/;
 const ZENROWS_PAGE_SIZE = 10_000;
 const ZENROWS_MAX_PAGES = 5;
+const ZENROWS_PAGE_ATTEMPTS = 2;
 const ZENROWS_TIMEOUT_MS = 240_000;
+
+/**
+ * Find the TablePress server-side endpoint in a rendered decisions page.
+ *
+ * The page has used single-quoted inline JavaScript, double-quoted or
+ * JSON-escaped script, HTML-escaped ampersands and relative URLs. Any of them
+ * points at the same endpoint; extract the URL without assuming the quote or
+ * escaping style, then resolve it against the page URL.
+ */
+export function findDublinAjaxUrl(html) {
+  const text = String(html || '')
+    .replace(/\\\//g, '/')
+    .replace(/&amp;|&#0?38;/g, '&')
+    .replace(/\\u0026/gi, '&');
+  const quoted = text.match(/ajax\s*:\s*['"]([^'"]*\/wp-json\/tablepress\/v1\/ssp\/22\?[^'"]+)['"]/i);
+  if (quoted) return quoted[1].trim();
+  const absolute = text.match(/(?:https?:)?\/\/[^'"\s<>]*\/wp-json\/tablepress\/v1\/ssp\/22\?[^'"\s<>]+/i);
+  if (absolute) return absolute[0].trim();
+  const relative = text.match(/\/wp-json\/tablepress\/v1\/ssp\/22\?[^'"\s<>]+/i);
+  return relative ? relative[0].trim() : '';
+}
 /** A full Dublin table carries thousands of rows; below this is a partial read. */
 export const DUBLIN_FULL_TABLE_FLOOR = 1000;
 
@@ -1186,7 +1207,9 @@ export function validateZenrowsDublinRows({
  *   2. that endpoint with a DataTables server-side query for 10,000 rows,
  *      repeated only when the table is larger than one page.
  * The returned JSON rows are written into the page's own decisions table so
- * the existing parser, markers, archive and provenance work unchanged.
+ * the existing parser, markers, archive and provenance work unchanged. A page
+ * without the endpoint is retried once, and a page that carries the complete
+ * table inline is accepted without the second request.
  */
 export async function fetchDublinViaZenrows(pageUrl, options = {}) {
   const apiKey = String(options.apiKey || zenrowsApiKey() || '').trim();
@@ -1219,21 +1242,81 @@ export async function fetchDublinViaZenrows(pageUrl, options = {}) {
     return { text, credits: Number.isFinite(headerCredits) ? headerCredits : null };
   };
 
-  const page = await requestZenrows(pageUrl);
-  const html = page.text;
-  if (isChallengePage(htmlTitle(html), html)) {
-    throw new Error(`ZenRows returned a Cloudflare challenge page for ${pageUrl}`);
+  const pageAttempts = Number(options.pageAttempts) > 0
+    ? Number(options.pageAttempts)
+    : ZENROWS_PAGE_ATTEMPTS;
+  let html = '';
+  let ajaxUrl = '';
+  let inlineRows = null;
+  let pageError = null;
+  let credits = 0;
+  let requests = 0;
+  for (let attempt = 0; attempt < pageAttempts; attempt += 1) {
+    const page = await requestZenrows(pageUrl);
+    requests += 1;
+    if (page.credits != null) credits += page.credits;
+    html = page.text;
+    if (isChallengePage(htmlTitle(html), html)) {
+      pageError = new Error(`ZenRows returned a Cloudflare challenge page for ${pageUrl}`);
+      continue;
+    }
+    const ajaxHref = findDublinAjaxUrl(html);
+    if (ajaxHref) {
+      ajaxUrl = new URL(ajaxHref, pageUrl).href;
+      pageError = null;
+      break;
+    }
+    // A render can return the decisions table inline without the init script
+    // that carries the endpoint. Use it only when the inline rows pass the
+    // same full-table checks; a page of ten is not the table.
+    const inline = parseDublin(html).decisions.map(({ number, decision }) => [number, decision]);
+    if (inline.length) {
+      try {
+        validateZenrowsDublinRows({
+          recordsTotal: inline.length,
+          rows: inline,
+          previousRows: options.previousRows,
+          allowSmallerCapture: options.allowSmallerCapture,
+        });
+        inlineRows = inline;
+        pageError = null;
+        break;
+      } catch (error) {
+        pageError = new Error(
+          'the ZenRows page HTML has no TablePress AJAX URL and its ' +
+            `${inline.length} inline rows are not a full table: ${error.message}`
+        );
+        continue;
+      }
+    }
+    pageError = new Error('the ZenRows page HTML has no TablePress AJAX URL for the Dublin decisions table');
   }
-  const ajaxMatch = html.match(ZENROWS_DUBLIN_AJAX);
-  if (!ajaxMatch) {
-    throw new Error('the ZenRows page HTML has no TablePress AJAX URL for the Dublin decisions table');
+  if (pageError) throw pageError;
+  if (inlineRows) {
+    const parsedFromHtml = parseDublin(html).decisions.length;
+    if (parsedFromHtml !== inlineRows.length) {
+      throw new Error(
+        `ZenRows Dublin table HTML parsed ${parsedFromHtml} rows from ${inlineRows.length} ` +
+          'inline rows; refusing a partial list.'
+      );
+    }
+    log(
+      `dublin zenrows: ${pageUrl} -> ${inlineRows.length} inline rows via ${requests} request(s), ` +
+        `${credits || 'unknown'} credits`
+    );
+    return {
+      html,
+      recordsTotal: inlineRows.length,
+      rows: inlineRows.length,
+      credits,
+      requests,
+      capturedAt,
+      mode: 'zenrows',
+    };
   }
-  const ajaxUrl = ajaxMatch[1].replace(/&amp;/g, '&');
 
   const rows = [];
   let recordsTotal = null;
-  let credits = page.credits ?? 0;
-  let requests = 1;
   for (let pageIndex = 0; pageIndex < maxPages; pageIndex += 1) {
     const separator = ajaxUrl.includes('?') ? '&' : '?';
     const part = await requestZenrows(
