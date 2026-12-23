@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-22T15:10:00.843Z",
-  "attempted_at": "2026-12-22T15:10:00.843Z",
+  "generated_at": "2026-12-23T15:01:24.657Z",
+  "attempted_at": "2026-12-23T15:01:24.657Z",
   "outcome": "success",
   "baseline_missing": [],
   "violations": [],
@@ -10,8 +10,8 @@
   "source_fallbacks": [],
   "content_changes": [
     "new-delhi: sha256",
-    "new-delhi: bytes 499395 -> 501895",
-    "new-delhi: rows 47477 -> 47738",
+    "new-delhi: bytes 499395 -> 503065",
+    "new-delhi: rows 47477 -> 47845",
     "beijing: sha256",
     "beijing: bytes 163406 -> 164324",
     "beijing: rows 14826 -> 14880",
