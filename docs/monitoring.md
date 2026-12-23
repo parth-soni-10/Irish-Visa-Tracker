@@ -164,7 +164,10 @@ uptime job checks:
    Overdue is independent of a successful read: a scraper can read the same old
    file every day, so a stranded data PR still fails the monitor. The monitor
    compares `due_at` with the probe time, not just the build-time `overdue`
-   flag, so a site built before the due date cannot stay green. There is no flat
+   flag, so a site built before the due date cannot stay green. When the
+   payload records `last_attempt_at`, the comparison uses that last scrape run
+   date instead of the probe date: a 06:17 probe cannot call a report overdue
+   before the day's 06:30 scrape has read the source. There is no flat
    maximum age: Beijing is expected to be quiet for weeks while New Delhi is
    checked daily.
 3. `/data/stamp_1g.json` has a verified 1G row within the source's weekly
