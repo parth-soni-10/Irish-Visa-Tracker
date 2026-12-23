@@ -12,20 +12,22 @@ permissions:
 jobs:
   diag:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     steps:
       - name: Check out repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up Node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: package-lock.json
+
+      - name: Install dependencies
+        run: npm ci --ignore-scripts
 
       - name: Probe ZenRows page response
         env:
           ZENROWS_API_KEY: ${{ secrets.ZENROWS_API_KEY }}
         run: node tools/qa/dublin-zenrows-diag.mjs
-
-      - name: Upload page HTML
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: zenrows-page
-          path: zenrows-page.html
-          retention-days: 1
