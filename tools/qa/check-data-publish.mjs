@@ -49,9 +49,9 @@ export const RECORD_PULL_REQUEST_PREFIXES = ['data:', 'permits:'];
 export const DEFAULT_MAX_PR_AGE_HOURS = 12;
 export const DEFAULT_LOOKBACK_DAYS = 7;
 /**
- * The first scheduled scrape of a day starts at 06:30 UTC and a publish takes
- * about an hour. Four hours of grace means a slow but healthy run is never
- * reported as a gap.
+ * The weekday scrape starts at 06:30 UTC with a 06:35 backup, and a publish
+ * takes about an hour. Four hours of grace means a slow but healthy run is
+ * never reported as a gap.
  */
 export const DEFAULT_GRACE_HOURS = 4;
 
@@ -156,7 +156,7 @@ export function settledDueDays({
  *
  * A publish that crosses midnight still belongs to the day it ran, so the span
  * runs to 06:00 UTC of the next day; the next day's first scheduled scrape
- * starts at 06:30, so no commit can belong to two days.
+ * starts at 06:30/06:35, so no commit can belong to two days.
  */
 export function recordCommitWindow(date) {
   const start = Date.parse(`${date}T00:00:00Z`);

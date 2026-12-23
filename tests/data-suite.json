@@ -50,6 +50,7 @@
     "scrape-office-sources.test.mjs",
     "scrape-saved-page-cli.test.mjs",
     "scrape-schedule.test.mjs",
+    "scrape-start-guard.test.mjs",
     "scrape-workflow.test.mjs",
     "scraper-trigger-removed.test.mjs",
     "sitemap-lastmod.test.mjs",

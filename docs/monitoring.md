@@ -208,6 +208,19 @@ after its scrape and a four-hour publish window have passed.
 If the check cannot read GitHub, it fails: a check that cannot see the state
 must not report it as healthy.
 
+## Weekday scrape start guard
+
+`scrape.yml` runs a weekday slot at 06:30 UTC just after the New Delhi window
+closes and a backup at 06:35 UTC. GitHub's schedule has run hours late or not at
+all, so `.github/workflows/scrape-start-guard.yml` runs at 07:00 UTC Monday to
+Friday and checks that a `Scrape Visa Decisions` run was created in the
+06:30-07:00 UTC window (schedule or external dispatch). On a miss it opens one
+`Scrape start guard` issue and fails the workflow run; repeated misses do not
+add another comment while that issue is open. It comments once and closes the
+issue when a later weekday morning starts in the window. This guard is separate
+from the monitor so a missing start is visible by 07:00 UTC, before the 10:35
+UTC official-data publish grace window ends.
+
 ```bash
 node tools/qa/check-data-publish.mjs                    # live state
 node tools/qa/check-data-publish.mjs --now=2026-12-14T18:17:00Z \

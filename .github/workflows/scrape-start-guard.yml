@@ -1,0 +1,41 @@
+name: Scrape start guard
+
+# The New Delhi window closes at 06:30 UTC on weekdays. The scrape schedule has
+# a 06:30 slot and a backup 06:35 slot, but GitHub's scheduled runs have landed
+# hours late (or not at all). This small guard runs at 07:00 UTC on weekdays and
+# checks that a scrape run actually started in the 06:30-07:00 UTC window. It
+# keeps one issue open on a miss, does not comment on it every weekday, and
+# closes it when a later weekday morning starts in the window.
+on:
+  workflow_dispatch: {}
+  schedule:
+    - cron: '0 7 * * 1-5'
+
+permissions:
+  contents: read
+  actions: read
+  issues: write
+
+concurrency:
+  group: scrape-start-guard
+  cancel-in-progress: false
+
+jobs:
+  guard:
+    name: Check the weekday scrape start
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up Node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '22'
+
+      - name: Check that a weekday scrape started by 07:00 UTC
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+        run: node tools/ops/scrape-start-guard.mjs

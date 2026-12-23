@@ -2078,6 +2078,9 @@ test('ZenRows is a last fallback: skipped when the plain read or browser succeed
   assert.equal(browserSummary.capture_mode, 'browser');
   assert.equal(zenrowsCalls, 0);
 
+  // The plain read above stored today's snapshot at the real clock time. Use
+  // the end of today for the mock archive so it is newer whenever the test runs.
+  const today = new Date().toISOString().slice(0, 10);
   const noKeySummary = await ingestOffice('dublin', DUBLIN, {
     ...context(state, '', {}),
     fetchPage: async () => {
@@ -2095,13 +2098,13 @@ test('ZenRows is a last fallback: skipped when the plain read or browser succeed
     },
     fetchArchivedPage: async () => ({
       html: fullDublinTableHtml([...DUBLIN_ROWS, ['99999999', 'Approved']]),
-      capturedAt: '2026-12-23T10:00:00.000Z',
+      capturedAt: `${today}T23:59:59.000Z`,
     }),
   });
   assert.equal(zenrowsCalls, 0, 'no key means no ZenRows request');
   assert.equal(noKeySummary.status, 'official');
-  assert.equal(noKeySummary.report_date, '2026-12-23');
-  assert.match(noKeySummary.note, /Internet Archive capture from 2026-12-23/);
+  assert.equal(noKeySummary.report_date, today);
+  assert.match(noKeySummary.note, new RegExp(`Internet Archive capture from ${today}`));
   assert.equal(noKeySummary.capture_mode, undefined);
 });
 
