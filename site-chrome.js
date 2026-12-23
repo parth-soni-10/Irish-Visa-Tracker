@@ -63,6 +63,11 @@
         : 'Light theme. Switch to dark theme.');
       var label = buttons[i].querySelector('[data-theme-label]');
       if (label) label.textContent = dark ? 'Dark' : 'Light';
+      // The icon matches the current theme: a sun in light mode, a moon in dark.
+      var sun = buttons[i].querySelector('.sitebar-pref-icon-sun');
+      var moon = buttons[i].querySelector('.sitebar-pref-icon-moon');
+      if (sun) sun.toggleAttribute('hidden', dark);
+      if (moon) moon.toggleAttribute('hidden', !dark);
     }
     if (notify) {
       document.dispatchEvent(new CustomEvent('visa:themechange', { detail: { theme: dark ? 'dark' : 'light' } }));

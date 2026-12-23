@@ -3255,13 +3255,30 @@ main.wrap .story-summary {
 }
 
 /* Not-found page keeps the same paper language without pretending to be a
-   content page. */
+   content page. A display-size 404 gives the page its own silhouette; the
+   digits are a label, so the search and links stay the same. */
 .notfound {
   max-width: 760px;
   margin: 0 auto;
-  padding: 80px 24px 48px;
+  padding: clamp(48px, 8vw, 84px) 24px 56px;
 }
 .notfound-code {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  margin: 0;
+}
+.notfound-digits {
+  color: var(--bp-ink);
+  font-family: var(--bp-font-display);
+  font-size: clamp(4rem, 12vw, 7.5rem);
+  font-weight: 600;
+  letter-spacing: -0.04em;
+  line-height: 0.85;
+  font-variant-numeric: tabular-nums;
+}
+.notfound-kicker {
   color: var(--bp-accent);
   font-family: var(--bp-font-mono);
   font-size: 11px;
@@ -3270,18 +3287,28 @@ main.wrap .story-summary {
 }
 .notfound h1 {
   max-width: 18ch;
-  margin: 12px 0 0;
+  margin: 20px 0 0;
   color: var(--bp-ink);
   font-family: var(--bp-font-display);
-  font-size: clamp(2.5rem, 6vw, 4rem);
+  font-size: clamp(2rem, 4.6vw, 3rem);
   font-weight: 600;
   letter-spacing: -0.02em;
-  line-height: 1;
+  line-height: 1.04;
 }
 .notfound p {
   margin: 18px 0 0;
   color: var(--bp-ink-soft);
   font-size: 16px;
+}
+.notfound-search {
+  margin-top: 28px;
+}
+.notfound-search label {
+  display: block;
+  margin-bottom: 8px;
+  color: var(--bp-ink);
+  font-size: 14px;
+  font-weight: 600;
 }
 .notfound-search-row {
   display: flex;
@@ -3313,22 +3340,30 @@ main.wrap .story-summary {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
-  margin-top: 26px;
+  margin-top: 28px;
 }
 .notfound-links a {
-  padding: 8px 11px;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 10px 14px;
   border: 1px solid var(--bp-rule);
   border-radius: 0;
   background: transparent;
   color: var(--bp-ink);
-  font-family: var(--bp-font-mono);
-  font-size: 10.5px;
+  font-family: var(--bp-font-body);
+  font-size: 13px;
+  font-weight: 500;
   text-decoration: none;
-  text-transform: uppercase;
 }
 .notfound-links a:hover {
   border-color: var(--bp-ink);
   background: var(--bp-wash);
+}
+@media (max-width: 480px) {
+  .notfound-search-row { flex-wrap: wrap; }
+  .notfound-search-row input { flex: 1 1 100%; }
+  .notfound-search-row button { min-height: 44px; }
 }
 
 /* --------------------------------------------------------------------------
@@ -4897,8 +4932,10 @@ body #visa-dash .site-freshness {
   }
   .mobile-tabbar a {
     display: flex;
+    flex-direction: column;
     align-items: center;
     justify-content: center;
+    gap: 2px;
     min-height: 56px;
     padding: 6px 2px;
     color: var(--bp-ink-soft);

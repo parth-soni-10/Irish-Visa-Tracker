@@ -714,11 +714,6 @@
             box-shadow: 0 4px 14px rgba(4, 120, 87, 0.4);
         }
         #visa-dash .btn:active { transform: scale(0.97); }
-        /* The dark palette raises --green-deep to emerald-500 so accent text
-           stays readable on the dark shell; as a button fill with white text
-           that is only 2.5:1. Keep the darker fill for filled buttons. */
-        html[data-theme="dark"] #visa-dash .btn { background: #047857; }
-        html[data-theme="dark"] #visa-dash .btn:hover { background: #065f46; }
         #visa-dash .btn:disabled {
             opacity: .5;
             cursor: default;
@@ -4587,4 +4582,13 @@ a:focus-visible {
   height: 18px;
   flex: 0 0 18px;
   vertical-align: -0.2em;
+}
+
+/* On phones and tablets the bottom bar holds the last 56px of the viewport, so
+   the tracker's scroll-to-top control sits above it instead of across a link. */
+@media (max-width: 960px) {
+  #visa-dash .scroll-top-btn {
+    bottom: calc(56px + 18px + env(safe-area-inset-bottom));
+    right: 16px;
+  }
 }
