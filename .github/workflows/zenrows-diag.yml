@@ -24,7 +24,7 @@ jobs:
 
       - name: Upload page HTML
         if: always()
-        uses: actions/upload-artifact@ea165f8d65e6b75b540449e92b4886f43607fa02 # v4
+        uses: actions/upload-artifact@v4
         with:
           name: zenrows-page
           path: zenrows-page.html
