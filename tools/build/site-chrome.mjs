@@ -244,11 +244,25 @@ function prefRows(indent) {
     `${indent}<div class="sitebar-pref-row">`,
     `${indent}  <span class="sitebar-pref-label">Theme</span>`,
     `${indent}  <button class="sitebar-pref-button" type="button" data-theme-toggle aria-pressed="false">`,
+    `${indent}    <svg class="sitebar-pref-icon sitebar-pref-icon-sun" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>`,
+    `${indent}    <svg class="sitebar-pref-icon sitebar-pref-icon-moon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" hidden><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>`,
     `${indent}    <span data-theme-label>Light</span>`,
     `${indent}  </button>`,
     `${indent}</div>`,
   ];
 }
+
+/** One line icon for a bottom-bar journey link. Decorative; the label names the link. */
+function tabIcon(paths) {
+  return `<svg class="tabbar-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${paths}</svg>`;
+}
+
+const TAB_ICONS = {
+  '/': '<path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M9.5 21v-6h5v6"/>',
+  '/#offices': '<path d="M3 21h18"/><path d="M5 21V4h9v17"/><path d="M14 9h5v12"/><path d="M8 8h3M8 12h3M8 16h3"/>',
+  '/check': '<circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/>',
+  '/help': '<circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 4 2c-.8.6-1.5 1.2-1.5 2.3"/><path d="M12 17h.01"/>',
+};
 
 /**
  * The header body, unindented. `render()` applies the page's indentation so a
@@ -300,10 +314,10 @@ function headerLines(page) {
     '</header>',
     `${stampMarkup(stamp)}`,
     '<nav class="mobile-tabbar" aria-label="Main">',
-    `  <a href="/"${tab === '/' ? ' aria-current="page"' : ''}>Latest</a>`,
-    `  <a href="/#offices"${tab === '/#offices' ? ' aria-current="page"' : ''}>Offices</a>`,
-    `  <a href="/check"${tab === '/check' ? ' aria-current="page"' : ''}>Check case</a>`,
-    `  <a href="/help"${tab === '/help' ? ' aria-current="page"' : ''}>Help</a>`,
+    `  <a href="/"${tab === '/' ? ' aria-current="page"' : ''}>${tabIcon(TAB_ICONS['/'])}<span>Latest</span></a>`,
+    `  <a href="/#offices"${tab === '/#offices' ? ' aria-current="page"' : ''}>${tabIcon(TAB_ICONS['/#offices'])}<span>Offices</span></a>`,
+    `  <a href="/check"${tab === '/check' ? ' aria-current="page"' : ''}>${tabIcon(TAB_ICONS['/check'])}<span>Check case</span></a>`,
+    `  <a href="/help"${tab === '/help' ? ' aria-current="page"' : ''}>${tabIcon(TAB_ICONS['/help'])}<span>Help</span></a>`,
     '</nav>',
     HEADER_END,
   ];
