@@ -111,6 +111,49 @@ test('an overdue report fails freshness even after a successful source read', ()
   assert.deepEqual(staleOffices({ offices: [lateRead] }, now).map((office) => office.slug), ['new-delhi']);
 });
 
+test('an overdue report waits for the day\'s scrape before it fails', () => {
+  // The 23 December 2026 06:17 probe: the 22 December New Delhi file was not on
+  // the page during any 22 December scrape and had arrived overnight. The last
+  // scrape attempt is still 22 December, so the probe must not call the
+  // 21 December report overdue before the day's scrape has run.
+  const waiting = {
+    slug: 'new-delhi',
+    name: 'New Delhi',
+    report_date: '2026-12-21',
+    due_at: '2026-12-22',
+    overdue: true,
+    publication_status: 'overdue',
+    last_success_at: '2026-12-22T08:46:33.767Z',
+    last_attempt_at: '2026-12-22T15:39:26.900Z',
+    cadence_days: 3,
+  };
+  const beforeScrape = Date.parse('2026-12-23T06:17:00Z');
+  assert.equal(officePublicationOverdue(waiting, beforeScrape), false);
+  assert.deepEqual(staleOffices({ offices: [waiting] }, beforeScrape), []);
+
+  // Once the 23 December scrape has run and still found no newer report, the
+  // same record is really overdue and the monitor fails as before.
+  const afterScrape = { ...waiting, last_attempt_at: '2026-12-23T08:49:16.874Z' };
+  const later = Date.parse('2026-12-23T12:17:00Z');
+  assert.equal(officePublicationOverdue(afterScrape, later), true);
+  assert.deepEqual(staleOffices({ offices: [afterScrape] }, later).map((office) => office.slug), ['new-delhi']);
+
+  // The scrape found the 22 December file: the due date moved to 24 December.
+  const ingested = {
+    ...afterScrape,
+    report_date: '2026-12-22',
+    due_at: '2026-12-24',
+    overdue: false,
+    publication_status: 'published',
+  };
+  assert.equal(officePublicationOverdue(ingested, later), false);
+
+  // A report that was already overdue at the last scrape still fails at once;
+  // only a report that became overdue since that scrape waits.
+  const alreadyOverdue = { ...waiting, due_at: '2026-12-15' };
+  assert.equal(officePublicationOverdue(alreadyOverdue, beforeScrape), true);
+});
+
 test('Stamp 1G tolerates the weekly gap between source updates', () => {
   const rows = [
     { run_date: '2026-11-30', category: '1G', processing_date: '2026-10-03', lag_days: 58 },

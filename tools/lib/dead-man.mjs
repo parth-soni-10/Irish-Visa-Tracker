@@ -72,7 +72,17 @@ export function officePublicationOverdue(office, now = Date.now()) {
 
   const dueAt = isoDate(office.due_at);
   const today = new Date(now).toISOString().slice(0, 10);
-  if (dueAt && today && dueAt < today) return true;
+  // The freshness payload is written by the last scrape run. Before the next
+  // run finishes, the probe still holds yesterday's report_date, so comparing
+  // due_at with the probe date can call a report overdue before the day's
+  // scrape has read the source. When the payload records its last attempt,
+  // judge overdue against that scrape date instead.
+  const lastAttempt = isoDate(office.last_attempt_at);
+  const judgedDay = lastAttempt || today;
+  if (dueAt && judgedDay && dueAt < judgedDay) return true;
+  // The last scrape ran on or before the due date: its own overdue flags come
+  // from that same run and cannot be newer than the check it performed.
+  if (lastAttempt && dueAt) return false;
   if (office.publication_status === 'overdue') return true;
   // The canonical status is authoritative when present; the raw bool is only
   // for older freshness payloads that predate publication_status.
