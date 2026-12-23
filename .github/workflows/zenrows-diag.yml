@@ -1,0 +1,28 @@
+name: ZenRows Dublin diagnostic
+
+on:
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+jobs:
+  diag:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Probe ZenRows page response
+        env:
+          ZENROWS_API_KEY: ${{ secrets.ZENROWS_API_KEY }}
+        run: node tools/qa/dublin-zenrows-diag.mjs
+
+      - name: Upload page HTML
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65e6b75b540449e92b4886f43607fa02 # v4
+        with:
+          name: zenrows-page
+          path: zenrows-page.html
+          retention-days: 1
