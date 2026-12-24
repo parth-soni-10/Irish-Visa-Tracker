@@ -1,13 +1,13 @@
 {
-  "generated_at": "2026-12-24T08:49:49.876Z",
+  "generated_at": "2026-12-24T14:18:24.919Z",
   "source": "data/data_manifest.json + data/embassy-*.json + the monthly aggregator",
   "overall": {
     "offices": 6,
-    "decisions": 69194,
-    "approved": 56212,
-    "refused": 12982,
-    "approval_rate": 81.2,
-    "statement": "The latest files from 6 offices contain 69,194 decisions: 56,212 approved and 12,982 refused (81.2% approved)."
+    "decisions": 69219,
+    "approved": 56247,
+    "refused": 12972,
+    "approval_rate": 81.3,
+    "statement": "The latest files from 6 offices contain 69,219 decisions: 56,247 approved and 12,972 refused (81.3% approved)."
   },
   "offices": [
     {
@@ -65,15 +65,15 @@
     {
       "office": "ankara",
       "name": "Ankara",
-      "report_date": "2026-12-13",
-      "decisions": 110,
-      "approved": 88,
-      "refused": 22,
-      "approval_rate": 80,
+      "report_date": "2026-12-20",
+      "decisions": 135,
+      "approved": 123,
+      "refused": 12,
+      "approval_rate": 91.1,
       "source_url": "https://www.ireland.ie/en/turkiye/ankara/services/visas/weekly-decision-report/",
-      "source_file": "https://www.ireland.ie/5453/Ankara_Visa_Decisions_05_December_2026_to_13_December_2026.pdf",
-      "checksum": "ee54da3e443eac9f",
-      "statement": "Ankara published 110 decisions dated 2026-12-13: 88 approved and 22 refused (80.0% approved). Source: https://www.ireland.ie/5453/Ankara_Visa_Decisions_05_December_2026_to_13_December_2026.pdf."
+      "source_file": "https://www.ireland.ie/5472/Ankara_Visa_Decisions_12_December_2026_to_20_December_2026.pdf",
+      "checksum": "b3fe6f842b1d53d9",
+      "statement": "Ankara published 135 decisions dated 2026-12-20: 123 approved and 12 refused (91.1% approved). Source: https://www.ireland.ie/5472/Ankara_Visa_Decisions_12_December_2026_to_20_December_2026.pdf."
     },
     {
       "office": "dublin",
@@ -92,11 +92,11 @@
   "monthly": {
     "month": "2026-12",
     "label": "December 2026",
-    "total": 1666,
-    "approved": 961,
-    "refused": 705,
-    "approval_rate": 57.7,
-    "statement": "December 2026 has 1,666 dated decisions in the published files: 961 approved and 705 refused (57.7% approved)."
+    "total": 1801,
+    "approved": 1084,
+    "refused": 717,
+    "approval_rate": 60.2,
+    "statement": "December 2026 has 1,801 dated decisions in the published files: 1,084 approved and 717 refused (60.2% approved)."
   },
   "disclaimer": "Each statement is a restatement of the cited file. It is not a prediction and not legal advice."
 }
