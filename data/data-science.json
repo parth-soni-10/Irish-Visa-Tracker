@@ -1,92 +1,92 @@
 {
-  "generated_at": "2026-12-24T08:49:50.347Z",
+  "generated_at": "2026-12-24T14:24:53.953Z",
   "sources": {
     "volume": "dated rows in the official decision files",
     "survival": "community wait-time submissions (application date and decision date)",
     "excluded": "No synthetic training set ships; the published numbers use dated rows only"
   },
   "seasonality": {
-    "samples": 8494,
+    "samples": 8629,
     "status": "ok",
     "months": [
       {
         "month": "2026-01",
         "decisions": 270,
         "per_day": 8.71,
-        "index": 37.4
+        "index": 36.8
       },
       {
         "month": "2026-02",
         "decisions": 131,
         "per_day": 4.68,
-        "index": 20.1
+        "index": 19.8
       },
       {
         "month": "2026-03",
         "decisions": 146,
         "per_day": 4.71,
-        "index": 20.2
+        "index": 19.9
       },
       {
         "month": "2026-04",
         "decisions": 384,
         "per_day": 12.8,
-        "index": 55
+        "index": 54.1
       },
       {
         "month": "2026-05",
         "decisions": 366,
         "per_day": 11.81,
-        "index": 50.7
+        "index": 50
       },
       {
         "month": "2026-06",
         "decisions": 99,
         "per_day": 3.3,
-        "index": 14.2
+        "index": 14
       },
       {
         "month": "2026-07",
         "decisions": 180,
         "per_day": 5.81,
-        "index": 25
+        "index": 24.6
       },
       {
         "month": "2026-08",
         "decisions": 313,
         "per_day": 10.1,
-        "index": 43.4
+        "index": 42.7
       },
       {
         "month": "2026-09",
         "decisions": 1158,
         "per_day": 38.6,
-        "index": 165.9
+        "index": 163.3
       },
       {
         "month": "2026-10",
         "decisions": 1814,
         "per_day": 58.52,
-        "index": 251.5
+        "index": 247.5
       },
       {
         "month": "2026-11",
         "decisions": 1967,
         "per_day": 65.57,
-        "index": 281.8
+        "index": 277.4
       },
       {
         "month": "2026-12",
-        "decisions": 1666,
-        "per_day": 53.74,
-        "index": 230.9
+        "decisions": 1801,
+        "per_day": 58.1,
+        "index": 245.8
       }
     ],
     "weekdays": [
       {
         "weekday": "Sunday",
-        "decisions": 4342,
-        "share": 51.1
+        "decisions": 4477,
+        "share": 51.9
       },
       {
         "weekday": "Monday",
@@ -111,17 +111,17 @@
       {
         "weekday": "Friday",
         "decisions": 3644,
-        "share": 42.9
+        "share": 42.2
       },
       {
         "weekday": "Saturday",
         "decisions": 295,
-        "share": 3.5
+        "share": 3.4
       }
     ]
   },
   "change_points": {
-    "samples": 52,
+    "samples": 53,
     "points": [
       {
         "date": "2026-08-23",
