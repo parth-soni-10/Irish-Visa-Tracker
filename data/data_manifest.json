@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-24T08:49:42.375Z",
+  "generated_at": "2026-12-24T14:18:17.817Z",
   "offices": [
     {
       "slug": "new-delhi",
@@ -23,8 +23,8 @@
       ],
       "approved": 39982,
       "refused": 7943,
-      "corrections": 2,
-      "added": 80
+      "corrections": 0,
+      "added": 0
     },
     {
       "slug": "beijing",
@@ -138,7 +138,7 @@
       "approved": 151,
       "refused": 62,
       "corrections": 0,
-      "added": 213
+      "added": 0
     },
     {
       "slug": "abuja",
@@ -289,17 +289,21 @@
       "slug": "ankara",
       "name": "Ankara",
       "source_url": "https://www.ireland.ie/en/turkiye/ankara/services/visas/weekly-decision-report/",
-      "source_file": "https://www.ireland.ie/5453/Ankara_Visa_Decisions_05_December_2026_to_13_December_2026.pdf",
+      "source_file": "https://www.ireland.ie/5472/Ankara_Visa_Decisions_12_December_2026_to_20_December_2026.pdf",
       "source_name": "Embassy of Ireland, Ankara",
-      "report_date": "2026-12-13",
-      "as_of": "2026-12-16",
-      "fetched_at": "2026-12-16T08:46:21.763Z",
+      "report_date": "2026-12-20",
+      "as_of": "2026-12-24",
+      "fetched_at": "2026-12-24T14:15:46.179Z",
       "status": "official",
       "note": "Scanned PDF extracted with poppler+tesseract at 300 DPI (4 pages, mean confidence 96.5).",
-      "decisions": 110,
-      "archive_decisions": 1422,
-      "historical_decisions": 1312,
+      "decisions": 135,
+      "archive_decisions": 1557,
+      "historical_decisions": 1422,
       "archive_reports": [
+        {
+          "report_date": "2026-12-20",
+          "decisions": 135
+        },
         {
           "report_date": "2026-12-13",
           "decisions": 110
@@ -337,10 +341,10 @@
           "decisions": 167
         }
       ],
-      "approved": 88,
-      "refused": 22,
+      "approved": 123,
+      "refused": 12,
       "corrections": 0,
-      "added": 0
+      "added": 135
     },
     {
       "slug": "dublin",
@@ -350,9 +354,9 @@
       "source_name": "Immigration Service Delivery, Dublin Visa Office",
       "report_date": "2026-12-22",
       "as_of": "2026-12-24",
-      "fetched_at": "2026-12-24T08:48:41.197Z",
+      "fetched_at": "2026-12-24T14:17:45.373Z",
       "status": "official",
-      "note": "ZenRows full-table read of https://www.irishimmigration.ie/visa-decisions/ (5805 rows, 10 credits), captured 2026-12-24T08:48:41.197Z; the plain HTTP fetch was challenged (HTTP 403 for https://www.irishimmigration.ie/visa-decisions/?_cb=1798102014260); headless Chromium failed (HTTP 403 Cloudflare challenge for https://www.irishimmigration.ie/visa-decisions/ (cf-mitigated: challenge); the challenge did not clear in 90s.).",
+      "note": "ZenRows full-table read of https://www.irishimmigration.ie/visa-decisions/ (5805 rows, 10 credits), captured 2026-12-24T14:17:45.373Z; the plain HTTP fetch was challenged (HTTP 403 for https://www.irishimmigration.ie/visa-decisions/?_cb=1798121758115); headless Chromium failed (HTTP 403 Cloudflare challenge for https://www.irishimmigration.ie/visa-decisions/ (cf-mitigated: challenge); the challenge did not clear in 90s.).",
       "capture_mode": "zenrows",
       "decisions": 5805,
       "archive_decisions": 7977,
