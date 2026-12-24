@@ -4830,7 +4830,7 @@
                     '<span class="tracker-row-copy"><span class="tracker-title">' + title + '</span>' +
                     '<span class="tracker-desc">' + desc + '</span></span>' +
                     '<span class="tracker-row-meta"><span class="tracker-meta" id="' + metaId + '" aria-live="polite">' + meta + '</span>' +
-                    '<span class="tracker-cta">Open →</span></span></button>';
+                    '<span class="tracker-cta">Open</span></span></button>';
             }
 
             // ===== Landing-page sections =====
@@ -5058,7 +5058,6 @@ async function renderLandingPage() {
                 var sectionsHTML =
                     '<section class="case-watch" id="case-watch" aria-labelledby="case-watch-title">' +
                     '<div class="case-watch-intro">' +
-                    '<p class="case-watch-kicker">Your application</p>' +
                     '<h2 id="case-watch-title" tabindex="-1">Watch my application</h2>' +
                     '<p class="case-watch-lede">Save your number, office, visa type and posting date. This browser checks the office\u2019s published average for your visa type and tells you what changed.</p>' +
                     '</div>' +

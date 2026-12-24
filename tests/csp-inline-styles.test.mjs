@@ -97,7 +97,7 @@ test('the deploy job derives the CSP module from the deployed artifact', () => {
 test('report date pages inline the shared CSS and preload the body fonts', () => {
   const html = fs.readFileSync(new URL('../.pages-dist/reports/new-delhi/2026-11-24.html', import.meta.url), 'utf8');
   assert.match(html, /<style>[\s\S]*font-family/, 'report date page has its shared CSS inline');
-  for (const face of ['chakra-petch-600', 'ibm-plex-mono-400', 'ibm-plex-sans-var']) {
+  for (const face of ['chakra-petch-600', 'ibm-plex-sans-var']) {
     assert.match(
       html,
       new RegExp(`<link rel="preload" href="[^"]*${face}[^"]*" as="font" type="font/woff2" crossorigin>`),

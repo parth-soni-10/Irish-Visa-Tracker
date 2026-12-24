@@ -577,8 +577,7 @@ const refusalFor = (office) => refusalFigure({
  */
 function refusalBlock(office) {
   const r = refusalFor(office);
-  return `<section class="office-refusal" aria-labelledby="${office.slug}-refusal-title">
-      <h2 id="${office.slug}-refusal-title">Refusal rate in the newest ${office.name} list</h2>
+  return `<section class="office-refusal" aria-label="Refusal rate in the newest ${office.name} list">
       <div class="status-grid">
         <div class="status-card"><span class="status-kicker">Refusal rate</span><strong data-office="refusal-rate">${r.rateText}</strong><span>of published decisions</span></div>
         <div class="status-card"><span class="status-kicker">Decisions</span><strong data-office="decisions">${r.total.toLocaleString('en-IE')}</strong><span>in the latest list</span></div>

@@ -116,8 +116,11 @@ test('every dated page exists, is reachable by a real link, and carries noindex,
   // (/reports/dublin/2026-12-22) and its decision view
   // (/decisions/2026-12-22) take the count from 141 to 143. The 22 December
   // 2026 New Delhi report (/reports/new-delhi/2026-12-22) takes the count from
-  // 143 to 144.
-  assert.equal(pages.length, 144, 'dated page file count');
+  // 143 to 144. The 23 and 24 December 2026 decision views
+  // (/decisions/2026-12-23, /decisions/2026-12-24), the 23 December New Delhi
+  // report (/reports/new-delhi/2026-12-23) and the 24 December Abu Dhabi
+  // report (/reports/abu-dhabi/2026-12-24) take the count from 144 to 148.
+  assert.equal(pages.length, 148, 'dated page file count');
   assert.ok(fs.existsSync(DIST), 'run npm run build first');
   for (const [route, relative] of pages) {
     const html = read(relative);
