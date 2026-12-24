@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-24T17:24:14.624Z",
+  "generated_at": "2026-12-24T22:11:56.784Z",
   "as_of": "2026-12-24",
   "streams": [
     {
@@ -11,13 +11,13 @@
       "expected_runs_per_day": 7,
       "last_success_at": "2026-12-15T04:01:50.000Z",
       "last_verified_at": "2026-12-15T04:01:50.000Z",
-      "last_attempt_at": "2026-12-24T17:24:14.624Z",
+      "last_attempt_at": "2026-12-24T22:11:56.784Z",
       "next_due_at": "2026-12-22T04:01:50.000Z",
       "age_days": 10,
       "stale": true,
       "failure_reason": "no successful observation for 10 days",
       "last_outcome": "skipped",
-      "last_reason": "the live page answered HTTP 403 Cloudflare challenge and the Internet Archive has no capture of it. Nothing was written; check the page manually: https://www.irishimmigration.ie/registering-your-immigration-permission/how-to-renew-your-current-permission/renewing-your-registration-permission-if-you-live-in-the-republic-of-ireland/ (9 consecutive day(s) without a verified read)",
+      "last_reason": "the live page answered HTTP 403 Cloudflare challenge; the Internet Archive's Save Page Now job spn2-a2a1a26b37a4a6595e02b92436930298382b719c failed (error:no-request; The target server blocks access to https://www.irishimmigration.ie/registering-your-immigration-permission/how-to-renew-your-current-permission/renewing-your-registration-permission-if-you-live-in-the-republic-of-ireland/. (HTTP status=403)). Nothing was written; check the page manually: https://www.irishimmigration.ie/registering-your-immigration-permission/how-to-renew-your-current-permission/renewing-your-registration-permission-if-you-live-in-the-republic-of-ireland/ (9 consecutive day(s) without a verified read)",
       "last_actor": "parth-soni-10",
       "source": "irishimmigration.ie",
       "workflow": "track_1g.yml",
@@ -39,7 +39,7 @@
       "last_verified_at": "2026-12-24T08:55:46.000Z",
       "last_attempt_at": "2026-12-24T08:55:56.554Z",
       "next_due_at": "2026-12-25T08:55:56.554Z",
-      "age_days": 0,
+      "age_days": 1,
       "stale": false,
       "failure_reason": "",
       "last_outcome": "success",
