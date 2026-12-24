@@ -1224,6 +1224,46 @@
       "schema_version": 1,
       "file": "source-artifacts/dublin/20261223T141600Z-c716ead4613e4b29e3948de684373a4a4adf25599a944ebda267b88021dd4d0a.html",
       "first_seen_at": "2026-12-23T14:16:00.450Z"
+    },
+    {
+      "office": "new-delhi",
+      "sha256": "1c6fcff8709e3c171690c6d7878d8f4fe4643521734b11fc0560ae3ed0ff0fca",
+      "bytes": 503744,
+      "content_type": "application/vnd.oasis.opendocument.spreadsheet",
+      "url": "https://www.ireland.ie/5470/20261223_NDVO_Visa_Decisions.ods",
+      "fetched_at": "2026-12-24T08:46:21Z",
+      "report_date": "2026-12-23",
+      "source_checksum": "25d7e4a5e1ed018c",
+      "file": "source-artifacts/new-delhi/20261224T084621Z-1c6fcff8709e3c171690c6d7878d8f4fe4643521734b11fc0560ae3ed0ff0fca.ods",
+      "first_seen_at": "2026-12-24T08:46:21Z"
+    },
+    {
+      "office": "abu-dhabi",
+      "sha256": "82f567b249dbb2e6311c65f58282fb4dbd6631d66019447e6c4afcbc0de0b7ad",
+      "bytes": 110021,
+      "content_type": "application/pdf",
+      "url": "https://www.ireland.ie/5471/21_Dec_2026_to_24_Dec_2026.pdf",
+      "fetched_at": "2026-12-24T08:46:40.193Z",
+      "report_date": "2026-12-24",
+      "source_checksum": "d4aa301ed960c423",
+      "parser_version": "scrape-embassies-2026-12-01",
+      "schema_version": 1,
+      "file": "source-artifacts/abu-dhabi/20261224T084640Z-82f567b249dbb2e6311c65f58282fb4dbd6631d66019447e6c4afcbc0de0b7ad.pdf",
+      "first_seen_at": "2026-12-24T08:46:40.193Z"
+    },
+    {
+      "office": "dublin",
+      "sha256": "208fa2fdc09488779ae6a5fd46cc105aacb225ecaf35d9cb8dd384030f4661a8",
+      "bytes": 2074936,
+      "content_type": "text/html; charset=utf-8",
+      "url": "https://www.irishimmigration.ie/visa-decisions/",
+      "fetched_at": "2026-12-24T08:48:41.197Z",
+      "report_date": "2026-12-22",
+      "source_checksum": "9e4023715cced164",
+      "parser_version": "scrape-embassies-2026-12-01",
+      "schema_version": 1,
+      "file": "source-artifacts/dublin/20261224T084841Z-208fa2fdc09488779ae6a5fd46cc105aacb225ecaf35d9cb8dd384030f4661a8.html",
+      "first_seen_at": "2026-12-24T08:48:41.197Z"
     }
   ]
 }
