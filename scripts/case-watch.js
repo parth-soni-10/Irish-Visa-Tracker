@@ -463,7 +463,7 @@
     box.innerHTML =
       '<div class="case-watch-saved">' +
         '<div class="case-watch-top">' +
-          '<div><p class="case-watch-kicker">Watching</p>' +
+          '<div>' +
           '<h3>' + esc(name) + ' &middot; application ending ' + esc(normalizeNumber(item.number).slice(-4)) + '</h3></div>' +
           '<div class="case-watch-top-actions">' +
             '<button type="button" class="case-watch-edit" id="case-watch-edit">Edit</button>' +

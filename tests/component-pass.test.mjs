@@ -57,7 +57,7 @@ test('the 404 page has display digits, a labelled search and readable links', ()
   assert.ok(fs.existsSync(DIST), 'run npm run build first');
   const html = readDist('404.html');
   assert.match(html, /<span class="notfound-digits" aria-hidden="true">404<\/span>/);
-  assert.match(html, /<span class="notfound-kicker">Nothing at this address<\/span>/);
+  assert.doesNotMatch(html, /notfound-kicker/, 'the 404 page has no eyebrow above its heading');
   assert.match(html, /<form class="notfound-search" action="\/" method="get" role="search">/);
   assert.match(html, /name="q"/);
   assert.match(html, /name="tracker" value="visa"/);
