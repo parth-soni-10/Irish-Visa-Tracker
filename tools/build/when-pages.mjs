@@ -48,24 +48,24 @@ const VISA_OPTIONS = ruleSandbox.window.EstimateRule.visaTypes();
 
 const COPY = {
   'new-delhi': {
-    lede: 'New Delhi publishes usual processing times for each visa category. This page shows the official Visit time, the records the tracker holds, the decisions the office actually published in its latest files, and the window for the date you sent your documents. It does not promise a decision date.',
+    lede: 'New Delhi publishes usual processing times for each visa category. See the official Visit time, the newest published decisions, and the window for the date you sent your documents. It does not promise a decision date.',
     publishedDate: '2026-09-17',
     publishedNote: 'The New Delhi timeframes table is dated 17 September 2026. The office page was updated on 5 November 2026.',
   },
   beijing: {
-    lede: 'Beijing publishes its usual processing time in working days. This page shows the official Visit time, the records the tracker holds, the decisions the office actually published in its latest files, and the window for the date you sent your documents.',
+    lede: 'Beijing publishes its usual processing time in working days. See the official Visit time, the newest published decisions, and the window for the date you sent your documents.',
   },
   'abu-dhabi': {
-    lede: 'Abu Dhabi publishes a usual processing time for a Tourist visa in its weekly decision reports. This page shows that figure, the records the tracker holds, the decisions the office published in the last four weeks, and the window for the date you sent your documents.',
+    lede: 'Abu Dhabi publishes a usual processing time for a Tourist visa in its weekly reports. See that figure, the decisions published in the last four weeks, and the window for the date you sent your documents.',
   },
   abuja: {
-    lede: 'Abuja publishes weekly decisions but no current average processing time. This page says that plainly. It shows how many decisions the office actually published in the last four weeks, and it does not invent a window.',
+    lede: 'Abuja publishes weekly decisions but no average processing time. This page shows how many decisions the office published in the last four weeks. It does not invent a window.',
   },
   ankara: {
-    lede: 'Ankara publishes usual processing times for each category in its weekly reports. This page shows the official Visit time, the records the tracker holds, the decisions the office published in the last four weeks, and the window for the date you sent your documents.',
+    lede: 'Ankara publishes usual processing times for each category in its weekly reports. See the official Visit time, the decisions published in the last four weeks, and the window for the date you sent your documents.',
   },
   dublin: {
-    lede: 'Dublin publishes queue dates and a Tuesday decision list, not an average processing time in weeks. This page says that plainly, shows the newest Tuesday output, and does not make up a window.',
+    lede: 'Dublin publishes queue dates and a Tuesday decision list, not an average in weeks. This page shows the newest Tuesday output. It does not make up a window.',
   },
 };
 
@@ -216,7 +216,7 @@ function officialSection(slug, office) {
       <h2 id="official-title">The official published time</h2>
       <p class="when-figure">${esc(office.reference.text)}<span> for a ${esc(office.reference.category)} visa</span></p>
       <p>Published on the office’s own page on <time datetime="${esc(sourceDate)}">${longDate(sourceDate)}</time>. Source: ${sourceLink}.</p>
-      <p class="small-note">This is the usual processing time, not a guarantee. The window below uses this same ${esc(office.reference.category.toLowerCase())} row as the home watch panel. Pick another visa type and the page uses that type's own published words when the office lists them; if they name no range, it says plainly that no window is shown. Other categories are listed further down.</p>
+      <p class="small-note">This is the usual processing time, not a guarantee. Pick another visa type to see its own published time. Other categories are listed further down.</p>
       ${publishedNote}
       ${conversion}
     </section>`;
@@ -229,9 +229,10 @@ function communitySection(slug, office) {
         <h2>What people shared</h2>
         <button type="button" class="when-community-retry" data-community-retry disabled>Checking…</button>
       </div>
-      <p class="small-note">Anonymous community shares, separate from the official time above. The page never adds or averages the two.</p>
+      <p class="small-note">Anonymous shares from applicants. They are not the official time.</p>
       <div class="when-community-body" data-community-body aria-live="polite" aria-busy="true">
-        <p>Checking what people shared…</p>
+        <p class="visually-hidden" role="status">Checking what people shared…</p>
+        <div class="skel-wrap" aria-hidden="true"><div class="skel skel-row skel-w70"></div><div class="skel skel-row skel-w55"></div><div class="skel skel-row skel-w65"></div></div>
       </div>
       <noscript><p class="small-note">Shared figures need JavaScript. The official time above does not.</p></noscript>
     </section>`;
@@ -245,7 +246,7 @@ function windowSection(slug, office) {
     .map((type) => `<option value="${esc(type.key)}">${esc(type.label)}</option>`)
     .join('\n            ');
   const initial = office.reference
-    ? `<p><strong>Pick your visa type, then a date.</strong></p><p class="when-result-note">${esc(name)} publishes ${esc(office.reference.text)} for ${esc(office.reference.category)} applications. The page uses that type's own published figure. For another type it uses that type's published words when the office lists them, and says plainly when no window can be shown. It never reuses this ${esc(office.reference.category)} figure for another type.</p>`
+    ? `<p><strong>Pick your visa type, then a date.</strong></p><p class="when-result-note">${esc(name)} publishes ${esc(office.reference.text)} for ${esc(office.reference.category)} applications. Other visa types use their own published figure.</p>`
     : `<p><strong>Pick a date.</strong></p><p class="when-result-note">${esc(name)} publishes no official average, so no window can be shown for any visa type. The page will show the office’s real output instead.</p>`;
   return `    <section id="window">
       <h2>If you sent your documents on a date</h2>
@@ -438,7 +439,6 @@ ${schemaFor(slug, office, title, description)}
       { name: `${office.name} visa decisions`, href: `/${slug}-visa-decisions` },
       { name: 'When will I hear' },
     ])}
-    <p class="page-kicker">When will I hear · ${esc(office.name)}</p>
     <h1>When will I hear about my ${esc(office.name)} visa application?</h1>
     <p class="page-subhead">${esc(subheadFor(slug))}</p>
     <p class="page-meta">Independent and unofficial &bull; Not immigration advice &bull; By <a href="/about">Parth Soni</a> &bull; Last reviewed: <time datetime="${esc(FIGURES.checked)}">${longDate(FIGURES.checked)}</time></p>

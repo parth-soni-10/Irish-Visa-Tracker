@@ -1318,11 +1318,11 @@ async function renderG1Page() {
                         '<div class="page-title-block">' +
                         '<h1>Stamp 1G processing</h1>' +
                         '<p class="page-task">The application date ISD is processing, the current lag, and a date estimate.</p>' +
-                        '<p class="page-meta">Loading the current observations…</p>' +
+                        '<p class="page-meta visually-hidden" role="status">Loading the current observations…</p>' +
                         '</div>' +
-                        '<div class="skel-wrap">' +
-                        '<div class="skel skel-row" style="width:65%"></div>' +
-                        '<div class="skel skel-row" style="width:45%"></div>' +
+                        '<div class="skel-wrap" aria-hidden="true">' +
+                        '<div class="skel skel-row skel-w65"></div>' +
+                        '<div class="skel skel-row skel-w45"></div>' +
                         '</div>';
                 }
                 await ctx.loadG1Data();
@@ -1458,11 +1458,11 @@ async function renderPermitsPage() {
                         '<div class="page-title-block">' +
                         '<h1>Employment permit processing</h1>' +
                         '<p class="page-task">The processing date and current lag for each DETE permit category.</p>' +
-                        '<p class="page-meta">Loading the current observations…</p>' +
+                        '<p class="page-meta visually-hidden" role="status">Loading the current observations…</p>' +
                         '</div>' +
-                        '<div class="skel-wrap">' +
-                        '<div class="skel skel-row" style="width:65%"></div>' +
-                        '<div class="skel skel-row" style="width:45%"></div>' +
+                        '<div class="skel-wrap" aria-hidden="true">' +
+                        '<div class="skel skel-row skel-w65"></div>' +
+                        '<div class="skel skel-row skel-w45"></div>' +
                         '</div>';
                 }
                 await ctx.loadPermitsData();

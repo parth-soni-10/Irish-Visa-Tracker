@@ -2134,9 +2134,9 @@
                     // paint and became the LCP element in 40 mobile sessions.
                     tabBody.setAttribute('aria-busy', 'true');
                     tabBody.innerHTML = '<div class="skel-wrap" aria-hidden="true">' +
-                        '<div class="skel skel-row" style="width:70%"></div>' +
-                        '<div class="skel skel-row" style="width:55%"></div>' +
-                        '<div class="skel skel-row" style="width:65%"></div>' +
+                        '<div class="skel skel-row skel-w70"></div>' +
+                        '<div class="skel skel-row skel-w55"></div>' +
+                        '<div class="skel skel-row skel-w65"></div>' +
                         '</div>';
                     return ensureTabs().then(function() {
                         if (activeTab === tabId) return paintTabBody(tabId, rows);
@@ -3856,7 +3856,8 @@
                 // is-active rule in index.css (field CLS charged this lookup).
                 box.classList.add('is-active');
                 box.innerHTML = '<div class="home-lookup-loading" role="status">' + searchIcon() +
-                    '<span>Checking ' + escapeHtml(progressScope) + '\u2026</span></div>';
+                    '<span class="visually-hidden">Checking ' + escapeHtml(progressScope) + '\u2026</span></div>' +
+                    '<div class="skel-wrap" aria-hidden="true"><div class="skel skel-row skel-w70"></div><div class="skel skel-row skel-w55"></div><div class="skel skel-row skel-w65"></div></div>';
                 var filters = homeSearchOffice === 'all' ? {} : { embassy: homeSearchOffice };
                 var apiLookup = fetch('/api/search', {
                     method: 'POST',
@@ -5342,9 +5343,9 @@ async function renderLandingPage() {
                     if (earlyBody) {
                         earlyBody.setAttribute('aria-busy', 'true');
                         earlyBody.innerHTML = '<div class="skel-wrap" aria-hidden="true">' +
-                            '<div class="skel skel-row" style="width:70%"></div>' +
-                            '<div class="skel skel-row" style="width:55%"></div>' +
-                            '<div class="skel skel-row" style="width:65%"></div>' +
+                            '<div class="skel skel-row skel-w70"></div>' +
+                            '<div class="skel skel-row skel-w55"></div>' +
+                            '<div class="skel skel-row skel-w65"></div>' +
                             '</div>';
                     }
                 }

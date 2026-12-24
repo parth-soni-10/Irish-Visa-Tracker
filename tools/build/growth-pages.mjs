@@ -275,14 +275,13 @@ function decisionsIndexPage(data, archives) {
     return `<section>
       <h2>${esc(monthLabel(key))}</h2>
       <p class="small-note">${list.length} date page${list.length === 1 ? '' : 's'}, newest ${esc(longDate(list[0].date))}.</p>
-      <ul class="study-list">${items}</ul>
+      <ul class="study-list row-link-list">${items}</ul>
     </section>`;
   }).join('\n    ');
   const body = `    ${breadcrumbNav([
     { name: 'Home', href: '/' },
     { name: 'Decisions by date' },
   ])}
-    <p class="page-kicker">Date archive</p>
     <h1>Ireland visa decisions today and by date — ${esc(longDate(currentDate))}</h1>
     <p class="page-meta">Weekdays only &bull; At least 10 published decisions &bull; Six offices</p>
     <p class="page-freshness small-note" data-page-updated><strong>Last updated:</strong> <time datetime="${esc(currentDate)}">${esc(longDate(currentDate))}</time>${checked ? ` &middot; <strong>Last checked:</strong> ${timeHTML(checked)}` : ''} &middot; <a href="/status">Office status</a></p>
@@ -351,7 +350,6 @@ function irishVisaDecisionDates2026Page(data, archives) {
     { name: 'Home', href: '/' },
     { name: 'Irish visa decision dates 2026' },
   ])}
-    <p class="page-kicker">2026 year overview</p>
     <h1>Irish visa decision dates 2026: reports by month and office</h1>
     <p class="page-meta">${num(reportCount)} report pages &bull; ${num(datedCount)} dated + ${num(snapshotCount)} snapshot checks &bull; ${yearSpan}</p>
     <p class="page-lede">Each month’s report pages by office — dated reports and snapshot checks — with the range of report dates and links to the <a href="/reports">report archive</a> and the <a href="/decisions">weekday archive</a>. A date is the report’s publication date or period end, not necessarily the day an individual application was decided. A missing date is a publication gap, not a refusal.</p>
@@ -432,7 +430,6 @@ function dateArchivePage(data, archive, archives) {
     { name: 'Decisions by date', href: '/decisions' },
     { name: longDate(archive.date) },
   ])}
-    <p class="page-kicker">Decisions by date</p>
     <h1>Irish visa decisions published on ${esc(longDate(archive.date))}</h1>
     <p class="page-meta">${num(archive.total)} decisions &bull; ${num(archive.approved)} approved &bull; ${num(archive.refused)} refused &bull; ${esc(pct(archive.approved, archive.total))} approved share</p>
     <p class="page-lede"><strong>On ${esc(longDate(archive.date))}, ${archiveLead(archive, data)}</strong> This page groups the official reports whose own publication date is ${esc(longDate(archive.date))}. It exists because the date is a weekday with at least 10 published decisions. Counts are published rows, not applications received; a number that is absent from one file may be in another office's file or still awaiting publication.</p>
@@ -497,8 +494,7 @@ function dateArchivePage(data, archive, archives) {
 
 function afterApprovalPage(data) {
   const asOf = data.asOf || EDITORIAL_DATE;
-  const body = `    <p class="page-kicker">After approval</p>
-    <h1>Approved: what happens after an Irish visa decision</h1>
+  const body = `    <h1>Approved: what happens after an Irish visa decision</h1>
     <p class="page-meta">General information &bull; Not legal advice</p>
     <p class="page-lede">An approval in a published decision file means the visa office granted the application. It is not the same as a residence permission, and it does not guarantee entry at the border. The decision letter and the visa in your passport are the authoritative documents.</p>
 
@@ -559,8 +555,7 @@ function afterApprovalPage(data) {
 
 export function afterRefusalPage(data) {
   const asOf = data.asOf || EDITORIAL_DATE;
-  const body = `    <p class="page-kicker">After a refusal</p>
-    <h1>Refused: appeal, review or reapply for an Irish visa</h1>
+  const body = `    <h1>Refused: appeal, review or reapply for an Irish visa</h1>
     <p class="page-meta">General information &bull; Not legal advice</p>
     <p class="page-lede">A refusal is a decision on one application, not a permanent ban. The refusal letter should give the reasons and say whether you have a right of appeal. Read that letter first: appeal routes and deadlines depend on the visa type and the office that decided the application.</p>
 
@@ -634,8 +629,7 @@ export function afterRefusalPage(data) {
  * tools/build/merge-pages.mjs from the retired tools, so their copy exists once.
  */
 function checkPage() {
-  const body = `    <p class="page-kicker">One place to check a case</p>
-    <h1>Check your Irish visa case</h1>
+  const body = `    <h1>Check your Irish visa case</h1>
     <p class="page-meta">Published decisions only &bull; Not a live status &bull; Not legal advice</p>
     <p class="page-meta"><a href="/visa-list-dates.ics">Next list dates calendar (.ics)</a> — one all-day event per office with a known schedule.</p>
     <p class="page-lede">Put in an application number, a date or a country name. The page gives one answer from the published files. It does not predict an outcome and it cannot see a live application.</p>
@@ -688,8 +682,7 @@ function checkPage() {
 }
 
 function missingDecisionPage(data) {
-  const body = `    <p class="page-kicker">Missing or changed office</p>
-    <h1>My Irish visa number is missing or changed office</h1>
+  const body = `    <h1>My Irish visa number is missing or changed office</h1>
     <p class="page-meta">Published decisions only &bull; Not a status check &bull; Not legal advice</p>
     <p class="page-lede">A missing number in the tracker usually means the decision has not been published in a file the tracker holds, the application is with a different office, or the number was entered differently. It is <strong>not</strong> a refusal and it is <strong>not</strong> proof that no decision exists.</p>
 
@@ -775,8 +768,7 @@ function findMyOfficePage(data) {
     const fresh = data.freshBySlug.get(slug);
     return `<tr><th scope="row"><a href="${office.route}">${esc(office.name)}</a></th><td>${esc(office.countries)}</td><td>${esc(fresh && fresh.report_date ? longDate(fresh.report_date) : 'Not recorded')}</td></tr>`;
   }).join('');
-  const body = `    <p class="page-kicker">Office finder</p>
-    <h1>Find my Irish visa office</h1>
+  const body = `    <h1>Find my Irish visa office</h1>
     <p class="page-meta">Country + category + application date &bull; Official links &bull; Not a prediction</p>
     <p class="page-lede">Irish visa applications are handled by different offices depending on the country and application type. This helper narrows the likely office and shows the latest published file. It does not know where your individual file is and cannot estimate your decision date.</p>
 
@@ -836,8 +828,7 @@ function findMyOfficePage(data) {
 }
 
 function bulkToolsPage() {
-  const body = `    <p class="page-kicker">For agents and advisers</p>
-    <h1>Bulk application check</h1>
+  const body = `    <h1>Bulk application check</h1>
     <p class="page-meta">Up to 100 numbers &bull; Checked in this browser &bull; Nothing uploaded &bull; CSV export</p>
     <p class="page-lede">Paste application numbers from a spreadsheet or one per line. The page loads the compact fallback index only when you press check, matches each number across the six offices, and lets you filter and export the dated results. Application numbers are never sent to a server by this page.</p>
 
@@ -948,7 +939,6 @@ function countryDecisionPage(config, data) {
     ? `    <p class="country-office-scope">This page is about the ${esc(config.officeName)} office, which serves ${esc(config.country)}. It is not a count of applicants from ${esc(config.country)}.</p>\n`
     : '';
   const body = `    <!-- first-paint:start -->
-    <p class="page-kicker">Visa decisions by country</p>
     <h1>${esc(heading)}</h1>
     <p class="page-meta">Published decisions only &bull; Not an approval rate &bull; Not legal advice</p>
 ${scope}    <section class="page-answer page-answer-top">
@@ -1009,7 +999,6 @@ function southAfricaPage() {
   const title = 'South Africa visa decisions: no count or file';
   const description = 'No office file names South Africa, and the files do not record nationality. There is no country count or file date. Not an approval rate.';
   const body = `    <!-- first-paint:start -->
-    <p class="page-kicker">Visa decisions by country</p>
     <h1>South Africa visa decisions</h1>
     <p class="page-meta">Published decisions only &bull; Not an approval rate &bull; Not legal advice</p>
     <section class="page-answer page-answer-top">
@@ -1047,7 +1036,6 @@ function approvalListPage(data) {
   const title = `Irish visa approval list: ${decisions.toLocaleString('en-IE')} New Delhi, ${shortDate(date)}`;
   const description = `The latest New Delhi file has ${decisions.toLocaleString('en-IE')} published decisions, including approvals and refusals. It is not an approval rate.`;
   const body = `    <!-- first-paint:start -->
-    <p class="page-kicker">Published decisions</p>
     <h1>Irish visa approval list</h1>
     <p class="page-meta">Published decisions only &bull; Not an approval rate &bull; Not legal advice</p>
     <section class="page-answer page-answer-top">
@@ -1123,7 +1111,6 @@ function visaTrackingPage(data) {
   const title = 'Ireland visa tracking: weekly decisions by office';
   const description = 'Latest published decision counts for six Irish visa offices, with a weekly comparison once two days are recorded. Not an approval rate.';
   const body = `    <!-- first-paint:start -->
-    <p class="page-kicker">Weekly decision counts</p>
     <h1>Ireland visa tracking</h1>
     <p class="page-meta">Decision counts only &bull; Not an approval rate &bull; Six offices</p>
     <section class="page-answer page-answer-top">
@@ -1190,8 +1177,7 @@ ${rows}
 }
 
 function howToReadPage(data) {
-  const body = `    <p class="page-kicker">New Delhi visa decisions</p>
-    <h1>How to read the New Delhi visa decision list</h1>
+  const body = `    <h1>How to read the New Delhi visa decision list</h1>
     <p class="page-meta">Published decisions only &bull; Not a live status check &bull; Not legal advice</p>
 
     <section class="page-answer page-answer-top" aria-labelledby="page-answer-figure">
@@ -1295,8 +1281,7 @@ function howToReadPage(data) {
 }
 
 function approvedOrRefusedPage(data) {
-  const body = `    <p class="page-kicker">Decision outcomes</p>
-    <h1>Approved or refused: what next for an Irish visa</h1>
+  const body = `    <h1>Approved or refused: what next for an Irish visa</h1>
     <p class="page-meta">General information &bull; Not legal advice &bull; Read your decision letter</p>
     <p class="page-lede">An approval and a refusal lead to different next steps, different documents and different deadlines. This page puts them side by side so you can move from a published outcome to the right official source without guessing.</p>
 
@@ -1355,8 +1340,7 @@ function approvedOrRefusedPage(data) {
 function newDelhiOrDublinPage(data) {
   const delhi = data.bySlug.get('new-delhi');
   const dublin = data.bySlug.get('dublin');
-  const body = `    <p class="page-kicker">Office transfer guide</p>
-    <h1>New Delhi or Dublin? Where to check a visa decision</h1>
+  const body = `    <h1>New Delhi or Dublin? Where to check a visa decision</h1>
     <p class="page-meta">Receipt first &bull; Search all six offices &bull; Not a prediction</p>
     <p class="page-lede">The office named on your receipt is the best starting point, but it is not always the office that publishes the decision. Some applications are transferred to Dublin, and a VFS centre is not a visa office. Search both published files before concluding that a number is missing.</p>
 
@@ -1405,8 +1389,7 @@ function newDelhiOrDublinPage(data) {
 }
 
 function vfsReferencePage() {
-  const body = `    <p class="page-kicker">Reference guide</p>
-    <h1>VFS reference vs Irish visa application number</h1>
+  const body = `    <h1>VFS reference vs Irish visa application number</h1>
     <p class="page-meta">Two different references &bull; No VFS login &bull; Not a status check</p>
     <p class="page-lede">A VFS reference tracks a visa application centre transaction. The Irish visa application number is the eight-digit number the visa office uses in its published decision list. The tracker searches the application number; a VFS reference will not match a decision row.</p>
 
@@ -1469,8 +1452,7 @@ function methodologyPage(data) {
     return `<tr><th scope="row"><a href="${office.route}">${esc(office.name)}</a></th><td>${href ? `<a href="${esc(href)}" rel="noopener">Official page</a>` : 'Official page not recorded'}</td><td>${esc(office.countries)}</td><td>${esc(longDate(office.report_date))}</td><td>${file ? `<a href="${esc(file)}" rel="noopener">Latest source file</a>` : '—'}</td></tr>`;
   }).join('\n');
   const revisionRows = REVISION_LOG.map(([date, change]) => `<tr><th scope="row"><time datetime="${date}">${esc(longDate(date))}</time></th><td>${esc(change)}</td></tr>`).join('\n');
-  const body = `    <p class="page-kicker">Method and revision log</p>
-    <h1>Methodology and revision log</h1>
+  const body = `    <h1>Methodology and revision log</h1>
     <p class="page-meta">Independent and unofficial &bull; Source-linked &bull; Not immigration advice</p>
     <p class="page-lede">This page records how the tracker reads the six offices’ public files, what it refuses to infer, and the dated changes made to the public method and page structure. The underlying decision files remain the authority.</p>
     <p class="small-note author-line">By <a href="/about">Parth Soni</a> in Dublin. Independent and unofficial: not an Irish government or visa service page.</p>
@@ -1551,11 +1533,9 @@ function myPlacePage(periods) {
   const embedded = JSON.stringify(dataset).replace(/</g, '\\u003c').replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029');
   const options = periods.map((office) => `<option value="${esc(office.slug)}">${esc(office.name)}</option>`).join('');
   const first = periods[0] || { minDate: '', maxDate: '', name: '' };
-  const body = `    <p class="page-kicker">Historic official decision data</p>
-    <h1>My place: decisions recorded by office and period</h1>
+  const body = `    <h1>My place: decisions recorded by office and period</h1>
     <p class="page-meta">Historic data from official published decision files &bull; Not a prediction or advice</p>
     <p class="page-lede">Choose a visa office and a date, then pick an exact day, the week containing that date, or the month containing that date. The result counts the decision records the stored official files place in that period.</p>
-    <p class="small-note">This page shows historic data from official published decision files. It is not a prediction or advice.</p>
 
     <section id="lookup" aria-labelledby="lookup-title">
       <h2 id="lookup-title">Check an office and period</h2>

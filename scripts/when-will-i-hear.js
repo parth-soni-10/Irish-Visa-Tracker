@@ -93,15 +93,15 @@
       }
 
       var officialCard = office.reference
-        ? communityCard('official', 'Official published', office.reference.text, office.reference.category + ' · published by the office')
-        : communityCard('official', 'Official average', 'No figure published', office.name + ' publishes no average');
+        ? communityCard('official', 'Official time', office.reference.text, office.reference.category + ' · published by the office')
+        : communityCard('official', 'Official time', 'No figure published', office.name + ' publishes no average');
 
       var sharedValue;
       var sharedNote;
-      var sharedTag = 'Community' + (picked ? ' · ' + waitLabel(picked.visaType) : officialType ? ' · ' + waitLabel(officialType) : '') + ' · not official';
+      var sharedTag = 'Community shares' + (picked ? ' · ' + waitLabel(picked.visaType) : officialType ? ' · ' + waitLabel(officialType) : '') + ' · not official';
       if (!picked) {
         sharedValue = 'No shares yet';
-        sharedNote = 'No one has shared a wait for this office and visa type yet.';
+        sharedNote = 'No shares for this office and visa type yet.';
       } else if (picked.status !== 'ok') {
         sharedValue = 'Too few shares';
         sharedNote = 'Only ' + plural(Number(picked.count), 'anonymous share') + '. ' +
@@ -139,13 +139,7 @@
           '<p class="when-community-list-title">All shared visa types</p>' + rows + '</div>';
       }
 
-      var message = groups.length
-        ? (!groups.some(function (group) { return group.status === 'ok'; })
-          ? 'The shared group is still too small to describe. The official time above is unchanged.'
-          : 'These are anonymous community shares. They are not the office’s official time.')
-        : 'No one has shared a wait for this office yet. The official time above is unchanged.';
-
-      communityBody.innerHTML = pair + list + '<p class="small-note">' + esc(message) + '</p>';
+      communityBody.innerHTML = pair + list;
       communityBody.setAttribute('aria-busy', 'false');
       communityRetry.disabled = false;
       communityRetry.textContent = 'Check again';
@@ -161,7 +155,12 @@
 
     function loadCommunity() {
       if (!communityBody) return;
-      communityBody.innerHTML = '<p>Checking what people shared…</p>';
+      communityBody.innerHTML = '<p class="visually-hidden" role="status">Checking what people shared…</p>' +
+        '<div class="skel-wrap" aria-hidden="true">' +
+        '<div class="skel skel-row skel-w70"></div>' +
+        '<div class="skel skel-row skel-w55"></div>' +
+        '<div class="skel skel-row skel-w65"></div>' +
+        '</div>';
       communityBody.setAttribute('aria-busy', 'true');
       communityRetry.disabled = true;
       communityRetry.textContent = 'Checking…';

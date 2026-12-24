@@ -197,9 +197,10 @@ test("deploy office-page injection writes current manifest data into a temporary
     );
     assert.ok((rows.match(/<tr>/g) || []).length <= 8, `${file}: report history should list at most 8 reports`);
     if (office.slug === "ankara") {
-      // PR #542 added the 13 December 2026 Ankara report, so Ankara now has 9
-      // archived reports; the history still lists the newest 8 (the report
-      // history limit), dropping 11 October 2026 from the table.
+      // PR #542 added the 13 December 2026 Ankara report and the 20 December
+      // 2026 report added another, so the history still lists the newest 8 (the
+      // report history limit), keeping 25 October 2026 and dropping 18 October
+      // 2026 from the table.
       const shown = office.archive_reports.slice(0, 8);
       assert.equal(
         (rows.match(/<tr>/g) || []).length,
@@ -216,12 +217,17 @@ test("deploy office-page injection writes current manifest data into a temporary
       );
       assert.match(
         rows,
-        /<td>141<\/td><td>128<\/td><td>13<\/td><td>90\.8%<\/td>/,
-        `${file}: missing OCR-derived outcomes for the 18 October 2026 report`,
+        /<td>147<\/td><td>136<\/td><td>11<\/td><td>92\.5%<\/td>/,
+        `${file}: missing OCR-derived outcomes for the 25 October 2026 report`,
       );
       assert.doesNotMatch(
         rows,
-        /href="\/reports\/ankara\/2026-10-18"/,
+        /<time datetime="2026-10-18">/,
+        `${file}: the report history should stay capped at 8 rows`,
+      );
+      assert.doesNotMatch(
+        rows,
+        /href="\/reports\/ankara\/2026-10-25"/,
         `${file}: dates without a report permalink must not link to a missing page`,
       );
     }

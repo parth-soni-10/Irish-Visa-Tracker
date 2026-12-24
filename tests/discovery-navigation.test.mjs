@@ -112,7 +112,8 @@ test("the rendered homepage keeps task-first links after hydration (+1 more)", a
   // Dublin report and its decision view take the count from 141 to 143. The
   // 22 December 2026 New Delhi report takes the count from 143 to 144. The
   // 23 and 24 December 2026 decision views and the 23 December New Delhi and
-  // 24 December Abu Dhabi reports take the count from 144 to 148.
-  assert.equal(result.datePages, 148, 'the audit did not read every dated page');
+  // 24 December Abu Dhabi reports take the count from 144 to 148. The 20
+  // December 2026 Ankara report takes the count from 148 to 149.
+  assert.equal(result.datePages, 149, 'the audit did not read every dated page');
 })();
 });

@@ -715,7 +715,7 @@ export function injectOfficeFreshness(options = {}) {
       office.checked_at ? `checked ${timeHTML(office.checked_at)}` : `checked ${escapeHtml(office.checked_label)}`,
     );
     const block = `<p class="office-freshness" data-freshness="${office.slug}">` +
-      `<span class="freshness-chip${statusClass}">${escapeHtml(office.status_label)}</span> ` +
+      (statusClass ? `<span class="freshness-chip${statusClass}">${escapeHtml(office.status_label)}</span> ` : '') +
       `${summary}` +
       (office.observation_note ? ` <span class="office-freshness-observation">${escapeHtml(office.observation_note)}</span>` : '') +
       (office.search_from ? ` <span class="office-freshness-search">A search matches ${escapeHtml(searchWindowText(office))}.</span>` : '') +

@@ -146,7 +146,7 @@
       '<p class="note">Window: ' + esc(longDate(changes.window.start)) + ' to ' + esc(longDate(changes.window.end)) + '. Previous: ' + esc(longDate(changes.previous_window.start)) + ' to ' + esc(longDate(changes.previous_window.end)) + '.</p>' +
       '<p class="note">Headline counts cover dated decisions; office totals are cumulative.</p>' +
       (updates.length ? '<h3>Office reports</h3><ul class="feed">' + updates.map(function (o) {
-        return '<li><strong>' + esc(o.name) + '</strong> ' + (o.is_this_week ? '<span class="pill">updated this week</span>' : '<span class="pill">latest</span>') +
+        return '<li><strong>' + esc(o.name) + '</strong>' +
           '<div class="meta">Report date ' + esc(longDate(o.report_date)) + (o.added != null ? ' · ' + num(o.added) + ' rows added' : '') + (o.corrections ? ' · ' + num(o.corrections) + ' corrections' : '') + '</div></li>';
       }).join('') + '</ul>' : '') +
       (recent.length ? '<h3>Latest decisions</h3><ul class="feed">' + recent.map(function (d) {

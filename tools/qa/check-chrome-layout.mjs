@@ -145,7 +145,7 @@ async function main() {
 
         if (job.width.width === 390 || job.width.width === 667) {
           for (const [pattern, name] of [
-            ['.sitebar-more:not(.sitebar-offices)', 'More'],
+            ['.sitebar-menu', 'Menu'],
             ['.sitebar-prefs', 'Preferences'],
           ]) {
             const panel = await panelState(page, pattern);

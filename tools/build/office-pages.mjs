@@ -59,7 +59,7 @@ const OFFICES = [
     dataUrl: '/data/visa_decisions.json',
     aboutName: 'Embassy of Ireland, New Delhi',
     coverage: ['India', 'Bangladesh', 'Nepal', 'Sri Lanka'],
-    lede: 'The Embassy of Ireland in New Delhi — the New Delhi Visa Office, or NDVO — publishes a cumulative list of Irish visa decisions each morning. It covers applicants from India, Bangladesh, Nepal and Sri Lanka. This page tracks the latest file, the office’s published processing times and what the list can and cannot tell you about an application.',
+    lede: 'The Embassy of Ireland in New Delhi — the New Delhi Visa Office, or NDVO — publishes a cumulative list of Irish visa decisions each morning. It covers applicants from India, Bangladesh, Nepal and Sri Lanka.',
     historyHtml: (f) => `The tracker’s searchable history covers <strong data-office="history">${f.history}</strong>, from ${longDate(f.firstHistoryDate)}.`,
     historyNote: 'New Delhi publishes one cumulative file on Tuesday and Thursday mornings. A row’s count is the total in that day’s file, not the number added that day; the newest row is the latest official file.',
     extraTableRow: (f) => `<tr><th>Latest official-file day</th><td><span data-office="latest-day">${esc(f.latestDay || '')}</span></td></tr>\n            <tr><th>Tracker’s latest day</th><td><span data-office="tracker-latest">${esc(f.trackerLatest || '')}</span></td></tr>`,
@@ -126,7 +126,7 @@ const OFFICES = [
     dataUrl: '/data/embassy-beijing.json',
     aboutName: 'Embassy of Ireland, Beijing',
     coverage: ['China', 'Hong Kong', 'Macau', 'Mongolia'],
-    lede: 'The Embassy of Ireland in Beijing publishes a cumulative decision file for the applications it handles, covering China, Hong Kong, Macau and Mongolia. This page tracks the latest snapshot, the office’s scope and what the published file does and does not show.',
+    lede: 'The Embassy of Ireland in Beijing publishes a cumulative decision file for the applications it handles, covering China, Hong Kong, Macau and Mongolia.',
     historyHtml: (f) => `The tracker holds <strong data-office="history">${f.history}</strong>, not a full dated history.`,
     historyNote: 'Beijing publishes a cumulative decision file rather than dated daily reports. The tracker holds the latest snapshot, so this table has a single row.',
     whatHtml: (f) => `
@@ -175,7 +175,7 @@ const OFFICES = [
     dataUrl: '/data/embassy-abu-dhabi.json',
     aboutName: 'Embassy of Ireland, Abu Dhabi',
     coverage: ['United Arab Emirates', 'Afghanistan', 'Algeria', 'Bahrain', 'Jordan', 'Kuwait', 'Lebanon', 'Libya', 'Morocco', 'Oman', 'Qatar', 'Sudan', 'Syria', 'Tunisia'],
-    lede: 'The Embassy of Ireland in Abu Dhabi publishes visa decisions in weekly PDF reports for the UAE, Afghanistan, Algeria, Bahrain, Jordan, Kuwait, Lebanon, Libya, Morocco, Oman, Qatar, Sudan, Syria and Tunisia. This page tracks the latest report and how to read a weekly decision period.',
+    lede: 'The Embassy of Ireland in Abu Dhabi publishes visa decisions in weekly PDF reports for the UAE, Afghanistan, Algeria, Bahrain, Jordan, Kuwait, Lebanon, Libya, Morocco, Oman, Qatar, Sudan, Syria and Tunisia.',
     historyHtml: (f) => `The tracker’s archive holds <strong data-office="history">${f.history}</strong>.`,
     historyNote: 'Each row is one weekly report. The count is the number of decisions listed in that report, and the report date is the end of its reporting period.',
     whatHtml: `
@@ -225,7 +225,7 @@ const OFFICES = [
     dataUrl: '/data/embassy-abuja.json',
     aboutName: 'Embassy of Ireland, Abuja',
     coverage: ['Nigeria', 'Côte d’Ivoire', 'Ghana', 'Senegal'],
-    lede: 'The Embassy of Ireland in Abuja publishes visa decisions in weekly PDF reports for Nigeria, Côte d’Ivoire, Ghana and Senegal. This page tracks the latest report and how to read a weekly decision period.',
+    lede: 'The Embassy of Ireland in Abuja publishes visa decisions in weekly PDF reports for Nigeria, Côte d’Ivoire, Ghana and Senegal.',
     historyHtml: (f) => `The tracker’s archive holds <strong data-office="history">${f.history}</strong>.`,
     historyNote: 'Each row is one weekly report. The count is the number of decisions listed in that report, and the report date is the end of its reporting period.',
     whatHtml: `
@@ -274,7 +274,7 @@ const OFFICES = [
     dataUrl: '/data/embassy-ankara.json',
     aboutName: 'Embassy of Ireland, Ankara',
     coverage: ['Türkiye', 'Azerbaijan', 'Visa-required nationals resident in Saudi Arabia'],
-    lede: 'The Embassy of Ireland in Ankara publishes visa decisions in weekly PDF reports, including scanned reports, for Türkiye, Azerbaijan and visa-required nationals resident in Saudi Arabia. This page tracks the latest report and the OCR caveat that applies to its data.',
+    lede: 'The Embassy of Ireland in Ankara publishes visa decisions in weekly PDF reports, including scanned reports, for Türkiye, Azerbaijan and visa-required nationals resident in Saudi Arabia.',
     historyHtml: (f) => `The tracker’s archive holds <strong data-office="history">${f.history}</strong>.`,
     historyNote: 'Each row is one weekly report. Ankara reports can be scanned documents, so counts come from OCR-extracted rows; verify any row against the official PDF.',
     whatHtml: `
@@ -329,7 +329,7 @@ const OFFICES = [
     dataUrl: '/data/embassy-dublin.json',
     aboutName: 'Immigration Service Delivery, Dublin Visa Office',
     coverage: ['Ireland', 'Pakistan', 'Applications transferred from overseas offices'],
-    lede: 'The Dublin Visa Office publishes decisions every Tuesday and a queue of processing dates by category. It handles join-family applications from Pakistan and applications transferred from overseas offices for certain categories. This page tracks the latest decision snapshot and how the Tuesday publication works.',
+    lede: 'The Dublin Visa Office publishes decisions every Tuesday and a queue of processing dates by category. It handles join-family applications from Pakistan and applications transferred from overseas offices for certain categories.',
     historyHtml: 'The official table lists only its newest rows. The tracker holds <strong data-office="history">the latest snapshot</strong>, and <a href="#dublin-decisions">the list below holds every stored decision</a>. Dublin publishes decisions every Tuesday.',
     historyNote: 'Dublin publishes a snapshot of its decision list. Repeated checks of an unchanged snapshot are collapsed into one row, so each row is a distinct published list.',
     whatHtml: `
@@ -879,7 +879,6 @@ ${schemaFor(office)}
       { name: 'Visa offices', href: '/decisions-by-office' },
       { name: `${office.name} visa decisions` },
     ])}
-    <p class="page-kicker">${office.kicker}</p>
     <h1>${office.h1}</h1>
     <p class="page-subhead"><span data-office="refusal-line">${esc(refusalFor(office).line)}</span> ${office.subhead}.</p>
     <p class="page-meta">Independent and unofficial &bull; Not immigration advice &bull; By <a href="/about">Parth Soni</a> &bull; Last reviewed: <time datetime="${reviewedDate(office.route)}">${longDate(reviewedDate(office.route))}</time></p>
