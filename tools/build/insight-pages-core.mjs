@@ -70,8 +70,7 @@ export function studyPage(data) {
         </tr>`;
   }).join('\n        ');
 
-  const body = `    <p class="page-kicker">Data study</p>
-    <h1>Irish visa approval rates by office</h1>
+  const body = `    <h1>Irish visa approval rates by office</h1>
     <p class="page-meta">${updatedLabel}2026 edition &bull; ${num(stats.period.decisions)} dated decisions in the latest weekly reports &bull; ${num(stats.series.decisions)} rows in the cumulative and snapshot files &bull; Independent and unofficial</p>
     <p class="page-freshness small-note"><strong>Data freshness:</strong> ${esc(canonicalFreshness(data))}. <a href="/status">All six offices</a>.</p>
 
@@ -339,8 +338,7 @@ export function todayPage(data) {
           </tr>`;
   }).join('\n');
 
-  const body = `    <p class="page-kicker">Published decision files</p>
-    <h1>Irish visa decisions — newest file and what changed</h1>
+  const body = `    <h1>Irish visa decisions — newest file and what changed</h1>
     <p class="page-meta">Snapshot <time datetime="${today}">${esc(longDate(today))}</time> &bull; Independent and unofficial &bull; Not immigration advice</p>
 
     <p class="page-lede">
@@ -561,8 +559,7 @@ export function schedulePage(data) {
         </tr>`;
   })).join('\n        ');
 
-  const body = `    <p class="page-kicker">Publication schedule</p>
-    <h1>When are Irish visa decisions published?</h1>
+  const body = `    <h1>When are Irish visa decisions published?</h1>
     <p class="page-meta">Expected windows as of ${esc(longDate(asOf))} &bull; Not guaranteed &bull; Independent and unofficial</p>
 
     <p class="page-lede">Each Irish visa office publishes on its own rhythm. New Delhi updates a cumulative file on Tuesday and Thursday mornings, three embassies publish weekly PDF reports, Dublin publishes every Tuesday and Beijing publishes irregular snapshots. This page turns the latest report dates into expected windows so you know when to look again.</p>
@@ -701,7 +698,6 @@ export function dataPage(data) {
         : '') + '.'
     : '';
   const body = `
-    <p class="page-kicker">Open data</p>
     <h1>Irish visa decision data</h1>
     <p class="page-meta">Independent and unofficial &bull; Six offices</p>
     <p class="page-freshness small-note"><strong>Data freshness:</strong> ${esc(canonicalFreshness(data))}. <a href="/status">All six offices</a>.</p>
@@ -811,8 +807,7 @@ export function pressPage(data) {
   const periodShareRange = shareRange(stats.period.offices);
   const seriesShareRange = shareRange(stats.series.offices);
 
-  const body = `    <p class="page-kicker">Press &amp; citation</p>
-    <h1>Press and citation kit</h1>
+  const body = `    <h1>Press and citation kit</h1>
     <p class="page-meta">Six offices &bull; Independent and unofficial</p>
     <p class="page-freshness small-note"><strong>Data freshness:</strong> ${esc(canonicalFreshness(data))}. <a href="/status">All six offices</a>.</p>
 

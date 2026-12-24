@@ -48,8 +48,7 @@ export function embedPage(data) {
         </details>
       </div>`).join('\n      ');
 
-  const body = `    <p class="page-kicker">Embedded badge</p>
-    <h1>Embed the latest official file</h1>
+  const body = `    <h1>Embed the latest official file</h1>
     <p class="page-meta">Static SVG &bull; No tracking &bull; No application data &bull; One office or all six</p>
     <p class="page-freshness small-note"><strong>Data freshness:</strong> ${esc(canonicalFreshness(data))}. <a href="/status">All six offices</a>.</p>
 
@@ -172,11 +171,10 @@ export function reportsIndexPage(data) {
     { name: 'Home', href: '/' },
     { name: 'Official report archive' },
   ])}
-    <p class="page-kicker">Official report archive</p>
     <h1>Every official report in the archive</h1>
     <p class="page-meta">${num(archive.count)} reports &bull; ${num(archive.datedCount)} dated + ${num(archive.snapshotCount)} snapshot re-checks &bull; ${esc(shortDate(archive.earliest))} to ${esc(shortDate(archive.latest))}</p>
 
-    <p class="page-lede">Each entry is one official report or snapshot check with its decision count, approval share, checksum and the file the office published. There are no empty or duplicate pages: repeated checks of an unchanged snapshot are collapsed into one entry.</p>
+    <p class="page-lede">Each entry is one official report or snapshot check with its decision count, approval share, checksum and the file the office published.</p>
 
     <div class="study-grid">
       <div class="study-stat"><span class="status-kicker">Dated reports</span><strong>${num(archive.datedCount)}</strong><span>Across four dated-report offices</span></div>
@@ -194,7 +192,7 @@ export function reportsIndexPage(data) {
 
     <section>
       <h2>All archived reports</h2>
-      <div class="table-wrap" role="region" aria-label="All archived official reports" tabindex="0">
+      <div class="table-wrap table-row-link" role="region" aria-label="All archived official reports" tabindex="0">
         <table class="office-table stack-table">
           <caption>Newest first; each date opens the report page</caption>
           <thead><tr><th scope="col">Report date</th><th scope="col">Office</th><th scope="col">Decisions</th><th scope="col">Approved</th><th scope="col">Refused</th><th scope="col">Approval rate</th><th scope="col">Official source</th><th scope="col">Tracker observed</th></tr></thead>
@@ -203,7 +201,7 @@ export function reportsIndexPage(data) {
           </tbody>
         </table>
       </div>
-      <p class="small-note"><strong>Official sources:</strong> every row links the office’s source file or live source page where one is recorded. The archive records what each office published; a missing date is a publication gap, never a reconstructed report. Beijing and Dublin publish live snapshots: their dates are the day the tracker checked an unchanged list, not a new dated decision report. Independent and unofficial; not immigration advice.</p>
+      <p class="small-note"><strong>Official sources:</strong> every row links the office’s source file or live source page where one is recorded. The archive records what each office published; a missing date is a publication gap, never a reconstructed report. Beijing and Dublin publish live snapshots: their dates are the day the tracker checked an unchanged list, not a new dated decision report.</p>
       <nav class="page-nav related-pages" aria-label="Related pages"><strong>Related pages:</strong> <a href="/irish-visa-decisions-today">Newest files by office</a> &middot; <a href="/irish-visa-decisions-today#changes">What changed since the previous report</a> &middot; <a href="/data-study">Data study</a> &middot; <a href="/when-are-visa-decisions-published">Publication schedule</a> &middot; <a href="/about#press">Press &amp; citation</a> &middot; <a href="/status">Data status</a></nav>
     </section>`;
 
@@ -260,11 +258,10 @@ export function officeReportsPage(data, office) {
     { name: 'Reports', href: '/reports' },
     { name: `${office.name} reports` },
   ])}
-    <p class="page-kicker">${esc(office.name)} report archive</p>
     <h1>${esc(office.name)} official reports</h1>
     <p class="page-meta">${num(history.length)} ${SNAPSHOT_OFFICES.has(office.slug) ? 'snapshot check' : 'dated report'}${history.length === 1 ? '' : 's'} &bull; ${esc(office.basis)} &bull; Archive through ${esc(longDate(asOf))}</p>
 
-    <p class="page-lede">The ${SNAPSHOT_OFFICES.has(office.slug) ? 'snapshot checks' : 'dated reports'} the tracker holds for ${esc(office.name)}. Each row opens the report page with its decision counts, approval share, checksum and official source. The office page explains what ${esc(office.name)} publishes and how to search an application number.</p>
+    <p class="page-lede">The ${SNAPSHOT_OFFICES.has(office.slug) ? 'snapshot checks' : 'dated reports'} the tracker holds for ${esc(office.name)}. Each row opens the report page with its decision counts, approval share, checksum and official source. </p>
 
     <p class="study-downloads">
       <a class="btn primary" href="${office.route}">${esc(office.name)} office page</a>
@@ -273,7 +270,7 @@ export function officeReportsPage(data, office) {
 
     <section>
       <h2>${SNAPSHOT_OFFICES.has(office.slug) ? 'Snapshot checks' : 'Dated reports'}</h2>
-      <div class="table-wrap" role="region" aria-label="${esc(office.name)} dated reports" tabindex="0">
+      <div class="table-wrap table-row-link" role="region" aria-label="${esc(office.name)} dated reports" tabindex="0">
         <table class="office-table stack-table">
           <caption>Newest first; change compares the prior distinct report</caption>
           <thead><tr><th scope="col">Report date</th><th scope="col">Decisions</th><th scope="col">Approved</th><th scope="col">Refused</th><th scope="col">Approval rate</th><th scope="col">Change</th><th scope="col">Official source</th><th scope="col">Tracker observed</th></tr></thead>
@@ -282,7 +279,7 @@ export function officeReportsPage(data, office) {
           </tbody>
         </table>
       </div>
-      <p class="small-note">${esc(office.basis)}. The report date is the file's own date or period end, not the date the tracker saw it. Every row links the official source where one is recorded. Independent and unofficial; not immigration advice.</p>
+      <p class="small-note">${esc(office.basis)}. The report date is the file's own date or period end, not the date the tracker saw it. Every row links the official source where one is recorded.</p>
       <nav class="page-nav related-pages" aria-label="Related pages"><strong>Related pages:</strong> <a href="${office.route}">${esc(office.name)} decisions</a> &middot; <a href="/reports">All reports</a> &middot; <a href="/data-study">Data study</a> &middot; <a href="/">All pages</a></nav>
     </section>`;
 
@@ -357,7 +354,7 @@ export function reportDetailPage(data, office, entry, prior, next) {
     { name: office.name, href: `/reports/${office.slug}` },
     { name: longDate(date) },
   ])}
-    <p class="page-kicker">Official report</p>${currentWarningHtml}
+    ${currentWarningHtml}
     <h1>${esc(office.name)} visa decisions — ${esc(longDate(date))}</h1>
     <p class="page-meta">${esc(office.basis)} &bull; ${num(decisions)} decisions &bull; Independent and unofficial</p>
 

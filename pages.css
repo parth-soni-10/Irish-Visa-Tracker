@@ -216,15 +216,6 @@ button.small-note {
 }
 /* Long URLs in body copy must break instead of widening the page on a phone. */
 .page p { overflow-wrap: anywhere; }
-.page-kicker {
-  margin: 0 0 10px;
-  font-size: 11px;
-  line-height: 16px;
-  letter-spacing: .16em;
-  text-transform: uppercase;
-  color: var(--green-deep);
-  font-weight: 650;
-}
 .page h1 {
   margin: 0;
   font-size: clamp(32px, 5vw, 44px);
@@ -309,7 +300,6 @@ button.small-note {
   margin-top: 22px;
   padding: 16px 18px;
   border: 1px solid var(--border);
-  border-left: 2px solid var(--ink);
   border-radius: 6px;
   background: var(--raised);
   font-size: 14px;
@@ -1137,7 +1127,6 @@ html[data-theme="dark"] .page .contact-error-summary {
 .page p { margin: 12px 0 0; }
 .page ul, .page ol { margin: 10px 0 0; }
 .page .page-lede + section { margin-top: 24px; }
-.page-kicker, .kicker { display: none; }
 
 /* Structural labels are sentence case throughout, including table heads. */
 .page .office-table thead th,
@@ -1486,7 +1475,6 @@ html[data-theme="dark"] .page .contact-error-summary {
   padding: 14px 16px;
   overflow-x: auto;
   border: 1px solid var(--border);
-  border-left: 3px solid var(--green);
   border-radius: 8px;
   background: var(--raised);
   color: var(--ink);
@@ -1724,7 +1712,7 @@ body { letter-spacing: -.005em; }
   border-radius: 0;
   background: transparent;
 }
-.press-citation { border-left: 2px solid var(--ink); border-radius: 4px; background: var(--raised); }
+.press-citation { border-radius: 4px; background: var(--raised); }
 .badge-card { padding: 16px; background: transparent; }
 .notfound-code {
   color: var(--ink-muted);
@@ -1880,7 +1868,7 @@ html[data-theme="dark"] .model-card .model-gate { color: #fbbf24; }
   }
   .page section { break-inside: auto; }
   .page h2, .page h3 { break-after: avoid; }
-  .page .small-note, .page .page-meta, .page .page-kicker { color: #333 !important; }
+  .page .small-note, .page .page-meta { color: #333 !important; }
 }
 
 @media (max-width: 640px) {
@@ -2093,11 +2081,9 @@ html[data-theme="dark"] .model-card .model-gate { color: #fbbf24; }
   margin-top: 16px;
   padding: 14px 16px;
   border: 1px solid var(--border);
-  border-left: 4px solid var(--green-deep);
   border-radius: var(--r-control);
   background: var(--surface);
 }
-.check-result.is-pending { border-left-color: #b45309; }
 .check-verdict { margin: 0 0 8px; color: var(--ink); font-size: 18px; font-weight: 700; }
 .check-office-list { margin: 8px 0; padding-left: 20px; }
 .check-empty { margin: 16px 0 0; color: var(--ink-muted); }
@@ -2269,7 +2255,7 @@ html[data-theme="dark"] .model-card .model-gate { color: #fbbf24; }
 }
 .mp-missing > div {
   padding: 10px 12px;
-  border-left: 3px solid var(--border-strong);
+  border-radius: 6px;
   background: var(--surface-raised);
 }
 .mp-missing dt { font-size: 12px; font-weight: 700; color: var(--ink); }

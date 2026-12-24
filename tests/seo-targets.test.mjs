@@ -12,7 +12,7 @@ const read = (file) => readFile(path.join(ROOT, file), 'utf8');
 const TARGETS = [
   { file: 'index.html', label: 'homepage', must: ['New Delhi', '23 December 2026'] },
   { file: 'nigeria-visa-decisions.html', label: 'Nigeria', must: ['Abuja', '13 December 2026'] },
-  { file: 'ankara-visa-decisions.html', label: 'Ankara', must: ['Ankara', '13 December 2026'] },
+  { file: 'ankara-visa-decisions.html', label: 'Ankara', must: ['Ankara', '20 December 2026'] },
   { file: 'data-study.html', label: 'data study', must: ['approval rates', '24 December 2026'] },
   { file: 'dublin-visa-decisions.html', label: 'Dublin', must: ['Dublin', '22 December 2026'] },
 ];

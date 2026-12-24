@@ -278,7 +278,7 @@ function changesHtml(changes) {
   return `<p><strong>${esc(changes.headline)}</strong></p>
       <p class="note">Window: ${esc(longDate(changes.window.start))} to ${esc(longDate(changes.window.end))}.</p>
       <p class="note">Headline counts cover dated decisions; office totals are cumulative.</p>
-      ${updates.length ? `<h3>Office reports</h3><ul class="feed">${updates.map((office) => `<li><strong>${esc(office.name)}</strong> <span class="pill">latest</span><span class="meta">Report date ${esc(longDate(office.report_date))}</span></li>`).join('')}</ul>` : ''}`;
+      ${updates.length ? `<h3>Office reports</h3><ul class="feed">${updates.map((office) => `<li><strong>${esc(office.name)}</strong><span class="meta">Report date ${esc(longDate(office.report_date))}</span></li>`).join('')}</ul>` : ''}`;
 }
 
 /**
@@ -452,7 +452,7 @@ function monthChangeHtml(report) {
 }
 
 function officialSourcesHtml() {
-  return `<p class="note"><strong>Official sources:</strong> ${OFFICE_SOURCES.map(([, label, href]) => `<a href="${href}" rel="noopener">${label}</a>`).join(' &middot; ')}. Independent and unofficial; not immigration advice.</p>`;
+  return `<p class="note"><strong>Official sources:</strong> ${OFFICE_SOURCES.map(([, label, href]) => `<a href="${href}" rel="noopener">${label}</a>`).join(' &middot; ')}.</p>`;
 }
 
 function monthlySchema(report, route, title, description) {
@@ -553,9 +553,8 @@ ${monthlySchemaBlock(report, route, title, description)}
       { name: 'Monthly report', href: '/monthly-report' },
       { name: report.label },
     ])}
-    <p class="kicker">Monthly report archive</p>
     <h1>Irish visa decisions — ${esc(report.label)}</h1>
-    <p class="lede">Dated decisions recorded in the public embassy files for ${esc(report.label)}, plus the latest cumulative report from each office. Independent and unofficial; not immigration advice.</p>
+    <p class="lede">Dated decisions recorded in the public embassy files for ${esc(report.label)}, plus the latest cumulative report from each office.</p>
     ${bylineHtml(report)}
     <p class="note">Data to ${esc(longDate(report.latest_date || report.report_date))}.${isPartialMonth(report) ? ` ${esc(monthLabel(report.month))} is a partial month: totals cover dated decisions recorded so far.` : ''} Monthly totals can change if an office republishes or corrects its list.</p>
     ${archiveNav(months, report.month, latestMonth)}

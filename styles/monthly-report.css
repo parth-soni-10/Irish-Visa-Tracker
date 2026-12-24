@@ -53,7 +53,6 @@ header.site { background: var(--paper); border-bottom: 1px solid var(--line); }
 .nav { display: flex; align-items: center; justify-content: space-between; gap: 18px; min-height: 64px; flex-wrap: wrap; }
 .brand { font-weight: 600; letter-spacing: -.01em; text-decoration: none; color: var(--ink); }
 main { padding: 48px 0 64px; }
-.kicker { display: none; }
 h1 {
   max-width: 24ch;
   margin: 0 0 14px;
@@ -370,7 +369,7 @@ html[data-theme="dark"] .feed li { border-bottom-color: var(--line); }
 /* Story package: the press-ready block on the monthly report. It sits inside a
    normal panel, so it only needs its own emphasis and a quote-like summary. */
 .story-headline { margin: 12px 0; font-size: 17px; line-height: 1.5; }
-.story-summary { margin: 14px 0; padding: 14px 16px; border-left: 3px solid var(--green); background: var(--raised); }
+.story-summary { margin: 14px 0; padding: 14px 16px; background: var(--raised); }
 .story-summary p { margin: 0; font-size: 15px; line-height: 1.6; }
 .story-pitch { margin: 10px 0 16px; padding: 14px 16px; border: 1px dashed var(--line); border-radius: var(--r-container, 12px); }
 .story-pitch p { margin: 0 0 8px; font-size: 14px; line-height: 1.6; overflow-wrap: anywhere; }

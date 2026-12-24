@@ -248,7 +248,9 @@
   async function loadComparison(share) {
     if (!share) return;
     const request = ++compareRequest;
-    setPanelState('loading', '<p>Checking what other people shared…</p><p class="wait-share-copy">This uses the anonymous reports already stored. It does not send a name, number or email.</p>');
+    setPanelState('loading', '<p class="visually-hidden" role="status">Checking what other people shared…</p>' +
+      '<div class="skel-wrap" aria-hidden="true"><div class="skel skel-row skel-w70"></div><div class="skel skel-row skel-w55"></div><div class="skel skel-row skel-w65"></div></div>' +
+      '<p class="wait-share-copy">This uses the anonymous reports already stored. It does not send a name, number or email.</p>');
     try {
       const res = await fetch(COMPARE, {
         method: 'POST',

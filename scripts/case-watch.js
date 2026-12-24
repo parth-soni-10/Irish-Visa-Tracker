@@ -550,7 +550,8 @@
     panel.hidden = false;
     var token = ++paintToken;
     if (!panel.querySelector('.case-watch-saved')) {
-      panel.innerHTML = '<p class="case-watch-loading">Checking this browser and the latest office file\u2026</p>';
+      panel.innerHTML = '<p class="case-watch-loading visually-hidden" role="status">Checking this browser and the latest office file\u2026</p>' +
+        '<div class="skel-wrap" aria-hidden="true"><div class="skel skel-row skel-w70"></div><div class="skel skel-row skel-w55"></div><div class="skel skel-row skel-w65"></div></div>';
     }
 
     var status;

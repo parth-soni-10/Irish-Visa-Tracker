@@ -754,23 +754,12 @@ time {
   padding-inline: var(--bp-cover-pad);
 }
 .bp-page-cover > h1,
-.bp-page-cover > .page-kicker,
 .bp-page-cover > .page-subhead,
 .bp-page-cover > .page-meta,
 .bp-page-cover > .page-lede,
 .bp-page-cover > .office-search,
 .bp-page-cover > .office-freshness {
   max-width: 1080px;
-}
-.bp-page-cover .page-kicker {
-  margin: 0 0 12px;
-  color: var(--bp-cover-muted);
-  font-family: var(--bp-font-mono);
-  font-size: 10.5px;
-  font-weight: 400;
-  letter-spacing: 0.035em;
-  line-height: 1.4;
-  text-transform: uppercase;
 }
 .bp-page-cover h1,
 .page .bp-page-cover h1 {
@@ -1085,8 +1074,7 @@ time {
 .page .page-answer {
   margin: 28px 0;
   padding: 15px 18px;
-  border: 0;
-  border-left: 3px solid var(--bp-ink);
+  border: 1px solid var(--bp-rule);
   background: var(--bp-raised, var(--surface-raised));
 }
 .page .page-answer h2 {
@@ -1291,24 +1279,27 @@ textarea:focus-visible {
   font-size: 12px;
   line-height: 1.5;
 }
+/* Neutral status text is plain text. Only an exception (overdue, stale or
+   source unavailable) gets a badge. */
 .freshness-chip,
 .status-pill {
   display: inline-block;
-  padding: 2px 8px;
-  border: 1px solid var(--bp-rule-2);
+  padding: 0;
+  border: 0;
   border-radius: 0;
   background: transparent;
-  color: var(--bp-ink-soft);
-  font-family: var(--bp-font-mono);
+  color: var(--bp-muted);
+  font-family: var(--bp-font-body);
   font-size: 12px;
-  font-weight: 400;
-  letter-spacing: 0.01em;
+  font-weight: 500;
+  letter-spacing: 0;
   line-height: 1.5;
   white-space: nowrap;
 }
 .freshness-chip.is-warn,
 .status-pill.is-warn {
-  border-color: color-mix(in oklab, var(--bp-pending) 45%, transparent);
+  padding: 2px 8px;
+  border: 1px solid color-mix(in oklab, var(--bp-pending) 45%, transparent);
   background: var(--bp-pending-soft);
   /* The pending hue is too light for small pill text on the soft background. */
   color: oklch(38% 0.11 70);
@@ -1319,7 +1310,8 @@ html[data-theme="dark"] .status-pill.is-warn {
 }
 .freshness-chip.is-error,
 .status-pill.is-error {
-  border-color: color-mix(in oklab, var(--bp-refused) 45%, transparent);
+  padding: 2px 8px;
+  border: 1px solid color-mix(in oklab, var(--bp-refused) 45%, transparent);
   background: var(--bp-refused-soft);
   color: var(--bp-refused);
 }
@@ -1416,7 +1408,6 @@ html[data-theme="dark"] .status-pill.is-warn {
   margin-top: 22px;
   padding: 16px 18px;
   border: 1px solid var(--bp-rule);
-  border-left: 3px solid var(--bp-accent);
   border-radius: 0;
   background: var(--bp-wash);
   color: var(--bp-ink-soft);
@@ -1431,7 +1422,6 @@ html[data-theme="dark"] .status-pill.is-warn {
   color: var(--bp-accent-2);
 }
 .callout.callout-warning {
-  border-left-color: var(--bp-pending);
   background: var(--bp-pending-soft);
 }
 .feed-section .feed-links {
@@ -3028,7 +3018,6 @@ main.wrap .office-table tbody tr:nth-child(even) > * { background: var(--bp-pape
   min-height: 55px;
   margin-bottom: 16px;
   border: 1px solid color-mix(in oklab, var(--bp-pending) 45%, transparent);
-  border-left: 3px solid var(--bp-pending);
   border-radius: 0;
   background: var(--bp-pending-soft);
   color: var(--bp-pending);
@@ -3036,7 +3025,6 @@ main.wrap .office-table tbody tr:nth-child(even) > * { background: var(--bp-pape
 }
 #visa-dash .site-freshness.is-checking {
   border-color: var(--bp-rule);
-  border-left-color: var(--bp-muted);
   background: var(--bp-paper-2);
   color: var(--bp-muted);
 }
@@ -3044,7 +3032,6 @@ main.wrap .office-table tbody tr:nth-child(even) > * { background: var(--bp-pape
   /* A fresh report is not a decision state, so this row stays neutral rather
      than using the reserved approved green. */
   border-color: var(--bp-rule);
-  border-left-color: var(--bp-muted);
   background: var(--bp-paper-2);
   color: var(--bp-muted);
 }
@@ -3072,7 +3059,6 @@ main.wrap .office-table tbody tr:nth-child(even) > * { background: var(--bp-pape
 }
 #visa-dash .site-freshness.is-unavailable {
   border-color: color-mix(in oklab, var(--bp-pending) 45%, transparent);
-  border-left-color: var(--bp-pending);
   background: var(--bp-pending-soft);
   color: var(--bp-pending);
 }
@@ -3172,17 +3158,17 @@ main.wrap .office-table tbody tr:nth-child(even) > * { background: var(--bp-pape
   color: var(--bp-pending);
 }
 #visa-dash .freshness-chip {
-  border-color: var(--bp-rule-2);
-  background: transparent;
-  color: var(--bp-ink-soft);
+  color: var(--bp-muted);
 }
 #visa-dash .freshness-chip.is-warn {
-  border-color: color-mix(in oklab, var(--bp-pending) 45%, transparent);
+  padding: 2px 8px;
+  border: 1px solid color-mix(in oklab, var(--bp-pending) 45%, transparent);
   background: var(--bp-pending-soft);
   color: var(--bp-pending);
 }
 #visa-dash .freshness-chip.is-error {
-  border-color: color-mix(in oklab, var(--bp-refused) 45%, transparent);
+  padding: 2px 8px;
+  border: 1px solid color-mix(in oklab, var(--bp-refused) 45%, transparent);
   background: var(--bp-refused-soft);
   color: var(--bp-refused);
 }
@@ -3245,7 +3231,6 @@ main.wrap .pill.ok {
   color: var(--bp-approved);
 }
 main.wrap .story-summary {
-  border-left-color: var(--bp-accent);
   border-radius: 0;
   background: var(--bp-wash);
 }
@@ -3574,10 +3559,6 @@ main.wrap .story-summary {
     font-size: clamp(1.65rem, 7.4vw, 2.05rem);
     line-height: 1.04;
     letter-spacing: -0.018em;
-  }
-  .bp-page-cover .page-kicker {
-    margin-bottom: 8px;
-    font-size: 12px;
   }
   .bp-page-cover .page-subhead {
     margin-top: 4px;
@@ -4484,7 +4465,6 @@ body.home-page #visa-dash .bp-home-cover .landing-freshness.is-warn {
   main th,
   main dt,
   main dd,
-  main .page-kicker,
   main .note,
   main .note2,
   main .status-metric-label,
@@ -4504,7 +4484,7 @@ body.home-page #visa-dash .bp-home-cover .landing-freshness.is-warn {
      selectors (".status-page .status-table details summary", ".page
      .office-table time"). This floor is the one place that has to win on a
      phone, so it wins outright rather than by matching each selector. */
-  main :is(time, caption, th, dt, dd, summary, code, .page-kicker,
+  main :is(time, caption, th, dt, dd, summary, code,
     .note, .note2, .status-metric-label, .status-metric > span,
     .status-pill, .office-directory-stat, .tracker-meta, .tracker-cta,
     .queue-lag-sub, .breadcrumbs, .breadcrumbs a, .page-nav, .page-nav a,
@@ -5063,7 +5043,7 @@ html, body { max-width: 100%; overflow-x: clip; }
    kickers, metadata and small notes keep their smaller size on purpose. */
 @media (max-width: 760px) {
   .page-lede,
-  .page > p:not(.page-kicker):not(.page-meta):not(.small-note),
+  .page > p:not(.page-meta):not(.small-note),
   .page section p:not(.small-note),
   .page li,
   .static-fallback p,
@@ -5196,7 +5176,7 @@ html[data-theme='dark'] #visa-dash .results-table time {
 /* Phone reading text: every main paragraph and list item is 16px. Metadata
    labels (kicker, byline, section labels) keep their smaller treatment. */
 @media (max-width: 760px) {
-  main p:not(.page-kicker):not(.page-meta):not(.home-today-label):not(.sitebar-date),
+  main p:not(.page-meta):not(.home-today-label):not(.sitebar-date),
   main li { font-size: 16px; line-height: 1.55; }
   #visa-dash .latest-official-more a { min-height: 48px; }
   #visa-dash .tracker-breadcrumbs a {
@@ -5292,7 +5272,6 @@ html[data-theme='dark'] #visa-dash .results-table time {
   margin: 24px 0;
   padding: 18px 18px 20px;
   border: 1px solid var(--bp-rule-2);
-  border-left: 5px solid var(--bp-cover);
   background: var(--bp-paper-2);
 }
 .when-answer h2 { margin-top: 0; }
@@ -5361,7 +5340,7 @@ html[data-theme='dark'] #visa-dash .results-table time {
 .when-result {
   margin-top: 12px;
   padding: 14px 16px;
-  border-left: 4px solid var(--bp-accent);
+  border: 1px solid var(--bp-rule);
   background: var(--bp-wash);
   color: var(--bp-ink);
 }
@@ -5499,11 +5478,12 @@ html[data-theme='dark'] #visa-dash .results-table time {
 }
 .when-community-tag {
   display: block;
+  margin-bottom: 2px;
   color: var(--bp-muted);
-  font-size: 16px;
-  font-weight: 700;
-  letter-spacing: .04em;
-  text-transform: uppercase;
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
 }
 .when-community-list { display: grid; gap: 10px; margin: 16px 0; }
 .when-community-list-title {
@@ -5604,3 +5584,104 @@ html[data-theme='dark'] #visa-dash .results-table time {
   .status-card:active, .lookup-result-card:active, #visa-dash .btn:active, #visa-dash .navpill:active,
   #visa-dash .card:active, .status-card:hover, .lookup-result-card:hover { transform: none; }
 }
+
+/* Shared loading skeleton. Every loading block uses this one shape and this
+   one timing so the page never mixes spinners or text placeholders. */
+.skel {
+  background: linear-gradient(90deg, var(--bp-rule) 25%, var(--bp-paper) 37%, var(--bp-rule) 63%);
+  background-size: 400px 100%;
+  border-radius: 8px;
+  animation: bp-skel 1.3s ease infinite;
+}
+@keyframes bp-skel {
+  0% { background-position: -200px 0; }
+  100% { background-position: 200px 0; }
+}
+.skel-row { height: 16px; margin: 14px; border-radius: 4px; }
+.skel.skel-w70 { width: 70%; }
+.skel.skel-w65 { width: 65%; }
+.skel.skel-w55 { width: 55%; }
+.skel.skel-w45 { width: 45%; }
+.skel-wrap {
+  border: 1px solid var(--bp-rule);
+  border-radius: 14px;
+  overflow: hidden;
+  background: var(--bp-paper-2, var(--bp-paper));
+}
+@media (prefers-reduced-motion: reduce) {
+  .skel { animation: none; }
+}
+
+/* Row links. Where one row opens one page, the primary link in the first
+   cell covers the whole row. Secondary links in the row stay clickable and
+   the row shows focus. */
+tbody tr:has(> th:first-child > a[href]),
+tbody tr:has(> td:first-child > a[href]) {
+  position: relative;
+  cursor: pointer;
+}
+tbody tr:has(> th:first-child > a[href]) > th:first-child > a[href]::after,
+tbody tr:has(> td:first-child > a[href]) > td:first-child > a[href]::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+}
+tbody tr:has(> th:first-child > a[href]) td a[href],
+tbody tr:has(> td:first-child > a[href]) td:not(:first-child) a[href] {
+  position: relative;
+  z-index: 1;
+}
+tbody tr:has(> :first-child > a[href]:focus-visible) {
+  outline: 2px solid var(--bp-accent);
+  outline-offset: -2px;
+}
+tbody tr > :first-child > a[href]:focus-visible { outline: none; }
+
+.row-link-list li:has(> a:first-child[href]) {
+  position: relative;
+  cursor: pointer;
+}
+.row-link-list li > a:first-child[href]::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+.row-link-list li:has(> a:first-child[href]:focus-visible) {
+  outline: 2px solid var(--bp-accent);
+  outline-offset: 2px;
+}
+.row-link-list li > a:first-child[href]:focus-visible { outline: none; }
+
+/* Cards that open one page. The heading link covers the card; one link is
+   announced instead of a heading link plus a duplicate link. */
+.office-refusal-card,
+.seasonal-card { position: relative; }
+.office-refusal-card h2 a[href]::after,
+.seasonal-card h2 a[href]::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+.office-refusal-card:has(h2 a[href]:focus-visible),
+.seasonal-card:has(h2 a[href]:focus-visible) {
+  outline: 2px solid var(--bp-accent);
+  outline-offset: 2px;
+}
+.office-refusal-card h2 a[href]:focus-visible,
+.seasonal-card h2 a[href]:focus-visible { outline: none; }
+
+/* Office directory cards. The card link covers the card; the pin control
+   stays on top and keeps its own focus ring. */
+.office-directory-list li { position: relative; }
+.office-directory-list li > a[href]::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+.office-directory-list li .office-pin { position: relative; z-index: 1; }
+.office-directory-list li:has(> a[href]:focus-visible) {
+  outline: 2px solid var(--bp-accent);
+  outline-offset: -2px;
+}
+.office-directory-list li > a[href]:focus-visible { outline: none; }

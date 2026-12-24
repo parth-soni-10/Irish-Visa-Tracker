@@ -397,7 +397,7 @@
       if (!office) continue;
       var view = compute(office, now);
       var tone = view.status_tone ? ' is-' + view.status_tone : '';
-      block.innerHTML = '<span class="freshness-chip' + tone + '">' + escapeHtml(view.status_label) + '</span> ' +
+      block.innerHTML = (tone ? '<span class="freshness-chip' + tone + '">' + escapeHtml(view.status_label) + '</span> ' : '') +
         escapeHtml(view.summary) +
         (view.observation_note ? ' <span class="office-freshness-observation">' + escapeHtml(view.observation_note) + '</span>' : '') +
         (view.warning ? ' <span class="office-freshness-warning">' + escapeHtml(view.warning) + '</span>' : '');

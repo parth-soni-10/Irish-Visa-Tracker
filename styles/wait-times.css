@@ -208,7 +208,6 @@
 }
 .wait-share-position {
   padding: 12px;
-  border-left: 3px solid var(--bp-accent);
   background: var(--bp-paper);
   font-weight: 600;
   overflow-wrap: anywhere;

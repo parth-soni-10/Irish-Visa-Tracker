@@ -71,7 +71,7 @@ export function recentDaysHtml(days, { fileExists = () => false } = {}) {
   }).join('\n        ');
   const newest = days[0];
   const oldest = days[days.length - 1];
-  return `<div data-daily-recent><div class="table-wrap" role="region" aria-label="Recent New Delhi decision days" tabindex="0">
+  return `<div data-daily-recent><div class="table-wrap table-row-link" role="region" aria-label="Recent New Delhi decision days" tabindex="0">
         <table class="office-table stack-table">
           <caption>Recent tracker-observed New Delhi days, newest first: ${esc(longDate(oldest.date))} to ${esc(longDate(newest.date))}</caption>
           <thead><tr><th scope="col">File date</th><th scope="col">Decisions</th><th scope="col">Approved</th><th scope="col">Refused</th></tr></thead>

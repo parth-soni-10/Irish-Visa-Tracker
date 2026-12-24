@@ -72,7 +72,6 @@
         #visa-dash .static-fallback .static-answer {
             margin: 18px 0;
             padding: 14px 16px;
-            border-left: 3px solid var(--green);
             background: var(--surface-raised);
         }
         #visa-dash .static-fallback .static-answer h2 { margin: 0 0 6px; font-size: 15px; }
@@ -441,7 +440,6 @@
             margin: 0 0 16px;
             padding: 10px 14px;
             border: 1px solid #fcd34d;
-            border-left: 3px solid var(--amber);
             border-radius: 8px;
             background: var(--amber-soft);
             color: var(--amber-text);
@@ -1384,8 +1382,7 @@
     .watch-change-summary {
         margin: 0 0 10px;
         padding: 9px 11px;
-        border-left: 3px solid var(--green);
-        border-radius: 0 8px 8px 0;
+        border-radius: 8px;
         background: var(--green-soft);
         color: var(--green-text);
         font-size: 12px;
@@ -1394,14 +1391,11 @@
     .watch-change-badge {
         display: inline-block;
         margin-top: 6px;
-        padding: 2px 6px;
-        border-radius: 999px;
-        background: var(--green-soft);
         color: var(--green-text);
-        font-size: 10px;
-        font-weight: 700;
-        letter-spacing: 0.02em;
-        text-transform: uppercase;
+        font-size: 11px;
+        font-weight: 600;
+        letter-spacing: 0;
+        text-transform: none;
     }
     .watch-change-detail {
         display: block;
@@ -1490,8 +1484,7 @@
     #visa-dash .case-watch-change {
         margin: 12px 0 0;
         padding: 9px 11px;
-        border-left: 3px solid var(--green);
-        border-radius: 0 8px 8px 0;
+        border-radius: 8px;
         background: var(--green-soft);
         color: var(--green-text);
         font-size: 12.5px;
@@ -1989,7 +1982,6 @@
     max-width: 1176px;
     margin: 36px auto 8px;
     padding: 20px 24px;
-    border-left: 3px solid var(--green);
     background: var(--surface-raised);
 }
 #visa-dash .landing-answer h2 { margin: 0 0 8px; font-size: 15px; }
@@ -2371,7 +2363,7 @@
 #visa-dash .lookup-result-verdict-note {
     margin: 10px 0 0;
     padding: 8px 10px;
-    border-left: 3px solid var(--border);
+    border-radius: 6px;
     background: var(--surface-raised);
     color: var(--ink-soft);
     font-size: 12px;
@@ -3989,33 +3981,7 @@
 }
 #visa-dash .status-line.pub-live { background: transparent; border-color: var(--border); color: var(--ink-soft); }
 #visa-dash .status-line.pub-late { background: transparent; border-color: var(--border); color: var(--amber-text); }
-#visa-dash .stale-banner,
-#visa-dash .ph-banner,
-#visa-dash .meta-card {
-  padding: 10px 0 10px 12px;
-  border: 0;
-  border-left: 2px solid var(--amber);
-  border-radius: 0;
-  background: transparent;
-  color: var(--ink-soft);
-}
-#visa-dash .stale-banner { margin-bottom: 16px; }
-#visa-dash .meta-card { margin-bottom: 16px; }
-#visa-dash .safety-notice {
-  margin: 0 0 18px;
-  padding: 12px 0 12px 14px;
-  border: 0;
-  border-left: 2px solid var(--amber);
-  border-radius: 0;
-  background: transparent;
-  color: var(--ink-soft);
-  font-size: 13px;
-}
-#visa-dash .safety-lead strong { color: var(--ink); }
-#visa-dash .safety-sources a { color: var(--ink); font-weight: 500; }
-#visa-dash[data-theme="dark"] .safety-notice { border-color: var(--amber); background: transparent; color: var(--ink-soft); }
-#visa-dash[data-theme="dark"] .safety-lead strong { color: var(--ink); }
-#visa-dash[data-theme="dark"] .safety-sources a { color: var(--ink); }
+
 
 /* Lookup results read as records separated by hairlines. */
 #visa-dash .home-lookup-result-list { gap: 0; margin-top: 16px; }
@@ -4035,14 +4001,8 @@
 #visa-dash .lookup-result-freshness,
 #visa-dash .lookup-result-source-file {
   margin: 8px 0 0;
-  padding: 2px 0 2px 10px;
-  border: 0;
-  border-left: 2px solid var(--border-strong);
-  border-radius: 0;
-  background: transparent;
   font-size: 12.5px;
 }
-#visa-dash .lookup-result-freshness.is-warning { border-left-color: var(--amber); background: transparent; color: var(--ink-soft); }
 #visa-dash .lookup-result-freshness-details { margin-top: 4px; }
 #visa-dash .lookup-result-freshness-details summary {
   width: fit-content;
