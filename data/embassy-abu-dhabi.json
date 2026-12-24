@@ -2,17 +2,17 @@
   "office": "abu-dhabi",
   "name": "Abu Dhabi",
   "source_url": "https://www.ireland.ie/en/uae/abudhabi/services/visas/weekly-decision-reports/",
-  "source_file": "https://www.ireland.ie/5461/Decisions_for_period_from_13-12-2026_to_18-12-2026.pdf",
+  "source_file": "https://www.ireland.ie/5471/21_Dec_2026_to_24_Dec_2026.pdf",
   "source_name": "Embassy of Ireland, Abu Dhabi",
-  "report_date": "2026-12-18",
-  "as_of": "2026-12-18",
-  "fetched_at": "2026-12-18T11:10:29.325Z",
+  "report_date": "2026-12-24",
+  "as_of": "2026-12-24",
+  "fetched_at": "2026-12-24T08:46:40.193Z",
   "data_status": "official",
   "date_basis": "report_period_end",
   "note": null,
-  "source_sha256": "98376caca9f8af311e397d3997567031a95e48fcc01c98e68fb1ff4ef52b981e",
+  "source_sha256": "82f567b249dbb2e6311c65f58282fb4dbd6631d66019447e6c4afcbc0de0b7ad",
   "ocr_metrics": null,
-  "checksum": "55d3bc73a15b3ed4",
+  "checksum": "98b41aab44363ec2",
   "decisions": [
     {
       "date": "2026-09-11",
@@ -25519,6 +25519,1497 @@
       "date": "2026-12-18",
       "number": "87361502",
       "decision": "Refused",
+      "embassy": "abu-dhabi",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-24",
+      "number": "51792922",
+      "decision": "Refused",
+      "embassy": "abu-dhabi",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-24",
+      "number": "51793842",
+      "decision": "Refused",
+      "embassy": "abu-dhabi",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-24",
+      "number": "51794652",
+      "decision": "Refused",
+      "embassy": "abu-dhabi",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-24",
+      "number": "51794922",
+      "decision": "Refused",
+      "embassy": "abu-dhabi",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-24",
+      "number": "74332512",
+      "decision": "Refused",
+      "embassy": "abu-dhabi",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-24",
+      "number": "75274962",
+      "decision": "Refused",
+      "embassy": "abu-dhabi",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-24",
+      "number": "77520612",
+      "decision": "Refused",
+      "embassy": "abu-dhabi",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-24",
+      "number": "78090982",
+      "decision": "Approved",
+      "embassy": "abu-dhabi",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-24",
+      "number": "79138982",
+      "decision": "Approved",
+      "embassy": "abu-dhabi",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-24",
+      "number": "79649262",
+      "decision": "Approved",
+      "embassy": "abu-dhabi",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-24",
+      "number": "81492142",
+      "decision": "Refused",
+      "embassy": "abu-dhabi",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-24",
+      "number": "81782942",
+      "decision": "Approved",
+      "embassy": "abu-dhabi",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-24",
+      "number": "85661092",
+      "decision": "Approved",
+      "embassy": "abu-dhabi",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-24",
+      "number": "85661392",
+      "decision": "Approved",
+      "embassy": "abu-dhabi",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-24",
+      "number": "85964012",
+      "decision": "Approved",
+      "embassy": "abu-dhabi",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-24",
+      "number": "85965342",
+      "decision": "Approved",
+      "embassy": "abu-dhabi",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-24",
+      "number": "85965632",
+      "decision": "Approved",
+      "embassy": "abu-dhabi",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-24",
+      "number": "85980622",
+      "decision": "Approved",
+      "embassy": "abu-dhabi",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-24",
+      "number": "85987172",
+      "decision": "Approved",
+      "embassy": "abu-dhabi",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-24",
+      "number": "86302842",
+      "decision": "Refused",
+      "embassy": "abu-dhabi",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-24",
+      "number": "86315842",
+      "decision": "Refused",
+      "embassy": "abu-dhabi",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-24",
+      "number": "86387952",
+      "decision": "Refused",
+      "embassy": "abu-dhabi",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-24",
+      "number": "86398532",
+      "decision": "Approved",
+      "embassy": "abu-dhabi",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-24",
+      "number": "86398722",
+      "decision": "Refused",
+      "embassy": "abu-dhabi",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-24",
+      "number": "86399182",
+      "decision": "Approved",
+      "embassy": "abu-dhabi",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-24",
+      "number": "86399462",
+      "decision": "Approved",
+      "embassy": "abu-dhabi",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-24",
+      "number": "86418052",
+      "decision": "Refused",
+      "embassy": "abu-dhabi",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-24",
+      "number": "86418742",
+      "decision": "Refused",
+      "embassy": "abu-dhabi",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-24",
+      "number": "86418852",
+      "decision": "Refused",
+      "embassy": "abu-dhabi",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-24",
+      "number": "86425352",
+      "decision": "Approved",
+      "embassy": "abu-dhabi",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-24",
+      "number": "86441632",
+      "decision": "Approved",
+      "embassy": "abu-dhabi",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-24",
+      "number": "86498572",
+      "decision": "Approved",
+      "embassy": "abu-dhabi",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-24",
+      "number": "86520652",
+      "decision": "Approved",
+      "embassy": "abu-dhabi",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-24",
+      "number": "86550652",
+      "decision": "Refused",
+      "embassy": "abu-dhabi",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-24",
+      "number": "86565902",
+      "decision": "Approved",
+      "embassy": "abu-dhabi",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-24",
+      "number": "86566182",
+      "decision": "Approved",
+      "embassy": "abu-dhabi",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-24",
+      "number": "86568252",
+      "decision": "Approved",
+      "embassy": "abu-dhabi",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-24",
+      "number": "86582382",
+      "decision": "Approved",
+      "embassy": "abu-dhabi",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-24",
+      "number": "86582492",
+      "decision": "Refused",
+      "embassy": "abu-dhabi",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-24",
+      "number": "86582842",
+      "decision": "Approved",
+      "embassy": "abu-dhabi",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-24",
+      "number": "86583012",
+      "decision": "Approved",
+      "embassy": "abu-dhabi",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-24",
+      "number": "86584122",
+      "decision": "Approved",
+      "embassy": "abu-dhabi",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-24",
+      "number": "86584292",
+      "decision": "Approved",
+      "embassy": "abu-dhabi",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-24",
+      "number": "86584602",
+      "decision": "Approved",
+      "embassy": "abu-dhabi",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-24",
+      "number": "86585362",
+      "decision": "Refused",
+      "embassy": "abu-dhabi",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-24",
+      "number": "86602542",
+      "decision": "Approved",
+      "embassy": "abu-dhabi",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-24",
+      "number": "86605222",
+      "decision": "Approved",
+      "embassy": "abu-dhabi",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-24",
+      "number": "86619592",
+      "decision": "Approved",
+      "embassy": "abu-dhabi",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-24",
+      "number": "86630162",
+      "decision": "Refused",
+      "embassy": "abu-dhabi",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-24",
+      "number": "86654262",
+      "decision": "Approved",
+      "embassy": "abu-dhabi",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-24",
+      "number": "86655382",
+      "decision": "Approved",
+      "embassy": "abu-dhabi",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-24",
+      "number": "86655742",
+      "decision": "Approved",
+      "embassy": "abu-dhabi",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-24",
+      "number": "86662332",
+      "decision": "Approved",
+      "embassy": "abu-dhabi",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-24",
+      "number": "86662992",
+      "decision": "Approved",
+      "embassy": "abu-dhabi",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-24",
+      "number": "86689332",
+      "decision": "Approved",
+      "embassy": "abu-dhabi",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-24",
+      "number": "86689402",
+      "decision": "Approved",
+      "embassy": "abu-dhabi",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-24",
+      "number": "86689602",
+      "decision": "Approved",
+      "embassy": "abu-dhabi",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-24",
+      "number": "86689672",
+      "decision": "Approved",
+      "embassy": "abu-dhabi",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-24",
+      "number": "86690792",
+      "decision": "Approved",
+      "embassy": "abu-dhabi",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-24",
+      "number": "86692802",
+      "decision": "Approved",
+      "embassy": "abu-dhabi",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-24",
+      "number": "86693232",
+      "decision": "Approved",
+      "embassy": "abu-dhabi",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-24",
+      "number": "86693912",
+      "decision": "Approved",
+      "embassy": "abu-dhabi",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-24",
+      "number": "86695322",
+      "decision": "Approved",
+      "embassy": "abu-dhabi",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-24",
+      "number": "86695332",
+      "decision": "Refused",
+      "embassy": "abu-dhabi",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-24",
+      "number": "86704542",
+      "decision": "Refused",
+      "embassy": "abu-dhabi",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-24",
+      "number": "86711342",
+      "decision": "Approved",
+      "embassy": "abu-dhabi",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-24",
+      "number": "86711662",
+      "decision": "Approved",
+      "embassy": "abu-dhabi",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-24",
+      "number": "86715242",
+      "decision": "Approved",
+      "embassy": "abu-dhabi",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-24",
+      "number": "86727332",
+      "decision": "Approved",
+      "embassy": "abu-dhabi",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-24",
+      "number": "86729152",
+      "decision": "Approved",
+      "embassy": "abu-dhabi",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-24",
+      "number": "86729202",
+      "decision": "Approved",
+      "embassy": "abu-dhabi",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-24",
+      "number": "86729242",
+      "decision": "Approved",
+      "embassy": "abu-dhabi",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-24",
+      "number": "86729302",
+      "decision": "Approved",
+      "embassy": "abu-dhabi",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-24",
+      "number": "86729402",
+      "decision": "Approved",
+      "embassy": "abu-dhabi",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-24",
+      "number": "86730332",
+      "decision": "Refused",
+      "embassy": "abu-dhabi",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-24",
+      "number": "86733892",
+      "decision": "Approved",
+      "embassy": "abu-dhabi",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-24",
+      "number": "86734402",
+      "decision": "Refused",
+      "embassy": "abu-dhabi",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-24",
+      "number": "86737372",
+      "decision": "Approved",
+      "embassy": "abu-dhabi",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-24",
+      "number": "86749262",
+      "decision": "Refused",
+      "embassy": "abu-dhabi",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-24",
+      "number": "86751992",
+      "decision": "Approved",
+      "embassy": "abu-dhabi",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-24",
+      "number": "86752032",
+      "decision": "Approved",
+      "embassy": "abu-dhabi",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-24",
+      "number": "86752112",
+      "decision": "Approved",
+      "embassy": "abu-dhabi",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-24",
+      "number": "86752172",
+      "decision": "Approved",
+      "embassy": "abu-dhabi",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-24",
+      "number": "86767932",
+      "decision": "Approved",
+      "embassy": "abu-dhabi",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-24",
+      "number": "86768712",
+      "decision": "Approved",
+      "embassy": "abu-dhabi",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-24",
+      "number": "86776232",
+      "decision": "Approved",
+      "embassy": "abu-dhabi",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-24",
+      "number": "86779482",
+      "decision": "Approved",
+      "embassy": "abu-dhabi",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-24",
+      "number": "86784352",
+      "decision": "Approved",
+      "embassy": "abu-dhabi",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-24",
+      "number": "86787902",
+      "decision": "Approved",
+      "embassy": "abu-dhabi",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-24",
+      "number": "86798332",
+      "decision": "Refused",
+      "embassy": "abu-dhabi",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-24",
+      "number": "86798902",
+      "decision": "Refused",
+      "embassy": "abu-dhabi",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-24",
+      "number": "86799782",
+      "decision": "Refused",
+      "embassy": "abu-dhabi",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-24",
+      "number": "86800392",
+      "decision": "Refused",
+      "embassy": "abu-dhabi",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-24",
+      "number": "86804642",
+      "decision": "Refused",
+      "embassy": "abu-dhabi",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-24",
+      "number": "86808432",
+      "decision": "Approved",
+      "embassy": "abu-dhabi",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-24",
+      "number": "86815012",
+      "decision": "Approved",
+      "embassy": "abu-dhabi",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-24",
+      "number": "86815532",
+      "decision": "Refused",
+      "embassy": "abu-dhabi",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-24",
+      "number": "86826222",
+      "decision": "Approved",
+      "embassy": "abu-dhabi",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-24",
+      "number": "86828422",
+      "decision": "Refused",
+      "embassy": "abu-dhabi",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-24",
+      "number": "86832222",
+      "decision": "Approved",
+      "embassy": "abu-dhabi",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-24",
+      "number": "86835602",
+      "decision": "Approved",
+      "embassy": "abu-dhabi",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-24",
+      "number": "86836872",
+      "decision": "Approved",
+      "embassy": "abu-dhabi",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-24",
+      "number": "86837122",
+      "decision": "Approved",
+      "embassy": "abu-dhabi",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-24",
+      "number": "86837342",
+      "decision": "Approved",
+      "embassy": "abu-dhabi",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-24",
+      "number": "86837482",
+      "decision": "Approved",
+      "embassy": "abu-dhabi",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-24",
+      "number": "86837582",
+      "decision": "Approved",
+      "embassy": "abu-dhabi",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-24",
+      "number": "86837662",
+      "decision": "Approved",
+      "embassy": "abu-dhabi",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-24",
+      "number": "86848572",
+      "decision": "Approved",
+      "embassy": "abu-dhabi",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-24",
+      "number": "86849572",
+      "decision": "Approved",
+      "embassy": "abu-dhabi",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-24",
+      "number": "86851712",
+      "decision": "Approved",
+      "embassy": "abu-dhabi",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-24",
+      "number": "86852402",
+      "decision": "Approved",
+      "embassy": "abu-dhabi",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-24",
+      "number": "86854482",
+      "decision": "Approved",
+      "embassy": "abu-dhabi",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-24",
+      "number": "86867492",
+      "decision": "Refused",
+      "embassy": "abu-dhabi",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-24",
+      "number": "86872432",
+      "decision": "Refused",
+      "embassy": "abu-dhabi",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-24",
+      "number": "86872832",
+      "decision": "Refused",
+      "embassy": "abu-dhabi",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-24",
+      "number": "86877532",
+      "decision": "Refused",
+      "embassy": "abu-dhabi",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-24",
+      "number": "86878192",
+      "decision": "Approved",
+      "embassy": "abu-dhabi",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-24",
+      "number": "86883812",
+      "decision": "Approved",
+      "embassy": "abu-dhabi",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-24",
+      "number": "86887622",
+      "decision": "Approved",
+      "embassy": "abu-dhabi",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-24",
+      "number": "86887752",
+      "decision": "Approved",
+      "embassy": "abu-dhabi",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-24",
+      "number": "86889182",
+      "decision": "Refused",
+      "embassy": "abu-dhabi",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-24",
+      "number": "86891052",
+      "decision": "Approved",
+      "embassy": "abu-dhabi",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-24",
+      "number": "86891722",
+      "decision": "Refused",
+      "embassy": "abu-dhabi",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-24",
+      "number": "86891872",
+      "decision": "Approved",
+      "embassy": "abu-dhabi",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-24",
+      "number": "86900872",
+      "decision": "Approved",
+      "embassy": "abu-dhabi",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-24",
+      "number": "86900932",
+      "decision": "Approved",
+      "embassy": "abu-dhabi",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-24",
+      "number": "86903642",
+      "decision": "Approved",
+      "embassy": "abu-dhabi",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-24",
+      "number": "86909582",
+      "decision": "Approved",
+      "embassy": "abu-dhabi",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-24",
+      "number": "86910582",
+      "decision": "Approved",
+      "embassy": "abu-dhabi",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-24",
+      "number": "86911812",
+      "decision": "Approved",
+      "embassy": "abu-dhabi",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-24",
+      "number": "86912612",
+      "decision": "Approved",
+      "embassy": "abu-dhabi",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-24",
+      "number": "86915292",
+      "decision": "Approved",
+      "embassy": "abu-dhabi",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-24",
+      "number": "86918582",
+      "decision": "Refused",
+      "embassy": "abu-dhabi",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-24",
+      "number": "86950942",
+      "decision": "Approved",
+      "embassy": "abu-dhabi",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-24",
+      "number": "86959562",
+      "decision": "Approved",
+      "embassy": "abu-dhabi",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-24",
+      "number": "86962562",
+      "decision": "Refused",
+      "embassy": "abu-dhabi",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-24",
+      "number": "86972072",
+      "decision": "Approved",
+      "embassy": "abu-dhabi",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-24",
+      "number": "86973222",
+      "decision": "Refused",
+      "embassy": "abu-dhabi",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-24",
+      "number": "86973992",
+      "decision": "Approved",
+      "embassy": "abu-dhabi",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-24",
+      "number": "86974092",
+      "decision": "Refused",
+      "embassy": "abu-dhabi",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-24",
+      "number": "86978482",
+      "decision": "Refused",
+      "embassy": "abu-dhabi",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-24",
+      "number": "86978882",
+      "decision": "Approved",
+      "embassy": "abu-dhabi",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-24",
+      "number": "86980732",
+      "decision": "Refused",
+      "embassy": "abu-dhabi",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-24",
+      "number": "86981422",
+      "decision": "Refused",
+      "embassy": "abu-dhabi",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-24",
+      "number": "86983242",
+      "decision": "Refused",
+      "embassy": "abu-dhabi",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-24",
+      "number": "86987622",
+      "decision": "Refused",
+      "embassy": "abu-dhabi",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-24",
+      "number": "86996632",
+      "decision": "Approved",
+      "embassy": "abu-dhabi",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-24",
+      "number": "87000532",
+      "decision": "Approved",
+      "embassy": "abu-dhabi",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-24",
+      "number": "87005642",
+      "decision": "Approved",
+      "embassy": "abu-dhabi",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-24",
+      "number": "87006882",
+      "decision": "Approved",
+      "embassy": "abu-dhabi",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-24",
+      "number": "87007062",
+      "decision": "Approved",
+      "embassy": "abu-dhabi",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-24",
+      "number": "87015632",
+      "decision": "Approved",
+      "embassy": "abu-dhabi",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-24",
+      "number": "87019542",
+      "decision": "Approved",
+      "embassy": "abu-dhabi",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-24",
+      "number": "87028962",
+      "decision": "Approved",
+      "embassy": "abu-dhabi",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-24",
+      "number": "87033492",
+      "decision": "Approved",
+      "embassy": "abu-dhabi",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-24",
+      "number": "87035612",
+      "decision": "Approved",
+      "embassy": "abu-dhabi",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-24",
+      "number": "87039072",
+      "decision": "Approved",
+      "embassy": "abu-dhabi",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-24",
+      "number": "87045972",
+      "decision": "Approved",
+      "embassy": "abu-dhabi",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-24",
+      "number": "87052962",
+      "decision": "Refused",
+      "embassy": "abu-dhabi",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-24",
+      "number": "87054152",
+      "decision": "Refused",
+      "embassy": "abu-dhabi",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-24",
+      "number": "87058662",
+      "decision": "Refused",
+      "embassy": "abu-dhabi",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-24",
+      "number": "87059032",
+      "decision": "Refused",
+      "embassy": "abu-dhabi",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-24",
+      "number": "87065612",
+      "decision": "Approved",
+      "embassy": "abu-dhabi",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-24",
+      "number": "87074752",
+      "decision": "Approved",
+      "embassy": "abu-dhabi",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-24",
+      "number": "87077082",
+      "decision": "Approved",
+      "embassy": "abu-dhabi",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-24",
+      "number": "87088612",
+      "decision": "Approved",
+      "embassy": "abu-dhabi",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-24",
+      "number": "87089202",
+      "decision": "Approved",
+      "embassy": "abu-dhabi",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-24",
+      "number": "87092762",
+      "decision": "Approved",
+      "embassy": "abu-dhabi",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-24",
+      "number": "87095482",
+      "decision": "Approved",
+      "embassy": "abu-dhabi",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-24",
+      "number": "87096602",
+      "decision": "Approved",
+      "embassy": "abu-dhabi",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-24",
+      "number": "87110172",
+      "decision": "Approved",
+      "embassy": "abu-dhabi",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-24",
+      "number": "87112422",
+      "decision": "Approved",
+      "embassy": "abu-dhabi",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-24",
+      "number": "87112802",
+      "decision": "Approved",
+      "embassy": "abu-dhabi",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-24",
+      "number": "87134842",
+      "decision": "Approved",
+      "embassy": "abu-dhabi",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-24",
+      "number": "87168682",
+      "decision": "Approved",
+      "embassy": "abu-dhabi",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-24",
+      "number": "87182842",
+      "decision": "Refused",
+      "embassy": "abu-dhabi",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-24",
+      "number": "87187652",
+      "decision": "Approved",
+      "embassy": "abu-dhabi",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-24",
+      "number": "87230152",
+      "decision": "Refused",
+      "embassy": "abu-dhabi",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-24",
+      "number": "87231512",
+      "decision": "Approved",
+      "embassy": "abu-dhabi",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-24",
+      "number": "87232282",
+      "decision": "Approved",
+      "embassy": "abu-dhabi",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-24",
+      "number": "87241292",
+      "decision": "Refused",
+      "embassy": "abu-dhabi",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-24",
+      "number": "87249422",
+      "decision": "Approved",
+      "embassy": "abu-dhabi",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-24",
+      "number": "87253882",
+      "decision": "Approved",
+      "embassy": "abu-dhabi",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-24",
+      "number": "87260262",
+      "decision": "Approved",
+      "embassy": "abu-dhabi",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-24",
+      "number": "87275002",
+      "decision": "Refused",
+      "embassy": "abu-dhabi",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-24",
+      "number": "87277892",
+      "decision": "Approved",
+      "embassy": "abu-dhabi",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-24",
+      "number": "87278512",
+      "decision": "Approved",
+      "embassy": "abu-dhabi",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-24",
+      "number": "87279822",
+      "decision": "Approved",
+      "embassy": "abu-dhabi",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-24",
+      "number": "87283132",
+      "decision": "Approved",
+      "embassy": "abu-dhabi",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-24",
+      "number": "87284082",
+      "decision": "Approved",
+      "embassy": "abu-dhabi",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-24",
+      "number": "87284262",
+      "decision": "Refused",
+      "embassy": "abu-dhabi",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-24",
+      "number": "87285032",
+      "decision": "Refused",
+      "embassy": "abu-dhabi",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-24",
+      "number": "87286192",
+      "decision": "Approved",
+      "embassy": "abu-dhabi",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-24",
+      "number": "87289412",
+      "decision": "Approved",
+      "embassy": "abu-dhabi",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-24",
+      "number": "87293122",
+      "decision": "Approved",
+      "embassy": "abu-dhabi",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-24",
+      "number": "87295512",
+      "decision": "Refused",
+      "embassy": "abu-dhabi",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-24",
+      "number": "87295532",
+      "decision": "Approved",
+      "embassy": "abu-dhabi",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-24",
+      "number": "87296652",
+      "decision": "Refused",
+      "embassy": "abu-dhabi",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-24",
+      "number": "87297972",
+      "decision": "Approved",
+      "embassy": "abu-dhabi",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-24",
+      "number": "87302342",
+      "decision": "Approved",
+      "embassy": "abu-dhabi",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-24",
+      "number": "87305252",
+      "decision": "Refused",
+      "embassy": "abu-dhabi",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-24",
+      "number": "87306232",
+      "decision": "Approved",
+      "embassy": "abu-dhabi",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-24",
+      "number": "87308862",
+      "decision": "Approved",
+      "embassy": "abu-dhabi",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-24",
+      "number": "87317422",
+      "decision": "Refused",
+      "embassy": "abu-dhabi",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-24",
+      "number": "87326162",
+      "decision": "Approved",
+      "embassy": "abu-dhabi",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-24",
+      "number": "87350422",
+      "decision": "Approved",
+      "embassy": "abu-dhabi",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-24",
+      "number": "87357882",
+      "decision": "Approved",
+      "embassy": "abu-dhabi",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-24",
+      "number": "87361532",
+      "decision": "Approved",
+      "embassy": "abu-dhabi",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-24",
+      "number": "87366082",
+      "decision": "Approved",
+      "embassy": "abu-dhabi",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-24",
+      "number": "87366982",
+      "decision": "Refused",
+      "embassy": "abu-dhabi",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-24",
+      "number": "87368232",
+      "decision": "Approved",
+      "embassy": "abu-dhabi",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-24",
+      "number": "87375202",
+      "decision": "Refused",
+      "embassy": "abu-dhabi",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-24",
+      "number": "87379522",
+      "decision": "Approved",
       "embassy": "abu-dhabi",
       "date_basis": "report_period_end"
     }

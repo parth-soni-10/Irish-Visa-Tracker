@@ -1,0 +1,655 @@
+{
+  "generated_at": "2026-12-24T08:49:42.375Z",
+  "as_of": "2026-12-24",
+  "offices": [
+    {
+      "slug": "new-delhi",
+      "name": "New Delhi",
+      "published_at": "2026-12-23",
+      "report_date": "2026-12-23",
+      "official_data_through": "2026-12-23",
+      "observed_data_through": "2026-12-24",
+      "observation_scope": "tracker",
+      "decisions_through": "2026-12-24",
+      "latest_decision_date": "2026-12-24",
+      "decisions": 47925,
+      "approved": 39982,
+      "refused": 7943,
+      "checked_at": "2026-12-24T08:46:34.246Z",
+      "checked_label": "24 Dec 2026, 08:46 UTC",
+      "last_success_at": "2026-12-24T08:46:34.246Z",
+      "last_attempt_at": "2026-12-24T08:49:42.375Z",
+      "last_success_label": "24 Dec 2026, 08:46 UTC",
+      "last_attempt_label": "24 Dec 2026, 08:49 UTC",
+      "status": "official",
+      "status_label": "Official",
+      "operational_status": "healthy",
+      "operational_status_label": "Source readable",
+      "publication_status": "published",
+      "publication_status_label": "Current",
+      "health_label": "Official",
+      "status_tone": "",
+      "attention": false,
+      "note": "",
+      "reviewed_gap": null,
+      "capture_mode": null,
+      "snapshot": false,
+      "stale": false,
+      "age_days": 1,
+      "age_label": "1 day old",
+      "age_label_at_build": "1 day old at last build",
+      "cadence_days": 3,
+      "expected_rule": {
+        "kind": "weekday",
+        "weekday": null,
+        "weekdays": [
+          2,
+          4
+        ],
+        "interval": 1
+      },
+      "due_at": "2026-12-24",
+      "next_due_at": "2026-12-29",
+      "overdue_days": 0,
+      "overdue": false,
+      "due_label": "Expected 24 December 2026",
+      "due_short_label": "",
+      "next_due_label": "",
+      "observation_lag": {
+        "sample_size": 29,
+        "min_days": 1,
+        "max_days": 5,
+        "median_days": 1,
+        "latest_report_date": "2026-12-23",
+        "latest_observed_at": "2026-12-24T08:46:34.246Z",
+        "history": [
+          {
+            "report_date": "2026-12-23",
+            "observed_at": "2026-12-24T08:46:34.246Z",
+            "backfilled": false,
+            "lag_days": 1
+          },
+          {
+            "report_date": "2026-12-22",
+            "observed_at": "2026-12-23T08:46:55.476Z",
+            "backfilled": false,
+            "lag_days": 1
+          },
+          {
+            "report_date": "2026-12-21",
+            "observed_at": "2026-12-22T08:46:33.767Z",
+            "backfilled": false,
+            "lag_days": 1
+          },
+          {
+            "report_date": "2026-12-20",
+            "observed_at": "2026-12-21T08:46:32.960Z",
+            "backfilled": false,
+            "lag_days": 1
+          },
+          {
+            "report_date": "2026-12-17",
+            "observed_at": "2026-12-18T08:46:18.703Z",
+            "backfilled": false,
+            "lag_days": 1
+          },
+          {
+            "report_date": "2026-12-16",
+            "observed_at": "2026-12-17T08:46:17.954Z",
+            "backfilled": false,
+            "lag_days": 1
+          }
+        ]
+      },
+      "search_from": "2026-07-12",
+      "search_through": "2026-12-24",
+      "search_scope": "daily tracker",
+      "observation_note": "Tracker observed decisions dated through 24 December 2026; these are not in the 23 December 2026 official file.",
+      "summary_at_build": "New Delhi — report 23 December 2026 · 47,925 decisions · 1 day old at last build · checked 24 Dec 2026, 08:46 UTC",
+      "warning_at_build": "",
+      "summary": "New Delhi — report 23 December 2026 · 47,925 decisions · 1 day old at last build · checked 24 Dec 2026, 08:46 UTC",
+      "warning": ""
+    },
+    {
+      "slug": "beijing",
+      "name": "Beijing",
+      "published_at": "2026-12-21",
+      "report_date": "2026-12-21",
+      "official_data_through": "2026-12-21",
+      "observed_data_through": "2026-12-21",
+      "observation_scope": "official",
+      "decisions_through": "2026-12-21",
+      "latest_decision_date": "2026-12-21",
+      "decisions": 14880,
+      "approved": 12257,
+      "refused": 2623,
+      "checked_at": "2026-12-21T08:46:36.244Z",
+      "checked_label": "21 Dec 2026, 08:46 UTC",
+      "last_success_at": "2026-12-21T08:46:36.244Z",
+      "last_attempt_at": "2026-12-24T08:49:42.375Z",
+      "last_success_label": "21 Dec 2026, 08:46 UTC",
+      "last_attempt_label": "24 Dec 2026, 08:49 UTC",
+      "status": "official",
+      "status_label": "Snapshot",
+      "operational_status": "healthy",
+      "operational_status_label": "Source readable",
+      "publication_status": "snapshot",
+      "publication_status_label": "Live snapshot",
+      "health_label": "Live snapshot",
+      "status_tone": "",
+      "attention": false,
+      "note": "",
+      "reviewed_gap": null,
+      "capture_mode": null,
+      "snapshot": true,
+      "stale": false,
+      "age_days": 3,
+      "age_label": "3 days old",
+      "age_label_at_build": "3 days old at last build",
+      "cadence_days": 35,
+      "expected_rule": {
+        "kind": "irregular",
+        "weekday": null,
+        "weekdays": null,
+        "interval": null
+      },
+      "due_at": "",
+      "next_due_at": "",
+      "overdue_days": 0,
+      "overdue": false,
+      "due_label": "",
+      "due_short_label": "",
+      "next_due_label": "",
+      "observation_lag": {
+        "sample_size": 7,
+        "min_days": 0,
+        "max_days": 17,
+        "median_days": 1,
+        "latest_report_date": "2026-12-21",
+        "latest_observed_at": "2026-12-21T08:46:36.244Z",
+        "history": [
+          {
+            "report_date": "2026-12-21",
+            "observed_at": "2026-12-21T08:46:36.244Z",
+            "backfilled": false,
+            "lag_days": 0
+          },
+          {
+            "report_date": "2026-12-15",
+            "observed_at": "2026-12-16T08:46:19.280Z",
+            "backfilled": false,
+            "lag_days": 1
+          },
+          {
+            "report_date": "2026-12-13",
+            "observed_at": "2026-12-14T08:46:19.144Z",
+            "backfilled": false,
+            "lag_days": 1
+          },
+          {
+            "report_date": "2026-12-08",
+            "observed_at": "2026-12-09T08:46:51.418Z",
+            "backfilled": false,
+            "lag_days": 1
+          },
+          {
+            "report_date": "2026-12-01",
+            "observed_at": "2026-12-02T08:48:37.150Z",
+            "backfilled": false,
+            "lag_days": 1
+          },
+          {
+            "report_date": "2026-11-22",
+            "observed_at": "2026-12-01T11:07:29.151Z",
+            "backfilled": false,
+            "lag_days": 9
+          }
+        ]
+      },
+      "search_from": "2026-12-15",
+      "search_through": "2026-12-21",
+      "search_scope": "snapshot plus earlier files",
+      "observation_note": "",
+      "summary_at_build": "Beijing — snapshot 21 December 2026 · 14,880 decisions · 3 days old at last build · checked 21 Dec 2026, 08:46 UTC",
+      "warning_at_build": "",
+      "summary": "Beijing — snapshot 21 December 2026 · 14,880 decisions · 3 days old at last build · checked 21 Dec 2026, 08:46 UTC",
+      "warning": ""
+    },
+    {
+      "slug": "abu-dhabi",
+      "name": "Abu Dhabi",
+      "published_at": "2026-12-24",
+      "report_date": "2026-12-24",
+      "official_data_through": "2026-12-24",
+      "observed_data_through": "2026-12-24",
+      "observation_scope": "official",
+      "decisions_through": "2026-12-24",
+      "latest_decision_date": "2026-12-24",
+      "decisions": 213,
+      "approved": 151,
+      "refused": 62,
+      "checked_at": "2026-12-24T08:46:40.193Z",
+      "checked_label": "24 Dec 2026, 08:46 UTC",
+      "last_success_at": "2026-12-24T08:46:40.193Z",
+      "last_attempt_at": "2026-12-24T08:49:42.375Z",
+      "last_success_label": "24 Dec 2026, 08:46 UTC",
+      "last_attempt_label": "24 Dec 2026, 08:49 UTC",
+      "status": "official",
+      "status_label": "Official",
+      "operational_status": "healthy",
+      "operational_status_label": "Source readable",
+      "publication_status": "published",
+      "publication_status_label": "Current",
+      "health_label": "Official",
+      "status_tone": "",
+      "attention": false,
+      "note": "",
+      "reviewed_gap": null,
+      "capture_mode": null,
+      "snapshot": false,
+      "stale": false,
+      "age_days": 0,
+      "age_label": "0 days old",
+      "age_label_at_build": "0 days old at last build",
+      "cadence_days": 14,
+      "expected_rule": {
+        "kind": "weekly",
+        "weekday": 5,
+        "weekdays": null,
+        "interval": 7
+      },
+      "due_at": "2026-12-31",
+      "next_due_at": "2026-12-31",
+      "overdue_days": 0,
+      "overdue": false,
+      "due_label": "Expected 31 December 2026",
+      "due_short_label": "",
+      "next_due_label": "",
+      "observation_lag": {
+        "sample_size": 8,
+        "min_days": 0,
+        "max_days": 10,
+        "median_days": 3,
+        "latest_report_date": "2026-12-24",
+        "latest_observed_at": "2026-12-24T08:46:40.193Z",
+        "history": [
+          {
+            "report_date": "2026-12-24",
+            "observed_at": "2026-12-24T08:46:40.193Z",
+            "backfilled": false,
+            "lag_days": 0
+          },
+          {
+            "report_date": "2026-12-18",
+            "observed_at": "2026-12-18T11:10:29.325Z",
+            "backfilled": false,
+            "lag_days": 0
+          },
+          {
+            "report_date": "2026-12-11",
+            "observed_at": "2026-12-12T08:29:55.031Z",
+            "backfilled": false,
+            "lag_days": 1
+          },
+          {
+            "report_date": "2026-12-04",
+            "observed_at": "2026-12-04T15:14:57.508Z",
+            "backfilled": false,
+            "lag_days": 0
+          },
+          {
+            "report_date": "2026-11-27",
+            "observed_at": "2026-12-01T11:07:30.440Z",
+            "backfilled": false,
+            "lag_days": 4
+          },
+          {
+            "report_date": "2026-11-20",
+            "observed_at": "2026-11-26T11:13:07.568Z",
+            "backfilled": false,
+            "lag_days": 6
+          }
+        ]
+      },
+      "search_from": "2026-09-11",
+      "search_through": "2026-12-24",
+      "search_scope": "dated reports",
+      "observation_note": "",
+      "summary_at_build": "Abu Dhabi — report 24 December 2026 · 213 decisions · 0 days old at last build · checked 24 Dec 2026, 08:46 UTC",
+      "warning_at_build": "",
+      "summary": "Abu Dhabi — report 24 December 2026 · 213 decisions · 0 days old at last build · checked 24 Dec 2026, 08:46 UTC",
+      "warning": ""
+    },
+    {
+      "slug": "abuja",
+      "name": "Abuja",
+      "published_at": "2026-12-13",
+      "report_date": "2026-12-13",
+      "official_data_through": "2026-12-13",
+      "observed_data_through": "2026-12-13",
+      "observation_scope": "official",
+      "decisions_through": "2026-12-13",
+      "latest_decision_date": "2026-12-13",
+      "decisions": 261,
+      "approved": 105,
+      "refused": 156,
+      "checked_at": "2026-12-17T21:54:18.172Z",
+      "checked_label": "17 Dec 2026, 21:54 UTC",
+      "last_success_at": "2026-12-17T21:54:18.172Z",
+      "last_attempt_at": "2026-12-24T08:49:42.375Z",
+      "last_success_label": "17 Dec 2026, 21:54 UTC",
+      "last_attempt_label": "24 Dec 2026, 08:49 UTC",
+      "status": "official",
+      "status_label": "Report overdue",
+      "operational_status": "healthy",
+      "operational_status_label": "Source readable",
+      "publication_status": "overdue",
+      "publication_status_label": "Report overdue",
+      "health_label": "Report overdue",
+      "status_tone": "warn",
+      "attention": true,
+      "note": "",
+      "reviewed_gap": {
+        "slug": "abuja",
+        "report_date": "2026-12-13",
+        "reason": "The official Abuja page answered HTTP 200 on 21 December 2026 and its newest file is still the 07 to 13 December 2026 report. The scraper read the page and the same PDF successfully on 21 December, so the overdue window is a late official publication, not a missed ingest. No report is invented, and the next official file clears this entry.",
+        "owner": "parth-soni-10",
+        "reviewed_at": "2026-12-21",
+        "expires_at": "2026-12-28",
+        "source_url": "https://www.ireland.ie/en/nigeria/abuja/services/visas/weekly-decision-reports/"
+      },
+      "capture_mode": null,
+      "snapshot": false,
+      "stale": false,
+      "age_days": 11,
+      "age_label": "11 days old",
+      "age_label_at_build": "11 days old at last build",
+      "cadence_days": 14,
+      "expected_rule": {
+        "kind": "weekly",
+        "weekday": 6,
+        "weekdays": null,
+        "interval": 7
+      },
+      "due_at": "2026-12-20",
+      "next_due_at": "2026-12-27",
+      "overdue_days": 4,
+      "overdue": true,
+      "due_label": "Due since 20 December 2026 — not yet published",
+      "due_short_label": "Due since 20 Dec 2026",
+      "next_due_label": "Next expected 27 December 2026",
+      "observation_lag": {
+        "sample_size": 6,
+        "min_days": 2,
+        "max_days": 67,
+        "median_days": 15,
+        "latest_report_date": "2026-12-13",
+        "latest_observed_at": "2026-12-17T21:54:18.172Z",
+        "history": [
+          {
+            "report_date": "2026-12-13",
+            "observed_at": "2026-12-17T21:54:18.172Z",
+            "backfilled": false,
+            "lag_days": 4
+          },
+          {
+            "report_date": "2026-12-06",
+            "observed_at": "2026-12-08T13:25:22.765Z",
+            "backfilled": false,
+            "lag_days": 2
+          },
+          {
+            "report_date": "2026-11-21",
+            "observed_at": "2026-12-01T23:41:28.454Z",
+            "backfilled": false,
+            "lag_days": 10
+          },
+          {
+            "report_date": "2026-11-07",
+            "observed_at": "2026-11-26T11:13:08.073Z",
+            "backfilled": false,
+            "lag_days": 19
+          },
+          {
+            "report_date": "2026-10-18",
+            "observed_at": "2026-11-19T10:57:07.665Z",
+            "backfilled": false,
+            "lag_days": 32
+          },
+          {
+            "report_date": "2026-10-11",
+            "observed_at": "2026-11-11T21:57:49.121Z",
+            "backfilled": true,
+            "lag_days": 31
+          }
+        ]
+      },
+      "search_from": "2026-01-04",
+      "search_through": "2026-12-13",
+      "search_scope": "dated reports",
+      "observation_note": "",
+      "summary_at_build": "Abuja — report 13 December 2026 · 261 decisions · 11 days old at last build · checked 17 Dec 2026, 21:54 UTC",
+      "warning_at_build": "This office report is overdue: expected since 20 December 2026. Reviewed source gap: The official Abuja page answered HTTP 200 on 21 December 2026 and its newest file is still the 07 to 13 December 2026 report. The scraper read the page and the same PDF successfully on 21 December, so the overdue window is a late official publication, not a missed ingest. No report is invented, and the next official file clears this entry. Next expected 27 December 2026.",
+      "summary": "Abuja — report 13 December 2026 · 261 decisions · 11 days old at last build · checked 17 Dec 2026, 21:54 UTC",
+      "warning": "This office report is overdue: expected since 20 December 2026. Reviewed source gap: The official Abuja page answered HTTP 200 on 21 December 2026 and its newest file is still the 07 to 13 December 2026 report. The scraper read the page and the same PDF successfully on 21 December, so the overdue window is a late official publication, not a missed ingest. No report is invented, and the next official file clears this entry. Next expected 27 December 2026."
+    },
+    {
+      "slug": "ankara",
+      "name": "Ankara",
+      "published_at": "2026-12-13",
+      "report_date": "2026-12-13",
+      "official_data_through": "2026-12-13",
+      "observed_data_through": "2026-12-13",
+      "observation_scope": "official",
+      "decisions_through": "2026-12-13",
+      "latest_decision_date": "2026-12-13",
+      "decisions": 110,
+      "approved": 88,
+      "refused": 22,
+      "checked_at": "2026-12-16T08:46:21.763Z",
+      "checked_label": "16 Dec 2026, 08:46 UTC",
+      "last_success_at": "2026-12-16T08:46:21.763Z",
+      "last_attempt_at": "2026-12-24T08:49:42.375Z",
+      "last_success_label": "16 Dec 2026, 08:46 UTC",
+      "last_attempt_label": "24 Dec 2026, 08:49 UTC",
+      "status": "official",
+      "status_label": "Report overdue",
+      "operational_status": "healthy",
+      "operational_status_label": "Source readable",
+      "publication_status": "overdue",
+      "publication_status_label": "Report overdue",
+      "health_label": "Report overdue",
+      "status_tone": "warn",
+      "attention": true,
+      "note": "Scanned PDF extracted with poppler+tesseract at 300 DPI (4 pages, mean confidence 96.5).",
+      "reviewed_gap": {
+        "slug": "ankara",
+        "report_date": "2026-12-13",
+        "reason": "The official Ankara page answered HTTP 200 on 21 December 2026 and its newest file is still the 05 to 13 December 2026 report. The scraper read the page and the same PDF successfully on 21 December, so the overdue window is a late official publication, not a missed ingest. No report is invented, and the next official file clears this entry.",
+        "owner": "parth-soni-10",
+        "reviewed_at": "2026-12-21",
+        "expires_at": "2026-12-28",
+        "source_url": "https://www.ireland.ie/en/turkiye/ankara/services/visas/weekly-decision-report/"
+      },
+      "capture_mode": null,
+      "snapshot": false,
+      "stale": false,
+      "age_days": 11,
+      "age_label": "11 days old",
+      "age_label_at_build": "11 days old at last build",
+      "cadence_days": 14,
+      "expected_rule": {
+        "kind": "weekly",
+        "weekday": 0,
+        "weekdays": null,
+        "interval": 7
+      },
+      "due_at": "2026-12-20",
+      "next_due_at": "2026-12-27",
+      "overdue_days": 4,
+      "overdue": true,
+      "due_label": "Due since 20 December 2026 — not yet published",
+      "due_short_label": "Due since 20 Dec 2026",
+      "next_due_label": "Next expected 27 December 2026",
+      "observation_lag": {
+        "sample_size": 6,
+        "min_days": 2,
+        "max_days": 15,
+        "median_days": 6,
+        "latest_report_date": "2026-12-13",
+        "latest_observed_at": "2026-12-16T08:46:21.763Z",
+        "history": [
+          {
+            "report_date": "2026-12-13",
+            "observed_at": "2026-12-16T08:46:21.763Z",
+            "backfilled": false,
+            "lag_days": 3
+          },
+          {
+            "report_date": "2026-12-06",
+            "observed_at": "2026-12-09T11:59:32.054Z",
+            "backfilled": false,
+            "lag_days": 3
+          },
+          {
+            "report_date": "2026-11-29",
+            "observed_at": "2026-12-01T23:41:28.868Z",
+            "backfilled": false,
+            "lag_days": 2
+          },
+          {
+            "report_date": "2026-11-22",
+            "observed_at": "2026-11-30T10:19:24.117Z",
+            "backfilled": false,
+            "lag_days": 8
+          },
+          {
+            "report_date": "2026-11-15",
+            "observed_at": "2026-11-24T09:01:52.207Z",
+            "backfilled": false,
+            "lag_days": 9
+          },
+          {
+            "report_date": "2026-11-01",
+            "observed_at": "2026-11-16T07:32:05.103Z",
+            "backfilled": false,
+            "lag_days": 15
+          }
+        ]
+      },
+      "search_from": "2026-10-11",
+      "search_through": "2026-12-13",
+      "search_scope": "dated reports",
+      "observation_note": "",
+      "summary_at_build": "Ankara — report 13 December 2026 · 110 decisions · 11 days old at last build · checked 16 Dec 2026, 08:46 UTC",
+      "warning_at_build": "This office report is overdue: expected since 20 December 2026. Reviewed source gap: The official Ankara page answered HTTP 200 on 21 December 2026 and its newest file is still the 05 to 13 December 2026 report. The scraper read the page and the same PDF successfully on 21 December, so the overdue window is a late official publication, not a missed ingest. No report is invented, and the next official file clears this entry. Next expected 27 December 2026.",
+      "summary": "Ankara — report 13 December 2026 · 110 decisions · 11 days old at last build · checked 16 Dec 2026, 08:46 UTC",
+      "warning": "This office report is overdue: expected since 20 December 2026. Reviewed source gap: The official Ankara page answered HTTP 200 on 21 December 2026 and its newest file is still the 05 to 13 December 2026 report. The scraper read the page and the same PDF successfully on 21 December, so the overdue window is a late official publication, not a missed ingest. No report is invented, and the next official file clears this entry. Next expected 27 December 2026."
+    },
+    {
+      "slug": "dublin",
+      "name": "Dublin",
+      "published_at": "2026-12-22",
+      "report_date": "2026-12-22",
+      "official_data_through": "2026-12-22",
+      "observed_data_through": "2026-12-22",
+      "observation_scope": "official",
+      "decisions_through": "2026-12-22",
+      "latest_decision_date": "2026-12-22",
+      "decisions": 5805,
+      "approved": 3629,
+      "refused": 2176,
+      "checked_at": "2026-12-24T08:48:41.197Z",
+      "checked_label": "24 Dec 2026, 08:48 UTC",
+      "last_success_at": "2026-12-24T08:48:41.197Z",
+      "last_attempt_at": "2026-12-24T08:49:42.375Z",
+      "last_success_label": "24 Dec 2026, 08:48 UTC",
+      "last_attempt_label": "24 Dec 2026, 08:49 UTC",
+      "status": "official",
+      "status_label": "Snapshot",
+      "operational_status": "healthy",
+      "operational_status_label": "Source readable",
+      "publication_status": "snapshot",
+      "publication_status_label": "Live snapshot",
+      "health_label": "Live snapshot",
+      "status_tone": "",
+      "attention": false,
+      "note": "ZenRows full-table read of https://www.irishimmigration.ie/visa-decisions/ (5805 rows, 10 credits), captured 2026-12-24T08:48:41.197Z; the plain HTTP fetch was challenged (HTTP 403 for https://www.irishimmigration.ie/visa-decisions/?_cb=1798102014260); headless Chromium failed (HTTP 403 Cloudflare challenge for https://www.irishimmigration.ie/visa-decisions/ (cf-mitigated: challenge); the challenge did not clear in 90s.).",
+      "reviewed_gap": null,
+      "capture_mode": "zenrows",
+      "snapshot": true,
+      "stale": false,
+      "age_days": 2,
+      "age_label": "2 days old",
+      "age_label_at_build": "2 days old at last build",
+      "cadence_days": 7,
+      "expected_rule": {
+        "kind": "weekday",
+        "weekday": 2,
+        "weekdays": null,
+        "interval": 7
+      },
+      "due_at": "2026-12-29",
+      "next_due_at": "2026-12-29",
+      "overdue_days": 0,
+      "overdue": false,
+      "due_label": "Expected 29 December 2026",
+      "due_short_label": "",
+      "next_due_label": "",
+      "observation_lag": {
+        "sample_size": 6,
+        "min_days": 0,
+        "max_days": 4,
+        "median_days": 0,
+        "latest_report_date": "2026-12-22",
+        "latest_observed_at": "2026-12-24T08:48:41.197Z",
+        "history": [
+          {
+            "report_date": "2026-12-22",
+            "observed_at": "2026-12-24T08:48:41.197Z",
+            "backfilled": false,
+            "lag_days": 2
+          },
+          {
+            "report_date": "2026-12-18",
+            "observed_at": "2026-12-22T09:30:16.345Z",
+            "backfilled": false,
+            "lag_days": 4
+          },
+          {
+            "report_date": "2026-12-09",
+            "observed_at": "2026-12-09T12:00:33.229Z",
+            "backfilled": false,
+            "lag_days": 0
+          },
+          {
+            "report_date": "2026-11-30",
+            "observed_at": "2026-11-30T10:19:32.968Z",
+            "backfilled": false,
+            "lag_days": 0
+          },
+          {
+            "report_date": "2026-11-23",
+            "observed_at": "2026-11-23T16:19:42.543Z",
+            "backfilled": false,
+            "lag_days": 0
+          },
+          {
+            "report_date": "2026-11-16",
+            "observed_at": "2026-11-16T13:54:18.686Z",
+            "backfilled": false,
+            "lag_days": 0
+          }
+        ]
+      },
+      "search_from": "2026-11-30",
+      "search_through": "2026-12-22",
+      "search_scope": "snapshot plus earlier files",
+      "observation_note": "",
+      "summary_at_build": "Dublin — snapshot 22 December 2026 · 5,805 decisions · 2 days old at last build · checked 24 Dec 2026, 08:48 UTC",
+      "warning_at_build": "",
+      "summary": "Dublin — snapshot 22 December 2026 · 5,805 decisions · 2 days old at last build · checked 24 Dec 2026, 08:48 UTC",
+      "warning": ""
+    }
+  ]
+}
