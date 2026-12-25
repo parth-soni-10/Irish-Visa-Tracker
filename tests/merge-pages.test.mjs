@@ -123,6 +123,9 @@ test('each surviving page carries the merged sections', () => {
     }
     assert.equal((html.match(/<h1[\s>]/g) || []).length, 1, `${file} should keep exactly one h1`);
   }
+  const refusal = page('refusal-reasons.html');
+  assert.match(refusal, /<h3>What to do next<\/h3>/, 'refusal steps keep a heading level under the office heading');
+  assert.doesNotMatch(refusal, /<h4[\s>]/, 'refusal pages have no skipped heading level');
 });
 
 test('the data study serves on its own URL and keeps the /data#study anchor', () => {

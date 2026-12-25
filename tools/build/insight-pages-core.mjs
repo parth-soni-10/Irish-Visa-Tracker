@@ -706,7 +706,7 @@ export function dataPage(data) {
     <div class="status-grid">
       <div class="status-card"><span class="status-kicker">Offices</span><strong>${num(data.offices.length)}</strong><span>New Delhi, Beijing, Abu Dhabi, Abuja, Ankara, Dublin</span></div>
       <div class="status-card"><span class="status-kicker">Latest-file decisions</span><strong>${num(stats.decisions)}</strong><span>Across the latest official files</span></div>
-      <div class="status-card"><span class="status-kicker">Dated reports</span><strong>${num(archive.count)}</strong><span>Source-linked official reports</span></div>
+      <div class="status-card"><span class="status-kicker">Reports archived</span><strong>${num(archive.count)}</strong><span>Dated reports and snapshot checks</span></div>
       <div class="status-card"><span class="status-kicker">Newest office file</span><strong>${esc(shortDate(asOf))}</strong><span>Office dates differ; see the manifest</span></div>
     </div>
 

@@ -117,8 +117,12 @@ const weekday = (value) => {
 };
 
 function pageDescriptor(route) {
-  return PAGES.find((candidate) => candidate.route === route)
-    || { route, current: null, skip: 'content' };
+  const page = PAGES.find((candidate) => candidate.route === route);
+  if (page) return page;
+  // Date pages sit under the Decisions by date nav item, like the report
+  // permalinks sit under the report archive.
+  if (route.startsWith('/decisions/')) return { route, current: '/decisions', skip: 'content' };
+  return { route, current: null, skip: 'content' };
 }
 
 // Routes that also answer Markdown at `<route>.md`. The alternate link lets a
