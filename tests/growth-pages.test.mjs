@@ -114,6 +114,11 @@ test('the 2026 report split matches the count /reports publishes', async (t) => 
   assert.equal(dates.total, dates.dated + dates.snapshot, 'the 2026 headline total is its split');
   assert.equal(reports.total, reports.dated + reports.snapshot, 'the /reports headline total is its split');
 
+  const dataHtml = await readFile(path.join(dist, 'data.html'), 'utf8');
+  const archived = /<span class="status-kicker">Reports archived<\/span><strong>([\d,]+)<\/strong>/.exec(dataHtml);
+  assert.ok(archived, 'the data page states the archive count');
+  assert.equal(number(archived[1]), expectedAll.total, 'the data page archive count matches /reports');
+
   // /reports counts the whole archive. While that is still the 2026 set, the two
   // headlines must match; when a later year lands, each page is still checked
   // against its own rows above rather than failing a correct split.
@@ -166,6 +171,7 @@ test("the growth hub has a plain link path and a quality-gated date archive (+2 
   assert.match(decision, /Report a correction for this date/);
   assert.match(decision, /contact\?report_date=2026-11-23#report-error/);
   assert.match(decision, /<meta name="robots" content="noindex, follow">/);
+  assert.match(decision, /<a href="\/decisions" aria-current="page">Decisions by date<\/a>/);
   assert.doesNotMatch(decision, /href="\/all-pages"/);
 
   const index = await readFile(path.join(dist, 'decisions.html'), 'utf8');

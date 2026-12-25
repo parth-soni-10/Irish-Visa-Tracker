@@ -60,7 +60,7 @@
   border-top: 1px solid var(--bp-rule);
 }
 .refusal-body > p:first-child { margin-top: 12px; }
-.refusal-body h4 { margin: 16px 0 8px; font-size: 14px; }
+.refusal-body h3 { margin: 16px 0 8px; font-size: 14px; }
 .refusal-steps { margin: 8px 0 0; padding-left: 18px; }
 .refusal-steps li { margin: 6px 0; line-height: 1.5; }
 .refusal-office-note { margin: 10px 0; padding: 8px 12px; background: var(--bp-wash); border-radius: 6px; font-size: 13.5px; }
