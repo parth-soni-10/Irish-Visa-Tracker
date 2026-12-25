@@ -1,8 +1,13 @@
 {
   "offices": {
     "new-delhi": {
-      "total": 47989,
+      "total": 47990,
       "rows": [
+        [
+          "2026-12-25",
+          "NO_FILE_2026-12-25",
+          "Embassy is closed today for Christmas Day"
+        ],
         [
           "2026-12-24",
           "87403352",
@@ -496,11 +501,6 @@
         [
           "2026-12-23",
           "87231682",
-          "Refused"
-        ],
-        [
-          "2026-12-23",
-          "87231082",
           "Refused"
         ]
       ]
