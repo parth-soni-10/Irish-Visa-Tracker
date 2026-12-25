@@ -4793,12 +4793,19 @@ body #visa-dash .site-freshness {
   gap: 0;
   border-top: 0;
 }
+/* The desktop nav row is nowrap and sits between the brand and the date, so
+   between 961px and 1119px it had less room than its links need: at 961px
+   the row was 732px wide inside a 586px box and the last links were clipped.
+   The clamped padding and type tighten only as the viewport narrows (5px and
+   11px at 961px, back to 11px and 12px on a wide desktop). The clamp also
+   keeps the inline first-paint CSS under the office-page size budget, which
+   a separate media query rule would not. */
 .sitebar-nav > a,
 .sitebar-more > summary,
 .sitebar-prefs > summary {
   min-height: 44px;
-  padding: 10px 11px;
-  font-size: 12px;
+  padding: 10px clamp(5px, 2.3vw - 17px, 11px);
+  font-size: clamp(11px, 0.31vw + 8px, 12px);
 }
 .sitebar-menu { display: none; position: relative; margin-left: 0; }
 .sitebar-menu > summary {
