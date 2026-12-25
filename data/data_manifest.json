@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-25T08:48:42.757Z",
+  "generated_at": "2026-12-25T11:34:52.933Z",
   "offices": [
     {
       "slug": "new-delhi",
@@ -355,8 +355,8 @@
       "report_date": "2026-12-22",
       "as_of": "2026-12-25",
       "fetched_at": "2026-12-25T08:48:21.738Z",
-      "status": "official",
-      "note": "ZenRows full-table read of https://www.irishimmigration.ie/visa-decisions/ (5805 rows, 10 credits), captured 2026-12-25T08:48:21.738Z; the plain HTTP fetch was challenged (HTTP 403 for https://www.irishimmigration.ie/visa-decisions/?_cb=1798188394489); headless Chromium failed (HTTP 403 Cloudflare challenge for https://www.irishimmigration.ie/visa-decisions/ (cf-mitigated: challenge); the challenge did not clear in 90s.).",
+      "status": "error",
+      "note": "HTTP 403 for https://www.irishimmigration.ie/visa-decisions/?_cb=1798198375655; headless browser: HTTP 403 Cloudflare challenge for https://www.irishimmigration.ie/visa-decisions/ (cf-mitigated: challenge); the challenge did not clear in 90s.; ZenRows: ZenRows HTTP 401 AUTH003: The apikey sent in your request is not valid. Please retry by adding a valid apikey along with your request.; the Internet Archive has no capture of the page; Save Page Now also failed: Save Page Now job spn2-e695f379b5ef1ed10c1116358744d1c2407e0e1a failed (error:no-request; The target server blocks access to https://www.irishimmigration.ie/visa-decisions/. (HTTP status=403)).",
       "capture_mode": "zenrows",
       "decisions": 5805,
       "archive_decisions": 7977,

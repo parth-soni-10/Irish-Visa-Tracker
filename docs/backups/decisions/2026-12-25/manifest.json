@@ -1,6 +1,6 @@
 {
   "date": "2026-12-25",
-  "created_at": "2026-12-25T08:49:12.919Z",
+  "created_at": "2026-12-25T11:35:17.581Z",
   "files": [
     {
       "path": "data/visa_decisions.json",
@@ -44,13 +44,13 @@
     },
     {
       "path": "data/data_manifest.json",
-      "size": 10625,
-      "sha256": "8298caa63a380bf0aa033acea7785f13a15dbd435f8cf9f1c9237b7ac33a06aa"
+      "size": 10855,
+      "sha256": "1f6eaaa5987654a91779d798f6edcd1b905cc20be44cf5dfa66cfb5e6def19e8"
     },
     {
       "path": "data/freshness.json",
-      "size": 23600,
-      "sha256": "32c96828ca3b81f7f3d94fbdfa0a8a8a5981831c769d1cd1cb3b3e04fd459a86"
+      "size": 24383,
+      "sha256": "3e9c6758ae37f51a4b5176208351e699b54ebf033c4aa958bb643ea38b99de2c"
     },
     {
       "path": "data/last-updated.json",
@@ -65,12 +65,12 @@
     {
       "path": "data/stream-freshness.json",
       "size": 2790,
-      "sha256": "01ddccb159c8860e39d517a61285042c5d4caf4ee039da1adf9d7fae4ecbf491"
+      "sha256": "c04363df1df96e350c3284137540c5976870048764bb5de07eb39e38f7246030"
     },
     {
       "path": "data/run-slo.json",
       "size": 3117,
-      "sha256": "7ca98db740ccb2d10c6f0778b0ed33424f9062d1641a9d040f69887c7abd9dfd"
+      "sha256": "25cc997a426b2b37047b980ff7fa9abd8eef924c1a94c88592b53d52097b9e69"
     },
     {
       "path": "data/reports/index.json",
