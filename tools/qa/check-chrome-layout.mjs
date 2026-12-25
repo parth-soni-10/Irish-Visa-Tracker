@@ -31,12 +31,18 @@ const WORKERS = Number(process.env.LAYOUT_WORKERS || 4);
 const WIDTHS = [
   { width: 1280, height: 900 },
   { width: 1000, height: 900 },
+  { width: 980, height: 900 },
   { width: 961, height: 900 },
   { width: 960, height: 900 },
   { width: 760, height: 900 },
   { width: 390, height: 844 },
   { width: 667, height: 375 },
 ];
+
+// The desktop nav row is nowrap. At these widths the brand and date leave
+// only 586-625px for it, so a stray link or a wider label clips the row
+// without causing page overflow. Measure the row itself, not just the page.
+const NAV_FIT_WIDTHS = [961, 980, 1000];
 
 async function measure(page) {
   return page.evaluate(() => {
@@ -125,6 +131,12 @@ async function main() {
         const expectedCurrent = job.page.current ? 1 : 0;
         if (result.current !== expectedCurrent) {
           failures.push(`${label}: ${result.current} current nav item(s), expected ${expectedCurrent}`);
+        }
+
+        if (NAV_FIT_WIDTHS.includes(job.width.width) && result.navScrollWidth > result.navClientWidth + 1) {
+          failures.push(
+            `${label}: nav row overflows (content ${result.navScrollWidth}px in a ${result.navClientWidth}px box)`
+          );
         }
 
         if (job.width.width >= 961) {
