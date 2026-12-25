@@ -243,6 +243,9 @@ test("citation pages use the oldest office check, not the newest build date", as
   } else {
     assert.doesNotMatch(dataPage, /offices? needs? attention:/);
   }
+  const reportsPage = await readPage("reports.html");
+  assert.match(reportsPage, /data-freshness-attention/, "reports.html carries the day-change attention clause");
+  assert.match(reportsPage, /data-freshness-view="footer"/, "reports.html footer rows update with the current date");
 });
 
 test("the daily page separates official file, observed day and decision date", async () => {

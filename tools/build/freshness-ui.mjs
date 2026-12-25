@@ -35,6 +35,12 @@ function expectedCopy(office) {
   return `Expected ${longDate(target)}`;
 }
 
+function attentionCopy(offices) {
+  const names = offices.filter((office) => office.attention).map((office) => office.name || office.slug);
+  if (!names.length) return '';
+  return ` \u00b7 ${names.length} office${names.length === 1 ? ' needs' : 's need'} attention: ${names.join(', ')}`;
+}
+
 /**
  * One honest line for an office whose official file is late. It names the
  * last real date, says the file has not been updated since then and links the
@@ -72,13 +78,13 @@ export function freshnessFooterHTML(freshness, { includeTable = true, includeGlo
       office.observed_data_through > office.official_data_through
       ? `<br><span class="small-note" data-observation="tracker">Tracker observed through ${esc(longDate(office.observed_data_through))}</span>`
       : '';
-    return `<tr>
+    return `<tr data-freshness-slug="${esc(office.slug)}" data-freshness-view="footer">
           <th scope="row"><a href="/${esc(office.slug)}-visa-decisions">${esc(office.name)}</a></th>
           <td data-label="Latest official report">${office.report_date ? `<time datetime="${esc(office.report_date)}">${esc(longDate(office.report_date))}</time>` : '—'}</td>
           <td data-label="Official data through">${through}${observation}</td>
           <td data-label="Last office file check">${timeHTML(office.last_success_at)}</td>
           <td data-label="Last attempt">${timeHTML(office.last_attempt_at)}</td>
-          <td data-label="Next expected">${esc(expectedCopy(office))}</td>
+          <td data-label="Next expected" data-freshness-expected>${esc(expectedCopy(office))}</td>
         </tr>`;
   }).join('\n        ');
 
@@ -86,7 +92,7 @@ export function freshnessFooterHTML(freshness, { includeTable = true, includeGlo
       <h2 id="freshness-footer-title">Dates and provenance</h2>
       <p class="small-note"><strong>Latest office publications:</strong> ${esc(dateRange(reports))} &middot;
         <strong>Last office file check:</strong> ${timeHTML(latestSuccess)} &middot;
-        <strong>Last attempt:</strong> ${timeHTML(latestAttempt)}.</p>
+        <strong>Last attempt:</strong> ${timeHTML(latestAttempt)}.<span data-freshness-attention>${esc(attentionCopy(offices))}</span></p>
       ${includeTable ? `<div class="table-wrap" role="region" aria-label="Official publication and check provenance" tabindex="0">
         <table class="office-table stack-table">
           <caption>Each office keeps its report date, official data-through date and tracker observations separate</caption>

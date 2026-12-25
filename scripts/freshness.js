@@ -451,6 +451,27 @@
     return ' \u00b7 ' + names.length + ' office' + (names.length === 1 ? ' needs' : 's need') + ' attention: ' + names.join(', ');
   }
 
+  function expectedCopy(office, now) {
+    var view = compute(office, now);
+    if (!view.due_at) return 'No fixed date';
+    var target = view.next_due_at || view.due_at;
+    if (view.overdue) {
+      return 'Due since ' + longDate(view.due_at) + (target && target !== view.due_at ? '; next ' + longDate(target) : '');
+    }
+    return 'Expected ' + longDate(target);
+  }
+
+  function updateFooterRows(map, now) {
+    var rows = document.querySelectorAll('[data-freshness-slug][data-freshness-view="footer"]');
+    for (var i = 0; i < rows.length; i += 1) {
+      var row = rows[i];
+      var office = map[row.getAttribute('data-freshness-slug')];
+      if (!office) continue;
+      var cell = row.querySelector('[data-freshness-expected]');
+      if (cell) cell.textContent = expectedCopy(office, now);
+    }
+  }
+
   function updateCanonicalAttention(map, now) {
     var nodes = document.querySelectorAll('[data-freshness-attention]');
     if (!nodes.length) return;
@@ -465,6 +486,7 @@
     updateOfficeBlocks(map, at);
     updateStatusRows(map, at);
     updateScheduleRows(map, at);
+    updateFooterRows(map, at);
     updateCanonicalAttention(map, at);
     return map;
   }
