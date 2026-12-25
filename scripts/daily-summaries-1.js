@@ -24,8 +24,7 @@
     var shown = longDate(iso);
     return shown ? shown : '';
   }
-  fetch('/data/freshness.json', { cache: 'no-store' })
-    .then(function (r) { return r.ok ? r.json() : Promise.reject(new Error('HTTP ' + r.status)); })
+  (window.ivFreshness ? window.ivFreshness() : fetch('/data/freshness.json', { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : Promise.reject(new Error('HTTP ' + r.status)); }))
     .then(function (payload) {
       var office = (payload.offices || []).filter(function (item) {
         return item.slug === 'new-delhi';

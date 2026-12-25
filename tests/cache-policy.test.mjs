@@ -94,9 +94,11 @@ test("a .html to clean-URL redirect is revalidated rather than cached as a stati
 
   const data = await router.fetch(new Request('https://tracker.test/data/test.json'), env, ctx);
   assert.equal(data.status, 200);
-  assert.match(data.headers.get('Cache-Control'), /no-store/);
-  assert.match(data.headers.get('Pragma'), /no-cache/);
-  assert.equal(data.headers.get('Expires'), '0');
+  assert.equal(data.headers.get('Cache-Control'), 'public, max-age=0, must-revalidate');
+  assert.equal(data.headers.get('CDN-Cache-Control'), 'public, s-maxage=60, stale-while-revalidate=300');
+  assert.equal(data.headers.get('Pragma'), null);
+  assert.equal(data.headers.get('Expires'), null);
+  assert.doesNotMatch(data.headers.get('Cache-Control'), /no-store|immutable/);
 })();
   await (async () => {
   const headers = await read('_headers');
@@ -130,7 +132,9 @@ test("a .html to clean-URL redirect is revalidated rather than cached as a stati
   assert.match(headers, /\/styles\/\*[\s\S]*?Cache-Control: public, max-age=31536000, immutable/);
   assert.match(headers, /\/scripts\/\*[\s\S]*?Cache-Control: public, max-age=31536000, immutable/);
   assert.match(headers, /\/pages\.css[\s\S]*?Cache-Control: public, max-age=31536000, immutable/);
-  assert.match(headers, /\/data\/\*[\s\S]*?Cache-Control: no-store/);
+  assert.match(headers, /\/data\/\*[\s\S]*?Cache-Control: public, max-age=0, must-revalidate/);
+  assert.match(headers, /\/data\/\*[\s\S]*?CDN-Cache-Control: public, s-maxage=60, stale-while-revalidate=300/);
+  assert.doesNotMatch(headers, /\/data\/\*[\s\S]*?no-store/);
   // A broad cache rule would be merged with the asset rule by Cloudflare.
   const global = headers.match(/^\/\*\r?\n([\s\S]*?)(?=\r?\n\r?\n)/m);
   assert.ok(global, 'global security block is missing');

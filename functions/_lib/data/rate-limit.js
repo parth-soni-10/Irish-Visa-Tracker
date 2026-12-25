@@ -41,7 +41,14 @@ export async function checkRateLimit(env, options = {}) {
   const limit = Math.max(1, Number(options.limit) || 300);
   const windowSeconds = Math.max(1, Number(options.windowSeconds) || 60);
   const windowMs = windowSeconds * 1000;
-  const windowStart = Math.floor(Date.now() / windowMs) * windowMs;
+  const explicitStart = Number(options.windowStart);
+  const explicitEnd = Number(options.windowEnd);
+  const windowStart = Number.isFinite(explicitStart) && explicitStart > 0
+    ? explicitStart
+    : Math.floor(Date.now() / windowMs) * windowMs;
+  const windowEnd = Number.isFinite(explicitEnd) && explicitEnd > windowStart
+    ? explicitEnd
+    : windowStart + windowMs;
 
   if (env && env.DB) {
     try {
@@ -63,7 +70,7 @@ export async function checkRateLimit(env, options = {}) {
         allowed: count <= limit,
         count,
         limit,
-        retryAfter: Math.max(1, Math.ceil((windowStart + windowMs - Date.now()) / 1000)),
+        retryAfter: Math.max(1, Math.ceil((windowEnd - Date.now()) / 1000)),
         durable: true
       };
     } catch (error) {
@@ -75,6 +82,6 @@ export async function checkRateLimit(env, options = {}) {
   const result = memoryLimit(bucket, subject, windowStart, limit);
   return {
     ...result,
-    retryAfter: Math.max(1, Math.ceil((windowStart + windowMs - Date.now()) / 1000))
+    retryAfter: Math.max(1, Math.ceil((windowEnd - Date.now()) / 1000))
   };
 }

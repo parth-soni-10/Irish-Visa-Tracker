@@ -9,7 +9,9 @@ never stored in this repository and must not be pasted into chat or committed.
 - Production origin: `https://irishvisaupdatetracker.pages.dev`
 - D1 binding: `DB`
 - Existing production secrets (names only): `APP_BASE_URL`,
-  `SCRAPER_CRON_SECRET`, `TELEGRAM_BOT_TOKEN`, `TELEGRAM_WEBHOOK_SECRET`.
+  `SCRAPER_CRON_SECRET`, `TELEGRAM_BOT_TOKEN`, `TELEGRAM_WEBHOOK_SECRET`,
+  `MAILJET_API_KEY`, `MAILJET_API_SECRET` (or `MAILJET_LOGIN` /
+  `MAILJET_PASSWORD`); optional `MAILJET_FROM_EMAIL`, `MAILJET_FROM_NAME`.
   Channel settings:
   `TELEGRAM_CHANNEL_ID` (monthly digest and official-file announcements),
   `TELEGRAM_CHANNEL_URL`.
@@ -225,6 +227,7 @@ while the other offices still commit.
 | `ALERTS_CRON_SECRET` | Optional alias for `SCRAPER_CRON_SECRET` | `/api/alerts/run` returns 503 when neither is set, so the hourly alerts workflow cannot authenticate |
 | `IA_ACCESS_KEY` / `IA_SECRET_KEY` | Required GitHub Actions secrets for the final 1G fallback | The final 1G attempt cannot submit an authenticated Save Page Now job, so it fails instead of parsing an older crawler capture; earlier runs can still use a usable capture |
 | `ZENROWS_API_KEY` | Optional GitHub Actions secret for the Dublin ZenRows fallback | The Dublin table is read by plain fetch and headless Chromium only; when both are challenged the office falls back to the archive. With the key set, ZenRows makes two Free-plan requests (10 credits) and ingests the full TablePress table; it reads the endpoint from single- or double-quoted, escaped or relative script markup, accepts a complete fully inline table, and retries the page once when a render has no usable table |
+| `MAILJET_API_KEY` / `MAILJET_API_SECRET` (or `MAILJET_LOGIN` / `MAILJET_PASSWORD`) | Deployment secret | `/api/alerts/email` returns 503 and the email alert form cannot send |
 | `TELEGRAM_BOT_TOKEN` | Configured (deployment secret) | Telegram alerts report disabled |
 | `TELEGRAM_WEBHOOK_SECRET` | Configured (deployment secret) | The Telegram webhook rejects every update with 503 |
 | `FEEDBACK_NOTIFY_SECRET` | Optional | `/notify` replies that form notifications are not configured; suggestions, complaints and data-error reports are stored but not forwarded |
@@ -302,8 +305,10 @@ changed; weekly digests include an explicit no-change summary.
 application without affecting the rest of the chat. The digest is
 Telegram-only: applications saved only in the browser watchlist are local and
 are never uploaded, so link the number to the bot to receive it in the digest.
-No email address or phone number is collected, so there is no domain
-verification, opt-in review or per-message fee.
+No email address or phone number is collected for the digest. The separate
+one-time decision alert by email uses Mailjet: the address is sent to Mailjet
+for that message and is not stored in D1. The request is limited to two emails
+per client IP per Dublin calendar day, enforced in `rate_limits`.
 
 For a public low-noise channel, add the bot as a channel administrator and set
 `TELEGRAM_CHANNEL_ID` (numeric `-100...` id or `@channelusername`) plus the public

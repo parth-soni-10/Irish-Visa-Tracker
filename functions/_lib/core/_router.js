@@ -30,7 +30,7 @@ import { NOTIFIABLE_FORMS, notifyFeedback } from '../telegram/feedback-notify.js
 import { getDb } from '../data/db-guard.js';
 import { readFormData } from '../http/_json-body.js';
 import { DOCUMENTS, MARKDOWN_ALIASES, NOT_ACCEPTABLE_MARKDOWN, OFFICE_MARKDOWN_PATHS, STATUS_MARKDOWN_PATHS, liveOfficeMarkdown, liveStatusMarkdown, markdownResponse, negotiate } from '../content/_agent-docs.js';
-import { FORM_NAMES, FORM_SUBMISSIONS_PER_HOUR, TELEGRAM_PATHS, TELEGRAM_LINK_STATUS_PATH, PREDICT_PATH, PREDICT_FEEDBACK_PATH, TELEGRAM_BROADCAST_PATH, CALENDAR_PATH, OFFICES_CALENDAR_PATH, LIST_DATES_PATH, OFFICIAL_FEED_PATHS, NEW_LISTS_FEED_PATHS, CHECKLIST_PATH, VFS_APPOINTMENTS_PATH, SEARCH_PATH, ASK_PATH, ALERTS_PATH, CONFIG_PATH, EVENTS_PATH, CLIENT_ERRORS_PATH, CSP_REPORT_PATH, REPORT_PATHS, MAX_BODY, NOT_FOUND_PATHS, LEGACY_REDIRECTS, NO_STORE_ASSETS, PRECOMPRESSED_DATA, setNoStore, setSharedHtmlCache, setHtmlCache, isImmutableAsset, setAssetCache, setStaticCache, contentSecurityPolicy, addSecurityHeaders, handleCspReport, mergeVary, ack, looksLikeSpam, invalidField, rateLimited, submissionId, json, fetchDocument, notFoundResponse, agentDocumentResponse } from './_router-shared.js';
+import { FORM_NAMES, FORM_SUBMISSIONS_PER_HOUR, TELEGRAM_PATHS, TELEGRAM_LINK_STATUS_PATH, PREDICT_PATH, PREDICT_FEEDBACK_PATH, TELEGRAM_BROADCAST_PATH, CALENDAR_PATH, OFFICES_CALENDAR_PATH, LIST_DATES_PATH, OFFICIAL_FEED_PATHS, NEW_LISTS_FEED_PATHS, CHECKLIST_PATH, VFS_APPOINTMENTS_PATH, SEARCH_PATH, ASK_PATH, ALERTS_PATH, EMAIL_ALERT_PATH, CONFIG_PATH, EVENTS_PATH, CLIENT_ERRORS_PATH, CSP_REPORT_PATH, REPORT_PATHS, MAX_BODY, NOT_FOUND_PATHS, LEGACY_REDIRECTS, NO_STORE_ASSETS, PRECOMPRESSED_DATA, setNoStore, setDataCache, setSharedHtmlCache, setHtmlCache, isImmutableAsset, setAssetCache, setStaticCache, contentSecurityPolicy, addSecurityHeaders, handleCspReport, mergeVary, ack, looksLikeSpam, invalidField, rateLimited, submissionId, json, fetchDocument, notFoundResponse, agentDocumentResponse } from './_router-shared.js';
 export { LEGACY_REDIRECTS, contentSecurityPolicy, handleCspReport } from './_router-shared.js';
 
 async function handleRequest(request, env, ctx) {
@@ -205,6 +205,13 @@ async function handleRequest(request, env, ctx) {
     if (request.method !== 'POST') return new Response('Method not allowed', { status: 405 });
     const { handleAlertsRun } = await import('../http/alerts-run.js');
     return handleAlertsRun(request, env);
+  }
+
+  // Public email decision alert. One message per valid request, capped at two
+  // per client IP per Dublin day; the address is not stored.
+  if (pathname === EMAIL_ALERT_PATH) {
+    const { handleEmailAlert } = await import('../http/email-alerts.js');
+    return handleEmailAlert(request, env);
   }
 
   // Prediction route (published baseline + model card)
@@ -488,8 +495,9 @@ async function handleRequest(request, env, ctx) {
       // under /data/ and must keep the content type the assets layer assigned.
       if (pathname.endsWith(".json")) headers.set("Content-Type", "application/json; charset=utf-8");
       if (encoding) headers.set("Content-Encoding", encoding);
-      // Data changes with a deploy or scrape; always read the current files.
-      setNoStore(headers);
+      // Browsers revalidate and the edge keeps a short copy so repeated
+      // fetches of the same JSON do not reach the Worker every time.
+      setDataCache(headers);
       mergeVary(headers);
       return addSecurityHeaders(new Response(response.body, {
         status: response.status,

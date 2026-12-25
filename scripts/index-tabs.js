@@ -815,6 +815,9 @@ function renderAlertsLayout() {
                         '<form class="card alerts-card" id="alert-form" name="telegram-alerts" novalidate style="max-width:100%;">' +
                             ctx.ALERT_FORM_HTML +
                         '</form>' +
+                        '<form class="card alerts-card" id="email-alert-form" name="email-alerts" novalidate style="max-width:100%;">' +
+                            ctx.EMAIL_ALERT_FORM_HTML +
+                        '</form>' +
                     '</div>' +
                     '<p class="note2 alerts-help">Need to report a correction or send feedback? Those forms live on <a href="/contact#feedback">Contact &amp; feedback</a>. Community waits are on <a href="/wait-times">Wait times</a>.</p>';
             }
@@ -866,6 +869,30 @@ async function startTelegramAlerts() {
                 } finally {
                     btn.disabled = false;
                 }
+            }
+
+  // ---- startEmailAlerts ----
+async function startEmailAlerts() {
+                const form = document.getElementById('email-alert-form');
+                const statusEl = document.getElementById('email-alert-status');
+                const btn = document.getElementById('email-alert-btn');
+                if (!form || !statusEl || !btn) return;
+                const emailEl = form.querySelector('input[name="email"]');
+                const appEl = form.querySelector('input[name="application_number"]');
+                const email = emailEl.value.trim();
+                const number = ctx.normalizeIRL(appEl.value);
+                const embassy = form.querySelector('select[name="embassy"]').value;
+                const say = function(msg, color, el) { statusEl.textContent = msg; statusEl.style.color = color; if (el) el.focus(); };
+                if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return say('Enter a valid email address.', 'var(--red)', emailEl);
+                if (!/^\d{6,12}$/.test(number)) return say('Enter a 6–12 digit application number.', 'var(--red)', appEl);
+                btn.disabled = true;
+                say('Sending email…', 'var(--ink)');
+                try {
+                    const res = await fetch('/api/alerts/email', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: email, application_number: number, embassy: embassy }) });
+                    const data = await res.json().catch(function() { return {}; });
+                    if (res.ok && data.ok) say('✅ Email sent to ' + email + '. Check your inbox and Spam folder.', 'var(--green)');
+                    else say('❌ ' + (data.error || 'Email alert could not be sent.'), 'var(--red)');
+                } catch (err) { say('❌ Network error. Please try again.', 'var(--red)'); } finally { btn.disabled = false; }
             }
 
   // ---- renderG1TimelineForm ----
@@ -1504,6 +1531,7 @@ async function renderPermitsPage() {
     paintAlertsPush: paintAlertsPush,
     renderAlertsLayout: renderAlertsLayout,
     startTelegramAlerts: startTelegramAlerts,
+    startEmailAlerts: startEmailAlerts,
     renderG1TimelineForm: renderG1TimelineForm,
     g1Categories: g1Categories,
     g1RowsFor: g1RowsFor,

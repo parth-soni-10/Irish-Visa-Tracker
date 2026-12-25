@@ -3,7 +3,7 @@ import { expectedAfter, expectedDate } from '../../shared/publication-schedule.j
 import { longDate } from '../../shared/dates.js';
 import { reportSource } from './report-sources.mjs';
 import { distinctReports } from './report-entries.mjs';
-import { SITE, CONTENT_PAGES, canonicalFreshness, publicationDateCopy, officeEntries, reportHistory, latestStats, monthlyVolume, newDelhiFileGrowth, reportArchiveStats, pct, num, shortDate, weekdayDate, esc, shell, wilsonInterval, approvalChart, approvalBars, volumeBars, firstMonthLabel } from './insight-data.mjs';
+import { SITE, CONTENT_PAGES, canonicalFreshnessHTML, publicationDateCopy, officeEntries, reportHistory, latestStats, monthlyVolume, newDelhiFileGrowth, reportArchiveStats, pct, num, shortDate, weekdayDate, esc, shell, wilsonInterval, approvalChart, approvalBars, volumeBars, firstMonthLabel } from './insight-data.mjs';
 
 export function studyPage(data) {
   const stats = latestStats(data);
@@ -72,7 +72,7 @@ export function studyPage(data) {
 
   const body = `    <h1>Irish visa approval rates by office</h1>
     <p class="page-meta">${updatedLabel}2026 edition &bull; ${num(stats.period.decisions)} dated decisions in the latest weekly reports &bull; ${num(stats.series.decisions)} rows in the cumulative and snapshot files &bull; Independent and unofficial</p>
-    <p class="page-freshness small-note"><strong>Data freshness:</strong> ${esc(canonicalFreshness(data))}. <a href="/status">All six offices</a>.</p>
+    <p class="page-freshness small-note"><strong>Data freshness:</strong> ${canonicalFreshnessHTML(data)}. <a href="/status">All six offices</a>.</p>
 
     <p class="page-lede">Six Irish visa offices publish decision files, each in a different shape: New Delhi a cumulative daily spreadsheet, three embassies weekly PDF reports, Dublin a Tuesday snapshot and Beijing an irregular cumulative file. This study measures what those files actually contain — published decisions, not the probability that any one application will be approved.</p>
 
@@ -700,7 +700,7 @@ export function dataPage(data) {
   const body = `
     <h1>Irish visa decision data</h1>
     <p class="page-meta">Independent and unofficial &bull; Six offices</p>
-    <p class="page-freshness small-note"><strong>Data freshness:</strong> ${esc(canonicalFreshness(data))}. <a href="/status">All six offices</a>.</p>
+    <p class="page-freshness small-note"><strong>Data freshness:</strong> ${canonicalFreshnessHTML(data)}. <a href="/status">All six offices</a>.</p>
     <p class="page-lede">The tracker publishes the public files it uses: dated decision rows, the latest official snapshot for each office, the report archive and a coverage manifest. The files are plain JSON or CSV, need no key and are free to read.</p>
 
     <div class="status-grid">
@@ -809,7 +809,7 @@ export function pressPage(data) {
 
   const body = `    <h1>Press and citation kit</h1>
     <p class="page-meta">Six offices &bull; Independent and unofficial</p>
-    <p class="page-freshness small-note"><strong>Data freshness:</strong> ${esc(canonicalFreshness(data))}. <a href="/status">All six offices</a>.</p>
+    <p class="page-freshness small-note"><strong>Data freshness:</strong> ${canonicalFreshnessHTML(data)}. <a href="/status">All six offices</a>.</p>
 
     <p class="page-lede">The tracker is an independent, searchable record of the decision files published by six Irish visa offices. It is useful for a story about published decision volume, approval shares or the shape of the official files — never as a prediction for an individual application.</p>
 

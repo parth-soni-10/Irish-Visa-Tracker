@@ -439,11 +439,33 @@
     }
   }
 
+  // Recompute the static attention clause against the current date so one
+  // office does not read fresh on one page and stale on another.
+  function attentionCopy(offices, now) {
+    var names = [];
+    for (var i = 0; i < offices.length; i += 1) {
+      var view = compute(offices[i], now);
+      if (view.attention) names.push(view.name || view.slug);
+    }
+    if (!names.length) return '';
+    return ' \u00b7 ' + names.length + ' office' + (names.length === 1 ? ' needs' : 's need') + ' attention: ' + names.join(', ');
+  }
+
+  function updateCanonicalAttention(map, now) {
+    var nodes = document.querySelectorAll('[data-freshness-attention]');
+    if (!nodes.length) return;
+    var offices = Object.keys(map).map(function(slug) { return map[slug]; });
+    var text = attentionCopy(offices, now);
+    for (var i = 0; i < nodes.length; i += 1) nodes[i].textContent = text;
+  }
+
   function paint(payload, now) {
     var map = bySlug(payload);
-    updateOfficeBlocks(map, now || new Date());
-    updateStatusRows(map, now || new Date());
-    updateScheduleRows(map, now || new Date());
+    var at = now || new Date();
+    updateOfficeBlocks(map, at);
+    updateStatusRows(map, at);
+    updateScheduleRows(map, at);
+    updateCanonicalAttention(map, at);
     return map;
   }
 
@@ -472,9 +494,8 @@
     el.hidden = false;
   }
 
-  // One request per page. /status also renders the same payload in
-  // status-1.js, and two no-store fetches of one URL is wasted weight on a
-  // phone. The promise is shared, so the second reader waits on the first.
+  // One request per page: status-1.js and the other readers reuse this
+  // promise instead of a second no-store fetch of the same file.
   function freshnessPayload() {
     if (!root.__freshnessPayload) {
       root.__freshnessPayload = fetch('/data/freshness.json', { cache: 'no-store' })
@@ -486,6 +507,7 @@
     }
     return root.__freshnessPayload;
   }
+  root.ivFreshness = freshnessPayload;
 
   function init() {
     if (typeof document === 'undefined') return;
@@ -510,6 +532,7 @@
     shortDate: shortDate,
     weekdayDate: weekdayDate,
     compute: compute,
+    attentionCopy: attentionCopy,
     schedule: schedule,
     scheduleHTML: scheduleHTML,
     paint: paint

@@ -4,7 +4,7 @@ import { reportSource } from './report-sources.mjs';
 import { breadcrumbNav } from './breadcrumbs.mjs';
 import { distinctReports } from './report-entries.mjs';
 import { DATE_PAGE_ROBOTS } from './date-page-policy.mjs';
-import { SITE, OFFICE_ORDER, CONTENT_PAGES, canonicalFreshness, officeEntries, reportHistory, latestStats, reportArchiveStats, pct, num, shortDate, esc, csv, shell } from './insight-data.mjs';
+import { SITE, OFFICE_ORDER, CONTENT_PAGES, canonicalFreshnessHTML, officeEntries, reportHistory, latestStats, reportArchiveStats, pct, num, shortDate, esc, csv, shell } from './insight-data.mjs';
 
 export function badgeAlt(office) {
   return `${office.name}: ${num(office.decisions)} decisions in the latest official file, ${longDate(office.report_date)}`;
@@ -50,7 +50,7 @@ export function embedPage(data) {
 
   const body = `    <h1>Embed the latest official file</h1>
     <p class="page-meta">Static SVG &bull; No tracking &bull; No application data &bull; One office or all six</p>
-    <p class="page-freshness small-note"><strong>Data freshness:</strong> ${esc(canonicalFreshness(data))}. <a href="/status">All six offices</a>.</p>
+    <p class="page-freshness small-note"><strong>Data freshness:</strong> ${canonicalFreshnessHTML(data)}. <a href="/status">All six offices</a>.</p>
 
     <p class="page-lede">A small badge for a forum post, student page or resource list. It shows the latest report date, decision count and approval share for one office or all six, with a current/check-status label, and links back to the relevant tracker page. The image is a static SVG: no script, no cookie and no applicant-level data.</p>
 

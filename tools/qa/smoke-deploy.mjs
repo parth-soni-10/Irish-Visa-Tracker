@@ -267,7 +267,11 @@ if (CRON_SECRET) {
 
 const data = await get('/data/data_manifest.json');
 check('data manifest serves', data.status === 200 && data.json && Array.isArray(data.json.offices), 'HTTP ' + data.status);
-check('data manifest is never cached', /no-store/i.test(data.cacheControl), data.cacheControl);
+check('data manifest revalidates in the browser and may be edge-cached for 60s',
+  data.cacheControl === 'public, max-age=0, must-revalidate' &&
+  data.cdnCacheControl === 'public, s-maxage=60, stale-while-revalidate=300' &&
+  !data.pragma && !data.expires,
+  data.cacheControl + ' / ' + data.cdnCacheControl + (data.pragma ? ' / Pragma=' + data.pragma : '') + (data.expires ? ' / Expires=' + data.expires : ''));
 
 const openData = await get('/data');
 check('open data landing page serves', openData.status === 200 && /Reuse and citation/i.test(openData.text) && !/"@type": "Dataset"/.test(openData.text), 'HTTP ' + openData.status);

@@ -50,9 +50,9 @@
       fetch('/data/data_manifest.json', { cache: 'no-store' }).then(function (response) {
         return response.ok ? response.json() : null;
       }).catch(function () { return null; }),
-      fetch('/data/freshness.json', { cache: 'no-store' }).then(function (response) {
+      (window.ivFreshness ? window.ivFreshness() : fetch('/data/freshness.json', { cache: 'no-store' }).then(function (response) {
         return response.ok ? response.json() : null;
-      }).catch(function () { return null; })
+      })).catch(function () { return null; })
     ]);
   }
   function categoryNote(category) {
