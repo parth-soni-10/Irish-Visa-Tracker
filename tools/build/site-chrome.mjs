@@ -38,6 +38,7 @@ const DESKTOP_LINKS = [
   { href: '/#offices', label: 'Offices' },
   { href: '/visa-processing-times', label: 'Processing times' },
   { href: '/decisions', label: 'Decisions by date' },
+  { href: '/reports', label: 'Report archive' },
   { href: '/about', label: 'About' },
   { href: '/page-index', label: 'All pages' },
 ];
@@ -47,6 +48,7 @@ const MENU_MORE = [
   { href: '/daily-summaries', label: 'Daily summaries' },
   { href: '/visa-processing-times', label: 'Processing times' },
   { href: '/decisions', label: 'Decisions by date' },
+  { href: '/reports', label: 'Report archive' },
   { href: '/status', label: 'Data status' },
   { href: '/about', label: 'About' },
   { href: '/page-index', label: 'All pages' },
