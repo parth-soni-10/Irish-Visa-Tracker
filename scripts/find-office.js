@@ -45,16 +45,14 @@
     var today = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate());
     return Math.round((today - then) / 86400000);
   }
-  function loadJson(url) {
-    if (window.ivFetchJSON) return window.ivFetchJSON(url).catch(function () { return null; });
-    return fetch(url, { cache: 'no-store' }).then(function (response) {
-      return response.ok ? response.json() : null;
-    }).catch(function () { return null; });
-  }
   function loadData() {
     return Promise.all([
-      loadJson('/data/data_manifest.json'),
-      loadJson('/data/freshness.json')
+      fetch('/data/data_manifest.json', { cache: 'no-store' }).then(function (response) {
+        return response.ok ? response.json() : null;
+      }).catch(function () { return null; }),
+      (window.ivFreshness ? window.ivFreshness() : fetch('/data/freshness.json', { cache: 'no-store' }).then(function (response) {
+        return response.ok ? response.json() : null;
+      })).catch(function () { return null; })
     ]);
   }
   function categoryNote(category) {

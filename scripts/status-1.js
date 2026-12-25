@@ -31,7 +31,6 @@
       }
 
       function fetchJson(url) {
-        if (window.ivFetchJSON) return window.ivFetchJSON(url);
         return fetch(url, { cache: 'no-store' }).then(function (response) {
           if (!response.ok) throw new Error('HTTP ' + response.status);
           return response.json();

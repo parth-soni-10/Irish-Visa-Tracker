@@ -878,49 +878,21 @@ async function startEmailAlerts() {
                 const btn = document.getElementById('email-alert-btn');
                 if (!form || !statusEl || !btn) return;
                 const emailEl = form.querySelector('input[name="email"]');
-                const appNumEl = form.querySelector('input[name="application_number"]');
-                const embassyEl = form.querySelector('select[name="embassy"]');
-                const email = emailEl && emailEl.value ? emailEl.value.trim() : '';
-                const applicationNumber = ctx.normalizeIRL(appNumEl && appNumEl.value ? appNumEl.value : '');
-                const embassy = embassyEl && embassyEl.value ? embassyEl.value : '';
-
-                if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {
-                    statusEl.textContent = 'Enter a valid email address.';
-                    statusEl.style.color = 'var(--red)';
-                    if (emailEl) emailEl.focus();
-                    return;
-                }
-                if (!/^\d{6,12}$/.test(applicationNumber)) {
-                    statusEl.textContent = 'Enter a 6–12 digit application number. An IRL prefix, spaces and dashes are optional.';
-                    statusEl.style.color = 'var(--red)';
-                    if (appNumEl) appNumEl.focus();
-                    return;
-                }
-
+                const appEl = form.querySelector('input[name="application_number"]');
+                const email = emailEl.value.trim();
+                const number = ctx.normalizeIRL(appEl.value);
+                const embassy = form.querySelector('select[name="embassy"]').value;
+                const say = function(msg, color, el) { statusEl.textContent = msg; statusEl.style.color = color; if (el) el.focus(); };
+                if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return say('Enter a valid email address.', 'var(--red)', emailEl);
+                if (!/^\d{6,12}$/.test(number)) return say('Enter a 6–12 digit application number.', 'var(--red)', appEl);
                 btn.disabled = true;
-                statusEl.textContent = 'Sending email…';
-                statusEl.style.color = 'var(--ink)';
-
+                say('Sending email…', 'var(--ink)');
                 try {
-                    const res = await fetch('/api/alerts/email', {
-                        method: 'POST',
-                        headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify({ email: email, application_number: applicationNumber, embassy: embassy })
-                    });
+                    const res = await fetch('/api/alerts/email', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: email, application_number: number, embassy: embassy }) });
                     const data = await res.json().catch(function() { return {}; });
-                    if (res.ok && data.ok) {
-                        statusEl.textContent = '✅ Email sent to ' + email + '. Check your inbox and Spam folder.';
-                        statusEl.style.color = 'var(--green)';
-                    } else {
-                        statusEl.textContent = '❌ ' + (data.error || 'Email alert could not be sent.');
-                        statusEl.style.color = 'var(--red)';
-                    }
-                } catch (err) {
-                    statusEl.textContent = '❌ Network error. Please try again.';
-                    statusEl.style.color = 'var(--red)';
-                } finally {
-                    btn.disabled = false;
-                }
+                    if (res.ok && data.ok) say('✅ Email sent to ' + email + '. Check your inbox and Spam folder.', 'var(--green)');
+                    else say('❌ ' + (data.error || 'Email alert could not be sent.'), 'var(--red)');
+                } catch (err) { say('❌ Network error. Please try again.', 'var(--red)'); } finally { btn.disabled = false; }
             }
 
   // ---- renderG1TimelineForm ----

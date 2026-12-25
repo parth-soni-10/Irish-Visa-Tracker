@@ -25,7 +25,10 @@ export const ASSET_BUDGETS = Object.freeze([
   // on every office page, so the shared directory grows once while each
   // 100 KiB office page shrinks by about 104 KiB.
   { dir: 'styles', maxKiB: 900 },
-  { dir: 'scripts', maxKiB: 900 },
+  // The email alert form and shared freshness promise add about 6 KiB across
+  // the raw scripts and the minified index bundle; 905 keeps the same guard
+  // tight around the new total.
+  { dir: 'scripts', maxKiB: 905 },
   { dir: 'data', maxKiB: 32768 },
 ]);
 

@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-25T20:58:53.092Z",
+  "generated_at": "2026-12-25T21:12:52.065Z",
   "files": [
     {
       "file": "pages.css",
@@ -332,13 +332,13 @@
     "--bp-font-body": [
       {
         "file": "styles/blueprint.css",
-        "value": "'IBM Plex Sans', 'IBM Plex Sans Fallback', 'IBM Plex Sans Fallback DejaVu', ui-sans-serif, sans-serif"
+        "value": "'IBM Plex Sans', 'IBMFallback', 'DVF', ui-sans-serif, sans-serif"
       }
     ],
     "--bp-font-display": [
       {
         "file": "styles/blueprint.css",
-        "value": "'Chakra Petch', 'Chakra Petch Fallback', 'Chakra Petch Fallback DejaVu', ui-sans-serif, sans-serif"
+        "value": "'Chakra Petch', 'CPFallback', 'DVF', ui-sans-serif, sans-serif"
       }
     ],
     "--bp-font-mono": [
