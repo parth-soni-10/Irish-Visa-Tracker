@@ -169,7 +169,5 @@
 
 # Data files change with each scrape/deploy; never serve a stale decision list.
 /data/*
-  Cache-Control: no-store, no-cache, must-revalidate, max-age=0
-  Pragma: no-cache
-  Expires: 0
-  CDN-Cache-Control: no-store
+  Cache-Control: public, max-age=0, must-revalidate
+  CDN-Cache-Control: public, s-maxage=60, stale-while-revalidate=300

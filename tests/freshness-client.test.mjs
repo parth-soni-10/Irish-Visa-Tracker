@@ -164,6 +164,29 @@ test("New Delhi weekend boundaries keep a Friday report expected, not overdue (+
 })();
 });
 
+test("the static freshness line flags an office when the day changes", () => {
+  const el = { textContent: "" };
+  const freshness = loadClient({
+    querySelectorAll(selector) {
+      return selector === "[data-freshness-attention]" ? [el] : [];
+    },
+  });
+  const abuja = office({
+    expected_rule: { kind: "interval", interval: 14 },
+    status: "official",
+  });
+
+  freshness.paint({ offices: [abuja] }, new Date("2026-11-21T23:59:59Z"));
+  assert.equal(el.textContent, "");
+
+  freshness.paint({ offices: [abuja] }, new Date("2026-11-22T00:00:00Z"));
+  assert.equal(el.textContent, " · 1 office needs attention: Abuja");
+  assert.equal(
+    freshness.attentionCopy([abuja], new Date("2026-11-22T00:00:00Z")),
+    " · 1 office needs attention: Abuja",
+  );
+});
+
 test("schedule view keeps Dublin on Tuesdays and Abuja on its report cadence", () => {
   const freshness = loadClient();
   const dublin = office({

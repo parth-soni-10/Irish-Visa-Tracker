@@ -815,6 +815,9 @@ function renderAlertsLayout() {
                         '<form class="card alerts-card" id="alert-form" name="telegram-alerts" novalidate style="max-width:100%;">' +
                             ctx.ALERT_FORM_HTML +
                         '</form>' +
+                        '<form class="card alerts-card" id="email-alert-form" name="email-alerts" novalidate style="max-width:100%;">' +
+                            ctx.EMAIL_ALERT_FORM_HTML +
+                        '</form>' +
                     '</div>' +
                     '<p class="note2 alerts-help">Need to report a correction or send feedback? Those forms live on <a href="/contact#feedback">Contact &amp; feedback</a>. Community waits are on <a href="/wait-times">Wait times</a>.</p>';
             }
@@ -858,6 +861,58 @@ async function startTelegramAlerts() {
                         }
                     } else {
                         statusEl.textContent = '❌ ' + (data.error || 'Telegram alerts are not available yet.');
+                        statusEl.style.color = 'var(--red)';
+                    }
+                } catch (err) {
+                    statusEl.textContent = '❌ Network error. Please try again.';
+                    statusEl.style.color = 'var(--red)';
+                } finally {
+                    btn.disabled = false;
+                }
+            }
+
+  // ---- startEmailAlerts ----
+async function startEmailAlerts() {
+                const form = document.getElementById('email-alert-form');
+                const statusEl = document.getElementById('email-alert-status');
+                const btn = document.getElementById('email-alert-btn');
+                if (!form || !statusEl || !btn) return;
+                const emailEl = form.querySelector('input[name="email"]');
+                const appNumEl = form.querySelector('input[name="application_number"]');
+                const embassyEl = form.querySelector('select[name="embassy"]');
+                const email = emailEl && emailEl.value ? emailEl.value.trim() : '';
+                const applicationNumber = ctx.normalizeIRL(appNumEl && appNumEl.value ? appNumEl.value : '');
+                const embassy = embassyEl && embassyEl.value ? embassyEl.value : '';
+
+                if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {
+                    statusEl.textContent = 'Enter a valid email address.';
+                    statusEl.style.color = 'var(--red)';
+                    if (emailEl) emailEl.focus();
+                    return;
+                }
+                if (!/^\d{6,12}$/.test(applicationNumber)) {
+                    statusEl.textContent = 'Enter a 6–12 digit application number. An IRL prefix, spaces and dashes are optional.';
+                    statusEl.style.color = 'var(--red)';
+                    if (appNumEl) appNumEl.focus();
+                    return;
+                }
+
+                btn.disabled = true;
+                statusEl.textContent = 'Sending email…';
+                statusEl.style.color = 'var(--ink)';
+
+                try {
+                    const res = await fetch('/api/alerts/email', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ email: email, application_number: applicationNumber, embassy: embassy })
+                    });
+                    const data = await res.json().catch(function() { return {}; });
+                    if (res.ok && data.ok) {
+                        statusEl.textContent = '✅ Email sent to ' + email + '. Check your inbox and Spam folder.';
+                        statusEl.style.color = 'var(--green)';
+                    } else {
+                        statusEl.textContent = '❌ ' + (data.error || 'Email alert could not be sent.');
                         statusEl.style.color = 'var(--red)';
                     }
                 } catch (err) {
@@ -1504,6 +1559,7 @@ async function renderPermitsPage() {
     paintAlertsPush: paintAlertsPush,
     renderAlertsLayout: renderAlertsLayout,
     startTelegramAlerts: startTelegramAlerts,
+    startEmailAlerts: startEmailAlerts,
     renderG1TimelineForm: renderG1TimelineForm,
     g1Categories: g1Categories,
     g1RowsFor: g1RowsFor,

@@ -439,11 +439,37 @@
     }
   }
 
+  // The compact "Data freshness" line on the data, study, press and embed
+  // pages is built from the same office records as the home banner and
+  // /status. Recompute the attention clause on the visitor's current date so
+  // a report that turns overdue at the day change is flagged on every page,
+  // not only on the pages that run their own block.
+  function attentionCopy(offices, now) {
+    var names = [];
+    for (var i = 0; i < offices.length; i += 1) {
+      var view = compute(offices[i], now);
+      if (view.attention) names.push(view.name || view.slug);
+    }
+    if (!names.length) return '';
+    return ' \u00b7 ' + names.length + ' office' + (names.length === 1 ? '' : 's') +
+      (names.length === 1 ? ' needs' : ' need') + ' attention: ' + names.join(', ');
+  }
+
+  function updateCanonicalAttention(map, now) {
+    var nodes = document.querySelectorAll('[data-freshness-attention]');
+    if (!nodes.length) return;
+    var offices = Object.keys(map).map(function(slug) { return map[slug]; });
+    var text = attentionCopy(offices, now);
+    for (var i = 0; i < nodes.length; i += 1) nodes[i].textContent = text;
+  }
+
   function paint(payload, now) {
     var map = bySlug(payload);
-    updateOfficeBlocks(map, now || new Date());
-    updateStatusRows(map, now || new Date());
-    updateScheduleRows(map, now || new Date());
+    var at = now || new Date();
+    updateOfficeBlocks(map, at);
+    updateStatusRows(map, at);
+    updateScheduleRows(map, at);
+    updateCanonicalAttention(map, at);
     return map;
   }
 
@@ -472,16 +498,29 @@
     el.hidden = false;
   }
 
+  // One shared promise per JSON URL on a page. freshness.js, status-1.js,
+  // find-office.js, daily-summaries-1.js and index.js often ask for the same
+  // freshness, manifest or meta file; without this each module made its own
+  // no-store request for the same answer.
+  function sharedJson(url) {
+    var cache = root.__ivJsonCache || (root.__ivJsonCache = {});
+    if (!cache[url]) {
+      cache[url] = fetch(url, { cache: 'no-store' }).then(function (response) {
+        if (!response.ok) throw new Error('HTTP ' + response.status);
+        return response.json();
+      });
+      cache[url].catch(function () { delete cache[url]; });
+    }
+    return cache[url];
+  }
+  root.ivFetchJSON = sharedJson;
+
   // One request per page. /status also renders the same payload in
   // status-1.js, and two no-store fetches of one URL is wasted weight on a
   // phone. The promise is shared, so the second reader waits on the first.
   function freshnessPayload() {
     if (!root.__freshnessPayload) {
-      root.__freshnessPayload = fetch('/data/freshness.json', { cache: 'no-store' })
-        .then(function (response) {
-          if (!response.ok) throw new Error('HTTP ' + response.status);
-          return response.json();
-        });
+      root.__freshnessPayload = sharedJson('/data/freshness.json');
       root.__freshnessPayload.catch(function () { root.__freshnessPayload = null; });
     }
     return root.__freshnessPayload;
@@ -510,6 +549,7 @@
     shortDate: shortDate,
     weekdayDate: weekdayDate,
     compute: compute,
+    attentionCopy: attentionCopy,
     schedule: schedule,
     scheduleHTML: scheduleHTML,
     paint: paint

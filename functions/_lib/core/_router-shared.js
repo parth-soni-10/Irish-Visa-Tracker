@@ -34,6 +34,7 @@ export const VFS_APPOINTMENTS_PATH = "/api/vfs/appointments";
 export const SEARCH_PATH = "/api/search";
 export const ASK_PATH = "/api/ask";
 export const ALERTS_PATH = "/api/alerts/run";
+export const EMAIL_ALERT_PATH = "/api/alerts/email";
 
 export const CONFIG_PATH = "/api/config";
 export const EVENTS_PATH = "/api/events";
@@ -154,6 +155,17 @@ export const PRECOMPRESSED_DATA = new Set([
   "/data/search_fallback.json",
   "/data/search_index.json",
 ]);
+
+// Data files are rebuilt by deploys and scrapes, so browsers revalidate and
+// the edge keeps a short copy to absorb repeated fetches of the same JSON.
+export const DATA_CACHE = "public, max-age=0, must-revalidate";
+export const DATA_CDN = "public, s-maxage=60, stale-while-revalidate=300";
+export function setDataCache(headers) {
+  headers.set("Cache-Control", DATA_CACHE);
+  headers.set("CDN-Cache-Control", DATA_CDN);
+  headers.delete("Pragma");
+  headers.delete("Expires");
+}
 
 export function setNoStore(headers) {
   headers.set("Cache-Control", NO_STORE);

@@ -187,6 +187,14 @@ export function loadInsightData(assetsRoot = ROOT) {
 /** A compact six-office freshness line for pages whose scope is all offices,
  *  not just New Delhi. It uses the same publication and check ranges the
  *  citation kit shows rather than leading with one office. */
+export function canonicalFreshnessAttention(data) {
+  const offices = (data.freshness && data.freshness.offices) || [];
+  const attention = offices.filter((office) => office.attention).map((office) => office.name);
+  return attention.length
+    ? ` · ${attention.length} office${attention.length === 1 ? '' : 's'} ${attention.length === 1 ? 'needs' : 'need'} attention: ${attention.join(', ')}`
+    : '';
+}
+
 export function canonicalFreshness(data) {
   const offices = (data.freshness && data.freshness.offices) || [];
   if (!offices.length) return '';
@@ -217,12 +225,20 @@ export function canonicalFreshness(data) {
   const observation = observed && newDelhi.observed_data_through > newDelhi.official_data_through
     ? ` · tracker observed through ${observed} (not in the official file)`
     : '';
-  const attention = offices.filter((office) => office.attention).map((office) => office.name);
-  const attentionCopy = attention.length
-    ? ` · ${attention.length} office${attention.length === 1 ? '' : 's'} ${attention.length === 1 ? 'needs' : 'need'} attention: ${attention.join(', ')}`
-    : '';
   return `six offices — ${publication}` + (checkCopy ? ` · ${checkCopy}` : '') +
-    (through ? ` · New Delhi official decisions through ${through}` : '') + observation + attentionCopy;
+    (through ? ` · New Delhi official decisions through ${through}` : '') + observation +
+    canonicalFreshnessAttention(data);
+}
+
+/** The same line with the attention clause in its own element, so the client
+ *  can move an office in or out at the day change without a rebuild. */
+export function canonicalFreshnessHTML(data) {
+  const offices = (data.freshness && data.freshness.offices) || [];
+  if (!offices.length) return '';
+  const full = canonicalFreshness(data);
+  const attention = canonicalFreshnessAttention(data);
+  const base = attention ? full.slice(0, -attention.length) : full;
+  return `${esc(base)}<span data-freshness-attention>${esc(attention)}</span>`;
 }
 
 /** Citation date copy. The newest office publication is not a shared

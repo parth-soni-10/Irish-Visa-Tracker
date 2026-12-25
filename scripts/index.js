@@ -1921,6 +1921,11 @@
                     e.preventDefault();
                     startTelegramAlerts();
                 });
+                var emailAlertForm = document.getElementById('email-alert-form');
+                if (emailAlertForm) emailAlertForm.addEventListener('submit', function(e) {
+                    e.preventDefault();
+                    startEmailAlerts();
+                });
                 // Recent-search chips re-run the search they were saved from.
                 var recentRow = document.getElementById('recent-searches');
                 if (recentRow) recentRow.onclick = function(e) {
@@ -2307,6 +2312,7 @@
             function wireChecklistForm() { var tabs = tabsModule(); if (tabs) return tabs.wireChecklistForm(); }
             function wireVFSTracking() { var tabs = tabsModule(); if (tabs) return tabs.wireVFSTracking(); }
             function startTelegramAlerts() { var tabs = tabsModule(); if (tabs) return tabs.startTelegramAlerts(); }
+            function startEmailAlerts() { var tabs = tabsModule(); if (tabs) return tabs.startEmailAlerts(); }
 
             // Advanced filters are deliberately tucked away under Search. The
             // primary lookup above is the front door; this is for power users.
@@ -2675,11 +2681,11 @@
                 if (officeLookupMeta) return Promise.resolve(officeLookupMeta);
                 if (officeLookupMetaPromise) return officeLookupMetaPromise;
                 officeLookupMetaPromise = Promise.all([
-                    fetch(DATA_MANIFEST_URL, { cache: 'no-store' }).then(function(res) {
+                    window.ivFetchJSON ? window.ivFetchJSON(DATA_MANIFEST_URL) : fetch(DATA_MANIFEST_URL, { cache: 'no-store' }).then(function(res) {
                         if (!res.ok) throw new Error('HTTP ' + res.status);
                         return res.json();
                     }),
-                    fetch(FRESHNESS_URL, { cache: 'no-store' }).then(function(res) {
+                    window.ivFetchJSON ? window.ivFetchJSON(FRESHNESS_URL).catch(function() { return null; }) : fetch(FRESHNESS_URL, { cache: 'no-store' }).then(function(res) {
                         return res.ok ? res.json() : null;
                     }).catch(function() { return null; })
                 ])
@@ -4446,6 +4452,24 @@
                 '<p class="note2" style="margin-top:6px;">Free and no email needed. Opens the Telegram bot with your application ready to link.</p>' +
                 '<div class="note" id="alert-status" aria-live="polite"></div>';
 
+            const EMAIL_ALERT_FORM_HTML =
+                '<h3 class="readme-title" style="margin-top:0;">Get a Decision by Email</h3>' +
+                '<p class="note2">Enter your email, application number and visa office. We will email the latest published decision for that application. The address is used for that one email and is not stored.</p>' +
+                '<p><label>Email Address <input type="email" name="email" required placeholder="you@example.com" inputmode="email" autocomplete="email" maxlength="200" /></label></p>' +
+                '<p><label>Application Number <input type="text" name="application_number" required placeholder="e.g. 85444062 or IRL85444062" inputmode="text" autocomplete="off" maxlength="20" /></label></p>' +
+                '<p class="note2" style="margin-top:-6px;">6–12 digits. An IRL prefix, spaces and dashes are optional.</p>' +
+                '<p><label>Visa Office <select name="embassy" required>' +
+                    '<option value="new-delhi">🇮🇳 New Delhi (India, Bangladesh, Nepal, Sri Lanka)</option>' +
+                    '<option value="beijing">🇨🇳 Beijing (China, Hong Kong, Macau, Mongolia)</option>' +
+                    '<option value="dublin">🇮🇪 Dublin (Pakistan + transfers)</option>' +
+                    '<option value="abu-dhabi">🇦🇪 Abu Dhabi (UAE, Qatar, Gulf, North Africa)</option>' +
+                    '<option value="abuja">🇳🇬 Abuja (Nigeria, Ghana, Côte d\'Ivoire, Senegal)</option>' +
+                    '<option value="ankara">🇹🇷 Ankara (Türkiye, Azerbaijan, Saudi Arabia residents)</option>' +
+                '</select></label></p>' +
+                '<button class="btn" type="submit" id="email-alert-btn">Email me the decision</button>' +
+                '<p class="note2" id="email-alert-spam" style="margin-top:6px;">Alerts may land in Spam because mail is sent without a custom domain, so check the Spam folder.</p>' +
+                '<div class="note" id="email-alert-status" aria-live="polite"></div>';
+
             // Keep the browser chrome in sync with the theme: native controls
             // (date picker, inputs, scrollbars) and the browser UI color.
             function applyChrome() {
@@ -5494,6 +5518,7 @@ async function renderLandingPage() {
                 get g1Cache() { return g1Cache; }, set g1Cache(value) { g1Cache = value; },
                 get permitsCache() { return permitsCache; }, set permitsCache(value) { permitsCache = value; },
                 ALERT_FORM_HTML: ALERT_FORM_HTML,
+                EMAIL_ALERT_FORM_HTML: EMAIL_ALERT_FORM_HTML,
                 breadcrumbHTML: trackerBreadcrumb,
                 MIN_SUBMIT_MS: MIN_SUBMIT_MS,
                 OFFICE_ARCHIVE_PREFIX: OFFICE_ARCHIVE_PREFIX,

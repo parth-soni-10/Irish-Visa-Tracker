@@ -43,7 +43,7 @@ The important variables are:
 - `APP_BASE_URL`, `SCRAPER_CRON_SECRET`
 - `TELEGRAM_BOT_TOKEN`, `TELEGRAM_WEBHOOK_SECRET`; optional `TELEGRAM_BOT_USERNAME`, `TELEGRAM_CHANNEL_ID`, `TELEGRAM_CHANNEL_URL`
 
-The tracker sends no email. The monthly report is announced as one post in the Telegram channel, and per-application alerts go to Telegram, so there is no address to collect, verify or unsubscribe.
+The tracker sends no marketing email. The monthly report is announced as one post in the Telegram channel, and ongoing per-application alerts go to Telegram. An optional one-time email alert sends the latest published decision through Mailjet; the address is used for that message and is not stored.
 
 ## Development and verification
 

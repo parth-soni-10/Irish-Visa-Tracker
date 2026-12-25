@@ -22,9 +22,11 @@
 - D1 binding: `DB`, database `irish-visa-tracker-submissions`.
 - Static data: `data/*.json`. The Pages assets and the router serve it with a
   short cache; generated decisions are committed by the scraper workflow.
-- Digest: the tracker sends no email. The monthly report is announced as one
-  post in the Telegram channel (`TELEGRAM_CHANNEL_ID`); per-application alerts
-  use Telegram.
+- Digest: the monthly report is announced as one post in the Telegram channel
+  (`TELEGRAM_CHANNEL_ID`); ongoing per-application alerts use Telegram. An
+  optional one-time email alert sends the latest published decision through
+  Mailjet (`MAILJET_API_KEY` / `MAILJET_API_SECRET`, or `MAILJET_LOGIN` /
+  `MAILJET_PASSWORD`) and does not store the address.
 - Scheduled work: GitHub Actions, because Pages Functions do not support cron
   triggers. Alert and digest endpoints require `X-Cron-Secret`.
 - Data workflows (scrape, track_1g, track_permits) publish to `main`
@@ -104,9 +106,9 @@ in `index.html` (filled by `injectStaticFreshness`) is the pattern to copy.
 
 See `docs/services.md` and `docs/monitoring.md` for variable names, current
 status and the safe secret procedure. Do not invent provider credentials.
-Telegram is the supported alert channel; the monthly report is a Telegram
-channel post, so there is no email or SMS delivery. SMS/WhatsApp are
-not part of the product.
+Telegram is the ongoing alert channel and the monthly report is a Telegram
+channel post. The site also offers a one-time decision alert by email through
+Mailjet; the address is not stored. SMS/WhatsApp are not part of the product.
 
 ## Workflows
 

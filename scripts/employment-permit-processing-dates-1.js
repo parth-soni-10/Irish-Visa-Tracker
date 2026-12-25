@@ -16,8 +16,7 @@
     Promise.all([
       fetch('/data/work_permits.json', { cache: 'no-store' })
         .then(function (r) { return r.ok ? r.json() : Promise.reject(new Error('HTTP ' + r.status)); }),
-      fetch('/data/visa_meta.json', { cache: 'no-store' })
-        .then(function (r) { return r.ok ? r.json() : null; })
+      (window.ivFetchJSON ? window.ivFetchJSON('/data/visa_meta.json') : fetch('/data/visa_meta.json', { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }))
         .catch(function () { return null; })
     ]).then(function (out) {
       var rows = out[0], meta = out[1];
