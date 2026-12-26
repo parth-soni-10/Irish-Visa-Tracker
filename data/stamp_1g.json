@@ -4982,5 +4982,16 @@
     "lag_weeks": 5.0,
     "carried_forward": true,
     "estimate_from": "2026-12-15"
+  },
+  {
+    "run_date": "2026-12-26",
+    "run_time": "08:27:05",
+    "category": "1G",
+    "processing_date": "2026-10-16",
+    "lag_days": 71,
+    "lag_weeks": 10.14,
+    "manual": true,
+    "operator": "parth-soni-10",
+    "note": "Read by Parth on the ISD renewal page in a normal browser on 26 Dec 2026 (Stamp 1G shows applications received 16 October 2026)"
   }
 ]
