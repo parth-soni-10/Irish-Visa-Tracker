@@ -1320,6 +1320,20 @@
       "schema_version": 1,
       "file": "source-artifacts/dublin/20261226T094515Z-307ec9b92c15b99d01638fb138ed438da62129a74ce25c06911fae12125c6155.html",
       "first_seen_at": "2026-12-26T09:45:15.642Z"
+    },
+    {
+      "office": "beijing",
+      "sha256": "0693940466a66d7daed51b07e56b2a619767027ab06757f1a548dab3eb9bf66f",
+      "bytes": 171284,
+      "content_type": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+      "url": "https://www.ireland.ie/5480/Visa_decision_list_01_Jan_2026_to_26_Dec_2026.ods",
+      "fetched_at": "2026-12-26T14:42:09.336Z",
+      "report_date": "2026-12-26",
+      "source_checksum": "3a1fe6108f7f5b0a",
+      "parser_version": "scrape-embassies-2026-12-01",
+      "schema_version": 1,
+      "file": "source-artifacts/beijing/20261226T144209Z-0693940466a66d7daed51b07e56b2a619767027ab06757f1a548dab3eb9bf66f.ods",
+      "first_seen_at": "2026-12-26T14:42:09.336Z"
     }
   ]
 }

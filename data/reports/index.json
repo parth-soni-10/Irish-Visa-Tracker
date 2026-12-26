@@ -396,6 +396,29 @@
     ],
     "beijing": [
       {
+        "report_date": "2026-12-26",
+        "fetched_at": "2026-12-26T14:42:09.336Z",
+        "decisions": 15556,
+        "approved": 12915,
+        "refused": 2641,
+        "source_file": "https://www.ireland.ie/5480/Visa_decision_list_01_Jan_2026_to_26_Dec_2026.ods",
+        "checksum": "3a1fe6108f7f5b0a",
+        "added": 127,
+        "removed": 0,
+        "changed": [
+          {
+            "number": "85882202",
+            "from": "Refused",
+            "to": "Approved"
+          },
+          {
+            "number": "86995292",
+            "from": "Refused",
+            "to": "Approved"
+          }
+        ]
+      },
+      {
         "report_date": "2026-12-21",
         "fetched_at": "2026-12-21T08:46:36.244Z",
         "decisions": 14880,
