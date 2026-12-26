@@ -4993,5 +4993,45 @@
     "manual": true,
     "operator": "parth-soni-10",
     "note": "Read by Parth on the ISD renewal page in a normal browser on 26 Dec 2026 (Stamp 1G shows applications received 16 October 2026)"
+  },
+  {
+    "run_date": "2026-12-26",
+    "category": "1, 1H",
+    "run_time": "08:38:49",
+    "processing_date": "2026-10-15",
+    "lag_days": 72,
+    "lag_weeks": 10.29,
+    "carried_forward": true,
+    "estimate_from": "2026-12-15"
+  },
+  {
+    "run_date": "2026-12-26",
+    "category": "2, 2A, 1A",
+    "run_time": "08:38:49",
+    "processing_date": "2026-10-15",
+    "lag_days": 72,
+    "lag_weeks": 10.29,
+    "carried_forward": true,
+    "estimate_from": "2026-12-15"
+  },
+  {
+    "run_date": "2026-12-26",
+    "category": "4",
+    "run_time": "08:38:49",
+    "processing_date": "2026-10-29",
+    "lag_days": 58,
+    "lag_weeks": 8.29,
+    "carried_forward": true,
+    "estimate_from": "2026-12-15"
+  },
+  {
+    "run_date": "2026-12-26",
+    "category": "Other",
+    "run_time": "08:38:49",
+    "processing_date": "2026-11-20",
+    "lag_days": 36,
+    "lag_weeks": 5.14,
+    "carried_forward": true,
+    "estimate_from": "2026-12-15"
   }
 ]
