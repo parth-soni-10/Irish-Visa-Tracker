@@ -95,6 +95,17 @@ test('the always() publish step commits all changes including the raw source arc
   assert.match(commitStep, /publish-data-pr\.sh/);
 });
 
+test('a recorded attempt names the ISD page the tracker actually reads', () => {
+  const source = 'https://www.irishimmigration.ie/registering-your-immigration-permission/how-to-renew-your-current-permission/renewing-your-registration-permission-if-you-live-in-the-republic-of-ireland/';
+  const recordStep = workflow.slice(
+    workflow.indexOf('- name: Record ingestion attempt'),
+    workflow.indexOf('- name: Publish updated history through the protected gate'),
+  );
+  assert.ok(recordStep.includes(`--source-url "${source}"`),
+    'the attempt ledger must point to the page track_1g.py fetches');
+  assert.doesNotMatch(recordStep, /--source-url "https:\/\/www\.irishimmigration\.ie\/processing-times-and-decisions\/"/);
+});
+
 test('a blocked final attempt is recorded as skipped with a warning', () => {
   // The tracker exits 0 for an upstream block so red means real breakage;
   // the outcome file is what stops the ledger counting it as a success.

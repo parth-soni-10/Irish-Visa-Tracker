@@ -1,0 +1,19 @@
+{
+  "id": "b7a6e6ce-d46c-4a2a-b7df-a1a93898f599",
+  "stream": "embassy-ingest",
+  "office": "new-delhi",
+  "attempted_at": "2026-12-25T15:31:26.109Z",
+  "source_url": "https://www.ireland.ie/5470/20261223_NDVO_Visa_Decisions.ods",
+  "artifact_sha256": null,
+  "parser_version": null,
+  "outcome": "success",
+  "reason": null,
+  "actor": "parth-soni-10",
+  "run_url": null,
+  "report_date": "2026-12-23",
+  "details": {
+    "manifest_status": "official",
+    "decisions": 47925,
+    "archive_decisions": 47925
+  }
+}

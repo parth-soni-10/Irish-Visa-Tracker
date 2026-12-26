@@ -106,13 +106,22 @@ export function staleOffices(freshness, now = Date.now()) {
   );
 }
 
-export function formatStaleOffice(office, now = Date.now()) {
+export function formatStaleOffice(office, now = Date.now(), { attempt } = {}) {
   const name = office && (office.name || office.slug) ? office.name || office.slug : 'unknown office';
   const last = office && office.last_success_at ? office.last_success_at : 'never';
   if (officePublicationOverdue(office, now)) {
     const report = office && office.report_date ? `report ${office.report_date}` : 'report';
     const due = office && office.due_at ? ` overdue since ${office.due_at}` : ' overdue';
-    return `${name}: ${report}${due} (last success ${last})`;
+    const reportDate = office && office.report_date ? String(office.report_date).slice(0, 10) : '';
+    const attemptDate = attempt && attempt.report_date ? String(attempt.report_date).slice(0, 10) : '';
+    const sourceNote = attempt
+      && attempt.outcome === 'success'
+      && reportDate
+      && attemptDate === reportDate
+      ? `; the source was readable at ${attempt.attempted_at || 'the last attempt'} and still returned report ${attemptDate}; waiting for the next official file`
+        + (attempt.source_url ? ` (${attempt.source_url})` : '')
+      : '';
+    return `${name}: ${report}${due} (last success ${last})${sourceNote}`;
   }
   const age = officeAgeDays(office, now);
   const limit = officeLimitDays(office);
@@ -240,12 +249,15 @@ export function stamp1gMissingCompletedDays(rows, now = Date.now(), { knownGaps 
     .sort();
 }
 
-export function formatStaleStamp1G(rows, now = Date.now()) {
+export function formatStaleStamp1G(rows, now = Date.now(), { attempt } = {}) {
   const last = stamp1gLastVerified(rows, now);
   if (!last) return 'Stamp 1G: no verified observation on record';
   const missing = stamp1gMissingDays(rows, now);
+  const attemptNote = attempt && attempt.reason
+    ? `; last attempt ${attempt.attempted_at || 'unknown time'}: ${attempt.outcome || 'attempt'} - ${attempt.reason}`
+    : '';
   return `Stamp 1G: last verified ${last}, ${missing} day(s) without a verified observation `
-    + `(weekly source; alert after ${STAMP_1G_ALERT_AFTER_DAYS})`;
+    + `(weekly source; alert after ${STAMP_1G_ALERT_AFTER_DAYS})${attemptNote}`;
 }
 
 /**
