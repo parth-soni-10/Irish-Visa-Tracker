@@ -6,6 +6,7 @@ import { test } from 'node:test';
 import { getRequestId, logEvent, logRequest, withRequestId } from '../functions/_lib/http/monitoring.js';
 import {
   formatStaleOffice,
+  formatStaleStamp1G,
   officePublicationOverdue,
   staleOffices,
   stamp1gIsStale,
@@ -241,6 +242,40 @@ test('a ledger cannot excuse a history with no verified 1G read', () => {
   const daysWithRead = stamp1gMissingCompletedDays(withRead, now);
   assert.ok(daysWithRead.length > 0);
   assert.equal(stamp1gIsStale(withRead, now, { knownGaps: new Set(daysWithRead) }), false);
+});
+
+test('a failing source line names the readable office file and the blocked 1G attempt', () => {
+  const now = Date.parse('2026-12-26T06:09:42Z');
+  const newDelhiAttempt = JSON.parse(fs.readFileSync(
+    new URL('./fixtures/monitor/new-delhi-ingest-attempt.json', import.meta.url), 'utf8'
+  ));
+  const stampAttempt = JSON.parse(fs.readFileSync(
+    new URL('./fixtures/monitor/stamp-1g-ingest-attempt.json', import.meta.url), 'utf8'
+  ));
+  const office = {
+    slug: 'new-delhi',
+    name: 'New Delhi',
+    report_date: '2026-12-23',
+    due_at: '2026-12-24',
+    overdue: true,
+    publication_status: 'overdue',
+    last_success_at: '2026-12-24T08:46:34.246Z',
+    last_attempt_at: '2026-12-25T15:31:26.050Z',
+    cadence_days: 3,
+  };
+  const officeLine = formatStaleOffice(office, now, { attempt: newDelhiAttempt });
+  assert.match(officeLine, /New Delhi: report 2026-12-23 overdue since 2026-12-24/);
+  assert.match(officeLine, /the source was readable at 2026-12-25T15:31:26\.109Z and still returned report 2026-12-23/);
+  assert.match(officeLine, /waiting for the next official file/);
+  assert.match(officeLine, /20261223_NDVO_Visa_Decisions\.ods/);
+
+  const rows = JSON.parse(fs.readFileSync(new URL('../data/stamp_1g.json', import.meta.url), 'utf8'));
+  const stampLine = formatStaleStamp1G(rows, now, { attempt: stampAttempt });
+  assert.match(stampLine, /Stamp 1G: last verified 2026-12-15, 11 day\(s\) without a verified observation/);
+  assert.match(stampLine, /last attempt 2026-12-25T22:46:11\.031Z: skipped/);
+  assert.match(stampLine, /HTTP 403 Cloudflare challenge/);
+  assert.match(stampLine, /Save Page Now/);
+  assert.match(stampLine, /check the page manually/);
 });
 
 test("scheduled work stays on GitHub (no monitoring Worker)", async () => {

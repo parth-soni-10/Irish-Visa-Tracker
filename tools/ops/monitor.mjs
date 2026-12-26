@@ -94,9 +94,24 @@ async function loadKnownGaps() {
   }
 }
 
+async function loadIngestAttempts() {
+  try {
+    const { response, text } = await get('/data/ingest-attempts.json', 1);
+    if (response.status !== 200) return null;
+    const attempts = parseJson(text);
+    return attempts && typeof attempts === 'object' ? attempts : null;
+  } catch {
+    return null;
+  }
+}
+
 async function checkStamp1G() {
   try {
-    const [knownGaps, payload] = await Promise.all([loadKnownGaps(), get('/data/stamp_1g.json')]);
+    const [knownGaps, attempts, payload] = await Promise.all([
+      loadKnownGaps(),
+      loadIngestAttempts(),
+      get('/data/stamp_1g.json')
+    ]);
     const { response, text } = payload;
     const rows = parseJson(text);
     if (response.status !== 200 || !Array.isArray(rows)) {
@@ -110,7 +125,8 @@ async function checkStamp1G() {
     // expected and must not fail the probe; alert only when the weekly cadence
     // plus one day of slack has passed without a verified read.
     if (stamp1gIsStale(rows, Date.now(), options)) {
-      failures.push(formatStaleStamp1G(rows));
+      const attempt = attempts && attempts.streams ? attempts.streams['stamp-1g'] : null;
+      failures.push(formatStaleStamp1G(rows, Date.now(), { attempt }));
       return false;
     }
     console.log(`PASS stamp 1G (last verified ${last || 'none'}, ${Number.isFinite(missing) ? missing : 'unknown'} day(s) since; weekly source, alert after ${STAMP_1G_ALERT_AFTER_DAYS})`);
@@ -123,7 +139,11 @@ async function checkStamp1G() {
 
 async function checkFreshness() {
   try {
-    const { response, text } = await get('/data/freshness.json');
+    const [attempts, payload] = await Promise.all([
+      loadIngestAttempts(),
+      get('/data/freshness.json')
+    ]);
+    const { response, text } = payload;
     const freshness = parseJson(text);
     const generatedAt = freshness && Date.parse(freshness.generated_at);
     if (response.status !== 200 || !freshness || !Array.isArray(freshness.offices) || !Number.isFinite(generatedAt)) {
@@ -131,7 +151,13 @@ async function checkFreshness() {
       return;
     }
     const stale = staleOffices(freshness);
-    for (const office of stale) failures.push(`freshness: ${formatStaleOffice(office)}`);
+    const now = Date.now();
+    for (const office of stale) {
+      const attempt = attempts && attempts.offices
+        ? attempts.offices[`embassy-ingest:${office.slug}`]
+        : null;
+      failures.push(`freshness: ${formatStaleOffice(office, now, { attempt })}`);
+    }
     if (stale.length) return;
     console.log(`PASS freshness (${freshness.offices.length} offices within their cadence)`);
   } catch (error) {

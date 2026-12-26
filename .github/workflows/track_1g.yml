@@ -188,7 +188,7 @@ jobs:
             --stream stamp-1g \
             --outcome "$OUTCOME" \
             --reason "$REASON" \
-            --source-url "https://www.irishimmigration.ie/processing-times-and-decisions/"
+            --source-url "https://www.irishimmigration.ie/registering-your-immigration-permission/how-to-renew-your-current-permission/renewing-your-registration-permission-if-you-live-in-the-republic-of-ireland/"
 
       # Regenerate derived pages from the updated data before publishing.
       # This mirrors the scrape workflow: rebuild:pages refreshes all

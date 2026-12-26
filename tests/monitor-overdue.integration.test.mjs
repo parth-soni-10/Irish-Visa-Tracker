@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
 import { spawn } from 'node:child_process';
 import http from 'node:http';
 import path from 'node:path';
@@ -28,9 +29,9 @@ const CASES = [
   },
 ];
 
-function fixtureBodies(office) {
+function fixtureBodies(office, attempts = null) {
   const today = new Date().toISOString().slice(0, 10);
-  return new Map([
+  const bodies = new Map([
     ['/api/health', JSON.stringify({
       status: 'healthy',
       services: { database: 'healthy', storage: 'healthy' },
@@ -49,6 +50,8 @@ function fixtureBodies(office) {
     })],
     ['/data/known-gaps.json', JSON.stringify({ streams: {} })],
   ]);
+  if (attempts) bodies.set('/data/ingest-attempts.json', JSON.stringify(attempts));
+  return bodies;
 }
 
 function startFixtureServer(bodies) {
@@ -68,8 +71,8 @@ function startFixtureServer(bodies) {
   });
 }
 
-async function runMonitor(office) {
-  const server = await startFixtureServer(fixtureBodies(office));
+async function runMonitor(office, attempts = null) {
+  const server = await startFixtureServer(fixtureBodies(office, attempts));
   const { port } = server.address();
   const child = spawn(process.execPath, [path.join(ROOT, 'tools', 'ops/monitor.mjs')], {
     cwd: ROOT,
@@ -93,6 +96,30 @@ async function runMonitor(office) {
     await new Promise((resolve) => server.close(resolve));
   }
 }
+
+test('the real monitor reports the readable New Delhi source state from the attempt ledger', { timeout: 30000 }, async () => {
+  const attempt = JSON.parse(fs.readFileSync(
+    new URL('./fixtures/monitor/new-delhi-ingest-attempt.json', import.meta.url), 'utf8'
+  ));
+  const office = {
+    slug: 'new-delhi',
+    name: 'New Delhi',
+    report_date: '2026-12-23',
+    due_at: '2026-12-24',
+    overdue: true,
+    publication_status: 'overdue',
+    last_success_at: '2026-12-24T08:46:34.246Z',
+    last_attempt_at: '2026-12-25T15:31:26.050Z',
+    cadence_days: 3,
+  };
+  const { exitCode, stderr } = await runMonitor(office, {
+    offices: { 'embassy-ingest:new-delhi': attempt },
+    streams: {},
+  });
+  assert.equal(exitCode, 1);
+  assert.match(stderr, /freshness: New Delhi: report 2026-12-23 overdue since 2026-12-24 \(last success 2026-12-24T08:46:34\.246Z\)/);
+  assert.match(stderr, /the source was readable at 2026-12-25T15:31:26\.109Z and still returned report 2026-12-23; waiting for the next official file/);
+});
 
 for (const { label, office } of CASES) {
   test(`the real monitor fails for ${label} despite a successful read`, { timeout: 30000 }, async () => {
