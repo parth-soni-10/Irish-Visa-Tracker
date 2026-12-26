@@ -1,8 +1,13 @@
 {
   "offices": {
     "new-delhi": {
-      "total": 47990,
+      "total": 47991,
       "rows": [
+        [
+          "2026-12-26",
+          "NO_FILE_2026-12-26",
+          "Saturday/Sunday, Visa Office is closed"
+        ],
         [
           "2026-12-25",
           "NO_FILE_2026-12-25",
@@ -496,11 +501,6 @@
         [
           "2026-12-23",
           "87232402",
-          "Refused"
-        ],
-        [
-          "2026-12-23",
-          "87231682",
           "Refused"
         ]
       ]
