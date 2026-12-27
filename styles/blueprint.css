@@ -1463,6 +1463,53 @@ html[data-theme="dark"] .status-pill.is-warn {
 .est-submit .btn {
   min-height: 42px;
 }
+.renewal-helper {
+  margin: 18px 0 20px;
+}
+.renewal-helper p {
+  margin: 0 0 8px;
+}
+.renewal-helper p:last-child {
+  margin-bottom: 0;
+}
+.renewal-helper-kicker {
+  color: var(--bp-muted);
+  font-family: var(--bp-font-body);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+.renewal-helper-date {
+  color: var(--bp-ink-soft);
+  font-size: 16px;
+}
+.renewal-helper-date strong {
+  color: var(--bp-ink);
+  font-family: var(--bp-font-display);
+  font-size: clamp(1.5rem, 3vw, 2rem);
+  font-weight: 500;
+  line-height: 1.1;
+}
+.renewal-helper-basis,
+.renewal-helper-rule,
+.renewal-helper-source {
+  color: var(--bp-ink-soft);
+  font-size: 14px;
+  line-height: 1.55;
+}
+.renewal-helper-source {
+  padding-top: 8px;
+  border-top: 1px solid var(--bp-rule);
+}
+.renewal-helper .small-note {
+  color: var(--bp-muted);
+}
+@media (max-width: 560px) {
+  .renewal-helper {
+    padding: 14px;
+  }
+}
 
 /* Registers. These are wide on purpose where the data is wide; the wrapper
    owns any horizontal scroll rather than the page. The wrapper is also the

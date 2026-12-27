@@ -2,6 +2,7 @@ import fs from 'fs';
 import path from 'path';
 import { writeFileIfChanged } from './write-json.mjs';
 import { officeAnalysis, officeAnalysisHtml } from './office-analysis.mjs';
+import { buildRenewalHelper, renderRenewalHelperBlock } from './renewal-helper.mjs';
 import { distinctReports } from './report-entries.mjs';
 import { officeDatePickerHtml } from './office-dates.mjs';
 import { loadFreshness, longDate, checkedStamp, timeHTML, SNAPSHOT_OFFICES } from '../data/freshness.mjs';
@@ -351,6 +352,8 @@ export function injectProcessingFallbacks(options = {}) {
   const g1 = readJson('stamp_1g.json');
   const permits = readJson('work_permits.json');
   const decisions = readJson('visa_decisions.json');
+  const irpQueue = readJson('irp_queues.json');
+  const streamFreshness = readJson('stream-freshness.json');
   if (!Array.isArray(g1) && !Array.isArray(permits) && !Array.isArray(decisions)) return { pages: 0 };
 
   const months = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
@@ -530,12 +533,23 @@ export function injectProcessingFallbacks(options = {}) {
   });
 
   updatePage('stamp-1g-processing-dates.html', (html) => {
-    if (!g1Row) return html;
-    html = setTime(html, 'g1-as-of', g1Row.run_date, formatDate(g1Row.run_date));
-    html = setText(html, 'span', 'g1-run', formatDate(g1Row.run_date));
-    html = setText(html, 'strong', 'g1-processing', formatDate(g1Row.processing_date));
-    if (typeof g1Row.lag_days === 'number') html = setText(html, 'strong', 'g1-lag', lagLabel(g1Row));
-    return html;
+    if (g1Row) {
+      html = setTime(html, 'g1-as-of', g1Row.run_date, formatDate(g1Row.run_date));
+      html = setText(html, 'span', 'g1-run', formatDate(g1Row.run_date));
+      html = setText(html, 'strong', 'g1-processing', formatDate(g1Row.processing_date));
+      if (typeof g1Row.lag_days === 'number') html = setText(html, 'strong', 'g1-lag', lagLabel(g1Row));
+    }
+    const helper = buildRenewalHelper({
+      stampRows: g1,
+      permitRows: permits,
+      irpQueue,
+      streamFreshness,
+      now: new Date(),
+    });
+    return html.replace(
+      /(<!-- renewal-helper:start -->)[\s\S]*?(<!-- renewal-helper:end -->)/,
+      (match, open, close) => `${open}${renderRenewalHelperBlock(helper)}${close}`,
+    );
   });
 
   updatePage('employment-permit-processing-dates.html', (html) => {
