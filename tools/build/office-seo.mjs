@@ -33,6 +33,8 @@ export const OFFICE_SEO = {
     description: 'Published Ankara visa decisions, with approved and refused counts and a number search. Not an approval rate.',
     place: 'Ankara',
     kind: 'file',
+    weekly: true,
+    country: 'Turkey',
   },
   dublin: {
     title: 'Dublin Irish visa decision list',
@@ -73,6 +75,26 @@ export function officeTitle(slug, latest = '', decisions = 0, refused = null) {
   const full = compactDate(latest);
   const short = full.replace(/ \d{4}$/, '');
   const count = Number(decisions);
+  if (entry.weekly) {
+    const country = entry.country || entry.place || 'Turkey';
+    const officeName = entry.place || 'Ankara';
+    const candidates = [];
+    if (full && Number.isFinite(count) && count > 0) {
+      const countText = count.toLocaleString('en-IE');
+      candidates.push(
+        `Weekly ${country} Irish visa decisions: ${countText} ${officeName}, ${full}`,
+        `Weekly ${country} Irish visa decisions: ${countText} ${officeName}, ${short}`,
+        `Weekly ${country} Irish visa decisions: ${countText} ${officeName}`,
+        `Weekly ${country} Irish visa decisions: ${countText}`,
+      );
+    }
+    candidates.push(
+      `Weekly ${country} Irish visa decisions: ${officeName} office`,
+      `Weekly ${country} Irish visa decisions: ${officeName}`,
+      `Weekly ${country} Irish visa decisions`,
+    );
+    return firstFitting(candidates, TITLE_MAX);
+  }
   const lead = `Ireland visa decisions ${entry.place || 'Ireland'}`;
   const candidates = [];
   if (full && Number.isFinite(count) && count > 0) {
@@ -92,11 +114,32 @@ export function officeTitle(slug, latest = '', decisions = 0, refused = null) {
  * description under 160 characters. It leads with the office query, names the
  * official file date and keeps the warning that this is not an approval rate.
  */
-export function officeDescription(slug, latest = '', decisions = 0, approved = 0, refused = 0) {
+export function officeDescription(slug, latest = '', decisions = 0, approved = 0, refused = 0, checkedAt = '') {
   const entry = OFFICE_SEO[slug] || { description: 'Published Irish visa decisions. Not an approval rate.' };
   const fallback = entry.description;
   const date = fullDate(latest);
   const count = Number(decisions);
+  if (entry.weekly) {
+    const country = entry.country || entry.place || 'Turkey';
+    const officeName = entry.place || 'Ankara';
+    const checked = compactDate(checkedAt);
+    const checkedClause = checked ? ` Checked ${checked}.` : '';
+    const candidates = [];
+    if (date && Number.isFinite(count) && count > 0) {
+      const countText = count.toLocaleString('en-IE');
+      const shortDate = compactDate(latest);
+      candidates.push(
+        `Weekly Irish visa decisions for applicants in ${country}, from the ${officeName} office: ${countText} in the ${date} file.${checkedClause} Not an approval rate.`,
+        `Weekly Irish visa decisions for applicants in ${country}, from the ${officeName} office: ${countText} in the ${shortDate} file.${checkedClause} Not an approval rate.`,
+        `Weekly Irish visa decisions for applicants in ${country}, from the ${officeName} office: ${countText}.${checkedClause} Not an approval rate.`,
+      );
+    }
+    candidates.push(
+      `Weekly Irish visa decisions for applicants in ${country}, from the ${officeName} office. No count by nationality. Not an approval rate.`,
+      `Weekly ${officeName} office Irish visa decisions for applicants in ${country}. Not an approval rate.`,
+    );
+    return fitDescription(candidates);
+  }
   if (!date || !Number.isFinite(count) || count <= 0) return fitDescription([fallback, 'Published Irish visa decisions. Not an approval rate.']);
   const approvedCount = Number(approved) || 0;
   const refusedCount = Number(refused) || 0;

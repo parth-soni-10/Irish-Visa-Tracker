@@ -123,7 +123,11 @@ test("office pages carry unique crawl metadata and working schema (+2 more)", as
   for (const page of PAGES) {
     const html = await read(page.file);
     assert.match(html, new RegExp(`<title>[^<]*${page.name}[^<]*</title>`), page.file);
-    assert.match(html, new RegExp(`<title>Ireland visa decisions ${page.name}: [\\d,]+ decisions, \\d{1,2} [A-Z][a-z]{2}(?: \\d{4})?</title>`), page.file);
+    if (page.slug === 'ankara') {
+      assert.match(html, /<title>Weekly Turkey Irish visa decisions: [\d,]+ Ankara, \d{1,2} [A-Z][a-z]{2}(?: \d{4})?<\/title>/, page.file);
+    } else {
+      assert.match(html, new RegExp(`<title>Ireland visa decisions ${page.name}: [\\d,]+ decisions, \\d{1,2} [A-Z][a-z]{2}(?: \\d{4})?</title>`), page.file);
+    }
     assert.match(html, new RegExp(`<h1>[^<]*${page.name}[^<]*</h1>`), page.file);
     assert.match(html, /<section class="page-answer"/, page.file);
     assert.match(html, /What this page answers/, page.file);
@@ -134,6 +138,12 @@ test("office pages carry unique crawl metadata and working schema (+2 more)", as
     assert.match(html, /<h1>[^<]*Irish visa decisions<\/h1>/, page.file);
     const description = html.match(/<meta name="description" content="([^"]*)"/)?.[1] || "";
     assert.ok(description.length > 80 && description.length <= 160, `${page.file}: description is ${description.length} chars`);
+    if (page.slug === 'ankara') {
+      assert.ok(description.length <= 155, `${page.file}: description is ${description.length} chars`);
+      assert.match(description, /^Weekly Irish visa decisions for applicants in Turkey, from the Ankara office:/, page.file);
+      assert.match(description, /Checked \d{1,2} [A-Z][a-z]{2} \d{4}\./, page.file);
+      assert.match(description, /Not an approval rate\./, page.file);
+    }
     assert.match(html, new RegExp(`<link rel="canonical" href="${SITE}${page.route}">`), page.file);
     assert.doesNotMatch(html, /<meta name="robots"[^>]*noindex/i, page.file);
     assert.doesNotMatch(html, /X-Robots-Tag/i, page.file);

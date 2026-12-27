@@ -119,12 +119,17 @@ test("deploy office-page injection writes current manifest data into a temporary
       office.decisions,
       office.approved,
       office.refused,
+      office.fetched_at || office.as_of || '',
     ) || OFFICE_SEO[office.slug].description;
     assert.match(
       html,
       new RegExp(`<meta name="description" content="${escapeRegExp(description)}"`),
       `${file}: description is not the office intent description`,
     );
+    if (office.slug === "ankara") {
+      assert.match(html, /<title>Weekly Turkey Irish visa decisions: 135 Ankara, 20 Dec 2026<\/title>/, file);
+      assert.match(html, /<meta name="description" content="Weekly Irish visa decisions for applicants in Turkey, from the Ankara office: 135 in the 20 December 2026 file\. Checked 24 Dec 2026\. Not an approval rate\."/, file);
+    }
     if (office.slug === "beijing" && office.status === "error") {
       assert.match(html, /The last successful check on [^<]+ found no newer decision-file link than the 1 November 2026 snapshot\./);
       assert.match(html, /The tracker's latest check on [^<]+ failed \(No decision file link found\)/);

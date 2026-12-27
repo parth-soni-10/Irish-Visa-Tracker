@@ -203,8 +203,11 @@ export function injectOfficePages(options = {}) {
       ankara: 'Türkiye, Azerbaijan and Saudi residents',
       dublin: 'Pakistan and transferred applications',
     }[office.slug] || 'its published applications';
+    const checkedDate = canonical
+      ? String(canonical.last_success_at || canonical.checked_at || '').slice(0, 10)
+      : String(office.fetched_at || office.as_of || '').slice(0, 10);
     const seoTitle = officeTitle(office.slug, latestDate, decisions, refused) || `${office.name} visa decisions — ${decisions.toLocaleString('en-IE')} — ${latest}`;
-    const seoDescription = officeDescription(office.slug, latestDate, decisions, approved, refused)
+    const seoDescription = officeDescription(office.slug, latestDate, decisions, approved, refused, checkedDate)
       || `The ${office.name} ${isSnapshot ? 'snapshot' : 'file'} for ${latest} lists ${decisions.toLocaleString('en-IE')} decisions: ${approved.toLocaleString('en-IE')} approved and ${refused.toLocaleString('en-IE')} refused. Not an approval rate.`;
     html = html.replace(/<title>[\s\S]*?<\/title>/i, `<title>${escapeHtml(seoTitle)}</title>`);
     html = replaceMetaContent(html, 'property="og:title"', seoTitle);

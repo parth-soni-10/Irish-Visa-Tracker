@@ -503,7 +503,7 @@ function schemaFor(office) {
       '@id': `${SITE}${office.route}#webpage`,
       url: `${SITE}${office.route}`,
       name: office.h1,
-      description: officeDescription(office.slug, f.latest, f.decisions, f.approved, f.refused),
+      description: officeDescription(office.slug, f.latest, f.decisions, f.approved, f.refused, f.checked),
       inLanguage: 'en',
       isPartOf: { '@id': `${SITE}/#website` },
       about: { '@type': 'GovernmentOffice', name: office.aboutName },
@@ -835,7 +835,7 @@ function answerBlock(office) {
 function render(office) {
   const f = office.fallback;
   const pageTitle = officeTitle(office.slug, f.latest, f.decisions, f.refused);
-  const seoDescription = officeDescription(office.slug, f.latest, f.decisions, f.approved, f.refused);
+  const seoDescription = officeDescription(office.slug, f.latest, f.decisions, f.approved, f.refused, f.checked);
   return `<!DOCTYPE html>
 <html lang="en">
 <head>
