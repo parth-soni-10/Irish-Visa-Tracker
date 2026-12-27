@@ -94,19 +94,35 @@ test('country pages follow changed office data, keep office wording and stay ins
   const current = readJson('data/data_manifest.json').offices;
   for (const config of COUNTRY_PAGES) {
     const old = current.find((office) => office.slug === config.office) || {};
-    const seo = countrySeo(config, { ...old, decisions: 1234567, report_date: '2027-02-05' });
+    const seo = countrySeo(
+      config,
+      { ...old, decisions: 1234567, report_date: '2027-02-05' },
+      { checkedAt: '2027-02-07T09:00:00Z' },
+    );
     assertSnippet(seo, `country ${config.country} changed fixture`);
     assert.match(seo.title, new RegExp(config.country));
     assert.match(seo.title, /Irish visa decisions/);
-    assert.match(seo.description, /1,234,567|5 February 2027/);
-    assert.match(seo.description, /No count by nationality\./);
+    assert.match(seo.description, /1,234,567/);
     assert.match(seo.description, /Not an approval rate\./);
     assert.match(seo.description, /office/i);
     assert.doesNotMatch(`${seo.title} ${seo.description}`, /47,925|23 December 2026/);
+    if (config.weekly) {
+      assert.match(seo.title, /^Weekly Nigeria Irish visa decisions:/);
+      assert.match(seo.description, /applicants in Nigeria/);
+      assert.match(seo.description, /Abuja office/);
+      assert.match(seo.description, /Checked 7 Feb 2027\./);
+    } else {
+      assert.match(seo.description, /No count by nationality\./);
+    }
     const missing = countrySeo(config, {});
     assertSnippet(missing, `country ${config.country} missing fixture`);
     assert.match(missing.description, /Not an approval rate\./);
     assert.match(missing.description, /No count by nationality\./);
+    if (config.weekly) {
+      assert.match(missing.title, /^Weekly Nigeria Irish visa decisions:/);
+      assert.match(missing.description, /applicants in Nigeria/);
+      assert.match(missing.description, /Abuja office/);
+    }
     assert.doesNotMatch(`${missing.title} ${missing.description}`, /\b\d[\d,]*\b|\b\d{1,2} [A-Z][a-z]+ \d{4}\b/);
   }
 });

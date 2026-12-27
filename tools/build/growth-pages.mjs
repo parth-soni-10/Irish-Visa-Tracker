@@ -957,16 +957,55 @@ export const COUNTRY_PAGES = [
   { file: 'bangladesh-visa-decisions.html', route: '/bangladesh-visa-decisions', country: 'Bangladesh', h1: 'New Delhi visa decisions for Bangladesh', office: 'new-delhi', officeName: 'New Delhi', officeRoute: '/new-delhi-visa-decisions', coverage: 'India, Bangladesh, Nepal and Sri Lanka', coverageCount: 4, officeFramed: true, note: 'New Delhi publishes a cumulative file. The file records outcomes, not reasons or passport return.' },
   { file: 'nepal-visa-decisions.html', route: '/nepal-visa-decisions', country: 'Nepal', h1: 'New Delhi visa decisions for Nepal', office: 'new-delhi', officeName: 'New Delhi', officeRoute: '/new-delhi-visa-decisions', coverage: 'India, Bangladesh, Nepal and Sri Lanka', coverageCount: 4, officeFramed: true, note: 'New Delhi publishes a cumulative file. The file records outcomes, not reasons or passport return.' },
   { file: 'sri-lanka-visa-decisions.html', route: '/sri-lanka-visa-decisions', country: 'Sri Lanka', h1: 'New Delhi visa decisions for Sri Lanka', office: 'new-delhi', officeName: 'New Delhi', officeRoute: '/new-delhi-visa-decisions', coverage: 'India, Bangladesh, Nepal and Sri Lanka', coverageCount: 4, officeFramed: true, note: 'New Delhi publishes a cumulative file. The file records outcomes, not reasons or passport return.' },
-  { file: 'nigeria-visa-decisions.html', route: '/nigeria-visa-decisions', country: 'Nigeria', office: 'abuja', officeName: 'Abuja', officeRoute: '/abuja-visa-decisions', coverage: 'Nigeria, Ghana, Côte d’Ivoire and Senegal', coverageCount: 4, note: 'Abuja publishes weekly decision reports. The file records outcomes, not nationality.' },
+  { file: 'nigeria-visa-decisions.html', route: '/nigeria-visa-decisions', country: 'Nigeria', office: 'abuja', officeName: 'Abuja', officeRoute: '/abuja-visa-decisions', coverage: 'Nigeria, Ghana, Côte d’Ivoire and Senegal', coverageCount: 4, weekly: true, note: 'Abuja publishes weekly decision reports. The file records outcomes, not nationality.' },
 ];
 
-export function countrySeo(config, office = {}) {
+export function countrySeo(config, office = {}, options = {}) {
   const decisions = Number(office.decisions) || 0;
   const date = iso(office.report_date);
   const validDate = /^\d{4}-\d{2}-\d{2}$/.test(date);
   const countText = decisions.toLocaleString('en-IE');
   const dayWithYear = validDate ? shortDate(date) : '';
   const dayOnly = dayWithYear.replace(/ \d{4}$/, '');
+  if (config.weekly) {
+    const titleCandidates = [];
+    if (decisions > 0 && validDate) {
+      titleCandidates.push(
+        `Weekly ${config.country} Irish visa decisions: ${countText} ${config.officeName}, ${dayWithYear}`,
+        `Weekly ${config.country} Irish visa decisions: ${countText} ${config.officeName}, ${dayOnly}`,
+        `Weekly ${config.country} Irish visa decisions: ${countText} ${config.officeName}`,
+        `Weekly ${config.country} Irish visa decisions: ${countText}`,
+      );
+    }
+    titleCandidates.push(
+      `Weekly ${config.country} Irish visa decisions: ${config.officeName} office`,
+      `Weekly ${config.country} Irish visa decisions: ${config.officeName}`,
+      `Weekly ${config.country} Irish visa decisions`,
+    );
+    const checkedRaw = String(options.checkedAt || office.last_attempt_at || office.last_success_at || office.checked_at || '').slice(0, 10);
+    const checkedText = /^\d{4}-\d{2}-\d{2}$/.test(checkedRaw) ? shortDate(checkedRaw) : '';
+    const checkedClause = checkedText ? ` Checked ${checkedText}.` : '';
+    const descriptionCandidates = [];
+    if (decisions > 0 && validDate) {
+      const long = longDate(date);
+      const short = shortDate(date);
+      descriptionCandidates.push(
+        `Weekly Irish visa decisions for applicants in ${config.country}, from the ${config.officeName} office: ${countText} in the ${long} file.${checkedClause} Not an approval rate.`,
+        `Weekly Irish visa decisions for applicants in ${config.country}, from the ${config.officeName} office: ${countText} in the ${short} file.${checkedClause} Not an approval rate.`,
+        `Weekly Irish visa decisions for applicants in ${config.country}, from the ${config.officeName} office: ${countText}.${checkedClause} Not an approval rate.`,
+        `Weekly ${config.officeName} office Irish visa decisions for applicants in ${config.country}.${checkedClause} Not an approval rate.`,
+      );
+    }
+    descriptionCandidates.push(
+      `Weekly Irish visa decisions for applicants in ${config.country}, from the ${config.officeName} office. No count by nationality. Not an approval rate.`,
+      `Weekly ${config.officeName} office Irish visa decisions for applicants in ${config.country}. No count by nationality. Not an approval rate.`,
+      `Weekly ${config.officeName} office Irish visa decisions for applicants in ${config.country}. Not an approval rate.`,
+    );
+    return {
+      title: fitTitle(titleCandidates),
+      description: fitDescription(descriptionCandidates),
+    };
+  }
   const titleCandidates = [];
   if (decisions > 0 && validDate) {
     titleCandidates.push(
@@ -1019,7 +1058,7 @@ function countryDecisionPage(config, data) {
   const countText = decisions.toLocaleString('en-IE');
   const heading = config.h1 || `${config.country} visa decisions`;
   const countryArticle = /^[aeiou]/i.test(config.country) ? 'an' : 'a';
-  const seo = countrySeo(config, office);
+  const seo = countrySeo(config, office, { checkedAt });
   const title = seo.title;
   const description = seo.description;
   const scope = config.officeFramed

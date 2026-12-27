@@ -52,8 +52,15 @@ test('office and country titles and descriptions fit the search-result limits', 
     assert.match(title, /\d[\d,]*/, `${file}: title lacks the office count`);
     assert.match(title, /Irish visa decisions/, `${file}: title lacks the decisions phrase`);
     assert.match(description, /\d[\d,]*/, `${file}: description lacks the office count`);
-    assert.match(description, /No count by nationality\./, `${file}: description does not separate the office count`);
-    assert.match(description, /not an? .* count/i, `${file}: description does not separate the office count`);
+    if (file === 'nigeria-visa-decisions.html') {
+      assert.match(title, /^Weekly Nigeria Irish visa decisions:/, `${file}: title lacks the weekly Nigeria wording`);
+      assert.match(description, /applicants in Nigeria/, `${file}: description lacks the audience wording`);
+      assert.match(description, /Abuja office/, `${file}: description lacks the Abuja office wording`);
+      assert.match(description, /Checked \d{1,2} [A-Z][a-z]{2} \d{4}\./, `${file}: description lacks the checked date`);
+    } else {
+      assert.match(description, /No count by nationality\./, `${file}: description does not separate the office count`);
+      assert.match(description, /not an? .* count/i, `${file}: description does not separate the office count`);
+    }
     assert.match(`${title} ${description}`, /(?:Dec|December) 2026/, `${file}: snippet lacks the newest date`);
   }
   const southAfrica = entries.find((entry) => entry.file === 'south-africa-visa-decisions.html');
