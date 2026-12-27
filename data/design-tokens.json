@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-25T21:12:52.065Z",
+  "generated_at": "2026-12-27T14:43:09.972Z",
   "files": [
     {
       "file": "pages.css",
@@ -32,13 +32,13 @@
     "--ac-accent": [
       {
         "file": "styles/index.css",
-        "value": "#0284c7"
+        "value": "var(--c8)"
       }
     ],
     "--ac-area": [
       {
         "file": "styles/index.css",
-        "value": "rgba(2, 132, 199, .12)"
+        "value": "var(--c186)"
       }
     ],
     "--ac-grid": [
@@ -74,69 +74,69 @@
     "--amber": [
       {
         "file": "styles/index.css",
-        "value": "#d97706"
+        "value": "var(--c82)"
       },
       {
         "file": "styles/index.css",
-        "value": "#fbbf24"
+        "value": "var(--c107)"
       },
       {
         "file": "styles/index.css",
-        "value": "#b45309"
+        "value": "var(--c75)"
       },
       {
         "file": "styles/index.css",
-        "value": "#fbbf24"
+        "value": "var(--c107)"
       }
     ],
     "--amber-soft": [
       {
         "file": "styles/index.css",
-        "value": "#fef3c7"
+        "value": "var(--c114)"
       },
       {
         "file": "styles/index.css",
-        "value": "rgba(251, 191, 36, 0.15)"
+        "value": "var(--c191)"
       },
       {
         "file": "styles/index.css",
-        "value": "#fffaeb"
+        "value": "var(--c118)"
       },
       {
         "file": "styles/index.css",
-        "value": "rgba(251, 191, 36, .12)"
+        "value": "var(--c189)"
       }
     ],
     "--amber-text": [
       {
         "file": "styles/index.css",
-        "value": "#92400e"
+        "value": "var(--c66)"
       },
       {
         "file": "styles/index.css",
-        "value": "#fbbf24"
+        "value": "var(--c107)"
       },
       {
         "file": "styles/index.css",
-        "value": "#92400e"
+        "value": "var(--c66)"
       },
       {
         "file": "styles/index.css",
-        "value": "#fbbf24"
+        "value": "var(--c107)"
       }
     ],
     "--border": [
       {
         "file": "pages.css",
-        "value": "#e5e5e5"
+        "value": "var(--c87)"
       },
       {
         "file": "pages.css",
-        "value": "#2a2a2a"
+        "value": "var(--c38)"
       },
       {
         "file": "pages.css",
-        "value": "#2a2a2a"
+        "value": "var(--c38)"
       },
       {
         "file": "styles/blueprint.css",
@@ -152,33 +152,33 @@
       },
       {
         "file": "styles/index.css",
-        "value": "#e2e8f0"
+        "value": "var(--c85)"
       },
       {
         "file": "styles/index.css",
-        "value": "#1e2c47"
+        "value": "var(--c34)"
       },
       {
         "file": "styles/index.css",
-        "value": "#e5e5e5"
+        "value": "var(--c87)"
       },
       {
         "file": "styles/index.css",
-        "value": "#2a2a2a"
+        "value": "var(--c38)"
       }
     ],
     "--border-strong": [
       {
         "file": "pages.css",
-        "value": "#d4d4d4"
+        "value": "var(--c81)"
       },
       {
         "file": "pages.css",
-        "value": "#3a3a3a"
+        "value": "var(--c42)"
       },
       {
         "file": "pages.css",
-        "value": "#404040"
+        "value": "var(--c43)"
       },
       {
         "file": "styles/blueprint.css",
@@ -194,55 +194,55 @@
       },
       {
         "file": "styles/index.css",
-        "value": "#cbd5e1"
+        "value": "var(--c80)"
       },
       {
         "file": "styles/index.css",
-        "value": "#d4d4d4"
+        "value": "var(--c81)"
       },
       {
         "file": "styles/index.css",
-        "value": "#404040"
+        "value": "var(--c43)"
       }
     ],
     "--bp-accent": [
       {
         "file": "styles/blueprint.css",
-        "value": "oklch(35% 0.105 256)"
+        "value": "var(--c132)"
       },
       {
         "file": "styles/blueprint.css",
-        "value": "oklch(84% 0.09 245)"
+        "value": "var(--c147)"
       }
     ],
     "--bp-accent-2": [
       {
         "file": "styles/blueprint.css",
-        "value": "oklch(27% 0.105 256)"
+        "value": "var(--c130)"
       },
       {
         "file": "styles/blueprint.css",
-        "value": "oklch(91% 0.05 245)"
+        "value": "var(--c155)"
       }
     ],
     "--bp-approved": [
       {
         "file": "styles/blueprint.css",
-        "value": "oklch(44% 0.13 150)"
+        "value": "var(--c136)"
       },
       {
         "file": "styles/blueprint.css",
-        "value": "oklch(76% 0.14 150)"
+        "value": "var(--c144)"
       }
     ],
     "--bp-approved-soft": [
       {
         "file": "styles/blueprint.css",
-        "value": "oklch(94% 0.035 150)"
+        "value": "var(--c157)"
       },
       {
         "file": "styles/blueprint.css",
-        "value": "oklch(25% 0.06 150)"
+        "value": "var(--c127)"
       }
     ],
     "--bp-container": [
@@ -254,67 +254,67 @@
     "--bp-cover": [
       {
         "file": "styles/blueprint.css",
-        "value": "#00285c"
+        "value": "var(--c5)"
       },
       {
         "file": "styles/blueprint.css",
-        "value": "#00081d"
+        "value": "var(--c3)"
       }
     ],
     "--bp-cover-2": [
       {
         "file": "styles/blueprint.css",
-        "value": "#001a4e"
+        "value": "var(--c4)"
       },
       {
         "file": "styles/blueprint.css",
-        "value": "#000412"
+        "value": "var(--c2)"
       }
     ],
     "--bp-cover-ink": [
       {
         "file": "styles/blueprint.css",
-        "value": "#f5f9fb"
+        "value": "var(--c101)"
       },
       {
         "file": "styles/blueprint.css",
-        "value": "#eff6fb"
+        "value": "var(--c95)"
       }
     ],
     "--bp-cover-muted": [
       {
         "file": "styles/blueprint.css",
-        "value": "#afc4d7"
+        "value": "var(--c73)"
       },
       {
         "file": "styles/blueprint.css",
-        "value": "#acc1d3"
+        "value": "var(--c72)"
       }
     ],
     "--bp-cover-pad": [
       {
         "file": "styles/blueprint.css",
-        "value": "clamp(24px, 4vw, 38px)"
+        "value": "clamp(var(--s29), 4vw, var(--s38))"
       }
     ],
     "--bp-cover-rule": [
       {
         "file": "styles/blueprint.css",
-        "value": "oklch(90% 0.025 245 / 0.32)"
+        "value": "var(--c151)"
       },
       {
         "file": "styles/blueprint.css",
-        "value": "oklch(90% 0.025 245 / 0.28)"
+        "value": "var(--c150)"
       }
     ],
     "--bp-cover-rule-2": [
       {
         "file": "styles/blueprint.css",
-        "value": "oklch(90% 0.025 245 / 0.58)"
+        "value": "var(--c153)"
       },
       {
         "file": "styles/blueprint.css",
-        "value": "oklch(90% 0.025 245 / 0.5)"
+        "value": "var(--c152)"
       }
     ],
     "--bp-ease": [
@@ -350,47 +350,47 @@
     "--bp-form": [
       {
         "file": "styles/blueprint.css",
-        "value": "oklch(98% 0.005 240)"
+        "value": "var(--c163)"
       },
       {
         "file": "styles/blueprint.css",
-        "value": "oklch(18% 0.035 256)"
+        "value": "var(--c121)"
       }
     ],
     "--bp-form-rule": [
       {
         "file": "styles/blueprint.css",
-        "value": "oklch(84% 0.024 244)"
+        "value": "var(--c146)"
       },
       {
         "file": "styles/blueprint.css",
-        "value": "oklch(36% 0.05 254)"
+        "value": "var(--c133)"
       }
     ],
     "--bp-gutter": [
       {
         "file": "styles/blueprint.css",
-        "value": "32px"
+        "value": "var(--s35)"
       }
     ],
     "--bp-ink": [
       {
         "file": "styles/blueprint.css",
-        "value": "oklch(30% 0.095 256)"
+        "value": "var(--c131)"
       },
       {
         "file": "styles/blueprint.css",
-        "value": "oklch(95% 0.01 240)"
+        "value": "var(--c159)"
       }
     ],
     "--bp-ink-soft": [
       {
         "file": "styles/blueprint.css",
-        "value": "oklch(36% 0.08 255)"
+        "value": "var(--c134)"
       },
       {
         "file": "styles/blueprint.css",
-        "value": "oklch(85% 0.025 245)"
+        "value": "var(--c149)"
       }
     ],
     "--bp-motion-base": [
@@ -426,61 +426,61 @@
     "--bp-muted": [
       {
         "file": "styles/blueprint.css",
-        "value": "oklch(51% 0.07 255)"
+        "value": "var(--c138)"
       },
       {
         "file": "styles/blueprint.css",
-        "value": "oklch(72% 0.04 248)"
+        "value": "var(--c142)"
       }
     ],
     "--bp-paper": [
       {
         "file": "styles/blueprint.css",
-        "value": "oklch(97.4% 0.006 240)"
+        "value": "var(--c162)"
       },
       {
         "file": "styles/blueprint.css",
-        "value": "oklch(18% 0.035 256)"
+        "value": "var(--c121)"
       }
     ],
     "--bp-paper-2": [
       {
         "file": "styles/blueprint.css",
-        "value": "oklch(94.5% 0.012 242)"
+        "value": "var(--c158)"
       },
       {
         "file": "styles/blueprint.css",
-        "value": "oklch(22% 0.04 256)"
+        "value": "var(--c124)"
       }
     ],
     "--bp-paper-3": [
       {
         "file": "styles/blueprint.css",
-        "value": "oklch(90.5% 0.02 244)"
+        "value": "var(--c154)"
       },
       {
         "file": "styles/blueprint.css",
-        "value": "oklch(26% 0.05 254)"
+        "value": "var(--c129)"
       }
     ],
     "--bp-pending": [
       {
         "file": "styles/blueprint.css",
-        "value": "oklch(54% 0.13 75)"
+        "value": "var(--c139)"
       },
       {
         "file": "styles/blueprint.css",
-        "value": "oklch(78% 0.14 80)"
+        "value": "var(--c145)"
       }
     ],
     "--bp-pending-soft": [
       {
         "file": "styles/blueprint.css",
-        "value": "oklch(96% 0.045 85)"
+        "value": "var(--c161)"
       },
       {
         "file": "styles/blueprint.css",
-        "value": "oklch(25% 0.05 80)"
+        "value": "var(--c126)"
       }
     ],
     "--bp-reading": [
@@ -492,131 +492,131 @@
     "--bp-refused": [
       {
         "file": "styles/blueprint.css",
-        "value": "oklch(49% 0.17 27)"
+        "value": "var(--c137)"
       },
       {
         "file": "styles/blueprint.css",
-        "value": "oklch(72% 0.17 27)"
+        "value": "var(--c143)"
       }
     ],
     "--bp-refused-soft": [
       {
         "file": "styles/blueprint.css",
-        "value": "oklch(95% 0.035 27)"
+        "value": "var(--c160)"
       },
       {
         "file": "styles/blueprint.css",
-        "value": "oklch(25% 0.06 27)"
+        "value": "var(--c128)"
       }
     ],
     "--bp-reveal-offset": [
       {
         "file": "styles/blueprint.css",
-        "value": "10px"
+        "value": "var(--s14)"
       }
     ],
     "--bp-rule": [
       {
         "file": "styles/blueprint.css",
-        "value": "oklch(84% 0.024 244)"
+        "value": "var(--c146)"
       },
       {
         "file": "styles/blueprint.css",
-        "value": "oklch(36% 0.05 254)"
+        "value": "var(--c133)"
       }
     ],
     "--bp-rule-2": [
       {
         "file": "styles/blueprint.css",
-        "value": "oklch(68% 0.045 250)"
+        "value": "var(--c141)"
       },
       {
         "file": "styles/blueprint.css",
-        "value": "oklch(58% 0.07 250)"
+        "value": "var(--c140)"
       }
     ],
     "--bp-section-gap": [
       {
         "file": "styles/blueprint.css",
-        "value": "72px"
+        "value": "var(--s54)"
       }
     ],
     "--bp-space-1": [
       {
         "file": "styles/blueprint.css",
-        "value": "4px"
+        "value": "var(--s44)"
       }
     ],
     "--bp-space-2": [
       {
         "file": "styles/blueprint.css",
-        "value": "8px"
+        "value": "var(--s60)"
       }
     ],
     "--bp-space-3": [
       {
         "file": "styles/blueprint.css",
-        "value": "12px"
+        "value": "var(--s16)"
       }
     ],
     "--bp-space-4": [
       {
         "file": "styles/blueprint.css",
-        "value": "16px"
+        "value": "var(--s21)"
       }
     ],
     "--bp-space-5": [
       {
         "file": "styles/blueprint.css",
-        "value": "24px"
+        "value": "var(--s29)"
       }
     ],
     "--bp-type-base": [
       {
         "file": "styles/blueprint.css",
-        "value": "14px"
+        "value": "var(--t31)"
       }
     ],
     "--bp-type-lg": [
       {
         "file": "styles/blueprint.css",
-        "value": "18px"
+        "value": "var(--t35)"
       }
     ],
     "--bp-type-md": [
       {
         "file": "styles/blueprint.css",
-        "value": "16px"
+        "value": "var(--t33)"
       }
     ],
     "--bp-type-sm": [
       {
         "file": "styles/blueprint.css",
-        "value": "12px"
+        "value": "var(--t27)"
       }
     ],
     "--bp-wash": [
       {
         "file": "styles/blueprint.css",
-        "value": "oklch(93.3% 0.026 247)"
+        "value": "var(--c156)"
       },
       {
         "file": "styles/blueprint.css",
-        "value": "oklch(23% 0.05 254)"
+        "value": "var(--c125)"
       }
     ],
     "--green": [
       {
         "file": "pages.css",
-        "value": "#0f7a43"
+        "value": "var(--c20)"
       },
       {
         "file": "pages.css",
-        "value": "#4ade80"
+        "value": "var(--c44)"
       },
       {
         "file": "pages.css",
-        "value": "#4ade80"
+        "value": "var(--c44)"
       },
       {
         "file": "styles/blueprint.css",
@@ -632,33 +632,33 @@
       },
       {
         "file": "styles/index.css",
-        "value": "#047857"
+        "value": "var(--c9)"
       },
       {
         "file": "styles/index.css",
-        "value": "#34d399"
+        "value": "var(--c41)"
       },
       {
         "file": "styles/index.css",
-        "value": "#0f7a43"
+        "value": "var(--c20)"
       },
       {
         "file": "styles/index.css",
-        "value": "#4ade80"
+        "value": "var(--c44)"
       }
     ],
     "--green-deep": [
       {
         "file": "pages.css",
-        "value": "#0b6336"
+        "value": "var(--c17)"
       },
       {
         "file": "pages.css",
-        "value": "#86efac"
+        "value": "var(--c62)"
       },
       {
         "file": "pages.css",
-        "value": "#86efac"
+        "value": "var(--c62)"
       },
       {
         "file": "styles/blueprint.css",
@@ -674,33 +674,33 @@
       },
       {
         "file": "styles/index.css",
-        "value": "#047857"
+        "value": "var(--c9)"
       },
       {
         "file": "styles/index.css",
-        "value": "#10b981"
+        "value": "var(--c22)"
       },
       {
         "file": "styles/index.css",
-        "value": "#0b6336"
+        "value": "var(--c17)"
       },
       {
         "file": "styles/index.css",
-        "value": "#86efac"
+        "value": "var(--c62)"
       }
     ],
     "--green-deeper": [
       {
         "file": "pages.css",
-        "value": "#0a5c32"
+        "value": "var(--c14)"
       },
       {
         "file": "pages.css",
-        "value": "#bbf7d0"
+        "value": "var(--c77)"
       },
       {
         "file": "pages.css",
-        "value": "#bbf7d0"
+        "value": "var(--c77)"
       },
       {
         "file": "styles/blueprint.css",
@@ -716,19 +716,19 @@
       },
       {
         "file": "styles/index.css",
-        "value": "#065f46"
+        "value": "var(--c11)"
       },
       {
         "file": "styles/index.css",
-        "value": "#059669"
+        "value": "var(--c10)"
       },
       {
         "file": "styles/index.css",
-        "value": "#0a5c32"
+        "value": "var(--c14)"
       },
       {
         "file": "styles/index.css",
-        "value": "#bbf7d0"
+        "value": "var(--c77)"
       }
     ],
     "--green-light": [
@@ -746,33 +746,33 @@
       },
       {
         "file": "styles/index.css",
-        "value": "#10b981"
+        "value": "var(--c22)"
       },
       {
         "file": "styles/index.css",
-        "value": "#6ee7b7"
+        "value": "var(--c51)"
       },
       {
         "file": "styles/index.css",
-        "value": "#27a35c"
+        "value": "var(--c36)"
       },
       {
         "file": "styles/index.css",
-        "value": "#4ade80"
+        "value": "var(--c44)"
       }
     ],
     "--green-soft": [
       {
         "file": "pages.css",
-        "value": "#eef8f1"
+        "value": "var(--c92)"
       },
       {
         "file": "pages.css",
-        "value": "rgba(74, 222, 128, 0.12)"
+        "value": "var(--c211)"
       },
       {
         "file": "pages.css",
-        "value": "#132a1d"
+        "value": "var(--c23)"
       },
       {
         "file": "styles/blueprint.css",
@@ -788,19 +788,19 @@
       },
       {
         "file": "styles/index.css",
-        "value": "#dcfce7"
+        "value": "var(--c84)"
       },
       {
         "file": "styles/index.css",
-        "value": "rgba(52, 211, 153, 0.15)"
+        "value": "var(--c207)"
       },
       {
         "file": "styles/index.css",
-        "value": "#eef8f1"
+        "value": "var(--c92)"
       },
       {
         "file": "styles/index.css",
-        "value": "rgba(74, 222, 128, .12)"
+        "value": "var(--c210)"
       }
     ],
     "--green-text": [
@@ -818,33 +818,33 @@
       },
       {
         "file": "styles/index.css",
-        "value": "#166534"
+        "value": "var(--c27)"
       },
       {
         "file": "styles/index.css",
-        "value": "#6ee7b7"
+        "value": "var(--c51)"
       },
       {
         "file": "styles/index.css",
-        "value": "#0b6336"
+        "value": "var(--c17)"
       },
       {
         "file": "styles/index.css",
-        "value": "#4ade80"
+        "value": "var(--c44)"
       }
     ],
     "--hover": [
       {
         "file": "pages.css",
-        "value": "#f5f5f5"
+        "value": "var(--c100)"
       },
       {
         "file": "pages.css",
-        "value": "#1c1c1c"
+        "value": "var(--c31)"
       },
       {
         "file": "pages.css",
-        "value": "#1c1c1c"
+        "value": "var(--c31)"
       },
       {
         "file": "styles/blueprint.css",
@@ -858,15 +858,15 @@
     "--ink": [
       {
         "file": "pages.css",
-        "value": "#171717"
+        "value": "var(--c28)"
       },
       {
         "file": "pages.css",
-        "value": "#ededed"
+        "value": "var(--c91)"
       },
       {
         "file": "pages.css",
-        "value": "#ededed"
+        "value": "var(--c91)"
       },
       {
         "file": "styles/blueprint.css",
@@ -882,33 +882,33 @@
       },
       {
         "file": "styles/index.css",
-        "value": "#333333"
+        "value": "var(--c40)"
       },
       {
         "file": "styles/index.css",
-        "value": "#e6edf5"
+        "value": "var(--c89)"
       },
       {
         "file": "styles/index.css",
-        "value": "#171717"
+        "value": "var(--c28)"
       },
       {
         "file": "styles/index.css",
-        "value": "#ededed"
+        "value": "var(--c91)"
       }
     ],
     "--ink-muted": [
       {
         "file": "pages.css",
-        "value": "#737373"
+        "value": "var(--c53)"
       },
       {
         "file": "pages.css",
-        "value": "#969696"
+        "value": "var(--c68)"
       },
       {
         "file": "pages.css",
-        "value": "#8f8f8f"
+        "value": "var(--c65)"
       },
       {
         "file": "styles/blueprint.css",
@@ -924,33 +924,33 @@
       },
       {
         "file": "styles/index.css",
-        "value": "#5b6572"
+        "value": "var(--c48)"
       },
       {
         "file": "styles/index.css",
-        "value": "#8b98ab"
+        "value": "var(--c64)"
       },
       {
         "file": "styles/index.css",
-        "value": "#737373"
+        "value": "var(--c53)"
       },
       {
         "file": "styles/index.css",
-        "value": "#8f8f8f"
+        "value": "var(--c65)"
       }
     ],
     "--ink-soft": [
       {
         "file": "pages.css",
-        "value": "#525252"
+        "value": "var(--c46)"
       },
       {
         "file": "pages.css",
-        "value": "#b4b4b4"
+        "value": "var(--c76)"
       },
       {
         "file": "pages.css",
-        "value": "#a3a3a3"
+        "value": "var(--c70)"
       },
       {
         "file": "styles/blueprint.css",
@@ -966,19 +966,19 @@
       },
       {
         "file": "styles/index.css",
-        "value": "#5b6572"
+        "value": "var(--c48)"
       },
       {
         "file": "styles/index.css",
-        "value": "#a8b4c4"
+        "value": "var(--c71)"
       },
       {
         "file": "styles/index.css",
-        "value": "#525252"
+        "value": "var(--c46)"
       },
       {
         "file": "styles/index.css",
-        "value": "#a3a3a3"
+        "value": "var(--c70)"
       }
     ],
     "--mono": [
@@ -1000,7 +1000,7 @@
     "--r-container": [
       {
         "file": "pages.css",
-        "value": "8px"
+        "value": "var(--r16)"
       },
       {
         "file": "styles/blueprint.css",
@@ -1012,17 +1012,17 @@
       },
       {
         "file": "styles/index.css",
-        "value": "14px"
+        "value": "var(--r5)"
       },
       {
         "file": "styles/index.css",
-        "value": "8px"
+        "value": "var(--r16)"
       }
     ],
     "--r-control": [
       {
         "file": "pages.css",
-        "value": "6px"
+        "value": "var(--r14)"
       },
       {
         "file": "styles/blueprint.css",
@@ -1034,11 +1034,11 @@
       },
       {
         "file": "styles/index.css",
-        "value": "6px"
+        "value": "var(--r14)"
       },
       {
         "file": "styles/index.css",
-        "value": "6px"
+        "value": "var(--r14)"
       }
     ],
     "--r-inner-radius": [
@@ -1052,21 +1052,21 @@
       },
       {
         "file": "styles/index.css",
-        "value": "4px"
+        "value": "var(--r12)"
       }
     ],
     "--raised": [
       {
         "file": "pages.css",
-        "value": "#fafafa"
+        "value": "var(--c106)"
       },
       {
         "file": "pages.css",
-        "value": "#141414"
+        "value": "var(--c24)"
       },
       {
         "file": "pages.css",
-        "value": "#141414"
+        "value": "var(--c24)"
       },
       {
         "file": "styles/blueprint.css",
@@ -1080,55 +1080,55 @@
     "--red": [
       {
         "file": "styles/index.css",
-        "value": "#dc2626"
+        "value": "var(--c83)"
       },
       {
         "file": "styles/index.css",
-        "value": "#f87171"
+        "value": "var(--c103)"
       },
       {
         "file": "styles/index.css",
-        "value": "#b42318"
+        "value": "var(--c74)"
       },
       {
         "file": "styles/index.css",
-        "value": "#f87171"
+        "value": "var(--c103)"
       }
     ],
     "--red-soft": [
       {
         "file": "styles/index.css",
-        "value": "#fee2e2"
+        "value": "var(--c112)"
       },
       {
         "file": "styles/index.css",
-        "value": "rgba(248, 113, 113, 0.15)"
+        "value": "var(--c188)"
       },
       {
         "file": "styles/index.css",
-        "value": "#fef3f2"
+        "value": "var(--c115)"
       },
       {
         "file": "styles/index.css",
-        "value": "rgba(248, 113, 113, .12)"
+        "value": "var(--c187)"
       }
     ],
     "--red-text": [
       {
         "file": "styles/index.css",
-        "value": "#991b1b"
+        "value": "var(--c69)"
       },
       {
         "file": "styles/index.css",
-        "value": "#f87171"
+        "value": "var(--c103)"
       },
       {
         "file": "styles/index.css",
-        "value": "#b42318"
+        "value": "var(--c74)"
       },
       {
         "file": "styles/index.css",
-        "value": "#f87171"
+        "value": "var(--c103)"
       }
     ],
     "--sans": [
@@ -1144,15 +1144,15 @@
     "--sc-accent": [
       {
         "file": "site-chrome.css",
-        "value": "#171717"
+        "value": "var(--c28)"
       },
       {
         "file": "site-chrome.css",
-        "value": "#ededed"
+        "value": "var(--c91)"
       },
       {
         "file": "site-chrome.css",
-        "value": "#ededed"
+        "value": "var(--c91)"
       },
       {
         "file": "styles/blueprint.css",
@@ -1162,85 +1162,85 @@
     "--sc-border": [
       {
         "file": "site-chrome.css",
-        "value": "#e5e5e5"
+        "value": "var(--c87)"
       },
       {
         "file": "site-chrome.css",
-        "value": "#2a2a2a"
+        "value": "var(--c38)"
       },
       {
         "file": "site-chrome.css",
-        "value": "#2a2a2a"
+        "value": "var(--c38)"
       }
     ],
     "--sc-hover": [
       {
         "file": "site-chrome.css",
-        "value": "#f5f5f5"
+        "value": "var(--c100)"
       },
       {
         "file": "site-chrome.css",
-        "value": "#1c1c1c"
+        "value": "var(--c31)"
       },
       {
         "file": "site-chrome.css",
-        "value": "#1c1c1c"
+        "value": "var(--c31)"
       }
     ],
     "--sc-ink": [
       {
         "file": "site-chrome.css",
-        "value": "#171717"
+        "value": "var(--c28)"
       },
       {
         "file": "site-chrome.css",
-        "value": "#ededed"
+        "value": "var(--c91)"
       },
       {
         "file": "site-chrome.css",
-        "value": "#ededed"
+        "value": "var(--c91)"
       }
     ],
     "--sc-ink-soft": [
       {
         "file": "site-chrome.css",
-        "value": "#525252"
+        "value": "var(--c46)"
       },
       {
         "file": "site-chrome.css",
-        "value": "#a3a3a3"
+        "value": "var(--c70)"
       },
       {
         "file": "site-chrome.css",
-        "value": "#a3a3a3"
+        "value": "var(--c70)"
       }
     ],
     "--sc-muted": [
       {
         "file": "site-chrome.css",
-        "value": "#737373"
+        "value": "var(--c53)"
       },
       {
         "file": "site-chrome.css",
-        "value": "#8f8f8f"
+        "value": "var(--c65)"
       },
       {
         "file": "site-chrome.css",
-        "value": "#8f8f8f"
+        "value": "var(--c65)"
       }
     ],
     "--sc-raised": [
       {
         "file": "site-chrome.css",
-        "value": "#fafafa"
+        "value": "var(--c106)"
       },
       {
         "file": "site-chrome.css",
-        "value": "#141414"
+        "value": "var(--c24)"
       },
       {
         "file": "site-chrome.css",
-        "value": "#141414"
+        "value": "var(--c24)"
       }
     ],
     "--sc-sans": [
@@ -1256,29 +1256,29 @@
     "--sc-surface": [
       {
         "file": "site-chrome.css",
-        "value": "#ffffff"
+        "value": "var(--c120)"
       },
       {
         "file": "site-chrome.css",
-        "value": "#0a0a0a"
+        "value": "var(--c13)"
       },
       {
         "file": "site-chrome.css",
-        "value": "#0a0a0a"
+        "value": "var(--c13)"
       }
     ],
     "--surface": [
       {
         "file": "pages.css",
-        "value": "#ffffff"
+        "value": "var(--c120)"
       },
       {
         "file": "pages.css",
-        "value": "#0a0a0a"
+        "value": "var(--c13)"
       },
       {
         "file": "pages.css",
-        "value": "#0a0a0a"
+        "value": "var(--c13)"
       },
       {
         "file": "styles/blueprint.css",
@@ -1294,19 +1294,19 @@
       },
       {
         "file": "styles/index.css",
-        "value": "#ffffff"
+        "value": "var(--c120)"
       },
       {
         "file": "styles/index.css",
-        "value": "#0b1220"
+        "value": "var(--c16)"
       },
       {
         "file": "styles/index.css",
-        "value": "#ffffff"
+        "value": "var(--c120)"
       },
       {
         "file": "styles/index.css",
-        "value": "#0a0a0a"
+        "value": "var(--c13)"
       }
     ],
     "--surface-hover": [
@@ -1316,19 +1316,19 @@
       },
       {
         "file": "styles/index.css",
-        "value": "#f1f5f9"
+        "value": "var(--c97)"
       },
       {
         "file": "styles/index.css",
-        "value": "#16233b"
+        "value": "var(--c25)"
       },
       {
         "file": "styles/index.css",
-        "value": "#f5f5f5"
+        "value": "var(--c100)"
       },
       {
         "file": "styles/index.css",
-        "value": "#1c1c1c"
+        "value": "var(--c31)"
       }
     ],
     "--surface-raised": [
@@ -1346,19 +1346,19 @@
       },
       {
         "file": "styles/index.css",
-        "value": "#f8fafc"
+        "value": "var(--c104)"
       },
       {
         "file": "styles/index.css",
-        "value": "#101a2e"
+        "value": "var(--c21)"
       },
       {
         "file": "styles/index.css",
-        "value": "#fafafa"
+        "value": "var(--c106)"
       },
       {
         "file": "styles/index.css",
-        "value": "#141414"
+        "value": "var(--c24)"
       }
     ]
   }
