@@ -121,14 +121,11 @@ function findQuery(rows, pagePath, query) {
   return row;
 }
 
+const HTML_ENTITIES = { amp: '&', lt: '<', gt: '>', quot: '"', '#39': "'" };
+const decodeHtmlEntities = (value) => value.replace(/&(amp|lt|gt|quot|#39);/g, (match, name) => HTML_ENTITIES[name]);
+
 function plainText(html) {
-  return html
-    .replace(/<[^>]+>/g, ' ')
-    .replace(/&amp;/g, '&')
-    .replace(/&lt;/g, '<')
-    .replace(/&gt;/g, '>')
-    .replace(/&quot;/g, '"')
-    .replace(/&#39;/g, "'")
+  return decodeHtmlEntities(html.replace(/<[^>]+>/g, ' '))
     .replace(/\s+/g, ' ')
     .trim();
 }

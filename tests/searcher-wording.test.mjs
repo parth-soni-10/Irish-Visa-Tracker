@@ -32,15 +32,13 @@ function sectionHtml(file, route) {
   return match[1];
 }
 
+const HTML_ENTITIES = { amp: '&', lt: '<', gt: '>', quot: '"', '#39': "'" };
+const decodeHtmlEntities = (value) => value.replace(/&(amp|lt|gt|quot|#39);/g, (match, name) => HTML_ENTITIES[name]);
+
 function textOf(html) {
-  return html
+  return decodeHtmlEntities(html
     .replace(/<!--[\s\S]*?-->/g, ' ')
-    .replace(/<[^>]+>/g, ' ')
-    .replace(/&amp;/g, '&')
-    .replace(/&lt;/g, '<')
-    .replace(/&gt;/g, '>')
-    .replace(/&quot;/g, '"')
-    .replace(/&#39;/g, "'")
+    .replace(/<[^>]+>/g, ' '))
     .replace(/\s+/g, ' ')
     .trim();
 }
