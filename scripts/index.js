@@ -2220,7 +2220,10 @@
                     if (isActive) pills[i].setAttribute('aria-current', 'page');
                     else pills[i].removeAttribute('aria-current');
                 }
+                tabBar();
             }
+            function tabBar() { var n = document.querySelector('#visa-dash .navpills'), a = n && n.querySelector('.navpill.active'); if (!a) { if (n) delete n.dataset.slidingTab; return; } n.dataset.slidingTab = ''; n.style.cssText = '--tab-w:' + a.offsetWidth + 'px;--tab-x:' + a.offsetLeft + 'px'; }
+            addEventListener('resize', tabBar);
 
             // Tab and filter redraws fade through the View Transitions API when
             // the browser supports it and motion is allowed; otherwise the DOM
@@ -3591,7 +3594,10 @@
                 btn.title = saved ? 'Remove from your watchlist' : 'Save to your watchlist';
                 btn.classList.toggle('is-saved', saved);
                 btn.textContent = saved ? 'Tracking' : 'Save to watchlist';
+                restart(btn, 'is-confirmed');
             }
+
+            function restart(el, cls) { el.classList.remove(cls); el.offsetWidth; el.classList.add(cls); }
 
             function focusLookupInput() {
                 homeSearchTerm = '';
@@ -3759,6 +3765,7 @@
                     if (!status) return;
                     status.textContent = 'Application number copied.';
                     status.classList.remove('is-error');
+                    restart(btn, 'is-confirmed');
                 };
                 if (navigator.clipboard && navigator.clipboard.writeText) {
                     navigator.clipboard.writeText(number).then(copied).catch(function() {
@@ -4219,12 +4226,11 @@
                 var el = document.querySelector(selector);
                 if (!el) return;
                 var next = searchFormatState(input && input.value);
-                // Every keystroke used to rewrite the status line whether or not
-                // its text changed, which forced a style and layout pass on the
-                // whole search card for each character typed. Only touch the DOM
-                // when the state actually moves.
+                // Only touch the DOM when the format state actually moves.
                 if (el.textContent !== next.text) el.textContent = next.text;
-                if (el.getAttribute('data-format-state') !== next.state) el.setAttribute('data-format-state', next.state);
+                var changed = el.getAttribute('data-format-state') !== next.state;
+                if (changed) el.setAttribute('data-format-state', next.state);
+                if (changed && next.state === 'error' && input) restart(input, 'is-error-shake');
                 if (input && input.getAttribute('aria-invalid') !== (next.state === 'error' ? 'true' : 'false')) {
                     input.setAttribute('aria-invalid', next.state === 'error' ? 'true' : 'false');
                 }
