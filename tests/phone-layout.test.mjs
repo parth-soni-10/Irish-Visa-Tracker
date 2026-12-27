@@ -37,15 +37,32 @@ test('phone chrome: one sticky header, one stamp, four tab links', () => {
   }
 });
 
+const tokenCss = read('styles/design-tokens.css');
+const tokenValues = new Map([...tokenCss.matchAll(/(--[a-z0-9-]+)\s*:\s*([^;}{]+);/gi)].map((m) => [m[1], m[2].trim()]));
+
+function resolveSize(value, local = new Map()) {
+  let text = value.trim();
+  for (let i = 0; i < 6; i += 1) {
+    const next = text.replace(/var\((--[a-z0-9-]+)\)/gi, (m, name) => tokenValues.get(name) || local.get(name) || m);
+    if (next === text) break;
+    text = next;
+  }
+  const px = /^([\d.]+)px$/.exec(text);
+  return px ? Number(px[1]) : null;
+}
+
 function fontSizesFor(css, needle) {
   const clean = css.replace(/\/\*[\s\S]*?\*\//g, '');
+  const local = new Map([...clean.matchAll(/(--[a-z0-9-]+)\s*:\s*([^;}{]+);/gi)].map((m) => [m[1], m[2].trim()]));
   const sizes = [];
   const blocks = /([^{}]+)\{([^{}]*)\}/g;
   let match;
   while ((match = blocks.exec(clean))) {
     if (!match[1].includes(needle)) continue;
-    const size = /font-size:\s*([\d.]+)px/.exec(match[2]);
-    if (size) sizes.push(Number(size[1]));
+    for (const size of match[2].matchAll(/font-size:\s*([^;!}]+)/gi)) {
+      const px = resolveSize(size[1], local);
+      if (px !== null) sizes.push(px);
+    }
   }
   return sizes;
 }
@@ -83,7 +100,8 @@ test('phone touch and width rules are in the shared chrome sheet', () => {
   assert.match(css, /overflow-x:\s*clip/);
   assert.match(css, /safe-area-inset-bottom/);
   assert.match(css, /min-height:\s*44px/);
-  assert.match(css, /font-size:\s*16px/);
+  const phoneSizes = [...css.matchAll(/font-size:\s*(?:16px|var\((--t\d+)\))/g)];
+  assert.ok(phoneSizes.some((m) => !m[1] || tokenValues.get(m[1]) === '16px'), 'phone text rule keeps 16px');
 });
 
 test('office pages keep the search and chips above a long list', () => {

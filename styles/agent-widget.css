@@ -1,50 +1,50 @@
 /* Education agent embed widget page */
 
 .widget-demo {
-  margin: 24px 0;
-  padding: 16px;
-  border: 1px solid var(--bp-rule);
-  border-radius: 8px;
+  margin: var(--s29) 0;
+  padding: var(--s21);
+  border: var(--b2) solid var(--bp-rule);
+  border-radius: var(--r16);
   background: var(--bp-paper);
 }
 .widget-demo h2 { margin-top: 0; }
 
-.widget-config h3 { margin-top: 24px; }
+.widget-config h3 { margin-top: var(--s29); }
 .widget-config pre,
 .widget-styling pre { overflow-x: auto; }
 .widget-config code {
   background: var(--bp-wash);
-  padding: 2px 6px;
-  border-radius: 4px;
+  padding: var(--s33) var(--s52);
+  border-radius: var(--r12);
   font-family: var(--bp-font-mono);
-  font-size: 13px;
+  font-size: var(--t29);
 }
 .widget-config pre code {
   display: block;
-  padding: 16px;
-  background: #1e1e1e;
-  color: #d4d4d4;
-  border-radius: 6px;
+  padding: var(--s21);
+  background: var(--c33);
+  color: var(--c81);
+  border-radius: var(--r14);
   overflow-x: visible;
-  font-size: 13px;
+  font-size: var(--t29);
   line-height: 1.5;
 }
 
 .widget-styling pre code,
 .widget-demo pre code {
   display: block;
-  padding: 16px;
-  background: #1e1e1e;
-  color: #d4d4d4;
-  border-radius: 6px;
+  padding: var(--s21);
+  background: var(--c33);
+  color: var(--c81);
+  border-radius: var(--r14);
   overflow-x: visible;
-  font-size: 13px;
+  font-size: var(--t29);
   line-height: 1.5;
 }
 
-.widget-privacy { margin: 24px 0; }
-.widget-privacy ul { margin: 8px 0 0 18px; }
-.widget-privacy li { margin: 6px 0; line-height: 1.5; }
+.widget-privacy { margin: var(--s29) 0; }
+.widget-privacy ul { margin: var(--s60) 0 0 var(--s23); }
+.widget-privacy li { margin: var(--s52) 0; line-height: 1.5; }
 
 @media (max-width: 640px) {
   .widget-demo iframe { min-height: 480px !important; }

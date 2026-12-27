@@ -32,7 +32,7 @@ import { wrapPageCoversInDir } from './page-cover.mjs';
 import { SITE_ORIGIN } from './site-config.mjs';
 import { OFFICE_SLUGS } from '../../shared/offices.js';
 import { outDir, assetsRootDir, distDir, assetsToCopy, dirsToCopy } from './deploy-config.mjs';
-import { copyFile, copyDir, rewriteSiteOrigin, withSafeAreaViewport, enableSafeAreaViewport, addAsyncImageDecoding, buildCommit, bundleIndexAssets, bundleContentPageScripts, minifySharedStylesheets, writeInlineStyleHashes, allowInlineStylesInHeaders, writeOfficeRecentDecisions, inlineOfficePageStyles, inlineContentPageStyles, inlineIndexStyles } from './deploy-assets.mjs';
+import { copyFile, copyDir, rewriteSiteOrigin, withSafeAreaViewport, enableSafeAreaViewport, addAsyncImageDecoding, buildCommit, bundleIndexAssets, bundleContentPageScripts, minifySharedStylesheets, injectDesignTokenStylesheet, writeInlineStyleHashes, allowInlineStylesInHeaders, writeOfficeRecentDecisions, inlineOfficePageStyles, inlineContentPageStyles, inlineIndexStyles } from './deploy-assets.mjs';
 import { injectLiveSummary, newestPublicationLine, injectNewestPublicationLine, staticFreshnessBannerHTML, injectStaticFreshness, injectHomepageSeo } from './deploy-inject-base.mjs';
 import { injectOfficePages, injectHomeLatestReports, injectHomeOfficeCards, injectProcessingFallbacks, injectSocialImageAlt, injectLatestReports, statusFreshnessBlocks, injectOfficeFreshness, writeContentDatesModule, injectDailyToday } from './deploy-inject.mjs';
 export { withSafeAreaViewport } from './deploy-assets.mjs';
@@ -176,6 +176,7 @@ async function main() {
   console.log(`Static freshness banner: ${staticFreshness.written
     ? (staticFreshness.offices.length ? `${staticFreshness.offices.join(', ')} in the first paint` : 'no office behind schedule')
     : `skipped (${staticFreshness.reason})`}.`);
+  injectDesignTokenStylesheet();
   bundleIndexAssets();
   
   const fallback = buildSearchFallback({
@@ -383,6 +384,8 @@ function paginateDailySummaries({ distDir }) {
   // Run after every page template has been emitted (insight, growth, monthly
   // and report pages are written later than the source tree) so they all get
   // the same single shared script instead of four.
+  const tokenPages = injectDesignTokenStylesheet();
+  console.log(`Design token stylesheet: ${tokenPages} additional HTML page(s) linked.`);
   bundleContentPageScripts();
   minifySharedStylesheets();
   const assetVersion = versionAssets(distDir);

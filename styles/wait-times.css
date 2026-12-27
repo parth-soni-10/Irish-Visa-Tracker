@@ -1,9 +1,9 @@
 /* Community wait-times page */
 
 #stats-meta {
-  margin: 8px 0 16px;
+  margin: var(--s60) 0 var(--s21);
   color: var(--bp-muted);
-  font-size: 13.5px;
+  font-size: var(--t28);
 }
 
 #stats-table th { text-align: left; }
@@ -13,16 +13,16 @@
 @media (min-width: 900px) {
   #stats-table th,
   #stats-table td {
-    padding: 12px 10px;
+    padding: var(--s16) var(--s14);
     white-space: nowrap;
   }
 }
 
 .wait-time-form-section {
-  margin: 32px 0;
-  padding: 24px;
-  border: 1px solid var(--bp-rule);
-  border-radius: 8px;
+  margin: var(--s35) 0;
+  padding: var(--s29);
+  border: var(--b2) solid var(--bp-rule);
+  border-radius: var(--r16);
   background: var(--bp-paper);
 }
 .wait-time-form-section h2 { margin-top: 0; }
@@ -30,11 +30,11 @@
 .wait-time-form .form-row {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 16px;
-  margin-bottom: 16px;
+  gap: var(--s21);
+  margin-bottom: var(--s21);
 }
-.wait-time-form .form-field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
-.wait-time-form label { font-weight: 600; font-size: 13.5px; }
+.wait-time-form .form-field { display: flex; flex-direction: column; gap: var(--s52); min-width: 0; }
+.wait-time-form label { font-weight: 600; font-size: var(--t28); }
 .wait-time-form select,
 .wait-time-form input[type="date"],
 .wait-time-form input[type="number"] {
@@ -42,25 +42,25 @@
   max-width: 100%;
   box-sizing: border-box;
   min-height: 44px;
-  padding: 10px 12px;
-  border: 1px solid var(--bp-rule);
-  border-radius: 6px;
+  padding: var(--s14) var(--s16);
+  border: var(--b2) solid var(--bp-rule);
+  border-radius: var(--r14);
   background: var(--bp-form);
   color: var(--bp-ink);
   font-family: var(--bp-font-body);
-  font-size: 16px;
+  font-size: var(--t33);
 }
 .wait-time-form input[readonly] { background: var(--bp-wash); color: var(--bp-muted); }
 .wait-time-form .form-actions {
   display: flex;
-  gap: 12px;
-  margin-top: 8px;
+  gap: var(--s16);
+  margin-top: var(--s60);
 }
 .wait-time-status {
-  margin-top: 12px;
-  padding: 10px 12px;
-  border-radius: 6px;
-  font-size: 13.5px;
+  margin-top: var(--s16);
+  padding: var(--s14) var(--s16);
+  border-radius: var(--r14);
+  font-size: var(--t28);
   display: none;
 }
 /* Pulled from the shared status tokens so the box stays legible on the dark
@@ -68,20 +68,20 @@
 .wait-time-status.success {
   display: block;
   background: var(--bp-approved-soft);
-  border: 1px solid color-mix(in oklab, var(--bp-approved) 45%, transparent);
+  border: var(--b2) solid color-mix(in oklab, var(--bp-approved) 45%, transparent);
   color: var(--bp-approved);
 }
 .wait-time-status.error {
   display: block;
   background: var(--bp-refused-soft);
-  border: 1px solid color-mix(in oklab, var(--bp-refused) 45%, transparent);
+  border: var(--b2) solid color-mix(in oklab, var(--bp-refused) 45%, transparent);
   color: var(--bp-refused);
 }
 
-.wait-time-notes { margin: 32px 0; }
-.wait-time-notes h2 { margin-bottom: 12px; }
-.wait-time-notes ul { margin: 8px 0 0 18px; }
-.wait-time-notes li { margin: 6px 0; line-height: 1.5; }
+.wait-time-notes { margin: var(--s35) 0; }
+.wait-time-notes h2 { margin-bottom: var(--s16); }
+.wait-time-notes ul { margin: var(--s60) 0 0 var(--s23); }
+.wait-time-notes li { margin: var(--s52) 0; line-height: 1.5; }
 
 @media (max-width: 640px) {
   .wait-time-form .form-row { grid-template-columns: 1fr; }
@@ -100,15 +100,15 @@
   #stats-table.stack-table tbody,
   #stats-table.stack-table tr { display: block; width: 100%; }
   #stats-table.stack-table tr {
-    padding: 10px 12px;
-    border-bottom: 1px solid var(--bp-rule);
+    padding: var(--s14) var(--s16);
+    border-bottom: var(--b2) solid var(--bp-rule);
   }
   #stats-table.stack-table td {
     display: grid;
     grid-template-columns: minmax(110px, 42%) minmax(0, 1fr);
-    gap: 10px;
+    gap: var(--s14);
     width: 100%;
-    padding: 5px 0;
+    padding: var(--s49) 0;
     border: 0;
     overflow-wrap: anywhere;
   }
@@ -116,13 +116,13 @@
     content: attr(data-label);
     color: var(--bp-muted);
     font-family: var(--bp-font-body);
-    font-size: 13px;
+    font-size: var(--t29);
     font-weight: 600;
   }
   #stats-table.stack-table td.wait-times-empty,
   #stats-table.stack-table td.wait-times-loading {
     display: block;
-    padding: 8px 0;
+    padding: var(--s60) 0;
   }
   #stats-table.stack-table td.wait-times-empty::before,
   #stats-table.stack-table td.wait-times-loading::before { content: none; }
@@ -130,10 +130,10 @@
 /* The result panel after a share. All copy is 16px or larger because this is
    the part a person reads on a phone immediately after pressing send. */
 .wait-share-panel {
-  margin-top: 20px;
-  padding: 18px;
-  border: 1px solid var(--bp-rule);
-  border-radius: 8px;
+  margin-top: var(--s27);
+  padding: var(--s23);
+  border: var(--b2) solid var(--bp-rule);
+  border-radius: var(--r16);
   background: var(--bp-wash);
   scroll-margin-top: 88px;
 }
@@ -142,83 +142,83 @@
   flex-wrap: wrap;
   align-items: flex-start;
   justify-content: space-between;
-  gap: 12px;
-  margin-bottom: 12px;
+  gap: var(--s16);
+  margin-bottom: var(--s16);
 }
 .wait-share-head h3 {
   margin: 0;
-  font-size: 1.25rem;
+  font-size: var(--t10);
   line-height: 1.3;
 }
 .wait-share-controls {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: var(--s60);
   min-width: 0;
-  margin-top: 12px;
+  margin-top: var(--s16);
 }
 .wait-share-button {
   min-height: 44px;
-  padding: 8px 14px;
-  border: 1px solid var(--bp-rule);
-  border-radius: 6px;
+  padding: var(--s60) var(--s18);
+  border: var(--b2) solid var(--bp-rule);
+  border-radius: var(--r14);
   background: var(--bp-paper);
   color: var(--bp-ink);
   font: inherit;
-  font-size: 16px;
+  font-size: var(--t33);
   font-weight: 600;
   cursor: pointer;
 }
 .wait-share-button:hover { border-color: var(--bp-accent); }
 .wait-share-button:disabled { cursor: wait; opacity: .65; }
 .wait-share-remove { color: var(--bp-muted); }
-#wt-result-body { font-size: 16px; line-height: 1.55; }
-#wt-result-body p { margin: 0 0 10px; }
+#wt-result-body { font-size: var(--t33); line-height: 1.55; }
+#wt-result-body p { margin: 0 0 var(--s14); }
 .wait-share-context {
   color: var(--bp-muted);
-  font-size: 16px;
+  font-size: var(--t33);
   font-weight: 600;
 }
 .wait-share-stats {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(92px, 1fr));
-  gap: 10px;
-  margin: 12px 0;
+  gap: var(--s14);
+  margin: var(--s16) 0;
 }
 .wait-share-stat {
   min-width: 0;
-  padding: 12px;
-  border: 1px solid var(--bp-rule);
-  border-radius: 6px;
+  padding: var(--s16);
+  border: var(--b2) solid var(--bp-rule);
+  border-radius: var(--r14);
   background: var(--bp-paper);
 }
 .wait-share-stat span {
   display: block;
-  margin-bottom: 4px;
+  margin-bottom: var(--s44);
   color: var(--bp-muted);
-  font-size: 16px;
+  font-size: var(--t33);
   line-height: 1.3;
 }
 .wait-share-stat strong {
   display: block;
   color: var(--bp-ink);
-  font-size: 1.35rem;
+  font-size: var(--t11);
   line-height: 1.25;
   overflow-wrap: anywhere;
 }
 .wait-share-position {
-  padding: 12px;
+  padding: var(--s16);
   background: var(--bp-paper);
   font-weight: 600;
   overflow-wrap: anywhere;
 }
 .wait-share-copy { color: var(--bp-ink); }
 .wait-share-privacy {
-  margin: 14px 0 0;
-  padding-top: 12px;
-  border-top: 1px solid var(--bp-rule);
+  margin: var(--s18) 0 0;
+  padding-top: var(--s16);
+  border-top: var(--b2) solid var(--bp-rule);
   color: var(--bp-muted);
-  font-size: 16px;
+  font-size: var(--t33);
   line-height: 1.5;
 }
 .wait-times-empty { text-align: center; }
@@ -229,6 +229,6 @@
     flex-direction: column;
   }
   .wait-share-button { width: 100%; }
-  .wait-share-panel { padding: 14px; }
-  .wait-share-stat span { font-size: 16px; }
+  .wait-share-panel { padding: var(--s18); }
+  .wait-share-stat span { font-size: var(--t33); }
 }

@@ -1,22 +1,22 @@
 /* Refusal reason guides — shared styles */
 
 .refusal-intro {
-  margin: 24px 0;
-  padding: 16px;
+  margin: var(--s29) 0;
+  padding: var(--s21);
   background: var(--bp-wash);
-  border: 1px solid var(--bp-rule);
+  border: var(--b2) solid var(--bp-rule);
 }
 .refusal-intro h2 { margin-top: 0; }
-.refusal-intro p { margin: 8px 0 0; }
+.refusal-intro p { margin: var(--s60) 0 0; }
 
 .refusal-reasons-list {
   display: grid;
-  gap: 12px;
-  margin: 24px 0;
+  gap: var(--s16);
+  margin: var(--s29) 0;
 }
 .refusal-reason {
-  border: 1px solid var(--bp-rule);
-  border-radius: 8px;
+  border: var(--b2) solid var(--bp-rule);
+  border-radius: var(--r16);
   background: var(--bp-paper);
   overflow: hidden;
 }
@@ -24,8 +24,8 @@
   display: grid;
   grid-template-columns: auto 1fr auto;
   align-items: center;
-  gap: 12px;
-  padding: 14px 16px;
+  gap: var(--s16);
+  padding: var(--s18) var(--s21);
   cursor: pointer;
   list-style: none;
   font-weight: 600;
@@ -33,88 +33,88 @@
 .refusal-reason summary::-webkit-details-marker { display: none; }
 .refusal-code {
   font-family: var(--bp-font-mono);
-  font-size: 12px;
+  font-size: var(--t27);
   font-weight: 700;
-  padding: 2px 8px;
-  border: 1px solid var(--bp-rule);
-  border-radius: 4px;
+  padding: var(--s33) var(--s60);
+  border: var(--b2) solid var(--bp-rule);
+  border-radius: var(--r12);
   background: var(--bp-wash);
 }
 .refusal-frequency {
   font-family: var(--bp-font-mono);
-  font-size: 11px;
+  font-size: var(--t25);
   font-weight: 600;
-  padding: 2px 8px;
-  border-radius: 999px;
+  padding: var(--s33) var(--s60);
+  border-radius: var(--r17);
   white-space: nowrap;
 }
 /* Frequency pills used fixed pastels, which stayed bright on the dark theme.
    They now follow the same approved/pending/refused tokens as the rest of the
    site, so both themes get a legible chip. */
-.freq-very-high { background: var(--bp-refused-soft); color: var(--bp-refused); border: 1px solid color-mix(in oklab, var(--bp-refused) 45%, transparent); }
-.freq-high { background: var(--bp-pending-soft); color: var(--bp-pending); border: 1px solid color-mix(in oklab, var(--bp-pending) 45%, transparent); }
-.freq-medium { background: color-mix(in oklab, var(--bp-pending-soft) 55%, var(--bp-paper)); color: var(--bp-pending); border: 1px solid color-mix(in oklab, var(--bp-pending) 30%, transparent); }
-.freq-low { background: var(--bp-approved-soft); color: var(--bp-approved); border: 1px solid color-mix(in oklab, var(--bp-approved) 45%, transparent); }
+.freq-very-high { background: var(--bp-refused-soft); color: var(--bp-refused); border: var(--b2) solid color-mix(in oklab, var(--bp-refused) 45%, transparent); }
+.freq-high { background: var(--bp-pending-soft); color: var(--bp-pending); border: var(--b2) solid color-mix(in oklab, var(--bp-pending) 45%, transparent); }
+.freq-medium { background: color-mix(in oklab, var(--bp-pending-soft) 55%, var(--bp-paper)); color: var(--bp-pending); border: var(--b2) solid color-mix(in oklab, var(--bp-pending) 30%, transparent); }
+.freq-low { background: var(--bp-approved-soft); color: var(--bp-approved); border: var(--b2) solid color-mix(in oklab, var(--bp-approved) 45%, transparent); }
 .refusal-body {
-  padding: 0 16px 16px;
-  border-top: 1px solid var(--bp-rule);
+  padding: 0 var(--s21) var(--s21);
+  border-top: var(--b2) solid var(--bp-rule);
 }
-.refusal-body > p:first-child { margin-top: 12px; }
-.refusal-body h3 { margin: 16px 0 8px; font-size: 14px; }
-.refusal-steps { margin: 8px 0 0; padding-left: 18px; }
-.refusal-steps li { margin: 6px 0; line-height: 1.5; }
-.refusal-office-note { margin: 10px 0; padding: 8px 12px; background: var(--bp-wash); border-radius: 6px; font-size: 13.5px; }
+.refusal-body > p:first-child { margin-top: var(--s16); }
+.refusal-body h3 { margin: var(--s21) 0 var(--s60); font-size: var(--t31); }
+.refusal-steps { margin: var(--s60) 0 0; padding-left: var(--s23); }
+.refusal-steps li { margin: var(--s52) 0; line-height: 1.5; }
+.refusal-office-note { margin: var(--s14) 0; padding: var(--s60) var(--s16); background: var(--bp-wash); border-radius: var(--r14); font-size: var(--t28); }
 /* The blue-print page rule (`.page section p`) is more specific than a single
    class, so the callout has to match that weight or its text came out as
    ink-soft on the pale box - unreadable in the dark theme. */
 .page .refusal-body .refusal-no-appeal {
-  margin-top: 12px;
-  padding: 10px 12px;
+  margin-top: var(--s16);
+  padding: var(--s14) var(--s16);
   background: var(--bp-pending-soft);
-  border: 1px solid color-mix(in oklab, var(--bp-pending) 45%, transparent);
-  border-radius: 6px;
+  border: var(--b2) solid color-mix(in oklab, var(--bp-pending) 45%, transparent);
+  border-radius: var(--r14);
   color: var(--bp-ink);
 }
 .page .refusal-body .refusal-no-appeal strong { color: var(--bp-pending); }
 
 .country-notes details {
-  margin: 8px 0;
-  padding: 12px 16px;
-  border: 1px solid var(--bp-rule);
-  border-radius: 6px;
+  margin: var(--s60) 0;
+  padding: var(--s16) var(--s21);
+  border: var(--b2) solid var(--bp-rule);
+  border-radius: var(--r14);
 }
 .country-notes summary { cursor: pointer; font-weight: 600; }
 .country-notes summary::-webkit-details-marker { display: none; }
 
-.appeal-guidance { margin: 24px 0; }
-.appeal-guidance details { margin-top: 12px; padding: 12px 16px; border: 1px solid var(--bp-rule); border-radius: 6px; }
+.appeal-guidance { margin: var(--s29) 0; }
+.appeal-guidance details { margin-top: var(--s16); padding: var(--s16) var(--s21); border: var(--b2) solid var(--bp-rule); border-radius: var(--r14); }
 .appeal-guidance summary { cursor: pointer; font-weight: 600; }
-.appeal-guidance ul { margin: 8px 0 0 18px; }
-.appeal-guidance li { margin: 6px 0; }
+.appeal-guidance ul { margin: var(--s60) 0 0 var(--s23); }
+.appeal-guidance li { margin: var(--s52) 0; }
 
 .office-index {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-  gap: 16px;
-  margin: 24px 0;
+  gap: var(--s21);
+  margin: var(--s29) 0;
 }
 .office-refusal-card {
-  padding: 20px;
-  border: 1px solid var(--bp-rule);
-  border-radius: 8px;
+  padding: var(--s27);
+  border: var(--b2) solid var(--bp-rule);
+  border-radius: var(--r16);
   background: var(--bp-paper);
   display: flex;
   flex-direction: column;
 }
-.office-refusal-card h2 { margin: 0 0 8px; font-size: 18px; }
+.office-refusal-card h2 { margin: 0 0 var(--s60); font-size: var(--t35); }
 .office-refusal-card h2 a { color: var(--bp-ink); text-decoration: none; }
 .office-refusal-card h2 a:hover { text-decoration: underline; }
-.office-refusal-meta { margin: 0 0 8px; color: var(--bp-muted); font-size: 13px; font-family: var(--bp-font-mono); }
-.office-refusal-preview { margin: 0 0 16px; flex: 1; font-size: 14px; color: var(--bp-ink-soft); }
+.office-refusal-meta { margin: 0 0 var(--s60); color: var(--bp-muted); font-size: var(--t29); font-family: var(--bp-font-mono); }
+.office-refusal-preview { margin: 0 0 var(--s21); flex: 1; font-size: var(--t31); color: var(--bp-ink-soft); }
 .refusal-card-cta { align-self: flex-start; font-weight: 600; text-decoration: none; color: var(--bp-accent); }
 .refusal-card-cta:hover { text-decoration: underline; }
 
-.cross-office-summary { margin: 32px 0; }
+.cross-office-summary { margin: var(--s35) 0; }
 .cross-office-summary .office-table th { text-align: left; }
 .cross-office-summary .office-table td { font-family: var(--bp-font-mono); }
 

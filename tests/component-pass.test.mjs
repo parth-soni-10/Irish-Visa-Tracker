@@ -70,5 +70,7 @@ test('the 404 page has display digits, a labelled search and readable links', ()
   );
   const css = read('styles/blueprint.css');
   assert.match(css, /\.notfound-digits \{[\s\S]*?font-family: var\(--bp-font-display\);/);
-  assert.match(css, /\.notfound-links a \{[\s\S]*?min-height: 44px;[\s\S]*?font-size: 13px;/);
+  const notFound = /\.notfound-links a \{[^}]*?min-height: 44px;[^}]*?font-size:\s*var\((--t\d+)\);/.exec(css);
+  assert.ok(notFound, 'notfound links use the 13px type token');
+  assert.match(read('styles/design-tokens.css'), new RegExp(`${notFound[1]}:\\s*13px;`));
 });

@@ -26,9 +26,9 @@
 }
 
 .ac:focus-visible {
-  outline: 2px solid var(--ac-accent, currentColor);
-  outline-offset: 4px;
-  border-radius: 8px;
+  outline: var(--b3) solid var(--ac-accent, currentColor);
+  outline-offset: var(--s44);
+  border-radius: var(--r16);
 }
 
 .ac-plot {
@@ -89,7 +89,7 @@
   fill: var(--ac-ink, currentColor);
   opacity: .55;
   font-family: inherit;
-  font-size: 10.5px;
+  font-size: var(--t22);
   font-variant-numeric: tabular-nums;
   letter-spacing: .02em;
 }
@@ -100,13 +100,13 @@
   top: var(--ac-y, 0);
   z-index: 2;
   display: grid;
-  gap: 1px;
-  padding: 6px 9px;
-  border-radius: 8px;
+  gap: var(--s25);
+  padding: var(--s52) var(--s62);
+  border-radius: var(--r16);
   background: var(--ac-tip-bg, Canvas);
   color: var(--ac-tip-ink, inherit);
-  border: 1px solid var(--ac-grid, color-mix(in srgb, currentColor 14%, transparent));
-  box-shadow: 0 10px 24px -14px rgba(0, 0, 0, .45), 0 2px 6px rgba(0, 0, 0, .08);
+  border: var(--b2) solid var(--ac-grid, color-mix(in srgb, currentColor 14%, transparent));
+  box-shadow: var(--e7);
   transform: translate(-50%, -100%);
   pointer-events: none;
   opacity: 0;
@@ -119,14 +119,14 @@
 }
 
 .ac-tip-label {
-  font-size: 10.5px;
+  font-size: var(--t22);
   letter-spacing: .04em;
   text-transform: uppercase;
   opacity: .6;
 }
 
 .ac-tip-value {
-  font-size: 13.5px;
+  font-size: var(--t28);
   font-weight: 650;
   font-variant-numeric: tabular-nums;
   letter-spacing: -.01em;
@@ -137,7 +137,7 @@
   position: absolute;
   width: 1px;
   height: 1px;
-  margin: -1px;
+  margin: var(--s4);
   padding: 0;
   overflow: hidden;
   clip-path: inset(50%);
@@ -147,9 +147,9 @@
 
 /* The focused reading, in words. Visible: it is the keyboard user's tooltip. */
 .ac-live {
-  margin: 6px 0 0;
+  margin: var(--s52) 0 0;
   min-height: 1.4em;
-  font-size: 11.5px;
+  font-size: var(--t24);
   font-variant-numeric: tabular-nums;
   color: var(--ac-ink, currentColor);
   opacity: .62;
@@ -157,15 +157,15 @@
 
 .ac-empty {
   margin: 0;
-  padding: 18px 0;
-  font-size: 12.5px;
+  padding: var(--s23) 0;
+  font-size: var(--t26);
   color: var(--ac-ink, currentColor);
   opacity: .55;
 }
 
 @media (max-width: 560px) {
   .ac { --ac-height: 148px; }
-  .ac-tip { padding: 5px 8px; }
+  .ac-tip { padding: var(--s49) var(--s60); }
 }
 
 @media (prefers-reduced-motion: reduce) {
