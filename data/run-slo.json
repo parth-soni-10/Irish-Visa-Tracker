@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-27T12:29:53.407Z",
+  "generated_at": "2026-12-27T14:47:03.399Z",
   "offices": [
     {
       "office": "new-delhi",
@@ -89,7 +89,7 @@
     },
     {
       "stream": "source-contract",
-      "due_at": "2026-12-27T14:21:11.546Z",
+      "due_at": "2026-12-28T14:43:08.069Z",
       "status": "ok",
       "detection_at": null,
       "detection_hours": null,
