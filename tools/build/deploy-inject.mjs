@@ -10,16 +10,37 @@ import { deriveOfficeHistory, summarizeDecisions } from '../data/office-history.
 import { freshnessFooterHTML, freshnessHistoryHTML, officeWaitingStateHTML } from './freshness-ui.mjs';
 import { loadStreamFreshness, reliabilityAsOf } from '../data/reliability.mjs';
 import { injectStreamsSection } from './reliability-ui.mjs';
-import { officeTitle, officeDescription } from './office-seo.mjs';
+import { OFFICE_SEO, officeTitle, officeDescription } from './office-seo.mjs';
 import { refusalFigure } from './office-refusal.mjs';
 import { reportSource } from './report-sources.mjs';
 import { rootDir, assetsRootDir, distDir } from './deploy-config.mjs';
 import { replaceFields } from './deploy-assets.mjs';
 import { escapeHtml, officeUpdateLabel, replaceMetaContent, loadReportArchive, loadOfficeDecisionSummary, buildReportHistory, whatChangedHtml, blockedSourceSentence } from './deploy-inject-base.mjs';
 
+function injectOfficeSeoFallbacks(dist) {
+  // Start every served office page from neutral wording so missing manifest or
+  // decision data can never leave yesterday's hardcoded count and date in a
+  // title or description. The loop below replaces these with current data.
+  for (const [slug, meta] of Object.entries(OFFICE_SEO)) {
+    const pagePath = path.resolve(dist, `${slug}-visa-decisions.html`);
+    if (!fs.existsSync(pagePath)) continue;
+    const title = meta.title;
+    const description = meta.description;
+    let html = fs.readFileSync(pagePath, 'utf8');
+    html = html.replace(/<title>[\s\S]*?<\/title>/i, `<title>${escapeHtml(title)}</title>`);
+    html = replaceMetaContent(html, 'property="og:title"', title);
+    html = replaceMetaContent(html, 'name="twitter:title"', title);
+    html = replaceMetaContent(html, 'name="description"', description);
+    html = replaceMetaContent(html, 'property="og:description"', description);
+    html = replaceMetaContent(html, 'name="twitter:description"', description);
+    fs.writeFileSync(pagePath, html);
+  }
+}
+
 export function injectOfficePages(options = {}) {
   const assetsRoot = path.resolve(options.assetsRootDir || assetsRootDir);
   const dist = path.resolve(options.distDir || distDir);
+  injectOfficeSeoFallbacks(dist);
   const manifestPath = path.resolve(assetsRoot, 'data', 'data_manifest.json');
   if (!fs.existsSync(manifestPath)) return;
   let manifest;

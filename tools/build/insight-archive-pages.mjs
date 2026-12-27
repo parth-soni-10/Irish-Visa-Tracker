@@ -5,6 +5,7 @@ import { breadcrumbNav } from './breadcrumbs.mjs';
 import { distinctReports } from './report-entries.mjs';
 import { DATE_PAGE_ROBOTS } from './date-page-policy.mjs';
 import { SITE, OFFICE_ORDER, CONTENT_PAGES, canonicalFreshnessHTML, officeEntries, reportHistory, latestStats, reportArchiveStats, pct, num, shortDate, esc, csv, shell } from './insight-data.mjs';
+import { fitDescription, fitTitle } from './serp-fit.mjs';
 
 export function badgeAlt(office) {
   return `${office.name}: ${num(office.decisions)} decisions in the latest official file, ${longDate(office.report_date)}`;
@@ -130,7 +131,12 @@ export function reportTitle(office, entry) {
   // the list, its date and its own count inside the 60-character limit.
   const decisions = Number(entry.decisions) || 0;
   const count = decisions ? ` — ${decisions.toLocaleString('en-IE')}` : '';
-  return `${office.name} Irish visa decision list — ${shortDate(entry.report_date)}${count}`;
+  return fitTitle([
+    `${office.name} Irish visa decision list — ${shortDate(entry.report_date)}${count}`,
+    `${office.name} Irish visa decision — ${shortDate(entry.report_date)}${count}`,
+    `${office.name} Irish visa decision list — ${shortDate(entry.report_date).replace(/ \d{4}$/, '')}${count}`,
+    `${office.name} Irish visa decision list`,
+  ]);
 }
 
 export function reportsIndexPage(data) {
@@ -299,8 +305,16 @@ export function officeReportsPage(data, office) {
     ankara: () => `Ireland visa decision reports from Ankara: ${n('weekly OCR-extracted file')} through ${through}, each with its count, approval rate, checksum and source.`,
     dublin: () => `Ireland visa decision reports from Dublin: ${n('decision snapshot')} through ${through}, with each check's decisions, approval share, checksum and source.`,
   };
+  const reportFallback = {
+    'new-delhi': () => `New Delhi Ireland visa reports: ${n('dated cumulative file')} through ${through}, with counts, approval rates and sources.`,
+    beijing: () => `Beijing Ireland visa reports: ${n('snapshot check')} through ${through}, with counts, approval share and sources.`,
+    'abu-dhabi': () => `Abu Dhabi Ireland visa reports: ${n('weekly file')} through ${through}, with decisions, approval share and sources.`,
+    abuja: () => `Abuja Ireland visa reports: ${n('weekly file')} through ${through}, with decision counts, approval rates and sources.`,
+    ankara: () => `Ankara Ireland visa reports: ${n('weekly OCR-extracted file')} through ${through}, with counts, approval rates and sources.`,
+    dublin: () => `Dublin Ireland visa reports: ${n('decision snapshot')} through ${through}, with decisions, approval share and sources.`,
+  };
   const description = count
-    ? reportDescriptions[office.slug]()
+    ? fitDescription([reportDescriptions[office.slug](), reportFallback[office.slug](), `${office.name} Irish visa reports through ${longDate(asOf)}: ${n('report')} archived.`])
     : `${office.name} Ireland visa reports: none archived yet. ${office.cadence}.`;
 
   return shell({
@@ -423,9 +437,14 @@ export function reportDetailPage(data, office, entry, prior, next) {
   // body still name the country, and the shorter snippets stay as written.
   const facts = `${num(decisions)} decisions: ${num(approved)} approved and ${num(refused)} refused, with the official source file.`;
   const fullDescription = `The ${office.name} Ireland visa decision report dated ${longDate(date)} records ${facts}`;
-  const description = fullDescription.length <= 155
-    ? fullDescription
-    : `The ${office.name} visa decision report dated ${longDate(date)} records ${facts}`;
+  const description = fitDescription([
+    fullDescription,
+    `The ${office.name} visa decision report dated ${longDate(date)} records ${facts}`,
+    `${office.name} Ireland visa decision report dated ${longDate(date)}: ${num(decisions)} decisions, ${num(approved)} approved and ${num(refused)} refused.`,
+    `${office.name} visa decision report dated ${longDate(date)}: ${num(decisions)} decisions, ${num(approved)} approved, ${num(refused)} refused.`,
+    `${office.name} Ireland visa decision report dated ${longDate(date)}: ${num(decisions)} decisions.`,
+    `${office.name} Irish visa decision report dated ${longDate(date)}.`,
+  ]);
 
   return shell({
     route,

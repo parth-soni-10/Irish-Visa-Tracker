@@ -1,40 +1,42 @@
 // Office page search metadata. Both the checked-in page generator and the
 // build-time injector read this map so the title/description do not drift.
 
+import { TITLE_MAX, fitDescription, firstFitting } from './serp-fit.mjs';
+
 export const OFFICE_SEO = {
   'new-delhi': {
     title: 'New Delhi Irish visa decision list',
-    description: 'Published New Delhi visa decisions, with approved and refused counts and a number search.',
+    description: 'Published New Delhi visa decisions, with approved and refused counts and a number search. Not an approval rate.',
     place: 'New Delhi',
     kind: 'file',
   },
   beijing: {
     title: 'Beijing Irish visa decision list',
-    description: 'Published Beijing visa decisions, with approved and refused counts and a number search.',
+    description: 'Published Beijing visa decisions, with approved and refused counts and a number search. Not an approval rate.',
     place: 'Beijing',
     kind: 'snapshot',
   },
   'abu-dhabi': {
     title: 'Abu Dhabi Irish visa decision list',
-    description: 'Published Abu Dhabi visa decisions, with approved and refused counts and a number search.',
+    description: 'Published Abu Dhabi visa decisions, with approved and refused counts and a number search. Not an approval rate.',
     place: 'Abu Dhabi',
     kind: 'file',
   },
   abuja: {
     title: 'Abuja Irish visa decision list',
-    description: 'Published Abuja visa decisions, with approved and refused counts and a number search.',
+    description: 'Published Abuja visa decisions, with approved and refused counts and a number search. Not an approval rate.',
     place: 'Abuja',
     kind: 'file',
   },
   ankara: {
     title: 'Ankara Irish visa decision list',
-    description: 'Published Ankara visa decisions, with approved and refused counts and a number search.',
+    description: 'Published Ankara visa decisions, with approved and refused counts and a number search. Not an approval rate.',
     place: 'Ankara',
     kind: 'file',
   },
   dublin: {
     title: 'Dublin Irish visa decision list',
-    description: 'Published Dublin visa decisions, with approved and refused counts and a number search.',
+    description: 'Published Dublin visa decisions, with approved and refused counts and a number search. Not an approval rate.',
     place: 'Dublin',
     kind: 'snapshot',
   },
@@ -72,13 +74,17 @@ export function officeTitle(slug, latest = '', decisions = 0, refused = null) {
   const short = full.replace(/ \d{4}$/, '');
   const count = Number(decisions);
   const lead = `Ireland visa decisions ${entry.place || 'Ireland'}`;
+  const candidates = [];
   if (full && Number.isFinite(count) && count > 0) {
     const countText = count.toLocaleString('en-IE');
-    const withYear = `${lead}: ${countText} decisions, ${full}`;
-    if (withYear.length <= 60) return withYear;
-    return `${lead}: ${countText} decisions, ${short}`;
+    candidates.push(`${lead}: ${countText} decisions, ${full}`);
+    candidates.push(`${lead}: ${countText} decisions, ${short}`);
+    candidates.push(`${lead}: ${countText} decisions`);
   }
-  return short ? `${lead}: ${short}` : lead;
+  if (short) candidates.push(`${lead}: ${short}`);
+  candidates.push(`Irish visa decisions ${entry.place || 'Ireland'}`);
+  candidates.push(`Irish visa decisions ${entry.place || 'Ireland'} | Tracker`);
+  return firstFitting(candidates, TITLE_MAX);
 }
 
 /**
@@ -87,13 +93,24 @@ export function officeTitle(slug, latest = '', decisions = 0, refused = null) {
  * official file date and keeps the warning that this is not an approval rate.
  */
 export function officeDescription(slug, latest = '', decisions = 0, approved = 0, refused = 0) {
-  const entry = OFFICE_SEO[slug] || { description: 'Published Irish visa decisions.' };
+  const entry = OFFICE_SEO[slug] || { description: 'Published Irish visa decisions. Not an approval rate.' };
+  const fallback = entry.description;
   const date = fullDate(latest);
   const count = Number(decisions);
-  if (!date || !Number.isFinite(count) || count <= 0) return entry.description;
+  if (!date || !Number.isFinite(count) || count <= 0) return fitDescription([fallback, 'Published Irish visa decisions. Not an approval rate.']);
   const approvedCount = Number(approved) || 0;
   const refusedCount = Number(refused) || 0;
-  return `Ireland visa decisions ${entry.place || 'Ireland'}: ` +
-    `${count.toLocaleString('en-IE')} decisions in the ${date} official file, ` +
-    `${approvedCount.toLocaleString('en-IE')} approved and ${refusedCount.toLocaleString('en-IE')} refused. Not an approval rate.`;
+  const lead = `Ireland visa decisions ${entry.place || 'Ireland'}: `;
+  const countText = count.toLocaleString('en-IE');
+  const approvedText = approvedCount.toLocaleString('en-IE');
+  const refusedText = refusedCount.toLocaleString('en-IE');
+  return fitDescription([
+    `${lead}${countText} decisions in the ${date} official file, ${approvedText} approved and ${refusedText} refused. Not an approval rate.`,
+    `${lead}${countText} decisions in the ${date} file, ${approvedText} approved and ${refusedText} refused. Not an approval rate.`,
+    `${lead}${countText} decisions in the ${date} file. Not an approval rate.`,
+    `${lead}${countText} decisions, ${date}. Not an approval rate.`,
+    `${lead}${date} official file. Not an approval rate.`,
+    fallback,
+    'Published Irish visa decisions. Not an approval rate.',
+  ]);
 }

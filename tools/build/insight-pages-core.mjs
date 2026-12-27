@@ -4,6 +4,36 @@ import { longDate } from '../../shared/dates.js';
 import { reportSource } from './report-sources.mjs';
 import { distinctReports } from './report-entries.mjs';
 import { SITE, CONTENT_PAGES, canonicalFreshnessHTML, publicationDateCopy, officeEntries, reportHistory, latestStats, monthlyVolume, newDelhiFileGrowth, reportArchiveStats, pct, num, shortDate, weekdayDate, esc, shell, wilsonInterval, approvalChart, approvalBars, volumeBars, firstMonthLabel } from './insight-data.mjs';
+import { fitDescription, fitTitle } from './serp-fit.mjs';
+
+export function studySeo(stats) {
+  const decisions = Number(stats && stats.series && stats.series.decisions) || 0;
+  const latestDate = String(stats && stats.latestDate || '').slice(0, 10);
+  const earliestDate = String(stats && stats.earliestDate || '').slice(0, 10);
+  const validDate = /^\d{4}-\d{2}-\d{2}$/.test(latestDate);
+  const fallbackTitle = 'Irish visa approval rates by office | Tracker';
+  const fallbackDescription = 'Approval rates for six Irish visa offices from the latest official files. Not a prediction.';
+  if (!decisions || !validDate) return { title: fallbackTitle, description: fallbackDescription };
+  const title = fitTitle([
+    `Irish visa approval rates: ${num(decisions)} decisions, ${shortDate(latestDate)}`,
+    `Irish visa approval rates: ${num(decisions)} decisions`,
+    'Irish visa approval rates by office | Tracker',
+  ]);
+  const firstDay = longDate(earliestDate).replace(/ \d{4}$/, '');
+  const sameMonth = earliestDate.slice(0, 7) === latestDate.slice(0, 7);
+  const dateRange = earliestDate && earliestDate !== latestDate
+    ? (sameMonth
+      ? `${Number(earliestDate.slice(8, 10))} to ${longDate(latestDate)}`
+      : `${firstDay} to ${longDate(latestDate)}`)
+    : longDate(latestDate);
+  const description = fitDescription([
+    `Approval rates for six Irish visa offices: ${num(decisions)} decisions in the latest cumulative and snapshot files, dated ${dateRange}. Not a prediction.`,
+    `Approval rates for six Irish visa offices: ${num(decisions)} decisions, dated ${dateRange}. Not a prediction.`,
+    `Approval rates for six Irish visa offices: ${num(decisions)} decisions in the latest files. Not a prediction.`,
+    fallbackDescription,
+  ]);
+  return { title, description };
+}
 
 export function studyPage(data) {
   const stats = latestStats(data);
@@ -13,15 +43,7 @@ export function studyPage(data) {
   const datedTotal = monthly.reduce((sum, bucket) => sum + bucket.total, 0);
   const growthTotal = growth.reduce((sum, row) => sum + Math.max(0, row.added || 0), 0);
   const asOf = stats.latestDate || String(data.meta.fileDate || '').slice(0, 10);
-  const studyTitle = `Irish visa approval rates: ${num(stats.series.decisions)} decisions, ${shortDate(stats.latestDate)}`;
-  const firstDay = longDate(stats.earliestDate).replace(/ \d{4}$/, '');
-  const sameMonth = String(stats.earliestDate).slice(0, 7) === String(stats.latestDate).slice(0, 7);
-  const dateRange = stats.earliestDate && stats.earliestDate !== stats.latestDate
-    ? (sameMonth
-      ? `${Number(String(stats.earliestDate).slice(8, 10))} to ${longDate(stats.latestDate)}`
-      : `${firstDay} to ${longDate(stats.latestDate)}`)
-    : longDate(stats.latestDate);
-  const studyDescription = `Approval rates for six Irish visa offices: ${num(stats.series.decisions)} decisions in the latest cumulative and snapshot files, dated ${dateRange}. Not a prediction.`;
+  const { title: studyTitle, description: studyDescription } = studySeo(stats);
   const updatedLabel = asOf
     ? `Updated <time datetime="${esc(asOf)}">${esc(longDate(asOf))}</time> &bull; `
     : '';

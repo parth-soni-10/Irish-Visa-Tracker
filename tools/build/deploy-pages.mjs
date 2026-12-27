@@ -12,6 +12,7 @@ import { buildVisaCompact } from './build-visa-compact.mjs';
 import { buildInsightPages } from './insight-pages.mjs';
 import { buildGrowthPages } from './growth-pages.mjs';
 import { buildMonthlyPages } from './monthly-pages.mjs';
+import { buildWhenPages } from './when-pages.mjs';
 import { mergePages } from './merge-pages.mjs';
 import { buildHtmlIndex } from './html-index.mjs';
 import { buildDecisionsByOffice } from '../data/decisions-by-office.mjs';
@@ -157,7 +158,7 @@ async function main() {
   }
 
   injectLiveSummary();
-  injectOfficePages();
+  injectOfficePages({ assetsRootDir, distDir });
   injectOfficeFreshness();
   const statusQuality = injectStatusQuality({ assetsRootDir, distDir });
   console.log(`Status quality blocks: ${statusQuality.written ? 'injected' : `skipped (${statusQuality.reason})`}.`);
@@ -169,7 +170,7 @@ async function main() {
   const dailyRecent = injectDailyRecent({ assetsRootDir, distDir });
   console.log(`Daily recent table: ${dailyRecent.written ? `${dailyRecent.days} day(s)` : dailyRecent.reason}.`);
   injectNewestPublicationLine();
-  injectHomepageSeo();
+  injectHomepageSeo({ assetsRootDir, distDir });
   const processingFallbacks = injectProcessingFallbacks({ assetsRootDir, distDir });
   console.log(`Processing fallback values: ${processingFallbacks.pages} page(s) updated.`);
   const staticFreshness = injectStaticFreshness();
@@ -193,6 +194,10 @@ async function main() {
   const growth = buildGrowthPages({ assetsRootDir, distDir });
   console.log(`Growth pages: ${growth.pages.length} pages, ${growth.datePages} date pages, ${growth.archives} eligible date(s)` +
     (growth.sitemapAdded ? `, ${growth.sitemapAdded} sitemap entries` : '') + '.');
+
+  const when = buildWhenPages({ assetsRootDir, distDir });
+  console.log(`When-will pages: ${when.pages} page(s) built from the latest processing-time and report data` +
+    (when.missing.length ? `, ${when.missing.length} missing` : '') + '.');
 
   // Run after the report permalinks exist so a row never points at a page this
   // build did not emit.

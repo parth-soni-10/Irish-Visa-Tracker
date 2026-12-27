@@ -28,12 +28,24 @@ import { longDate } from '../data/freshness.mjs';
 import { breadcrumbNav } from './breadcrumbs.mjs';
 import { figureHistory, formatNumber, officeThroughput } from './when-data.mjs';
 import { PAGES, splice } from './site-chrome.mjs';
+import { fitDescription, fitTitle } from './serp-fit.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const SITE = SITE_ORIGIN;
 
-const FIGURES = readJson('data/processing-times.json');
-const REPORTS = readJson('data/reports/index.json').offices || {};
+function readJsonAt(root, relative) {
+  return JSON.parse(fs.readFileSync(path.join(root, relative), 'utf8'));
+}
+
+export function loadWhenData(assetsRoot = ROOT) {
+  const root = path.resolve(assetsRoot || ROOT);
+  return {
+    figures: readJsonAt(root, 'data/processing-times.json'),
+    reports: readJsonAt(root, 'data/reports/index.json').offices || {},
+  };
+}
+
+const DEFAULT_DATA = loadWhenData(ROOT);
 const DAY = 86400000;
 
 // The visa type names come from the shared browser rule, so the select on each
@@ -72,9 +84,6 @@ const COPY = {
 const HTML_ESCAPES = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' };
 const esc = (value) => String(value == null ? '' : value).replace(/[&<>"]/g, (char) => HTML_ESCAPES[char]);
 
-function readJson(relative) {
-  return JSON.parse(fs.readFileSync(path.join(ROOT, relative), 'utf8'));
-}
 
 function routeFor(slug) {
   return `/when-will-i-hear-${slug}`;
@@ -84,43 +93,103 @@ function fileFor(slug) {
   return `when-will-i-hear-${slug}.html`;
 }
 
-function titleFor(slug) {
-  const name = FIGURES.offices[slug].name;
-  return `${name} visa: when will I hear about my application?`;
+function titleFor(slug, data = DEFAULT_DATA) {
+  const line = `${data.figures.offices[slug].name} visa: when will I hear about my application?`;
+  return fitTitle([line, 'When will I hear about my visa application?']);
 }
 
-function subheadFor(slug) {
-  const office = FIGURES.offices[slug];
+function subheadFor(slug, data = DEFAULT_DATA) {
+  const office = data.figures.offices[slug];
   if (!office.reference) {
     return 'No official average. The office’s real output, and why no window is shown.';
   }
   return `Official ${office.reference.category} time: ${office.reference.text}. The office’s real output and the window for your date.`;
 }
 
-function descriptionFor(slug, throughput) {
-  const office = FIGURES.offices[slug];
+export function descriptionFor(slug, throughput, data = DEFAULT_DATA) {
+  const office = data.figures.offices[slug];
+  if (!office) return 'See the official processing time and published decisions for this office. Not a guarantee.';
   const name = office.name;
-  const count = throughput && Number.isFinite(throughput.count) ? formatNumber(throughput.count) : '';
+  const hasCount = Boolean(throughput && Number.isFinite(throughput.count) && (throughput.available || slug === 'dublin'));
+  const count = hasCount ? formatNumber(throughput.count) : '';
   if (!office.reference) {
     if (slug === 'dublin') {
-      return `Dublin publishes no average time in weeks. See the queue, the ${count} decisions in the newest Tuesday file, ${formatNumber(throughput && throughput.stored)} stored rows, and why no window is shown.`;
+      if (hasCount) {
+        return fitDescription([
+          `Dublin publishes no average time in weeks. See the queue, the ${count} decisions in the newest Tuesday file, ${formatNumber(throughput.stored)} stored rows, and why no window is shown.`,
+          `Dublin publishes no average time in weeks. See the queue, the ${count} decisions in the newest Tuesday file, and why no window is shown.`,
+          `Dublin publishes no average time in weeks. See the newest Tuesday file and why no window is shown.`,
+        ]);
+      }
+      return 'Dublin publishes no average time in weeks. See the queue, the newest Tuesday file and why no window is shown.';
     }
-    return `Abuja publishes no average processing time. Its latest dated reports list ${count} decisions in the last four weeks; see why no window is shown.`;
+    if (hasCount) {
+      return fitDescription([
+        `Abuja publishes no average processing time. Its latest dated reports list ${count} decisions in the last four weeks; see why no window is shown.`,
+        `Abuja publishes no average processing time. Its latest reports list ${count} decisions in the last four weeks; see why no window is shown.`,
+        `Abuja publishes no average processing time. See its latest dated reports and why no window is shown.`,
+      ]);
+    }
+    return 'Abuja publishes no average processing time. See its latest dated reports and why no window is shown.';
   }
-  const sourceDate = longDate(COPY[slug].publishedDate || office.source_updated || FIGURES.checked);
-  if (slug === 'new-delhi') {
-    return `New Delhi publishes 6-8 weeks for a Visit visa. Its table is dated ${sourceDate}; the tracker counts ${count} new rows and gives a window from your date.`;
+  const sourceDate = longDate(office.source_updated || data.figures.checked);
+  const reference = `${office.reference.text} for a ${office.reference.category} visa`;
+  const candidates = [];
+  const fallbacks = [
+    `See the official ${name} processing time and published decisions. Not a guarantee.`,
+  ];
+  if (hasCount) {
+    if (slug === 'new-delhi') {
+      candidates.push(
+        `New Delhi publishes 6-8 weeks for a Visit visa. Its official page was updated ${sourceDate}; the tracker counts ${count} new rows and gives a window from your date.`,
+        `New Delhi publishes 6-8 weeks for a Visit visa. Official page updated ${sourceDate}; tracker counts ${count} new rows and gives a window from your date.`,
+        `New Delhi publishes ${reference}. Official page updated ${sourceDate}; tracker counts ${count} new rows and gives a window from your date.`,
+        `New Delhi publishes ${reference}. Official page updated ${sourceDate}; tracker counts ${count} new rows.`,
+        `New Delhi publishes ${reference}. The tracker counts ${count} new rows and gives a window from your date.`,
+        `New Delhi publishes ${reference}. See the official time and the window from your date.`,
+      );
+    } else if (slug === 'beijing') {
+      candidates.push(
+        `Beijing publishes 20 working days for a Visit visa. Its ${sourceDate} page, ${count} net new rows and a date calculator answer when you may hear.`,
+        `Beijing publishes ${reference}. Its ${sourceDate} page lists ${count} net new rows and a date calculator answers when you may hear.`,
+        `Beijing publishes ${reference}. The tracker counts ${count} net new rows in its latest files.`,
+        `Beijing publishes ${reference}. See the official time and the window from your date.`,
+      );
+    } else if (slug === 'abu-dhabi') {
+      candidates.push(
+        `Abu Dhabi publishes 6-8 weeks for a Tourist visa. See ${count} decisions across its last four weekly reports and a window counted from your posting date.`,
+        `Abu Dhabi publishes ${reference}. See ${count} decisions across its last four weekly reports and a window from your posting date.`,
+        `Abu Dhabi publishes ${reference}. See ${count} decisions in its latest reports and the window from your posting date.`,
+        `Abu Dhabi publishes ${reference}. See the official time and the window from your date.`,
+      );
+    } else if (slug === 'ankara') {
+      candidates.push(
+        `Ankara publishes 6-8 weeks for a Visit visa. Its last four weekly reports hold ${count} decisions; enter your posting date to see the published window.`,
+        `Ankara publishes ${reference}. Its last four weekly reports hold ${count} decisions; enter your posting date to see the published window.`,
+        `Ankara publishes ${reference}. Its latest reports hold ${count} decisions; enter your posting date to see the window.`,
+        `Ankara publishes ${reference}. See the official time and the window from your date.`,
+      );
+    } else {
+      candidates.push(
+        `${name} publishes ${office.reference.text} for a ${office.reference.category.toLowerCase()} visa. See the ${sourceDate} source, ${count} decisions in the latest files, and the window from your date.`,
+        `${name} publishes ${reference}. See the ${sourceDate} source, ${count} decisions in the latest files, and the window from your date.`,
+        `${name} publishes ${reference}. The tracker counts ${count} decisions in the latest files.`,
+        `${name} publishes ${reference}. See the official time and the window from your date.`,
+      );
+    }
+    candidates.push(...fallbacks);
+    return fitDescription(candidates);
   }
-  if (slug === 'beijing') {
-    return `Beijing publishes 20 working days for a Visit visa. Its ${sourceDate} page, ${count} net new rows and a date calculator answer when you may hear.`;
+  if (slug === 'new-delhi' && sourceDate) {
+    candidates.push(`New Delhi publishes ${reference}. Its official page was updated ${sourceDate}; see the official time and the published decisions.`);
+  } else if (slug === 'beijing' && sourceDate) {
+    candidates.push(`Beijing publishes ${reference}. Its official page was updated ${sourceDate}; see the official time and the published decisions.`);
   }
-  if (slug === 'abu-dhabi') {
-    return `Abu Dhabi publishes 6-8 weeks for a Tourist visa. See ${count} decisions across its last four weekly reports and a window counted from your posting date.`;
-  }
-  if (slug === 'ankara') {
-    return `Ankara publishes 6-8 weeks for a Visit visa. Its last four weekly reports hold ${count} decisions; enter your posting date to see the published window.`;
-  }
-  return `${name} publishes ${office.reference.text} for a ${office.reference.category.toLowerCase()} visa. See the ${sourceDate} source, ${count} decisions in the latest files, and the window from your date.`;
+  candidates.push(
+    `${name} publishes ${reference}. See the official time and the published decisions.`,
+    `See the official ${name} processing time and published decisions. Not a guarantee.`,
+  );
+  return fitDescription(candidates);
 }
 
 function fact(label, value, note, extra = '') {
@@ -191,9 +260,9 @@ function throughputSection(slug, office, throughput) {
     </section>`;
 }
 
-function officialSection(slug, office) {
+function officialSection(slug, office, data = DEFAULT_DATA) {
   const name = office.name;
-  const sourceDate = COPY[slug].publishedDate || office.source_updated || FIGURES.checked;
+  const sourceDate = COPY[slug].publishedDate || office.source_updated || data.figures.checked;
   const publishedNote = COPY[slug].publishedNote
     ? `<p class="small-note">${esc(COPY[slug].publishedNote)}</p>`
     : '';
@@ -206,7 +275,7 @@ function officialSection(slug, office) {
       <h2 id="official-title">No official average</h2>
       <p class="when-figure">No figure published<span> for ${esc(name)}</span></p>
       <p>${esc(office.note || `${name} does not publish an average processing time.`)}${queue}</p>
-      <p class="small-note">The tracker checked the ${sourceLink} on <time datetime="${esc(FIGURES.checked)}">${longDate(FIGURES.checked)}</time>. No window is calculated from a figure that does not exist.</p>
+      <p class="small-note">The tracker checked the ${sourceLink} on <time datetime="${esc(data.figures.checked)}">${longDate(data.figures.checked)}</time>. No window is calculated from a figure that does not exist.</p>
     </section>`;
   }
   const conversion = slug === 'beijing'
@@ -238,7 +307,7 @@ function communitySection(slug, office) {
     </section>`;
 }
 
-function windowSection(slug, office) {
+function windowSection(slug, office, data = DEFAULT_DATA) {
   const name = office.name;
   const inputId = `when-date-${slug}`;
   const visaId = `when-visa-${slug}`;
@@ -260,7 +329,7 @@ function windowSection(slug, office) {
         </div>
         <label for="${inputId}">Date you sent your documents</label>
         <div class="office-search-row">
-          <input id="${inputId}" name="applied" type="date" min="2020-01-01" max="${esc(FIGURES.checked)}" required>
+          <input id="${inputId}" name="applied" type="date" min="2020-01-01" max="${esc(data.figures.checked)}" required>
           <button class="btn primary" type="submit">Show my window</button>
         </div>
         <p class="small-note">Use the date on your receipt or acknowledgement, not the date you attended a VFS centre.</p>
@@ -273,7 +342,7 @@ function windowSection(slug, office) {
     </section>`;
 }
 
-function historySection(office, history) {
+function historySection(office, history, data = DEFAULT_DATA) {
   if (!office.reference) {
     return `<section id="history">
       <h2>How the figure has changed</h2>
@@ -290,7 +359,7 @@ function historySection(office, history) {
   return `<section id="history">
       <h2>How the figure has changed</h2>
       <p>${first
-        ? `The tracker began keeping this figure on ${longDate(String(history[0].recorded_at || FIGURES.checked))}. This is its first record, so no change has been recorded yet.`
+        ? `The tracker began keeping this figure on ${longDate(String(history[0].recorded_at || data.figures.checked))}. This is its first record, so no change has been recorded yet.`
         : 'Each row is a date the tracker recorded a new published figure.'} The official page date is the date shown on the office’s own page; it is not the date the tracker checked it.</p>
       <div class="table-wrap" role="region" aria-label="${esc(office.name)} published figure history" tabindex="0">
         <table class="office-table">
@@ -303,7 +372,7 @@ function historySection(office, history) {
     </section>`;
 }
 
-function categoriesSection(office, sourceDate) {
+function categoriesSection(office, sourceDate, data = DEFAULT_DATA) {
   if (!Array.isArray(office.categories) || !office.categories.length) return '';
   const rows = office.categories.map((row) => `<tr><th scope="row">${esc(row.name)}</th><td>${esc(row.text)}</td></tr>`).join('\n');
   return `<section id="categories">
@@ -338,7 +407,7 @@ function nav(slug, name) {
   return `<nav class="page-nav" aria-label="Related pages"><strong>Next:</strong> <a href="/${slug}-visa-decisions">${esc(name)} visa decisions</a> · <a href="/visa-processing-times">all processing times</a> · <a href="/when-are-visa-decisions-published">when decisions are published</a> · <a href="/find-my-office">find my office</a></nav>`;
 }
 
-function schemaFor(slug, office, title, description) {
+function schemaFor(slug, office, title, description, data = DEFAULT_DATA) {
   const route = routeFor(slug);
   return JSON.stringify({
     '@context': 'https://schema.org',
@@ -352,7 +421,7 @@ function schemaFor(slug, office, title, description) {
         inLanguage: 'en',
         isPartOf: { '@id': `${SITE}/#website` },
         about: { '@type': 'GovernmentOffice', name: `Embassy of Ireland, ${office.name}` },
-        dateModified: FIGURES.checked,
+        dateModified: data.figures.checked,
         breadcrumb: { '@id': `${SITE}${route}#breadcrumb` },
       },
       {
@@ -369,17 +438,18 @@ function schemaFor(slug, office, title, description) {
   }, null, 2);
 }
 
-function render(slug) {
-  const office = FIGURES.offices[slug];
+function render(slug, options = {}) {
+  const data = options.data || DEFAULT_DATA;
+  const office = data.figures.offices[slug];
   if (!office) throw new Error(`when-pages: no processing-time record for ${slug}`);
   const copy = COPY[slug];
   if (!copy) throw new Error(`when-pages: no copy for ${slug}`);
   const history = figureHistory(office);
-  const throughput = officeThroughput(slug, REPORTS[slug]);
-  const title = titleFor(slug);
-  const description = descriptionFor(slug, throughput);
+  const throughput = officeThroughput(slug, data.reports[slug]);
+  const title = titleFor(slug, data);
+  const description = descriptionFor(slug, throughput, data);
   const route = routeFor(slug);
-  const sourceDate = COPY[slug].publishedDate || office.source_updated || FIGURES.checked;
+  const sourceDate = COPY[slug].publishedDate || office.source_updated || data.figures.checked;
   const payload = {
     slug,
     name: office.name,
@@ -426,7 +496,7 @@ function render(slug) {
   <link rel="stylesheet" href="/site-chrome.css">
   <link rel="stylesheet" href="/styles/blueprint.css">
   <script type="application/ld+json">
-${schemaFor(slug, office, title, description)}
+${schemaFor(slug, office, title, description, data)}
   </script>
 </head>
 <body>
@@ -440,16 +510,16 @@ ${schemaFor(slug, office, title, description)}
       { name: 'When will I hear' },
     ])}
     <h1>When will I hear about my ${esc(office.name)} visa application?</h1>
-    <p class="page-subhead">${esc(subheadFor(slug))}</p>
-    <p class="page-meta">Independent and unofficial &bull; Not immigration advice &bull; By <a href="/about">Parth Soni</a> &bull; Last reviewed: <time datetime="${esc(FIGURES.checked)}">${longDate(FIGURES.checked)}</time></p>
+    <p class="page-subhead">${esc(subheadFor(slug, data))}</p>
+    <p class="page-meta">Independent and unofficial &bull; Not immigration advice &bull; By <a href="/about">Parth Soni</a> &bull; Last reviewed: <time datetime="${esc(data.figures.checked)}">${longDate(data.figures.checked)}</time></p>
     <p class="page-lede">${copy.lede}</p>
 
-    ${officialSection(slug, office)}
+    ${officialSection(slug, office, data)}
     ${communitySection(slug, office)}
-    ${windowSection(slug, office)}
+    ${windowSection(slug, office, data)}
     ${throughputSection(slug, office, throughput)}
-    ${historySection(office, history)}
-    ${categoriesSection(office, sourceDate)}
+    ${historySection(office, history, data)}
+    ${categoriesSection(office, sourceDate, data)}
     ${limitsSection(slug, office)}
     ${nav(slug, office.name)}
   </main>
@@ -469,13 +539,71 @@ ${schemaFor(slug, office, title, description)}
   return splice(raw, page);
 }
 
+const WHEN_NAMES = {
+  'new-delhi': 'New Delhi',
+  beijing: 'Beijing',
+  'abu-dhabi': 'Abu Dhabi',
+  abuja: 'Abuja',
+  ankara: 'Ankara',
+  dublin: 'Dublin',
+};
+
+function replaceWhenSeo(html, slug) {
+  const name = WHEN_NAMES[slug] || 'Visa office';
+  const title = fitTitle([`${name} visa: when will I hear about my application?`, 'When will I hear about my visa application?']);
+  const description = 'See the official processing time and published decisions for this office. Not a guarantee.';
+  return html
+    .replace(/<title>[\s\S]*?<\/title>/i, `<title>${esc(title)}</title>`)
+    .replace(/(<meta name="description" content=")[^"]*(")/i, `$1${esc(description)}$2`)
+    .replace(/(<meta property="og:title" content=")[^"]*(")/i, `$1${esc(title)}$2`)
+    .replace(/(<meta property="og:description" content=")[^"]*(")/i, `$1${esc(description)}$2`)
+    .replace(/(<meta name="twitter:title" content=")[^"]*(")/i, `$1${esc(title)}$2`)
+    .replace(/(<meta name="twitter:description" content=")[^"]*(")/i, `$1${esc(description)}$2`);
+}
+
+/** Generate the six when-will pages from the data root into a dist or source tree. */
+export function buildWhenPages(options = {}) {
+  const assetsRoot = path.resolve(options.assetsRootDir || ROOT);
+  const outDir = path.resolve(options.outDir || options.distDir || ROOT);
+  const writeSource = Boolean(options.writeSource);
+  let data = null;
+  try {
+    data = loadWhenData(assetsRoot);
+  } catch (error) {
+    console.warn(`When pages: data missing (${error.message}); keeping neutral titles and descriptions.`);
+  }
+  let pages = 0;
+  const missing = [];
+  for (const slug of Object.keys(COPY)) {
+    const file = path.join(outDir, fileFor(slug));
+    let next;
+    try {
+      if (!data) throw new Error('no when-page data');
+      next = render(slug, { data });
+    } catch (error) {
+      if (!fs.existsSync(file)) {
+        missing.push(slug);
+        continue;
+      }
+      console.warn(`When pages: ${slug} fallback (${error.message}).`);
+      next = replaceWhenSeo(fs.readFileSync(file, 'utf8'), slug);
+    }
+    fs.mkdirSync(path.dirname(file), { recursive: true });
+    if (writeSource) writeFileIfChanged(file, next);
+    else fs.writeFileSync(file, next);
+    pages += 1;
+  }
+  return { pages, missing };
+}
+
 function main() {
   const write = process.argv.includes('--write');
+  const data = loadWhenData(ROOT);
   let changed = 0;
   let checked = 0;
   for (const slug of Object.keys(COPY)) {
     const file = path.join(ROOT, fileFor(slug));
-    const next = render(slug);
+    const next = render(slug, { data });
     const existing = fs.existsSync(file) ? fs.readFileSync(file, 'utf8') : '';
     checked += 1;
     if (next !== existing) {

@@ -30,6 +30,7 @@ import { scopeTableHeaders } from './html-tables.mjs';
 import { DATE_PAGE_ROBOTS_META } from './date-page-policy.mjs';
 import { OFFICE_SERIES_KIND } from './office-analysis.mjs';
 import { MIN_REFUSAL_SAMPLE } from './office-refusal.mjs';
+import { fitDescription, fitTitle } from './serp-fit.mjs';
 import { SITE_ORIGIN } from './site-config.mjs';
 import { loadFreshness, timeHTML } from '../data/freshness.mjs';
 import { longDate } from '../../shared/dates.js';
@@ -510,10 +511,38 @@ function monthlySchemaBlock(report, route, title, description) {
   return `<script type="application/ld+json" data-monthly-schema>\n${JSON.stringify(monthlySchema(report, route, title, description), null, 2)}\n</script>`;
 }
 
+export function monthlySeo(report = {}) {
+  const label = report.label || (report.month ? monthLabel(report.month) : '');
+  const totals = report.totals || {};
+  const total = Number(totals.total) || 0;
+  const approved = Number(totals.approved) || 0;
+  const refused = Number(totals.refused) || 0;
+  const fallbackTitle = 'Irish visa decisions — Monthly report | Tracker';
+  if (!label) {
+    return { title: fallbackTitle, description: 'Monthly Irish visa decision counts from official files. Independent and unofficial.' };
+  }
+  const title = fitTitle([
+    `Irish visa decisions — ${label} | Monthly report`,
+    `Irish visa decisions — ${label} | Tracker`,
+    'Irish visa decisions — Monthly report | Tracker',
+  ]);
+  const descriptionCandidates = [];
+  if (total > 0) {
+    descriptionCandidates.push(
+      `Irish visa decisions published in ${label}: ${num(total)} dated decisions, ${num(approved)} approved and ${num(refused)} refused. Independent and unofficial.`,
+      `Irish visa decisions in ${label}: ${num(total)} dated decisions, ${num(approved)} approved and ${num(refused)} refused. Independent and unofficial.`,
+      `Irish visa decisions in ${label}: ${num(total)} dated decisions. Independent and unofficial.`,
+      `Irish visa decisions published in ${label}. Independent and unofficial.`,
+    );
+  } else {
+    descriptionCandidates.push(`Irish visa decisions published in ${label}. Independent and unofficial.`);
+  }
+  return { title, description: fitDescription(descriptionCandidates) };
+}
+
 function archivePage(report, months, latestMonth, freshness) {
   const route = `/monthly-report/${report.month}`;
-  const title = `Irish visa decisions — ${report.label} | Monthly report`;
-  const description = `Irish visa decisions published in ${report.label}: ${num(report.totals.total)} dated decisions, ${num(report.totals.approved)} approved and ${num(report.totals.refused)} refused. Independent and unofficial.`;
+  const { title, description } = monthlySeo(report);
   const html = `<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -613,8 +642,7 @@ ${monthlySchemaBlock(report, route, title, description)}
 }
 
 function injectLatest(shell, report, months, latestMonth, freshness) {
-  const title = `Irish visa decisions — ${report.label} | Monthly report`;
-  const description = `Irish visa decisions published in ${report.label}: ${num(report.totals.total)} dated decisions, ${num(report.totals.approved)} approved and ${num(report.totals.refused)} refused. Independent and unofficial.`;
+  const { title, description } = monthlySeo(report);
   let html = shell;
   // The shell is the previously built page, so it can already carry a trail.
   // Strip it before injecting: stacking one more Breadcrumb landmark on every
