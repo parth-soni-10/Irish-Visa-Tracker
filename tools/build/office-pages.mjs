@@ -26,6 +26,7 @@ import { refusalFigure } from './office-refusal.mjs';
 import { officeWaitingStateHTML } from './freshness-ui.mjs';
 import { breadcrumbNav } from './breadcrumbs.mjs';
 import { deriveOfficeHistory, officeFileKind, summarizeDecisions } from '../data/office-history.mjs';
+import { loadSearcherQueries, searcherWordingBlock } from './searcher-wording.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const SITE = SITE_ORIGIN;
@@ -836,6 +837,15 @@ function render(office) {
   const f = office.fallback;
   const pageTitle = officeTitle(office.slug, f.latest, f.decisions, f.refused);
   const seoDescription = officeDescription(office.slug, f.latest, f.decisions, f.approved, f.refused, f.checked);
+  const searcherSection = ['/dublin-visa-decisions', '/ankara-visa-decisions'].includes(office.route)
+    ? searcherWordingBlock({
+      route: office.route,
+      rows: loadSearcherQueries().rows,
+      count: f.decisions,
+      reportDate: f.latest,
+      checkedDate: f.checked,
+    })
+    : '';
   return `<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -898,7 +908,7 @@ ${schemaFor(office)}
     <!-- first-paint:end -->
 
     ${answerBlock(office)}
-
+${searcherSection ? `${searcherSection}\n` : ''}
     <p class="office-when"><a class="btn primary" href="/when-will-i-hear-${office.slug}">When will I hear from ${office.name}?</a> <span class="small-note">Official time, recorded history, four-week output and a date calculator.</span></p>
 
     <p class="small-note"><a href="/visa-list-dates.ics">Next list dates calendar (.ics)</a> — one all-day event per office with a known schedule; Beijing has no fixed date, so it has no event.</p>

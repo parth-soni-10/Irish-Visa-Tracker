@@ -25,6 +25,7 @@ import { stampInfo, stampMarkup, sitebarDateMarkup } from './site-chrome.mjs';
 import { buildLastmodMap, formatLastmodResult, updateSitemap } from './sitemap-lastmod.mjs';
 import { splitSitemap } from './sitemap-index.mjs';
 import { injectDailyRecent } from '../lib/daily-recent.mjs';
+import { injectSearcherWording } from './searcher-wording.mjs';
 import { writeFreshness } from '../data/freshness.mjs';
 import { versionAssets } from './version-assets.mjs';
 import { findBlockedInlineStyles, styleHashesInHeaders } from './csp-inline-styles.mjs';
@@ -39,6 +40,7 @@ import { injectOfficePages, injectHomeLatestReports, injectHomeOfficeCards, inje
 export { withSafeAreaViewport } from './deploy-assets.mjs';
 export { injectHomepageSeo, injectLiveSummary, injectNewestPublicationLine, injectStaticFreshness, newestPublicationLine, staticFreshnessBannerHTML } from './deploy-inject-base.mjs';
 export { injectDailyToday, injectHomeLatestReports, injectHomeOfficeCards, injectProcessingFallbacks, injectLatestReports, injectOfficeFreshness, injectOfficePages, statusFreshnessBlocks } from './deploy-inject.mjs';
+export { injectSearcherWording } from './searcher-wording.mjs';
 
 // Cloudflare Pages stopped injecting its Web Analytics beacon for this project
 // (the live HTML carried none and the field gate starved). The RUM site still
@@ -203,6 +205,8 @@ async function main() {
   // build did not emit.
   injectHomeLatestReports();
   injectHomeOfficeCards();
+  const searcherWording = injectSearcherWording({ assetsRootDir, distDir });
+  console.log(`Searcher wording: ${searcherWording.updated} page(s) updated.`);
 
   const monthly = await buildMonthlyPages({ assetsRootDir, distDir });
   console.log(`Monthly report: ${monthly.pages} pages, latest ${monthly.latestMonth}, ${monthly.months.length} archived month(s).`);
