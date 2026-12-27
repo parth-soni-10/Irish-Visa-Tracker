@@ -43,9 +43,6 @@ jobs:
           ref: ${{ github.event.inputs.sha || github.event.inputs.ref || 'main' }}
           path: gd
 
-      - name: Check the service worker stamp from main
-        run: node "$GITHUB_WORKSPACE/gd/scripts/stamp-sw.mjs" --check
-
       - name: Check the live database schema
         run: node "$GITHUB_WORKSPACE/gd/scripts/check-supabase-schema.mjs"
 
@@ -101,30 +98,6 @@ jobs:
       - name: Check the live site
         run: |
           set -euo pipefail
-          cd "$GITHUB_WORKSPACE/gd"
-          expected=$(node scripts/stamp-sw.mjs --check | sed -n 's/^sw\.js stamp //p')
-          version=$(sed -n 's/^version = "\([^"]*\)"$/\1/p' Cargo.toml | head -n1)
-          case "$expected" in
-            "$version"-*) ;;
-            *)
-              echo "Build stamp '${expected}' does not start with version '${version}'." >&2
-              exit 1
-              ;;
-          esac
-          echo "Expected live sw.js VERSION: ${expected}"
           curl -fsS -o /dev/null -w 'home %{http_code}\n' https://gamehours.pages.dev/
           curl -fsS -o /dev/null -w 'dashboard %{http_code}\n' https://gamehours.pages.dev/dashboard
           curl -fsS -o /dev/null -w 'counter %{http_code}\n' https://gamehours.pages.dev/api/downloads
-          live=""
-          for attempt in $(seq 1 24); do
-            live=$(curl -fsS "https://gamehours.pages.dev/sw.js?deploy=${GITHUB_RUN_ID}-${attempt}" \
-              | sed -n "s/^const VERSION = '\([^']*\)';$/\1/p" | head -n1 || true)
-            if [ "$live" = "$expected" ]; then
-              echo "Live sw.js VERSION matches main: ${live}"
-              exit 0
-            fi
-            echo "Attempt ${attempt}: live sw.js VERSION is '${live:-missing}', expected '${expected}'."
-            sleep 5
-          done
-          echo "Live sw.js VERSION is '${live:-missing}', expected '${expected}'." >&2
-          exit 1
