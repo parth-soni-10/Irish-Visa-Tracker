@@ -3,6 +3,7 @@ import path from 'path';
 import { distinctReports } from './report-entries.mjs';
 import { loadFreshness, longDate, checkedStamp, timeHTML, SNAPSHOT_OFFICES } from '../data/freshness.mjs';
 import { compactDate } from './office-seo.mjs';
+import { fitDescription, fitTitle } from './serp-fit.mjs';
 import { reportSource } from './report-sources.mjs';
 import { assetsRootDir, distDir } from './deploy-config.mjs';
 
@@ -464,37 +465,61 @@ export function injectStaticFreshness(options = {}) {
  * Between them they carry the newest New Delhi file, the real decision counts,
  * and the fixed report and checked dates, without inventing a rate.
  */
+export const HOMEPAGE_SEO_FALLBACK = {
+  title: 'Weekly Irish visa decisions by office | Tracker',
+  description: 'Official published Ireland visa data by office, with real counts, dates and the newest New Delhi file. Not an approval rate.',
+};
+
+/** Build the home snippet only from real New Delhi data. */
+export function homepageSeo(office, currentDate = '') {
+  const fallback = HOMEPAGE_SEO_FALLBACK;
+  const reportDate = String(office && office.report_date || '').slice(0, 10);
+  const decisions = Number(office && office.decisions) || 0;
+  const validDate = /^\d{4}-\d{2}-\d{2}$/.test(reportDate);
+  if (!validDate || !decisions) return { ...fallback, hasData: false };
+  const count = decisions.toLocaleString('en-IE');
+  const approvedCount = Number(office.approved) || 0;
+  const refusedCount = Number(office.refused) || 0;
+  const dateText = longDate(reportDate);
+  const checkedText = compactDate(currentDate);
+  const checkedClause = checkedText ? ` Checked ${checkedText}.` : '';
+  const title = fitTitle([
+    `Weekly Irish visa decisions: ${count} New Delhi, India`,
+    `Weekly Irish visa decisions: ${count} New Delhi`,
+    `Weekly Irish visa decisions: ${count}`,
+    'Weekly Irish visa decisions by office | Tracker',
+  ]);
+  const approvedText = approvedCount.toLocaleString('en-IE');
+  const refusedText = refusedCount.toLocaleString('en-IE');
+  const split = approvedCount > 0 || refusedCount > 0
+    ? `, ${approvedText} approved, ${refusedText} refused`
+    : '';
+  const description = fitDescription([
+    `Official published Ireland visa data by office. ${count} on ${dateText}${split}.${checkedClause} Not an approval rate.`,
+    `Official published Ireland visa data by office. ${count} on ${dateText}.${checkedClause} Not an approval rate.`,
+    `Official published Ireland visa data by office. ${count} decisions.${checkedClause} Not an approval rate.`,
+    'Official published Ireland visa data by office. Not an approval rate.',
+  ]);
+  return { title, description, hasData: true, reportDate, currentDate };
+}
+
 export function injectHomepageSeo(options = {}) {
   const assetsRoot = path.resolve(options.assetsRootDir || assetsRootDir);
   const dist = path.resolve(options.distDir || distDir);
   const pagePath = path.resolve(dist, 'index.html');
   if (!fs.existsSync(pagePath)) return;
-  const freshness = loadFreshness(assetsRoot);
+  let freshness = { bySlug: {}, offices: [] };
+  try {
+    freshness = loadFreshness(assetsRoot);
+  } catch {
+    freshness = { bySlug: {}, offices: [] };
+  }
   const office = freshness.bySlug['new-delhi'];
-  if (!office || !office.report_date) return;
-  const decisions = Number(office.decisions) || 0;
-  if (!decisions) return;
-
-  const reportDate = String(office.report_date).slice(0, 10);
-  const currentDate = String(freshness.as_of || freshness.generated_at || reportDate).slice(0, 10);
-  const count = decisions.toLocaleString('en-IE');
-  const approved = (Number(office.approved) || 0).toLocaleString('en-IE');
-  const refused = (Number(office.refused) || 0).toLocaleString('en-IE');
-  // The head queries ("Ireland visa decisions" and "Ireland visa decisions
-  // today") need the same answer in the snippet: the office, the number of
-  // published decisions and a current date. A fixed date never shares a meta
-  // field with the word "today", because the snippet guard treats that as a
-  // stale promise; the homepage description carries the fixed report and
-  // checked dates, the H1 and intro carry the today phrase, and the
-  // last-checked stamp carries the exact time.
-  const title = `Weekly Irish visa decisions: ${count} New Delhi, India`;
-  const description = `Official published Ireland visa data by office. ${count} on ${longDate(reportDate)}, ${approved} approved, ${refused} refused. Checked ${compactDate(currentDate)}. Not an approval rate.`;
-  const headline = 'See if your Irish visa decision is published';
-  const lede = `<strong>Ireland visa decisions today, ${longDate(currentDate)}.</strong> The <strong>Irish Visa Decision Tracker</strong> is an independent, unofficial record of Ireland visa decisions from <strong>six Irish visa offices</strong>, including the Embassy of Ireland in New Delhi. It carries approved and refused counts, Stamp 1G processing dates and employment-permit queues. Search any published application number.`;
-  const checked = checkedStamp(office.last_success_at) || checkedStamp(reportDate);
-  const freshnessLine = `<strong>Last checked:</strong> <time datetime="${escapeHtml(String(office.last_success_at || '').slice(0, 10))}">${escapeHtml(checked)}</time> &middot; <strong>New Delhi publishes each Tuesday and Thursday, around 11:00 IST.</strong> <a href="/status">All six offices</a>.`;
-  const indiaLine = `<strong>India:</strong> <a href="/new-delhi-visa-decisions">New Delhi Irish visa decisions</a> — latest official file ${longDate(reportDate)}, ${count} decisions.`;
-
+  const reportDate = String(office && office.report_date || '').slice(0, 10);
+  const currentDate = String(freshness.as_of || freshness.generated_at || reportDate || '').slice(0, 10);
+  const seo = homepageSeo(office, currentDate);
+  const title = seo.title;
+  const description = seo.description;
   let html = fs.readFileSync(pagePath, 'utf8');
   html = html.replace(/<title>[\s\S]*?<\/title>/i, `<title>${escapeHtml(title)}</title>`);
   html = replaceMetaContent(html, 'name="description"', description);
@@ -502,22 +527,30 @@ export function injectHomepageSeo(options = {}) {
   html = replaceMetaContent(html, 'property="og:description"', description);
   html = replaceMetaContent(html, 'name="twitter:title"', title);
   html = replaceMetaContent(html, 'name="twitter:description"', description);
-  html = html.replace(
-    /(<h1[^>]*data-home-headline[^>]*>)[\s\S]*?(<\/h1>)/i,
-    `$1${escapeHtml(headline)}$2`,
-  );
-  html = html.replace(
-    /(<p[^>]*data-home-lede[^>]*>)[\s\S]*?(<\/p>)/i,
-    `$1${lede}$2`,
-  );
-  html = html.replace(
-    /(<p[^>]*data-india-line[^>]*>)[\s\S]*?(<\/p>)/,
-    `$1${indiaLine}$2`,
-  );
-  html = html.replace(
-    /(<p[^>]*data-freshness-line[^>]*>)[\s\S]*?(<\/p>)/,
-    `$1${freshnessLine}$2`,
-  );
+  if (seo.hasData) {
+    const count = Number(office.decisions).toLocaleString('en-IE');
+    const headline = 'See if your Irish visa decision is published';
+    const lede = `<strong>Ireland visa decisions today, ${longDate(reportDate)}.</strong> The <strong>Irish Visa Decision Tracker</strong> is an independent, unofficial record of Ireland visa decisions from <strong>six Irish visa offices</strong>, including the Embassy of Ireland in New Delhi. It carries approved and refused counts, Stamp 1G processing dates and employment-permit queues. Search any published application number.`;
+    const checked = checkedStamp(office.last_success_at) || checkedStamp(reportDate);
+    const freshnessLine = `<strong>Last checked:</strong> <time datetime="${escapeHtml(String(office.last_success_at || '').slice(0, 10))}">${escapeHtml(checked)}</time> &middot; <strong>New Delhi publishes each Tuesday and Thursday, around 11:00 IST.</strong> <a href="/status">All six offices</a>.`;
+    const indiaLine = `<strong>India:</strong> <a href="/new-delhi-visa-decisions">New Delhi Irish visa decisions</a> — latest official file ${longDate(reportDate)}, ${count} decisions.`;
+    html = html.replace(
+      /(<h1[^>]*data-home-headline[^>]*>)[\s\S]*?(<\/h1>)/i,
+      `$1${escapeHtml(headline)}$2`,
+    );
+    html = html.replace(
+      /(<p[^>]*data-home-lede[^>]*>)[\s\S]*?(<\/p>)/i,
+      `$1${lede}$2`,
+    );
+    html = html.replace(
+      /(<p[^>]*data-india-line[^>]*>)[\s\S]*?(<\/p>)/,
+      `$1${indiaLine}$2`,
+    );
+    html = html.replace(
+      /(<p[^>]*data-freshness-line[^>]*>)[\s\S]*?(<\/p>)/,
+      `$1${freshnessLine}$2`,
+    );
+  }
   fs.writeFileSync(pagePath, html);
   console.log(`Homepage snippet: ${title}`);
 }

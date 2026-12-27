@@ -10,11 +10,11 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const read = (file) => readFile(path.join(ROOT, file), 'utf8');
 
 const TARGETS = [
-  { file: 'index.html', label: 'homepage', must: ['New Delhi', '23 December 2026'] },
-  { file: 'nigeria-visa-decisions.html', label: 'Nigeria', must: ['Abuja', '13 December 2026'] },
-  { file: 'ankara-visa-decisions.html', label: 'Ankara', must: ['Ankara', '20 December 2026'] },
-  { file: 'data-study.html', label: 'data study', must: ['approval rates', '26 December 2026'] },
-  { file: 'dublin-visa-decisions.html', label: 'Dublin', must: ['Dublin', '22 December 2026'] },
+  { file: '.pages-dist/index.html', key: 'index.html', label: 'homepage', must: ['New Delhi', '23 December 2026'] },
+  { file: '.pages-dist/nigeria-visa-decisions.html', key: 'nigeria-visa-decisions.html', label: 'Nigeria', must: ['Abuja', '13 December 2026'] },
+  { file: '.pages-dist/ankara-visa-decisions.html', key: 'ankara-visa-decisions.html', label: 'Ankara', must: ['Ankara', '20 December 2026'] },
+  { file: '.pages-dist/data-study.html', key: 'data-study.html', label: 'data study', must: ['approval rates', '26 December 2026'] },
+  { file: '.pages-dist/dublin-visa-decisions.html', key: 'dublin-visa-decisions.html', label: 'Dublin', must: ['Dublin', '22 December 2026'] },
 ];
 
 test('the pages with the weakest click rate state a real count, date and office', async () => {
@@ -34,7 +34,7 @@ test('the pages with the weakest click rate state a real count, date and office'
     const description = html.match(/<meta name="description" content="([^"]*)"/)?.[1] || '';
     assert.ok(title.length > 0 && title.length <= 60, `${target.label}: title is ${title.length} characters`);
     assert.ok(description.length > 0 && description.length <= 155, `${target.label}: description is ${description.length} characters`);
-    const count = Number(counts[target.file]).toLocaleString('en-IE');
+    const count = Number(counts[target.key]).toLocaleString('en-IE');
     assert.ok(title.includes(count), `${target.label}: title lacks the real count ${count}`);
     assert.ok(description.includes(count), `${target.label}: description lacks the real count ${count}`);
     for (const text of target.must) {

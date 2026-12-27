@@ -28,6 +28,7 @@ import { distinctReports } from './report-entries.mjs';
 import { HISTORY_START, buildVisaTracking, weekCell, weekLabel } from '../data/visa-tracking.mjs';
 import { OFFICE_SLUGS } from '../../shared/offices.js';
 import { loadDecisionPeriods, buildMyPlaceDataset, MIN_SAMPLE, INSUFFICIENT_MESSAGE } from '../data/decision-periods.mjs';
+import { fitDescription, fitTitle } from './serp-fit.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const SITE = SITE_ORIGIN;
@@ -262,9 +263,30 @@ function monthLabel(key) {
   return `${MONTHS[Number(month) - 1] || month} ${year}`;
 }
 
+export function decisionsIndexSeo(data, archives) {
+  const realDate = iso(data.freshness && (data.freshness.as_of || data.freshness.generated_at))
+    || (archives[0] ? archives[0].date : data.asOf || '');
+  const validDate = /^\d{4}-\d{2}-\d{2}$/.test(realDate);
+  const title = validDate
+    ? fitTitle([
+      `Ireland visa decisions by date — ${shortDate(realDate)} | Tracker`,
+      `Ireland visa decisions by date — ${shortDate(realDate).replace(/ \d{4}$/, '')} | Tracker`,
+      'Ireland visa decisions by date | Tracker',
+    ])
+    : 'Ireland visa decisions by date | Tracker';
+  const description = validDate
+    ? fitDescription([
+      `Ireland visa decisions for ${longDate(realDate)}: weekday archive with office counts, source reports and links to the latest decisions. Not an approval rate.`,
+      `Ireland visa decisions for ${longDate(realDate)}: weekday archive with office counts and source reports. Not an approval rate.`,
+      `Ireland visa decisions by date: weekday archive with office counts and source reports. Not an approval rate.`,
+    ])
+    : 'Ireland visa decisions by date: weekday archive with office counts and source reports. Not an approval rate.';
+  return { title, description, date: validDate ? realDate : '' };
+}
+
 function decisionsIndexPage(data, archives) {
-  const currentDate = iso(data.freshness && (data.freshness.as_of || data.freshness.generated_at))
-    || (archives[0] ? archives[0].date : data.asOf || EDITORIAL_DATE);
+  const seo = decisionsIndexSeo(data, archives);
+  const currentDate = seo.date || EDITORIAL_DATE;
   const checked = data.freshness
     ? (data.freshness.generated_at || (data.freshness.offices || []).map((office) => office.last_attempt_at).filter(Boolean).sort().pop() || '')
     : '';
@@ -300,8 +322,8 @@ function decisionsIndexPage(data, archives) {
     </section>`;
   return shell({
     route: '/decisions',
-    title: `Ireland visa decisions by date — ${shortDate(currentDate)} | Tracker`,
-    description: `Ireland visa decisions for ${longDate(currentDate)}: weekday archive with office counts, source reports and links to the latest decisions. Not an approval rate.`,
+    title: seo.title,
+    description: seo.description,
     body,
     jsonLd: {
       '@context': 'https://schema.org',
@@ -407,6 +429,27 @@ function irishVisaDecisionDates2026Page(data, archives) {
   });
 }
 
+export function dateArchiveSeo(archive) {
+  const date = iso(archive.date);
+  const validDate = /^\d{4}-\d{2}-\d{2}$/.test(date);
+  const title = validDate
+    ? fitTitle([
+      `Irish visa decisions — ${longDate(date)} | Tracker`,
+      `Irish visa decisions — ${shortDate(date)} | Tracker`,
+      'Irish visa decisions by date | Tracker',
+    ])
+    : 'Irish visa decisions by date | Tracker';
+  const description = validDate
+    ? fitDescription([
+      `${num(archive.total)} Irish visa decisions in official reports dated ${longDate(date)}: ${num(archive.approved)} approved and ${num(archive.refused)} refused.`,
+      `${num(archive.total)} Irish visa decisions in official reports dated ${longDate(date)}: ${num(archive.approved)} approved, ${num(archive.refused)} refused.`,
+      `${num(archive.total)} Irish visa decisions dated ${longDate(date)}.`,
+      `Irish visa decisions dated ${longDate(date)}.`,
+    ])
+    : 'Irish visa decisions by date from official reports.';
+  return { title, description };
+}
+
 function dateArchivePage(data, archive, archives) {
   const index = archives.findIndex((item) => item.date === archive.date);
   const newer = index > 0 ? archives[index - 1] : null;
@@ -463,10 +506,11 @@ function dateArchivePage(data, archive, archives) {
       </p>
       <p class="page-nav"><a href="/irish-visa-decisions-today">Newest file from every office</a> &middot; <a href="/reports">Official report archive</a> &middot; <a href="/monthly-report">Monthly report</a> &middot; <a href="/">All pages</a></p>
     </section>`;
+  const seo = dateArchiveSeo(archive);
   return shell({
     route: `/decisions/${archive.date}`,
-    title: `Irish visa decisions — ${longDate(archive.date)} | Tracker`,
-    description: `${num(archive.total)} Irish visa decisions in official reports dated ${longDate(archive.date)}: ${num(archive.approved)} approved and ${num(archive.refused)} refused.`,
+    title: seo.title,
+    description: seo.description,
     body,
     robots: DATE_PAGE_ROBOTS,
     jsonLd: {
@@ -908,13 +952,56 @@ const shortDate = (value) => {
   return year && monthName && day ? `${Number(day)} ${monthName.slice(0, 3)} ${year}` : '';
 };
 
-const COUNTRY_PAGES = [
+export const COUNTRY_PAGES = [
   { file: 'india-visa-decisions.html', route: '/india-visa-decisions', country: 'India', office: 'new-delhi', officeName: 'New Delhi', officeRoute: '/new-delhi-visa-decisions', coverage: 'India, Bangladesh, Nepal and Sri Lanka', coverageCount: 4, note: 'New Delhi publishes a cumulative file. The file records outcomes, not reasons or passport return.' },
   { file: 'bangladesh-visa-decisions.html', route: '/bangladesh-visa-decisions', country: 'Bangladesh', h1: 'New Delhi visa decisions for Bangladesh', office: 'new-delhi', officeName: 'New Delhi', officeRoute: '/new-delhi-visa-decisions', coverage: 'India, Bangladesh, Nepal and Sri Lanka', coverageCount: 4, officeFramed: true, note: 'New Delhi publishes a cumulative file. The file records outcomes, not reasons or passport return.' },
   { file: 'nepal-visa-decisions.html', route: '/nepal-visa-decisions', country: 'Nepal', h1: 'New Delhi visa decisions for Nepal', office: 'new-delhi', officeName: 'New Delhi', officeRoute: '/new-delhi-visa-decisions', coverage: 'India, Bangladesh, Nepal and Sri Lanka', coverageCount: 4, officeFramed: true, note: 'New Delhi publishes a cumulative file. The file records outcomes, not reasons or passport return.' },
   { file: 'sri-lanka-visa-decisions.html', route: '/sri-lanka-visa-decisions', country: 'Sri Lanka', h1: 'New Delhi visa decisions for Sri Lanka', office: 'new-delhi', officeName: 'New Delhi', officeRoute: '/new-delhi-visa-decisions', coverage: 'India, Bangladesh, Nepal and Sri Lanka', coverageCount: 4, officeFramed: true, note: 'New Delhi publishes a cumulative file. The file records outcomes, not reasons or passport return.' },
   { file: 'nigeria-visa-decisions.html', route: '/nigeria-visa-decisions', country: 'Nigeria', office: 'abuja', officeName: 'Abuja', officeRoute: '/abuja-visa-decisions', coverage: 'Nigeria, Ghana, Côte d’Ivoire and Senegal', coverageCount: 4, note: 'Abuja publishes weekly decision reports. The file records outcomes, not nationality.' },
 ];
+
+export function countrySeo(config, office = {}) {
+  const decisions = Number(office.decisions) || 0;
+  const date = iso(office.report_date);
+  const validDate = /^\d{4}-\d{2}-\d{2}$/.test(date);
+  const countText = decisions.toLocaleString('en-IE');
+  const dayWithYear = validDate ? shortDate(date) : '';
+  const dayOnly = dayWithYear.replace(/ \d{4}$/, '');
+  const titleCandidates = [];
+  if (decisions > 0 && validDate) {
+    titleCandidates.push(
+      `${config.country} Irish visa decisions: ${countText} ${config.officeName}, ${dayWithYear}`,
+      `${config.country} Irish visa decisions: ${countText} ${config.officeName}, ${dayOnly}`,
+      `${config.country} Irish visa decisions: ${countText} ${config.officeName}`,
+      `${config.country} Irish visa decisions: ${countText}`,
+    );
+  }
+  titleCandidates.push(
+    `${config.country} Irish visa decisions: ${config.officeName} office`,
+    `${config.country} Irish visa decisions: ${config.officeName}`,
+    `${config.country} Irish visa decisions`,
+  );
+  const title = fitTitle(titleCandidates);
+  const article = /^[aeiou]/i.test(config.country) ? 'an' : 'a';
+  const descriptionCandidates = [];
+  if (decisions > 0 && validDate) {
+    const dateText = longDate(date);
+    descriptionCandidates.push(
+      `${config.country} uses the ${config.officeName} office: ${countText} decisions in the ${dateText} file. No count by nationality. Not ${article} ${config.country} count. Not an approval rate.`,
+      `${config.country} uses ${config.officeName} office: ${countText} decisions in the ${dateText} file. No count by nationality. Not ${article} ${config.country} count. Not an approval rate.`,
+      `${config.country} uses the ${config.officeName} office: ${countText} decisions, ${dateText}. No count by nationality. Not ${article} ${config.country} count. Not an approval rate.`,
+      `${config.country} uses the ${config.officeName} office: ${countText} decisions. No count by nationality. Not ${article} ${config.country} count. Not an approval rate.`,
+      `${config.country} uses ${config.officeName} office: ${countText} decisions, ${dateText}. No count by nationality. Not an approval rate.`,
+    );
+  }
+  descriptionCandidates.push(
+    `${config.country} uses the ${config.officeName} office. No count by nationality. Not ${article} ${config.country} count. Not an approval rate.`,
+    `${config.country} uses ${config.officeName} office. No count by nationality. Not an approval rate.`,
+    `${config.country} uses the ${config.officeName} office. Not an approval rate.`,
+  );
+  const description = fitDescription(descriptionCandidates);
+  return { title, description };
+}
 
 function countryDecisionPage(config, data) {
   const office = data.bySlug.get(config.office) || {};
@@ -930,15 +1017,11 @@ function countryDecisionPage(config, data) {
   // country count. The title and description name the office whose figure the
   // files actually publish, with its real date and count.
   const countText = decisions.toLocaleString('en-IE');
-  const dayWithYear = shortDate(date);
-  const dayOnly = dayWithYear.replace(/ \d{4}$/, '');
-  const fullTitle = `${config.country} Irish visa decisions: ${countText} ${config.officeName}, ${dayWithYear}`;
-  const shortTitle = `${config.country} Irish visa decisions: ${countText} ${config.officeName}, ${dayOnly}`;
-  const title = fullTitle.length <= 60 ? fullTitle : shortTitle;
   const heading = config.h1 || `${config.country} visa decisions`;
   const countryArticle = /^[aeiou]/i.test(config.country) ? 'an' : 'a';
-  const description = `${config.country} uses the ${config.officeName} office: ${countText} decisions in the ${longDate(date)} file. ` +
-    `No count by nationality. Not ${countryArticle} ${config.country} count. Not an approval rate.`;
+  const seo = countrySeo(config, office);
+  const title = seo.title;
+  const description = seo.description;
   const scope = config.officeFramed
     ? `    <p class="country-office-scope">This page is about the ${esc(config.officeName)} office, which serves ${esc(config.country)}. It is not a count of applicants from ${esc(config.country)}.</p>\n`
     : '';
@@ -1030,6 +1113,33 @@ function southAfricaPage() {
   } });
 }
 
+export function approvalListSeo(office = {}) {
+  const decisions = Number(office.decisions) || 0;
+  const date = iso(office.report_date);
+  const validDate = /^\d{4}-\d{2}-\d{2}$/.test(date);
+  const countText = decisions.toLocaleString('en-IE');
+  const titleCandidates = [];
+  if (decisions > 0 && validDate) {
+    const dayWithYear = shortDate(date);
+    titleCandidates.push(
+      `Irish visa approval list: ${countText} New Delhi, ${dayWithYear}`,
+      `Irish visa approval list: ${countText} New Delhi, ${dayWithYear.replace(/ \d{4}$/, '')}`,
+      `Irish visa approval list: ${countText} New Delhi`,
+    );
+  }
+  titleCandidates.push('Irish visa approval list: New Delhi office', 'Irish visa approval list | Tracker');
+  const descriptionCandidates = [];
+  if (decisions > 0 && validDate) {
+    descriptionCandidates.push(
+      `The latest New Delhi file has ${countText} published decisions, including approvals and refusals. It is not an approval rate.`,
+      `The latest New Delhi file has ${countText} published decisions, including approvals and refusals. Not an approval rate.`,
+      `New Delhi's latest file has ${countText} published decisions. Not an approval rate.`,
+    );
+  }
+  descriptionCandidates.push('Published New Delhi decisions, including approvals and refusals. Not an approval rate.');
+  return { title: fitTitle(titleCandidates), description: fitDescription(descriptionCandidates) };
+}
+
 function approvalListPage(data) {
   const office = data.bySlug.get('new-delhi') || {};
   const decisions = Number(office.decisions) || 0;
@@ -1037,8 +1147,9 @@ function approvalListPage(data) {
   const refused = Number(office.refused) || 0;
   const date = iso(office.report_date);
   const route = '/approval-list';
-  const title = `Irish visa approval list: ${decisions.toLocaleString('en-IE')} New Delhi, ${shortDate(date)}`;
-  const description = `The latest New Delhi file has ${decisions.toLocaleString('en-IE')} published decisions, including approvals and refusals. It is not an approval rate.`;
+  const seo = approvalListSeo(office);
+  const title = seo.title;
+  const description = seo.description;
   const body = `    <!-- first-paint:start -->
     <h1>Irish visa approval list</h1>
     <p class="page-meta">Published decisions only &bull; Not an approval rate &bull; Not legal advice</p>
@@ -1253,7 +1364,7 @@ function howToReadPage(data) {
   const route = '/how-to-read-irish-visa-decision-list';
   return shell({
     route,
-    title: 'How to read an Irish visa decision list: columns, dates and codes',
+    title: 'How to read an Irish visa decision list | Tracker',
     description: 'What the columns and dates in an Irish visa decision list mean, why a missing number is not a refusal, and how to check a row against the official source.',
     body,
     jsonLd: {
@@ -1597,7 +1708,7 @@ ${storedPeriodRows(periods)}
   const route = '/my-place';
   return shell({
     route,
-    title: 'My Place: Irish Visa Decisions by Office and Period | Tracker',
+    title: 'Irish Visa Decisions by Office and Period | Tracker',
     description: 'Historic Irish visa decision counts by office and date, week or month from stored official files. No application dates are stored; not advice.',
     body,
     jsonLd: {
