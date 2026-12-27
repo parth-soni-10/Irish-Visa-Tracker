@@ -29,6 +29,7 @@ import { HISTORY_START, buildVisaTracking, weekCell, weekLabel } from '../data/v
 import { OFFICE_SLUGS } from '../../shared/offices.js';
 import { loadDecisionPeriods, buildMyPlaceDataset, MIN_SAMPLE, INSUFFICIENT_MESSAGE } from '../data/decision-periods.mjs';
 import { fitDescription, fitTitle } from './serp-fit.mjs';
+import { loadSearcherQueries, searcherWordingBlock } from './searcher-wording.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const SITE = SITE_ORIGIN;
@@ -1064,6 +1065,15 @@ function countryDecisionPage(config, data) {
   const scope = config.officeFramed
     ? `    <p class="country-office-scope">This page is about the ${esc(config.officeName)} office, which serves ${esc(config.country)}. It is not a count of applicants from ${esc(config.country)}.</p>\n`
     : '';
+  const searcher = config.route === '/nigeria-visa-decisions'
+    ? searcherWordingBlock({
+      route: config.route,
+      rows: loadSearcherQueries().rows,
+      count: decisions,
+      reportDate: date,
+      checkedDate: iso(checkedAt),
+    })
+    : '';
   const body = `    <!-- first-paint:start -->
     <h1>${esc(heading)}</h1>
     <p class="page-meta">Published decisions only &bull; Not an approval rate &bull; Not legal advice</p>
@@ -1073,7 +1083,7 @@ ${scope}    <section class="page-answer page-answer-top">
       <p>This is not an approval rate or a promise of an outcome.</p>
       <p class="answer-links"><a href="${config.officeRoute}">${esc(config.officeName)} office page — latest file and counts</a> <a href="/approval-list">What an approval list means</a></p>
     </section>
-    <section>
+${searcher ? `${searcher}\n` : ''}    <section>
       <h2>What the data does and does not say</h2>
       <p>The published files do not record nationality. They do not say how many people from ${esc(config.country)} were approved or refused.</p>
       <p>Applications from ${esc(config.country)} are handled by the ${esc(config.officeName)} office. The latest ${esc(config.officeName)} file is dated ${longDate(date)} and has ${decisions.toLocaleString('en-IE')} decisions. That is the office's count, not ${countryArticle} ${esc(config.country)} count.</p>
