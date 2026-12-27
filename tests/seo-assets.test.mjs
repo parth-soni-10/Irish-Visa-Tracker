@@ -179,52 +179,59 @@ test('the recency guard reads the date formats the site emits', () => {
   }
 });
 
-test('the homepage snippet leads with the newest New Delhi file', () => {
-  // The head queries ask for the office, the decision count and the newest
-  // published date. The title and the opening of the description say those
-  // first, without the old "Ireland visa tracker" filler, and stay inside the
-  // length a result snippet can show. Read the count and date from the same
-  // manifest the build reads, so a new official file does not look like a
-  // regression.
+test('the homepage title and description answer the decision queries', () => {
+  // The three decision queries need plain words for weekly Irish visa
+  // decisions, per office, from official published data. The title and
+  // description keep the real New Delhi counts and fixed dates, stay inside
+  // the length a result snippet can show, and keep the not-an-approval-rate
+  // note. Read the data from the same manifest the build reads, so a new
+  // official file does not look like a regression.
   const manifest = JSON.parse(fs.readFileSync('data/data_manifest.json', 'utf8'));
   const newDelhi = manifest.offices.find((office) => office.slug === 'new-delhi');
   assert.ok(newDelhi, 'data_manifest.json must contain New Delhi');
-  const count = Number(newDelhi.decisions).toLocaleString('en-IE');
+  const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  const compact = (iso) => {
+    const [year, month, day] = String(iso).slice(0, 10).split('-');
+    return `${Number(day)} ${months[Number(month) - 1]} ${year}`;
+  };
   const longDate = new Intl.DateTimeFormat('en-IE', {
     day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC',
   }).format(new Date(`${newDelhi.report_date}T00:00:00Z`));
-  const shortDate = new Intl.DateTimeFormat('en-IE', {
-    day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC',
-  }).format(new Date(`${newDelhi.report_date}T00:00:00Z`));
-  const freshness = JSON.parse(fs.readFileSync('data/freshness.json', 'utf8'));
+  const count = Number(newDelhi.decisions).toLocaleString('en-IE');
   const approved = Number(newDelhi.approved).toLocaleString('en-IE');
   const refused = Number(newDelhi.refused).toLocaleString('en-IE');
+  const freshness = JSON.parse(fs.readFileSync('data/freshness.json', 'utf8'));
   const currentDate = String(freshness.as_of || freshness.generated_at).slice(0, 10);
-  const longCurrent = new Intl.DateTimeFormat('en-IE', {
-    day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC',
-  }).format(new Date(`${currentDate}T00:00:00Z`));
   const html = fs.readFileSync('.pages-dist/index.html', 'utf8');
   const title = (html.match(/<title>([\s\S]*?)<\/title>/i) || [])[1];
   const description = (html.match(/<meta name="description" content="([^"]*)"/i) || [])[1];
-  assert.equal(title, `Ireland visa decisions: ${count} New Delhi, ${shortDate}`);
-  assert.match(description, new RegExp(`^Ireland visa decisions: ${count} New Delhi decisions on ${longDate} — ${approved} approved, ${refused} refused\\. Checked ${longCurrent}\\.`));
-  assert.match(description, /Not an approval rate/);
+  assert.ok(title, 'homepage needs a title');
+  assert.ok(description, 'homepage needs a description');
+  assert.equal(title, `Weekly Irish visa decisions: ${count} New Delhi, India`);
+  assert.equal(description, `Official published Ireland visa data by office. ${count} on ${longDate}, ${approved} approved, ${refused} refused. Checked ${compact(currentDate)}. Not an approval rate.`);
+  assert.match(title, /^Weekly Irish visa decisions:/);
+  assert.match(title, /New Delhi, India$/);
+  assert.match(description, /^Official published Ireland visa data by office\./);
+  assert.match(description, /Not an approval rate\./);
   assert.match(html, /<h1 data-home-headline>See if your Irish visa decision is published<\/h1>/);
   assert.match(html, /<p class="static-lede" data-home-lede>[\s\S]*Ireland visa decisions today, \d{1,2} [A-Z][a-z]+ \d{4}\.[\s\S]*Ireland visa decisions from/);
   assert.ok(title.length <= 60, `title is ${title.length} chars`);
   assert.ok(description.length <= 155, `description is ${description.length} chars`);
 });
 
-test('the homepage snippet names the newest file date and count', () => {
-  // The title promises "Today". A calendar date in the description is fixed at
-  // build time, so it disagrees with that promise within days and the snippet
-  // reads stale on the very query it targets. The proof has to be a cadence
-  // claim, which stays true however long the result sits in an index, and the
-  // decision count stays as the substance behind it.
+test('the homepage snippet keeps real counts, office names and fixed dates', () => {
+  // The snippet carries fixed publication and checked dates, so it must not
+  // also promise "today" or "this week"; that would read stale as soon as the
+  // index serves the page a day later. The real counts, office names and
+  // dates stay as the substance behind the query wording.
   const html = fs.readFileSync('.pages-dist/index.html', 'utf8');
+  const title = (html.match(/<title>([\s\S]*?)<\/title>/i) || [])[1];
   const description = (html.match(/<meta name="description" content="([^"]*)"/i) || [])[1];
-  assert.match(description, /Ireland visa decisions: [\d,]+ New Delhi decisions on \d{1,2} [A-Z][a-z]+ \d{4} — [\d,]+ approved, [\d,]+ refused\. Checked \d{1,2} [A-Z][a-z]+ \d{4}\./);
+  assert.match(title, /^Weekly Irish visa decisions: [\d,]+ New Delhi, India$/);
+  assert.match(description, /^Official published Ireland visa data by office\. [\d,]+ on \d{1,2} [A-Z][a-z]+ \d{4}, [\d,]+ approved, [\d,]+ refused\. Checked \d{1,2} [A-Z][a-z]{2} \d{4}\. Not an approval rate\.$/);
   assert.match(description, /Not an approval rate\./);
+  assert.doesNotMatch(title, /\b(today|this week)\b/i);
+  assert.doesNotMatch(description, /\b(today|this week)\b/i);
   assert.doesNotMatch(description, /checked every weekday/);
   assert.doesNotMatch(description, /\b\d{4}-\d{2}-\d{2}\b/);
   // The body line under the "Today" title must not date the build either: it

@@ -457,12 +457,12 @@ export function injectStaticFreshness(options = {}) {
 }
 
 /**
- * Homepage search snippet. "ireland visa decisions today" is the query with
- * the most impressions and it currently lands on `/`, so the snippet has to
- * state the newest official file date and its decision count; a generic
- * "search all 6 offices" title gives a searcher nothing to click. The same
- * figures are also the India-first entry point, because New Delhi is the file
- * that query is about.
+ * Homepage search snippet. The decision queries ("visa decisions ireland",
+ * "irish visa decision" and "visa decisions ireland india") land on `/` with
+ * few clicks, so the title and description say what the page answers in plain
+ * words: weekly Irish visa decisions, by office, from official published data.
+ * Between them they carry the newest New Delhi file, the real decision counts,
+ * and the fixed report and checked dates, without inventing a rate.
  */
 export function injectHomepageSeo(options = {}) {
   const assetsRoot = path.resolve(options.assetsRootDir || assetsRootDir);
@@ -484,10 +484,11 @@ export function injectHomepageSeo(options = {}) {
   // today") need the same answer in the snippet: the office, the number of
   // published decisions and a current date. A fixed date never shares a meta
   // field with the word "today", because the snippet guard treats that as a
-  // stale promise; the homepage title carries the date, the H1 and intro carry
-  // the today phrase, and the last-checked stamp carries the exact time.
-  const title = `Ireland visa decisions: ${count} New Delhi, ${compactDate(reportDate)}`;
-  const description = `Ireland visa decisions: ${count} New Delhi decisions on ${longDate(reportDate)} — ${approved} approved, ${refused} refused. Checked ${longDate(currentDate)}. Not an approval rate.`;
+  // stale promise; the homepage description carries the fixed report and
+  // checked dates, the H1 and intro carry the today phrase, and the
+  // last-checked stamp carries the exact time.
+  const title = `Weekly Irish visa decisions: ${count} New Delhi, India`;
+  const description = `Official published Ireland visa data by office. ${count} on ${longDate(reportDate)}, ${approved} approved, ${refused} refused. Checked ${compactDate(currentDate)}. Not an approval rate.`;
   const headline = 'See if your Irish visa decision is published';
   const lede = `<strong>Ireland visa decisions today, ${longDate(currentDate)}.</strong> The <strong>Irish Visa Decision Tracker</strong> is an independent, unofficial record of Ireland visa decisions from <strong>six Irish visa offices</strong>, including the Embassy of Ireland in New Delhi. It carries approved and refused counts, Stamp 1G processing dates and employment-permit queues. Search any published application number.`;
   const checked = checkedStamp(office.last_success_at) || checkedStamp(reportDate);
