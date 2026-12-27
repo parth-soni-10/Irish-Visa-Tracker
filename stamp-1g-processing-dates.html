@@ -181,11 +181,20 @@
     <section id="renewal-planner-section">
       <h2>When should I submit my renewal?</h2>
       <p>
-        ISD works in date order and publishes the date it has reached for each stamp. Under the
-        standard rule, if you apply before your IRP expires you may remain on your existing
-        conditions for up to 12 weeks (84 days) after expiry. Use the planner to see the current
-        queue, the latest sensible submission date, and the end of that grace period.
+        ISD works in date order and publishes the date it has reached for each stamp. The
+        estimate below applies ISD's 12-week renewal rule to the newest real queue dates the
+        site holds. The form then checks your own IRP expiry against the latest queue snapshot.
       </p>
+      <!-- renewal-helper:start -->
+      <div id="renewal-helper" class="callout renewal-helper" data-renewal-helper>
+        <p class="renewal-helper-kicker">Estimate from the 12-week rule — not an official date</p>
+        <p class="renewal-helper-date">Estimated submit-by date: <strong><time datetime="2027-02-23">23 February 2027</time></strong></p>
+        <p class="renewal-helper-basis">Stamp 1G queue date <strong>16 October 2026</strong> (checked 26 December 2026) gives 8 January 2027; permit Renewals queue date <strong>1 December 2026</strong> (checked 27 December 2026) gives 23 February 2027. Add 12 weeks (84 days). Newest real check: <strong>27 December 2026</strong>.</p>
+        <p class="renewal-helper-rule"><strong>ISD rule:</strong> You can apply to renew your IRP <strong>up to 12 weeks before its expiry date</strong>, and if you apply before it expires your existing permission can continue for <strong>up to 12 weeks after expiry</strong>. Source: <a href="https://www.irishimmigration.ie/registering-your-immigration-permission/how-to-renew-your-current-permission/renewing-your-registration-permission-if-you-live-in-the-republic-of-ireland/">ISD — Renewing your registration permission</a>; <a href="https://www.irishimmigration.ie/information-on-online-renewal-timelines">ISD — Online renewal timelines</a>.</p>
+        <p class="renewal-helper-source"><strong>Source gap:</strong> the ISD renewal page answered HTTP 403 at the latest automatic check (27 December 2026), so the live page could not be read. The site last really saw the page on <strong>26 December 2026</strong> (Stamp 1G read); the full queue snapshot is from 14 December 2026.</p>
+        <p class="small-note">This is an estimate from the stated rule, not an official ISD date or deadline. Not immigration advice; not an approval rate.</p>
+      </div>
+      <!-- renewal-helper:end -->
       <form id="renewal-planner-form" class="estimator-form">
         <div class="est-field"><label for="planner-stamp">Stamp category</label>
           <select id="planner-stamp"><option value="">Loading…</option></select></div>
