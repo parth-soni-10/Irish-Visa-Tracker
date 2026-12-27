@@ -269,7 +269,8 @@ test('a failing source line names the readable office file and the blocked 1G at
   assert.match(officeLine, /waiting for the next official file/);
   assert.match(officeLine, /20261223_NDVO_Visa_Decisions\.ods/);
 
-  const rows = JSON.parse(fs.readFileSync(new URL('../data/stamp_1g.json', import.meta.url), 'utf8'));
+  // Keep the date check stable as the live Stamp 1G file grows.
+  const rows = [{ run_date: '2026-12-15', category: '1G', processing_date: '2026-10-01' }];
   const stampLine = formatStaleStamp1G(rows, now, { attempt: stampAttempt });
   assert.match(stampLine, /Stamp 1G: last verified 2026-12-15, 11 day\(s\) without a verified observation/);
   assert.match(stampLine, /last attempt 2026-12-25T22:46:11\.031Z: skipped/);
