@@ -5,11 +5,12 @@ import { fileURLToPath } from 'node:url';
 import { test } from 'node:test';
 
 import { longDate } from '../tools/data/freshness.mjs';
-import { compactDate } from '../tools/build/office-seo.mjs';
+import { COUNTRY_PAGES, countrySeo } from '../tools/build/growth-pages.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const read = (file) => fs.readFileSync(path.join(ROOT, file), 'utf8');
 const manifest = JSON.parse(read('data/data_manifest.json'));
+const freshness = JSON.parse(read('data/freshness.json'));
 
 const PAGES = [
   { file: 'india-visa-decisions.html', country: 'India', office: 'new-delhi', officeName: 'New Delhi' },
@@ -68,24 +69,32 @@ test('the five country pages say no count by nationality and keep the office fig
     const decisions = Number(office.decisions).toLocaleString('en-IE');
     const date = longDate(office.report_date);
     const article = /^[aeiou]/i.test(page.country) ? 'an' : 'a';
-    const day = compactDate(office.report_date);
-    const dayOnly = day.replace(/ \d{4}$/, '');
-    const fullTitle = `${page.country} Irish visa decisions: ${decisions} ${page.officeName}, ${day}`;
-    const expectedTitle = fullTitle.length <= 60
-      ? fullTitle
-      : `${page.country} Irish visa decisions: ${decisions} ${page.officeName}, ${dayOnly}`;
+    const config = COUNTRY_PAGES.find((entry) => entry.file === page.file);
+    assert.ok(config, `${page.file}: missing country config`);
+    const fresh = freshness.offices.find((item) => item.slug === page.office);
+    const checkedAt = fresh && (fresh.last_attempt_at || fresh.last_success_at || fresh.checked_at);
+    const expected = countrySeo(config, office, { checkedAt });
 
-    assert.equal(title, expectedTitle, page.file);
+    assert.equal(title, expected.title, page.file);
+    assert.equal(description, expected.description, page.file);
     assert.ok(title.length <= 60, `${page.file}: title is ${title.length} characters`);
     assert.ok(title.includes(decisions), `${page.file}: title lacks the office count`);
     assert.ok(title.includes(page.officeName), `${page.file}: title lacks the office name`);
-
-    assert.match(description, /No count by nationality\./, page.file);
-    assert.ok(description.includes(`${page.country} uses the ${page.officeName} office:`), page.file);
-    assert.ok(description.includes(`${decisions} decisions in the ${date} file`), page.file);
     assert.match(description, /Not an approval rate\./, page.file);
-    assert.ok(description.includes(`Not ${article} ${page.country} count`), page.file);
-    assert.ok(description.length <= 160, `${page.file}: description is ${description.length} characters`);
+    assert.ok(description.length <= 155, `${page.file}: description is ${description.length} characters`);
+
+    if (page.file === 'nigeria-visa-decisions.html') {
+      assert.match(title, /^Weekly Nigeria Irish visa decisions:/, page.file);
+      assert.match(description, /applicants in Nigeria/, page.file);
+      assert.match(description, /Abuja office/, page.file);
+      assert.ok(description.includes(`${decisions} in the ${date} file`), page.file);
+      assert.match(description, /Checked \d{1,2} [A-Z][a-z]{2} \d{4}\./, page.file);
+    } else {
+      assert.match(description, /No count by nationality\./, page.file);
+      assert.ok(description.includes(`${page.country} uses the ${page.officeName} office:`), page.file);
+      assert.ok(description.includes(`${decisions} decisions in the ${date} file`), page.file);
+      assert.ok(description.includes(`Not ${article} ${page.country} count`), page.file);
+    }
 
     assert.match(html, /<h2>What the data does and does not say<\/h2>/, page.file);
     assert.match(html, /The published files do not record nationality\./, page.file);
