@@ -4,10 +4,10 @@
    and is not deployed with the site. */
 .coverage-pill {
   display: inline-block;
-  padding: 2px 7px;
-  border: 1px solid var(--border);
-  border-radius: 999px;
-  font-size: 11px;
+  padding: var(--s33) var(--s56);
+  border: var(--b2) solid var(--border);
+  border-radius: var(--r17);
+  font-size: var(--t25);
   font-weight: 700;
   white-space: normal;
 }
@@ -19,12 +19,12 @@
 .coverage-json {
   max-height: 260px;
   overflow: auto;
-  padding: 12px;
-  border: 1px solid var(--border);
+  padding: var(--s16);
+  border: var(--b2) solid var(--border);
   border-radius: var(--r-control);
-  background: var(--bp-paper-2, #f8fafc);
+  background: var(--bp-paper-2, var(--c104));
   color: var(--ink);
-  font: 12px/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font: var(--t27)/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }

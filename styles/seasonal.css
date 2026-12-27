@@ -3,22 +3,22 @@
 .seasonal-index {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-  gap: 16px;
-  margin: 24px 0;
+  gap: var(--s21);
+  margin: var(--s29) 0;
 }
 .seasonal-card {
-  padding: 20px;
-  border: 1px solid var(--bp-rule);
-  border-radius: 8px;
+  padding: var(--s27);
+  border: var(--b2) solid var(--bp-rule);
+  border-radius: var(--r16);
   background: var(--bp-paper);
   display: flex;
   flex-direction: column;
 }
-.seasonal-card h2 { margin: 0 0 8px; font-size: 18px; }
+.seasonal-card h2 { margin: 0 0 var(--s60); font-size: var(--t35); }
 .seasonal-card h2 a { color: var(--bp-ink); text-decoration: none; }
 .seasonal-card h2 a:hover { text-decoration: underline; }
-.seasonal-meta { margin: 0 0 8px; color: var(--bp-muted); font-size: 13px; font-family: var(--bp-font-mono); }
-.seasonal-card > p:not(.seasonal-meta) { margin: 0 0 16px; flex: 1; font-size: 14px; color: var(--bp-ink-soft); }
+.seasonal-meta { margin: 0 0 var(--s60); color: var(--bp-muted); font-size: var(--t29); font-family: var(--bp-font-mono); }
+.seasonal-card > p:not(.seasonal-meta) { margin: 0 0 var(--s21); flex: 1; font-size: var(--t31); color: var(--bp-ink-soft); }
 .seasonal-cta { align-self: flex-start; font-weight: 600; text-decoration: none; color: var(--bp-accent); }
 .seasonal-cta:hover { text-decoration: underline; }
 

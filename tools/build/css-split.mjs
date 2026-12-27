@@ -135,6 +135,11 @@ function assemble(units) {
 const STATE_CLASSES = /\.(?:active|is-[\w-]+|has-[\w-]+|open|opened|closed|on|off|show|shown|visible|hidden|selected|current|loading|loaded|error|success|warn|stale|empty|rippling|expanded|collapsed|disabled|pressed|checked)\b/g;
 const ATTRIBUTE_SELECTOR = /\[[^\]]*\]/g;
 const PSEUDO = /::?[\w-]+(?:\([^)]*\))?/g;
+// Rules that cannot paint first-screen content are safe to fetch after load
+// with the rest of the deferred sheet: print-only rules, and panels that stay
+// closed until the visitor opens the sitebar menu/preferences.
+const DEFERRED_CONTEXT = /^@media\s+print\b/i;
+const CLOSED_PANEL = /\.(?:sitebar-more|sitebar-menu|sitebar-prefs)-panel\b/;
 
 function matchesAny(part, docs) {
   try {
@@ -182,7 +187,11 @@ export function splitCssForFirstPaint(css, documents) {
   const critical = [];
   const deferred = [];
   for (const unit of units) {
-    if (unit.always || unit.selector === undefined) critical.push(unit);
+    const printOnly = unit.contexts.some((context) => DEFERRED_CONTEXT.test(context));
+    const parts = unit.selector ? unit.selector.split(',').map((part) => part.trim()).filter(Boolean) : [];
+    const closedPanel = parts.length > 0 && parts.every((part) => CLOSED_PANEL.test(part));
+    if (printOnly || closedPanel) deferred.push(unit);
+    else if (unit.always || unit.selector === undefined) critical.push(unit);
     else if (selectorMatches(unit.selector, docs, cache)) critical.push(unit);
     else deferred.push(unit);
   }

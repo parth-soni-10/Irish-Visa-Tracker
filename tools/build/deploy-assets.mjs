@@ -351,12 +351,43 @@ export function bundleContentPageScripts() {
   return { pages, bytes: Buffer.byteLength(bundle) };
 }
 
+export const DESIGN_TOKENS_FILE = 'styles/design-tokens.css';
+
+// Every page imports the reusable token sheet before its own styles. Index/visa
+// bundle it with their other stylesheets; content pages inline it with the
+// shared sheets; office pages keep this one external link before their inline
+// first-paint CSS so their 70 KiB inline budget is unchanged.
+export function injectDesignTokenStylesheet() {
+  const tag = `<link rel="stylesheet" href="/${DESIGN_TOKENS_FILE}">`;
+  let pages = 0;
+  const walk = (dir) => {
+    for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+      const full = path.join(dir, entry.name);
+      if (entry.isDirectory()) { walk(full); continue; }
+      if (!entry.name.endsWith('.html')) continue;
+      const html = fs.readFileSync(full, 'utf8');
+      if (!/<\/head>/i.test(html)) continue;
+      if (html.includes(`href="/${DESIGN_TOKENS_FILE}"`) || html.includes('href="/styles/index-bundle.css')) continue;
+      const linkRe = /<link\b[^>]*\brel="stylesheet"[^>]*>/i;
+      const next = linkRe.test(html)
+        ? html.replace(linkRe, (match) => `${tag}\n    ${match}`)
+        : html.replace(/<\/head>/i, `  ${tag}\n</head>`);
+      if (next !== html) {
+        fs.writeFileSync(full, next);
+        pages += 1;
+      }
+    }
+  };
+  walk(distDir);
+  return pages;
+}
+
 // The shared sheets are served raw and also inlined into content pages. Minify
 // the built copies once, before versioning and inlining, so both the external
 // file and the inline text lose the comments and whitespace. Source files stay
 // readable for review; the CSS checker and token registry still read those.
 export function minifySharedStylesheets() {
-  for (const rel of ['pages.css', 'site-chrome.css', 'styles/blueprint.css']) {
+  for (const rel of [DESIGN_TOKENS_FILE, 'pages.css', 'site-chrome.css', 'styles/blueprint.css']) {
     const file = path.resolve(distDir, rel);
     if (!fs.existsSync(file)) continue;
     const css = fs.readFileSync(file, 'utf8');
@@ -525,7 +556,7 @@ export function inlineOfficePageStyles() {
 
 export function inlineContentPageStyles() {
   const sheets = new Map();
-  for (const name of ['pages.css', 'site-chrome.css', 'styles/blueprint.css']) {
+  for (const name of [DESIGN_TOKENS_FILE, 'pages.css', 'site-chrome.css', 'styles/blueprint.css']) {
     const file = path.resolve(distDir, name);
     if (fs.existsSync(file)) sheets.set(name, fs.readFileSync(file, 'utf8'));
   }
