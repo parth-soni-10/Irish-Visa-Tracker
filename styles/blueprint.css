@@ -249,7 +249,10 @@ select {
 .mono,
 .num,
 td.num,
-time {
+time,
+.status-card strong,
+.freshness-chip,
+.office-freshness {
   font-variant-numeric: tabular-nums;
 }
 .visually-hidden {
@@ -5544,6 +5547,18 @@ html[data-theme='dark'] #visa-dash .results-table time {
   to { opacity: 1; transform: none; }
 }
 .bp-reveal { animation: bp-reveal-in var(--bp-motion-reveal) var(--bp-ease-out) both; }
+@media (prefers-reduced-motion: no-preference) {
+  .bp-reveal .office-directory-list > li,
+  .bp-reveal .landing-guides > * { animation: bp-reveal-in 200ms var(--bp-ease-out) both; }
+  .bp-reveal .office-directory-list > li:nth-child(2),
+  .bp-reveal .landing-guides > *:nth-child(2) { animation-delay: 25ms; }
+  .bp-reveal .office-directory-list > li:nth-child(3),
+  .bp-reveal .landing-guides > *:nth-child(3) { animation-delay: 50ms; }
+  .bp-reveal .office-directory-list > li:nth-child(4),
+  .bp-reveal .landing-guides > *:nth-child(4) { animation-delay: 75ms; }
+  .bp-reveal .office-directory-list > li:nth-child(n+5),
+  .bp-reveal .landing-guides > *:nth-child(n+5) { animation-delay: 100ms; }
+}
 
 /* Soft hover and press states. Existing hover colours stay; the change eases
    and a press settles 1px. .tracker-card keeps its transition: none. */

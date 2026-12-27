@@ -3165,10 +3165,27 @@
   max-width: 1080px;
   margin: 0 auto 18px;
   padding: 0;
+  position: relative;
   border-bottom: 1px solid var(--border);
   overflow-x: auto;
   scrollbar-width: none;
 }
+#visa-dash .navpills::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  height: 2px;
+  width: var(--tab-w, 0px);
+  border-radius: 1px;
+  background: var(--green);
+  pointer-events: none;
+  opacity: 0;
+  transform: translateX(var(--tab-x, 0px));
+  transition: transform 180ms cubic-bezier(.2, .7, .3, 1), width 180ms cubic-bezier(.2, .7, .3, 1);
+}
+#visa-dash .navpills[data-sliding-tab]::after { opacity: 1; }
+#visa-dash .navpills[data-sliding-tab] .navpill.active { border-bottom-color: transparent; }
 #visa-dash .navpills::-webkit-scrollbar { display: none; }
 #visa-dash .navpill {
   flex: 0 0 auto;
@@ -3203,6 +3220,24 @@
   transform: none;
 }
 #visa-dash .navpill.rippling { animation: none; }
+
+@keyframes ui-confirm-pulse {
+  0%, 100% { transform: scale(1); }
+  45% { transform: scale(1.06); }
+}
+#visa-dash .lookup-result-btn.is-confirmed { animation: ui-confirm-pulse 180ms ease-out !important; }
+
+@keyframes ui-error-shake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-3px); }
+  75% { transform: translateX(3px); }
+}
+#visa-dash #home-search.is-error-shake { animation: ui-error-shake 180ms ease-out; }
+@media (prefers-reduced-motion: reduce) {
+  #visa-dash .navpills::after { transition: none; }
+  #visa-dash .lookup-result-btn.is-confirmed,
+  #visa-dash #home-search.is-error-shake { animation: none !important; }
+}
 
 /* Search tab: one search panel, then a definition-style freshness table. */
 #visa-dash .home-lookup {

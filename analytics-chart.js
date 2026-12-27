@@ -31,6 +31,7 @@
   var NS = 'http://www.w3.org/2000/svg';
   var observers = typeof WeakMap === 'function' ? new WeakMap() : null;
   var sessions = [];
+  var tipSeen = false, tipTimer = null, tipPending = 0;
 
   function reduced() {
     return !!(global.matchMedia && global.matchMedia('(prefers-reduced-motion: reduce)').matches);
@@ -296,14 +297,23 @@
       return clamp(Math.round(rel / step), 0, data.length - 1);
     }
 
+    function showPointer(index) {
+      tipPending = index;
+      if (tipSeen) return show(index);
+      tipTimer = tipTimer || global.setTimeout(function () {
+        tipTimer = null; tipSeen = true; show(tipPending);
+      }, 350);
+    }
     plot.addEventListener('pointermove', function (e) {
-      show(indexAt(e.clientX));
+      showPointer(indexAt(e.clientX));
     });
     plot.addEventListener('pointerdown', function (e) {
+      global.clearTimeout(tipTimer); tipTimer = null; tipSeen = true;
       show(indexAt(e.clientX));
       el.focus({ preventScroll: true });
     });
     plot.addEventListener('pointerleave', function () {
+      global.clearTimeout(tipTimer); tipTimer = null;
       if (doc.activeElement !== el) hide();
     });
 
@@ -315,10 +325,11 @@
       else if (e.key === 'End') { show(data.length - 1); }
       else if (e.key === 'Escape') { hide(); }
       else return;
+      tipSeen = true;
       e.preventDefault();
       show(state.at);
     });
-    el.addEventListener('focus', function () { show(state.at); });
+    el.addEventListener('focus', function () { tipSeen = true; show(state.at); });
     el.addEventListener('blur', function () { hide(); });
     live.textContent = 'Latest · ' + pointLabel(data[data.length - 1]) + ': ' +
       format(data[data.length - 1].value);

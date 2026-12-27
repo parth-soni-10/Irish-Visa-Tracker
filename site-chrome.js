@@ -55,19 +55,24 @@
     if (meta) meta.setAttribute('content', dark ? '#0b1220' : '#ffffff');
     var buttons = document.querySelectorAll('[data-theme-toggle]');
     for (var i = 0; i < buttons.length; i++) {
-      buttons[i].setAttribute('aria-pressed', dark ? 'true' : 'false');
+      var button = buttons[i];
+      button.setAttribute('aria-pressed', dark ? 'true' : 'false');
       // Keep the current visible label (Light/Dark) in the accessible name so
       // voice-control users can refer to the button by what they see.
-      buttons[i].setAttribute('aria-label', dark
+      button.setAttribute('aria-label', dark
         ? 'Dark theme. Switch to light theme.'
         : 'Light theme. Switch to dark theme.');
-      var label = buttons[i].querySelector('[data-theme-label]');
+      var label = button.querySelector('[data-theme-label]');
       if (label) label.textContent = dark ? 'Dark' : 'Light';
       // The icon matches the current theme: a sun in light mode, a moon in dark.
-      var sun = buttons[i].querySelector('.sitebar-pref-icon-sun');
-      var moon = buttons[i].querySelector('.sitebar-pref-icon-moon');
+      var sun = button.querySelector('.sitebar-pref-icon-sun');
+      var moon = button.querySelector('.sitebar-pref-icon-moon');
       if (sun) sun.toggleAttribute('hidden', dark);
       if (moon) moon.toggleAttribute('hidden', !dark);
+      if (notify) {
+        var shown = dark ? moon : sun;
+        if (shown && !matchMedia('(prefers-reduced-motion: reduce)').matches) shown.animate([{opacity:0,filter:'blur(3px)'},{opacity:1,filter:'blur(0)'}],{duration:160,easing:'ease-out'});
+      }
     }
     if (notify) {
       document.dispatchEvent(new CustomEvent('visa:themechange', { detail: { theme: dark ? 'dark' : 'light' } }));
@@ -84,11 +89,17 @@
       buttons[i].addEventListener('click', function () {
         var next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
         try { localStorage.setItem(THEME_KEY, next); } catch (error) { /* private mode */ }
-        applyTheme(next, true);
+        if (!matchMedia || matchMedia('(prefers-reduced-motion: reduce)').matches || !document.startViewTransition) { applyTheme(next, true); return; }
+        var rect = this.getBoundingClientRect(), x = rect.left + rect.width / 2, y = rect.top + rect.height / 2, root = document.documentElement;
+        try {
+          var tr = document.startViewTransition(function () { applyTheme(next, true); });
+          tr.ready.then(function () { root.animate({ clipPath: ['circle(0 at ' + x + 'px ' + y + 'px)', 'circle(' + Math.hypot(innerWidth, innerHeight) + 'px at ' + x + 'px ' + y + 'px)'] }, { duration: 220, easing: 'ease-out', pseudoElement: '::view-transition-new(root)' }); }).catch(function () {});
+        } catch (error) { applyTheme(next, true); }
       });
     }
   }
 
+  document.documentElement.classList.add('ui');
   initTheme();
 
   // Print styles replace the site chrome with the page itself. The timestamp
