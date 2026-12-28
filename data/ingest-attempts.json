@@ -16,10 +16,10 @@
       "details": null
     },
     "stamp-1g": {
-      "id": "92e8c1a2-c8f3-40a4-8536-59eea8556338",
+      "id": "b77689c1-6539-45ec-9c10-95773276c190",
       "stream": "stamp-1g",
       "office": null,
-      "attempted_at": "2026-12-28T18:10:01.436Z",
+      "attempted_at": "2026-12-28T20:59:01.590Z",
       "source_url": "https://www.irishimmigration.ie/registering-your-immigration-permission/how-to-renew-your-current-permission/renewing-your-registration-permission-if-you-live-in-the-republic-of-ireland/",
       "artifact_sha256": null,
       "parser_version": null,
