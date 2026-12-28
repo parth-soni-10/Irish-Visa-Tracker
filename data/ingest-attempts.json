@@ -16,15 +16,15 @@
       "details": null
     },
     "stamp-1g": {
-      "id": "2bb896a7-9ce0-43ff-8a86-0e5feae02c31",
+      "id": "b77689c1-6539-45ec-9c10-95773276c190",
       "stream": "stamp-1g",
       "office": null,
-      "attempted_at": "2026-12-28T10:56:55.443Z",
+      "attempted_at": "2026-12-28T20:59:01.590Z",
       "source_url": "https://www.irishimmigration.ie/registering-your-immigration-permission/how-to-renew-your-current-permission/renewing-your-registration-permission-if-you-live-in-the-republic-of-ireland/",
       "artifact_sha256": null,
       "parser_version": null,
       "outcome": "skipped",
-      "reason": "the live page answered HTTP 403 Cloudflare challenge and the Internet Archive has no capture of it. Nothing was written; check the page manually: https://www.irishimmigration.ie/registering-your-immigration-permission/how-to-renew-your-current-permission/renewing-your-registration-permission-if-you-live-in-the-republic-of-ireland/ (2 consecutive day(s) without a verified read)",
+      "reason": "the live page answered HTTP 403 Cloudflare challenge; the Internet Archive's Save Page Now job spn2-a2a1a26b37a4a6595e02b92436930298382b719c failed (error:no-request; The target server blocks access to https://www.irishimmigration.ie/registering-your-immigration-permission/how-to-renew-your-current-permission/renewing-your-registration-permission-if-you-live-in-the-republic-of-ireland/. (HTTP status=403)). Nothing was written; check the page manually: https://www.irishimmigration.ie/registering-your-immigration-permission/how-to-renew-your-current-permission/renewing-your-registration-permission-if-you-live-in-the-republic-of-ireland/ (2 consecutive day(s) without a verified read)",
       "actor": "parth-soni-10",
       "run_url": null,
       "report_date": null,
@@ -48,10 +48,10 @@
   },
   "offices": {
     "embassy-ingest:new-delhi": {
-      "id": "cb3f363d-050c-4731-bdb7-34f8c8ac055e",
+      "id": "7316d82b-cf91-48aa-b9fa-94a001bf94cc",
       "stream": "embassy-ingest",
       "office": "new-delhi",
-      "attempted_at": "2026-12-28T08:48:30.477Z",
+      "attempted_at": "2026-12-28T17:10:32.599Z",
       "source_url": "https://www.ireland.ie/5470/20261223_NDVO_Visa_Decisions.ods",
       "artifact_sha256": null,
       "parser_version": null,
@@ -67,10 +67,10 @@
       }
     },
     "embassy-ingest:beijing": {
-      "id": "962fc562-641f-4b0d-b88a-0fa1e7594c52",
+      "id": "f291acc3-5494-4b9d-82bd-6cdc372483e4",
       "stream": "embassy-ingest",
       "office": "beijing",
-      "attempted_at": "2026-12-28T08:48:30.484Z",
+      "attempted_at": "2026-12-28T17:10:32.606Z",
       "source_url": "https://www.ireland.ie/5480/Visa_decision_list_01_Jan_2026_to_26_Dec_2026.ods",
       "artifact_sha256": null,
       "parser_version": null,
@@ -86,10 +86,10 @@
       }
     },
     "embassy-ingest:abu-dhabi": {
-      "id": "5216efff-fc71-4c3d-8e7b-f97680d8c1af",
+      "id": "66478c0d-13ca-4736-87a5-541247ba0935",
       "stream": "embassy-ingest",
       "office": "abu-dhabi",
-      "attempted_at": "2026-12-28T08:48:30.489Z",
+      "attempted_at": "2026-12-28T17:10:32.611Z",
       "source_url": "https://www.ireland.ie/5471/21_Dec_2026_to_24_Dec_2026.pdf",
       "artifact_sha256": null,
       "parser_version": null,
@@ -105,10 +105,10 @@
       }
     },
     "embassy-ingest:abuja": {
-      "id": "8bea706e-c76e-425d-bfe7-b11c65be34aa",
+      "id": "69fe0568-1ce1-496c-b6bd-a2bbe92a918b",
       "stream": "embassy-ingest",
       "office": "abuja",
-      "attempted_at": "2026-12-28T08:48:30.493Z",
+      "attempted_at": "2026-12-28T17:10:32.615Z",
       "source_url": "https://www.ireland.ie/5455/Abuja_Visa_Decisions_07_December_to_13_December_2026.pdf",
       "artifact_sha256": null,
       "parser_version": null,
@@ -124,10 +124,10 @@
       }
     },
     "embassy-ingest:ankara": {
-      "id": "6efe1f44-1088-4598-8af6-228248a8b6a1",
+      "id": "49f327e6-0e47-4fba-9b4e-a4d5f5132d8c",
       "stream": "embassy-ingest",
       "office": "ankara",
-      "attempted_at": "2026-12-28T08:48:30.498Z",
+      "attempted_at": "2026-12-28T17:10:32.621Z",
       "source_url": "https://www.ireland.ie/5472/Ankara_Visa_Decisions_12_December_2026_to_20_December_2026.pdf",
       "artifact_sha256": null,
       "parser_version": null,
@@ -143,15 +143,15 @@
       }
     },
     "embassy-ingest:dublin": {
-      "id": "0ed62cc2-31a4-497a-b05a-2f0bb67a3490",
+      "id": "fd48e14d-5d48-48a0-9b95-3093e41a66b6",
       "stream": "embassy-ingest",
       "office": "dublin",
-      "attempted_at": "2026-12-28T08:48:30.502Z",
+      "attempted_at": "2026-12-28T17:10:32.625Z",
       "source_url": "https://www.irishimmigration.ie/visa-decisions/",
       "artifact_sha256": null,
       "parser_version": null,
       "outcome": "source_unavailable",
-      "reason": "HTTP 403 for https://www.irishimmigration.ie/visa-decisions/?_cb=1798447601100; headless browser: HTTP 403 Cloudflare challenge for https://www.irishimmigration.ie/visa-decisions/ (cf-mitigated: challenge); the challenge did not clear in 90s.; ZenRows: ZenRows HTTP 401 AUTH003: The apikey sent in your request is not valid. Please retry by adding a valid apikey along with your request.; the Internet Archive has no capture of the page; Save Page Now also failed: Save Page Now job spn2-e695f379b5ef1ed10c1116358744d1c2407e0e1a failed (error:no-request; The target server blocks access to https://www.irishimmigration.ie/visa-decisions/. (HTTP status=403)).",
+      "reason": "HTTP 403 for https://www.irishimmigration.ie/visa-decisions/?_cb=1798477712999; headless browser: HTTP 403 Cloudflare challenge for https://www.irishimmigration.ie/visa-decisions/ (cf-mitigated: challenge); the challenge did not clear in 90s.; ZenRows: ZenRows HTTP 401 AUTH003: The apikey sent in your request is not valid. Please retry by adding a valid apikey along with your request.; the Internet Archive has no capture of the page; Save Page Now also failed: Save Page Now job spn2-e695f379b5ef1ed10c1116358744d1c2407e0e1a failed (error:no-request; The target server blocks access to https://www.irishimmigration.ie/visa-decisions/. (HTTP status=403)).",
       "actor": "parth-soni-10",
       "run_url": null,
       "report_date": "2026-12-22",
