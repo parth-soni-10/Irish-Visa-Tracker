@@ -48,10 +48,10 @@
   },
   "offices": {
     "embassy-ingest:new-delhi": {
-      "id": "cb3f363d-050c-4731-bdb7-34f8c8ac055e",
+      "id": "a0fc3942-45d2-4381-bf0e-e4890ea37880",
       "stream": "embassy-ingest",
       "office": "new-delhi",
-      "attempted_at": "2026-12-28T08:48:30.477Z",
+      "attempted_at": "2026-12-28T17:16:23.606Z",
       "source_url": "https://www.ireland.ie/5470/20261223_NDVO_Visa_Decisions.ods",
       "artifact_sha256": null,
       "parser_version": null,
@@ -67,10 +67,10 @@
       }
     },
     "embassy-ingest:beijing": {
-      "id": "962fc562-641f-4b0d-b88a-0fa1e7594c52",
+      "id": "fe0c246e-4fda-4e91-968e-57cf411211c8",
       "stream": "embassy-ingest",
       "office": "beijing",
-      "attempted_at": "2026-12-28T08:48:30.484Z",
+      "attempted_at": "2026-12-28T17:16:23.614Z",
       "source_url": "https://www.ireland.ie/5480/Visa_decision_list_01_Jan_2026_to_26_Dec_2026.ods",
       "artifact_sha256": null,
       "parser_version": null,
@@ -86,10 +86,10 @@
       }
     },
     "embassy-ingest:abu-dhabi": {
-      "id": "5216efff-fc71-4c3d-8e7b-f97680d8c1af",
+      "id": "4ecefaf2-53c8-49ea-b8c7-936d1ccb8960",
       "stream": "embassy-ingest",
       "office": "abu-dhabi",
-      "attempted_at": "2026-12-28T08:48:30.489Z",
+      "attempted_at": "2026-12-28T17:16:23.619Z",
       "source_url": "https://www.ireland.ie/5471/21_Dec_2026_to_24_Dec_2026.pdf",
       "artifact_sha256": null,
       "parser_version": null,
@@ -105,10 +105,10 @@
       }
     },
     "embassy-ingest:abuja": {
-      "id": "8bea706e-c76e-425d-bfe7-b11c65be34aa",
+      "id": "5696555e-21a5-4c79-8e69-6856e01835cd",
       "stream": "embassy-ingest",
       "office": "abuja",
-      "attempted_at": "2026-12-28T08:48:30.493Z",
+      "attempted_at": "2026-12-28T17:16:23.623Z",
       "source_url": "https://www.ireland.ie/5455/Abuja_Visa_Decisions_07_December_to_13_December_2026.pdf",
       "artifact_sha256": null,
       "parser_version": null,
@@ -124,10 +124,10 @@
       }
     },
     "embassy-ingest:ankara": {
-      "id": "6efe1f44-1088-4598-8af6-228248a8b6a1",
+      "id": "75f736fa-caf6-4b18-bfdf-078c9bb7a05f",
       "stream": "embassy-ingest",
       "office": "ankara",
-      "attempted_at": "2026-12-28T08:48:30.498Z",
+      "attempted_at": "2026-12-28T17:16:23.628Z",
       "source_url": "https://www.ireland.ie/5472/Ankara_Visa_Decisions_12_December_2026_to_20_December_2026.pdf",
       "artifact_sha256": null,
       "parser_version": null,
@@ -143,15 +143,15 @@
       }
     },
     "embassy-ingest:dublin": {
-      "id": "0ed62cc2-31a4-497a-b05a-2f0bb67a3490",
+      "id": "b3ab4d30-68e5-456e-8373-998c2f765c68",
       "stream": "embassy-ingest",
       "office": "dublin",
-      "attempted_at": "2026-12-28T08:48:30.502Z",
+      "attempted_at": "2026-12-28T17:16:23.632Z",
       "source_url": "https://www.irishimmigration.ie/visa-decisions/",
       "artifact_sha256": null,
       "parser_version": null,
       "outcome": "source_unavailable",
-      "reason": "HTTP 403 for https://www.irishimmigration.ie/visa-decisions/?_cb=1798447601100; headless browser: HTTP 403 Cloudflare challenge for https://www.irishimmigration.ie/visa-decisions/ (cf-mitigated: challenge); the challenge did not clear in 90s.; ZenRows: ZenRows HTTP 401 AUTH003: The apikey sent in your request is not valid. Please retry by adding a valid apikey along with your request.; the Internet Archive has no capture of the page; Save Page Now also failed: Save Page Now job spn2-e695f379b5ef1ed10c1116358744d1c2407e0e1a failed (error:no-request; The target server blocks access to https://www.irishimmigration.ie/visa-decisions/. (HTTP status=403)).",
+      "reason": "HTTP 403 for https://www.irishimmigration.ie/visa-decisions/?_cb=1798478070252; headless browser: HTTP 403 Cloudflare challenge for https://www.irishimmigration.ie/visa-decisions/ (cf-mitigated: challenge); the challenge did not clear in 90s.; ZenRows: ZenRows HTTP 401 AUTH003: The apikey sent in your request is not valid. Please retry by adding a valid apikey along with your request.; the Internet Archive has no capture of the page; Save Page Now also failed: Save Page Now job spn2-e695f379b5ef1ed10c1116358744d1c2407e0e1a failed (error:no-request; The target server blocks access to https://www.irishimmigration.ie/visa-decisions/. (HTTP status=403)).",
       "actor": "parth-soni-10",
       "run_url": null,
       "report_date": "2026-12-22",
