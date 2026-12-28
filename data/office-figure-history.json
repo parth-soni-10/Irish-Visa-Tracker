@@ -768,6 +768,54 @@
       "decisions": 47925,
       "approved": 39982,
       "refused": 7943
+    },
+    {
+      "date": "2026-12-28",
+      "office": "abu-dhabi",
+      "report_date": "2026-12-24",
+      "decisions": 213,
+      "approved": 151,
+      "refused": 62
+    },
+    {
+      "date": "2026-12-28",
+      "office": "abuja",
+      "report_date": "2026-12-13",
+      "decisions": 261,
+      "approved": 105,
+      "refused": 156
+    },
+    {
+      "date": "2026-12-28",
+      "office": "ankara",
+      "report_date": "2026-12-20",
+      "decisions": 135,
+      "approved": 123,
+      "refused": 12
+    },
+    {
+      "date": "2026-12-28",
+      "office": "beijing",
+      "report_date": "2026-12-26",
+      "decisions": 15556,
+      "approved": 12915,
+      "refused": 2641
+    },
+    {
+      "date": "2026-12-28",
+      "office": "dublin",
+      "report_date": "2026-12-22",
+      "decisions": 5805,
+      "approved": 3629,
+      "refused": 2176
+    },
+    {
+      "date": "2026-12-28",
+      "office": "new-delhi",
+      "report_date": "2026-12-23",
+      "decisions": 47925,
+      "approved": 39982,
+      "refused": 7943
     }
   ]
 }
