@@ -25,6 +25,7 @@ import { stampInfo, stampMarkup, sitebarDateMarkup } from './site-chrome.mjs';
 import { buildLastmodMap, formatLastmodResult, updateSitemap } from './sitemap-lastmod.mjs';
 import { splitSitemap } from './sitemap-index.mjs';
 import { injectDailyRecent } from '../lib/daily-recent.mjs';
+import { injectAnalyticsTag } from './analytics-tag.mjs';
 import { injectSearcherWording } from './searcher-wording.mjs';
 import { writeFreshness } from '../data/freshness.mjs';
 import { versionAssets } from './version-assets.mjs';
@@ -380,6 +381,9 @@ function paginateDailySummaries({ distDir }) {
     fs.writeFileSync(pagePath, paginatedHtml);
   }
 }
+
+  const analyticsTag = injectAnalyticsTag({ dir: distDir });
+  console.log(`GA4 tag: ${analyticsTag.injected} page(s) injected, ${analyticsTag.present} already present, ${analyticsTag.skipped} skipped.`);
 
   const sharedStamp = injectSharedStamp({ assetsRootDir, distDir });
   console.log(`Shared stamp: ${sharedStamp.pages} served page(s), ${sharedStamp.report || 'no report date'} / checked ${sharedStamp.checked || 'not yet checked'}.`);
