@@ -18,10 +18,19 @@ test('the CSP keeps the script and connect origins on a short allowlist', () => 
   assert.deepEqual(csp.get('object-src'), ["'none'"]);
   assert.deepEqual(csp.get('frame-ancestors'), ["'none'"]);
   const scripts = csp.get('script-src') || [];
-  const allowed = new Set(["'self'", 'https://cdn.jsdelivr.net', 'https://static.cloudflareinsights.com']);
+  const allowed = new Set([
+    "'self'",
+    'https://cdn.jsdelivr.net',
+    'https://static.cloudflareinsights.com',
+    'https://www.googletagmanager.com',
+    "'sha256-0LIjmkmk9c0D837QIaQ4sWtQmLZ4YOolhC9NYwu99co='",
+  ]);
   for (const source of scripts) assert.ok(allowed.has(source), `unexpected script-src origin ${source}`);
   assert.ok(!scripts.includes("'unsafe-inline'"));
   assert.ok(!scripts.includes("'unsafe-eval'"));
+  const connect = csp.get('connect-src') || [];
+  assert.ok(connect.includes('https://www.google-analytics.com'));
+  assert.ok(connect.includes('https://region1.google-analytics.com'));
   assert.deepEqual(csp.get('report-uri'), ['/api/csp-report']);
 });
 

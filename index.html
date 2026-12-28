@@ -92,9 +92,7 @@
   ]
 }
 </script>
-<!-- Website icons. The tab icon is the app's own "approved" mark and the
-     apple-touch-icon is the same mark at 180px, full-bleed because iOS applies
-     its own mask. Both are same-origin, which is all img-src 'self' needs. -->
+<!-- Website icons (same-origin SVG and 180px touch icon). -->
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
     <link rel="stylesheet" href="analytics-chart.css" data-deferred />
@@ -379,8 +377,7 @@
     <script src="/scripts/office-pins.js" defer></script>
     <script src="/scripts/index.js" defer></script>
   <script src="/site-chrome.js" defer></script>
-  <!-- One explicit state model for the tab, alert-permission and freshness
-       flows. Both files only read what scripts/index.js already writes. -->
+  <!-- Shared state model for the tab, alerts and freshness flows. -->
   <script src="/scripts/state-machine.js" defer data-deferred></script>
   <script src="/scripts/app-machines.js" defer data-deferred></script>
 </body>

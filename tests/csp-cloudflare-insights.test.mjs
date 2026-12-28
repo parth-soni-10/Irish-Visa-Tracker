@@ -22,6 +22,6 @@ test('router CSP allows the Cloudflare Insights RUM endpoint', () => {
   const router = read('functions/_lib/core/_router-shared.js');
   assert.match(
     router,
-    /connect-src 'self' https:\/\/fcm\.googleapis\.com https:\/\/cloudflareinsights\.com;/
+    /connect-src 'self' https:\/\/fcm\.googleapis\.com https:\/\/cloudflareinsights\.com https:\/\/www\.google-analytics\.com https:\/\/region1\.google-analytics\.com;/
   );
 });

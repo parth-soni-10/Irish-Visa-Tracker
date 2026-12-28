@@ -223,14 +223,14 @@ export function setStaticCache(headers) {
 /** The one CSP both the Pages Function and its tests read. */
 export function contentSecurityPolicy() {
   return "default-src 'self'; " +
-    "script-src 'self' https://cdn.jsdelivr.net https://static.cloudflareinsights.com; " +
+    "script-src 'self' https://cdn.jsdelivr.net https://static.cloudflareinsights.com https://www.googletagmanager.com 'sha256-0LIjmkmk9c0D837QIaQ4sWtQmLZ4YOolhC9NYwu99co='; " +
     "script-src-attr 'none'; " +
     "style-src 'self'; " +
     "style-src-attr 'unsafe-inline'; " +
     "style-src-elem 'self'" + INLINE_STYLE_SHA256S.map((hash) => ` '${hash}'`).join("") + "; " +
     "font-src 'self' data:; " +
     "img-src 'self' data: https:; " +
-    "connect-src 'self' https://fcm.googleapis.com https://cloudflareinsights.com; " +
+    "connect-src 'self' https://fcm.googleapis.com https://cloudflareinsights.com https://www.google-analytics.com https://region1.google-analytics.com; " +
     "frame-ancestors 'none'; " +
     "base-uri 'self'; " +
     "form-action 'self' https://visa.vfsglobal.com; " +
