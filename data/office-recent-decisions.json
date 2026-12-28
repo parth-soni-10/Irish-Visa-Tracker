@@ -1,8 +1,13 @@
 {
   "offices": {
     "new-delhi": {
-      "total": 47992,
+      "total": 47993,
       "rows": [
+        [
+          "2026-12-28",
+          "NO_FILE_2026-12-28",
+          "Embassy is closed today for St Stephen's Day"
+        ],
         [
           "2026-12-27",
           "NO_FILE_2026-12-27",
@@ -497,11 +502,6 @@
           "2026-12-23",
           "87242722",
           "Approved"
-        ],
-        [
-          "2026-12-23",
-          "87234232",
-          "Refused"
         ]
       ]
     },
