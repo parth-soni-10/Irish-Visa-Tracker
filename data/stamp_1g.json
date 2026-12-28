@@ -5083,5 +5083,55 @@
     "lag_weeks": 5.29,
     "carried_forward": true,
     "estimate_from": "2026-12-15"
+  },
+  {
+    "run_date": "2026-12-28",
+    "category": "1G",
+    "run_time": "08:31:30",
+    "processing_date": "2026-10-16",
+    "lag_days": 73,
+    "lag_weeks": 10.43,
+    "carried_forward": true,
+    "estimate_from": "2026-12-26"
+  },
+  {
+    "run_date": "2026-12-28",
+    "category": "1, 1H",
+    "run_time": "08:31:30",
+    "processing_date": "2026-10-15",
+    "lag_days": 74,
+    "lag_weeks": 10.57,
+    "carried_forward": true,
+    "estimate_from": "2026-12-15"
+  },
+  {
+    "run_date": "2026-12-28",
+    "category": "2, 2A, 1A",
+    "run_time": "08:31:30",
+    "processing_date": "2026-10-15",
+    "lag_days": 74,
+    "lag_weeks": 10.57,
+    "carried_forward": true,
+    "estimate_from": "2026-12-15"
+  },
+  {
+    "run_date": "2026-12-28",
+    "category": "4",
+    "run_time": "08:31:30",
+    "processing_date": "2026-10-29",
+    "lag_days": 60,
+    "lag_weeks": 8.57,
+    "carried_forward": true,
+    "estimate_from": "2026-12-15"
+  },
+  {
+    "run_date": "2026-12-28",
+    "category": "Other",
+    "run_time": "08:31:30",
+    "processing_date": "2026-11-20",
+    "lag_days": 38,
+    "lag_weeks": 5.43,
+    "carried_forward": true,
+    "estimate_from": "2026-12-15"
   }
 ]
