@@ -61,18 +61,29 @@ test('renewal helper adds the 12-week rule to the newest real queue dates', () =
 });
 
 test('renewal helper matches the real committed queue data', () => {
+  const stampRows = readJson('stamp_1g.json');
+  const permitRows = readJson('work_permits.json');
+  const latestRun = (rows, match) => rows
+    .filter((row) => row && !row.carried_forward && match(row.category))
+    .map((row) => row.run_date)
+    .sort()
+    .pop();
+  const newestCheck = [
+    latestRun(stampRows, (category) => String(category || '').trim().toUpperCase() === '1G'),
+    latestRun(permitRows, (category) => String(category || '').trim().toLowerCase() === 'renewals'),
+  ].sort().pop();
   const result = buildRenewalHelper({
-    stampRows: readJson('stamp_1g.json'),
-    permitRows: readJson('work_permits.json'),
+    stampRows,
+    permitRows,
     irpQueue: readJson('irp_queues.json'),
     streamFreshness: readJson('stream-freshness.json'),
-    now: new Date('2026-12-27T12:00:00Z'),
+    now: new Date(`${newestCheck}T12:00:00Z`),
   });
   assert.equal(result.status, 'ok');
   assert.equal(result.stamp1g.queueDate, '2026-10-16');
   assert.equal(result.permitRenewals.queueDate, '2026-12-01');
   assert.equal(result.submitBy, '2027-02-23');
-  assert.equal(result.newestCheck, '2026-12-27');
+  assert.equal(result.newestCheck, newestCheck);
   assert.equal(result.sourceBlocked, true);
 });
 

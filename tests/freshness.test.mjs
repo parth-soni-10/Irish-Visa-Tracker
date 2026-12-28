@@ -6,6 +6,7 @@ import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 
 import { loadFreshness } from "../tools/data/freshness.mjs";
+import { operationalProblems } from "../tools/qa/verify-operational-health.mjs";
 import { datedMonths, loadMonthlyData } from "../tools/build/monthly-pages.mjs";
 import { buildMonthlyReport } from "../functions/_lib/data/report-data.js";
 
@@ -130,6 +131,37 @@ test("freshness.json makes every date role explicit and keeps success separate f
   for (const office of freshness.offices) {
     assertConsistentObservationLag(office.observation_lag, office.slug);
   }
+});
+
+test("operational health follows the last successful source read, not the report fetch time", async () => {
+  const freshness = loadFreshness(ROOT);
+  const attempts = JSON.parse(await read("data/ingest-attempts.json"));
+  const newDelhi = freshness.bySlug["new-delhi"];
+  const latest = attempts.offices["embassy-ingest:new-delhi"];
+  assert.ok(latest, "new-delhi needs an embassy-ingest record");
+  assert.ok(newDelhi.last_read_at, "new-delhi needs a last_read_at");
+  if (latest.outcome === "success") {
+    assert.equal(newDelhi.last_read_at, latest.attempted_at);
+    assert.notEqual(newDelhi.operational_status, "down", "a successful read must not be shown as down");
+  }
+  for (const office of freshness.offices) {
+    const attempt = attempts.offices[`embassy-ingest:${office.slug}`];
+    if (attempt && attempt.outcome === "success") {
+      assert.ok(
+        Date.parse(office.last_read_at) >= Date.parse(office.last_success_at),
+        `${office.slug}: last read cannot predate the file fetch`,
+      );
+    }
+  }
+  assert.deepEqual(operationalProblems(freshness, attempts), []);
+  assert.equal(
+    operationalProblems(
+      { offices: [{ slug: "new-delhi", operational_status: "down", operational_status_label: "Source check overdue" }] },
+      { offices: { "embassy-ingest:new-delhi": { outcome: "success", attempted_at: "2026-12-27T15:07:32.254Z" } } },
+    ).length,
+    1,
+    "the daily guard fails for a successful ingest shown with an operational problem",
+  );
 });
 
 test("official surfaces keep their data-through separate from tracker observation", async () => {

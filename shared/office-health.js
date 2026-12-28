@@ -33,28 +33,36 @@ function ageDays(value, now) {
 /**
  * Whether the tracker's last read of the office source succeeded recently.
  *
- * A missing timestamp, an `error` status or an age beyond cadence + one day is
- * `down`; anything older than the cadence itself is `stale`. This is the same
- * limit tools/lib/dead-man.mjs applies to the external monitor.
+ * `last_read_at` is the last successful read of the source (the ingest-attempt
+ * record). It is separate from `last_success_at`, which can mean the time a new
+ * report file was fetched. Older records without `last_read_at` fall back to
+ * `last_success_at`. Only an explicit source error is `down`; a readable source
+ * whose check is late is `stale`, never `down`. A missing timestamp cannot
+ * prove a read and stays `down`.
  */
 export function operationalHealth(office, now = Date.now()) {
   const record = office || {};
   if (record.status === 'error') {
-    return { operational: 'down', label: 'Source unavailable', ageDays: ageDays(record.last_success_at, now), limitDays: null };
+    return { operational: 'down', label: 'Source unavailable', ageDays: ageDays(record.last_read_at || record.last_success_at, now), limitDays: null };
   }
   const cadence = Number(record.cadence_days ?? (scheduleFor(record.slug) || {}).cadenceDays) || 7;
   const limit = cadence + 1;
-  const age = ageDays(record.last_success_at || record.checked_at, now);
-  if (age == null || age > limit) {
+  const age = ageDays(record.last_read_at || record.last_success_at || record.checked_at, now);
+  if (age == null) {
     return {
       operational: 'down',
-      label: age == null ? 'No successful check' : 'Source check overdue',
+      label: 'No successful check',
       ageDays: age,
       limitDays: limit,
     };
   }
   if (age > cadence) {
-    return { operational: 'stale', label: 'Source check late', ageDays: age, limitDays: limit };
+    return {
+      operational: 'stale',
+      label: age > limit ? 'Source check overdue' : 'Source check late',
+      ageDays: age,
+      limitDays: limit,
+    };
   }
   return { operational: 'healthy', label: 'Source readable', ageDays: age, limitDays: limit };
 }
