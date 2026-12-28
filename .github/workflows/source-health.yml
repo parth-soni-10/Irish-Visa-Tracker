@@ -92,6 +92,12 @@ jobs:
           SITE_ORIGIN: ${{ vars.SITE_ORIGIN || vars.APP_BASE_URL || '' }}
         run: npm run build
 
+      # Daily guard: a source whose latest ingest succeeded must never be shown
+      # with an operational source problem in freshness.json.
+      - name: Fail when a readable office source shows an operational problem
+        if: always()
+        run: node tools/qa/verify-operational-health.mjs
+
       - name: Publish contract status through the protected gate
         if: always()
         env:

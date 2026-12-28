@@ -19,7 +19,7 @@ export const STAMP_1G_ALERT_AFTER_DAYS = STAMP_1G_CADENCE_DAYS + 1;
 
 export function officeAgeDays(office, now = Date.now()) {
   const last = Date.parse(
-    (office && (office.last_success_at || office.checked_at)) || ''
+    (office && (office.last_read_at || office.last_success_at || office.checked_at)) || ''
   );
   if (!Number.isFinite(last)) return Infinity;
   return Math.max(0, (now - last) / DAY_MS);
@@ -108,7 +108,7 @@ export function staleOffices(freshness, now = Date.now()) {
 
 export function formatStaleOffice(office, now = Date.now(), { attempt } = {}) {
   const name = office && (office.name || office.slug) ? office.name || office.slug : 'unknown office';
-  const last = office && office.last_success_at ? office.last_success_at : 'never';
+  const last = office && (office.last_read_at || office.last_success_at) ? (office.last_read_at || office.last_success_at) : 'never';
   if (officePublicationOverdue(office, now)) {
     const report = office && office.report_date ? `report ${office.report_date}` : 'report';
     const due = office && office.due_at ? ` overdue since ${office.due_at}` : ' overdue';

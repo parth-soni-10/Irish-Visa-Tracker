@@ -70,6 +70,37 @@ function readJson(file) {
   }
 }
 
+const READ_SUCCESS = new Set(['success', 'ok', 'official', 'no_new_report']);
+
+/**
+ * The newest successful read of each office source from the ingest ledger and
+ * the latest-attempt summary the scrape writes (`data/ingest-attempts.json`,
+ * key `offices["embassy-ingest:<slug>"].attempted_at` when outcome is success).
+ * This time moves on every daily read even when no newer report file exists;
+ * the manifest's `fetched_at` stays the time the newest file was fetched so
+ * citations keep the report fetch time.
+ */
+function successfulSourceReads(assetsRoot) {
+  const latest = readJson(path.join(assetsRoot, 'data', 'ingest-attempts.json')) || {};
+  const ledger = readJson(path.join(assetsRoot, 'data', 'ingest-ledger.json')) || {};
+  const byOffice = new Map();
+  const consider = (attempt) => {
+    if (!attempt || attempt.stream !== 'embassy-ingest' || !attempt.office) return;
+    if (!READ_SUCCESS.has(String(attempt.outcome || '').toLowerCase())) return;
+    const at = String(attempt.attempted_at || '');
+    if (!at || !Number.isFinite(Date.parse(at))) return;
+    const previous = byOffice.get(attempt.office);
+    if (!previous || Date.parse(at) > Date.parse(previous)) byOffice.set(attempt.office, at);
+  };
+  const latestOffices = latest.offices && typeof latest.offices === 'object' ? latest.offices : {};
+  for (const key of Object.keys(latestOffices)) {
+    const attempt = latestOffices[key];
+    if (attempt && key === `embassy-ingest:${attempt.office}`) consider(attempt);
+  }
+  for (const attempt of Array.isArray(ledger.attempts) ? ledger.attempts : []) consider(attempt);
+  return byOffice;
+}
+
 /**
  * The reviewed gap entry that names this office and this exact report date.
  *
@@ -262,6 +293,7 @@ function observationHistory(assetsRoot, slug) {
 export function loadFreshness(assetsRoot = ROOT) {
   const manifest = readJson(path.join(assetsRoot, 'data', 'data_manifest.json')) || {};
   const gapLedger = readJson(path.join(assetsRoot, 'data', 'known-gaps.json')) || {};
+  const sourceReads = successfulSourceReads(assetsRoot);
   const asOf = String(manifest.generated_at || '').slice(0, 10);
   const offices = (Array.isArray(manifest.offices) ? manifest.offices : []).map((office) => {
     const slug = office.slug;
@@ -298,6 +330,11 @@ export function loadFreshness(assetsRoot = ROOT) {
     // failed for this office. Keep the two times separate so status and
     // citations do not imply a failed run was a successful check.
     const successAt = office.fetched_at || office.as_of || '';
+    // Operational health measures the last successful read of the source, not
+    // the time a new report file was fetched. A readable source that has not
+    // published a new file for several days stays healthy; citations keep
+    // successAt as the file check time.
+    const lastReadAt = sourceReads.get(slug) || successAt;
     const attemptAt = manifest.generated_at || office.as_of || successAt;
     const stale = age !== null && age > cadence;
     const ageLabelAtBuild = ageLabel(age) ? `${ageLabel(age)} at last build` : '';
@@ -318,6 +355,7 @@ export function loadFreshness(assetsRoot = ROOT) {
       report_date: reportDate,
       snapshot,
       last_success_at: successAt,
+      last_read_at: lastReadAt,
       cadence_days: cadence,
     }, Date.now());
     const dueLabel = dueAt
@@ -346,6 +384,8 @@ export function loadFreshness(assetsRoot = ROOT) {
       checked_at: successAt,
       checked_label: checkedStamp(successAt),
       last_success_at: successAt,
+      last_read_at: lastReadAt,
+      last_read_label: checkedStamp(lastReadAt),
       last_attempt_at: attemptAt,
       last_success_label: checkedStamp(successAt),
       last_attempt_label: checkedStamp(attemptAt),

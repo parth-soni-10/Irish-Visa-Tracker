@@ -219,3 +219,14 @@ export function injectSearcherWording(options = {}) {
   }
   return { updated };
 }
+
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  if (process.argv.includes('--write')) {
+    const assetsIndex = process.argv.indexOf('--assets-root');
+    const assetsRootDir = assetsIndex >= 0 ? process.argv[assetsIndex + 1] : ROOT;
+    const result = injectSearcherWording({ assetsRootDir, distDir: ROOT });
+    console.log(`Searcher wording: ${result.updated} source page(s) updated.`);
+  } else {
+    console.log('Usage: node tools/build/searcher-wording.mjs --write');
+  }
+}
