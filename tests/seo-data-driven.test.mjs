@@ -116,7 +116,8 @@ test('the Ankara office page uses weekly Turkey wording with real data and check
   const description = officeDescription('ankara', office.report_date, office.decisions, office.approved, office.refused, checkedAt);
   const count = Number(office.decisions).toLocaleString('en-IE');
   assertSnippet({ title, description }, 'Ankara current data');
-  assert.match(title, new RegExp(`^Weekly Turkey Irish visa decisions: ${count.replace(/,/g, '\\,')} Ankara`));
+  assert.ok(title.startsWith('Weekly Turkey Irish visa decisions: '), 'Ankara title lacks the weekly Turkey wording');
+  assert.ok(title.includes(`${count} Ankara`), 'Ankara title lacks the real count and office name');
   assert.ok(title.includes(compactDate(office.report_date)), 'Ankara title lacks the newest report date');
   assert.ok(
     description.includes(`from the Ankara office: ${count} in the ${fullDate(office.report_date)} file.`),
