@@ -63,28 +63,35 @@ test('renewal helper adds the 12-week rule to the newest real queue dates', () =
 test('renewal helper matches the real committed queue data', () => {
   const stampRows = readJson('stamp_1g.json');
   const permitRows = readJson('work_permits.json');
-  const latestRun = (rows, match) => rows
+  const streamFreshness = readJson('stream-freshness.json');
+  const latestReal = (rows, match) => rows
     .filter((row) => row && !row.carried_forward && match(row.category))
-    .map((row) => row.run_date)
-    .sort()
+    .sort((a, b) => `${a.run_date}T${a.run_time || '00:00:00'}`.localeCompare(`${b.run_date}T${b.run_time || '00:00:00'}`))
     .pop();
-  const newestCheck = [
-    latestRun(stampRows, (category) => String(category || '').trim().toUpperCase() === '1G'),
-    latestRun(permitRows, (category) => String(category || '').trim().toLowerCase() === 'renewals'),
-  ].sort().pop();
+  const stamp = latestReal(stampRows, (category) => String(category || '').trim().toUpperCase() === '1G');
+  const permit = latestReal(permitRows, (category) => String(category || '').trim().toLowerCase() === 'renewals');
+  assert.ok(stamp && permit, 'real queue rows must exist');
+  const stampQueue = String(stamp.processing_date).slice(0, 10);
+  const permitQueue = String(permit.processing_date).slice(0, 10);
+  const newestCheck = [stamp.run_date, permit.run_date].sort().pop();
+  const newestQueue = [stampQueue, permitQueue].sort().pop();
+  const stampStream = (streamFreshness.streams || []).find((stream) => stream && stream.id === 'stamp-1g');
+  const expectedBlocked = /HTTP 403|HTTP status=403|Cloudflare challenge|cf-mitigated: challenge/i.test(
+    String((stampStream && (stampStream.last_reason || stampStream.failure_reason)) || ''),
+  );
   const result = buildRenewalHelper({
     stampRows,
     permitRows,
     irpQueue: readJson('irp_queues.json'),
-    streamFreshness: readJson('stream-freshness.json'),
+    streamFreshness,
     now: new Date(`${newestCheck}T12:00:00Z`),
   });
   assert.equal(result.status, 'ok');
-  assert.equal(result.stamp1g.queueDate, '2026-10-16');
-  assert.equal(result.permitRenewals.queueDate, '2026-12-01');
-  assert.equal(result.submitBy, '2027-02-23');
+  assert.equal(result.stamp1g.queueDate, stampQueue);
+  assert.equal(result.permitRenewals.queueDate, permitQueue);
+  assert.equal(result.submitBy, addDays(newestQueue, RENEWAL_RULE_DAYS));
   assert.equal(result.newestCheck, newestCheck);
-  assert.equal(result.sourceBlocked, true);
+  assert.equal(result.sourceBlocked, expectedBlocked);
 });
 
 test('renewal helper invents no date when there is no fresh source', () => {

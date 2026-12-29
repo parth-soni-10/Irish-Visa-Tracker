@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import { test } from 'node:test';
 import { statusProblems } from '../tools/qa/source-contract-status.mjs';
 import { STREAMS, streamStatus } from '../tools/data/reliability.mjs';
+import { OFFICE_SLUGS } from '../shared/offices.js';
 
 // The Beijing guard used to be the only office with a contract test. A source
 // contract is only useful if every office is held to it, so this generalises
@@ -14,7 +15,7 @@ const contracts = read('data/source-contracts.json');
 const manifest = read('data/data_manifest.json');
 const status = read('data/source-contract-status.json');
 
-const OFFICES = ['new-delhi', 'beijing', 'dublin', 'abu-dhabi', 'abuja', 'ankara'];
+const OFFICES = OFFICE_SLUGS;
 
 function extensionOf(value) {
   try {

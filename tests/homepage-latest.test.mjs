@@ -5,6 +5,7 @@ import path from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 
+import { OFFICE_SLUGS } from "../shared/offices.js";
 import { injectHomeLatestReports } from "../tools/build/deploy-pages.mjs";
 
 const ROOT = fileURLToPath(new URL("../", import.meta.url));
@@ -80,7 +81,7 @@ test("homepage latest-report block links one dated permalink per office (+1 more
   assert.match(block[0], /href="\/irish-visa-decisions-today"/);
   assert.match(block[0], /href="\/vfs-tracking"/);
   assert.match(block[0], /data-latest-decision-link href="\/decisions\/\d{4}-\d{2}-\d{2}"/);
-  for (const slug of ["new-delhi", "beijing", "abu-dhabi", "abuja", "ankara", "dublin"]) {
+  for (const slug of OFFICE_SLUGS) {
     assert.match(block[0], new RegExp(`href="/reports/${slug}/`), `${slug} latest report`);
     assert.doesNotMatch(block[0], new RegExp(`href="/${slug}-visa-decisions"`), `${slug} office link is repeated`);
   }

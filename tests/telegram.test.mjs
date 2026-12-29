@@ -10,6 +10,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
+import { OFFICE_SLUGS } from '../shared/offices.js';
 import {
   isTelegramConfigured,
   sendTelegram,
@@ -721,7 +722,7 @@ function reportAssets() {
     ['/data/data_manifest.json', { offices: [] }],
     ['/data/reports/index.json', { offices: {} }]
   ]);
-  for (const slug of ['new-delhi', 'beijing', 'dublin', 'abu-dhabi', 'abuja', 'ankara']) {
+  for (const slug of OFFICE_SLUGS) {
     files.set('/data/embassy-' + slug + '.json', {
       office: slug,
       report_date: '2026-11-16',

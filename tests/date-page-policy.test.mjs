@@ -4,12 +4,13 @@ import path from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 
+import { OFFICE_SLUGS } from '../shared/offices.js';
 import { DATE_PAGE_ROBOTS, datePageKind, isDatePage } from '../tools/build/date-page-policy.mjs';
-import { officeDateLinks } from '../tools/build/office-dates.mjs';
+import { datedMonths, loadMonthlyData } from '../tools/build/monthly-pages.mjs';
+import { officeDateLinks, officeDecisionDates, officeReportDates } from '../tools/build/office-dates.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const DIST = path.join(ROOT, '.pages-dist');
-const OFFICES = ['new-delhi', 'beijing', 'abu-dhabi', 'abuja', 'ankara', 'dublin'];
 const read = (relative) => fs.readFileSync(path.join(ROOT, relative), 'utf8');
 const readDist = (relative) => fs.readFileSync(path.join(DIST, relative), 'utf8');
 
@@ -52,6 +53,25 @@ function datedFiles() {
   return out;
 }
 
+/** Every dated page the current data requires, from the same sources the build uses. */
+async function expectedDatedPages() {
+  const expected = new Map();
+  for (const slug of OFFICE_SLUGS) {
+    for (const date of officeReportDates(ROOT, slug)) {
+      expected.set(`/reports/${slug}/${date}`, `reports/${slug}/${date}.html`);
+    }
+    for (const date of officeDecisionDates(ROOT, slug)) {
+      expected.set(`/decisions/${date}`, `decisions/${date}.html`);
+    }
+  }
+  const data = await loadMonthlyData(ROOT);
+  // The newest month is the live /monthly-report page; older months are archived dated pages.
+  for (const month of datedMonths(data.rows).slice(1)) {
+    expected.set(`/monthly-report/${month}`, `monthly-report/${month}.html`);
+  }
+  return [...expected.entries()];
+}
+
 test('the date page policy covers the three dated page families only', () => {
   assert.equal(DATE_PAGE_ROBOTS, 'noindex, follow');
   assert.equal(datePageKind('/decisions/2026-11-23'), 'decision-date');
@@ -92,40 +112,16 @@ test('the sitemap holds no dated page and still lists the 58 real pages', () => 
   assert.equal(total, 58, 'sitemap index URL count');
 });
 
-test('every dated page exists, is reachable by a real link, and carries noindex, follow', () => {
+test('every dated page exists, is reachable by a real link, and carries noindex, follow', async () => {
   const pages = datedFiles();
-  // PR #542 added three dated pages on 16 December 2026
-  // (/decisions/2026-12-15, /reports/ankara/2026-12-13 and
-  // /reports/beijing/2026-12-15), taking the count from 125 to 128.
-  // PR #552 added the 15 December 2026 New Delhi report
-  // (/reports/new-delhi/2026-12-15), taking the count from 128 to 129.
-  // PR #583 added the 16 December 2026 New Delhi report
-  // (/reports/new-delhi/2026-12-16) and its decision view
-  // (/decisions/2026-12-16), taking the count from 129 to 131.
-  // The 13 December 2026 Abuja report (/reports/abuja/2026-12-13)
-  // takes the count from 131 to 132. The 17 December 2026 New Delhi report
-  // (/reports/new-delhi/2026-12-17) and its decision view
-  // (/decisions/2026-12-17) take the count from 132 to 134.
-  // The 18 December 2026 office updates added three dated pages, taking the
-  // count from 134 to 137. The 20 December 2026 New Delhi report
-  // (/reports/new-delhi/2026-12-20), the 21 December 2026 Beijing report
-  // (/reports/beijing/2026-12-21) and its decision view
-  // (/decisions/2026-12-21) take the count from 137 to 140. The 21 December
-  // 2026 New Delhi report (/reports/new-delhi/2026-12-21) takes the count
-  // from 140 to 141. The 22 December 2026 Dublin report
-  // (/reports/dublin/2026-12-22) and its decision view
-  // (/decisions/2026-12-22) take the count from 141 to 143. The 22 December
-  // 2026 New Delhi report (/reports/new-delhi/2026-12-22) takes the count from
-  // 143 to 144. The 23 and 24 December 2026 decision views
-  // (/decisions/2026-12-23, /decisions/2026-12-24), the 23 December New Delhi
-  // report (/reports/new-delhi/2026-12-23) and the 24 December Abu Dhabi
-  // report (/reports/abu-dhabi/2026-12-24) take the count from 144 to 148.
-  // The 20 December 2026 Ankara report (/reports/ankara/2026-12-20) takes the
-  // count from 148 to 149. The 26 December 2026 Beijing report
-  // (/reports/beijing/2026-12-26) takes the count from 149 to 150.
-  assert.equal(pages.length, 150, 'dated page file count');
+  const expected = await expectedDatedPages();
+  assert.deepEqual(
+    pages.map(([route]) => route).sort(),
+    expected.map(([route]) => route).sort(),
+    'dated page files must match the dated pages in the data',
+  );
   assert.ok(fs.existsSync(DIST), 'run npm run build first');
-  for (const [route, relative] of pages) {
+  for (const [route, relative] of expected) {
     const html = read(relative);
     assert.equal(robotsContent(html), DATE_PAGE_ROBOTS, `${route} lacks noindex, follow`);
     assert.ok(fs.existsSync(path.join(DIST, relative)), `${route} is missing from the build`);
@@ -137,7 +133,7 @@ test('every dated page exists, is reachable by a real link, and carries noindex,
 test('every office page has a date picker and links all its dated pages', () => {
   assert.ok(fs.existsSync(DIST), 'run npm run build first');
   const officeHtml = new Map();
-  for (const slug of OFFICES) {
+  for (const slug of OFFICE_SLUGS) {
     const relative = `${slug}-visa-decisions.html`;
     const html = read(relative);
     officeHtml.set(slug, html);

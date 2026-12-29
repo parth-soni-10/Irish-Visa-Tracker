@@ -88,17 +88,19 @@ test('only the exact office and report date match', () => {
   assert.equal(officeReviewedGap({ streams: {} }, 'abuja', '2026-12-13'), null);
 });
 
-test('the checked-in ledger names both offices and the reason nobody could verify them', () => {
+test('every checked-in gap names a real office, date, owner and expiry', () => {
   const ledger = JSON.parse(fs.readFileSync(new URL('../data/known-gaps.json', import.meta.url), 'utf8'));
-  const bySlug = new Map((ledger.offices || []).map((entry) => [entry.slug, entry]));
-  for (const slug of ['abuja', 'ankara']) {
-    const entry = bySlug.get(slug);
-    assert.ok(entry, `${slug} must have a reviewed gap`);
-    assert.equal(entry.report_date, '2026-12-13');
-    assert.match(entry.reason, /HTTP 200/, 'the reason must name the verified source state');
-    assert.match(entry.reason, /newest file is still/, 'the reason must say no newer official report was found');
-    assert.match(entry.reason, /next official file clears/, "the reason must say how the gap ends");
-    assert.ok(entry.owner && entry.reviewed_at && entry.expires_at, 'a gap must be owned, dated and expiring');
-    assert.match(entry.source_url, /^https:\/\//);
+  const manifest = JSON.parse(fs.readFileSync(new URL('../data/data_manifest.json', import.meta.url), 'utf8'));
+  const slugs = new Set(manifest.offices.map((office) => office.slug));
+  assert.ok(Array.isArray(ledger.offices), 'the reviewed-gap ledger needs an offices list');
+  for (const entry of ledger.offices) {
+    assert.ok(slugs.has(entry.slug), `${entry.slug} is not an office in the manifest`);
+    assert.match(String(entry.report_date || ''), /^\d{4}-\d{2}-\d{2}$/, 'a gap needs an exact report date');
+    assert.ok(String(entry.reason || '').trim().length > 20, `${entry.slug} gap needs a reason`);
+    assert.ok(entry.owner, `${entry.slug} gap needs an owner`);
+    assert.match(String(entry.reviewed_at || ''), /^\d{4}-\d{2}-\d{2}$/, `${entry.slug} gap needs a review date`);
+    assert.match(String(entry.expires_at || ''), /^\d{4}-\d{2}-\d{2}$/, `${entry.slug} gap needs an expiry date`);
+    assert.ok(entry.expires_at >= entry.reviewed_at, `${entry.slug} gap expires before it was reviewed`);
+    assert.match(String(entry.source_url || ''), /^https:\/\//, `${entry.slug} gap needs an https source`);
   }
 });

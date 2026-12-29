@@ -4,6 +4,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { test } from 'node:test';
 
+import { OFFICE_SLUGS } from '../shared/offices.js';
 import { longDate } from '../tools/data/freshness.mjs';
 import { COUNTRY_PAGES, countrySeo } from '../tools/build/growth-pages.mjs';
 
@@ -44,10 +45,7 @@ test('a country title with a figure must label it as an office figure', () => {
 
 test('every country page title avoids a figure it cannot support as a country count', () => {
   const files = fs.readdirSync(ROOT).filter((file) => file.endsWith('-visa-decisions.html'));
-  const officeFiles = new Set([
-    'new-delhi-visa-decisions.html', 'beijing-visa-decisions.html', 'abu-dhabi-visa-decisions.html',
-    'abuja-visa-decisions.html', 'ankara-visa-decisions.html', 'dublin-visa-decisions.html',
-  ]);
+  const officeFiles = new Set(OFFICE_SLUGS.map((slug) => `${slug}-visa-decisions.html`));
   for (const file of files) {
     if (officeFiles.has(file)) continue;
     const html = read(file);

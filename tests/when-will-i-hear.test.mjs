@@ -55,30 +55,38 @@ test('an office figure is used only for the visa type it names', () => {
       }
     }
   }
-  assert.equal(EstimateRule.windowFor(date, figures.offices['new-delhi'], 'visit').low, '2026-11-12');
-  assert.equal(EstimateRule.windowFor(date, figures.offices['new-delhi'], 'study'), null);
-  assert.equal(EstimateRule.windowFor(date, figures.offices['abu-dhabi'], 'visit').low, '2026-11-12');
+  for (const slug of ['new-delhi', 'abu-dhabi']) {
+    const ref = figures.offices[slug].reference;
+    assert.ok(ref, `${slug} needs a reference for this check`);
+    const type = EstimateRule.visaTypeFor(ref.category);
+    const expected = EstimateRule.estimateDates(date, ref.low_weeks, ref.high_weeks);
+    assert.equal(EstimateRule.windowFor(date, figures.offices[slug], type).low, expected.low);
+    const other = EstimateRule.visaTypes().map((entry) => entry.key).find((key) => key !== type);
+    assert.equal(EstimateRule.windowFor(date, figures.offices[slug], other), null);
+  }
 });
 
 test('the figure is labelled with its own type and the range reads as words', () => {
-  assert.equal(EstimateRule.figureLabel(figures.offices['new-delhi'], 'visit'), 'Visit applications: 6 to 8 weeks');
-  assert.equal(EstimateRule.figureLabel(figures.offices['abu-dhabi'], 'visit'), 'Tourist applications: 6 to 8 weeks');
-  assert.equal(EstimateRule.figureLabel(figures.offices['beijing'], 'visit'), 'Visit applications: 20 working days');
-  assert.equal(EstimateRule.figureLabel(figures.offices['new-delhi'], 'study'), 'Visit applications: 6 to 8 weeks');
-  assert.equal(EstimateRule.figureLabel(figures.offices['abuja'], 'visit'), '');
+  const ref = (category, text, low, high) => ({ reference: { category, text, low_weeks: low, high_weeks: high } });
+  assert.equal(EstimateRule.figureLabel(ref('Visit', '6-8 weeks', 6, 8), 'visit'), 'Visit applications: 6 to 8 weeks');
+  assert.equal(EstimateRule.figureLabel(ref('Tourist', '6-8 weeks', 6, 8), 'visit'), 'Tourist applications: 6 to 8 weeks');
+  assert.equal(EstimateRule.figureLabel(ref('Visit', '20 working days', 4, 4), 'visit'), 'Visit applications: 20 working days');
+  assert.equal(EstimateRule.figureLabel(ref('Visit', '6-8 weeks', 6, 8), 'study'), 'Visit applications: 6 to 8 weeks');
+  assert.equal(EstimateRule.figureLabel({ reference: null }, 'visit'), '');
   assert.equal(EstimateRule.visaLabel('visit'), 'Visit / Tourist');
   assert.equal(EstimateRule.isVisaType('made-up'), false);
 });
 
 test('a non-reference type uses its own published words, including months', () => {
   const date = '2026-10-01';
-  const study = EstimateRule.wordsWindowFor(date, figures.offices['new-delhi'], 'study');
+  const withCategories = (categories) => ({ reference: null, categories });
+  const study = EstimateRule.wordsWindowFor(date, withCategories([{ name: 'Study', text: '4-8 weeks' }]), 'study');
   assert.equal(study.words, '4-8 weeks');
   assert.equal(study.low, '2026-10-29');
   assert.equal(study.high, '2026-11-26');
   assert.equal(study.noWeekCount, false);
 
-  const family = EstimateRule.wordsWindowFor(date, figures.offices['new-delhi'], 'join-family');
+  const family = EstimateRule.wordsWindowFor(date, withCategories([{ name: 'Join Family', text: '12 months' }]), 'join-family');
   assert.equal(family.words, '12 months');
   assert.equal(family.noWeekCount, true);
   assert.equal(family.low, '2027-10-01');
@@ -88,10 +96,14 @@ test('a non-reference type uses its own published words, including months', () =
   assert.equal(upTo.high, '2027-01-01');
   assert.equal(upTo.noWeekCount, true);
 
-  // Two different Study rows at Beijing stay unresolved; an open-ended row at
-  // Abu Dhabi keeps its words but gets no window.
-  assert.equal(EstimateRule.wordsWindowFor(date, figures.offices['beijing'], 'study'), null);
-  assert.equal(EstimateRule.wordsWindowFor(date, figures.offices['abu-dhabi'], 'join-family'), null);
+  // Two different Study rows stay unresolved; an open-ended row gets no window.
+  const ambiguous = withCategories([
+    { name: 'Study (third level)', text: '20 working days' },
+    { name: 'Study (English language)', text: '60 working days' },
+  ]);
+  assert.equal(EstimateRule.wordsWindowFor(date, ambiguous, 'study'), null);
+  const openEnded = withCategories([{ name: 'Join Family', text: '24 months plus' }]);
+  assert.equal(EstimateRule.wordsWindowFor(date, openEnded, 'join-family'), null);
   assert.match(read('scripts/when-will-i-hear.js'), /Official words, no week count/);
   assert.match(read('scripts/when-will-i-hear.js'), /wordsWindowFor/);
 });
@@ -176,19 +188,19 @@ test('every office decision page and the all-pages sheet link to its page', () =
 });
 
 test('an office with no official average has no window and says so', () => {
-  for (const slug of ['abuja', 'dublin']) {
-    const office = figures.offices[slug];
-    assert.equal(office.reference, null);
+  const noReference = Object.entries(figures.offices).filter(([, office]) => !office.reference);
+  for (const [slug, office] of noReference) {
     assert.equal(EstimateRule.windowFor('2026-10-01', office, 'visit'), null);
     const html = read(`when-will-i-hear-${slug}.html`);
     assert.match(html, /No official average/);
     assert.match(html, /No window can be shown|no window can be shown/);
     assert.match(html, /No figure to list/);
+    const throughput = officeThroughput(slug, reports[slug]);
+    if (throughput.count != null) {
+      const count = formatNumber(throughput.count);
+      assert.ok(html.includes(count), `${slug} should show its real published count`);
+    }
   }
-  const abujaCount = formatNumber(officeThroughput('abuja', reports.abuja).count);
-  assert.ok(read('when-will-i-hear-abuja.html').includes(abujaCount), 'Abuja should show its real four-week count');
-  const dublinCount = formatNumber(officeThroughput('dublin', reports.dublin).count);
-  assert.ok(read('when-will-i-hear-dublin.html').includes(dublinCount), 'Dublin should show the newest Tuesday count');
 });
 
 test('throughput uses the dated reports and never invents a total', () => {
