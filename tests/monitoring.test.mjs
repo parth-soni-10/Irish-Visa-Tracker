@@ -149,7 +149,15 @@ test('a readable source still serving its newest report waits on official public
   assert.deepEqual(staleOffices({ offices: [office] }, now, { attempts: { offices: { 'embassy-ingest:new-delhi': { ...attempt, report_date: '2026-12-22' } } } }).map((o) => o.slug), ['new-delhi']);
   assert.equal(officeWaitingOnPublication({ ...office, last_read_at: '2026-12-22T00:00:00.000Z' }, { attempt, now }), false);
   assert.deepEqual(staleOffices({ offices: [{ ...office, last_read_at: '2026-12-22T00:00:00.000Z' }] }, now, { attempts }).map((o) => o.slug), ['new-delhi']);
-  const errorOffice = { ...office, status: 'error', publication_status: 'error', operational_status: 'down' };
+  // A source error uses the existing read-age rule: an unreadable source older
+  // than its cadence limit still fails, while a recent read is not called down.
+  const errorOffice = {
+    ...office,
+    status: 'error',
+    publication_status: 'error',
+    operational_status: 'down',
+    last_read_at: '2026-12-22T00:00:00.000Z',
+  };
   assert.equal(officeWaitingOnPublication(errorOffice, { attempt, now }), false);
   assert.deepEqual(staleOffices({ offices: [errorOffice] }, now, { attempts }).map((o) => o.slug), ['new-delhi']);
 });
