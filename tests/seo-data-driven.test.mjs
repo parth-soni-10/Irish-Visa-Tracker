@@ -5,8 +5,9 @@ import path from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 
+import { OFFICE_SLUGS } from '../shared/offices.js';
 import { HOMEPAGE_SEO_FALLBACK, homepageSeo } from '../tools/build/deploy-inject-base.mjs';
-import { officeDescription, officeTitle } from '../tools/build/office-seo.mjs';
+import { compactDate, fullDate, officeDescription, officeTitle } from '../tools/build/office-seo.mjs';
 import {
   COUNTRY_PAGES,
   approvalListSeo,
@@ -72,7 +73,7 @@ test('the homepage snippet follows changed New Delhi data and falls back honestl
 });
 
 test('office titles and descriptions follow changed data, fit SERP limits and keep the limit wording', () => {
-  for (const slug of ['new-delhi', 'beijing', 'abu-dhabi', 'abuja', 'ankara', 'dublin']) {
+  for (const slug of OFFICE_SLUGS) {
     const checkedAt = '2027-02-07T09:00:00Z';
     const title = officeTitle(slug, '2027-02-05', 1234567, 900000);
     const description = officeDescription(slug, '2027-02-05', 1234567, 900000, 334567, checkedAt);
@@ -113,10 +114,16 @@ test('the Ankara office page uses weekly Turkey wording with real data and check
   const checkedAt = fresh.last_success_at || fresh.checked_at;
   const title = officeTitle('ankara', office.report_date, office.decisions, office.refused);
   const description = officeDescription('ankara', office.report_date, office.decisions, office.approved, office.refused, checkedAt);
+  const count = Number(office.decisions).toLocaleString('en-IE');
   assertSnippet({ title, description }, 'Ankara current data');
-  assert.equal(title, `Weekly Turkey Irish visa decisions: ${Number(office.decisions).toLocaleString('en-IE')} Ankara, 20 Dec 2026`);
-  assert.match(description, /^Weekly Irish visa decisions for applicants in Turkey, from the Ankara office: 135 in the 20 December 2026 file\./);
-  assert.match(description, /Checked 24 Dec 2026\./);
+  assert.ok(title.startsWith('Weekly Turkey Irish visa decisions: '), 'Ankara title lacks the weekly Turkey wording');
+  assert.ok(title.includes(`${count} Ankara`), 'Ankara title lacks the real count and office name');
+  assert.ok(title.includes(compactDate(office.report_date)), 'Ankara title lacks the newest report date');
+  assert.ok(
+    description.includes(`from the Ankara office: ${count} in the ${fullDate(office.report_date)} file.`),
+    'Ankara description lacks the real count and date',
+  );
+  assert.ok(description.includes(`Checked ${compactDate(checkedAt)}.`), 'Ankara description lacks the checked date');
   assert.match(description, /Not an approval rate\./);
   assert.doesNotMatch(description, /\b(?:approved|refused)\b|decided by/i);
 });

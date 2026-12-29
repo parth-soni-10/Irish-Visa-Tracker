@@ -5,6 +5,8 @@ import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
 
+import { OFFICE_SLUGS } from '../shared/offices.js';
+
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const source = fs.readFileSync(path.join(ROOT, 'scripts', 'office-pins.js'), 'utf8');
 
@@ -149,7 +151,7 @@ test('saved pins are applied on load and invalid saved slugs are ignored', () =>
 
 test('the homepage directory carries accessible pin controls and the script is loaded', () => {
   const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
-  for (const slug of ['new-delhi', 'beijing', 'abu-dhabi', 'abuja', 'ankara', 'dublin']) {
+  for (const slug of OFFICE_SLUGS) {
     assert.match(html, new RegExp(`data-office-pin="${slug}"`));
   }
   assert.equal((html.match(/class="office-pin"/g) || []).length, 6);

@@ -8,6 +8,7 @@ import { fileURLToPath } from 'node:url';
 
 import { buildGrowthPages } from '../tools/build/growth-pages.mjs';
 import { buildInsightPages, loadInsightData } from '../tools/build/insight-pages.mjs';
+import { OFFICE_SLUGS } from '../shared/offices.js';
 import { SNAPSHOT_OFFICES } from '../tools/data/freshness.mjs';
 import { distinctReports } from '../tools/build/report-entries.mjs';
 import { buildIndexNowUrls, eligibleDecisionDates, filterIndexNowUrls } from '../tools/search/indexnow.mjs';
@@ -258,7 +259,7 @@ test("IndexNow covers report permalinks, date pages and growth pages without dup
   assert.ok(urls.includes('https://irishvisaupdatetracker.pages.dev/irish-visa-decisions-today'));
   assert.ok(urls.includes('https://irishvisaupdatetracker.pages.dev/vfs-tracking'));
   assert.ok(urls.includes('https://irishvisaupdatetracker.pages.dev/help'));
-  for (const slug of ['new-delhi', 'beijing', 'abu-dhabi', 'abuja', 'ankara', 'dublin']) {
+  for (const slug of OFFICE_SLUGS) {
     assert.ok(urls.includes(`https://irishvisaupdatetracker.pages.dev/${slug}-visa-decisions`), `IndexNow includes ${slug}`);
   }
   assert.ok(urls.every((url) => url.startsWith('https://irishvisaupdatetracker.pages.dev/')));
@@ -297,7 +298,7 @@ test("IndexNow covers report permalinks, date pages and growth pages without dup
   assert.match(html, /Office-query pairs/);
   assert.match(html, /Bing indexed/);
   assert.match(html, /Office-intent queries landing on the homepage/);
-  assert.match(html, /132/);
+  assert.ok(html.includes(String(seed.gsc.queryPageSummary.homepagePairs)));
   assert.match(html, /Request indexing/);
   assert.match(html, /not part of the deployed site/);
 })();

@@ -6,7 +6,7 @@ import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 
 import { injectOfficePages } from "../tools/build/deploy-pages.mjs";
-import { OFFICE_SEO, officeDescription, officeTitle } from "../tools/build/office-seo.mjs";
+import { OFFICE_SEO, compactDate, fullDate, officeDescription, officeTitle } from "../tools/build/office-seo.mjs";
 import { refusalFigure } from "../tools/build/office-refusal.mjs";
 
 const ROOT = fileURLToPath(new URL("../", import.meta.url));
@@ -127,11 +127,24 @@ test("deploy office-page injection writes current manifest data into a temporary
       `${file}: description is not the office intent description`,
     );
     if (office.slug === "ankara") {
-      assert.match(html, /<title>Weekly Turkey Irish visa decisions: 135 Ankara, 20 Dec 2026<\/title>/, file);
-      assert.match(html, /<meta name="description" content="Weekly Irish visa decisions for applicants in Turkey, from the Ankara office: 135 in the 20 December 2026 file\. Checked 24 Dec 2026\. Not an approval rate\."/, file);
+      const count = Number(office.decisions).toLocaleString("en-IE");
+      assert.match(
+        html,
+        new RegExp(`<title>Weekly Turkey Irish visa decisions: ${escapeRegExp(count)} Ankara, ${escapeRegExp(compactDate(office.report_date))}<\\/title>`),
+        file,
+      );
+      assert.match(
+        html,
+        new RegExp(`<meta name="description" content="Weekly Irish visa decisions for applicants in Turkey, from the Ankara office: ${escapeRegExp(count)} in the ${escapeRegExp(fullDate(office.report_date))} file\\. Checked ${escapeRegExp(compactDate(office.fetched_at || office.as_of || ""))}\\. Not an approval rate\\."`),
+        file,
+      );
     }
     if (office.slug === "beijing" && office.status === "error") {
-      assert.match(html, /The last successful check on [^<]+ found no newer decision-file link than the 1 November 2026 snapshot\./);
+      const snapshotDate = fullDate(office.report_date);
+      assert.ok(
+        html.includes(`found no newer decision-file link than the ${snapshotDate} snapshot.`),
+        `${file}: error wording lacks the manifest snapshot date`,
+      );
       assert.match(html, /The tracker's latest check on [^<]+ failed \(No decision file link found\)/);
       assert.doesNotMatch(html, /The last check on [^<]+ found no newer/);
     }
@@ -202,39 +215,51 @@ test("deploy office-page injection writes current manifest data into a temporary
     );
     assert.ok((rows.match(/<tr>/g) || []).length <= 8, `${file}: report history should list at most 8 reports`);
     if (office.slug === "ankara") {
-      // PR #542 added the 13 December 2026 Ankara report and the 20 December
-      // 2026 report added another, so the history still lists the newest 8 (the
-      // report history limit), keeping 25 October 2026 and dropping 18 October
-      // 2026 from the table.
-      const shown = office.archive_reports.slice(0, 8);
+      const reportDates = new Set((archive.offices.ankara || [])
+        .map((entry) => String(entry.report_date || "").slice(0, 10))
+        .filter(Boolean));
+      const allDates = [...new Set([
+        ...reportDates,
+        ...(office.archive_reports || [])
+          .map((entry) => String(entry.report_date || "").slice(0, 10))
+          .filter(Boolean),
+      ])].sort().reverse();
+      const shown = allDates.slice(0, 8);
+      const dropped = allDates.slice(8);
       assert.equal(
         (rows.match(/<tr>/g) || []).length,
         shown.length,
-        `${file}: every displayed Ankara report date should be listed`,
+        `${file}: the report history should list the newest ${shown.length} reports`,
       );
-      for (const report of shown) {
-        assert.match(rows, new RegExp(`<time datetime="${report.report_date}">`), `${file}: missing ${report.report_date}`);
+      for (const date of shown) {
+        assert.match(rows, new RegExp(`<time datetime="${date}">`), `${file}: missing ${date}`);
       }
-      assert.doesNotMatch(
-        rows,
-        /<time datetime="2026-10-11">/,
-        `${file}: the report history should stay capped at 8 rows`,
-      );
-      assert.match(
-        rows,
-        /<td>147<\/td><td>136<\/td><td>11<\/td><td>92\.5%<\/td>/,
-        `${file}: missing OCR-derived outcomes for the 25 October 2026 report`,
-      );
-      assert.doesNotMatch(
-        rows,
-        /<time datetime="2026-10-18">/,
-        `${file}: the report history should stay capped at 8 rows`,
-      );
-      assert.doesNotMatch(
-        rows,
-        /href="\/reports\/ankara\/2026-10-25"/,
-        `${file}: dates without a report permalink must not link to a missing page`,
-      );
+      for (const date of dropped) {
+        assert.doesNotMatch(rows, new RegExp(`<time datetime="${date}">`), `${file}: the report history should stay capped at 8 rows`);
+      }
+      const noPage = shown.find((date) => !reportDates.has(date));
+      if (noPage && office.archive_reports.some((entry) => String(entry.report_date).slice(0, 10) === noPage)) {
+        const archiveRow = office.archive_reports.find((entry) => String(entry.report_date).slice(0, 10) === noPage);
+        const embassy = JSON.parse(await readFile(path.join(temp, "assets", "data", "embassy-ankara.json"), "utf8"));
+        let approved = 0;
+        let refused = 0;
+        for (const row of Array.isArray(embassy.decisions) ? embassy.decisions : []) {
+          if (String(row.date || "").slice(0, 10) !== noPage) continue;
+          if (/^approved/i.test(String(row.decision || ""))) approved += 1;
+          else refused += 1;
+        }
+        assert.ok(approved + refused > 0, `${file}: embassy file has no outcomes for ${noPage}`);
+        const rate = `${((approved / (approved + refused)) * 100).toFixed(1)}%`;
+        assert.ok(
+          rows.includes(`<td>${Number(archiveRow.decisions).toLocaleString("en-IE")}</td><td>${approved.toLocaleString("en-IE")}</td><td>${refused.toLocaleString("en-IE")}</td><td>${rate}</td>`),
+          `${file}: missing outcomes derived from the embassy file for ${noPage}`,
+        );
+        assert.doesNotMatch(
+          rows,
+          new RegExp(`href="/reports/ankara/${noPage}"`),
+          `${file}: dates without a report permalink must not link to a missing page`,
+        );
+      }
     }
     if (office.slug === "dublin") {
       // Dublin checks one published list repeatedly; identical consecutive

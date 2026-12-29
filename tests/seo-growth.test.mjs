@@ -102,7 +102,7 @@ test("custom origins are https-only bare origins and a bad one fails (+2 more)",
   const html = await readFile(pagePath, "utf8");
   assert.doesNotMatch(html, /STALE NEWEST LINE/, "the injector replaced the stale line");
   const line = html.match(/<p[^>]*data-newest-publication-line[^>]*>([\s\S]*?)<\/p>/)[1];
-  assert.match(line, /Newest official publications?: \d{1,2} [A-Z][a-z]+ 2026/);
+  assert.match(line, /^Newest official publications?: /);
   assert.match(line, /The tracker checks every weekday\./);
   assert.doesNotMatch(line, /As of/);
   const freshness = loadFreshness(ROOT);

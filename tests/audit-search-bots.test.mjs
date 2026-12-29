@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
 import test from 'node:test';
 
 import {
@@ -115,14 +116,11 @@ test("a redirect is reported even when the final response is 200 (+2 more)", asy
 
 test("the audited office list comes from the manifest (+1 more)", async () => {
   await (async () => {
-  assert.deepEqual(officeRoutes(), [
-    '/new-delhi-visa-decisions',
-    '/beijing-visa-decisions',
-    '/abu-dhabi-visa-decisions',
-    '/abuja-visa-decisions',
-    '/ankara-visa-decisions',
-    '/dublin-visa-decisions',
-  ]);
+  const manifest = JSON.parse(await readFile(new URL('../data/data_manifest.json', import.meta.url), 'utf8'));
+  assert.deepEqual(
+    officeRoutes(),
+    manifest.offices.map((office) => `/${office.slug}-visa-decisions`),
+  );
 })();
   await (async () => {
   const seen = [];

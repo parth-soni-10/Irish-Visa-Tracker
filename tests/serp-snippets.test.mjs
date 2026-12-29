@@ -4,7 +4,22 @@ import path from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 
+import { compactDate, fullDate } from '../tools/build/office-seo.mjs';
+
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const FILE_OFFICE = {
+  'new-delhi-visa-decisions.html': 'new-delhi',
+  'beijing-visa-decisions.html': 'beijing',
+  'abu-dhabi-visa-decisions.html': 'abu-dhabi',
+  'abuja-visa-decisions.html': 'abuja',
+  'ankara-visa-decisions.html': 'ankara',
+  'dublin-visa-decisions.html': 'dublin',
+  'india-visa-decisions.html': 'new-delhi',
+  'bangladesh-visa-decisions.html': 'new-delhi',
+  'nepal-visa-decisions.html': 'new-delhi',
+  'sri-lanka-visa-decisions.html': 'new-delhi',
+  'nigeria-visa-decisions.html': 'abuja',
+};
 const FILES = [
   'new-delhi-visa-decisions.html',
   'beijing-visa-decisions.html',
@@ -33,6 +48,8 @@ async function snippets() {
 
 test('office and country titles and descriptions fit the search-result limits', async () => {
   const entries = await snippets();
+  const manifest = JSON.parse(await readFile(path.join(ROOT, 'data/data_manifest.json'), 'utf8'));
+  const officeDate = (slug) => manifest.offices.find((office) => office.slug === slug).report_date;
   assert.equal(entries.length, 12);
   for (const { file, title, description } of entries) {
     assert.ok(title.length > 0 && title.length <= 60, `${file}: title is ${title.length} characters`);
@@ -46,7 +63,10 @@ test('office and country titles and descriptions fit the search-result limits', 
   for (const { file, title, description } of entries.filter((entry) => !COUNTRY_FILES.has(entry.file) && entry.file !== 'south-africa-visa-decisions.html')) {
     assert.match(title, /\d[\d,]*/, `${file}: title lacks a count`);
     assert.match(description, /\d[\d,]*/, `${file}: description lacks a count`);
-    assert.match(`${title} ${description}`, /(?:Dec|December) 2026/, `${file}: snippet lacks the newest date`);
+    const reportDate = officeDate(FILE_OFFICE[file]);
+    const shortDate = compactDate(reportDate).replace(/ \d{4}$/, '');
+    assert.ok(title.includes(shortDate), `${file}: title lacks the newest date ${shortDate}`);
+    assert.ok(description.includes(fullDate(reportDate)), `${file}: description lacks the newest date ${fullDate(reportDate)}`);
     if (file === 'ankara-visa-decisions.html') {
       assert.match(title, /^Weekly Turkey Irish visa decisions:/, `${file}: title lacks the weekly Turkey wording`);
       assert.match(description, /applicants in Turkey/, `${file}: description lacks the audience wording`);
@@ -68,7 +88,10 @@ test('office and country titles and descriptions fit the search-result limits', 
       assert.match(description, /No count by nationality\./, `${file}: description does not separate the office count`);
       assert.match(description, /not an? .* count/i, `${file}: description does not separate the office count`);
     }
-    assert.match(`${title} ${description}`, /(?:Dec|December) 2026/, `${file}: snippet lacks the newest date`);
+    const reportDate = officeDate(FILE_OFFICE[file]);
+    const shortDate = compactDate(reportDate).replace(/ \d{4}$/, '');
+    assert.ok(title.includes(shortDate), `${file}: title lacks the newest date ${shortDate}`);
+    assert.ok(description.includes(fullDate(reportDate)), `${file}: description lacks the newest date ${fullDate(reportDate)}`);
   }
   const southAfrica = entries.find((entry) => entry.file === 'south-africa-visa-decisions.html');
   assert.match(southAfrica.title, /no count or file/);

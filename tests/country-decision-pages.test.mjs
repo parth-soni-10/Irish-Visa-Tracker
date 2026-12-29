@@ -143,6 +143,7 @@ test('country pages and the approval list use the latest office date for dateMod
   buildGrowthPages({ assetsRootDir: ROOT, outDir: temp });
 
   const manifest = await readJson('data/data_manifest.json');
+  const contentDates = await readJson('data/content-dates.json');
   const reportDate = (slug) => String(manifest.offices.find((office) => office.slug === slug).report_date).slice(0, 10);
   const newDelhiDate = reportDate('new-delhi');
   const abujaDate = reportDate('abuja');
@@ -153,7 +154,7 @@ test('country pages and the approval list use the latest office date for dateMod
     ['sri-lanka-visa-decisions.html', newDelhiDate],
     ['nigeria-visa-decisions.html', abujaDate],
     ['approval-list.html', newDelhiDate],
-    ['south-africa-visa-decisions.html', '2026-12-12'],
+    ['south-africa-visa-decisions.html', contentDates.pages['/south-africa-visa-decisions']],
   ];
   for (const [file, expected] of cases) {
     const html = await readFile(path.join(temp, file), 'utf8');

@@ -9,6 +9,7 @@ import { fileURLToPath } from "node:url";
 import { buildInsightPages, publicationDateCopy } from "../tools/build/insight-pages.mjs";
 import { loadFreshness } from "../tools/data/freshness.mjs";
 import { OFFICE_SERIES_KIND } from "../tools/build/office-analysis.mjs";
+import { OFFICE_SLUGS } from "../shared/offices.js";
 
 const ROOT = fileURLToPath(new URL("../", import.meta.url));
 const SITE = "https://irishvisaupdatetracker.pages.dev";
@@ -98,7 +99,7 @@ test("build renders the study, schedule, press, embed and community pages from t
   assert.match(study, /<p class="page-meta">Updated <time datetime="\d{4}-\d{2}-\d{2}">\d{1,2} [A-Z][a-z]+ \d{4}<\/time>/);
   assert.doesNotMatch(study, /href="\/press"/);
   assert.match(study, /href="\/about#press"/);
-  for (const route of ["/new-delhi-visa-decisions", "/beijing-visa-decisions", "/abu-dhabi-visa-decisions", "/abuja-visa-decisions", "/ankara-visa-decisions", "/dublin-visa-decisions"]) {
+  for (const route of OFFICE_SLUGS.map((slug) => `/${slug}-visa-decisions`)) {
     assert.ok(study.includes(`href="${route}"`), `study approval section links ${route}`);
   }
   // A cumulative list or snapshot is not comparable with one week of a period
