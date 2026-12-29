@@ -356,3 +356,40 @@ test("the sitemap lists every office page with a lastmod (+1 more)", async () =>
   assert.match(abuDhabiDocs, /\[Dublin Visa Office\]\(https:\/\/irishvisaupdatetracker\.pages\.dev\/dublin-visa-decisions\)/);
 })();
 });
+
+
+test("every office page has a plain top office link block and a real at-a-glance summary", async () => {
+  const freshness = JSON.parse(await read("data/freshness.json"));
+  for (const page of PAGES) {
+    const html = await read(page.file);
+    const current = freshness.offices.find((office) => office.slug === page.slug);
+    assert.ok(current, `${page.file}: missing freshness record`);
+    const top = html.match(/<nav class="page-nav office-links"[\s\S]*?<\/nav>/)?.[0] || "";
+    assert.ok(top, `${page.file}: missing top office links`);
+    assert.ok(
+      html.indexOf('class="page-nav office-links"') < html.indexOf('<section id="what-changed">'),
+      `${page.file}: top office links are not before the first data section`,
+    );
+    for (const other of PAGES) {
+      if (other.slug === page.slug) continue;
+      assert.match(
+        top,
+        new RegExp(`<a href="${other.route}">${other.name} visa decisions</a>`),
+        `${page.file}: missing plain anchor for ${other.name}`,
+      );
+    }
+    const summary = html.match(/<section class="page-answer office-summary"[\s\S]*?<\/section>/)?.[0] || "";
+    assert.ok(summary, `${page.file}: missing office summary`);
+    assert.ok(
+      html.indexOf('class="page-answer office-summary"') < html.indexOf('<section id="what-changed">'),
+      `${page.file}: office summary is not near the top`,
+    );
+    const n = (value) => Number(value).toLocaleString("en-IE");
+    assert.ok(summary.includes(longDate(current.report_date)), `${page.file}: summary lacks report date`);
+    assert.ok(summary.includes(n(current.decisions)), `${page.file}: summary lacks decisions`);
+    assert.ok(summary.includes(n(current.approved)), `${page.file}: summary lacks approved count`);
+    assert.ok(summary.includes(n(current.refused)), `${page.file}: summary lacks refused count`);
+    const checked = String(current.last_success_at || current.checked_at).slice(0, 10);
+    assert.ok(summary.includes(longDate(checked)), `${page.file}: summary lacks checked date`);
+  }
+});
