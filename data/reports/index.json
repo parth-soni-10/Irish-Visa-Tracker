@@ -769,6 +769,18 @@
     ],
     "abuja": [
       {
+        "report_date": "2026-12-25",
+        "fetched_at": "2026-12-29T15:21:10.207Z",
+        "decisions": 99,
+        "approved": 31,
+        "refused": 68,
+        "source_file": "https://www.ireland.ie/5485/ApplicationDecisionReport_21.12to24.12.pdf",
+        "checksum": "e3adad955ff852fc",
+        "added": 99,
+        "removed": 0,
+        "changed": []
+      },
+      {
         "report_date": "2026-12-13",
         "fetched_at": "2026-12-17T21:54:18.172Z",
         "decisions": 261,
@@ -1167,6 +1179,18 @@
       }
     ],
     "ankara": [
+      {
+        "report_date": "2026-12-27",
+        "fetched_at": "2026-12-29T15:21:10.343Z",
+        "decisions": 48,
+        "approved": 45,
+        "refused": 3,
+        "source_file": "https://www.ireland.ie/5483/Ankara_Visa_Decisions_19_December_2026_to_27_December_2026.pdf",
+        "checksum": "d1d8dd48390038dc",
+        "added": 48,
+        "removed": 0,
+        "changed": []
+      },
       {
         "report_date": "2026-12-20",
         "fetched_at": "2026-12-24T14:15:46.179Z",

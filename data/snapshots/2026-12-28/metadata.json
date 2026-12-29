@@ -14,9 +14,9 @@
   ],
   "totals": {
     "offices": 6,
-    "decisions": 69423,
-    "approved": 56412,
-    "refused": 13011,
+    "decisions": 69174,
+    "approved": 56260,
+    "refused": 12914,
     "approval_rate": "81.3%"
   },
   "offices": [
@@ -53,21 +53,21 @@
     {
       "slug": "abuja",
       "name": "Abuja",
-      "report_date": "2026-12-13",
-      "decisions": 261,
-      "approved": 105,
-      "refused": 156,
-      "approval_rate": "40.2%",
+      "report_date": "2026-12-25",
+      "decisions": 99,
+      "approved": 31,
+      "refused": 68,
+      "approval_rate": "31.3%",
       "source_url": "https://www.ireland.ie/en/nigeria/abuja/services/visas/weekly-decision-reports/"
     },
     {
       "slug": "ankara",
       "name": "Ankara",
-      "report_date": "2026-12-20",
-      "decisions": 135,
-      "approved": 123,
-      "refused": 12,
-      "approval_rate": "91.1%",
+      "report_date": "2026-12-27",
+      "decisions": 48,
+      "approved": 45,
+      "refused": 3,
+      "approval_rate": "93.8%",
       "source_url": "https://www.ireland.ie/en/turkiye/ankara/services/visas/weekly-decision-report/"
     },
     {
