@@ -8,6 +8,8 @@
  * behaviour are left alone.
  */
 
+.office-links { overflow-wrap: anywhere; }
+
 @font-face {
   font-family: 'Chakra Petch';
   font-style: normal;
