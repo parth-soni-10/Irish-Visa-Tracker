@@ -22,6 +22,8 @@ test('generated pages and derived data can be reset to main and rebuilt', () => 
     'monthly-report/2026-11.html',
     'decisions/2026-12-07.html',
     'reports/dublin.html',
+    'reports/new-delhi/2026-12-23.html',
+    'reports/beijing/2026-12-01.html',
     'badges/decisions.svg',
     'new-delhi-visa-decisions.html',
     'functions/_lib/content/_content-dates.js',

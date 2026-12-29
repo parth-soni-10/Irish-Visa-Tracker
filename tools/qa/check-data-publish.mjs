@@ -176,6 +176,24 @@ export function openRecordPullRequests(pullRequests) {
 }
 
 /** Open `data:*` and `permits:*` pull requests that waited longer than the limit. */
+/** The check state that explains why a waiting record PR has not merged. */
+export function checkFailureReason(pull) {
+  const rollup = Array.isArray(pull && pull.statusCheckRollup) ? pull.statusCheckRollup : [];
+  const state = (entry) => String((entry && (entry.conclusion || entry.state || entry.status)) || '');
+  const label = (entry) => (entry && (entry.name || entry.context)) || 'unnamed check';
+  const failed = rollup.filter((entry) => /^(FAILURE|failure|CANCELLED|cancelled|TIMED_OUT|STARTUP_FAILURE|ACTION_REQUIRED|ERROR)$/.test(state(entry)));
+  if (failed.length) {
+    const names = failed.slice(0, 3).map((entry) => `"${label(entry)}" (${state(entry).toLowerCase()})`);
+    return ` Failed check${failed.length === 1 ? '' : 's'}: ${names.join(', ')}${failed.length > 3 ? ', ...' : ''}.`;
+  }
+  const pending = rollup.filter((entry) => /^(PENDING|pending|QUEUED|queued|IN_PROGRESS|in_progress|WAITING|waiting|REQUESTED|requested|EXPECTED|expected)$/.test(state(entry)));
+  if (pending.length) {
+    const names = pending.slice(0, 3).map((entry) => `"${label(entry)}"`);
+    return ` Checks still running: ${names.join(', ')}.`;
+  }
+  return '';
+}
+
 export function stalePullRequests(pullRequests, {
   now = Date.now(),
   maxAgeHours = DEFAULT_MAX_PR_AGE_HOURS
@@ -184,7 +202,12 @@ export function stalePullRequests(pullRequests, {
     .map((pull) => {
       const createdAt = Date.parse(pull.createdAt || '');
       const ageHours = Number.isFinite(createdAt) ? (now - createdAt) / HOUR_MS : null;
-      return { number: Number(pull.number), title: pull.title, ageHours };
+      return {
+        number: Number(pull.number),
+        title: pull.title,
+        ageHours,
+        checkReason: checkFailureReason(pull)
+      };
     })
     .filter((pull) => pull.ageHours == null || pull.ageHours > maxAgeHours)
     .map((pull) => ({
@@ -213,7 +236,7 @@ export function formatStalePullRequest(pull, maxAgeHours = DEFAULT_MAX_PR_AGE_HO
     ? 'for an unknown time'
     : `for ${pull.ageHours} hours`;
   return `data pull request #${pull.number} ("${pull.title}") has been open ${age}, `
-    + `more than the ${maxAgeHours}-hour limit. Merge it, or fix the check it failed.`;
+    + `more than the ${maxAgeHours}-hour limit.${pull.checkReason || ''} Merge it, or fix the check it failed.`;
 }
 
 export function formatMissingRecord(date) {
@@ -293,7 +316,7 @@ function fetchOpenPullRequests() {
     '--repo', repository(),
     '--state', 'open',
     '--limit', '200',
-    '--json', 'number,title,createdAt'
+    '--json', 'number,title,createdAt,statusCheckRollup'
   ], { encoding: 'utf8', maxBuffer: 32 * 1024 * 1024 });
   const parsed = JSON.parse(output || '[]');
   return Array.isArray(parsed) ? parsed : [];

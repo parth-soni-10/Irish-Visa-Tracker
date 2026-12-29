@@ -201,8 +201,9 @@ is two monitor cycles. Every workflow that publishes through the protected gate
 is watched: a `data:*` title (the scrape record, a backfill) and a `permits:*`
 title (the permit tracker). The other is a weekday the scraper was due with no
 `data: record` commit on `main`. Each finding is one plain line that names the
-pull request number or the missing date, the job fails, and the notifier puts
-that line in the `Monitor failure` issue. A weekend, and a weekday the scrape
+pull request number or the missing date and, for a waiting pull request, the
+failed check or checks still running that blocked it. The job fails, and the
+notifier puts that line in the `Monitor failure` issue. A weekend, and a weekday the scrape
 schedule does not cover, never fails the job. The due weekdays are read from
 `scrape.yml`, so a schedule edit moves the check with it. A day is judged only
 after its scrape and a four-hour publish window have passed.

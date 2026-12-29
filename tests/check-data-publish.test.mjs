@@ -134,6 +134,25 @@ test('today\'s stall fails the check and names the open pull request', () => {
   assert.match(result.output, /detail=PR #475 open /, 'the issue must carry the pull request number');
 });
 
+test('a stalled record PR reports the failed check that blocked it', () => {
+  const result = runCheck({
+    now: '2026-12-14T12:17:00Z',
+    pullRequests: [{
+      number: 475,
+      title: 'data: record 2026-12-14 official decisions',
+      createdAt: '2026-12-13T20:00:00Z',
+      statusCheckRollup: [
+        { name: 'test', conclusion: 'FAILURE' },
+        { name: 'chrome', conclusion: 'SUCCESS' },
+      ],
+    }],
+    commits: recordsUntil('2026-12-14'),
+  });
+  assert.equal(result.status, 1);
+  assert.match(result.stderr, /Failed check: "test" \(failure\)\./);
+  assert.match(result.stderr, /Merge it, or fix the check it failed\./);
+});
+
 test('a missing weekday record names the date and fails', () => {
   // 18:17 UTC: the day is settled and no `data: record` commit for it exists,
   // which is exactly the state PR #475 left behind while it was stuck.
@@ -182,6 +201,16 @@ test('a fresh data pull request is not reported', () => {
   }], { now: Date.parse('2026-12-15T10:30:00Z') });
   assert.deepEqual(stale, []);
   assert.equal(DEFAULT_MAX_PR_AGE_HOURS, 12);
+});
+
+test('a stalled PR with running checks says they are still running', () => {
+  const [pull] = stalePullRequests([{
+    number: 480,
+    title: 'data: record 2026-12-15 official decisions',
+    createdAt: '2026-12-15T09:00:00Z',
+    statusCheckRollup: [{ name: 'test', status: 'IN_PROGRESS' }],
+  }], { now: Date.parse('2026-12-15T22:00:00Z') });
+  assert.match(pull.checkReason, /Checks still running: "test"/);
 });
 
 test('an older data pull request is reported whatever the day', () => {

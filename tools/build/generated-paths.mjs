@@ -23,7 +23,7 @@ const GENERATED = [
   /^(daily-summaries|reports|data-study|data|embed|irish-visa-decisions-today|monthly-report)\.html$/,
   /^monthly-report\/[^/]+\.html$/,
   /^decisions\/[^/]+\.html$/,
-  /^reports\/[^/]+\.html$/,
+  /^reports\/(?:[^/]+\/)?[^/]+\.html$/,
   /^badges\/[^/]+\.svg$/,
   /^content\/merged\/[^/]+\.html$/,
   /^[a-z-]+-visa-decisions\.html$/,
