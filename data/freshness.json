@@ -437,9 +437,9 @@
       "search_scope": "dated reports",
       "observation_note": "",
       "summary_at_build": "Abuja — report 13 December 2026 · 261 decisions · 15 days old at last build · checked 17 Dec 2026, 21:54 UTC",
-      "warning_at_build": "This office report is overdue: expected since 20 December 2026. Reviewed source gap: The official Abuja page answered HTTP 200 on 21 December 2026 and its newest file is still the 07 to 13 December 2026 report. The scraper read the page and the same PDF successfully on 21 December, so the overdue window is a late official publication, not a missed ingest. No report is invented, and the next official file clears this entry. Next expected 3 January 2027.",
+      "warning_at_build": "This office report is overdue: expected since 20 December 2026. Next expected 3 January 2027.",
       "summary": "Abuja — report 13 December 2026 · 261 decisions · 15 days old at last build · checked 17 Dec 2026, 21:54 UTC",
-      "warning": "This office report is overdue: expected since 20 December 2026. Reviewed source gap: The official Abuja page answered HTTP 200 on 21 December 2026 and its newest file is still the 07 to 13 December 2026 report. The scraper read the page and the same PDF successfully on 21 December, so the overdue window is a late official publication, not a missed ingest. No report is invented, and the next official file clears this entry. Next expected 3 January 2027."
+      "warning": "This office report is overdue: expected since 20 December 2026. Next expected 3 January 2027."
     },
     {
       "slug": "ankara",
