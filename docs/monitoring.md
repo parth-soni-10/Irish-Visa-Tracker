@@ -161,15 +161,17 @@ uptime job checks:
 1. `/api/health` returns HTTP 200 with healthy D1 and asset checks.
 2. `/data/freshness.json` reports no office as publication-overdue, and every
    office's last successful read is within its own `cadence_days + 1` limit.
-   Overdue is independent of a successful read: a scraper can read the same old
-   file every day, so a stranded data PR still fails the monitor. The monitor
-   compares `due_at` with the probe time, not just the build-time `overdue`
-   flag, so a site built before the due date cannot stay green. When the
-   payload records `last_attempt_at`, the comparison uses that last scrape run
-   date instead of the probe date: a 06:17 probe cannot call a report overdue
-   before the day's 06:30 scrape has read the source. There is no flat
-   maximum age: Beijing is expected to be quiet for weeks while New Delhi is
-   checked daily.
+   A readable source whose latest ingest succeeded and still returns the newest
+   official report is logged as **waiting on official publication** and does not
+   fail the job while the next report is overdue. A source error, a failed or
+   missing ingest, a different report file, or an old read still fails. The
+   monitor compares `due_at` with the probe time, not just the build-time
+   `overdue` flag, so a site built before the due date cannot stay green. When
+   the payload records `last_attempt_at`, the comparison uses that last scrape
+   run date instead of the probe date: a 06:17 probe cannot call a report overdue
+   before the day's 06:30 scrape has read the source. There is no flat maximum
+   age: Beijing is expected to be quiet for weeks while New Delhi is checked
+   daily.
 3. `/data/stamp_1g.json` has a verified 1G row within the source's weekly
    cadence. ISD updates the renewal table weekly, normally on Monday, so
    carried-forward placeholders between updates are expected. A carried row

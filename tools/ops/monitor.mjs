@@ -24,6 +24,7 @@ import {
   formatStaleStamp1G,
   staleOffices,
   staleStreams,
+  waitingOnPublication,
   stamp1gIsStale,
   stamp1gLastVerified,
   stamp1gMissingDays,
@@ -150,16 +151,23 @@ async function checkFreshness() {
       failures.push(`freshness: HTTP ${response.status}, missing generated_at/offices`);
       return;
     }
-    const stale = staleOffices(freshness);
     const now = Date.now();
+    const latest = attempts && attempts.offices ? attempts.offices : {};
+    const waiting = waitingOnPublication(freshness, now, { attempts });
+    for (const office of waiting) {
+      const attempt = latest[`embassy-ingest:${office.slug}`] || null;
+      console.log(`WAITING on official publication: ${formatStaleOffice(office, now, { attempt })}`);
+    }
+    const stale = staleOffices(freshness, now, { attempts });
     for (const office of stale) {
-      const attempt = attempts && attempts.offices
-        ? attempts.offices[`embassy-ingest:${office.slug}`]
-        : null;
+      const attempt = latest[`embassy-ingest:${office.slug}`] || null;
       failures.push(`freshness: ${formatStaleOffice(office, now, { attempt })}`);
     }
     if (stale.length) return;
-    console.log(`PASS freshness (${freshness.offices.length} offices within their cadence)`);
+    console.log(
+      `PASS freshness (${freshness.offices.length} offices within their cadence` +
+      `${waiting.length ? `; ${waiting.length} readable source(s) waiting on official publication` : ''})`
+    );
   } catch (error) {
     failures.push(`freshness: ${String(error.message || error).slice(0, 300)}`);
   }

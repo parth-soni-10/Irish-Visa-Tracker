@@ -8,7 +8,9 @@ import {
   formatStaleOffice,
   formatStaleStamp1G,
   officePublicationOverdue,
+  officeWaitingOnPublication,
   staleOffices,
+  waitingOnPublication,
   stamp1gIsStale,
   stamp1gLastVerified,
   stamp1gMissingCompletedDays,
@@ -110,6 +112,46 @@ test('an overdue report fails freshness even after a successful source read', ()
 
   const lateRead = { ...current, last_success_at: '2026-11-30T00:00:00.000Z' };
   assert.deepEqual(staleOffices({ offices: [lateRead] }, now).map((office) => office.slug), ['new-delhi']);
+});
+
+test('a readable source still serving its newest report waits on official publication', () => {
+  const now = Date.parse('2026-12-28T12:00:00Z');
+  const office = {
+    slug: 'new-delhi',
+    name: 'New Delhi',
+    status: 'official',
+    report_date: '2026-12-23',
+    due_at: '2026-12-24',
+    overdue: true,
+    publication_status: 'overdue',
+    last_success_at: '2026-12-24T08:46:34.246Z',
+    last_read_at: '2026-12-28T08:49:00.000Z',
+    cadence_days: 3,
+  };
+  const attempt = {
+    stream: 'embassy-ingest',
+    office: 'new-delhi',
+    outcome: 'success',
+    report_date: '2026-12-23',
+    attempted_at: '2026-12-28T08:49:00.000Z',
+  };
+  const attempts = { offices: { 'embassy-ingest:new-delhi': attempt } };
+  assert.equal(officeWaitingOnPublication(office, { attempt, now }), true);
+  assert.deepEqual(waitingOnPublication({ offices: [office] }, now, { attempts }).map((o) => o.slug), ['new-delhi']);
+  assert.deepEqual(staleOffices({ offices: [office] }, now, { attempts }), []);
+  assert.match(formatStaleOffice(office, now, { attempt }), /waiting for the next official file/);
+
+  // A failed ingest, a missing or different report file, an old read, and a
+  // source error are real failures, not a wait on official publication.
+  assert.equal(officeWaitingOnPublication(office, { attempt: { ...attempt, outcome: 'source_unavailable' }, now }), false);
+  assert.deepEqual(staleOffices({ offices: [office] }, now, { attempts: { offices: { 'embassy-ingest:new-delhi': { ...attempt, outcome: 'source_unavailable' } } } }).map((o) => o.slug), ['new-delhi']);
+  assert.equal(officeWaitingOnPublication(office, { attempt: { ...attempt, report_date: '2026-12-22' }, now }), false);
+  assert.deepEqual(staleOffices({ offices: [office] }, now, { attempts: { offices: { 'embassy-ingest:new-delhi': { ...attempt, report_date: '2026-12-22' } } } }).map((o) => o.slug), ['new-delhi']);
+  assert.equal(officeWaitingOnPublication({ ...office, last_read_at: '2026-12-22T00:00:00.000Z' }, { attempt, now }), false);
+  assert.deepEqual(staleOffices({ offices: [{ ...office, last_read_at: '2026-12-22T00:00:00.000Z' }] }, now, { attempts }).map((o) => o.slug), ['new-delhi']);
+  const errorOffice = { ...office, status: 'error', publication_status: 'error', operational_status: 'down' };
+  assert.equal(officeWaitingOnPublication(errorOffice, { attempt, now }), false);
+  assert.deepEqual(staleOffices({ offices: [errorOffice] }, now, { attempts }).map((o) => o.slug), ['new-delhi']);
 });
 
 test('an overdue report waits for the day\'s scrape before it fails', () => {
