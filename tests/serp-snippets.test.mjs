@@ -68,11 +68,11 @@ test('office and country titles and descriptions fit the search-result limits', 
     assert.ok(title.includes(shortDate), `${file}: title lacks the newest date ${shortDate}`);
     assert.ok(description.includes(fullDate(reportDate)), `${file}: description lacks the newest date ${fullDate(reportDate)}`);
     if (file === 'ankara-visa-decisions.html') {
-      assert.match(title, /^Weekly Turkey Irish visa decisions:/, `${file}: title lacks the weekly Turkey wording`);
-      assert.match(description, /applicants in Turkey/, `${file}: description lacks the audience wording`);
-      assert.match(description, /from the Ankara office/, `${file}: description lacks the Ankara office wording`);
+      assert.match(title, /^Ankara visa decisions Ireland:/, `${file}: title lacks the searched Ankara wording`);
+      assert.match(description, /^Ankara visa decisions Ireland:/, `${file}: description lacks the searched Ankara wording`);
+      assert.match(description, /weekly file/, `${file}: description lacks the weekly file wording`);
       assert.match(description, /Checked \d{1,2} [A-Z][a-z]{2} \d{4}\./, `${file}: description lacks the checked date`);
-      assert.doesNotMatch(description, /decided by/i, `${file}: description should use the plain from wording`);
+      assert.doesNotMatch(description, /decided by/i, `${file}: description should use plain words`);
     }
   }
   for (const { file, title, description } of entries.filter((entry) => COUNTRY_FILES.has(entry.file))) {

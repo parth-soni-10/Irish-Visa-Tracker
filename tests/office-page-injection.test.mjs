@@ -130,12 +130,12 @@ test("deploy office-page injection writes current manifest data into a temporary
       const count = Number(office.decisions).toLocaleString("en-IE");
       assert.match(
         html,
-        new RegExp(`<title>Weekly Turkey Irish visa decisions: ${escapeRegExp(count)} Ankara, ${escapeRegExp(compactDate(office.report_date))}<\\/title>`),
+        new RegExp(`<title>Ankara visa decisions Ireland: ${escapeRegExp(count)} decisions, ${escapeRegExp(compactDate(office.report_date))}<\\/title>`),
         file,
       );
       assert.match(
         html,
-        new RegExp(`<meta name="description" content="Weekly Irish visa decisions for applicants in Turkey, from the Ankara office: ${escapeRegExp(count)} in the ${escapeRegExp(fullDate(office.report_date))} file\\. Checked ${escapeRegExp(compactDate(office.fetched_at || office.as_of || ""))}\\. Not an approval rate\\."`),
+        new RegExp(`<meta name="description" content="Ankara visa decisions Ireland: ${escapeRegExp(count)} decisions in the ${escapeRegExp(fullDate(office.report_date))} weekly file(?:, [\\d,]+ approved and [\\d,]+ refused)?\\. Checked ${escapeRegExp(compactDate(office.fetched_at || office.as_of || ""))}\\. Not an approval rate\\."`),
         file,
       );
     }

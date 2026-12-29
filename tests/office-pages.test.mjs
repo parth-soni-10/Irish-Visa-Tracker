@@ -124,7 +124,7 @@ test("office pages carry unique crawl metadata and working schema (+2 more)", as
     const html = await read(page.file);
     assert.match(html, new RegExp(`<title>[^<]*${page.name}[^<]*</title>`), page.file);
     if (page.slug === 'ankara') {
-      assert.match(html, /<title>Weekly Turkey Irish visa decisions: [\d,]+ Ankara, \d{1,2} [A-Z][a-z]{2}(?: \d{4})?<\/title>/, page.file);
+      assert.match(html, /<title>Ankara visa decisions Ireland: [\d,]+ decisions, \d{1,2} [A-Z][a-z]{2}(?: \d{4})?<\/title>/, page.file);
     } else {
       assert.match(html, new RegExp(`<title>Ireland visa decisions ${page.name}: [\\d,]+ decisions, \\d{1,2} [A-Z][a-z]{2}(?: \\d{4})?</title>`), page.file);
     }
@@ -140,7 +140,7 @@ test("office pages carry unique crawl metadata and working schema (+2 more)", as
     assert.ok(description.length > 80 && description.length <= 160, `${page.file}: description is ${description.length} chars`);
     if (page.slug === 'ankara') {
       assert.ok(description.length <= 155, `${page.file}: description is ${description.length} chars`);
-      assert.match(description, /^Weekly Irish visa decisions for applicants in Turkey, from the Ankara office:/, page.file);
+      assert.match(description, /^Ankara visa decisions Ireland: \d[\d,]* decisions in the \d{1,2} [A-Z][a-z]+ \d{4} weekly file/, page.file);
       assert.match(description, /Checked \d{1,2} [A-Z][a-z]{2} \d{4}\./, page.file);
       assert.match(description, /Not an approval rate\./, page.file);
     }
