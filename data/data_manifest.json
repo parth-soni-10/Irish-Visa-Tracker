@@ -1,52 +1,56 @@
 {
-  "generated_at": "2026-12-28T17:10:32.526Z",
+  "generated_at": "2026-12-29T08:49:06.426Z",
   "offices": [
     {
       "slug": "new-delhi",
       "name": "New Delhi",
       "source_url": "https://www.ireland.ie/en/india/newdelhi/services/visas/processing-times-and-decisions/",
-      "source_file": "https://www.ireland.ie/5470/20261223_NDVO_Visa_Decisions.ods",
+      "source_file": "https://www.ireland.ie/5482/20261228_NDVO_Visa_Decisions.ods",
       "source_name": "Embassy of Ireland, New Delhi",
-      "report_date": "2026-12-23",
-      "as_of": "2026-12-24",
-      "fetched_at": "2026-12-24T08:46:34.246Z",
+      "report_date": "2026-12-28",
+      "as_of": "2026-12-29",
+      "fetched_at": "2026-12-29T08:46:44.543Z",
       "status": "official",
       "note": null,
-      "decisions": 47925,
-      "archive_decisions": 47925,
+      "decisions": 48002,
+      "archive_decisions": 48002,
       "historical_decisions": 0,
       "archive_reports": [
         {
-          "report_date": "2026-12-23",
-          "decisions": 47925
+          "report_date": "2026-12-28",
+          "decisions": 48002
         }
       ],
-      "approved": 39982,
-      "refused": 7943,
+      "approved": 40038,
+      "refused": 7964,
       "corrections": 0,
-      "added": 0
+      "added": 77
     },
     {
       "slug": "beijing",
       "name": "Beijing",
       "source_url": "https://www.ireland.ie/en/china/beijing/services/visas/visa-decisions/",
-      "source_file": "https://www.ireland.ie/5480/Visa_decision_list_01_Jan_2026_to_26_Dec_2026.ods",
+      "source_file": "https://www.ireland.ie/5481/Beijing_Visa_Decisions_01_January_2026_to_28_December_2026.ods",
       "source_name": "Embassy of Ireland, Beijing",
-      "report_date": "2026-12-26",
-      "as_of": "2026-12-26",
-      "fetched_at": "2026-12-26T14:42:09.336Z",
+      "report_date": "2026-12-28",
+      "as_of": "2026-12-29",
+      "fetched_at": "2026-12-29T08:46:47.520Z",
       "status": "official",
       "note": null,
-      "decisions": 15556,
+      "decisions": 15007,
       "archive_decisions": 15556,
-      "historical_decisions": 0,
+      "historical_decisions": 549,
       "archive_reports": [
         {
+          "report_date": "2026-12-28",
+          "decisions": 15007
+        },
+        {
           "report_date": "2026-12-26",
-          "decisions": 15556
+          "decisions": 549
         }
       ],
-      "approved": 12915,
+      "approved": 12366,
       "refused": 2641,
       "corrections": 0,
       "added": 0
@@ -352,7 +356,7 @@
       "as_of": "2026-12-26",
       "fetched_at": "2026-12-26T09:45:15.642Z",
       "status": "error",
-      "note": "HTTP 403 for https://www.irishimmigration.ie/visa-decisions/?_cb=1798477712999; headless browser: HTTP 403 Cloudflare challenge for https://www.irishimmigration.ie/visa-decisions/ (cf-mitigated: challenge); the challenge did not clear in 90s.; ZenRows: ZenRows HTTP 401 AUTH003: The apikey sent in your request is not valid. Please retry by adding a valid apikey along with your request.; the Internet Archive has no capture of the page; Save Page Now also failed: Save Page Now job spn2-e695f379b5ef1ed10c1116358744d1c2407e0e1a failed (error:no-request; The target server blocks access to https://www.irishimmigration.ie/visa-decisions/. (HTTP status=403)).",
+      "note": "HTTP 403 for https://www.irishimmigration.ie/visa-decisions/?_cb=1798534025882; headless browser: HTTP 403 Cloudflare challenge for https://www.irishimmigration.ie/visa-decisions/ (cf-mitigated: challenge); the challenge did not clear in 90s.; ZenRows: ZenRows HTTP 401 AUTH003: The apikey sent in your request is not valid. Please retry by adding a valid apikey along with your request.; the Internet Archive has no capture of the page; Save Page Now also failed: Save Page Now job spn2-e695f379b5ef1ed10c1116358744d1c2407e0e1a failed (error:no-request; The target server blocks access to https://www.irishimmigration.ie/visa-decisions/. (HTTP status=403)).",
       "capture_mode": "saved-page",
       "decisions": 5805,
       "archive_decisions": 7977,
