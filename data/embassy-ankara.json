@@ -2,25 +2,25 @@
   "office": "ankara",
   "name": "Ankara",
   "source_url": "https://www.ireland.ie/en/turkiye/ankara/services/visas/weekly-decision-report/",
-  "source_file": "https://www.ireland.ie/5472/Ankara_Visa_Decisions_12_December_2026_to_20_December_2026.pdf",
+  "source_file": "https://www.ireland.ie/5483/Ankara_Visa_Decisions_19_December_2026_to_27_December_2026.pdf",
   "source_name": "Embassy of Ireland, Ankara",
-  "report_date": "2026-12-20",
-  "as_of": "2026-12-24",
-  "fetched_at": "2026-12-24T14:15:46.179Z",
+  "report_date": "2026-12-27",
+  "as_of": "2026-12-29",
+  "fetched_at": "2026-12-29T15:27:23.940Z",
   "data_status": "official",
   "date_basis": "report_period_end",
-  "note": "Scanned PDF extracted with poppler+tesseract at 300 DPI (4 pages, mean confidence 96.5).",
-  "source_sha256": "fb2133f919a80216782b85514788ee9f176b9659839ac39808e59a3187b839a5",
+  "note": "Scanned PDF extracted with poppler+tesseract at 300 DPI (2 pages, mean confidence 96.5).",
+  "source_sha256": "5ee2db78a63d103b2792b4abad0c4c02773469df4eeea3c58ce0f54c458ef821",
   "ocr_metrics": {
     "engine": "poppler+tesseract",
     "dpi": 300,
-    "pages": 4,
-    "mean_confidence": 96.52170144414542,
-    "decision_confidence": 95.562859,
+    "pages": 2,
+    "mean_confidence": 96.45344632349436,
+    "decision_confidence": 95.271679,
     "low_confidence_words": [],
     "low_confidence": false
   },
-  "checksum": "b3fe6f842b1d53d9",
+  "checksum": "51691248840eb05f",
   "decisions": [
     {
       "number": "83220282",
@@ -10917,6 +10917,342 @@
     {
       "date": "2026-12-20",
       "number": "87351052",
+      "decision": "Approved",
+      "embassy": "ankara",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-27",
+      "number": "86500002",
+      "decision": "Approved",
+      "embassy": "ankara",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-27",
+      "number": "86720222",
+      "decision": "Approved",
+      "embassy": "ankara",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-27",
+      "number": "86828912",
+      "decision": "Approved",
+      "embassy": "ankara",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-27",
+      "number": "86860242",
+      "decision": "Approved",
+      "embassy": "ankara",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-27",
+      "number": "86986682",
+      "decision": "Approved",
+      "embassy": "ankara",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-27",
+      "number": "87000682",
+      "decision": "Approved",
+      "embassy": "ankara",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-27",
+      "number": "87004752",
+      "decision": "Approved",
+      "embassy": "ankara",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-27",
+      "number": "87005092",
+      "decision": "Approved",
+      "embassy": "ankara",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-27",
+      "number": "87041682",
+      "decision": "Approved",
+      "embassy": "ankara",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-27",
+      "number": "87091202",
+      "decision": "Approved",
+      "embassy": "ankara",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-27",
+      "number": "87111002",
+      "decision": "Approved",
+      "embassy": "ankara",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-27",
+      "number": "87112942",
+      "decision": "Approved",
+      "embassy": "ankara",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-27",
+      "number": "87114912",
+      "decision": "Refused",
+      "embassy": "ankara",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-27",
+      "number": "87150142",
+      "decision": "Approved",
+      "embassy": "ankara",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-27",
+      "number": "87163912",
+      "decision": "Approved",
+      "embassy": "ankara",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-27",
+      "number": "87181862",
+      "decision": "Approved",
+      "embassy": "ankara",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-27",
+      "number": "87184782",
+      "decision": "Approved",
+      "embassy": "ankara",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-27",
+      "number": "87229572",
+      "decision": "Refused",
+      "embassy": "ankara",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-27",
+      "number": "87230572",
+      "decision": "Approved",
+      "embassy": "ankara",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-27",
+      "number": "87231152",
+      "decision": "Approved",
+      "embassy": "ankara",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-27",
+      "number": "87231942",
+      "decision": "Approved",
+      "embassy": "ankara",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-27",
+      "number": "87238032",
+      "decision": "Approved",
+      "embassy": "ankara",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-27",
+      "number": "87242542",
+      "decision": "Approved",
+      "embassy": "ankara",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-27",
+      "number": "87242762",
+      "decision": "Approved",
+      "embassy": "ankara",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-27",
+      "number": "87242802",
+      "decision": "Approved",
+      "embassy": "ankara",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-27",
+      "number": "87243022",
+      "decision": "Approved",
+      "embassy": "ankara",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-27",
+      "number": "87251742",
+      "decision": "Approved",
+      "embassy": "ankara",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-27",
+      "number": "87258642",
+      "decision": "Approved",
+      "embassy": "ankara",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-27",
+      "number": "87258812",
+      "decision": "Approved",
+      "embassy": "ankara",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-27",
+      "number": "87259002",
+      "decision": "Approved",
+      "embassy": "ankara",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-27",
+      "number": "87264082",
+      "decision": "Approved",
+      "embassy": "ankara",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-27",
+      "number": "87264222",
+      "decision": "Approved",
+      "embassy": "ankara",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-27",
+      "number": "87264632",
+      "decision": "Approved",
+      "embassy": "ankara",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-27",
+      "number": "87275882",
+      "decision": "Approved",
+      "embassy": "ankara",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-27",
+      "number": "87276002",
+      "decision": "Approved",
+      "embassy": "ankara",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-27",
+      "number": "87295472",
+      "decision": "Approved",
+      "embassy": "ankara",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-27",
+      "number": "87297002",
+      "decision": "Approved",
+      "embassy": "ankara",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-27",
+      "number": "87302752",
+      "decision": "Approved",
+      "embassy": "ankara",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-27",
+      "number": "87310672",
+      "decision": "Refused",
+      "embassy": "ankara",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-27",
+      "number": "87312052",
+      "decision": "Approved",
+      "embassy": "ankara",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-27",
+      "number": "87313482",
+      "decision": "Approved",
+      "embassy": "ankara",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-27",
+      "number": "87316712",
+      "decision": "Approved",
+      "embassy": "ankara",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-27",
+      "number": "87321582",
+      "decision": "Approved",
+      "embassy": "ankara",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-27",
+      "number": "87321852",
+      "decision": "Approved",
+      "embassy": "ankara",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-27",
+      "number": "87357822",
+      "decision": "Approved",
+      "embassy": "ankara",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-27",
+      "number": "87367182",
+      "decision": "Approved",
+      "embassy": "ankara",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-27",
+      "number": "87371072",
+      "decision": "Approved",
+      "embassy": "ankara",
+      "date_basis": "report_period_end"
+    },
+    {
+      "date": "2026-12-27",
+      "number": "87387392",
       "decision": "Approved",
       "embassy": "ankara",
       "date_basis": "report_period_end"
