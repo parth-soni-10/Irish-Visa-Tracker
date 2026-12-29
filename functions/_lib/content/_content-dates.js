@@ -7,7 +7,7 @@ export const CONTENT_DATES = {
   "/contact": "18 December 2026",
   "/feedback": "30 November 2026",
   "/corrections": "21 November 2026",
-  "/privacy": "18 December 2026",
+  "/privacy": "29 December 2026",
   "/terms": "21 November 2026",
   "/decisions": "28 November 2026",
   "/irish-visa-decision-dates-2026": "28 November 2026",
