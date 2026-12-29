@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-22T12:00:24.346Z",
+  "generated_at": "2026-12-29T12:59:41.312Z",
   "mode": "live+archive+browser",
   "results": [
     {
@@ -8,8 +8,8 @@
       "live": {
         "ok": true,
         "status": 200,
-        "bytes": 306823,
-        "ms": 531,
+        "bytes": 306824,
+        "ms": 501,
         "challenge": false,
         "markers": true,
         "sample": " <!doctype html> <html lang=\"en\"> <head> <title>Visa Information, times and decisions | Embassy of Ireland, India | Ireland.ie | Ireland."
@@ -21,7 +21,7 @@
       "browser": {
         "ok": true,
         "status": 200,
-        "bytes": 306344,
+        "bytes": 306345,
         "challenge": false,
         "markers": true
       },
@@ -38,7 +38,7 @@
         "ok": true,
         "status": 200,
         "bytes": 301216,
-        "ms": 51,
+        "ms": 34,
         "challenge": false,
         "markers": false,
         "sample": " <!doctype html> <html lang=\"en\"> <head> <title>Visa Decisions and Processing Times | Embassy of Ireland in China | Ireland.ie | Ireland."
@@ -50,7 +50,7 @@
       "browser": {
         "ok": true,
         "status": 200,
-        "bytes": 300580,
+        "bytes": 303337,
         "challenge": false,
         "markers": false
       },
@@ -66,8 +66,8 @@
       "live": {
         "ok": false,
         "status": 403,
-        "bytes": 5583,
-        "ms": 101,
+        "bytes": 5592,
+        "ms": 164,
         "challenge": true,
         "markers": false,
         "sample": "<!DOCTYPE html><html lang=\"en-US\"><head><title>Just a moment...</title><meta http-equiv=\"Content-Type\" content=\"text/html; charset=UTF-8\"><meta http-equiv=\"X-UA"
@@ -80,7 +80,7 @@
       "browser": {
         "ok": false,
         "status": 403,
-        "bytes": 6312,
+        "bytes": 6325,
         "challenge": true,
         "markers": false
       },
@@ -96,8 +96,8 @@
       "live": {
         "ok": true,
         "status": 200,
-        "bytes": 282676,
-        "ms": 91,
+        "bytes": 282681,
+        "ms": 17,
         "challenge": false,
         "markers": false,
         "sample": " <!doctype html> <html lang=\"en\"> <head> <title>Visa Decisions | Embassy of Ireland in UAE | Ireland.ie | Ireland.ie</title> "
@@ -109,7 +109,7 @@
       "browser": {
         "ok": true,
         "status": 200,
-        "bytes": 282218,
+        "bytes": 285101,
         "challenge": false,
         "markers": false
       },
@@ -125,8 +125,8 @@
       "live": {
         "ok": true,
         "status": 200,
-        "bytes": 274277,
-        "ms": 48,
+        "bytes": 274038,
+        "ms": 894,
         "challenge": false,
         "markers": false,
         "sample": " <!doctype html> <html lang=\"en\"> <head> <title>Visa Processing Times and Decisions | Embassy of Ireland In Nigeria | | Ireland.ie</title"
@@ -138,7 +138,7 @@
       "browser": {
         "ok": true,
         "status": 200,
-        "bytes": 273977,
+        "bytes": 273738,
         "challenge": false,
         "markers": false
       },
@@ -154,8 +154,8 @@
       "live": {
         "ok": true,
         "status": 200,
-        "bytes": 286069,
-        "ms": 25,
+        "bytes": 286121,
+        "ms": 31,
         "challenge": false,
         "markers": false,
         "sample": " <!doctype html> <html lang=\"en\"> <head> <title>Visa Decisions | Embassy of Ireland in Türkiye | Ireland.ie | Ireland.ie</title> "
@@ -167,7 +167,7 @@
       "browser": {
         "ok": true,
         "status": 200,
-        "bytes": 285694,
+        "bytes": 285746,
         "challenge": false,
         "markers": false
       },
