@@ -828,18 +828,18 @@
     {
       "date": "2026-12-29",
       "office": "abuja",
-      "report_date": "2026-12-13",
-      "decisions": 261,
-      "approved": 105,
-      "refused": 156
+      "report_date": "2026-12-25",
+      "decisions": 99,
+      "approved": 31,
+      "refused": 68
     },
     {
       "date": "2026-12-29",
       "office": "ankara",
-      "report_date": "2026-12-20",
-      "decisions": 135,
-      "approved": 123,
-      "refused": 12
+      "report_date": "2026-12-27",
+      "decisions": 48,
+      "approved": 45,
+      "refused": 3
     },
     {
       "date": "2026-12-29",
