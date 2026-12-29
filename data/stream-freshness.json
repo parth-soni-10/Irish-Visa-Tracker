@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-29T01:47:30.169Z",
+  "generated_at": "2026-12-29T08:31:41.641Z",
   "as_of": "2026-12-29",
   "streams": [
     {
@@ -11,7 +11,7 @@
       "expected_runs_per_day": 7,
       "last_success_at": "2026-12-26T08:27:05.000Z",
       "last_verified_at": "2026-12-26T08:27:05.000Z",
-      "last_attempt_at": "2026-12-29T01:47:30.169Z",
+      "last_attempt_at": "2026-12-29T08:31:41.641Z",
       "next_due_at": "2027-01-02T08:27:05.000Z",
       "age_days": 3,
       "stale": false,
@@ -62,7 +62,7 @@
       "last_verified_at": "2026-12-28T17:59:26.393Z",
       "last_attempt_at": "",
       "next_due_at": "2026-12-29T17:59:26.393Z",
-      "age_days": 0,
+      "age_days": 1,
       "stale": false,
       "failure_reason": "",
       "last_outcome": "",
