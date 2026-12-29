@@ -5061,7 +5061,7 @@
             }
 
 async function renderLandingPage() {
-                document.title = 'Ireland visa decisions: 47,845 New Delhi, 22 Dec 2026';
+                document.title = 'Irish Visa Decision Tracker';
                 if (!_homepageViewTracked) {
                     _homepageViewTracked = true;
                     trackConversion('homepage_view', 'landing');

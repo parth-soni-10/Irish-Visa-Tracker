@@ -5,11 +5,13 @@ import path from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 
+import { OFFICE_NAMES, OFFICE_SLUGS } from '../shared/offices.js';
+import { datedMonths, loadMonthlyData } from '../tools/build/monthly-pages.mjs';
+import { officeDecisionDates, officeReportDates } from '../tools/build/office-dates.mjs';
 import { auditDiscovery } from '../tools/qa/audit-discovery.mjs';
 
 const ROOT = fileURLToPath(new URL('../', import.meta.url));
 const PAGES = path.resolve(ROOT, process.env.SITE_HTML_BASE || '.pages-dist');
-const OFFICES = ['new-delhi', 'beijing', 'abu-dhabi', 'abuja', 'ankara', 'dublin'];
 
 async function page(name) {
   const file = path.join(PAGES, name);
@@ -19,7 +21,7 @@ async function page(name) {
 
 test("office pages expose a visible breadcrumb and a related-pages path (+2 more)", async () => {
   await (async () => {
-  for (const slug of OFFICES) {
+  for (const slug of OFFICE_SLUGS) {
     const html = await page(`${slug}-visa-decisions.html`);
     assert.match(html, /<nav class="breadcrumbs" aria-label="Breadcrumb">/, `${slug}: no visible breadcrumb`);
     assert.ok(html.includes('href="/"'), `${slug}: no home breadcrumb link`);    assert.ok(html.includes('aria-current="page"'), `${slug}: breadcrumb has no current page`);
@@ -58,12 +60,9 @@ test("office pages expose a visible breadcrumb and a related-pages path (+2 more
 });
 
 test("office breadcrumbs keep Home at / and point Visa offices at the office index", async () => {
-  const names = {
-    'new-delhi': 'New Delhi', beijing: 'Beijing', 'abu-dhabi': 'Abu Dhabi',
-    abuja: 'Abuja', ankara: 'Ankara', dublin: 'Dublin',
-  };
+  const names = OFFICE_NAMES;
   const site = 'https://irishvisaupdatetracker.pages.dev';
-  for (const slug of OFFICES) {
+  for (const slug of OFFICE_SLUGS) {
     const html = await page(`${slug}-visa-decisions.html`);
     const nav = html.match(/<nav class="breadcrumbs" aria-label="Breadcrumb">[\s\S]*?<\/nav>/)?.[0] || '';
     assert.ok(nav.includes('<li><a href="/">Home</a></li>'), `${slug}: Home does not link to /`);
@@ -99,22 +98,18 @@ test("the rendered homepage keeps task-first links after hydration (+1 more)", a
   assert.deepEqual(result.failures, []);
   assert.ok(result.maxDepth <= 3, `crawl depth is ${result.maxDepth}`);
   assert.equal(result.checked, 58, 'the audit did not read the full sitemap');
-  // PR #542 added three dated pages (/decisions/2026-12-15,
-  // /reports/ankara/2026-12-13 and /reports/beijing/2026-12-15), PR #552
-  // added /reports/new-delhi/2026-12-15, and PR #583 added
-  // /decisions/2026-12-16 and /reports/new-delhi/2026-12-16.
-  // Includes /reports/abuja/2026-12-13, the 13 December 2026 Abuja report,
-  // and the 17 December 2026 New Delhi report and decision view. The 18
-  // December 2026 office updates added three dated pages. The 20 December
-  // 2026 New Delhi report, the 21 December 2026 Beijing report and its
-  // decision view take the count from 137 to 140. The 21 December 2026 New
-  // Delhi report takes the count from 140 to 141. The 22 December 2026
-  // Dublin report and its decision view take the count from 141 to 143. The
-  // 22 December 2026 New Delhi report takes the count from 143 to 144. The
-  // 23 and 24 December 2026 decision views and the 23 December New Delhi and
-  // 24 December Abu Dhabi reports take the count from 144 to 148. The 20
-  // December 2026 Ankara report takes the count from 148 to 149. The 26
-  // December 2026 Beijing report takes the count from 149 to 150.
-  assert.equal(result.datePages, 150, 'the audit did not read every dated page');
+  let reportPages = 0;
+  const decisionDates = new Set();
+  for (const slug of OFFICE_SLUGS) {
+    reportPages += officeReportDates(ROOT, slug).length;
+    for (const date of officeDecisionDates(ROOT, slug)) decisionDates.add(date);
+  }
+  const monthlyArchives = datedMonths((await loadMonthlyData(ROOT)).rows).slice(1).length;
+  assert.equal(result.reportPermalinks, reportPages, 'the audit did not read every report permalink in the data');
+  assert.equal(
+    result.datePages,
+    reportPages + decisionDates.size + monthlyArchives,
+    'the audit did not read every dated page in the data',
+  );
 })();
 });

@@ -10,6 +10,7 @@ import { expectedAfter } from '../shared/publication-schedule.js';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const SITE = 'https://irishvisaupdatetracker.pages.dev';
 const AS_OF = new Date('2026-12-14T09:00:00Z');
+const AS_OF_ISO = AS_OF.toISOString().slice(0, 10);
 
 const readJson = (file) => JSON.parse(fs.readFileSync(path.join(ROOT, file), 'utf8'));
 
@@ -45,18 +46,18 @@ test('the calendar has one event per office with a known next date, and no event
   assert.match(body, /^BEGIN:VCALENDAR/);
   assert.match(body, /VERSION:2\.0/);
   assert.match(body, /PRODID:-\/\/Irish Visa Decision Tracker\/\/Next office list dates\/\/EN/);
-  assert.equal(events.length, 5);
 
-  const offices = manifest.offices.map((office) => office.slug);
-  for (const slug of offices) {
-    const office = manifest.offices.find((item) => item.slug === slug);
-    const dates = reports.offices[slug].map((row) => String(row.report_date).slice(0, 10)).filter(Boolean).sort();
-    const expected = expectedAfter(dates.at(-1), slug, '2026-12-14');
+  const expectedSlugs = [];
+  for (const office of manifest.offices) {
+    const slug = office.slug;
+    const dates = (reports.offices[slug] || []).map((row) => String(row.report_date).slice(0, 10)).filter(Boolean).sort();
+    const expected = expectedAfter(dates.at(-1) || '', slug, AS_OF_ISO);
     const event = events.find((item) => value(item, 'URL').endsWith(`/${slug}-visa-decisions`));
     if (!expected) {
       assert.equal(event, undefined, `${slug} must have no event without a known date`);
       continue;
     }
+    expectedSlugs.push(slug);
     assert.ok(event, `${slug} must have an event`);
     const start = value(event, 'DTSTART;VALUE=DATE');
     assert.match(start, /^\d{8}$/, slug);
@@ -69,15 +70,27 @@ test('the calendar has one event per office with a known next date, and no event
     assert.match(description, /not a guarantee/i);
     assert.match(description, new RegExp(`${slug}-visa-decisions`));
   }
-  assert.doesNotMatch(body, /beijing-visa-decisions/);
+  assert.equal(events.length, expectedSlugs.length, 'one event per office with a known next date');
+  const eventSlugs = events.map((event) => value(event, 'URL').split('/').pop().replace('-visa-decisions', '')).sort();
+  assert.deepEqual(eventSlugs, expectedSlugs.sort());
 });
 
 test('a missing report date gets no event, never a filled-in date', () => {
   const reports = readJson('data/reports/index.json');
   const manifest = readJson('data/data_manifest.json');
   const missing = { ...reports, offices: { ...reports.offices, abuja: [] } };
+  const expectedSlugs = manifest.offices
+    .filter((office) => {
+      const dates = (missing.offices[office.slug] || [])
+        .map((row) => String(row.report_date).slice(0, 10))
+        .filter(Boolean)
+        .sort();
+      return Boolean(expectedAfter(dates.at(-1) || '', office.slug, AS_OF_ISO));
+    })
+    .map((office) => office.slug);
   const events = eventsOf(buildListDatesCalendar(AS_OF, { reports: missing, manifest, baseUrl: SITE }));
-  assert.equal(events.length, 4);
+  assert.equal(events.length, expectedSlugs.length);
+  assert.equal(expectedSlugs.includes('abuja'), false);
   assert.equal(events.some((event) => value(event, 'URL').endsWith('/abuja-visa-decisions')), false);
 });
 

@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import { test } from 'node:test';
 
 import { calculateStats, MIN_SHARES, SHARE_LIMIT_PER_DAY, summarise } from '../functions/_lib/http/_wait-stats.js';
+import { OFFICE_SLUGS } from '../shared/offices.js';
 
 const read = (file) => fs.readFileSync(file, 'utf8');
 const shares = [7, 7, 14, 21, 28, 35, 42, 49, 56, 63];
@@ -102,7 +103,7 @@ test('the page has loading, empty, few and failed states with a retry and remove
 });
 
 test('the office pages ask for and label community shares without mixing them', () => {
-  const slugs = ['new-delhi', 'beijing', 'abu-dhabi', 'abuja', 'ankara', 'dublin'];
+  const slugs = OFFICE_SLUGS;
   const officeScript = read('scripts/when-will-i-hear.js');
   for (const slug of slugs) {
     const html = read(`when-will-i-hear-${slug}.html`);

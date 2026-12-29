@@ -2,6 +2,8 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
 
+import { OFFICE_SLUGS } from '../shared/offices.js';
+
 const ROOT = new URL('../', import.meta.url);
 const read = (name) => readFile(new URL(name, ROOT), 'utf8');
 
@@ -40,7 +42,7 @@ test("the homepage answers the query in visible copy and keeps freshness current
   assert.match(hero[1], /decision dates, employment permit queues and Stamp 1G processing dates/);
   assert.match(hero[1], /id="landing-q"/);
   assert.match(hero[1], /class="home-office-strip" aria-label="Official files by office"/);
-  for (const route of ['new-delhi', 'beijing', 'abu-dhabi', 'abuja', 'ankara', 'dublin']) {
+  for (const route of OFFICE_SLUGS) {
     assert.match(hero[1], new RegExp(`href="/${route}-visa-decisions"`));
   }
   assert.equal((html.match(/id="landing-q"/g) || []).length, 1, 'landing search id must appear once');

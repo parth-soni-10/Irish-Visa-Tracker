@@ -4,15 +4,16 @@ import path from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 
+import { OFFICE_SLUGS } from '../shared/offices.js';
+
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const DIST = path.join(ROOT, '.pages-dist');
-const OFFICES = ['new-delhi', 'beijing', 'dublin', 'abu-dhabi', 'abuja', 'ankara'];
 const read = (file) => fs.readFileSync(file, 'utf8');
 const readDist = (file) => read(path.join(DIST, file));
 
 test('office pages inline only the first-screen CSS and defer the rest', () => {
   assert.ok(fs.existsSync(DIST), 'run npm run build first');
-  for (const slug of OFFICES) {
+  for (const slug of OFFICE_SLUGS) {
     const file = `${slug}-visa-decisions.html`;
     const html = readDist(file);
     const bytes = Buffer.byteLength(html);
@@ -59,7 +60,7 @@ test('the shared recent-rows file is small and carries every office', () => {
   const file = path.join(ROOT, 'data/office-recent-decisions.json');
   const preview = JSON.parse(read(file));
   assert.ok(fs.statSync(file).size < 60 * 1024, 'the recent-rows file is too large');
-  for (const slug of OFFICES) {
+  for (const slug of OFFICE_SLUGS) {
     const office = preview.offices[slug];
     assert.ok(office, `${slug} is missing from the recent rows`);
     assert.ok(Array.isArray(office.rows), `${slug} rows are not an array`);

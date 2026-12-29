@@ -4,21 +4,27 @@ import path from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 
+import { longDate } from '../shared/dates.js';
 import { OFFICE_SERIES_KIND } from '../tools/build/office-analysis.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const read = (file) => readFile(path.join(ROOT, file), 'utf8');
 
-const TARGETS = [
-  { file: '.pages-dist/index.html', key: 'index.html', label: 'homepage', must: ['New Delhi', '23 December 2026'] },
-  { file: '.pages-dist/nigeria-visa-decisions.html', key: 'nigeria-visa-decisions.html', label: 'Nigeria', must: ['Abuja', '13 December 2026'] },
-  { file: '.pages-dist/ankara-visa-decisions.html', key: 'ankara-visa-decisions.html', label: 'Ankara', must: ['Ankara', '20 December 2026'] },
-  { file: '.pages-dist/data-study.html', key: 'data-study.html', label: 'data study', must: ['approval rates', '26 December 2026'] },
-  { file: '.pages-dist/dublin-visa-decisions.html', key: 'dublin-visa-decisions.html', label: 'Dublin', must: ['Dublin', '22 December 2026'] },
-];
-
 test('the pages with the weakest click rate state a real count, date and office', async () => {
   const manifest = JSON.parse(await read('data/data_manifest.json'));
+  const officeDate = (slug) => longDate(manifest.offices.find((office) => office.slug === slug).report_date);
+  const latestDate = longDate(manifest.offices
+    .map((office) => String(office.report_date || '').slice(0, 10))
+    .filter(Boolean)
+    .sort()
+    .at(-1));
+  const TARGETS = [
+    { file: '.pages-dist/index.html', key: 'index.html', label: 'homepage', must: ['New Delhi', officeDate('new-delhi')] },
+    { file: '.pages-dist/nigeria-visa-decisions.html', key: 'nigeria-visa-decisions.html', label: 'Nigeria', must: ['Abuja', officeDate('abuja')] },
+    { file: '.pages-dist/ankara-visa-decisions.html', key: 'ankara-visa-decisions.html', label: 'Ankara', must: ['Ankara', officeDate('ankara')] },
+    { file: '.pages-dist/data-study.html', key: 'data-study.html', label: 'data study', must: ['approval rates', latestDate] },
+    { file: '.pages-dist/dublin-visa-decisions.html', key: 'dublin-visa-decisions.html', label: 'Dublin', must: ['Dublin', officeDate('dublin')] },
+  ];
   const counts = {
     'index.html': manifest.offices.find((office) => office.slug === 'new-delhi').decisions,
     'nigeria-visa-decisions.html': manifest.offices.find((office) => office.slug === 'abuja').decisions,

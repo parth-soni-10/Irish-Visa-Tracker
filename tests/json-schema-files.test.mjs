@@ -2,15 +2,14 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { test } from 'node:test';
 
+import { OFFICE_FILES } from '../shared/offices.js';
+
 // A deliberately small JSON Schema subset: enough to prove that the public
 // files still carry the required fields, types and value shapes. The schemas
 // are the contract; this validator is the lock, not a general-purpose engine.
 const SCHEMAS = {
   'data/schema/data_manifest.schema.json': ['data/data_manifest.json'],
-  'data/schema/embassy-office.schema.json': [
-    'data/embassy-new-delhi.json', 'data/embassy-beijing.json', 'data/embassy-dublin.json',
-    'data/embassy-abu-dhabi.json', 'data/embassy-abuja.json', 'data/embassy-ankara.json',
-  ],
+  'data/schema/embassy-office.schema.json': OFFICE_FILES.map((file) => `data/${file}`),
   'data/schema/reports-index.schema.json': ['data/reports/index.json'],
   'data/schema/freshness.schema.json': ['data/freshness.json'],
   'data/schema/stamp-1g.schema.json': ['data/stamp_1g.json'],
