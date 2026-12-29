@@ -833,6 +833,26 @@ function answerBlock(office) {
     </section>`;
 }
 
+function officeSummary(office) {
+  const f = office.fallback;
+  const kind = officeFileKind(office.slug, office.snapshot);
+  return `<section class="page-answer office-summary" aria-labelledby="${office.slug}-summary-title">
+      <h2 id="${office.slug}-summary-title">${office.name} visa decisions at a glance</h2>
+      <ul class="answer-list">
+        <li><strong>Latest official ${kind}:</strong> ${longDate(f.latest)} with ${count(f.decisions)} decisions (${count(f.approved)} approved, ${count(f.refused)} refused).</li>
+        <li><strong>Last successful check:</strong> ${longDate(f.checked)}.</li>
+        <li><strong>Who it covers:</strong> ${esc(office.subhead.replace(/^Ireland visa decisions for /, ''))}.</li>
+      </ul>
+    </section>`;
+}
+
+function officeLinks(office) {
+  const links = OFFICES.filter((item) => item.slug !== office.slug)
+    .map((item) => `<a href="${item.route}">${item.name} visa decisions</a>`)
+    .join(' · ');
+  return `<nav class="page-nav office-links" aria-label="Visa office pages"><strong>Visa office pages:</strong> ${links}</nav>`;
+}
+
 function render(office) {
   const f = office.fallback;
   const pageTitle = officeTitle(office.slug, f.latest, f.decisions, f.refused);
@@ -908,6 +928,8 @@ ${schemaFor(office)}
     <!-- first-paint:end -->
 
     ${answerBlock(office)}
+    ${officeSummary(office)}
+    ${officeLinks(office)}
 ${searcherSection ? `${searcherSection}\n` : ''}
     <p class="office-when"><a class="btn primary" href="/when-will-i-hear-${office.slug}">When will I hear from ${office.name}?</a> <span class="small-note">Official time, recorded history, four-week output and a date calculator.</span></p>
 

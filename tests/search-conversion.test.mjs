@@ -42,8 +42,21 @@ test("the homepage answers the query in visible copy and keeps freshness current
   assert.match(hero[1], /decision dates, employment permit queues and Stamp 1G processing dates/);
   assert.match(hero[1], /id="landing-q"/);
   assert.match(hero[1], /class="home-office-strip" aria-label="Official files by office"/);
+  const officeNames = {
+    'new-delhi': 'New Delhi',
+    beijing: 'Beijing',
+    'abu-dhabi': 'Abu Dhabi',
+    abuja: 'Abuja',
+    ankara: 'Ankara',
+    dublin: 'Dublin',
+  };
   for (const route of OFFICE_SLUGS) {
     assert.match(hero[1], new RegExp(`href="/${route}-visa-decisions"`));
+    assert.match(
+      hero[1],
+      new RegExp(`<a href="/${route}-visa-decisions">${officeNames[route]} visa decisions</a>`),
+      `homepage office strip lacks plain anchor text for ${route}`,
+    );
   }
   assert.equal((html.match(/id="landing-q"/g) || []).length, 1, 'landing search id must appear once');
   assert.match(script, /querySelector\('\.landing-wrap\[data-landing-hero\]'\)/);
