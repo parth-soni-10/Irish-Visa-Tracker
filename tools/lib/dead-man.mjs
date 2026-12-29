@@ -139,7 +139,6 @@ export function staleOffices(freshness, now = Date.now(), { attempts } = {}) {
     : {};
   return ((freshness && freshness.offices) || []).filter((office) => {
     if (!office) return false;
-    if (office.status === 'error' || office.operational_status === 'down') return true;
     const attempt = latest[`embassy-ingest:${office.slug}`];
     if (officeWaitingOnPublication(office, { attempt, now })) return false;
     return officePublicationOverdue(office, now)
