@@ -99,11 +99,52 @@ export function officePublicationOverdue(office, now = Date.now()) {
  * separate: a scraper can read the same old file every day, so the read age
  * cannot prove the report itself is current.
  */
-export function staleOffices(freshness, now = Date.now()) {
-  return ((freshness && freshness.offices) || []).filter(
-    (office) => officePublicationOverdue(office, now)
-      || officeAgeDays(office, now) > officeLimitDays(office)
-  );
+/**
+ * A readable source that still returns its newest official report, but the
+ * next report is overdue. This is "waiting on official publication", not a
+ * source failure: the latest ingest succeeded, the file it returned is the one
+ * the manifest already shows, and the operational read is still within its
+ * cadence limit.
+ *
+ * An error status, a failed or missing ingest attempt, a different report date
+ * (missing published file), or an old successful read is not waiting and still
+ * fails the monitor.
+ */
+export function officeWaitingOnPublication(office, { attempt, now = Date.now() } = {}) {
+  const record = office || {};
+  if (!attempt || String(attempt.outcome || '').toLowerCase() !== 'success') return false;
+  if (record.status === 'error') return false;
+  if (!officePublicationOverdue(record, now)) return false;
+  const reportDate = isoDate(record.report_date);
+  const attemptDate = isoDate(attempt.report_date);
+  if (!reportDate || !attemptDate || attemptDate !== reportDate) return false;
+  return officeAgeDays(record, now) <= officeLimitDays(record);
+}
+
+/** Offices that are readable and only waiting on the next official report. */
+export function waitingOnPublication(freshness, now = Date.now(), { attempts } = {}) {
+  const latest = attempts && attempts.offices && typeof attempts.offices === 'object'
+    ? attempts.offices
+    : {};
+  return ((freshness && freshness.offices) || []).filter((office) => {
+    if (!office) return false;
+    const attempt = latest[`embassy-ingest:${office.slug}`];
+    return officeWaitingOnPublication(office, { attempt, now });
+  });
+}
+
+export function staleOffices(freshness, now = Date.now(), { attempts } = {}) {
+  const latest = attempts && attempts.offices && typeof attempts.offices === 'object'
+    ? attempts.offices
+    : {};
+  return ((freshness && freshness.offices) || []).filter((office) => {
+    if (!office) return false;
+    if (office.status === 'error' || office.operational_status === 'down') return true;
+    const attempt = latest[`embassy-ingest:${office.slug}`];
+    if (officeWaitingOnPublication(office, { attempt, now })) return false;
+    return officePublicationOverdue(office, now)
+      || officeAgeDays(office, now) > officeLimitDays(office);
+  });
 }
 
 export function formatStaleOffice(office, now = Date.now(), { attempt } = {}) {
