@@ -4,21 +4,21 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Privacy | Irish Visa Decision Tracker</title>
-  <meta name="description" content="What the Irish Visa Decision Tracker stores in your browser, what its forms send to D1, and how hosting and email data are handled. No accounts and no ads.">
+  <meta name="description" content="Browser storage, Google Analytics, form submissions, hosting logs and email: what this tracker keeps. No accounts and no ads.">
   <link rel="canonical" href="https://irishvisaupdatetracker.pages.dev/privacy">
   <link rel="alternate" type="text/markdown" href="/privacy.md" title="Markdown version">
   <link rel="describedby" href="/llms.txt" type="text/plain">
   <meta name="theme-color" content="#ffffff">
   <meta property="og:type" content="article">
   <meta property="og:title" content="Privacy | Irish Visa Decision Tracker">
-  <meta property="og:description" content="Browser storage, form submissions, hosting logs and email: what this tracker keeps and why.">
+  <meta property="og:description" content="Browser storage, Google Analytics, form submissions, hosting logs and email: what this tracker keeps and why.">
   <meta property="og:url" content="https://irishvisaupdatetracker.pages.dev/privacy">
   <meta property="og:image" content="https://irishvisaupdatetracker.pages.dev/og-image.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Privacy | Irish Visa Decision Tracker">
-  <meta name="twitter:description" content="Browser storage, form submissions, hosting logs and email: what this tracker keeps and why.">
+  <meta name="twitter:description" content="Browser storage, Google Analytics, form submissions, hosting logs and email: what this tracker keeps and why.">
   <meta name="twitter:image" content="https://irishvisaupdatetracker.pages.dev/og-image.png">
   <link rel="icon" href="/icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
@@ -145,12 +145,12 @@
 
   <main id="main-content" tabindex="-1" class="page">
     <h1>Privacy notice</h1>
-    <p class="page-meta">Last updated 18 December 2026 &bull; Parth Soni, Dublin, Ireland</p>
+    <p class="page-meta">Last updated 29 December 2026 &bull; Parth Soni, Dublin, Ireland</p>
 
     <p class="page-lede">
-      The tracker has no accounts, no sign-in, no advertising and no analytics product. This page
-      explains the small amount of data it does handle: preferences stored in your browser,
-      form submissions, hosting logs and email.
+      The tracker has no accounts, no sign-in and no advertising. It uses Google Analytics to
+      count visits, and this page explains that along with the other data it handles:
+      preferences stored in your browser, form submissions, hosting logs and email.
     </p>
 
     <section>
@@ -172,8 +172,29 @@
         <li><code>ivt-wait-share-v1</code>, <code>ivt-wait-share-day-v1</code> – your saved wait-time share and which offices you shared today.</li>
       </ul>
       <p>
-        Clearing site data in your browser removes all of it. There is no cross-site tracker and
-        no cookie to consent to.
+        Clearing site data in your browser removes all of it. These preferences are not sent to
+        the server, but Google Analytics sets the cookies described below.
+      </p>
+    </section>
+
+    <section>
+      <h2>Google Analytics</h2>
+      <p>
+        Every page loads Google Analytics 4 (measurement ID <code>G-R4XS5QG7CK</code>) to count
+        visits and see which pages people use. Google Analytics sets first-party cookies in your
+        browser named <code>_ga</code> and <code>_ga_R4XS5QG7CK</code>, which help Google tell
+        one visitor or session from another. Google Analytics also receives the page URL, the
+        referring page, and basic browser, device and approximate location information, and
+        sends that data to Google.
+      </p>
+      <p>
+        The tag is installed plainly on every page: there is no cookie banner and no consent
+        step before it runs. You can block Google Analytics by blocking or deleting cookies in
+        your browser settings, using a content blocker or browser extension, or installing
+        Google's opt-out browser add-on at
+        <a href="https://tools.google.com/dlpage/gaoptout" rel="noopener">tools.google.com/dlpage/gaoptout</a>.
+        Blocking it does not stop you using the tracker. Google handles its analytics data under
+        its own privacy policy.
       </p>
     </section>
 
@@ -251,7 +272,7 @@
         The site runs on Cloudflare Pages with a Pages Function and a D1 database. Cloudflare
         processes the request needed to serve a page or accept a form – including IP address,
         requested URL, user agent and timestamp – under its own privacy terms, and may keep
-        security and operational logs. Parth does not run an analytics product over those logs,
+        security and operational logs. Parth does not use those server logs for analytics,
         does not build visitor profiles and does not sell or share them.
       </p>
       <p>
