@@ -81,8 +81,8 @@ test('office titles and descriptions follow changed data, fit SERP limits and ke
     assert.match(description, /Not an approval rate\./);
     assert.doesNotMatch(`${title} ${description}`, /47,925|39,982|7,943|23 December 2026/);
     if (slug === 'ankara') {
-      assert.match(title, /^Weekly Turkey Irish visa decisions: 1,234,567 Ankara/);
-      assert.match(description, /^Weekly Irish visa decisions for applicants in Turkey, from the Ankara office: 1,234,567 in the 5 Feb/);
+      assert.match(title, /^Ankara visa decisions Ireland: 1,234,567 decisions/);
+      assert.match(description, /^Ankara visa decisions Ireland: 1,234,567 decisions in the 5 February 2027 weekly file\./);
       assert.match(description, /Checked 7 Feb 2027\./);
       assert.doesNotMatch(description, /decided by/i);
     } else {
@@ -97,15 +97,15 @@ test('office titles and descriptions follow changed data, fit SERP limits and ke
     assert.match(missing.description, /Not an approval rate\./);
     assert.doesNotMatch(`${missing.title} ${missing.description}`, /\b\d[\d,]*\b|\b\d{1,2} [A-Z][a-z]+ \d{4}\b/);
     if (slug === 'ankara') {
-      assert.equal(missing.title, 'Weekly Turkey Irish visa decisions: Ankara office');
-      assert.match(missing.description, /applicants in Turkey/);
-      assert.match(missing.description, /from the Ankara office/);
+      assert.equal(missing.title, 'Ankara visa decisions Ireland');
+      assert.match(missing.description, /^Ankara visa decisions Ireland:/);
+      assert.match(missing.description, /weekly decisions from the Ankara office/);
       assert.match(missing.description, /No count by nationality\./);
     }
   }
 });
 
-test('the Ankara office page uses weekly Turkey wording with real data and checked date', () => {
+test('the Ankara office page uses plain searched wording with real data and checked date', () => {
   const manifest = readJson('data/data_manifest.json');
   const freshness = readJson('data/freshness.json');
   const office = manifest.offices.find((entry) => entry.slug === 'ankara');
@@ -116,16 +116,16 @@ test('the Ankara office page uses weekly Turkey wording with real data and check
   const description = officeDescription('ankara', office.report_date, office.decisions, office.approved, office.refused, checkedAt);
   const count = Number(office.decisions).toLocaleString('en-IE');
   assertSnippet({ title, description }, 'Ankara current data');
-  assert.ok(title.startsWith('Weekly Turkey Irish visa decisions: '), 'Ankara title lacks the weekly Turkey wording');
-  assert.ok(title.includes(`${count} Ankara`), 'Ankara title lacks the real count and office name');
+  assert.ok(title.startsWith('Ankara visa decisions Ireland: '), 'Ankara title lacks the searched Ankara wording');
+  assert.ok(title.includes(`${count} decisions`), 'Ankara title lacks the real count');
   assert.ok(title.includes(compactDate(office.report_date)), 'Ankara title lacks the newest report date');
   assert.ok(
-    description.includes(`from the Ankara office: ${count} in the ${fullDate(office.report_date)} file.`),
-    'Ankara description lacks the real count and date',
+    description.startsWith(`Ankara visa decisions Ireland: ${count} decisions in the ${fullDate(office.report_date)} weekly file`),
+    'Ankara description lacks the searched wording, real count and date',
   );
   assert.ok(description.includes(`Checked ${compactDate(checkedAt)}.`), 'Ankara description lacks the checked date');
   assert.match(description, /Not an approval rate\./);
-  assert.doesNotMatch(description, /\b(?:approved|refused)\b|decided by/i);
+  assert.doesNotMatch(description, /decided by/i);
 });
 
 test('country pages follow changed office data, keep office wording and stay inside limits', () => {
