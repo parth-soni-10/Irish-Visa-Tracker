@@ -207,7 +207,7 @@ test("the growth hub has a plain link path and a quality-gated date archive (+2 
   const { fragments } = buildGrowthPages({ assetsRootDir: ROOT, outDir: dist });
   const guide = await readFile(path.join(dist, 'how-to-read-irish-visa-decision-list.html'), 'utf8');
   assert.match(guide, /By <a href="\/about">Parth Soni<\/a>/);
-  assert.match(guide, /Last reviewed: <time datetime="2026-11-28">28 November 2026<\/time>/);
+  assert.match(guide, /Last reviewed: <time datetime="2026-12-30">30 December 2026<\/time>/);
   assert.match(guide, /Report date is not always decision date/);
   assert.match(guide, /Illustrative example, not an official report/);
   assert.match(guide, /href="\/approved-or-refused"/);

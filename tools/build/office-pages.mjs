@@ -690,12 +690,78 @@ function reportHistory(office) {
     </section>`;
 }
 
+function dublinStoredBreakdown() {
+  const data = readJsonFile('data/embassy-dublin.json');
+  const rows = Array.isArray(data.decisions) ? data.decisions : [];
+  const byDate = new Map();
+  let total = 0;
+  let approvedTotal = 0;
+  let refusedTotal = 0;
+  for (const row of rows) {
+    const date = String(row && row.date || '').slice(0, 10);
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) continue;
+    const cell = byDate.get(date) || { decisions: 0, approved: 0, refused: 0 };
+    const decision = String(row.decision || '').toLowerCase();
+    cell.decisions += 1;
+    if (decision.includes('approv')) { cell.approved += 1; approvedTotal += 1; }
+    else if (decision.includes('refus')) { cell.refused += 1; refusedTotal += 1; }
+    byDate.set(date, cell);
+    total += 1;
+  }
+  if (!total) return '';
+  const body = [...byDate.entries()]
+    .sort((a, b) => b[0].localeCompare(a[0]))
+    .map(([date, cell]) => `<tr><td><time datetime="${date}">${longDate(date)}</time></td><td>${cell.decisions.toLocaleString('en-IE')}</td><td>${cell.approved.toLocaleString('en-IE')}</td><td>${cell.refused.toLocaleString('en-IE')}</td></tr>`)
+    .join('\n            ');
+  return `<div class="table-wrap" role="region" aria-label="Stored Dublin decisions by decision date" tabindex="0">
+        <table class="office-table">
+          <caption>Stored Dublin decisions by decision date: ${total.toLocaleString('en-IE')} rows (${approvedTotal.toLocaleString('en-IE')} approved, ${refusedTotal.toLocaleString('en-IE')} refused)</caption>
+          <thead><tr><th scope="col">Decision date</th><th scope="col">Decisions</th><th scope="col">Approved</th><th scope="col">Refused</th></tr></thead>
+          <tbody>
+            ${body}
+          </tbody>
+        </table>
+      </div>
+      <p class="small-note">The official table lists the newest rows; these are the rows stored from earlier reads too. A missing number is not a refusal. <a href="/data/embassy-dublin.json">Open the stored data file</a>.</p>`;
+}
+
+function dublinQueueSection() {
+  const queue = readJsonFile('data/dublin_queues.json');
+  const categories = Array.isArray(queue.categories) ? queue.categories : [];
+  if (!categories.length) return '';
+  const asOf = /^\d{4}-\d{2}-\d{2}$/.test(String(queue.as_of || '')) ? String(queue.as_of) : '';
+  const sourceUrl = String(queue.source_url || 'https://www.irishimmigration.ie/visa-decisions/');
+  const rows = categories.map((entry) => {
+    const applications = String(entry.applications_received || '');
+    const appeals = String(entry.appeals_received || '');
+    const dateCell = (value) => /^\d{4}-\d{2}-\d{2}$/.test(value)
+      ? `<time datetime="${value}">${longDate(value)}</time>`
+      : 'Not stated';
+    return `<tr><th scope="row">${esc(entry.category || '')}</th><td>${dateCell(applications)}</td><td>${dateCell(appeals)}</td></tr>`;
+  }).join('\n            ');
+  return `<section id="dublin-queue">
+      <h2>Dublin visa queue by category</h2>
+      <p>The Dublin Visa Office publishes the application date it has reached for each visa category. The table stores the queue from the office page recorded${asOf ? ` on <time datetime="${asOf}">${longDate(asOf)}</time>` : ''}. It is not a decision list and it does not give a decision date for an individual application.</p>
+      <div class="table-wrap" role="region" aria-label="Dublin visa queue by category" tabindex="0">
+        <table class="office-table">
+          <caption>Published Dublin queue dates by category${asOf ? `, as of ${longDate(asOf)}` : ''}</caption>
+          <thead><tr><th scope="col">Visa category</th><th scope="col">Applications received up to</th><th scope="col">Appeals received up to</th></tr></thead>
+          <tbody>
+            ${rows}
+          </tbody>
+        </table>
+      </div>
+      <p class="small-note">Source: <a href="${esc(sourceUrl)}" target="_blank" rel="noopener noreferrer">Immigration Service Delivery - visa decisions</a>. The dates are the office's own published queue dates, not tracker estimates. <a href="/visa-processing-times">All processing times</a>.</p>
+    </section>`;
+}
+
 function storedDecisionsSection(office) {
   const label = `Stored ${office.name} decisions, newest first`;
   return `<section id="${office.slug}-decisions" data-office-decisions="${office.slug}" data-office-decisions-src="${office.dataUrl}" data-office-decisions-preview-src="/data/office-recent-decisions.json" data-office-decisions-preview-size="100">
       <h2>All ${office.name} decisions in the stored list</h2>
       <p>The official Dublin table publishes only its newest rows. The tracker also keeps the rows it read from earlier files, and this list shows every one of them. <strong data-office-decisions-summary>The list loads from the public ${office.name} data file.</strong></p>
       <p class="small-note">Newest first. A number that is missing is <strong>not a refusal</strong>.</p>
+      ${dublinStoredBreakdown()}
       <div class="office-decisions-controls">
         <button type="button" class="btn" data-office-decisions-start>Load the list</button>
         <label class="office-decisions-size">Rows per page
@@ -979,7 +1045,7 @@ ${searcherSection ? `${searcherSection}\n` : ''}
       <h2>What ${office.name} publishes</h2>
       ${content(office.whatHtml, f)}
     </section>
-
+${office.slug === 'dublin' ? `\n    ${dublinQueueSection()}\n` : ''}
     <section>
       <h2>Latest official file details</h2>
       ${latestTable(office)}

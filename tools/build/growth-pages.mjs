@@ -1665,7 +1665,7 @@ ${rows}
 function howToReadPage(data) {
   const delhi = data.bySlug.get('new-delhi');
   const delhiDate = iso(delhi.report_date);
-  const body = `    <h1>How to read the New Delhi visa decision list</h1>
+  const body = `    <h1>How to read the Irish visa decision list</h1>
     <p class="page-meta">Published decisions only &bull; Not a live status check &bull; Not legal advice</p>
 
     ${officeListGuideTable(data)}
@@ -1705,6 +1705,26 @@ function howToReadPage(data) {
       <h2>Report date is not always decision date</h2>
       <p>New Delhi republishes a cumulative file; its report date is the day the file was published. Abu Dhabi, Abuja and Ankara publish weekly periods, so the report date is the end of a period. Beijing and Dublin publish snapshots. A decision listed in a weekly report may have been made earlier in that period.</p>
       <p>When a date is attached to the row itself, the tracker shows it as the decision date. When it is not, the report date is the only date the file supports. Do not treat either date as a promise about passport return.</p>
+    </section>
+
+    <section id="file-formats">
+      <h2>What each office file contains</h2>
+      <p>The six offices do not publish the same file format. Read the row and the date against the format the office actually publishes:</p>
+      <div class="table-wrap" role="region" aria-label="Published file formats for the six offices" tabindex="0">
+        <table class="office-table compare-table">
+          <caption>File format, our row reading and the date the file supports, by office</caption>
+          <thead><tr><th scope="col">Office</th><th scope="col">File format</th><th scope="col">What a row records</th><th scope="col">What the date means</th></tr></thead>
+          <tbody>
+            <tr><th scope="row"><a href="/new-delhi-visa-decisions">New Delhi</a></th><td>Cumulative ODS list, republished</td><td>Application number and Approved or Refused</td><td>The report date is the day the file was published; the tracker keeps the dated days it has seen.</td></tr>
+            <tr><th scope="row"><a href="/beijing-visa-decisions">Beijing</a></th><td>Cumulative ODS snapshot</td><td>Application number and Approved or Refused</td><td>The snapshot date is the file date; a decision may not appear until the next snapshot.</td></tr>
+            <tr><th scope="row"><a href="/abu-dhabi-visa-decisions">Abu Dhabi</a></th><td>Weekly PDF report</td><td>Application number and outcome for the reporting period</td><td>The report date is the end of the period, not the date of an individual decision.</td></tr>
+            <tr><th scope="row"><a href="/abuja-visa-decisions">Abuja</a></th><td>Weekly PDF report</td><td>Application number and outcome for the reporting period</td><td>The report date is the end of the period, not the date of an individual decision.</td></tr>
+            <tr><th scope="row"><a href="/ankara-visa-decisions">Ankara</a></th><td>Weekly PDF report, some scanned</td><td>Application number and outcome for the reporting period; OCR can introduce a row error</td><td>The report date is the end of the period. Verify a row against the official PDF.</td></tr>
+            <tr><th scope="row"><a href="/dublin-visa-decisions">Dublin</a></th><td>Official HTML snapshot, newest rows</td><td>Application number and outcome in the newest published table</td><td>The snapshot date is the published list date; a decision may appear on a later Tuesday.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="small-note">Sources and current file links are in the table above. A row is evidence of a published decision, not the decision letter and not a live application status.</p>
     </section>
 
     <section>
@@ -1749,8 +1769,8 @@ function howToReadPage(data) {
       '@graph': [
         {
           '@type': 'Article',
-          headline: 'How to read the New Delhi visa decision list',
-          description: 'A guide to the columns, dates and limits of New Delhi\'s published visa decision list.',
+          headline: 'How to read the Irish visa decision list',
+          description: 'A guide to the columns, dates and limits of the six Irish visa offices\' published decision lists.',
           url: `${SITE}${route}`,
           datePublished: '2026-11-28',
           dateModified: reviewedDate(route),
