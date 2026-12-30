@@ -33,6 +33,7 @@ import { loadSearcherQueries, searcherWordingBlock } from './searcher-wording.mj
 import { officeWaitingStateHTML } from './freshness-ui.mjs';
 import { aiAnswersBlock } from './ai-answers.mjs';
 import { decisionsPageDatasetNode } from './dataset-schema.mjs';
+import { OFFICE_META as SCHEDULE_OFFICE_META } from './insight-data.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const SITE = SITE_ORIGIN;
@@ -186,6 +187,32 @@ ${extraScripts}</body>
   return splice(html, pageDescriptor(route));
 }
 
+function applicationNumberFormat(officeFile) {
+  const rows = officeFile && Array.isArray(officeFile.decisions) ? officeFile.decisions : [];
+  const numbers = rows
+    .filter((row) => row && /^(approved|refused|accepted|rejected)$/i.test(String(row.decision || '').trim()))
+    .map((row) => String(row.number || '').trim())
+    .filter(Boolean);
+  if (!numbers.length) return 'not published';
+  const shapes = new Set(numbers.map((number) => {
+    const digits = number.replace(/\D/g, '');
+    if (!digits) return '';
+    const prefix = number.replace(/[\s\d-]/g, '').toUpperCase();
+    return prefix ? `${prefix} ${digits.length} digit` : `${digits.length} digit`;
+  }).filter(Boolean));
+  if (shapes.size === 1) {
+    const shape = [...shapes][0];
+    const match = /^(IRL )?(\d+) digit$/.exec(shape);
+    if (match) return `${match[2]}-digit number`;
+    return shape;
+  }
+  if (shapes.size > 1 && [...shapes].every((shape) => /^(IRL )?(\d+) digit$/.test(shape))) {
+    const lengths = new Set([...shapes].map((shape) => shape.replace(/^IRL /, '')));
+    if (lengths.size === 1) return `${[...lengths][0]}-digit number`;
+  }
+  return 'mixed number formats';
+}
+
 export function loadGrowthData(assetsRoot = ROOT) {
   const dataDir = path.join(assetsRoot, 'data');
   const manifest = readJson(path.join(dataDir, 'data_manifest.json'), { offices: [] });
@@ -193,6 +220,10 @@ export function loadGrowthData(assetsRoot = ROOT) {
   const freshness = readJson(path.join(dataDir, 'freshness.json'), { offices: [] });
   const meta = readJson(path.join(dataDir, 'visa_meta.json'), {});
   const figureHistory = readJson(path.join(dataDir, 'office-figure-history.json'), { version: 1, entries: [] });
+  const officeFiles = {};
+  for (const slug of OFFICES) {
+    officeFiles[slug] = readJson(path.join(dataDir, `embassy-${slug}.json`), null);
+  }
   const bySlug = new Map();
   for (const slug of OFFICES) {
     const record = (Array.isArray(manifest.offices) ? manifest.offices : [])
@@ -226,7 +257,8 @@ export function loadGrowthData(assetsRoot = ROOT) {
     .filter(Boolean)
     .sort()
     .at(-1) || '';
-  return { manifest, reports, freshness, meta, figureHistory, bySlug, freshBySlug, reportEntries, generatedReportEntries, asOf, latestPublication };
+  const numberFormatBySlug = new Map(OFFICES.map((slug) => [slug, applicationNumberFormat(officeFiles[slug])]));
+  return { manifest, reports, freshness, meta, figureHistory, bySlug, freshBySlug, officeFiles, numberFormatBySlug, reportEntries, generatedReportEntries, asOf, latestPublication };
 }
 
 function buildDateArchives(data) {
@@ -1561,11 +1593,74 @@ ${rows}
   } });
 }
 
+function guideSourceCell(office) {
+  const file = httpUrl(office.source_file);
+  const page = httpUrl(office.source_url || office.source);
+  const href = file || page;
+  if (!href) return 'Source not recorded';
+  let label = 'Official page';
+  if (file) {
+    if (/\.pdf(?:$|[?#])/i.test(file)) label = 'Official PDF file';
+    else if (/\.(?:ods|xlsx?)(?:$|[?#])/i.test(file)) label = 'Official ODS file';
+    else label = page && file === page ? 'Official page' : 'Official file';
+  }
+  let html = `<a href="${esc(href)}" target="_blank" rel="noopener noreferrer">${label}</a>`;
+  if (page && page !== file) {
+    html += ` &middot; <a href="${esc(page)}" target="_blank" rel="noopener noreferrer">Office page</a>`;
+  }
+  return html;
+}
+
+function guideNextExpected(fresh) {
+  if (!fresh) return 'Next date not known';
+  if (fresh.status === 'error' || fresh.operational_status === 'down') {
+    const blocked = /HTTP 403/i.test(String(fresh.note || '')) ? ' (HTTP 403)' : '';
+    return `Source unavailable${blocked}; next date not known`;
+  }
+  const rule = fresh.expected_rule || {};
+  if (rule.kind === 'irregular') return 'No fixed date; snapshots are irregular';
+  const next = iso(fresh.next_due_at);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(next)) return 'No fixed date; next date not known';
+  return `<time datetime="${esc(next)}">${esc(longDate(next))}</time>`;
+}
+
+function officeListGuideTable(data) {
+  const rows = OFFICES.map((slug) => {
+    const office = data.bySlug.get(slug) || {};
+    const fresh = data.freshBySlug.get(slug);
+    const name = office.name || (OFFICE_META[slug] && OFFICE_META[slug].name) || slug;
+    const cadence = (SCHEDULE_OFFICE_META[slug] && SCHEDULE_OFFICE_META[slug].cadence) || 'Cadence not recorded';
+    const format = data.numberFormatBySlug.get(slug) || 'not published';
+    return `            <tr data-guide-office="${esc(slug)}">
+              <th scope="row"><a href="${esc(office.route || `/${slug}-visa-decisions`)}">${esc(name)}</a></th>
+              <td data-label="Where the list is published">${guideSourceCell(office)}</td>
+              <td data-label="How often it updates">${esc(cadence)}</td>
+              <td data-label="The number you need">${esc(format)}</td>
+              <td data-label="Next expected list date">${guideNextExpected(fresh)}</td>
+            </tr>`;
+  }).join('\n');
+  return `<section id="office-list-guide" aria-labelledby="office-list-guide-title">
+      <h2 id="office-list-guide-title">Where each office publishes its decision list</h2>
+      <div class="table-wrap" role="region" aria-label="Where each office publishes its decision list" tabindex="0">
+        <table class="office-table stack-table guide-offices-table">
+          <caption>Office, official source, usual cadence, application number format and next expected list date. Expected dates are not guarantees.</caption>
+          <thead><tr><th scope="col">Office</th><th scope="col">Where the list is published</th><th scope="col">How often it updates</th><th scope="col">The number you need</th><th scope="col">Next expected list date</th></tr></thead>
+          <tbody>
+${rows}
+          </tbody>
+        </table>
+      </div>
+      <p class="small-note">A missing number is not a refusal. The expected date comes from the latest stored report date and the office's usual rhythm; it is not a promise.</p>
+    </section>`;
+}
+
 function howToReadPage(data) {
   const delhi = data.bySlug.get('new-delhi');
   const delhiDate = iso(delhi.report_date);
   const body = `    <h1>How to read the New Delhi visa decision list</h1>
     <p class="page-meta">Published decisions only &bull; Not a live status check &bull; Not legal advice</p>
+
+    ${officeListGuideTable(data)}
 
     <section class="page-answer page-answer-top" aria-labelledby="page-answer-figure">
       <p class="answer-figure" id="page-answer-figure"><strong>${num(delhi.decisions)} decisions</strong> in New Delhi's latest published file, dated <time datetime="${esc(delhiDate)}">${esc(longDate(delhiDate))}</time>.</p>
