@@ -15,7 +15,8 @@ const freshness = JSON.parse(read('data/freshness.json'));
 
 const PAGES = [
   { file: 'india-visa-decisions.html', country: 'India', office: 'new-delhi', officeName: 'New Delhi' },
-  { file: 'bangladesh-visa-decisions.html', country: 'Bangladesh', office: 'new-delhi', officeName: 'New Delhi' },
+  { file: 'bangladesh-visa-decisions.html', country: 'Bangladesh', office: 'dublin', officeName: 'Dublin' },
+  { file: 'pakistan-visa-decisions.html', country: 'Pakistan', office: 'dublin', officeName: 'Dublin' },
   { file: 'nepal-visa-decisions.html', country: 'Nepal', office: 'new-delhi', officeName: 'New Delhi' },
   { file: 'sri-lanka-visa-decisions.html', country: 'Sri Lanka', office: 'new-delhi', officeName: 'New Delhi' },
   { file: 'nigeria-visa-decisions.html', country: 'Nigeria', office: 'abuja', officeName: 'Abuja' },
@@ -58,7 +59,7 @@ test('every country page title avoids a figure it cannot support as a country co
   }
 });
 
-test('the five country pages say no count by nationality and keep the office figure in context', () => {
+test('the six country pages say no count by nationality and keep the office figure in context', () => {
   for (const page of PAGES) {
     const html = read(page.file);
     const title = html.match(/<title>([^<]+)<\/title>/)?.[1] || '';
@@ -105,8 +106,13 @@ test('the five country pages say no count by nationality and keep the office fig
 
     assert.match(html, /<h2>What the data does and does not say<\/h2>/, page.file);
     assert.match(html, /The published files do not record nationality\./, page.file);
-    assert.ok(html.includes(`Applications from ${page.country} are handled by the ${page.officeName} office.`), page.file);
-    assert.ok(html.includes(`The latest ${page.officeName} file is dated ${date} and has ${decisions} decisions.`), page.file);
+    if (page.office === 'dublin') {
+      assert.ok(html.includes(`Applications from ${page.country} are decided at the Irish Embassy in Dublin, not in a local office.`), page.file);
+      assert.ok(html.includes(`The newest stored Dublin list is dated ${date} and has ${decisions} decisions.`), page.file);
+    } else {
+      assert.ok(html.includes(`Applications from ${page.country} are handled by the ${page.officeName} office.`), page.file);
+      assert.ok(html.includes(`The latest ${page.officeName} file is dated ${date} and has ${decisions} decisions.`), page.file);
+    }
     assert.ok(html.includes(`That is the office's count, not ${article} ${page.country} count.`), page.file);
     assert.match(html, /Not an approval rate/, page.file);
   }

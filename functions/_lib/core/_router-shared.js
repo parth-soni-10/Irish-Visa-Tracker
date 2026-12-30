@@ -59,9 +59,6 @@ export const LEGACY_REDIRECTS = new Map([
   ["/search-coverage.html", "/status"],
   ["/community-timelines", "/wait-times"],
   ["/accuracy.html", "/accuracy"],
-  // Pakistan has too few Dublin rows for a country page; the country list says so.
-  ["/pakistan-visa-decisions", "/check#by-country"],
-  ["/pakistan-visa-decisions.html", "/check#by-country"],
   // Five case tools merged into one page. Each old URL keeps its own part.
   ["/my-case", "/check#saved"],
   ["/my-case.html", "/check#saved"],

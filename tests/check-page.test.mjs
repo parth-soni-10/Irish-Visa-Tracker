@@ -91,7 +91,6 @@ test('every retired case URL has a permanent redirect to its section', () => {
     ['/visa-tracking', '/check#offices'],
     ['/find-my-office', '/check#office'],
     ['/bulk-tools', '/check#bulk'],
-    ['/pakistan-visa-decisions', '/check#by-country'],
   ]) {
     assert.ok(redirects.includes(`${from} ${to} 301`), `${from} does not redirect`);
     assert.ok(redirects.includes(`${from}.html ${to} 301`), `${from}.html does not redirect`);

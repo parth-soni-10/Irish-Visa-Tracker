@@ -44,6 +44,7 @@ test('question explainer pages answer real queries with published figures and li
         '/decisions-by-office',
         '/india-visa-decisions',
         '/bangladesh-visa-decisions',
+        '/pakistan-visa-decisions',
         '/nepal-visa-decisions',
         '/sri-lanka-visa-decisions',
         '/nigeria-visa-decisions',

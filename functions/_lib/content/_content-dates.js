@@ -24,6 +24,7 @@ export const CONTENT_DATES = {
   "/india-visa-decisions": "12 December 2026",
   "/nigeria-visa-decisions": "12 December 2026",
   "/bangladesh-visa-decisions": "12 December 2026",
+  "/pakistan-visa-decisions": "12 December 2026",
   "/nepal-visa-decisions": "12 December 2026",
   "/sri-lanka-visa-decisions": "12 December 2026",
   "/south-africa-visa-decisions": "12 December 2026",

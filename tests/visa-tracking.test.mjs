@@ -159,6 +159,7 @@ test('the visa tracking section links every office and country and uses no banne
     '/dublin-visa-decisions',
     '/india-visa-decisions',
     '/bangladesh-visa-decisions',
+    '/pakistan-visa-decisions',
     '/nepal-visa-decisions',
     '/sri-lanka-visa-decisions',
     '/nigeria-visa-decisions',
@@ -166,8 +167,7 @@ test('the visa tracking section links every office and country and uses no banne
   ]) {
     assert.ok(html.includes(`href="${route}"`), `missing ${route}`);
   }
-  assert.doesNotMatch(html, /href="\/pakistan-visa-decisions"/);
-  assert.match(html, /too short to say anything about Pakistan/);
+  assert.match(html, /Applications from Pakistan and Bangladesh are decided at the Irish Embassy in Dublin\./);
   assert.match(html, /id="by-country"/);
   assert.match(html, /id="history-coverage"/);
   assert.match(html, /Weekly figures get more useful as days are added\./);

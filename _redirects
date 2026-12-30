@@ -59,9 +59,6 @@
 # The accuracy page is served by the Function; the static shell is not a page.
 /accuracy.html /accuracy 301
 
-# Pakistan has too few Dublin rows for a country page; the country list says so.
-/pakistan-visa-decisions /check#by-country 301
-/pakistan-visa-decisions.html /check#by-country 301
 
 # Five case tools merged into /check. Each old URL keeps its own part of the page.
 /my-case /check#saved 301

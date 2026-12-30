@@ -39,12 +39,15 @@ test('country and approval pages use only published figures and carry the requir
   const manifest = await readJson('data/data_manifest.json');
   const newDelhiOffice = manifest.offices.find((office) => office.slug === 'new-delhi');
   const abujaOffice = manifest.offices.find((office) => office.slug === 'abuja');
+  const dublinOffice = manifest.offices.find((office) => office.slug === 'dublin');
   assert.ok(newDelhiOffice, 'data_manifest.json must contain New Delhi');
   assert.ok(abujaOffice, 'data_manifest.json must contain Abuja');
+  assert.ok(dublinOffice, 'data_manifest.json must contain Dublin');
   const number = (value) => Number(value).toLocaleString('en-IE');
   const pages = {
     '/india-visa-decisions': 'india-visa-decisions.html',
     '/bangladesh-visa-decisions': 'bangladesh-visa-decisions.html',
+    '/pakistan-visa-decisions': 'pakistan-visa-decisions.html',
     '/nepal-visa-decisions': 'nepal-visa-decisions.html',
     '/sri-lanka-visa-decisions': 'sri-lanka-visa-decisions.html',
     '/nigeria-visa-decisions': 'nigeria-visa-decisions.html',
@@ -53,7 +56,8 @@ test('country and approval pages use only published figures and carry the requir
   };
   const expected = {
     '/india-visa-decisions': [number(newDelhiOffice.decisions), longDate(newDelhiOffice.report_date), 'New Delhi', 'not a count for India alone'],
-    '/bangladesh-visa-decisions': [number(newDelhiOffice.decisions), longDate(newDelhiOffice.report_date), 'New Delhi', 'not a count for Bangladesh alone'],
+    '/bangladesh-visa-decisions': [number(dublinOffice.decisions), longDate(dublinOffice.report_date), 'Dublin', 'not a count for Bangladesh alone'],
+    '/pakistan-visa-decisions': [number(dublinOffice.decisions), longDate(dublinOffice.report_date), 'Dublin', 'not a count for Pakistan alone'],
     '/nepal-visa-decisions': [number(newDelhiOffice.decisions), longDate(newDelhiOffice.report_date), 'New Delhi', 'not a count for Nepal alone'],
     '/sri-lanka-visa-decisions': [number(newDelhiOffice.decisions), longDate(newDelhiOffice.report_date), 'New Delhi', 'not a count for Sri Lanka alone'],
     '/nigeria-visa-decisions': [number(abujaOffice.decisions), longDate(abujaOffice.report_date), 'Abuja', 'not a count for Nigeria alone'],
@@ -78,7 +82,7 @@ test('country and approval pages use only published figures and carry the requir
     assert.ok(figureAt > 0 && (h2At === -1 || figureAt < h2At), `${route} figure is not in the first answer block`);
   }
 
-  for (const country of ['Bangladesh', 'Nepal', 'Sri Lanka']) {
+  for (const country of ['Nepal', 'Sri Lanka']) {
     const slug = country.toLowerCase().replace(' ', '-');
     const html = await readFile(path.join(temp, `${slug}-visa-decisions.html`), 'utf8');
     assert.match(
@@ -99,6 +103,16 @@ test('country and approval pages use only published figures and carry the requir
     assert.doesNotMatch(html, /\d+(?:\.\d+)?%/, `${country} page invents a percentage`);
   }
 
+  for (const country of ['Bangladesh', 'Pakistan']) {
+    const slug = country.toLowerCase();
+    const html = await readFile(path.join(temp, `${slug}-visa-decisions.html`), 'utf8');
+    assert.match(html, new RegExp(`<h1>${country} visa decisions</h1>`), `${country} heading is missing`);
+    assert.ok(html.includes(`Applications from ${country} are decided at the Irish Embassy in Dublin, not in a local office.`), `${country} page lacks the Dublin office statement`);
+    assert.ok(html.includes('href="/dublin-visa-decisions"'), `${country} page lacks the Dublin office link`);
+    assert.doesNotMatch(html, new RegExp(`${country}(?:'s)? approval rate`, 'i'), `${country} page claims a national approval rate`);
+    assert.doesNotMatch(html, /\d+(?:\.\d+)?%/, `${country} page invents a percentage`);
+  }
+
   const india = await readFile(path.join(temp, 'india-visa-decisions.html'), 'utf8');
   assert.ok(india.includes(`<time datetime="${newDelhiOffice.report_date}">${longDate(newDelhiOffice.report_date)}</time>`), 'India page lacks the file date');
   assert.match(india, /not a count for India alone/, 'India page implies a country-only count');
@@ -107,8 +121,8 @@ test('country and approval pages use only published figures and carry the requir
 
   assert.equal(
     existsSync(path.join(temp, 'pakistan-visa-decisions.html')),
-    false,
-    'Pakistan must not have a page: Dublin has too few rows to describe it',
+    true,
+    'Pakistan must have a country page',
   );
 
   const home = await read('index.html');
@@ -124,17 +138,14 @@ test('country and approval pages use only published figures and carry the requir
     assert.ok(tracking.includes(`href="${route}"`), `visa tracking does not link ${route}`);
   }
   for (const html of [home, guide, tracking]) {
-    assert.match(html, /too short to say anything about Pakistan/, 'country list lacks the Pakistan note');
-    assert.doesNotMatch(html, /href="\/pakistan-visa-decisions"/, 'country list still links the removed Pakistan page');
+    assert.match(html, /Applications from Pakistan and Bangladesh are decided at the Irish Embassy in Dublin\./, 'country list lacks the Dublin country note');
+    assert.ok(html.includes('href="/pakistan-visa-decisions"'), 'country list lacks the Pakistan page link');
   }
-  assert.doesNotMatch(sitemap, /pakistan-visa-decisions/, 'sitemap still lists Pakistan');
 
   const redirects = await read('_redirects');
-  assert.match(redirects, /\/pakistan-visa-decisions \/check#by-country 301/);
-  assert.match(redirects, /\/pakistan-visa-decisions\.html \/check#by-country 301/);
+  assert.doesNotMatch(redirects, /\/pakistan-visa-decisions(?:\\.html)? \/check#by-country 301/);
   const router = await read('functions/_lib/core/_router-shared.js');
-  assert.match(router, /\["\/pakistan-visa-decisions", "\/check#by-country"\]/);
-  assert.match(router, /\["\/pakistan-visa-decisions\.html", "\/check#by-country"\]/);
+  assert.doesNotMatch(router, /\["\/pakistan-visa-decisions(?:\.html)?", "\/check#by-country"\]/);
 });
 
 test('country pages and the approval list use the latest office date for dateModified', async (t) => {
@@ -147,9 +158,11 @@ test('country pages and the approval list use the latest office date for dateMod
   const reportDate = (slug) => String(manifest.offices.find((office) => office.slug === slug).report_date).slice(0, 10);
   const newDelhiDate = reportDate('new-delhi');
   const abujaDate = reportDate('abuja');
+  const dublinDate = reportDate('dublin');
   const cases = [
     ['india-visa-decisions.html', newDelhiDate],
-    ['bangladesh-visa-decisions.html', newDelhiDate],
+    ['bangladesh-visa-decisions.html', dublinDate],
+    ['pakistan-visa-decisions.html', dublinDate],
     ['nepal-visa-decisions.html', newDelhiDate],
     ['sri-lanka-visa-decisions.html', newDelhiDate],
     ['nigeria-visa-decisions.html', abujaDate],
@@ -164,7 +177,7 @@ test('country pages and the approval list use the latest office date for dateMod
   }
 });
 
-test('Bangladesh, Nepal and Sri Lanka pages follow the New Delhi file and claim no national rate', async (t) => {
+test('Nepal and Sri Lanka pages follow the New Delhi file and claim no national rate', async (t) => {
   const temp = await mkdtemp(path.join(tmpdir(), 'iv-country-file-'));
   t.after(() => rm(temp, { recursive: true, force: true }));
   buildGrowthPages({ assetsRootDir: ROOT, outDir: temp });
@@ -177,7 +190,7 @@ test('Bangladesh, Nepal and Sri Lanka pages follow the New Delhi file and claim 
   const refused = Number(office.refused).toLocaleString('en-IE');
   const date = longDate(office.report_date);
 
-  for (const [country, slug] of [['Bangladesh', 'bangladesh'], ['Nepal', 'nepal'], ['Sri Lanka', 'sri-lanka']]) {
+  for (const [country, slug] of [['Nepal', 'nepal'], ['Sri Lanka', 'sri-lanka']]) {
     const html = await readFile(path.join(temp, `${slug}-visa-decisions.html`), 'utf8');
     assert.ok(html.includes(`${count} decisions`), `${country} page lacks the New Delhi count`);
     assert.ok(html.includes(`<time datetime="${office.report_date}">${date}</time>`), `${country} page lacks the New Delhi date`);

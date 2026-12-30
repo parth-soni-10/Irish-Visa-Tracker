@@ -2,7 +2,7 @@
    number and no server call beyond the two public JSON files. */
 (function () {
   var COUNTRY_OFFICE = {
-    india: 'new-delhi', bangladesh: 'new-delhi', nepal: 'new-delhi', 'sri-lanka': 'new-delhi',
+    india: 'new-delhi', bangladesh: 'dublin', nepal: 'new-delhi', 'sri-lanka': 'new-delhi',
     china: 'beijing', 'hong-kong': 'beijing', macau: 'beijing', mongolia: 'beijing',
     uae: 'abu-dhabi', qatar: 'abu-dhabi', bahrain: 'abu-dhabi', kuwait: 'abu-dhabi', oman: 'abu-dhabi',
     nigeria: 'abuja', ghana: 'abuja', 'cote-divoire': 'abuja', senegal: 'abuja',
@@ -65,7 +65,7 @@
   }
   function nextSteps(country, category) {
     var steps = [];
-    if (country === 'india' || country === 'bangladesh' || country === 'nepal' || country === 'sri-lanka') {
+    if (country === 'india' || country === 'nepal' || country === 'sri-lanka') {
       steps.push('Use the VFS Global centre for your country; New Delhi handles the application, but the centre takes the biometrics and passport.');
       steps.push('Check the ISD TB test list for your nationality before paying for a medical test.');
     } else if (country === 'china' || country === 'hong-kong' || country === 'macau' || country === 'mongolia') {
@@ -80,8 +80,8 @@
     } else if (country === 'turkiye' || country === 'azerbaijan' || country === 'saudi-arabia') {
       steps.push('Ankara handles this coverage; Saudi residents are listed under Ankara, but the receipt controls.');
       steps.push('Check whether your documents need legalisation or a certified translation before the appointment.');
-    } else if (country === 'pakistan') {
-      steps.push('Pakistan applications can be transferred to Dublin; the receipt names the deciding office.');
+    } else if (country === 'pakistan' || country === 'bangladesh') {
+      steps.push('Applications from Pakistan and Bangladesh are decided in Dublin; some are transferred to Dublin; the receipt names the deciding office.');
       steps.push('Use the office on the receipt for a query, not the nearest embassy.');
     } else {
       steps.push('Start with the office on your receipt; the tracker cannot see an individual file.');
