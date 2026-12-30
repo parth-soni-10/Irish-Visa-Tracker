@@ -13,6 +13,7 @@ import { readJsonBody } from './_json-body.js';
 import { EMAIL_PATTERN } from '../core/_router-shared.js';
 import { findDecision, normalizeApplicationNumber } from '../telegram/digest.js';
 import { OFFICE_NAMES, OFFICE_SLUGS } from '../../../shared/offices.js';
+import { claimKey, releaseKey } from '../data/idempotency.js';
 
 export const EMAIL_ALERT_PATH = '/api/alerts/email';
 export const EMAIL_ALERT_LIMIT = 2;
@@ -20,6 +21,11 @@ export const MAILJET_SEND_URL = 'https://api.mailjet.com/v3.1/send';
 const DEFAULT_FROM_EMAIL = 'soni.soni.parth@gmail.com';
 const DEFAULT_FROM_NAME = 'Irish Visa Decision Tracker';
 const DAY_MS = 24 * 60 * 60 * 1000;
+const REQUEST_ID_RE = /^[A-Za-z0-9_-]{8,64}$/;
+
+// Same-isolate in-flight fallback for older clients that do not send a
+// request_id. The durable idempotency_keys row is the cross-isolate guard.
+const inflightEmailRequests = new Set();
 
 function json(body, status = 200, extraHeaders = {}) {
   return new Response(JSON.stringify(body), {
@@ -203,76 +209,103 @@ export async function handleEmailAlert(request, env, options = {}) {
     return json({ error: 'Email alerts are not configured on this deployment.' }, 503);
   }
 
-  const now = Number.isFinite(Number(options.now)) ? Number(options.now) : Date.now();
-  const window = dublinDayWindow(now);
-  const decision = await checkRateLimit(env, {
-    bucket: 'email_alert',
-    subject: getClientIp(request),
-    limit: EMAIL_ALERT_LIMIT,
-    windowStart: window.startMs,
-    windowEnd: window.endMs
-  });
-  if (!decision.allowed) {
-    return json({
-      error: 'Limit reached: 2 alert emails per IP per day. Try again after midnight Dublin time.',
-      limit: EMAIL_ALERT_LIMIT,
-      resets_at: new Date(window.endMs).toISOString(),
-      retry_after: decision.retryAfter
-    }, 429, { 'Retry-After': String(decision.retryAfter || window.retryAfter) });
+  const requestId = String(body.request_id || '').trim();
+  if (requestId && !REQUEST_ID_RE.test(requestId)) {
+    return json({ error: 'Invalid request id.' }, 400);
   }
-
-  let report;
+  let claimActive = false;
+  if (requestId) {
+    try {
+      claimActive = await claimKey(env, 'email_alert', requestId);
+    } catch (error) {
+      console.error('Email alert claim failed:', error.message);
+      return json({ error: 'Email alerts are not available right now.' }, 503);
+    }
+    if (!claimActive) return json({ ok: true, duplicate: true, sent: 0 });
+  }
+  const inflightKey = requestId
+    ? null
+    : [getClientIp(request), email, applicationNumber, embassy].join('|');
+  if (inflightKey) {
+    if (inflightEmailRequests.has(inflightKey)) return json({ ok: true, duplicate: true, sent: 0 });
+    inflightEmailRequests.add(inflightKey);
+  }
   try {
-    report = await loadReportData(env, request);
-  } catch (error) {
-    console.error('Email alert report load failed:', error.message);
-    return json({ error: 'Decision data is not available right now.' }, 503);
-  }
-  const row = knowDecision(report.rows || [], applicationNumber, embassy);
-  if (!row) {
-    return json({ error: 'No published decision was found for that application number at this office yet.' }, 404);
-  }
+    const now = Number.isFinite(Number(options.now)) ? Number(options.now) : Date.now();
+    const window = dublinDayWindow(now);
+    const decision = await checkRateLimit(env, {
+      bucket: 'email_alert',
+      subject: getClientIp(request),
+      limit: EMAIL_ALERT_LIMIT,
+      windowStart: window.startMs,
+      windowEnd: window.endMs
+    });
+    if (!decision.allowed) {
+      return json({
+        error: 'Limit reached: 2 alert emails per IP per day. Try again after midnight Dublin time.',
+        limit: EMAIL_ALERT_LIMIT,
+        resets_at: new Date(window.endMs).toISOString(),
+        retry_after: decision.retryAfter
+      }, 429, { 'Retry-After': String(decision.retryAfter || window.retryAfter) });
+    }
 
-  const officeName = OFFICE_NAMES[embassy] || embassy;
-  const verdict = row.decision || 'Decision published';
-  const dateText = longDate(row.date);
-  const subject = 'Irish visa decision: application ' + applicationNumber + ' at ' + officeName;
-  const trackerUrl = 'https://irishvisaupdatetracker.pages.dev/check?q=' + encodeURIComponent(applicationNumber);
-  const text = [
-    'Hello,',
-    '',
-    'An email alert was requested for application ' + applicationNumber + ' at ' + officeName + '.',
-    '',
-    'Published decision: ' + verdict,
-    'Decision date: ' + dateText,
-    '',
-    'Check the tracker: ' + trackerUrl,
-    '',
-    'Your email address was used once to send this alert and is not stored by this tracker.'
-  ].join('\n');
-  const html = '<p>Hello,</p>' +
-    '<p>An email alert was requested for application <strong>' + escapeHtml(applicationNumber) + '</strong> at <strong>' + escapeHtml(officeName) + '</strong>.</p>' +
-    '<p>Published decision: <strong>' + escapeHtml(verdict) + '</strong><br>Decision date: ' + escapeHtml(dateText) + '</p>' +
-    '<p><a href="' + escapeHtml(trackerUrl) + '">Check the tracker</a></p>' +
-    '<p>Your email address was used once to send this alert and is not stored by this tracker.</p>';
+    let report;
+    try {
+      report = await loadReportData(env, request);
+    } catch (error) {
+      console.error('Email alert report load failed:', error.message);
+      return json({ error: 'Decision data is not available right now.' }, 503);
+    }
+    const row = knowDecision(report.rows || [], applicationNumber, embassy);
+    if (!row) {
+      return json({ error: 'No published decision was found for that application number at this office yet.' }, 404);
+    }
 
-  const sent = await sendMailjetEmail(env, { to: email, subject, text, html }, options);
-  if (!sent.ok) {
-    const status = sent.status === 503 ? 503 : 502;
+    const officeName = OFFICE_NAMES[embassy] || embassy;
+    const verdict = row.decision || 'Decision published';
+    const dateText = longDate(row.date);
+    const subject = 'Irish visa decision: application ' + applicationNumber + ' at ' + officeName;
+    const trackerUrl = 'https://irishvisaupdatetracker.pages.dev/check?q=' + encodeURIComponent(applicationNumber);
+    const text = [
+      'Hello,',
+      '',
+      'An email alert was requested for application ' + applicationNumber + ' at ' + officeName + '.',
+      '',
+      'Published decision: ' + verdict,
+      'Decision date: ' + dateText,
+      '',
+      'Check the tracker: ' + trackerUrl,
+      '',
+      'Your email address was used once to send this alert and is not stored by this tracker.'
+    ].join('\n');
+    const html = '<p>Hello,</p>' +
+      '<p>An email alert was requested for application <strong>' + escapeHtml(applicationNumber) + '</strong> at <strong>' + escapeHtml(officeName) + '</strong>.</p>' +
+      '<p>Published decision: <strong>' + escapeHtml(verdict) + '</strong><br>Decision date: ' + escapeHtml(dateText) + '</p>' +
+      '<p><a href="' + escapeHtml(trackerUrl) + '">Check the tracker</a></p>' +
+      '<p>Your email address was used once to send this alert and is not stored by this tracker.</p>';
+
+    const sent = await sendMailjetEmail(env, { to: email, subject, text, html }, options);
+    if (!sent.ok) {
+      const status = sent.status === 503 ? 503 : 502;
+      return json({
+        error: sent.error,
+        provider_status: sent.providerStatus || sent.status || null
+      }, status);
+    }
+
+    claimActive = false;
     return json({
-      error: sent.error,
-      provider_status: sent.providerStatus || sent.status || null
-    }, status);
+      ok: true,
+      message_id: sent.messageId,
+      provider_status: sent.status,
+      sent_to: email,
+      application_number: applicationNumber,
+      office: embassy,
+      decision: verdict,
+      decision_date: row.date
+    });
+  } finally {
+    if (inflightKey) inflightEmailRequests.delete(inflightKey);
+    if (claimActive) await releaseKey(env, 'email_alert', requestId);
   }
-
-  return json({
-    ok: true,
-    message_id: sent.messageId,
-    provider_status: sent.status,
-    sent_to: email,
-    application_number: applicationNumber,
-    office: embassy,
-    decision: verdict,
-    decision_date: row.date
-  });
 }

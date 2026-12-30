@@ -88,6 +88,13 @@ request after deploy, so the rollback path is D1 Time Travel to a timestamp
 before that request (Time Travel derives a bookmark from a timestamp); record
 the deploy time when old rows matter.
 
+Migration 9 (`idempotency-keys`) creates `idempotency_keys (scope, key,
+created_at, PRIMARY KEY (scope, key))` with `idx_idempotency_keys_created`.
+It is the durable claim table for retried or concurrent writes (Telegram
+update ids, contact form tokens and email-alert request ids). The helper is
+`functions/_lib/data/idempotency.js`; `tools/data/d1-retention.mjs` removes
+claims older than seven days.
+
 It is migration 5, not 4, because a live database already holds a ledger row for
 id 4 (`admin-audit`, applied 2026-12-04) that this file does not declare. The
 runner fails closed when an applied id reappears with a different checksum, so a

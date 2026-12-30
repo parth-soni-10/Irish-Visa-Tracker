@@ -71,17 +71,33 @@ function cleanApplicationNumber(value) {
   return /^\d{8}$/.test(applicationNumber) ? applicationNumber : null;
 }
 
-async function insertEvent(env, event, fields = {}) {
-  await env.DB.prepare(
-    'INSERT INTO conversion_events (event, source, application_number, device, office, session_id) VALUES (?, ?, ?, ?, ?, ?)'
-  ).bind(
+async function insertEvent(env, event, fields = {}, options = {}) {
+  const values = [
     event,
     cleanSource(fields.source),
     fields.applicationNumber || null,
     fields.device || null,
     cleanOffice(fields.office),
     fields.sessionId || null
-  ).run();
+  ];
+  if (options.dedupe === false) {
+    await env.DB.prepare(
+      'INSERT INTO conversion_events (event, source, application_number, device, office, session_id) VALUES (?, ?, ?, ?, ?, ?)'
+    ).bind(...values).run();
+    return;
+  }
+  // Browser retries and double-fired beacons of the same event in the same
+  // second collapse; a later intentional action still records a new row.
+  await env.DB.prepare(`
+    INSERT INTO conversion_events (event, source, application_number, device, office, session_id)
+    SELECT ?1, ?2, ?3, ?4, ?5, ?6
+    WHERE NOT EXISTS (
+      SELECT 1 FROM conversion_events
+      WHERE event = ?1 AND source = ?2 AND application_number IS ?3
+        AND device IS ?4 AND office IS ?5 AND session_id IS ?6
+        AND created_at >= datetime('now', '-1 second')
+    )
+  `).bind(...values).run();
 }
 
 /** Write a server-side activation event. Delivery failures must not take the
@@ -91,7 +107,7 @@ export async function recordConversionEvent(env, event, options = {}) {
   try {
     const { ensureSchema } = await import('../data/db-schema.js');
     await ensureSchema(env.DB);
-    await insertEvent(env, event, options);
+    await insertEvent(env, event, options, { dedupe: false });
     return true;
   } catch (error) {
     console.warn('Conversion event store failed:', error.message);

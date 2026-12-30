@@ -331,6 +331,25 @@ export const SCHEMA_MIGRATIONS = Object.freeze([
       { sql: 'DROP TABLE IF EXISTS push_subscriptions' },
     ],
   },
+  {
+    id: 9,
+    name: 'idempotency-keys',
+    // A small durable claim table for write paths whose side effects must happen
+    // at most once under a retry or a concurrent double-fire: Telegram update
+    // ids, form submission tokens and one-time email alert request ids. Each
+    // claim is a primary-key insert so only one request can win it.
+    statements: [
+      {
+        sql: `CREATE TABLE IF NOT EXISTS idempotency_keys (
+  scope TEXT NOT NULL,
+  key TEXT NOT NULL,
+  created_at TEXT NOT NULL DEFAULT (datetime('now')),
+  PRIMARY KEY (scope, key)
+)`,
+      },
+      { sql: 'CREATE INDEX IF NOT EXISTS idx_idempotency_keys_created ON idempotency_keys(created_at)' },
+    ],
+  },
 ]);
 
 /** Small deterministic checksum: enough to detect a silently edited migration. */

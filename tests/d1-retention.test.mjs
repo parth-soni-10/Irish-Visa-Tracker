@@ -57,7 +57,7 @@ function mockD1({ deleteChanges = 2 } = {}) {
   };
 }
 
-test('D1 retention deletes all three expired table sets', async (t) => {
+test('D1 retention deletes every expired table set', async (t) => {
   const mock = mockD1();
   const { base, close } = await startServer(mock.handler);
   t.after(close);
@@ -71,16 +71,17 @@ test('D1 retention deletes all three expired table sets', async (t) => {
 
   assert.equal(result.code, 0, result.stderr + result.stdout);
   assert.equal(JSON.parse(result.stdout).ok, true);
-  assert.equal(mock.statements.length, 8, 'each table needs a count and a delete');
+  assert.equal(mock.statements.length, 10, 'each table needs a count and a delete');
   assert.deepEqual(
     mock.statements
-      .map((statement) => statement.sql.match(/FROM (conversion_events|rate_limits|client_errors|submissions)/)?.[1])
+      .map((statement) => statement.sql.match(/FROM (conversion_events|rate_limits|client_errors|submissions|idempotency_keys)/)?.[1])
       .filter(Boolean),
     [
       'conversion_events', 'conversion_events',
       'rate_limits', 'rate_limits',
       'client_errors', 'client_errors',
       'submissions', 'submissions',
+      'idempotency_keys', 'idempotency_keys',
     ],
   );
   const rateLimitParams = mock.statements

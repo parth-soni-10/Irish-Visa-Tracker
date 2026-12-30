@@ -382,6 +382,8 @@
       return;
     }
 
+    if (form.dataset.submitting === '1') return;
+    form.dataset.submitting = '1';
     btn.disabled = true;
     btn.textContent = 'Submitting…';
     statusEl.className = 'wait-time-status';
@@ -427,6 +429,7 @@
     } catch (err) {
       setStatus(statusEl, err.message || 'Network error. Please try again.', true);
     } finally {
+      delete form.dataset.submitting;
       btn.disabled = false;
       btn.textContent = originalText;
     }

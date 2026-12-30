@@ -16,6 +16,7 @@ import { ensureSchema } from '../data/db-schema.js';
 import { loadReportData } from '../data/report-data.js';
 import { recordConversionEvent } from '../http/events.js';
 import { MAX_JSON_BODY_BYTES, readJsonBody } from '../http/_json-body.js';
+import { claimKey, claimSucceeded, releaseKey } from '../data/idempotency.js';
 import {
   DEFAULT_BASE_URL,
   buildDigestMessage,
@@ -351,12 +352,37 @@ export async function handleTelegramStart(request, env) {
   }
 
   await ensureTelegramSchema(env);
-  const token = crypto.randomUUID();
-  const expiresAt = new Date(Date.now() + LINK_TTL_MS).toISOString();
+  let token = crypto.randomUUID();
+  let expiresAt = new Date(Date.now() + LINK_TTL_MS).toISOString();
   await env.DB.prepare("DELETE FROM telegram_links WHERE datetime(expires_at) <= datetime('now')").run().catch(() => {});
-  await env.DB.prepare(
-    'INSERT INTO telegram_links (token, application_number, embassy, expires_at) VALUES (?, ?, ?, ?)'
-  ).bind(token, applicationNumber, embassy, expiresAt).run();
+  // Reuse an unexpired, unlinked token for the same application and office.
+  // The insert is a single conditional statement, so two double-clicked start
+  // requests cannot create two pending rows: the second sees the first row.
+  const inserted = await env.DB.prepare(`
+    INSERT INTO telegram_links (token, application_number, embassy, expires_at)
+    SELECT ?, ?, ?, ?
+    WHERE NOT EXISTS (
+      SELECT 1 FROM telegram_links
+      WHERE application_number = ? AND embassy = ?
+        AND linked_at IS NULL AND datetime(expires_at) > datetime('now')
+    )
+  `).bind(token, applicationNumber, embassy, expiresAt, applicationNumber, embassy).run();
+  if (!claimSucceeded(inserted)) {
+    const existing = await env.DB.prepare(`
+      SELECT token, expires_at FROM telegram_links
+      WHERE application_number = ? AND embassy = ?
+        AND linked_at IS NULL AND datetime(expires_at) > datetime('now')
+      ORDER BY created_at DESC, rowid DESC LIMIT 1
+    `).bind(applicationNumber, embassy).first();
+    if (existing && existing.token && existing.expires_at) {
+      token = existing.token;
+      expiresAt = existing.expires_at;
+    } else {
+      await env.DB.prepare(
+        'INSERT INTO telegram_links (token, application_number, embassy, expires_at) VALUES (?, ?, ?, ?)'
+      ).bind(token, applicationNumber, embassy, expiresAt).run();
+    }
+  }
 
   return json({
     ok: true,
@@ -421,6 +447,31 @@ export async function handleTelegramWebhook(request, env) {
   const argument = parts[1] || '';
   await ensureTelegramSchema(env);
 
+  // Telegram retries an update until it gets a 2xx response, and a timeout can
+  // deliver the same update_id twice at once. Claim the update id before any
+  // side effect so a retry is acknowledged without a second reply or write.
+  const rawUpdateId = update && update.update_id;
+  const updateId = Number.isSafeInteger(rawUpdateId) && rawUpdateId >= 0 ? rawUpdateId : null;
+  let claimedUpdate = false;
+  if (updateId !== null) {
+    try {
+      claimedUpdate = await claimKey(env, 'telegram_update', String(updateId));
+    } catch (error) {
+      console.error('Telegram update claim failed:', error.message);
+      return json({ error: 'Database unavailable' }, 503);
+    }
+    if (!claimedUpdate) return json({ ok: true, duplicate: true });
+  }
+  try {
+    return await processTelegramUpdate(request, env, id, parts, command, argument);
+  } catch (error) {
+    // A failed attempt did not complete, so allow Telegram's retry to run it.
+    if (claimedUpdate) await releaseKey(env, 'telegram_update', String(updateId));
+    throw error;
+  }
+}
+
+async function processTelegramUpdate(request, env, id, parts, command, argument) {
   if (command === '/start') {
     if (!argument) {
       await reply(env, id, HELP_TEXT);
@@ -461,6 +512,15 @@ export async function handleTelegramWebhook(request, env) {
       await reply(env, id, 'That link contains an invalid application number. Open the tracker and press “Get alerts on Telegram” again.');
       return json({ ok: true });
     }
+    // Consume the one-time token atomically. Two chats or two retries that
+    // both selected the unlinked row above cannot both link to it.
+    const linkClaim = await env.DB.prepare(
+      "UPDATE telegram_links SET linked_at = datetime('now') WHERE token = ? AND datetime(expires_at) > datetime('now') AND linked_at IS NULL"
+    ).bind(argument).run();
+    if (!claimSucceeded(linkClaim)) {
+      await reply(env, id, 'That link is invalid or has expired. Open the tracker and press "Get alerts on Telegram" again.');
+      return json({ ok: true });
+    }
     const preference = await chatPreferences(env, id);
     const current = preferenceParts(preference);
     const frequency = current.frequency;
@@ -475,8 +535,6 @@ export async function handleTelegramWebhook(request, env) {
       VALUES (?, ?, ?, 1, ?, ?)
       ON CONFLICT(chat_id, application_number, embassy) DO UPDATE SET active = 1, immediate = excluded.immediate
     `).bind(id, linkedNumber, link.embassy, immediate, baseline).run();
-    await env.DB.prepare("UPDATE telegram_links SET linked_at = datetime('now') WHERE token = ?")
-      .bind(argument).run();
     await recordConversionEvent(env, 'alert_telegram_linked', {
       source: 'telegram',
       office: link.embassy

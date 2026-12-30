@@ -22,6 +22,8 @@ const KEPT = [
   // Migration 7: the same story for the digest and the official-file
   // broadcast. No handler runs DDL any more.
   'digest_broadcasts', 'telegram_official_announcements',
+  // Migration 9: durable claims for retries and concurrent double-fires.
+  'idempotency_keys',
 ];
 
 /** Minimal D1-shaped adapter so runMigrations executes real SQLite statements. */
@@ -80,7 +82,7 @@ test('a real database finishes with the dropped tables gone', async () => {
     .prepare('SELECT id FROM schema_migrations ORDER BY id')
     .all()
     .map((row) => row.id);
-  assert.deepEqual(ledger, [1, 2, 3, 5, 6, 7, 8]);
+  assert.deepEqual(ledger, [1, 2, 3, 5, 6, 7, 8, 9]);
 });
 
 test('migration 6 creates the telegram and feedback tables with their later columns', async () => {
@@ -197,7 +199,7 @@ test('an older database without the later columns gets them from migration 6', a
     'an ALTER must not disturb existing rows',
   );
   const ids = db.raw.prepare('SELECT id FROM schema_migrations ORDER BY id').all().map((row) => row.id);
-  assert.deepEqual(ids, [1, 2, 3, 5, 6, 7, 8]);
+  assert.deepEqual(ids, [1, 2, 3, 5, 6, 7, 8, 9]);
 });
 
 test('migration 7 creates the digest and announcement tables the handlers used to create', async () => {
@@ -253,13 +255,13 @@ test('migration 8 drops push_subscriptions and both of its indexes', async () =>
     .map((row) => row.name);
   assert.deepEqual(objects, [], 'the table, its row and both indexes must be gone');
   const ids = db.raw.prepare('SELECT id FROM schema_migrations ORDER BY id').all().map((row) => row.id);
-  assert.deepEqual(ids, [1, 2, 3, 5, 6, 7, 8]);
+  assert.deepEqual(ids, [1, 2, 3, 5, 6, 7, 8, 9]);
 });
 
-test('a fresh database matches the expected post-migration-8 schema', async () => {
+test('a fresh database matches the expected post-migration-9 schema', async () => {
   // The request's success criterion, as a CI invariant: the fixture records the
-  // shape production should have after migration 8 - the 2026-12-05 export minus
-  // the retired push table - and a database built only from the migrations must
+  // shape production should have after migration 9 - the 2026-12-05 export minus
+  // the retired push table plus idempotency_keys - and a database built only from the migrations must
   // reproduce it. This catches a renamed column, a changed default, a missing
   // index or a table that only exists after some endpoint is hit. A post-deploy
   // export is the observation; the fixture is the expectation it checks.
