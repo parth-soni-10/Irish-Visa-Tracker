@@ -10,6 +10,7 @@ import { buildSearchFallback } from '../search/build-search-fallback.mjs';
 import { buildSearchPreview } from '../search/build-search-preview.mjs';
 import { buildVisaCompact } from './build-visa-compact.mjs';
 import { buildInsightPages } from './insight-pages.mjs';
+import { buildForecastScoreboard } from './forecast-scoreboard.mjs';
 import { buildGrowthPages } from './growth-pages.mjs';
 import { buildMonthlyPages } from './monthly-pages.mjs';
 import { buildArchivePages } from './archive-pages.mjs';
@@ -198,6 +199,8 @@ async function main() {
   const insights = buildInsightPages({ assetsRootDir, distDir });
   console.log(`Insight pages: ${insights.pages.length} pages, ${insights.reportPages} report permalinks, ${insights.badges} badges` +
     (insights.sitemapAdded ? `, ${insights.sitemapAdded} sitemap entries` : '') + '.');
+  const forecast = buildForecastScoreboard({ assetsRootDir, distDir });
+  console.log(`Forecast scoreboard: ${forecast.open} open forecast(s), ${forecast.resolved} recorded result(s), ${forecast.cases} backtest case(s).`);
 
   const growth = buildGrowthPages({ assetsRootDir, distDir });
   console.log(`Growth pages: ${growth.pages.length} pages, ${growth.datePages} date pages, ${growth.archives} eligible date(s)` +

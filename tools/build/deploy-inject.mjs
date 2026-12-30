@@ -5,6 +5,7 @@ import { officeAnalysis, officeAnalysisHtml } from './office-analysis.mjs';
 import { buildRenewalHelper, renderRenewalHelperBlock } from './renewal-helper.mjs';
 import { distinctReports } from './report-entries.mjs';
 import { officeDatePickerHtml } from './office-dates.mjs';
+import { officeForecastBlock } from './forecast-scoreboard.mjs';
 import { loadFreshness, longDate, checkedStamp, timeHTML, SNAPSHOT_OFFICES } from '../data/freshness.mjs';
 import { deriveOfficeHistory, summarizeDecisions } from '../data/office-history.mjs';
 import { freshnessFooterHTML, freshnessHistoryHTML, officeWaitingStateHTML } from './freshness-ui.mjs';
@@ -189,6 +190,9 @@ export function injectOfficePages(options = {}) {
     );
     html = replaceFields(html, 'data-office-analysis', {
       [office.slug]: officeAnalysisHtml(analysis, { name: office.name }),
+    });
+    html = replaceFields(html, 'data-office-forecast', {
+      [office.slug]: officeForecastBlock(assetsRoot, office.slug),
     });
 
     // Every office page gets a current-fact snippet: the named office query,

@@ -96,6 +96,7 @@ export function buildStampOf(html) {
 export function ownerOf(file) {
   if (file === 'README.md') return 'readme-facts';
   if (file === 'data/build-audit.json') return 'build-audit';
+  if (file === 'forecast-scoreboard.html' || file.startsWith('data/forecast-')) return 'forecast-scoreboard';
   if (file === 'data/wikidata-proposal.json') return 'wikidata-proposal';
   if (file === 'data/last-updated.json') return 'last-updated';
   if (file === 'ui-check-shots/data-study-baseline.json') return 'data-study baseline';

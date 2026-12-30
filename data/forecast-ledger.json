@@ -1,0 +1,211 @@
+{
+  "model_version": "1.0",
+  "as_of": "2026-12-29",
+  "open": [
+    {
+      "office": "new-delhi",
+      "office_name": "New Delhi",
+      "kind": "cumulative",
+      "history_count": 31,
+      "latest_date": "2026-12-29",
+      "latest_decisions": 48088,
+      "date_status": "forecast",
+      "expected_date": "2026-12-30",
+      "date_basis": {
+        "method": "median_gap_between_stored_publications",
+        "median_gap_days": 1,
+        "gaps_used": 30
+      },
+      "date_reason": null,
+      "range_status": "forecast",
+      "decisions_range": {
+        "low": 48103,
+        "high": 48234,
+        "unit": "file_total",
+        "unit_label": "Next file total",
+        "method": "recent_cumulative_increment_range",
+        "window": 6,
+        "gap_days": 1
+      },
+      "range_basis": {
+        "method": "recent_cumulative_increments_scaled_to_predicted_gap",
+        "window": 6,
+        "gap_days": 1
+      },
+      "range_reason": null,
+      "status": "forecast",
+      "model_version": "1.0",
+      "issued_after": "2026-12-29",
+      "issued_as_of": "2026-12-29"
+    },
+    {
+      "office": "beijing",
+      "office_name": "Beijing",
+      "kind": "snapshot",
+      "history_count": 9,
+      "latest_date": "2026-12-28",
+      "latest_decisions": 15007,
+      "date_status": "forecast",
+      "expected_date": "2027-01-03",
+      "date_basis": {
+        "method": "median_gap_between_stored_publications",
+        "median_gap_days": 6,
+        "gaps_used": 8
+      },
+      "date_reason": null,
+      "range_status": "forecast",
+      "decisions_range": {
+        "low": 14880,
+        "high": 15556,
+        "unit": "snapshot_total",
+        "unit_label": "Next snapshot total",
+        "method": "recent_stored_count_range",
+        "window": 6,
+        "gap_days": null
+      },
+      "range_basis": {
+        "method": "range_of_recent_stored_counts",
+        "window": 6,
+        "gap_days": null
+      },
+      "range_reason": null,
+      "status": "forecast",
+      "model_version": "1.0",
+      "issued_after": "2026-12-28",
+      "issued_as_of": "2026-12-29"
+    },
+    {
+      "office": "abu-dhabi",
+      "office_name": "Abu Dhabi",
+      "kind": "weekly",
+      "history_count": 16,
+      "latest_date": "2026-12-24",
+      "latest_decisions": 213,
+      "date_status": "forecast",
+      "expected_date": "2026-12-31",
+      "date_basis": {
+        "method": "median_gap_between_stored_publications",
+        "median_gap_days": 7,
+        "gaps_used": 15
+      },
+      "date_reason": null,
+      "range_status": "forecast",
+      "decisions_range": {
+        "low": 73,
+        "high": 268,
+        "unit": "report_decisions",
+        "unit_label": "Decisions in the next report",
+        "method": "recent_stored_count_range",
+        "window": 6,
+        "gap_days": null
+      },
+      "range_basis": {
+        "method": "range_of_recent_stored_counts",
+        "window": 6,
+        "gap_days": null
+      },
+      "range_reason": null,
+      "status": "forecast",
+      "model_version": "1.0",
+      "issued_after": "2026-12-24",
+      "issued_as_of": "2026-12-29"
+    },
+    {
+      "office": "abuja",
+      "office_name": "Abuja",
+      "kind": "weekly",
+      "history_count": 32,
+      "latest_date": "2026-12-25",
+      "latest_decisions": 99,
+      "date_status": "forecast",
+      "expected_date": "2027-01-01",
+      "date_basis": {
+        "method": "median_gap_between_stored_publications",
+        "median_gap_days": 7,
+        "gaps_used": 31
+      },
+      "date_reason": null,
+      "range_status": "forecast",
+      "decisions_range": {
+        "low": 52,
+        "high": 420,
+        "unit": "report_decisions",
+        "unit_label": "Decisions in the next report",
+        "method": "recent_stored_count_range",
+        "window": 6,
+        "gap_days": null
+      },
+      "range_basis": {
+        "method": "range_of_recent_stored_counts",
+        "window": 6,
+        "gap_days": null
+      },
+      "range_reason": null,
+      "status": "forecast",
+      "model_version": "1.0",
+      "issued_after": "2026-12-25",
+      "issued_as_of": "2026-12-29"
+    },
+    {
+      "office": "ankara",
+      "office_name": "Ankara",
+      "kind": "weekly",
+      "history_count": 8,
+      "latest_date": "2026-12-27",
+      "latest_decisions": 48,
+      "date_status": "forecast",
+      "expected_date": "2027-01-03",
+      "date_basis": {
+        "method": "median_gap_between_stored_publications",
+        "median_gap_days": 7,
+        "gaps_used": 7
+      },
+      "date_reason": null,
+      "range_status": "forecast",
+      "decisions_range": {
+        "low": 48,
+        "high": 217,
+        "unit": "report_decisions",
+        "unit_label": "Decisions in the next report",
+        "method": "recent_stored_count_range",
+        "window": 6,
+        "gap_days": null
+      },
+      "range_basis": {
+        "method": "range_of_recent_stored_counts",
+        "window": 6,
+        "gap_days": null
+      },
+      "range_reason": null,
+      "status": "forecast",
+      "model_version": "1.0",
+      "issued_after": "2026-12-27",
+      "issued_as_of": "2026-12-29"
+    },
+    {
+      "office": "dublin",
+      "office_name": "Dublin",
+      "kind": "snapshot",
+      "history_count": 6,
+      "latest_date": "2026-12-22",
+      "latest_decisions": 5805,
+      "date_status": "forecast",
+      "expected_date": "2026-12-29",
+      "date_basis": {
+        "method": "median_gap_between_stored_publications",
+        "median_gap_days": 7,
+        "gaps_used": 5
+      },
+      "date_reason": null,
+      "range_status": "not_enough_data",
+      "decisions_range": null,
+      "range_basis": null,
+      "range_reason": "At least 8 dated lists are needed to quote a count range; this series has 6.",
+      "status": "partial",
+      "model_version": "1.0",
+      "issued_after": "2026-12-22",
+      "issued_as_of": "2026-12-29"
+    }
+  ],
+  "resolved": []
+}

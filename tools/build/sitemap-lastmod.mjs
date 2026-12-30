@@ -127,6 +127,7 @@ export function buildLastmodMap(assetsRoot = ROOT) {
       '/monthly-report',
       '/embed',
       '/when-are-visa-decisions-published',
+      '/forecast-scoreboard',
       '/reports',
       '/irish-visa-decision-dates-2026',
       '/my-place',

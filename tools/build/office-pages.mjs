@@ -1034,6 +1034,13 @@ ${searcherSection ? `${searcherSection}\n` : ''}
       <p data-office-change="${office.slug}">The latest file is dated ${longDate(f.latest)} with ${f.decisions.toLocaleString('en-IE')} decisions. This build compares it with the previous report and states the movement in decisions, the approval share and the next expected publication date.</p>
     </section>
 
+    <section id="forecast">
+      <h2>Next expected publication and forecast</h2>
+      <div data-office-forecast="${office.slug}">
+        <p class="small-note">The written forecast uses this office's stored publication history. <a href="/forecast-scoreboard">See the public forecast scoreboard and past-list accuracy</a>.</p>
+      </div>
+    </section>
+
     <p class="office-actions">
       <a class="btn" href="${office.sourceUrl}" target="_blank" rel="noopener noreferrer">Official ${office.name} page</a>
       <a class="btn" href="/monthly-report?utm_source=office_page&amp;utm_medium=referral&amp;utm_campaign=monthly_report">Monthly report</a>
