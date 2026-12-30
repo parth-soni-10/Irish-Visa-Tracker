@@ -1,30 +1,30 @@
 {
-  "generated_at": "2026-12-29T16:17:10.992Z",
+  "generated_at": "2026-12-30T08:49:02.133Z",
   "offices": [
     {
       "slug": "new-delhi",
       "name": "New Delhi",
       "source_url": "https://www.ireland.ie/en/india/newdelhi/services/visas/processing-times-and-decisions/",
-      "source_file": "https://www.ireland.ie/5482/20261228_NDVO_Visa_Decisions.ods",
+      "source_file": "https://www.ireland.ie/5486/20261229_NDVO_Visa_Decisions.ods",
       "source_name": "Embassy of Ireland, New Delhi",
-      "report_date": "2026-12-28",
-      "as_of": "2026-12-29",
-      "fetched_at": "2026-12-29T08:46:44.543Z",
+      "report_date": "2026-12-29",
+      "as_of": "2026-12-30",
+      "fetched_at": "2026-12-30T08:46:59.618Z",
       "status": "official",
       "note": null,
-      "decisions": 48002,
-      "archive_decisions": 48002,
+      "decisions": 48088,
+      "archive_decisions": 48088,
       "historical_decisions": 0,
       "archive_reports": [
         {
-          "report_date": "2026-12-28",
-          "decisions": 48002
+          "report_date": "2026-12-29",
+          "decisions": 48088
         }
       ],
-      "approved": 40038,
-      "refused": 7964,
+      "approved": 40095,
+      "refused": 7993,
       "corrections": 0,
-      "added": 0
+      "added": 86
     },
     {
       "slug": "beijing",
@@ -364,7 +364,7 @@
       "as_of": "2026-12-26",
       "fetched_at": "2026-12-26T09:45:15.642Z",
       "status": "error",
-      "note": "HTTP 403 for https://www.irishimmigration.ie/visa-decisions/?_cb=1798560916106; headless browser: HTTP 403 Cloudflare challenge for https://www.irishimmigration.ie/visa-decisions/ (cf-mitigated: challenge); the challenge did not clear in 90s.; ZenRows: ZenRows HTTP 401 AUTH003: The apikey sent in your request is not valid. Please retry by adding a valid apikey along with your request.; the Internet Archive has no capture of the page; Save Page Now also failed: Save Page Now refused the capture with HTTP 429.",
+      "note": "HTTP 403 for https://www.irishimmigration.ie/visa-decisions/?_cb=1798620433103; headless browser: HTTP 403 Cloudflare challenge for https://www.irishimmigration.ie/visa-decisions/ (cf-mitigated: challenge); the challenge did not clear in 90s.; ZenRows: ZenRows HTTP 401 AUTH003: The apikey sent in your request is not valid. Please retry by adding a valid apikey along with your request.; the Internet Archive has no capture of the page; Save Page Now also failed: Save Page Now job spn2-e695f379b5ef1ed10c1116358744d1c2407e0e1a failed (error:no-request; The target server blocks access to https://www.irishimmigration.ie/visa-decisions/. (HTTP status=403)).",
       "capture_mode": "saved-page",
       "decisions": 5805,
       "archive_decisions": 7977,
