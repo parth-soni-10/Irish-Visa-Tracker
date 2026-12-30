@@ -82,8 +82,8 @@ test('the five country pages say no count by nationality and keep the office fig
     assert.ok(description.length <= 155, `${page.file}: description is ${description.length} characters`);
 
     if (page.file === 'nigeria-visa-decisions.html') {
-      assert.match(title, /^Abuja visa decisions Ireland:/, page.file);
-      assert.match(description, /^Abuja visa decisions Ireland:/, page.file);
+      assert.match(title, /^Ireland visa decisions Abuja:/, page.file);
+      assert.match(description, /^Visa decisions Ireland Abuja:/, page.file);
       assert.match(description, /Abuja office/, page.file);
       assert.ok(description.includes(`${decisions} Abuja office decisions`), page.file);
       assert.match(description, /No count by nationality\./, page.file);

@@ -1,0 +1,116 @@
+{
+  "collected_at": "2026-12-30",
+  "property": "https://irishvisaupdatetracker.pages.dev/",
+  "report": "Google Search Console Performance, Search results, web, device/query/page filters, 28 days",
+  "window": {
+    "start": "2026-11-29",
+    "end": "2026-12-26",
+    "days": 28
+  },
+  "brief_figures": {
+    "note": "Figures supplied in the queue brief are not from this pull.",
+    "desktop": {
+      "views": 5232,
+      "ctr": 0.033,
+      "average_position": 9.1
+    },
+    "mobile": {
+      "views": 16767,
+      "ctr": 0.064,
+      "average_position": 7.2
+    }
+  },
+  "devices": [
+    {
+      "device": "MOBILE",
+      "clicks": 1079,
+      "impressions": 16923,
+      "ctr": 0.06375938072445785,
+      "average_position": 7.158718903267742
+    },
+    {
+      "device": "DESKTOP",
+      "clicks": 174,
+      "impressions": 5145,
+      "ctr": 0.03381924198250729,
+      "average_position": 9.094849368318757
+    },
+    {
+      "device": "TABLET",
+      "clicks": 11,
+      "impressions": 248,
+      "ctr": 0.04435483870967742,
+      "average_position": 7.181451612903226
+    }
+  ],
+  "device_note": "The brief called views impressions. Desktop is 5,145 impressions, 174 clicks, 3.38% CTR and average position 9.09, not 5,232 views. Mobile is 16,923 impressions, 1,079 clicks, 6.38% CTR and average position 7.16, not 16,767 views. The brief CTR and position figures were close, but both impression figures differed.",
+  "desktop_top_queries": [
+    { "query": "visa decisions ireland", "clicks": 18, "impressions": 439, "ctr": 0.04100227790432802, "average_position": 6.446469248291572 },
+    { "query": "ireland visa decisions", "clicks": 7, "impressions": 408, "ctr": 0.01715686274509804, "average_position": 8.669117647058822 },
+    { "query": "ireland visa decision", "clicks": 7, "impressions": 339, "ctr": 0.02064896755162242, "average_position": 8.3952802359882 },
+    { "query": "irish visa decisions", "clicks": 2, "impressions": 190, "ctr": 0.010526315789473684, "average_position": 15.273684210526316 },
+    { "query": "visa decision ireland", "clicks": 1, "impressions": 163, "ctr": 0.006134969325153374, "average_position": 8.98159509202454 },
+    { "query": "ireland visa decisions today", "clicks": 8, "impressions": 159, "ctr": 0.050314465408805034, "average_position": 7.9245283018867925 },
+    { "query": "ireland visa tracking weekly decisions", "clicks": 10, "impressions": 105, "ctr": 0.09523809523809523, "average_position": 8.238095238095237 },
+    { "query": "visa decisions", "clicks": 4, "impressions": 101, "ctr": 0.039603960396039604, "average_position": 7.524752475247524 },
+    { "query": "ireland visa decision new delhi", "clicks": 0, "impressions": 74, "ctr": 0, "average_position": 7.621621621621622 },
+    { "query": "irish visa decision", "clicks": 0, "impressions": 54, "ctr": 0, "average_position": 8.185185185185185 },
+    { "query": "ireland embassy india visa decision", "clicks": 1, "impressions": 51, "ctr": 0.0196078431372549, "average_position": 9.137254901960784 },
+    { "query": "ireland visa decision list", "clicks": 2, "impressions": 50, "ctr": 0.04, "average_position": 10.9 },
+    { "query": "visa decisions ireland india", "clicks": 0, "impressions": 48, "ctr": 0, "average_position": 9.5625 },
+    { "query": "ireland visa decisions new delhi", "clicks": 3, "impressions": 44, "ctr": 0.06818181818181818, "average_position": 11.318181818181818 },
+    { "query": "ireland visa decisions india", "clicks": 0, "impressions": 43, "ctr": 0, "average_position": 13 },
+    { "query": "ireland visa tracking weekly decisions india", "clicks": 3, "impressions": 40, "ctr": 0.075, "average_position": 18.775 },
+    { "query": "irish visa decisions new delhi", "clicks": 1, "impressions": 40, "ctr": 0.025, "average_position": 9.65 },
+    { "query": "dublin visa decisions", "clicks": 2, "impressions": 39, "ctr": 0.05128205128205128, "average_position": 7.512820512820513 },
+    { "query": "visa decisions ireland abuja", "clicks": 0, "impressions": 39, "ctr": 0, "average_position": 8.102564102564102 },
+    { "query": "irish embassy new delhi visa decisions", "clicks": 1, "impressions": 33, "ctr": 0.030303030303030304, "average_position": 7.242424242424242 },
+    { "query": "ankara visa decisions ireland", "clicks": 0, "impressions": 31, "ctr": 0, "average_position": 7.806451612903226 },
+    { "query": "irish visa decisions india", "clicks": 0, "impressions": 25, "ctr": 0, "average_position": 8.88 },
+    { "query": "visa decisions ireland delhi", "clicks": 0, "impressions": 25, "ctr": 0, "average_position": 13.44 },
+    { "query": "ireland visa approval list", "clicks": 1, "impressions": 24, "ctr": 0.041666666666666664, "average_position": 25.833333333333332 },
+    { "query": "ireland india visa decisions", "clicks": 0, "impressions": 22, "ctr": 0, "average_position": 11.272727272727273 }
+  ],
+  "desktop_top_pages": [
+    { "page": "/", "clicks": 88, "impressions": 3339, "ctr": 0.026355196166516923, "average_position": 9.405211141060198 },
+    { "page": "/dublin-visa-decisions", "clicks": 4, "impressions": 136, "ctr": 0.029411764705882353, "average_position": 39.10294117647059 },
+    { "page": "/nigeria-visa-decisions", "clicks": 0, "impressions": 79, "ctr": 0, "average_position": 8.481012658227847 },
+    { "page": "/data-study", "clicks": 0, "impressions": 51, "ctr": 0, "average_position": 29.176470588235293 },
+    { "page": "/india-visa-decisions", "clicks": 0, "impressions": 24, "ctr": 0, "average_position": 61.541666666666664 },
+    { "page": "/ankara-visa-decisions", "clicks": 0, "impressions": 16, "ctr": 0, "average_position": 16.625 },
+    { "page": "/how-to-read-irish-visa-decision-list", "clicks": 0, "impressions": 14, "ctr": 0, "average_position": 51.357142857142854 },
+    { "page": "/reports/abuja/2026-12-06", "clicks": 0, "impressions": 6, "ctr": 0, "average_position": 8.666666666666668 },
+    { "page": "/reports/new-delhi/2026-12-07", "clicks": 0, "impressions": 6, "ctr": 0, "average_position": 6.666666666666667 },
+    { "page": "/when-will-i-hear-abu-dhabi", "clicks": 0, "impressions": 6, "ctr": 0, "average_position": 8.833333333333332 },
+    { "page": "/south-africa-visa-decisions", "clicks": 0, "impressions": 3, "ctr": 0, "average_position": 27 },
+    { "page": "/decisions", "clicks": 0, "impressions": 2, "ctr": 0, "average_position": 11 },
+    { "page": "/visa?tab=alerts", "clicks": 0, "impressions": 2, "ctr": 0, "average_position": 11 },
+    { "page": "/nepal-visa-decisions", "clicks": 0, "impressions": 1, "ctr": 0, "average_position": 5 },
+    { "page": "/new-delhi-visa-decisions", "clicks": 0, "impressions": 1, "ctr": 0, "average_position": 11 },
+    { "page": "/visa-processing-times", "clicks": 0, "impressions": 1, "ctr": 0, "average_position": 11 },
+    { "page": "/daily-summaries", "clicks": 0, "impressions": 1, "ctr": 0, "average_position": 11 },
+    { "page": "/#offices", "clicks": 0, "impressions": 1, "ctr": 0, "average_position": 11 }
+  ],
+  "desktop_page_notes": "The 18 page rows returned by GSC total 3,689 impressions; the desktop device row totals 5,145 impressions. The remaining 1,456 impressions are not broken out as page rows in this pull.",
+  "desktop_page_query_notes": {
+    "home": "Queries landing on / include ireland visa decisions (399 impressions, 7 clicks, 1.75% CTR, pos 8.12), ireland visa decision (339/7/2.06%/8.40), irish visa decisions (169/2/1.18%/10.82), visa decision ireland (163/1/0.61%/8.98), ireland visa decision new delhi (70/0/0%/7.66), irish visa decision (52/0/0%/8.08), ireland embassy india visa decision (50/1/2.00%/9.18), ireland visa decision list (48/2/4.17%/8.46), ireland visa decisions india (40/0/0%/8.63) and visa decisions ireland india (40/0/0%/8.63).",
+    "nigeria": "Queries landing on /nigeria-visa-decisions include visa decisions ireland abuja (19 impressions, 0 clicks, pos 7.47), ireland visa decisions abuja (14/0/9.14), abuja visa decision (9/0/8.89), abuja visa decisions (5/0/8.20), irish embassy abuja visa decision (5/0/9.60), ireland visa decisions (3/0/10.00), abuja ireland visa decisions (2/0/9.50), abuja visa decisions ireland (2/0/7.50), ireland visa tracking weekly decisions nigeria (2/0/8.00), ireland weekly visa decision (2/0/10.00), abuja weekly visa decision (1/0/7.00), ireland weekly visa decision abuja (1/0/7.00), irish visa decision abuja (2/0/5.00), irish visa decisions (3/0/10.33), irish visa decisions abuja (1/0/5.00), irish visa decisions nigeria (2/0/7.50), visa decisions abuja (2/0/7.50) and visa ireland decisions (2/0/9.50).",
+    "dublin": "Queries landing on /dublin-visa-decisions include visa decisions ireland pakistan (16 impressions, 2 clicks, 12.5% CTR, pos 7.63), ireland visa decision pakistan (4/1/25%/14.00), irish visa decisions pakistan (2/1/50%/3.50), dublin visa decision (4/0/7.25), dublin visa decisions (4/0/14.25), ireland visa decisions pakistan (6/0/6.83). Many other Dublin queries sit at positions 46 to 73, which pulls the page average to 39.10."
+  },
+  "truncation_check": {
+    "method": "Read title and meta description tags from the live/local built pages on 2026-12-30. Character counts are exact. Pixel widths were measured in the cloud browser with a canvas using 20px Arial for titles and 14px Arial for descriptions, to compare with the reported desktop limits of about 600px for a title and 155-160 characters for a description. This is not Google's exact rendering.",
+    "title_limit_test_px": 600,
+    "description_limit_test_chars": 160,
+    "pages": [
+      { "page": "/", "title_chars": 52, "title_px_at_20_arial": 462.1, "description_chars": 150, "description_px_at_14_arial": 952.9 },
+      { "page": "/nigeria-visa-decisions", "title_chars": 55, "title_px_at_20_arial": 494.7, "description_chars": 154, "description_px_at_14_arial": 964.5 },
+      { "page": "/dublin-visa-decisions", "title_chars": 59, "title_px_at_20_arial": 528.1, "description_chars": 141, "description_px_at_14_arial": 869.1 },
+      { "page": "/india-visa-decisions", "title_chars": 59, "title_px_at_20_arial": 533.7, "description_chars": 153, "description_px_at_14_arial": 934.9 },
+      { "page": "/ankara-visa-decisions", "title_chars": 56, "title_px_at_20_arial": 507, "description_chars": 150, "description_px_at_14_arial": 957.2 },
+      { "page": "/data-study", "title_chars": 56, "title_px_at_20_arial": 497, "description_chars": 152, "description_px_at_14_arial": 921.1 },
+      { "page": "/how-to-read-irish-visa-decision-list", "title_chars": 49, "title_px_at_20_arial": 412.4, "description_chars": 154, "description_px_at_14_arial": 948.3 },
+      { "page": "/south-africa-visa-decisions", "title_chars": 45, "title_px_at_20_arial": 381.3, "description_chars": 137, "description_px_at_14_arial": 811.9 }
+    ],
+    "conclusion": "None of the measured titles is over 600px at the test font, and none of the descriptions is over 160 characters (the longest is 154). Truncation was not the measured gap. The real gap is wording: the home snippet used 'Weekly Irish visa decisions' and 'Ireland visa data' instead of the desktop queries 'Ireland visa decisions' and 'visa decision Ireland', and the Nigeria snippet used the 'Abuja visa decisions Ireland' order instead of the desktop queries 'visa decisions ireland abuja' and 'ireland visa decisions abuja'."
+  }
+}

@@ -58,8 +58,8 @@ test('the homepage snippet follows changed New Delhi data and falls back honestl
     '2027-02-07',
   );
   assertSnippet(changed, 'homepage changed fixture');
-  assert.match(changed.title, /1,234,567 New Delhi/);
-  assert.match(changed.description, /1,234,567 on 5 February 2027/);
+  assert.match(changed.title, /^Ireland visa decisions: 1,234,567 New Delhi,/);
+  assert.match(changed.description, /^Ireland visa decisions by office: 1,234,567 New Delhi on 5 February 2027/);
   assert.match(changed.description, /Checked 7 Feb 2027/);
   assert.match(changed.description, /Not an approval rate\./);
   assert.doesNotMatch(`${changed.title} ${changed.description}`, /47,925|39,982|7,943|23 December 2026|27 Dec 2026/);
@@ -143,7 +143,7 @@ test('country pages follow changed office data, keep office wording and stay ins
       assert.match(seo.title, /^Ireland visa decisions India:/);
       assert.match(seo.description, /^Ireland visa decision India list: /);
     } else if (config.weekly) {
-      assert.match(seo.title, /^Abuja visa decisions Ireland:/);
+      assert.match(seo.title, /^Ireland visa decisions Abuja:/);
     } else {
       assert.match(seo.title, /Irish visa decisions/);
     }
@@ -152,8 +152,8 @@ test('country pages follow changed office data, keep office wording and stay ins
     assert.match(seo.description, /office/i);
     assert.doesNotMatch(`${seo.title} ${seo.description}`, /47,925|23 December 2026/);
     if (config.weekly) {
-      assert.match(seo.title, /^Abuja visa decisions Ireland:/);
-      assert.match(seo.description, /^Abuja visa decisions Ireland:/);
+      assert.match(seo.title, /^Ireland visa decisions Abuja:/);
+      assert.match(seo.description, /^Visa decisions Ireland Abuja:/);
       assert.match(seo.description, /Abuja office/);
       assert.match(seo.description, /No count by nationality\./);
       assert.match(seo.description, /Nigeria/);
@@ -166,7 +166,8 @@ test('country pages follow changed office data, keep office wording and stay ins
     assert.match(missing.description, /Not an approval rate\./);
     assert.match(missing.description, /No count by nationality\./);
     if (config.weekly) {
-      assert.match(missing.title, /^Abuja visa decisions Ireland:/);
+      assert.match(missing.title, /^Ireland visa decisions Abuja:/);
+      assert.match(missing.description, /^Visa decisions Ireland Abuja:/);
       assert.match(missing.description, /Abuja office/);
       assert.match(missing.description, /No count by nationality\./);
     }

@@ -996,15 +996,15 @@ export function countrySeo(config, office = {}, options = {}) {
     const titleCandidates = [];
     if (decisions > 0 && validDate) {
       titleCandidates.push(
-        `Abuja visa decisions Ireland: ${countText} decisions, ${dayWithYear}`,
-        `Abuja visa decisions Ireland: ${config.country}, ${countText} decisions`,
-        `Abuja visa decisions Ireland: ${countText} decisions, ${dayOnly}`,
-        `Abuja visa decisions Ireland: ${countText} decisions`,
+        `Ireland visa decisions Abuja: ${config.country}, ${countText} decisions, ${dayOnly}`,
+        `Ireland visa decisions Abuja: ${config.country}, ${countText} decisions`,
+        `Ireland visa decisions Abuja: ${countText} decisions, ${dayOnly}`,
+        `Ireland visa decisions Abuja: ${countText} decisions`,
       );
     }
     titleCandidates.push(
-      'Abuja visa decisions Ireland: Abuja office',
-      'Abuja visa decisions Ireland',
+      'Ireland visa decisions Abuja: Abuja office',
+      'Ireland visa decisions Abuja',
     );
     const checkedRaw = String(options.checkedAt || office.last_attempt_at || office.last_success_at || office.checked_at || '').slice(0, 10);
     const checkedText = /^\d{4}-\d{2}-\d{2}$/.test(checkedRaw) ? shortDate(checkedRaw) : '';
@@ -1013,15 +1013,15 @@ export function countrySeo(config, office = {}, options = {}) {
     if (decisions > 0 && validDate) {
       const dateText = longDate(date);
       descriptionCandidates.push(
-        `Abuja visa decisions Ireland: ${countText} ${config.officeName} office decisions for ${config.country}, ${dateText}.${checkedClause} No count by nationality. Not an approval rate.`,
-        `Abuja visa decisions Ireland: ${countText} ${config.officeName} office decisions for ${config.country}, ${shortDate(date)}.${checkedClause} No count by nationality. Not an approval rate.`,
-        `Abuja visa decisions Ireland: ${countText} ${config.officeName} office decisions, ${dateText}.${checkedClause} No count by nationality. Not an approval rate.`,
-        `Abuja visa decisions Ireland: ${countText} decisions, ${dateText}.${checkedClause} No count by nationality. Not an approval rate.`,
+        `Visa decisions Ireland Abuja: ${countText} ${config.officeName} office decisions for ${config.country}, ${dateText}.${checkedClause} No count by nationality. Not an approval rate.`,
+        `Visa decisions Ireland Abuja: ${countText} ${config.officeName} office decisions for ${config.country}, ${shortDate(date)}.${checkedClause} No count by nationality. Not an approval rate.`,
+        `Visa decisions Ireland Abuja: ${countText} ${config.officeName} office decisions, ${dateText}.${checkedClause} No count by nationality. Not an approval rate.`,
+        `Visa decisions Ireland Abuja: ${countText} decisions, ${dateText}.${checkedClause} No count by nationality. Not an approval rate.`,
       );
     }
     descriptionCandidates.push(
-      'Abuja visa decisions Ireland: Abuja office. No count by nationality. Not an approval rate.',
-      'Abuja visa decisions Ireland: Abuja office. Not an approval rate.',
+      'Visa decisions Ireland Abuja: Abuja office. No count by nationality. Not an approval rate.',
+      'Visa decisions Ireland Abuja: Abuja office. Not an approval rate.',
     );
     return {
       title: fitTitle(titleCandidates),
