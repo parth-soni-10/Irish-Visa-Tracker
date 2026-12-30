@@ -88,53 +88,6 @@
         "Employment-permit processing dates by category",
         "Community-reported wait times with public aggregate figures"
       ]
-    },
-    {
-      "@type": "Dataset",
-      "@id": "https://irishvisaupdatetracker.pages.dev/#visa-decisions-dataset",
-      "name": "Irish Visa Decision Tracker: published visa decisions by office",
-      "description": "Published Irish visa decisions from six offices: New Delhi, Beijing, Abu Dhabi, Abuja, Ankara and Dublin. The latest New Delhi official file dated 28 December 2026 lists 48,002 decisions: 40,038 approved and 7,964 refused.",
-      "url": "https://irishvisaupdatetracker.pages.dev/",
-      "creator": {
-        "@type": "Person",
-        "name": "Parth Soni",
-        "url": "https://irishvisaupdatetracker.pages.dev/about"
-      },
-      "publisher": {
-        "@type": "Organization",
-        "name": "Irish Visa Decision Tracker",
-        "url": "https://irishvisaupdatetracker.pages.dev/"
-      },
-      "license": "https://irishvisaupdatetracker.pages.dev/terms",
-      "isAccessibleForFree": true,
-      "dateModified": "2026-12-28",
-      "spatialCoverage": "New Delhi, Beijing, Abu Dhabi, Abuja, Ankara and Dublin",
-      "variableMeasured": [
-        "Official report date",
-        "Decisions",
-        "Approved",
-        "Refused"
-      ],
-      "distribution": [
-        {
-          "@type": "DataDownload",
-          "name": "New Delhi decision rows (JSON)",
-          "contentUrl": "https://irishvisaupdatetracker.pages.dev/data/visa_decisions.json",
-          "encodingFormat": "application/json"
-        },
-        {
-          "@type": "DataDownload",
-          "name": "File metadata for all six offices (JSON)",
-          "contentUrl": "https://irishvisaupdatetracker.pages.dev/data/data_manifest.json",
-          "encodingFormat": "application/json"
-        },
-        {
-          "@type": "DataDownload",
-          "name": "Office summary (CSV)",
-          "contentUrl": "https://irishvisaupdatetracker.pages.dev/data/study/office-summary.csv",
-          "encodingFormat": "text/csv"
-        }
-      ]
     }
   ]
 }
@@ -276,8 +229,8 @@
               </div>
               <section class="home-today" aria-label="Latest figures">
                 <p class="home-today-label">Latest figures</p>
-                <p class="static-summary" data-live-summary>46,384 New Delhi decisions in the latest official file (report 10 December 2026). Checked 11 Dec 2026, 08:46 UTC. Tracker observed decisions dated through 11 December 2026; these are not in the 10 December 2026 official file.</p>
-                <p class="static-newest" data-newest-publication-line>Newest official publication: 10 December 2026 (New Delhi). The tracker checks every weekday.</p>
+                <p class="static-summary" data-live-summary>The latest New Delhi figures load from the stored official data.</p>
+                <p class="static-newest" data-newest-publication-line>Newest official publications: the date loads from the stored official data. The tracker checks every weekday.</p>
               </section>
               <nav class="home-office-strip" aria-label="Official files by office" id="offices">
                 <span class="home-office-strip-label">Offices</span>
@@ -294,9 +247,9 @@
         </div>
       </div>
       <article class="static-fallback" data-landing-static>
-        <p class="static-freshness" data-freshness-line><strong>Last checked:</strong> <time datetime="2026-12-11">11 Dec 2026, 08:46 UTC</time> &middot; <strong>New Delhi publishes each Tuesday and Thursday, around 11:00 IST.</strong> <a href="/status">All six offices</a>.</p>
+        <p class="static-freshness" data-freshness-line><strong>Last checked:</strong> the latest successful read time loads from the stored data. <strong>New Delhi publishes each Tuesday and Thursday, around 11:00 IST.</strong> <a href="/status">All six offices</a>.</p>
         <p class="static-lede" data-home-lede>
-          <strong>Ireland visa decisions today, 17 December 2026.</strong> The <strong>Irish Visa Decision Tracker</strong> is an independent, unofficial
+          <strong>Ireland visa decisions today.</strong> The <strong>Irish Visa Decision Tracker</strong> is an independent, unofficial
           record of Ireland visa decisions from <strong>six Irish visa offices</strong>, including the
           Embassy of Ireland in New Delhi. It carries approved and refused counts, Stamp 1G
           processing dates and employment-permit queues. Search any published application number.
@@ -323,15 +276,15 @@
       <h2 id="latest-official-title">Latest official reports</h2>
       <p class="latest-official-lede">The newest dated report page for each office. The date is the official file date, not the date this page was built.</p>
       <ul class="latest-official-list" data-latest-official-list>
-        <li data-latest-office="new-delhi"><a class="latest-official-report" href="/reports/new-delhi/2026-11-24"><strong>New Delhi</strong> <time datetime="2026-11-24">24 November 2026</time></a></li>
-        <li data-latest-office="beijing"><a class="latest-official-report" href="/reports/beijing/2026-11-22"><strong>Beijing</strong> <time datetime="2026-11-22">22 November 2026</time></a></li>
-        <li data-latest-office="abu-dhabi"><a class="latest-official-report" href="/reports/abu-dhabi/2026-11-20"><strong>Abu Dhabi</strong> <time datetime="2026-11-20">20 November 2026</time></a></li>
-        <li data-latest-office="abuja"><a class="latest-official-report" href="/reports/abuja/2026-11-07"><strong>Abuja</strong> <time datetime="2026-11-07">7 November 2026</time></a></li>
-        <li data-latest-office="ankara"><a class="latest-official-report" href="/reports/ankara/2026-11-22"><strong>Ankara</strong> <time datetime="2026-11-22">22 November 2026</time></a></li>
-        <li data-latest-office="dublin"><a class="latest-official-report" href="/reports/dublin/2026-11-30"><strong>Dublin</strong> <time datetime="2026-11-30">30 November 2026</time></a></li>
+        <li data-latest-office="new-delhi">Latest New Delhi report date loads from the stored archive.</li>
+        <li data-latest-office="beijing">Latest Beijing report date loads from the stored archive.</li>
+        <li data-latest-office="abu-dhabi">Latest Abu Dhabi report date loads from the stored archive.</li>
+        <li data-latest-office="abuja">Latest Abuja report date loads from the stored archive.</li>
+        <li data-latest-office="ankara">Latest Ankara report date loads from the stored archive.</li>
+        <li data-latest-office="dublin">Latest Dublin report date loads from the stored archive.</li>
       </ul>
       <p class="latest-official-more" data-monthly-reports><strong>Monthly reports:</strong> <!-- monthly-links:start --><a href="/monthly-report">December 2026</a> &middot; <a href="/monthly-report/2026-11">November 2026</a> &middot; <a href="/monthly-report/2026-10">October 2026</a> &middot; <a href="/monthly-report/2026-09">September 2026</a> &middot; <a href="/monthly-report/2026-08">August 2026</a> &middot; <a href="/monthly-report/2026-07">July 2026</a> &middot; <a href="/monthly-report/2026-06">June 2026</a> &middot; <a href="/monthly-report/2026-05">May 2026</a> &middot; <a href="/monthly-report/2026-04">April 2026</a> &middot; <a href="/monthly-report/2026-03">March 2026</a> &middot; <a href="/monthly-report/2026-02">February 2026</a> &middot; <a href="/monthly-report/2026-01">January 2026</a><!-- monthly-links:end --></p>
-      <p class="latest-official-more"><strong>Quick links:</strong> <a href="/irish-visa-decisions-today">Newest files by office</a> &middot; <a data-latest-decision-link href="/decisions/2026-11-30">Newest decision page — 30 November 2026</a> &middot; <a href="/my-place">My place lookup</a> &middot; <a href="/vfs-tracking">VFS tracking</a> &middot; <a href="/decisions">Decisions by date</a> &middot; <a href="/decisions-by-office">Decisions by office and month</a> &middot; <a href="/refusal-reasons">Refusal reasons</a> &middot; <a href="/wait-times">Reported wait times</a> &middot; <a href="/seasonal">Seasonal patterns</a> &middot; <a href="/status">Data status</a> &middot; <a href="/page-index">Page index</a></p>
+      <p class="latest-official-more"><strong>Quick links:</strong> <a href="/irish-visa-decisions-today">Newest files by office</a> &middot; <a data-latest-decision-link href="/decisions">Newest decision page</a> &middot; <a href="/my-place">My place lookup</a> &middot; <a href="/vfs-tracking">VFS tracking</a> &middot; <a href="/decisions">Decisions by date</a> &middot; <a href="/decisions-by-office">Decisions by office and month</a> &middot; <a href="/refusal-reasons">Refusal reasons</a> &middot; <a href="/wait-times">Reported wait times</a> &middot; <a href="/seasonal">Seasonal patterns</a> &middot; <a href="/status">Data status</a> &middot; <a href="/page-index">Page index</a></p>
     </div>
   </section>
 
@@ -340,12 +293,12 @@
       <h2 id="office-directory-title">Visa decisions by office</h2>
       <p>Open the dedicated decision page for the office that published your application file.</p>
       <ul class="office-directory-list">
-        <li data-office="new-delhi"><a href="/new-delhi-visa-decisions"><strong>Ireland visa decisions New Delhi</strong><span>India, Bangladesh, Nepal and Sri Lanka</span><span class="office-directory-stat">43,937 decisions in the 24 November 2026 file</span></a><button type="button" class="office-pin" data-office-pin="new-delhi" aria-pressed="false" hidden>Pin New Delhi</button></li>
-        <li data-office="beijing"><a href="/beijing-visa-decisions"><strong>Ireland visa decisions Beijing</strong><span>China, Hong Kong, Macau and Mongolia</span><span class="office-directory-stat">13,724 decisions in the 1 November 2026 snapshot</span></a><button type="button" class="office-pin" data-office-pin="beijing" aria-pressed="false" hidden>Pin Beijing</button></li>
-        <li data-office="abu-dhabi"><a href="/abu-dhabi-visa-decisions"><strong>Ireland visa decisions Abu Dhabi</strong><span>UAE, Gulf and North Africa</span><span class="office-directory-stat">232 decisions in the 20 November 2026 file</span></a><button type="button" class="office-pin" data-office-pin="abu-dhabi" aria-pressed="false" hidden>Pin Abu Dhabi</button></li>
-        <li data-office="abuja"><a href="/abuja-visa-decisions"><strong>Ireland visa decisions Abuja</strong><span>Nigeria, Ghana, Côte d’Ivoire and Senegal</span><span class="office-directory-stat">99 decisions in the 7 November 2026 file</span></a><button type="button" class="office-pin" data-office-pin="abuja" aria-pressed="false" hidden>Pin Abuja</button></li>
-        <li data-office="ankara"><a href="/ankara-visa-decisions"><strong>Ireland visa decisions Ankara</strong><span>Türkiye, Azerbaijan and Saudi residents</span><span class="office-directory-stat">217 decisions in the 22 November 2026 file</span></a><button type="button" class="office-pin" data-office-pin="ankara" aria-pressed="false" hidden>Pin Ankara</button></li>
-        <li data-office="dublin"><a href="/dublin-visa-decisions"><strong>Ireland visa decisions Dublin</strong><span>Pakistan and transferred applications</span><span class="office-directory-stat">4,848 decisions in the 25 November 2026 snapshot</span></a><button type="button" class="office-pin" data-office-pin="dublin" aria-pressed="false" hidden>Pin Dublin</button></li>
+        <li data-office="new-delhi"><a href="/new-delhi-visa-decisions"><strong>Ireland visa decisions New Delhi</strong><span>India, Bangladesh, Nepal and Sri Lanka</span></a><button type="button" class="office-pin" data-office-pin="new-delhi" aria-pressed="false" hidden>Pin New Delhi</button></li>
+        <li data-office="beijing"><a href="/beijing-visa-decisions"><strong>Ireland visa decisions Beijing</strong><span>China, Hong Kong, Macau and Mongolia</span></a><button type="button" class="office-pin" data-office-pin="beijing" aria-pressed="false" hidden>Pin Beijing</button></li>
+        <li data-office="abu-dhabi"><a href="/abu-dhabi-visa-decisions"><strong>Ireland visa decisions Abu Dhabi</strong><span>UAE, Gulf and North Africa</span></a><button type="button" class="office-pin" data-office-pin="abu-dhabi" aria-pressed="false" hidden>Pin Abu Dhabi</button></li>
+        <li data-office="abuja"><a href="/abuja-visa-decisions"><strong>Ireland visa decisions Abuja</strong><span>Nigeria, Ghana, Côte d’Ivoire and Senegal</span></a><button type="button" class="office-pin" data-office-pin="abuja" aria-pressed="false" hidden>Pin Abuja</button></li>
+        <li data-office="ankara"><a href="/ankara-visa-decisions"><strong>Ireland visa decisions Ankara</strong><span>Türkiye, Azerbaijan and Saudi residents</span></a><button type="button" class="office-pin" data-office-pin="ankara" aria-pressed="false" hidden>Pin Ankara</button></li>
+        <li data-office="dublin"><a href="/dublin-visa-decisions"><strong>Ireland visa decisions Dublin</strong><span>Pakistan and transferred applications</span></a><button type="button" class="office-pin" data-office-pin="dublin" aria-pressed="false" hidden>Pin Dublin</button></li>
       </ul>
       <span class="visually-hidden" id="office-pin-status" role="status" aria-live="polite"></span>
       <p class="office-directory-more"><span class="office-pin-note" data-office-pin-note hidden>Pin an office to keep it at the top of this list on this device only.</span> <a href="/irish-visa-decisions-today">See the newest official file from each office</a> &middot; <a href="/reports">Official report archive</a> &middot; <a href="/page-index">Page index</a></p>

@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import path from 'node:path';
 import test from 'node:test';
 
 import {
@@ -76,13 +77,28 @@ test('a changed figure moves the last-updated stamp', () => {
   assert.equal(next.checked, STATIC_NOW);
 });
 
-test('the built pages carry the content-hash state, not a run time', () => {
+test('the built and source home, office and data pages carry the content-hash stamp, not a run time', () => {
   const state = readStampState();
   assert.ok(state, 'data/last-updated.json must exist');
-  const page = fs.readFileSync('.pages-dist/index.html', 'utf8');
-  const match = /<p class="iv-stamp"[^>]*>[\s\S]*?<time datetime="([^"]+)">[\s\S]*?checked <time datetime="([^"]+)"/i.exec(page);
-  assert.ok(match, 'the built page must carry the shared stamp');
-
-  assert.equal(match[1], state.report);
-  assert.equal(match[2], state.checked);
+  const stamp = /<p class="iv-stamp"[^>]*>[\s\S]*?<time datetime="([^"]+)">[\s\S]*?checked <time datetime="([^"]+)"/i;
+  const pages = [
+    'index.html',
+    'data.html',
+    'data-study.html',
+    'new-delhi-visa-decisions.html',
+    'beijing-visa-decisions.html',
+    'abu-dhabi-visa-decisions.html',
+    'abuja-visa-decisions.html',
+    'ankara-visa-decisions.html',
+    'dublin-visa-decisions.html',
+  ];
+  for (const file of pages) {
+    for (const root of ['.pages-dist', '.']) {
+      const page = fs.readFileSync(path.join(root, file), 'utf8');
+      const match = stamp.exec(page);
+      assert.ok(match, `${root}/${file} must carry the shared stamp`);
+      assert.equal(match[1], state.report, `${root}/${file}: stamp report date is stale`);
+      assert.equal(match[2], state.checked, `${root}/${file}: stamp checked time is stale`);
+    }
+  }
 });
