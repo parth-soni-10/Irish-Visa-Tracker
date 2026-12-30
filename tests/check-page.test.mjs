@@ -79,6 +79,7 @@ test('the answer is in the served HTML, not only in script', async () => {
   assert.match(html, new RegExp(`Decided on ${longDate(numberRow.date)}\\.`));
   assert.match(html, new RegExp(`id="check-answer"[\\s\\S]*Decided on ${longDate(numberRow.date)}\\.[\\s\\S]*<\\/div>`));
   assert.match(html, /id="check-q"[^>]*value="48850812"/);
+  assert.match(html, /id="check-q-hint"/);
   assert.doesNotMatch(html, /<meta name="robots" content="noindex"/);
 });
 

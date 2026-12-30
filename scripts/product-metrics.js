@@ -46,7 +46,7 @@
         : '<p class="small-note">No watched event dropped by 25% week over week on a baseline of at least 10.</p>');
     if (note && data.generated_at) {
       note.textContent = 'A rate over fewer than 10 sessions is a direction, not a result. Last export ' +
-        new Date(data.generated_at).toLocaleDateString('en-IE', { day: 'numeric', month: 'short', year: 'numeric' }) + '.';
+        new Date(data.generated_at).toLocaleDateString('en-IE', { day: 'numeric', month: 'long', year: 'numeric' }) + '.';
     }
   }
 

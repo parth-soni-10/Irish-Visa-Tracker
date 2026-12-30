@@ -81,6 +81,12 @@ test('25-point audit: rendered chrome icons share one stroke width', () => {
 test('25-point audit: /check hint is linked to the application input', () => {
   const html = read('check.html');
   assert.match(html, /<input id="check-q"[^>]*aria-describedby="check-q-hint"/);
-  assert.match(html, /<p id="check-q-hint" class="check-empty">Enter an 8-digit application number/);
-  assert.match(read('functions/_lib/content/_check-page.js'), /<p id="check-q-hint" class="check-empty">/);
+  assert.match(html, /<span id="check-q-hint" class="visually-hidden">Enter an 8-digit application number/);
+  assert.doesNotMatch(read('functions/_lib/content/_check-page.js'), /id="check-q-hint"/);
+});
+
+test('25-point audit: runtime date labels use full month names', () => {
+  for (const file of ['scripts/my-case.js', 'scripts/cohort.js', 'scripts/wait-times.js', 'scripts/product-metrics.js', 'scripts/status-1.js', 'scripts/corrections.js']) {
+    assert.doesNotMatch(read(file), /month: 'short'/, `${file}: short month still used`);
+  }
 });

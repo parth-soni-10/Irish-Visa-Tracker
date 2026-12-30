@@ -33,7 +33,7 @@
     if (Number.isNaN(date.getTime())) return String(value);
     return date.toLocaleDateString('en-IE', {
       day: 'numeric',
-      month: 'short',
+      month: 'long',
       year: 'numeric',
       timeZone: 'UTC'
     });
@@ -43,13 +43,16 @@
     if (!value) return '';
     var date = new Date(value);
     if (Number.isNaN(date.getTime())) return '';
-    return date.toLocaleString('en-IE', {
+    return date.toLocaleDateString('en-IE', {
       day: 'numeric',
-      month: 'short',
+      month: 'long',
       year: 'numeric',
+      timeZone: 'UTC'
+    }) + ', ' + date.toLocaleTimeString('en-IE', {
       hour: '2-digit',
       minute: '2-digit',
-      timeZone: 'UTC'
+      timeZone: 'UTC',
+      hourCycle: 'h23'
     }) + ' UTC';
   }
 
