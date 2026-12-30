@@ -5176,6 +5176,10 @@ html .sitebar-allpages-grid a:hover { color: var(--bp-cover-ink, var(--c105)); }
     align-items: center;
     min-height: 44px;
   }
+  .breadcrumbs a {
+    justify-content: center;
+    min-width: 44px;
+  }
   .home-task-strip a {
     display: inline-flex;
     align-items: center;

@@ -340,6 +340,27 @@ test.describe('keyboard, reflow and interaction latency', () => {
     expect(results.violations.map((item) => item.id), 'axe').toEqual([]);
   });
 
+  test('breadcrumb Home is a 44px target on phone layouts (axe and target size)', async ({ page }) => {
+    for (const path of ['/new-delhi-visa-decisions', '/reports', '/monthly-report']) {
+      await page.goto(path);
+      for (const width of [390, 320]) {
+        await page.setViewportSize({ width, height: 844 });
+        await page.waitForFunction(() => {
+          const link = document.querySelector('.breadcrumbs a');
+          if (!link) return false;
+          return link.getBoundingClientRect().height >= 44;
+        });
+        const home = page.locator('.breadcrumbs a').first();
+        const box = await home.boundingBox();
+        expect(box, `${path} at ${width}px breadcrumb box`).not.toBeNull();
+        expect(box.width, `${path} at ${width}px Home width`).toBeGreaterThanOrEqual(44);
+        expect(box.height, `${path} at ${width}px Home height`).toBeGreaterThanOrEqual(44);
+      }
+      const results = await new AxeBuilder({ page }).include('.breadcrumbs').withTags(['wcag2aa']).analyze();
+      expect(results.violations.map((item) => item.id), `${path} axe`).toEqual([]);
+    }
+  });
+
   test('core pages have no serious or critical axe violations, including the 1G labels', async ({ page }) => {
     for (const path of ['/', '/visa', '/status', '/help', '/stamp-1g-processing-dates']) {
       await page.goto(path);

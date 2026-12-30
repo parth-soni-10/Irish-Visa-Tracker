@@ -104,6 +104,13 @@ test('phone touch and width rules are in the shared chrome sheet', () => {
   assert.ok(phoneSizes.some((m) => !m[1] || tokenValues.get(m[1]) === '16px'), 'phone text rule keeps 16px');
 });
 
+test('breadcrumb links have a 44px target on phone layouts', () => {
+  const css = read('styles/blueprint.css');
+  assert.match(css, /@media \(max-width: 760px\) \{[\s\S]*?\.breadcrumbs a \{[\s\S]*?justify-content: center;[\s\S]*?min-width: 44px;/);
+  const pages = read('pages.css');
+  assert.match(pages, /@media \(max-width: 760px\) \{[\s\S]*?\.breadcrumbs a,[\s\S]*?min-height: 44px;/);
+});
+
 test('office pages keep the search and chips above a long list', () => {
   assert.ok(fs.existsSync(DIST), 'run npm run build first');
   const page = readDist('new-delhi-visa-decisions.html');
