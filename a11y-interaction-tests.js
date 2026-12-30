@@ -161,6 +161,86 @@ test.describe('keyboard, reflow and interaction latency', () => {
     }
   });
 
+  // The office cover carries the freshness line and the share buttons as
+  // well as the refusal/search panels. In the light palette the page ink used
+  // by those controls turns dark on the cobalt cover (measured 1.05:1 for the
+  // share buttons and 2.51:1 for the freshness line), and axe does not flag
+  // the oklch text behind the pseudo-element grid. Read the computed colours
+  // on the built page so both stay on the cover palette.
+  test('New Delhi office cover keeps readable contrast in light theme (axe and computed colours)', async ({ page }) => {
+    await page.emulateMedia({ colorScheme: 'light' });
+    await page.goto('/new-delhi-visa-decisions');
+    const cover = page.locator('.bp-page-cover');
+    await expect(cover).toBeVisible();
+    // The office CSS is the late stylesheet; wait until it paints the cover.
+    await page.waitForFunction(() => {
+      const element = document.querySelector('.bp-page-cover');
+      return element && getComputedStyle(element).backgroundColor !== 'rgba(0, 0, 0, 0)';
+    });
+
+    for (const width of [1280, 390]) {
+      await page.setViewportSize({ width, height: 900 });
+      const results = await new AxeBuilder({ page })
+        .include('.bp-page-cover')
+        .withTags(['wcag2aa'])
+        .analyze();
+      expect(results.violations.map((item) => `${width}px:${item.id}`), 'axe').toEqual([]);
+
+      const measured = await page.evaluate(() => {
+        const canvas = document.createElement('canvas');
+        canvas.width = 1;
+        canvas.height = 1;
+        const context = canvas.getContext('2d');
+        const toRgb = (value) => {
+          context.clearRect(0, 0, 1, 1);
+          context.fillStyle = '#000000';
+          context.fillStyle = value;
+          context.fillRect(0, 0, 1, 1);
+          return Array.from(context.getImageData(0, 0, 1, 1).data.slice(0, 3));
+        };
+        const luminance = ([r, g, b]) => {
+          const channel = (value) => {
+            const c = value / 255;
+            return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+          };
+          return 0.2126 * channel(r) + 0.7152 * channel(g) + 0.0722 * channel(b);
+        };
+        const ratio = (foreground, background) => {
+          const one = luminance(toRgb(foreground));
+          const two = luminance(toRgb(background));
+          return Number(((Math.max(one, two) + 0.05) / (Math.min(one, two) + 0.05)).toFixed(2));
+        };
+
+        const cover = document.querySelector('.bp-page-cover');
+        const background = getComputedStyle(cover).backgroundColor;
+        const output = { background, freshness: null, share: [] };
+        const freshness = cover.querySelector('.office-top-freshness');
+        if (freshness) {
+          output.freshness = {
+            colour: getComputedStyle(freshness).color,
+            ratio: ratio(getComputedStyle(freshness).color, background),
+          };
+        }
+        for (const button of cover.querySelectorAll('.share-links .btn')) {
+          const style = getComputedStyle(button);
+          output.share.push({
+            label: button.textContent.trim(),
+            colour: style.color,
+            ratio: ratio(style.color, background),
+          });
+        }
+        return output;
+      });
+
+      expect(measured.freshness, `${width}px freshness line present`).not.toBeNull();
+      expect(measured.freshness.ratio, `freshness line at ${width}px on ${measured.background}`).toBeGreaterThanOrEqual(4.5);
+      expect(measured.share.length, `${width}px share buttons present`).toBeGreaterThanOrEqual(4);
+      for (const button of measured.share) {
+        expect(button.ratio, `${button.label} at ${width}px on ${measured.background}`).toBeGreaterThanOrEqual(4.5);
+      }
+    }
+  });
+
   test('core pages have no serious or critical axe violations, including the 1G labels', async ({ page }) => {
     for (const path of ['/', '/visa', '/status', '/help', '/stamp-1g-processing-dates']) {
       await page.goto(path);
