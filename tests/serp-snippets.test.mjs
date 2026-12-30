@@ -15,7 +15,8 @@ const FILE_OFFICE = {
   'ankara-visa-decisions.html': 'ankara',
   'dublin-visa-decisions.html': 'dublin',
   'india-visa-decisions.html': 'new-delhi',
-  'bangladesh-visa-decisions.html': 'new-delhi',
+  'bangladesh-visa-decisions.html': 'dublin',
+  'pakistan-visa-decisions.html': 'dublin',
   'nepal-visa-decisions.html': 'new-delhi',
   'sri-lanka-visa-decisions.html': 'new-delhi',
   'nigeria-visa-decisions.html': 'abuja',
@@ -29,6 +30,7 @@ const FILES = [
   'dublin-visa-decisions.html',
   'india-visa-decisions.html',
   'bangladesh-visa-decisions.html',
+  'pakistan-visa-decisions.html',
   'nepal-visa-decisions.html',
   'sri-lanka-visa-decisions.html',
   'nigeria-visa-decisions.html',
@@ -50,15 +52,15 @@ test('office and country titles and descriptions fit the search-result limits', 
   const entries = await snippets();
   const manifest = JSON.parse(await readFile(path.join(ROOT, 'data/data_manifest.json'), 'utf8'));
   const officeDate = (slug) => manifest.offices.find((office) => office.slug === slug).report_date;
-  assert.equal(entries.length, 12);
+  assert.equal(entries.length, 13);
   for (const { file, title, description } of entries) {
     assert.ok(title.length > 0 && title.length <= 60, `${file}: title is ${title.length} characters`);
     assert.ok(description.length > 0 && description.length <= 155, `${file}: description is ${description.length} characters`);
     assert.match(description, /not an approval rate/i, `${file}: description lacks the limit`);
   }
   const COUNTRY_FILES = new Set([
-    'india-visa-decisions.html', 'bangladesh-visa-decisions.html', 'nepal-visa-decisions.html',
-    'sri-lanka-visa-decisions.html', 'nigeria-visa-decisions.html',
+    'india-visa-decisions.html', 'bangladesh-visa-decisions.html', 'pakistan-visa-decisions.html',
+    'nepal-visa-decisions.html', 'sri-lanka-visa-decisions.html', 'nigeria-visa-decisions.html',
   ]);
   for (const { file, title, description } of entries.filter((entry) => !COUNTRY_FILES.has(entry.file) && entry.file !== 'south-africa-visa-decisions.html')) {
     assert.match(title, /\d[\d,]*/, `${file}: title lacks a count`);

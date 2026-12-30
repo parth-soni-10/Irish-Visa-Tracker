@@ -172,6 +172,7 @@ export const PAGES = [
   { file: 'india-visa-decisions.html', route: '/india-visa-decisions', current: '/india-visa-decisions', skip: 'content' },
   { file: 'nigeria-visa-decisions.html', route: '/nigeria-visa-decisions', current: '/', skip: 'content' },
   { file: 'bangladesh-visa-decisions.html', route: '/bangladesh-visa-decisions', current: '/', skip: 'content' },
+  { file: 'pakistan-visa-decisions.html', route: '/pakistan-visa-decisions', current: '/', skip: 'content' },
   { file: 'nepal-visa-decisions.html', route: '/nepal-visa-decisions', current: '/', skip: 'content' },
   { file: 'sri-lanka-visa-decisions.html', route: '/sri-lanka-visa-decisions', current: '/', skip: 'content' },
   { file: 'south-africa-visa-decisions.html', route: '/south-africa-visa-decisions', current: '/', skip: 'content' },

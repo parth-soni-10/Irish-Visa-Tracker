@@ -31,7 +31,7 @@ const OFFICE_ORDER = OFFICE_SLUGS;
 // only names the office and its latest file; it never implies an outcome.
 const COUNTRY_OFFICE = {
   india: 'new-delhi',
-  bangladesh: 'new-delhi',
+  bangladesh: 'dublin',
   nepal: 'new-delhi',
   'sri lanka': 'new-delhi',
   china: 'beijing',

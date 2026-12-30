@@ -20,7 +20,7 @@ import { fileURLToPath } from 'node:url';
 import { PAGES, splice } from './site-chrome.mjs';
 import { SITE_ORIGIN } from './site-config.mjs';
 import { DATE_PAGE_ROBOTS, isDatePage } from './date-page-policy.mjs';
-import { SNAPSHOT_OFFICES, timeHTML } from '../data/freshness.mjs';
+import { SNAPSHOT_OFFICES, officeTopFreshness, timeHTML } from '../data/freshness.mjs';
 import { reportSource } from './report-sources.mjs';
 import { breadcrumbNav } from './breadcrumbs.mjs';
 import { fragmentBody } from './merge-pages.mjs';
@@ -852,7 +852,7 @@ function missingDecisionPage(data) {
 
 function findMyOfficePage(data) {
   const countryOptions = [
-    ['india', 'India', 'new-delhi'], ['bangladesh', 'Bangladesh', 'new-delhi'],
+    ['india', 'India', 'new-delhi'], ['bangladesh', 'Bangladesh', 'dublin'],
     ['nepal', 'Nepal', 'new-delhi'], ['sri-lanka', 'Sri Lanka', 'new-delhi'],
     ['china', 'China', 'beijing'], ['hong-kong', 'Hong Kong', 'beijing'],
     ['macau', 'Macau', 'beijing'], ['mongolia', 'Mongolia', 'beijing'],
@@ -1002,8 +1002,8 @@ function bulkToolsPage() {
   });
 }
 
-const COUNTRY_LINKS = '<strong>By country:</strong> <a href="/india-visa-decisions">India visa decisions</a> &middot; <a href="/bangladesh-visa-decisions">Bangladesh Irish visa decisions</a> &middot; <a href="/nepal-visa-decisions">Nepal Irish visa decisions</a> &middot; <a href="/sri-lanka-visa-decisions">Sri Lanka Irish visa decisions</a> &middot; <a href="/nigeria-visa-decisions">Nigeria visa decisions</a> &middot; <a href="/beijing-visa-decisions">China Irish visa decisions — Beijing office</a> &middot; <a href="/dublin-visa-decisions">Pakistan Irish visa decisions — Dublin office</a> &middot; <a href="/south-africa-visa-decisions">South Africa Irish visa decisions</a> &middot; <a href="/approval-list">What an approval list means</a>';
-const COUNTRY_NOTE = '<strong>Pakistan:</strong> Dublin publishes a snapshot of its newest rows. That list is too short to say anything about Pakistan, so there is no Pakistan page. <a href="/dublin-visa-decisions">See the Dublin office file</a>.';
+const COUNTRY_LINKS = '<strong>By country:</strong> <a href="/india-visa-decisions">India visa decisions</a> &middot; <a href="/bangladesh-visa-decisions">Bangladesh Irish visa decisions — Dublin office</a> &middot; <a href="/pakistan-visa-decisions">Pakistan Irish visa decisions — Dublin office</a> &middot; <a href="/nepal-visa-decisions">Nepal Irish visa decisions</a> &middot; <a href="/sri-lanka-visa-decisions">Sri Lanka Irish visa decisions</a> &middot; <a href="/nigeria-visa-decisions">Nigeria visa decisions</a> &middot; <a href="/beijing-visa-decisions">China Irish visa decisions — Beijing office</a> &middot; <a href="/south-africa-visa-decisions">South Africa Irish visa decisions</a> &middot; <a href="/approval-list">What an approval list means</a>';
+const COUNTRY_NOTE = '<strong>Dublin:</strong> Applications from Pakistan and Bangladesh are decided at the Irish Embassy in Dublin. <a href="/dublin-visa-decisions">See the Dublin office file</a>.';
 
 const shortDate = (value) => {
   const [year, month, day] = iso(value).split('-');
@@ -1013,7 +1013,8 @@ const shortDate = (value) => {
 
 export const COUNTRY_PAGES = [
   { file: 'india-visa-decisions.html', route: '/india-visa-decisions', country: 'India', office: 'new-delhi', officeName: 'New Delhi', officeRoute: '/new-delhi-visa-decisions', coverage: 'India, Bangladesh, Nepal and Sri Lanka', coverageCount: 4, note: 'New Delhi publishes a cumulative file. The file records outcomes, not reasons or passport return.' },
-  { file: 'bangladesh-visa-decisions.html', route: '/bangladesh-visa-decisions', country: 'Bangladesh', h1: 'New Delhi visa decisions for Bangladesh', office: 'new-delhi', officeName: 'New Delhi', officeRoute: '/new-delhi-visa-decisions', coverage: 'India, Bangladesh, Nepal and Sri Lanka', coverageCount: 4, officeFramed: true, note: 'New Delhi publishes a cumulative file. The file records outcomes, not reasons or passport return.' },
+  { file: 'bangladesh-visa-decisions.html', route: '/bangladesh-visa-decisions', country: 'Bangladesh', office: 'dublin', officeName: 'Dublin', officeRoute: '/dublin-visa-decisions', coverage: 'Pakistan, Bangladesh and applications transferred to Dublin', coverageCount: 3, dublinLanding: true, note: 'Dublin publishes a snapshot of its newest rows. The file records outcomes, not nationality.' },
+  { file: 'pakistan-visa-decisions.html', route: '/pakistan-visa-decisions', country: 'Pakistan', office: 'dublin', officeName: 'Dublin', officeRoute: '/dublin-visa-decisions', coverage: 'Pakistan, Bangladesh and applications transferred to Dublin', coverageCount: 3, dublinLanding: true, note: 'Dublin publishes a snapshot of its newest rows. The file records outcomes, not nationality.' },
   { file: 'nepal-visa-decisions.html', route: '/nepal-visa-decisions', country: 'Nepal', h1: 'New Delhi visa decisions for Nepal', office: 'new-delhi', officeName: 'New Delhi', officeRoute: '/new-delhi-visa-decisions', coverage: 'India, Bangladesh, Nepal and Sri Lanka', coverageCount: 4, officeFramed: true, note: 'New Delhi publishes a cumulative file. The file records outcomes, not reasons or passport return.' },
   { file: 'sri-lanka-visa-decisions.html', route: '/sri-lanka-visa-decisions', country: 'Sri Lanka', h1: 'New Delhi visa decisions for Sri Lanka', office: 'new-delhi', officeName: 'New Delhi', officeRoute: '/new-delhi-visa-decisions', coverage: 'India, Bangladesh, Nepal and Sri Lanka', coverageCount: 4, officeFramed: true, note: 'New Delhi publishes a cumulative file. The file records outcomes, not reasons or passport return.' },
   { file: 'nigeria-visa-decisions.html', route: '/nigeria-visa-decisions', country: 'Nigeria', office: 'abuja', officeName: 'Abuja', officeRoute: '/abuja-visa-decisions', coverage: 'Nigeria, Ghana, Côte d’Ivoire and Senegal', coverageCount: 4, weekly: true, note: 'Abuja publishes weekly decision reports. The file records outcomes, not nationality.' },
@@ -1146,16 +1147,23 @@ function countryDecisionPage(config, data) {
   const description = seo.description;
   const indiaLanding = config.route === '/india-visa-decisions';
   const nigeriaLanding = config.route === '/nigeria-visa-decisions';
-  const landing = indiaLanding || nigeriaLanding;
+  const dublinLanding = config.office === 'dublin';
+  const landing = indiaLanding || nigeriaLanding || dublinLanding;
+  const topFreshness = dublinLanding && fresh ? officeTopFreshness(fresh, new Date(), { allowToday: false }) : '';
+  const listLabel = dublinLanding ? 'Newest stored list' : 'Latest official file';
+  const listName = dublinLanding ? `newest stored ${config.officeName} list` : `${config.officeName} latest official file`;
   const scope = config.officeFramed
     ? `    <p class="country-office-scope">This page is about the ${esc(config.officeName)} office, which serves ${esc(config.country)}. It is not a count of applicants from ${esc(config.country)}.</p>\n`
     : '';
   const statusCards = `    <div class="status-grid">
-      <div class="status-card"><span class="status-kicker">Report date</span><strong>${longDate(date)}</strong><span>Latest official file</span></div>
+      <div class="status-card"><span class="status-kicker">Report date</span><strong>${longDate(date)}</strong><span>${listLabel}</span></div>
       <div class="status-card"><span class="status-kicker">Decisions</span><strong>${decisions.toLocaleString('en-IE')}</strong><span>In that file</span></div>
       <div class="status-card"><span class="status-kicker">Approved</span><strong>${approved.toLocaleString('en-IE')}</strong><span>Published rows</span></div>
       <div class="status-card"><span class="status-kicker">Refused</span><strong>${refused.toLocaleString('en-IE')}</strong><span>Published rows</span></div>
     </div>`;
+  const dublinHandled = dublinLanding
+    ? `    <p class="country-handled"><strong>Applications from ${esc(config.country)} are decided at the Irish Embassy in Dublin, not in a local office.</strong> <a href="/dublin-visa-decisions">Dublin office page — latest file and counts</a>.</p>\n`
+    : '';
   const waiting = nigeriaLanding
     ? officeWaitingStateHTML({
       name: config.officeName,
@@ -1164,9 +1172,11 @@ function countryDecisionPage(config, data) {
       sourceUrl: office.source_url,
     })
     : '';
-  const trustLine = nigeriaLanding
-    ? `<p class="small-note country-trust">Source file: <a href="${esc(sourceFile || sourceUrl)}" target="_blank" rel="noopener noreferrer">official Abuja decision report for ${longDate(date)}</a>. Office file read ${esc(readLabel)}; last checked ${esc(checkedLabel)}. The counts are published rows in the Abuja office file. They are not a count for Nigeria alone and not an approval rate.</p>`
-    : '';
+  const trustLine = dublinLanding
+    ? `<p class="small-note country-trust">Source: <a href="${esc(sourceFile || sourceUrl)}" target="_blank" rel="noopener noreferrer">official Dublin Visa Office decision list</a>. Office file read ${esc(readLabel)}; last checked ${esc(checkedLabel)}. The counts are published rows in the newest stored Dublin list. They are not a count for ${esc(config.country)} alone and not an approval rate.</p>`
+    : nigeriaLanding
+      ? `<p class="small-note country-trust">Source file: <a href="${esc(sourceFile || sourceUrl)}" target="_blank" rel="noopener noreferrer">official Abuja decision report for ${longDate(date)}</a>. Office file read ${esc(readLabel)}; last checked ${esc(checkedLabel)}. The counts are published rows in the Abuja office file. They are not a count for Nigeria alone and not an approval rate.</p>`
+      : '';
   const searcher = config.route === '/nigeria-visa-decisions'
     ? searcherWordingBlock({
       route: config.route,
@@ -1180,11 +1190,13 @@ function countryDecisionPage(config, data) {
     <h1>${esc(heading)}</h1>
     <p class="page-meta">${landing ? `${esc(config.officeName)} office &bull; ` : ''}Published decisions only &bull; Not an approval rate &bull; Not legal advice</p>
 ${scope}    <section class="page-answer page-answer-top">
-      <p class="answer-figure"><strong>${decisions.toLocaleString('en-IE')} decisions</strong> in the ${esc(config.officeName)} file dated <time datetime="${date}">${longDate(date)}</time>.</p>
+      <p class="answer-figure"><strong>${decisions.toLocaleString('en-IE')} decisions</strong> in the ${dublinLanding ? `newest stored ${esc(config.officeName)} list` : `${esc(config.officeName)} file`} dated <time datetime="${date}">${longDate(date)}</time>.</p>
 ${landing
-    ? `      ${statusCards.trim()}\n${nigeriaLanding ? `      <div data-country-waiting="${config.office}">${waiting}</div>\n` : ''}      <p class="country-intro">${indiaLanding
+    ? `${dublinHandled}      ${statusCards.trim()}\n${nigeriaLanding ? `      <div data-country-waiting="${config.office}">${waiting}</div>\n` : ''}${dublinLanding && topFreshness ? `      <p class="office-top-freshness" data-country-top-freshness="${config.office}" data-top-date="${date}">The newest stored Dublin list is the source of these figures. ${esc(topFreshness)}</p>\n` : ''}      <p class="country-intro">${indiaLanding
       ? `This India visa decision list shows the latest New Delhi office file for Ireland visa decisions India. New Delhi covers ${esc(config.coverage)}. The file gives the report date, decision count, and approved and refused rows. The file does not record nationality, so ${decisions.toLocaleString('en-IE')} is the New Delhi office count, not a count for India alone.`
-      : `This page shows the latest official Abuja office file for Ireland visa decisions for Nigeria. Abuja covers ${esc(config.coverage)}. The file gives the report date, decision count, and approved and refused rows. The file does not record nationality, so ${decisions.toLocaleString('en-IE')} is the Abuja office count, not a count for Nigeria alone.`}</p>${trustLine ? `\n      ${trustLine}` : ''}`
+      : nigeriaLanding
+        ? `This page shows the latest official Abuja office file for Ireland visa decisions for Nigeria. Abuja covers ${esc(config.coverage)}. The file gives the report date, decision count, and approved and refused rows. The file does not record nationality, so ${decisions.toLocaleString('en-IE')} is the Abuja office count, not a count for Nigeria alone.`
+        : `This page shows the newest stored Dublin office file for Ireland visa decisions for ${esc(config.country)}. Applications from ${esc(config.country)} are decided at the Irish Embassy in Dublin, not in a local office. Dublin covers ${esc(config.coverage)}. The file gives the report date, decision count, and approved and refused rows. The file does not record nationality, so ${decisions.toLocaleString('en-IE')} is the Dublin office count, not a count for ${esc(config.country)} alone.`}</p>${trustLine ? `\n      ${trustLine}` : ''}`
     : `      <p>${esc(config.officeName)} covers ${esc(config.coverage)}. Each published row has an application number and one outcome. The file does not record nationality or country. So ${decisions.toLocaleString('en-IE')} is the office's published count, not a count for ${esc(config.country)} alone.</p>`}
       <p>This is not an approval rate or a promise of an outcome.</p>
       <p class="answer-links"><a href="${config.officeRoute}">${esc(config.officeName)} office page — latest file and counts</a> <a href="/approval-list">What an approval list means</a></p>
@@ -1192,16 +1204,18 @@ ${landing
 ${searcher ? `${searcher}\n` : ''}    <section>
       <h2>What the data does and does not say</h2>
       <p>The published files do not record nationality. They do not say how many people from ${esc(config.country)} were approved or refused.</p>
-      <p>Applications from ${esc(config.country)} are handled by the ${esc(config.officeName)} office. The latest ${esc(config.officeName)} file is dated ${longDate(date)} and has ${decisions.toLocaleString('en-IE')} decisions. That is the office's count, not ${countryArticle} ${esc(config.country)} count.</p>
+      ${dublinLanding
+        ? `<p>Applications from ${esc(config.country)} are decided at the Irish Embassy in Dublin, not in a local office. The newest stored Dublin list is dated ${longDate(date)} and has ${decisions.toLocaleString('en-IE')} decisions. That is the office's count, not ${countryArticle} ${esc(config.country)} count.</p>`
+        : `<p>Applications from ${esc(config.country)} are handled by the ${esc(config.officeName)} office. The latest ${esc(config.officeName)} file is dated ${longDate(date)} and has ${decisions.toLocaleString('en-IE')} decisions. That is the office's count, not ${countryArticle} ${esc(config.country)} count.</p>`}
       <p>The file shows outcomes for the office. It does not show the applicant's country, visa type or a reason for the decision.</p>
     </section>
     <!-- first-paint:end -->
 ${landing ? '' : `${statusCards}\n`}    <section>
       <h2>What the file shows</h2>
-      <p>${esc(config.note)} The figures below are the office's latest published file, not a count for ${esc(config.country)} alone.</p>
-      <div class="table-wrap" role="region" aria-label="${esc(config.officeName)} latest official file" tabindex="0">
+      <p>${esc(config.note)} ${dublinLanding ? `The figures below are from the newest stored Dublin list, not a count for ${esc(config.country)} alone.` : `The figures below are the office's latest published file, not a count for ${esc(config.country)} alone.`}</p>
+      <div class="table-wrap" role="region" aria-label="${esc(listName)}" tabindex="0">
         <table class="office-table">
-          <caption>${esc(config.officeName)} latest official file</caption>
+          <caption>${esc(listName)}</caption>
           <thead><tr><th scope="col">Measure</th><th scope="col">Value</th></tr></thead>
           <tbody>
             <tr><th scope="row">Report date</th><td>${longDate(date)}</td></tr>
@@ -1327,7 +1341,7 @@ function approvalListPage(data) {
     </section>
     <section>
       <h2>Why there is no country approval rate</h2>
-      <p>The files do not record nationality, visa category or reasons. A country page can name the office and the file, but it cannot give a country-only count. Read the <a href="/india-visa-decisions">India</a>, <a href="/bangladesh-visa-decisions">Bangladesh</a>, <a href="/nepal-visa-decisions">Nepal</a>, <a href="/sri-lanka-visa-decisions">Sri Lanka</a>, <a href="/nigeria-visa-decisions">Nigeria</a> and <a href="/south-africa-visa-decisions">South Africa</a> pages for the office that covers each country. Pakistan has too few Dublin rows for a reliable page, so its note sits in the country list.</p>
+      <p>The files do not record nationality, visa category or reasons. A country page can name the office and the file, but it cannot give a country-only count. Read the <a href="/india-visa-decisions">India</a>, <a href="/bangladesh-visa-decisions">Bangladesh</a>, <a href="/pakistan-visa-decisions">Pakistan</a>, <a href="/nepal-visa-decisions">Nepal</a>, <a href="/sri-lanka-visa-decisions">Sri Lanka</a>, <a href="/nigeria-visa-decisions">Nigeria</a> and <a href="/south-africa-visa-decisions">South Africa</a> pages for the office that covers each country.</p>
     </section>
     <section>
       <h2>Check a decision</h2>
