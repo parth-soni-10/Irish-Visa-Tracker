@@ -114,7 +114,7 @@ test("Dataset descriptions match the real manifest figures for each page", () =>
   assert.ok(site, "home page is missing WebSite JSON-LD");
   assert.equal(site.url, `${SITE}/`);
   assert.equal(site.name, "Irish Visa Decision Tracker");
-  assert.ok(home.dataset.description.includes("28 December 2026"));
+  assert.ok(home.dataset.description.includes(longDate(newDelhi.report_date)), "home Dataset description is missing the New Delhi report date");
   assert.ok(home.dataset.description.includes(num(newDelhi.decisions)));
   assert.ok(home.dataset.description.includes(num(newDelhi.approved)));
   assert.ok(home.dataset.description.includes(num(newDelhi.refused)));
@@ -148,6 +148,10 @@ test("Dataset descriptions match the real manifest figures for each page", () =>
 });
 
 test("Dataset figures follow changed manifest data instead of hard-coded numbers", () => {
+  const oldDate = longDate(newDelhi.report_date);
+  const oldDecisions = num(newDelhi.decisions);
+  const oldApproved = num(newDelhi.approved);
+  const oldRefused = num(newDelhi.refused);
   const changed = structuredClone(manifest);
   const office = changed.offices.find((entry) => entry.slug === "new-delhi");
   office.report_date = "2027-02-05";
@@ -160,7 +164,10 @@ test("Dataset figures follow changed manifest data instead of hard-coded numbers
   assert.match(home.description, /12,345/);
   assert.match(home.description, /10,000/);
   assert.match(home.description, /2,345/);
-  assert.doesNotMatch(home.description, /48,002|28 December 2026/);
+  assert.equal(home.description.includes(oldDate), false, "changed Dataset description keeps the previous report date");
+  assert.equal(home.description.includes(oldDecisions), false, "changed Dataset description keeps the previous decisions");
+  assert.equal(home.description.includes(oldApproved), false, "changed Dataset description keeps the previous approved count");
+  assert.equal(home.description.includes(oldRefused), false, "changed Dataset description keeps the previous refused count");
 
   const record = changed.offices.find((entry) => entry.slug === "new-delhi");
   const officeNode = officeDatasetNode(changed, { slug: "new-delhi", name: "New Delhi", route: "/new-delhi-visa-decisions", dataUrl: "/data/visa_decisions.json", coverage: ["India", "Bangladesh", "Nepal", "Sri Lanka"] });
