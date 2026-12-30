@@ -6,7 +6,7 @@ import { TITLE_MAX, fitDescription, firstFitting } from './serp-fit.mjs';
 export const OFFICE_SEO = {
   'new-delhi': {
     title: 'New Delhi Irish visa decision list',
-    description: 'Published New Delhi visa decisions, with approved and refused counts and a number search. Not an approval rate.',
+    description: 'Ireland visa decision New Delhi and Ireland visa decisions Delhi: published decisions with approved and refused counts. Not an approval rate.',
     place: 'New Delhi',
     kind: 'file',
   },
@@ -75,6 +75,22 @@ export function officeTitle(slug, latest = '', decisions = 0, refused = null) {
   const full = compactDate(latest);
   const short = full.replace(/ \d{4}$/, '');
   const count = Number(decisions);
+  if (slug === 'new-delhi') {
+    // The two real query forms are split between singular and plural. The
+    // title takes the higher-impression singular form with the real count and
+    // newest date; the H1 and description carry both forms.
+    const lead = 'Ireland visa decision New Delhi';
+    const candidates = [];
+    if (full && Number.isFinite(count) && count > 0) {
+      const countText = count.toLocaleString('en-IE');
+      candidates.push(`${lead}: ${countText} decisions, ${full}`);
+      candidates.push(`${lead}: ${countText} decisions, ${short}`);
+      candidates.push(`${lead}: ${countText} decisions`);
+    }
+    if (short) candidates.push(`${lead}: ${short}`);
+    candidates.push(lead, `${lead} | Irish Visa Tracker`);
+    return firstFitting(candidates, TITLE_MAX);
+  }
   if (entry.weekly) {
     const officeName = entry.place || 'Ankara';
     const lead = `${officeName} visa decisions Ireland`;
@@ -117,6 +133,20 @@ export function officeDescription(slug, latest = '', decisions = 0, approved = 0
   const fallback = entry.description;
   const date = fullDate(latest);
   const count = Number(decisions);
+  if (slug === 'new-delhi') {
+    if (!date || !Number.isFinite(count) || count <= 0) {
+      return fitDescription([fallback, 'Ireland visa decision New Delhi and Ireland visa decisions Delhi. Not an approval rate.']);
+    }
+    const countText = count.toLocaleString('en-IE');
+    const approvedText = (Number(approved) || 0).toLocaleString('en-IE');
+    const refusedText = (Number(refused) || 0).toLocaleString('en-IE');
+    return fitDescription([
+      `Ireland visa decision New Delhi: ${countText} decisions, ${approvedText} approved, ${refusedText} refused, ${date}. Ireland visa decisions Delhi. Not an approval rate.`,
+      `Ireland visa decision New Delhi: ${countText} decisions, ${date}. Ireland visa decisions Delhi. Not an approval rate.`,
+      `Ireland visa decision New Delhi and Ireland visa decisions Delhi: ${countText} decisions, ${date}. Not an approval rate.`,
+      fallback,
+    ]);
+  }
   if (entry.weekly) {
     const officeName = entry.place || 'Ankara';
     const lead = `${officeName} visa decisions Ireland`;

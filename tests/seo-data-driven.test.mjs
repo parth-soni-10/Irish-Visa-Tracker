@@ -85,6 +85,9 @@ test('office titles and descriptions follow changed data, fit SERP limits and ke
       assert.match(description, /^Ankara visa decisions Ireland: 1,234,567 decisions in the 5 February 2027 weekly file\./);
       assert.match(description, /Checked 7 Feb 2027\./);
       assert.doesNotMatch(description, /decided by/i);
+    } else if (slug === 'new-delhi') {
+      assert.match(title, /^Ireland visa decision New Delhi: 1,234,567 decisions/);
+      assert.match(description, /^Ireland visa decision New Delhi: 1,234,567 decisions, .*5 February 2027\. Ireland visa decisions Delhi\./);
     } else {
       assert.match(title, /^Ireland visa decisions /);
       assert.match(description, /1,234,567|5 February 2027|official file/);
