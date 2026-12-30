@@ -36,6 +36,7 @@ const COUNTRY_ROUTES = new Set(COUNTRY_FILES.map((file) => `/${file.replace(/\.h
 const OFFICE_ROUTES = new Set(OFFICES.map((office) => office.route));
 
 const ALERT_RE = /[ \t]*<aside\b[^>]*\bdata-alert-optins\b[^>]*>[\s\S]*?<\/aside>\r?\n?/g;
+const CHANNELS_RE = /[ \t]*<p\b[^>]*\bclass="[^"]*\bhome-channels\b[^"]*"[^>]*>[\s\S]*?<\/p>\r?\n?/g;
 const SHARE_RE = /[ \t]*<nav\b[^>]*\bdata-share-links\b[^>]*>[\s\S]*?<\/nav>\r?\n?/g;
 
 function esc(value) {
@@ -91,6 +92,10 @@ export function alertBlockMarkup() {
   <p><strong>Existing email option:</strong> open the <a href="/visa?tab=alerts">Alerts tab</a> to set up an email alert for your application number.</p>
   <p><button type="button" class="btn secondary" data-public-channel hidden>Follow on WhatsApp or Telegram</button></p>
 </aside>`;
+}
+
+export function homeChannelsMarkup() {
+  return `<p class="share-links home-channels"><span>Follow <strong>Irish Visa Decision Tracker</strong> on <a href="https://t.me/irishvisadecisions" target="_blank" rel="noopener noreferrer">Telegram</a> or <a href="https://whatsapp.com/channel/0029VbA8vDb3AzNN5tf21v2b" target="_blank" rel="noopener noreferrer">WhatsApp</a>.</span></p>`;
 }
 
 function targetFiles(targetDir) {
@@ -160,7 +165,7 @@ export function applyShareLinks(options = {}) {
     if (!kind) continue;
     const title = decodeEntities(rawTitle).replace(/\s+/g, ' ').trim();
 
-    html = html.replace(ALERT_RE, '').replace(SHARE_RE, '');
+    html = html.replace(ALERT_RE, '').replace(SHARE_RE, '').replace(CHANNELS_RE, '');
     const share = shareLinksMarkup({ title, url });
     if (kind === 'home') {
       const fallbackAt = html.indexOf('<article class="static-fallback"');
@@ -168,7 +173,8 @@ export function applyShareLinks(options = {}) {
       const closeAt = html.lastIndexOf('</div>', fallbackAt);
       if (closeAt < 0) throw new Error('share-links: home page has no hero closing div');
       const alert = alertBlockMarkup();
-      const block = `${alert}\n${share}`.split('\n').map((line) => `      ${line}`).join('\n');
+      const channels = homeChannelsMarkup();
+      const block = `${alert}\n${share}\n${channels}`.split('\n').map((line) => `      ${line}`).join('\n');
       html = `${html.slice(0, closeAt)}${block}\n${html.slice(closeAt)}`;
       html = ensureChannelScript(html);
       alerts += 1;

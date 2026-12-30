@@ -133,10 +133,11 @@ test('the home page stays under its phone weight and link budget', () => {
   assert.ok(fs.existsSync(DIST), 'run npm run build first');
   const home = readDist('index.html');
   assert.ok(Buffer.byteLength(home, 'utf8') < 120 * 1024, `home is ${(Buffer.byteLength(home) / 1024).toFixed(1)} KiB`);
-  // The monthly archive adds one link per month (12), and the share and alert
-  // blocks add four links. Keep a ceiling anyway: a future section must not
-  // turn the home page into a wall.
-  assert.ok((home.match(/<a\b/g) || []).length < 124, 'home keeps a link wall');
+  // The monthly archive adds one link per month (12), the share and alert
+  // blocks add four links, and the channel follow links add four more (body
+  // and footer). Keep a ceiling anyway: a future section must not turn the
+  // home page into a wall.
+  assert.ok((home.match(/<a\b/g) || []).length < 128, 'home keeps a link wall');
   assert.match(home, /class="home-today"/);
   assert.match(home, /class="home-office-strip"/);
 });
