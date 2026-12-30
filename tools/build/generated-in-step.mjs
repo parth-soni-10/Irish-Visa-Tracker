@@ -105,6 +105,7 @@ export function ownerOf(file) {
   if (file.endsWith('-visa-decisions.html')) return 'office-pages';
   if (file.startsWith('when-will-i-hear-')) return 'when-pages';
   if (file.startsWith('monthly-report')) return 'monthly-pages';
+  if (file === 'visa-decisions-archive.html' || file.startsWith('visa-decisions-archive/')) return 'archive-pages';
   if (
     file.startsWith('reports/')
     || file.startsWith('badges/')

@@ -15,6 +15,7 @@ import { SITE_ORIGIN } from './site-config.mjs';
 import { writeFileIfChanged } from './write-json.mjs';
 import { distinctReports } from './report-entries.mjs';
 import { isDatePage } from './date-page-policy.mjs';
+import { archiveLastmods } from '../data/archive-periods.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July',
@@ -164,6 +165,9 @@ export function buildLastmodMap(assetsRoot = ROOT) {
       if (month === latestMonth) continue;
       map.set(`/monthly-report/${month}`, monthEnd(month));
     }
+  }
+  for (const [route, date] of archiveLastmods(assetsRoot)) {
+    map.set(route, maxDate([map.get(route), date]) || date);
   }
   return map;
 }

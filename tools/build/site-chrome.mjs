@@ -204,6 +204,7 @@ export const PAGES = [
   { file: 'help.html', route: '/help', current: null, skip: 'content' },
   { file: 'vfs-tracking.html', route: '/vfs-tracking', current: null, skip: 'content' },
   { file: 'monthly-report.html', route: '/monthly-report', current: null, skip: 'content' },
+  { file: 'visa-decisions-archive.html', route: '/visa-decisions-archive', current: null, skip: 'content' },
   { file: 'privacy.html', route: '/privacy', current: null, skip: 'content' },
   {
     file: 'stamp-1g-processing-dates.html',

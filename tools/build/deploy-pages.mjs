@@ -12,6 +12,7 @@ import { buildVisaCompact } from './build-visa-compact.mjs';
 import { buildInsightPages } from './insight-pages.mjs';
 import { buildGrowthPages } from './growth-pages.mjs';
 import { buildMonthlyPages } from './monthly-pages.mjs';
+import { buildArchivePages } from './archive-pages.mjs';
 import { buildWhenPages } from './when-pages.mjs';
 import { mergePages } from './merge-pages.mjs';
 import { buildHtmlIndex } from './html-index.mjs';
@@ -219,6 +220,9 @@ async function main() {
 
   const monthly = await buildMonthlyPages({ assetsRootDir, distDir });
   console.log(`Monthly report: ${monthly.pages} pages, latest ${monthly.latestMonth}, ${monthly.months.length} archived month(s).`);
+
+  const archive = buildArchivePages({ assetsRootDir, distDir });
+  console.log(`Archive pages: ${archive.pages} period page(s), ${archive.months.length} month(s), ${archive.weeks.length} week(s), plus 1 index.`);
 
   // Fold the retired duplicate pages into their surviving surface and remove
   // them from the deployed tree and sitemap.

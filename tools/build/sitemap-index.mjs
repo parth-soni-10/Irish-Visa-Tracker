@@ -47,6 +47,7 @@ export function sitemapFamily(pathname) {
   if (/^\/when-will-i-hear-[a-z0-9-]+$/.test(route)) return 'offices';
   if (route === '/decisions' || /^\/decisions\/\d{4}-\d{2}-\d{2}$/.test(route)) return 'decisions';
   if (route === '/monthly-report' || /^\/monthly-report\/\d{4}-\d{2}$/.test(route)) return 'decisions';
+  if (route === '/visa-decisions-archive' || /^\/visa-decisions-archive\/(?:month\/\d{4}-\d{2}|week\/\d{4}-\d{2}-\d{2})$/.test(route)) return 'decisions';
   return 'pages';
 }
 
