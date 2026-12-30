@@ -27,6 +27,7 @@ const DATA_PREFIXES = [
   'badges/',
   'assets/social/',
   'content/merged/',
+  'visa-decisions-archive/',
 ];
 
 const DATA_FILES = [
@@ -35,6 +36,7 @@ const DATA_FILES = [
   /^README\.md$/,
   /^functions\/_lib\/content\/_content-dates\.js$/,
   /^functions\/_lib\/http\/_csp-inline-style\.js$/,
+  /^ui-check-shots\/data-study-baseline\.json$/,
 ];
 
 /** Raw data anchors; generated pages alone are never treated as data-only. */

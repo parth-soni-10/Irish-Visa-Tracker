@@ -32,6 +32,7 @@ const GENERATED = [
   /^functions\/_lib\/http\/_csp-inline-style\.js$/,
   /^data\/(?:freshness|last-updated|stream-freshness|run-slo|anomalies|source-contract-status|build-audit|wikidata-proposal|cohort-analysis|country-pages|verified-summaries|design-tokens|data-science)\.json$/,
   /^data\/search_index(?:\.json|\/[^/]+\.json)$/,
+  /^ui-check-shots\/data-study-baseline\.json$/,
 ];
 
 export function isGeneratedPath(file) {

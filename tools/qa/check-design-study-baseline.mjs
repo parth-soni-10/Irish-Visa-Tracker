@@ -6,7 +6,9 @@
  * and the six office rows in the page footer. A generated data update can move
  * those timestamps without touching page code; when it does, the baseline is
  * stale and this check fails instead of silently accepting the new value.
- * Refresh it deliberately with --write after checking the new data.
+ * The daily data pipeline refreshes it with --write in the same commit as the
+ * new data, while a data change made without that refresh still fails loudly.
+ * Refresh it deliberately with --write after checking new data.
  *
  *   node tools/qa/check-design-study-baseline.mjs
  *   node tools/qa/check-design-study-baseline.mjs --write
