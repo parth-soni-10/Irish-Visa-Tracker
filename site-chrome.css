@@ -26,34 +26,44 @@
    when the browser context requests dark mode (e.g. accessibility audits),
    before the JavaScript theme controller runs. */
 html[data-theme="dark"] {
-  --sc-ink: var(--c91);
-  --sc-ink-soft: var(--c70);
-  --sc-muted: var(--c65);
-  --sc-surface: var(--c13);
-  --sc-raised: var(--c24);
-  --sc-hover: var(--c31);
-  --sc-border: var(--c38);
-  --sc-accent: var(--c91);
+  --sc-ink: var(--c222);
+  --sc-ink-soft: var(--c219);
+  --sc-muted: var(--c220);
+  --sc-surface: var(--c221);
+  --sc-raised: var(--c213);
+  --sc-hover: var(--c25);
+  --sc-border: var(--c216);
+  --sc-accent: var(--c222);
   color-scheme: dark;
-  background: var(--c13);
+  background: var(--c212);
 }
 @media (prefers-color-scheme: dark) {
   html:not([data-theme="light"]) {
-    --sc-ink: var(--c91);
-    --sc-ink-soft: var(--c70);
-    --sc-muted: var(--c65);
-    --sc-surface: var(--c13);
-    --sc-raised: var(--c24);
-    --sc-hover: var(--c31);
-    --sc-border: var(--c38);
-    --sc-accent: var(--c91);
+    --sc-ink: var(--c222);
+    --sc-ink-soft: var(--c219);
+    --sc-muted: var(--c220);
+    --sc-surface: var(--c221);
+    --sc-raised: var(--c213);
+    --sc-hover: var(--c25);
+    --sc-border: var(--c216);
+    --sc-accent: var(--c222);
     color-scheme: dark;
-    background: var(--c13);
+    background: var(--c212);
   }
 }
-html[data-theme="dark"] body { background: var(--c13); }
+html[data-theme="dark"] body { background: var(--c212); }
+html[data-theme="dark"] .sitebar-more-panel {
+  background: var(--sc-raised);
+  border-color: var(--sc-border);
+}
+html[data-theme="dark"] .sitebar-footer { background: var(--sc-raised); }
 @media (prefers-color-scheme: dark) {
-  html:not([data-theme="light"]) body { background: var(--c13); }
+  html:not([data-theme="light"]) body { background: var(--c212); }
+  html:not([data-theme="light"]) .sitebar-more-panel {
+    background: var(--sc-raised);
+    border-color: var(--sc-border);
+  }
+  html:not([data-theme="light"]) .sitebar-footer { background: var(--sc-raised); }
 }
 
 .sitebar {

@@ -343,23 +343,23 @@ footer.site a { color: var(--muted); }
 html[data-theme="dark"] {
   color-scheme: dark;
   --ink: var(--bp-ink);
-  --muted: var(--c70);
-  --faint: var(--c65);
-  --line: var(--c38);
+  --muted: var(--c219);
+  --faint: var(--c220);
+  --line: var(--c216);
   --paper: var(--bp-paper);
-  --card: var(--c13);
-  --raised: var(--c24);
-  --green: var(--c44);
-  --green-soft: var(--c23);
-  --red: var(--c103);
-  --amber: var(--c107);
-  --blue: var(--c67);
+  --card: var(--c213);
+  --raised: var(--c213);
+  --green: var(--c225);
+  --green-soft: var(--c228);
+  --red: var(--c230);
+  --amber: var(--c232);
+  --blue: var(--c234);
 }
 html[data-theme="dark"] body { background: var(--paper); color: var(--ink); }
 html[data-theme="dark"] button,
-html[data-theme="dark"] .button { border-color: var(--ink); background: var(--ink); color: var(--c13); }
+html[data-theme="dark"] .button { border-color: var(--ink); background: var(--ink); color: var(--c212); }
 html[data-theme="dark"] button:hover,
-html[data-theme="dark"] .button:hover { border-color: var(--c116); background: var(--c116); color: var(--c13); }
+html[data-theme="dark"] .button:hover { border-color: var(--c116); background: var(--c116); color: var(--c212); }
 html[data-theme="dark"] button.secondary,
 html[data-theme="dark"] .button.secondary { border-color: var(--line); background: transparent; color: var(--ink); }
 html[data-theme="dark"] input[type=month] { background: var(--raised); color: var(--ink); }

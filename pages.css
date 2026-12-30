@@ -35,18 +35,18 @@
    light when someone follows a citation. */
 html[data-theme="dark"] {
   color-scheme: dark;
-  --ink: var(--c91);
-  --ink-soft: var(--c76);
-  --ink-muted: var(--c68);
-  --surface: var(--c13);
-  --raised: var(--c24);
-  --hover: var(--c31);
-  --border: var(--c38);
-  --border-strong: var(--c42);
-  --green: var(--c44);
-  --green-deep: var(--c62);
-  --green-deeper: var(--c77);
-  --green-soft: var(--c211);
+  --ink: var(--c218);
+  --ink-soft: var(--c219);
+  --ink-muted: var(--c220);
+  --surface: var(--c212);
+  --raised: var(--c213);
+  --hover: var(--c25);
+  --border: var(--c216);
+  --border-strong: var(--c217);
+  --green: var(--c225);
+  --green-deep: var(--c226);
+  --green-deeper: var(--c225);
+  --green-soft: var(--c228);
   --surface-raised: var(--raised);
 }
 
@@ -60,25 +60,25 @@ html[data-theme="dark"] .notfound-links a {
 }
 html[data-theme="dark"] .status-pill.is-error,
 html[data-theme="dark"] .freshness-chip.is-error {
-  border-color: var(--c60);
-  background: var(--c29);
-  color: var(--c108);
+  border-color: var(--c230);
+  background: var(--c231);
+  color: var(--c230);
 }
 html[data-theme="dark"] .status-pill.is-warn,
 html[data-theme="dark"] .freshness-chip.is-warn {
-  border-color: var(--c55);
-  background: var(--c30);
-  color: var(--c109);
+  border-color: var(--c232);
+  background: var(--c233);
+  color: var(--c232);
 }
 html[data-theme="dark"] .btn.primary {
   border-color: var(--ink);
   background: var(--ink);
-  color: var(--c13);
+  color: var(--c212);
 }
 html[data-theme="dark"] .btn.primary:hover {
   border-color: var(--c116);
   background: var(--c116);
-  color: var(--c13);
+  color: var(--c212);
 }
 html[data-theme="dark"] .compare-table .yes,
 html[data-theme="dark"] .page .callout code {
@@ -86,7 +86,7 @@ html[data-theme="dark"] .page .callout code {
 }
 html[data-theme="dark"] .page .office-freshness-warning,
 html[data-theme="dark"] .page .contact-form-status.is-error {
-  color: var(--c108);
+  color: var(--c230);
 }
 
 /* Homepage tracker cards (rendered by index.js trackerCardHTML) need
@@ -1804,25 +1804,26 @@ body { letter-spacing: -.005em; }
 }
 html[data-theme="dark"] {
   color-scheme: dark;
-  --ink: var(--c91);
-  --ink-soft: var(--c70);
-  --ink-muted: var(--c65);
-  --surface: var(--c13);
-  --raised: var(--c24);
-  --hover: var(--c31);
-  --border: var(--c38);
-  --border-strong: var(--c43);
-  --green: var(--c44);
-  --green-deep: var(--c62);
-  --green-deeper: var(--c77);
-  --green-soft: var(--c23);
+  --ink: var(--c218);
+  --ink-soft: var(--c219);
+  --ink-muted: var(--c220);
+  --surface: var(--c212);
+  --raised: var(--c213);
+  --hover: var(--c25);
+  --border: var(--c216);
+  --border-strong: var(--c217);
+  --green: var(--c225);
+  --green-deep: var(--c226);
+  --green-deeper: var(--c225);
+  --green-soft: var(--c228);
+  --surface-raised: var(--raised);
 }
 html[data-theme="dark"] body { background: var(--surface); color: var(--ink); }
-html[data-theme="dark"] .btn.primary { border-color: var(--ink); background: var(--ink); color: var(--c13); }
-html[data-theme="dark"] .btn.primary:hover { border-color: var(--c116); background: var(--c116); color: var(--c13); }
+html[data-theme="dark"] .btn.primary { border-color: var(--ink); background: var(--ink); color: var(--c212); }
+html[data-theme="dark"] .btn.primary:hover { border-color: var(--c116); background: var(--c116); color: var(--c212); }
 html[data-theme="dark"] .status-pill.is-warn,
 html[data-theme="dark"] .freshness-chip.is-warn,
-html[data-theme="dark"] .model-card .model-gate { color: var(--c107); }
+html[data-theme="dark"] .model-card .model-gate { color: var(--c232); }
 
 .status-pill,
 .freshness-chip,
