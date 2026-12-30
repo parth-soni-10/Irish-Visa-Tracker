@@ -199,32 +199,19 @@
           <div class="bp-home-grid">
             <div class="bp-home-copy">
               <h1 data-home-headline>See if your Irish visa decision is published</h1>
-              <p class="page-task">Search published Irish visa decisions from all six offices, including Dublin and New Delhi, by the application number on your receipt. See decision dates, employment permit queues and Stamp 1G processing dates. Published decisions only — not a live application status.</p>
-              <label class="bp-search-label" for="landing-q">Search by application number</label>
-              <form class="landing-search" id="landing-search" role="search" novalidate>
+              <p class="page-task">Search published Irish visa decisions from all six offices, including Dublin and New Delhi, by application number, date or country. See decision dates, employment permit queues and Stamp 1G processing dates. Published decisions only — not a live application status.</p>
+              <h2 class="home-check-heading">Check an Irish visa application decision</h2>
+              <label class="bp-search-label" for="check-q">Application number, date or country</label>
+              <span id="check-q-hint" class="visually-hidden">Enter an 8-digit application number, a date, or a country or office name.</span>
+              <form class="landing-search check-form" id="home-check-form" action="/check" method="get" role="search">
                 <div class="searchbar landing-search-number">
                   <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
-                  <input type="text" id="landing-q" name="q" inputmode="numeric" autocomplete="off" maxlength="15" aria-label="Search by application number" aria-describedby="landing-search-hint landing-search-format" placeholder="Application number (usually 8 digits)" required>
+                  <input id="check-q" name="q" type="search" maxlength="120" autocomplete="off" placeholder="e.g. 12345678, 10 December 2026, India" aria-describedby="check-q-hint" required>
                 </div>
-                <button class="btn" type="submit">Search all offices</button>
+                <button class="btn" type="submit">Check</button>
               </form>
-              <details class="search-options landing-search-options">
-                <summary>Search options — choose a visa office</summary>
-                <label class="search-options-label" for="landing-office">Visa office</label>
-                <select class="landing-office-select" id="landing-office" name="office" aria-label="Visa office to search">
-                  <option value="all" selected>All six offices</option>
-                  <option value="new-delhi">New Delhi</option>
-                  <option value="beijing">Beijing</option>
-                  <option value="dublin">Dublin</option>
-                  <option value="abu-dhabi">Abu Dhabi</option>
-                  <option value="abuja">Abuja</option>
-                  <option value="ankara">Ankara</option>
-                </select>
-                <p>All six offices are searched by default. Selecting one narrows the same published-file search.</p>
-              </details>
               <div class="bp-home-meta">
-                <p class="landing-search-hint" id="landing-search-hint">The application number from your receipt (usually 8 digits). Example: <strong>12345678</strong> (example number, not a published application). <a href="/help#find-number">Where do I find it?</a></p>
-                <p class="search-format-status landing-search-format" id="landing-search-format" data-landing-search-format data-format-state="idle" role="status" aria-live="polite"></p>
+                <p class="landing-search-hint" id="landing-search-hint">All six offices are searched. Enter an 8-digit application number, a date, or a country or office name. Example: <strong>12345678</strong> (example number, not a published application). The number is on your receipt. <a href="/check">Open the full check page</a>.</p>
                 <p class="landing-freshness" id="landing-freshness"><a href="/status">Checking report freshness…</a></p>
               </div>
               <section class="home-today" aria-label="Latest figures">
