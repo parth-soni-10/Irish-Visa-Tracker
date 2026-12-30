@@ -83,10 +83,10 @@ jobs:
     needs: scope
     if: needs.scope.outputs.data_only != 'true'
     runs-on: ubuntu-latest
-    # Phone 7 pages + desktop 1 page measured ~75 s locally; the build and the
-    # install account for the rest. The bound is for a hung Chrome, not the
-    # normal path.
-    timeout-minutes: 10
+    # Phone 7 pages + content 3 pages + desktop 1 page measured locally; the
+    # build and the install account for the rest. The bound is for a hung
+    # Chrome, not the normal path.
+    timeout-minutes: 15
     steps:
       - name: Check out repo
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -122,6 +122,19 @@ jobs:
           code=$?
           mkdir -p .lighthouseci/phone
           mv .lighthouseci/lhr-* .lighthouseci/phone/ 2>/dev/null || true
+          exit $code
+
+      - name: Measure the content pages twice
+        # /check, /data-study and the daily decisions page run twice each; the
+        # content budget asserts their median against the real mobile limits in
+        # lighthouserc.content.cjs.
+        run: |
+          set +e
+          npx --no-install lhci collect --config=lighthouserc.content.cjs
+          npx --no-install lhci assert --config=lighthouserc.content.cjs
+          code=$?
+          mkdir -p .lighthouseci/content
+          mv .lighthouseci/lhr-* .lighthouseci/content/ 2>/dev/null || true
           exit $code
 
       - name: Measure the home page three times

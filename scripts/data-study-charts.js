@@ -13,6 +13,7 @@
   var Chart = window.Chart;
   var root = document.documentElement;
   var charts = [];
+  var renderVersion = 0;
   var MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
   function token(name) {
@@ -79,9 +80,26 @@
     charts = [];
   }
 
+  // Build one chart per task so a phone does not get one long main-thread
+  // block for all four charts at once. The version token drops a queue that a
+  // theme change has already replaced.
+  function drawQueue(version, queue, index) {
+    if (version !== renderVersion || index >= queue.length) return;
+    charts.push(new Chart(queue[index].canvas, queue[index].config));
+    if (index + 1 < queue.length) {
+      window.setTimeout(function () { drawQueue(version, queue, index + 1); }, 0);
+    }
+  }
+
   function renderCharts() {
     if (!window.Chart) return;
+    renderVersion += 1;
+    var version = renderVersion;
     clearCharts();
+    var queue = [];
+    function addChart(canvas, config) {
+      queue.push({ canvas: canvas, config: config });
+    }
     var theme = colors();
     var labels = payload.offices.map(officeLabel);
     var values = payload.offices.map(function (office) { return office.decisions; });
@@ -91,7 +109,7 @@
 
     var decisionsCanvas = document.getElementById('study-chart-decisions');
     if (decisionsCanvas) {
-      charts.push(new Chart(decisionsCanvas, {
+      addChart(decisionsCanvas, {
         type: 'bar',
         data: {
           labels: labels,
@@ -129,12 +147,12 @@
             y: baseScale(theme)
           }
         }
-      }));
+      });
     }
 
     var outcomesCanvas = document.getElementById('study-chart-outcomes');
     if (outcomesCanvas) {
-      charts.push(new Chart(outcomesCanvas, {
+      addChart(outcomesCanvas, {
         type: 'bar',
         data: {
           labels: labels,
@@ -167,12 +185,12 @@
             y: { ...baseScale(theme), stacked: true }
           }
         }
-      }));
+      });
     }
 
     var shareCanvas = document.getElementById('study-chart-approval-share');
     if (shareCanvas) {
-      charts.push(new Chart(shareCanvas, {
+      addChart(shareCanvas, {
         type: 'bar',
         data: {
           labels: labels,
@@ -211,14 +229,14 @@
             y: baseScale(theme)
           }
         }
-      }));
+      });
     }
 
     var timeCanvas = document.getElementById('study-chart-history');
     var series = payload.timeSeries || [];
     if (timeCanvas && series.length) {
       var lineColors = [theme.accent, theme.link, theme.ink, theme.muted, theme.quiet];
-      charts.push(new Chart(timeCanvas, {
+      addChart(timeCanvas, {
         type: 'line',
         data: {
           datasets: series.map(function (item, index) {
@@ -278,7 +296,10 @@
             }
           }
         }
-      }));
+      });
+    }
+    if (queue.length) {
+      window.setTimeout(function () { drawQueue(version, queue, 0); }, 0);
     }
   }
 

@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url';
 import { PAGES, splice } from './site-chrome.mjs';
 import { SITE_ORIGIN } from './site-config.mjs';
 import { loadFreshness, SNAPSHOT_OFFICES } from '../data/freshness.mjs';
+import '../../scripts/freshness.js';
 import { longDate } from '../../shared/dates.js';
 import { OFFICE_SERIES_KIND } from './office-analysis.mjs';
 import { reportSource } from './report-sources.mjs';
@@ -232,12 +233,18 @@ export function canonicalFreshness(data) {
 
 /** The same line with the attention clause in its own element, so the client
  *  can move an office in or out at the day change without a rebuild. */
-export function canonicalFreshnessHTML(data) {
+export function canonicalFreshnessHTML(data, { current = false } = {}) {
   const offices = (data.freshness && data.freshness.offices) || [];
   if (!offices.length) return '';
   const full = canonicalFreshness(data);
-  const attention = canonicalFreshnessAttention(data);
-  const base = attention ? full.slice(0, -attention.length) : full;
+  const stored = canonicalFreshnessAttention(data);
+  let attention = stored;
+  if (current && globalThis.IVFreshness && typeof globalThis.IVFreshness.compute === 'function') {
+    const now = new Date();
+    const views = offices.map((office) => globalThis.IVFreshness.compute(office, now));
+    attention = globalThis.IVFreshness.attentionCopy(views, now);
+  }
+  const base = stored ? full.slice(0, -stored.length) : full;
   return `${esc(base)}<span data-freshness-attention>${esc(attention)}</span>`;
 }
 

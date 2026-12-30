@@ -117,7 +117,7 @@ export function studyPage(data) {
 
   const body = `    <h1>Irish visa approval rates by office</h1>
     <p class="page-meta">${updatedLabel}2026 edition &bull; ${num(stats.period.decisions)} dated decisions in the latest weekly reports &bull; ${num(stats.series.decisions)} rows in the cumulative and snapshot files &bull; Independent and unofficial</p>
-    <p class="page-freshness small-note"><strong>Data freshness:</strong> ${canonicalFreshnessHTML(data)}. <a href="/status">All six offices</a>.</p>
+    <p class="page-freshness small-note"><strong>Data freshness:</strong> ${canonicalFreshnessHTML(data, { current: true })}. <a href="/status">All six offices</a>.</p>
 
     <p class="page-lede">Six Irish visa offices publish decision files, each in a different shape: New Delhi a cumulative daily spreadsheet, three embassies weekly PDF reports, Dublin a Tuesday snapshot and Beijing an irregular cumulative file. This study measures what those files actually contain — published decisions, not the probability that any one application will be approved.</p>
 

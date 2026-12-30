@@ -478,8 +478,11 @@ export function officeFirstPaintDoc(html) {
  *  by office-deferred.js after load. A <noscript> link keeps the whole page
  *  styled when scripting is off. */
 export function inlineOfficePageStyles() {
+  // Design tokens are inlined with the office first-paint rules so the first
+  // screen does not wait for one more render-blocking stylesheet request.
+  const officeSheets = [DESIGN_TOKENS_FILE, 'pages.css', 'site-chrome.css', 'styles/blueprint.css'];
   const sheets = new Map();
-  for (const name of ['pages.css', 'site-chrome.css', 'styles/blueprint.css']) {
+  for (const name of officeSheets) {
     const file = path.resolve(distDir, name);
     if (fs.existsSync(file)) sheets.set(name, fs.readFileSync(file, 'utf8'));
   }
@@ -495,7 +498,7 @@ export function inlineOfficePageStyles() {
     throw new Error('office page is missing the first-paint marker');
   }
 
-  const css = minifyAsset(['pages.css', 'site-chrome.css', 'styles/blueprint.css']
+  const css = minifyAsset(officeSheets
     .map((name) => sheets.get(name))
     .filter(Boolean)
     .join('\n')
@@ -530,11 +533,11 @@ export function inlineOfficePageStyles() {
   for (const page of pages) {
     const links = [...page.html.matchAll(/<link\b[^>]*>/gi)]
       .map((match) => match[0])
-      .filter((tag) => /\brel="stylesheet"/i.test(tag) && /\bhref="\/(?:pages\.css|site-chrome\.css|styles\/blueprint\.css)/i.test(tag));
+      .filter((tag) => /\brel="stylesheet"/i.test(tag) && /\bhref="\/(?:styles\/design-tokens\.css|pages\.css|site-chrome\.css|styles\/blueprint\.css)/i.test(tag));
     if (!links.length) continue;
     let inserted = false;
     const next = page.html.replace(/<link\b[^>]*>/gi, (tag) => {
-      if (!/\brel="stylesheet"/i.test(tag) || !/\bhref="\/(?:pages\.css|site-chrome\.css|styles\/blueprint\.css)/i.test(tag)) return tag;
+      if (!/\brel="stylesheet"/i.test(tag) || !/\bhref="\/(?:styles\/design-tokens\.css|pages\.css|site-chrome\.css|styles\/blueprint\.css)/i.test(tag)) return tag;
       if (inserted) return '';
       inserted = true;
       return replacement + '\n    ';
@@ -555,8 +558,12 @@ export function inlineOfficePageStyles() {
 }
 
 export function inlineContentPageStyles() {
+  // Keep one canonical inline bundle for every content page. The small
+  // /check form sheet travels in that bundle too, so /check no longer waits
+  // for a render-blocking stylesheet after the shared rules have parsed.
+  const contentSheets = [DESIGN_TOKENS_FILE, 'pages.css', 'site-chrome.css', 'styles/blueprint.css', 'styles/bulk.css'];
   const sheets = new Map();
-  for (const name of [DESIGN_TOKENS_FILE, 'pages.css', 'site-chrome.css', 'styles/blueprint.css']) {
+  for (const name of contentSheets) {
     const file = path.resolve(distDir, name);
     if (fs.existsSync(file)) sheets.set(name, fs.readFileSync(file, 'utf8'));
   }
@@ -566,6 +573,13 @@ export function inlineContentPageStyles() {
     const href = (tag.match(/\bhref="([^"]+)"/i) || [])[1] || '';
     return sheets.get(href.split('?')[0].replace(/^\//, '')) || null;
   };
+  const canonicalCss = stripAssetVersion(minifyAsset(contentSheets
+    .map((name) => sheets.get(name))
+    .filter(Boolean)
+    .join('\n')
+    .replace(/\r\n?/g, '\n')
+    .replace(/\/\*[\s\S]*?\*\//g, '')
+    .replace(/\n[ \t]+/g, '\n'), 'css'));
   const isStylesheetLink = (tag) => /\brel="stylesheet"/i.test(tag) && sheetFor(tag);
 
   const targets = [];
@@ -603,10 +617,7 @@ export function inlineContentPageStyles() {
     // Line endings are normalised to LF because the browser parses the style
     // text that way; a Windows checkout would otherwise hash CRLF and the CSP
     // hash would not match.
-    const css = stripAssetVersion(minifyAsset(links.map(sheetFor).join('\n')
-      .replace(/\r\n?/g, '\n')
-      .replace(/\/\*[\s\S]*?\*\//g, '')
-      .replace(/\n[ \t]+/g, '\n'), 'css'));
+    const css = canonicalCss;
     if (canonical === null) canonical = css;
     if (css !== canonical) {
       throw new Error(`${path.basename(file)}: inlined styles differ from the other content pages, so the CSP hash would not match`);
