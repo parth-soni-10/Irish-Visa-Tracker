@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
+import * as cheerio from 'cheerio';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const DIST = path.join(ROOT, '.pages-dist');
@@ -91,12 +92,11 @@ test('every decorative icon in the built site uses the one 1.8 stroke width', ()
 test('every built page has one h1 and never skips a heading level', () => {
   assert.ok(fs.existsSync(DIST), 'run npm run build first');
   for (const file of walkHtml(DIST)) {
-    const html = fs.readFileSync(file, 'utf8')
-      .replace(/<script[\s\S]*?<\/script>/gi, '')
-      .replace(/<style[\s\S]*?<\/style>/gi, '');
-    const headings = [...html.matchAll(/<h([1-6])\b([^>]*)>/gi)]
-      .filter((match) => !/hidden|aria-hidden="true"/.test(match[2]))
-      .map((match) => Number(match[1]));
+    const $ = cheerio.load(fs.readFileSync(file, 'utf8'));
+    $('script, style, template').remove();
+    const headings = $('h1, h2, h3, h4, h5, h6').toArray()
+      .filter((element) => !('hidden' in element.attribs) && element.attribs['aria-hidden'] !== 'true')
+      .map((element) => Number(element.tagName.slice(1)));
     assert.equal(headings.filter((level) => level === 1).length, 1, `${path.relative(DIST, file)} has one h1`);
     for (let i = 1; i < headings.length; i += 1) {
       assert.ok(headings[i] - headings[i - 1] <= 1, `${path.relative(DIST, file)} skips from h${headings[i - 1]} to h${headings[i]}`);
