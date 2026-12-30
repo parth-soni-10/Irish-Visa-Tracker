@@ -4,7 +4,7 @@ import { createHash } from 'node:crypto';
 import { execSync } from 'child_process';
 import { decisionRowsFromFile } from '../../shared/office-decisions.js';
 import { writeFileIfChanged } from './write-json.mjs';
-import { splitCssForFirstPaint } from './css-split.mjs';
+import { splitCssForFirstPaint, splitHomeCssForFirstPaint } from './css-split.mjs';
 import { withInlineStyleHashes } from './csp-headers.mjs';
 import { cspModuleSource } from './csp-inline-styles.mjs';
 import { transformSync } from 'esbuild';
@@ -723,7 +723,10 @@ export function inlineIndexStyles() {
   // visa.html already has inline: a late duplicate of an identical rule is
   // harmless, and one shared file keeps the styles budget in bounds.
   const home = pages.find((page) => page.name === 'index.html') || pages[0];
-  const homeSplit = splitCssForFirstPaint(css, [paintDoc(home.html)]);
+  // The homepage keeps only the static first-screen shell inline. Hover/focus
+  // state rules, closed panels and surfaces the scripts render later move to
+  // the same late, hashed sheet. visa.html still keeps its whole shell inline.
+  const homeSplit = splitHomeCssForFirstPaint(css, [paintDoc(home.html)]);
   const visa = pages.find((page) => page.name === 'visa.html');
   const visaSplit = visa ? splitCssForFirstPaint(css, [visa.html]) : homeSplit;
   const extrasHash = createHash('sha256').update(homeSplit.deferred, 'utf8').digest('hex').slice(0, 10);
@@ -741,8 +744,14 @@ export function inlineIndexStyles() {
   for (const page of pages) {
     if (!linkPattern.test(page.html)) continue;
     const split = page.name === 'index.html' ? homeSplit : visaSplit;
+    // With JavaScript off the homepage cannot run index-loader.js, so link the
+    // late sheet through <noscript> and keep the below-fold/static fallback
+    // content styled. Browsers with JavaScript never request this copy.
+    const noscript = page.name === 'index.html'
+      ? `<noscript><link rel="stylesheet" href="/styles/${extrasName}"></noscript>`
+      : '';
     const withStyle = page.html
-      .replace(linkPattern, `<style>${split.critical}</style>`)
+      .replace(linkPattern, `<style>${split.critical}</style>${noscript}`)
       .replace(/<html\b([^>]*)>/i, `<html$1 data-late-css="/styles/${extrasName}">`);
     fs.writeFileSync(path.resolve(distDir, page.name), withStyle);
     hashes.push(inlineStyleHash(split.critical));
