@@ -125,7 +125,7 @@ test("freshness.json makes every date role explicit and keeps success separate f
       newDelhi.observation_note,
       new RegExp(`Tracker observed decisions dated through ${longDate(newDelhi.observed_data_through)}; these are not in the ${longDate(newDelhi.official_data_through)} official file\\.`),
     );
-    assert.doesNotMatch(newDelhi.summary, new RegExp(longDate(newDelhi.observed_data_through)));
+    assert.doesNotMatch(newDelhi.summary, new RegExp(`through ${longDate(newDelhi.observed_data_through)}`));
   }
   assert.equal(newDelhi.expected_rule.kind, "weekday");
   for (const office of freshness.offices) {

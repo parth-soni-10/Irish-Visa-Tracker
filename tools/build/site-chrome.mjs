@@ -117,12 +117,13 @@ export function stampInfo(assetsRoot = ROOT) {
   const long = parts.length === 3
     ? `${Number(parts[2])} ${MONTHS[Number(parts[1]) - 1]} ${parts[0]}` : '';
   const short = parts.length === 3
-    ? `${Number(parts[2])} ${MONTHS[Number(parts[1]) - 1].slice(0, 3)}` : '';
+    ? `${Number(parts[2])} ${MONTHS[Number(parts[1]) - 1]}` : '';
   let checkedLabel = '';
   const when = checked ? new Date(checked) : null;
   if (when && !Number.isNaN(when.getTime())) {
-    checkedLabel = when.toLocaleString('en-GB', {
-      day: 'numeric', month: 'short', year: 'numeric',
+    checkedLabel = when.toLocaleDateString('en-GB', {
+      day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC',
+    }) + ', ' + when.toLocaleTimeString('en-GB', {
       hour: '2-digit', minute: '2-digit', timeZone: 'UTC', hourCycle: 'h23',
     }) + ' UTC';
   }
@@ -246,8 +247,8 @@ function prefRows(indent) {
     `${indent}<div class="sitebar-pref-row">`,
     `${indent}  <span class="sitebar-pref-label">Theme</span>`,
     `${indent}  <button class="sitebar-pref-button" type="button" data-theme-toggle aria-pressed="false">`,
-    `${indent}    <svg class="sitebar-pref-icon sitebar-pref-icon-sun" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>`,
-    `${indent}    <svg class="sitebar-pref-icon sitebar-pref-icon-moon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" hidden><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>`,
+    `${indent}    <svg class="sitebar-pref-icon sitebar-pref-icon-sun" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>`,
+    `${indent}    <svg class="sitebar-pref-icon sitebar-pref-icon-moon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" hidden><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>`,
     `${indent}    <span data-theme-label>Light</span>`,
     `${indent}  </button>`,
     `${indent}</div>`,

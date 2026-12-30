@@ -150,7 +150,7 @@ export function searchWordingValues(manifest, freshness, route) {
 export function searcherWording({ route, rows, count, reportDate, checkedDate }) {
   const total = Number(count) || 0;
   const report = longDate(reportDate);
-  const checked = compactDate(checkedDate);
+  const checked = longDate(checkedDate);
   if (!SEARCHER_WORDING_PAGES[route]) throw new Error(`searcher-wording: unsupported route ${route}`);
   if (total <= 0 || !report || !checked) throw new Error(`searcher-wording: ${route} needs count, reportDate and checkedDate`);
   const countText = numberText(total);

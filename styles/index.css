@@ -2709,7 +2709,7 @@
 .office-directory-list li .office-pin { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .office-pin-note { color: var(--bp-muted); }
 @media (max-width: 760px) {
-  .office-directory-list li .office-pin { min-height: 36px; padding: var(--s52) 0; }
+  .office-directory-list li .office-pin { min-height: 44px; padding: var(--s52) 0; }
 }
 
 /* ===== Compact search-first tabs ===== */

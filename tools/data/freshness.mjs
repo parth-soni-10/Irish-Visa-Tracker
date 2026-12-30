@@ -48,7 +48,7 @@ function shortDate(value) {
   const match = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(value || ''));
   if (!match) return '';
   const date = new Date(Date.UTC(Number(match[1]), Number(match[2]) - 1, Number(match[3])));
-  return date.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
+  return date.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
 }
 
 export function checkedStamp(value) {
@@ -56,8 +56,9 @@ export function checkedStamp(value) {
   if (/^\d{4}-\d{2}-\d{2}$/.test(String(value))) return shortDate(value);
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return '';
-  return date.toLocaleString('en-GB', {
-    day: 'numeric', month: 'short', year: 'numeric',
+  return date.toLocaleDateString('en-GB', {
+    day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC',
+  }) + ', ' + date.toLocaleTimeString('en-GB', {
     hour: '2-digit', minute: '2-digit', timeZone: 'UTC', hourCycle: 'h23',
   }) + ' UTC';
 }
