@@ -124,7 +124,7 @@ test("build renders the study, schedule, press, embed and community pages from t
   assert.match(study, /"@graph":/);
   assert.match(study, /"@type": "Dataset"/);
   assert.doesNotMatch(study, /<style[\s>]/i);
-  assert.doesNotMatch(study, /<script(?![^>]*\bsrc=)(?![^>]*application\/ld\+json)/i);
+  assert.doesNotMatch(study, /<script(?![^>]*\bsrc=)(?![^>]*application\/(?:ld\+json|json))/i);
 
   const schedule = await readFile(path.join(dist, "when-are-visa-decisions-published.html"), "utf8");
   assert.match(schedule, /Expected next publication by office/);

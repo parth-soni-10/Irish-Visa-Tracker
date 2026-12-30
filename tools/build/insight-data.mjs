@@ -435,7 +435,7 @@ export function csv(rows) {
   return `${rows.map((row) => row.map(csvCell).join(',')).join('\n')}\n`;
 }
 
-export function shell({ route, title, description, body, jsonLd, markdown, robots }) {
+export function shell({ route, title, description, body, jsonLd, markdown, robots, scripts = '' }) {
   const page = PAGES.find((candidate) => candidate.route === route)
     || { route, current: route.startsWith('/reports') ? '/reports' : null, skip: 'content' };
   const ld = jsonLd
@@ -476,7 +476,7 @@ ${body}
   <!-- site-footer:end -->
   <script src="/scripts/time-mode.js" defer></script>
   <script src="/site-chrome.js" defer></script>
-</body>
+${scripts ? `${scripts}\n` : ''}</body>
 </html>
 `;
   return splice(html, page);

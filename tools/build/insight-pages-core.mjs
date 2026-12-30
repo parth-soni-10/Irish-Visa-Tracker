@@ -7,6 +7,7 @@ import { SITE, CONTENT_PAGES, canonicalFreshnessHTML, publicationDateCopy, offic
 import { fitDescription, fitTitle } from './serp-fit.mjs';
 import { aiAnswersBlock } from './ai-answers.mjs';
 import { dataPageDatasetNode, studyDatasetNode, todayDatasetNode } from './dataset-schema.mjs';
+import { buildStudyCharts } from './data-study-charts.mjs';
 
 export function studySeo(stats) {
   const decisions = Number(stats && stats.series && stats.series.decisions) || 0;
@@ -50,6 +51,26 @@ export function studyPage(data) {
     ? `Updated <time datetime="${esc(asOf)}">${esc(longDate(asOf))}</time> &bull; `
     : '';
   const closing = Array.isArray(data.meta.closureDates) ? data.meta.closureDates.slice() : [];
+  const charts = buildStudyCharts(data);
+  const chartPayload = JSON.stringify(charts).replace(/</g, '\\u003c');
+  const dublinBlocked = charts.blocked.find((office) => office.slug === 'dublin') || charts.blocked[0] || null;
+  const blockedChartNote = dublinBlocked
+    ? `${esc(dublinBlocked.name)} uses its last stored snapshot dated ${esc(longDate(dublinBlocked.reportDate))} (${num(dublinBlocked.decisions)} decisions) because its source is blocked with ${esc(dublinBlocked.blockedReason)}.`
+    : '';
+  const blockedCallout = charts.blocked.length
+    ? `<div class="callout study-blocked-note" data-study-blocked>\n        ${charts.blocked.map((office) => `<p><strong>${esc(office.name)}'s source is blocked with ${esc(office.blockedReason)}.</strong> Last stored snapshot dated ${esc(longDate(office.reportDate))}: ${num(office.decisions)} decisions, ${num(office.approved)} approved, ${num(office.refused)} refused (${pct(office.approved, office.decisions)} approval share). It is not plotted over time because its source cannot be read; newer official data may exist.</p>`).join('\n        ')}\n      </div>`
+    : '';
+  const comparisonRows = charts.offices.map((office) => `<tr data-study-office="${esc(office.slug)}">
+          <th scope="row"><a href="${office.route}">${esc(office.name)}</a></th>
+          <td>${esc(office.basis)}</td>
+          <td>${office.reportDate ? `<time datetime="${esc(office.reportDate)}">${esc(longDate(office.reportDate))}</time>` : '—'}</td>
+          <td>${office.lastSuccessAt ? timeHTML(office.lastSuccessAt) : '—'}</td>
+          <td>${office.blocked ? `<span class="status-pill is-error">${esc(office.statusLabel)}</span>` : esc(office.statusLabel)}</td>
+          <td>${num(office.decisions)}</td>
+          <td>${num(office.approved)}</td>
+          <td>${num(office.refused)}</td>
+          <td>${office.approvalShare == null ? '—' : `${office.approvalShare.toFixed(1)}%`}</td>
+        </tr>`).join('\n        ');
 
   const rateRows = data.offices
     .filter((office) => Number(office.decisions) > 0)
@@ -103,6 +124,45 @@ export function studyPage(data) {
     <p class="small-note author-line">By <a href="/about">Parth Soni</a> in Dublin. Independent and unofficial: not an Irish government or visa service page.</p>
 
     <p class="small-note">This study uses the same six-office files as the tracker. For the live New Delhi count and checked time, see <a href="/status">Data status</a>; to query the underlying rows, use <a href="/visa?tab=history">History</a>.</p>
+
+    <section id="office-comparison">
+      <h2>Six-office comparison</h2>
+      <p>This comparison puts the latest stored file from all six offices side by side, using the same manifest, freshness and archived-report files as the rest of this page. The approval share is approved published rows divided by all decided rows in that office's latest stored file. It describes the file, not the applicant, and is not an approval rate.</p>
+      ${blockedCallout}
+      <div class="table-wrap" role="region" aria-label="Six-office comparison" tabindex="0">
+        <table class="office-table">
+          <caption>Newest report date, last successful check, decisions and approval share by office</caption>
+          <thead><tr><th scope="col">Office</th><th scope="col">Report basis</th><th scope="col">Newest report date</th><th scope="col">Last successful check</th><th scope="col">Status</th><th scope="col">Decisions</th><th scope="col">Approved</th><th scope="col">Refused</th><th scope="col">Approval share</th></tr></thead>
+          <tbody>
+        ${comparisonRows}
+          </tbody>
+        </table>
+      </div>
+      <p class="small-note">The newest report date is the date printed on each office's latest stored file. The last successful check is the latest time the tracker could read that office's source. Approval share is a share of published rows, not an approval rate, and it does not control for visa category, nationality or application date.</p>
+      <div class="study-charts">
+        <figure class="study-chart-figure">
+          <figcaption>Decisions per office — latest stored official file</figcaption>
+          <div class="study-chart-frame"><canvas id="study-chart-decisions" role="img" aria-label="Bar chart of decisions in the latest stored official file for all six offices. ${dublinBlocked ? `Dublin uses its last stored snapshot dated ${esc(longDate(dublinBlocked.reportDate))}.` : ''}">Decisions per office chart. The exact values are in the comparison table above.</canvas></div>
+          <p class="small-note">${blockedChartNote}</p>
+        </figure>
+        <figure class="study-chart-figure">
+          <figcaption>Approved and refused decisions per office — latest stored official file</figcaption>
+          <div class="study-chart-frame"><canvas id="study-chart-outcomes" role="img" aria-label="Stacked bar chart of approved and refused decisions in the latest stored official file for all six offices.">Approved and refused decisions per office chart. The exact values are in the comparison table above.</canvas></div>
+          <p class="small-note">${blockedChartNote}</p>
+        </figure>
+        <figure class="study-chart-figure">
+          <figcaption>Approval share of published rows by office — not an approval rate</figcaption>
+          <div class="study-chart-frame"><canvas id="study-chart-approval-share" role="img" aria-label="Bar chart of approval share of published rows for all six offices. This is not an approval rate.">Approval share by office chart. The exact values are in the comparison table above.</canvas></div>
+          <p class="small-note">${blockedChartNote} Approval share is approved published rows divided by all decided rows in the latest stored file, not the chance that any application will be approved.</p>
+        </figure>
+        <figure class="study-chart-figure">
+          <figcaption>Decisions over time per office — archived official reports (log scale)</figcaption>
+          <div class="study-chart-frame"><canvas id="study-chart-history" role="img" aria-label="Line chart of decisions in archived official reports over time for New Delhi, Beijing, Abu Dhabi, Abuja and Ankara. Dublin is not plotted because its source is blocked with HTTP 403.">Decisions over time per office chart. Each point is an archived official report date.</canvas></div>
+          <p class="small-note">Each point is one archived official report date from the report archive. New Delhi publishes a cumulative file and Beijing publishes cumulative snapshots, so a point is the size of that file or snapshot. Abu Dhabi, Abuja and Ankara publish period reports, so a point is the decisions in that report. ${dublinBlocked ? `${esc(dublinBlocked.name)} is not plotted because its source is blocked with ${esc(dublinBlocked.blockedReason)}; its last stored values are shown above.` : ''} The log scale keeps the wide range of file sizes and period reports readable; read exact values in the table above.</p>
+        </figure>
+      </div>
+      <script type="application/json" id="study-chart-data">${chartPayload}</script>
+    </section>
 
     <section>
       <h2>Approval rates by office</h2>
@@ -216,6 +276,7 @@ export function studyPage(data) {
         studyDatasetNode(data.manifest),
       ],
     },
+    scripts: `  <script src="/scripts/chartjs-4.6.4.min.js" defer></script>\n  <script src="/scripts/data-study-charts.js" defer></script>`,
   });
 }
 
