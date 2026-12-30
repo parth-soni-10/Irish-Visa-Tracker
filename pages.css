@@ -40,12 +40,12 @@ html[data-theme="dark"] {
   --ink-muted: var(--c220);
   --surface: var(--c212);
   --raised: var(--c213);
-  --hover: var(--c215);
+  --hover: var(--c25);
   --border: var(--c216);
   --border-strong: var(--c217);
   --green: var(--c225);
   --green-deep: var(--c226);
-  --green-deeper: var(--c227);
+  --green-deeper: var(--c225);
   --green-soft: var(--c228);
   --surface-raised: var(--raised);
 }
@@ -1809,12 +1809,12 @@ html[data-theme="dark"] {
   --ink-muted: var(--c220);
   --surface: var(--c212);
   --raised: var(--c213);
-  --hover: var(--c215);
+  --hover: var(--c25);
   --border: var(--c216);
   --border-strong: var(--c217);
   --green: var(--c225);
   --green-deep: var(--c226);
-  --green-deeper: var(--c227);
+  --green-deeper: var(--c225);
   --green-soft: var(--c228);
   --surface-raised: var(--raised);
 }

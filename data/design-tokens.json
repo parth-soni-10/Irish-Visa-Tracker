@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-30T17:59:46.300Z",
+  "generated_at": "2026-12-30T18:12:31.866Z",
   "files": [
     {
       "file": "pages.css",
@@ -226,7 +226,7 @@
       },
       {
         "file": "styles/blueprint.css",
-        "value": "var(--c235)"
+        "value": "var(--c234)"
       }
     ],
     "--bp-approved": [
@@ -282,7 +282,7 @@
       },
       {
         "file": "styles/blueprint.css",
-        "value": "var(--c237)"
+        "value": "var(--c218)"
       }
     ],
     "--bp-cover-muted": [
@@ -292,7 +292,7 @@
       },
       {
         "file": "styles/blueprint.css",
-        "value": "var(--c238)"
+        "value": "var(--c72)"
       }
     ],
     "--bp-cover-pad": [
@@ -358,7 +358,7 @@
       },
       {
         "file": "styles/blueprint.css",
-        "value": "var(--c236)"
+        "value": "var(--c213)"
       }
     ],
     "--bp-form-rule": [
@@ -606,7 +606,7 @@
       },
       {
         "file": "styles/blueprint.css",
-        "value": "var(--c215)"
+        "value": "var(--c25)"
       }
     ],
     "--green": [
@@ -700,11 +700,11 @@
       },
       {
         "file": "pages.css",
-        "value": "var(--c227)"
+        "value": "var(--c225)"
       },
       {
         "file": "pages.css",
-        "value": "var(--c227)"
+        "value": "var(--c225)"
       },
       {
         "file": "styles/blueprint.css",
@@ -754,7 +754,7 @@
       },
       {
         "file": "styles/index.css",
-        "value": "var(--c227)"
+        "value": "var(--c225)"
       },
       {
         "file": "styles/index.css",
@@ -762,7 +762,7 @@
       },
       {
         "file": "styles/index.css",
-        "value": "var(--c227)"
+        "value": "var(--c225)"
       }
     ],
     "--green-soft": [
@@ -844,11 +844,11 @@
       },
       {
         "file": "pages.css",
-        "value": "var(--c215)"
+        "value": "var(--c25)"
       },
       {
         "file": "pages.css",
-        "value": "var(--c215)"
+        "value": "var(--c25)"
       },
       {
         "file": "styles/blueprint.css",
@@ -1184,11 +1184,11 @@
       },
       {
         "file": "site-chrome.css",
-        "value": "var(--c215)"
+        "value": "var(--c25)"
       },
       {
         "file": "site-chrome.css",
-        "value": "var(--c215)"
+        "value": "var(--c25)"
       }
     ],
     "--sc-ink": [
@@ -1212,11 +1212,11 @@
       },
       {
         "file": "site-chrome.css",
-        "value": "var(--c223)"
+        "value": "var(--c219)"
       },
       {
         "file": "site-chrome.css",
-        "value": "var(--c223)"
+        "value": "var(--c219)"
       }
     ],
     "--sc-muted": [
@@ -1226,11 +1226,11 @@
       },
       {
         "file": "site-chrome.css",
-        "value": "var(--c224)"
+        "value": "var(--c220)"
       },
       {
         "file": "site-chrome.css",
-        "value": "var(--c224)"
+        "value": "var(--c220)"
       }
     ],
     "--sc-raised": [
@@ -1324,7 +1324,7 @@
       },
       {
         "file": "styles/index.css",
-        "value": "var(--c215)"
+        "value": "var(--c25)"
       },
       {
         "file": "styles/index.css",
@@ -1332,7 +1332,7 @@
       },
       {
         "file": "styles/index.css",
-        "value": "var(--c215)"
+        "value": "var(--c25)"
       }
     ],
     "--surface-raised": [

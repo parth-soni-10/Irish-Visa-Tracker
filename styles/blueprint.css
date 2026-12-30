@@ -123,7 +123,7 @@ html[data-theme='dark'] {
   --bp-paper: var(--c212);
   --bp-paper-2: var(--c213);
   --bp-paper-3: var(--c214);
-  --bp-wash: var(--c215);
+  --bp-wash: var(--c25);
   --bp-ink: var(--c218);
   --bp-ink-soft: var(--c219);
   --bp-muted: var(--c220);
@@ -131,13 +131,13 @@ html[data-theme='dark'] {
   --bp-rule-2: var(--c217);
   --bp-cover: var(--c3);
   --bp-cover-2: var(--c2);
-  --bp-cover-ink: var(--c237);
-  --bp-cover-muted: var(--c238);
+  --bp-cover-ink: var(--c218);
+  --bp-cover-muted: var(--c72);
   --bp-cover-rule: var(--c150);
   --bp-cover-rule-2: var(--c152);
   --bp-accent: var(--c234);
-  --bp-accent-2: var(--c235);
-  --bp-form: var(--c236);
+  --bp-accent-2: var(--c234);
+  --bp-form: var(--c213);
   --bp-form-rule: var(--c216);
   --bp-approved: var(--c225);
   --bp-approved-soft: var(--c228);

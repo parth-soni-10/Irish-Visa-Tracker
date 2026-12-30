@@ -27,11 +27,11 @@
    before the JavaScript theme controller runs. */
 html[data-theme="dark"] {
   --sc-ink: var(--c222);
-  --sc-ink-soft: var(--c223);
-  --sc-muted: var(--c224);
+  --sc-ink-soft: var(--c219);
+  --sc-muted: var(--c220);
   --sc-surface: var(--c221);
   --sc-raised: var(--c213);
-  --sc-hover: var(--c215);
+  --sc-hover: var(--c25);
   --sc-border: var(--c216);
   --sc-accent: var(--c222);
   color-scheme: dark;
@@ -40,11 +40,11 @@ html[data-theme="dark"] {
 @media (prefers-color-scheme: dark) {
   html:not([data-theme="light"]) {
     --sc-ink: var(--c222);
-    --sc-ink-soft: var(--c223);
-    --sc-muted: var(--c224);
+    --sc-ink-soft: var(--c219);
+    --sc-muted: var(--c220);
     --sc-surface: var(--c221);
     --sc-raised: var(--c213);
-    --sc-hover: var(--c215);
+    --sc-hover: var(--c25);
     --sc-border: var(--c216);
     --sc-accent: var(--c222);
     color-scheme: dark;
