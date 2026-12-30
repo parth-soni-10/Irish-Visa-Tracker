@@ -347,6 +347,12 @@ html[data-theme="dark"] .skip-link {
 .sitebar-pref-button:focus-visible { outline: var(--b3) solid var(--sc-accent); outline-offset: var(--s33); }
 .sitebar-pref-row[hidden] { display: none; }
 
+/* Keep the extra India landing link off the tight tablet-width nav row; the
+   mobile menu still carries it until there is room on the desktop row. */
+@media (min-width: 961px) and (max-width: 1180px) {
+  .sitebar-nav > a[href="/india-visa-decisions"] { display: none; }
+}
+
 /* Below the desktop width the brand and the links no longer fit on one line:
    the navigation becomes its own scrollable row. */
 @media (max-width: 960px) {

@@ -87,6 +87,12 @@ test('the five country pages say no count by nationality and keep the office fig
       assert.match(description, /Abuja office/, page.file);
       assert.ok(description.includes(`${decisions} in the ${date} file`), page.file);
       assert.match(description, /Checked \d{1,2} [A-Z][a-z]{2} \d{4}\./, page.file);
+    } else if (page.file === 'india-visa-decisions.html') {
+      assert.match(title, /^Ireland visa decisions India: /, page.file);
+      assert.match(description, /^Ireland visa decision India list: /, page.file);
+      assert.match(description, /No count by nationality\./, page.file);
+      assert.match(description, /Not an India count\./, page.file);
+      assert.ok(description.includes(`${decisions} ${page.officeName} office decisions, ${date}.`), page.file);
     } else {
       assert.match(description, /No count by nationality\./, page.file);
       assert.ok(description.includes(`${page.country} uses the ${page.officeName} office:`), page.file);
