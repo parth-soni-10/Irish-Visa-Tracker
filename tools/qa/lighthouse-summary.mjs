@@ -2,9 +2,10 @@
 /**
  * Turn Lighthouse CI results into one Markdown table.
  *
- * The page-speed workflow collects four runs into `.lighthouseci/<profile>/`:
+ * The page-speed workflow collects five runs into `.lighthouseci/<profile>/`:
  *
  *   phone    the six office pages, performance only, two samples (best shown)
+ *   content  /check, /data-study and one daily page, two samples (median shown)
  *   home     the home page, performance only, three samples (median shown)
  *   quality  all seven pages, accessibility/best-practices/SEO only
  *   desktop  the home page, performance only
@@ -43,14 +44,18 @@ const PAGES = new Map([
   ['/abu-dhabi-visa-decisions.html', 'Abu Dhabi'],
   ['/abuja-visa-decisions.html', 'Abuja'],
   ['/ankara-visa-decisions.html', 'Ankara'],
+  ['/check.html', 'Check'],
+  ['/data-study.html', 'Data study'],
+  ['/decisions/2026-12-22.html', 'Daily 22 Dec'],
 ]);
 
-const RANK = ['Home', 'New Delhi', 'Beijing', 'Dublin', 'Abu Dhabi', 'Abuja', 'Ankara'];
+const RANK = ['Home', 'New Delhi', 'Beijing', 'Dublin', 'Abu Dhabi', 'Abuja', 'Ankara', 'Check', 'Data study', 'Daily 22 Dec'];
 
 const PROFILES = {
   // Office pages and the home page are one table but two steps: the office
   // pages run twice and the home page three times.
   office: { dirs: ['phone'], formFactor: 'mobile', categories: ['performance'], aggregation: 'best' },
+  content: { dirs: ['content'], formFactor: 'mobile', categories: ['performance'], aggregation: 'median' },
   home: { dirs: ['home'], formFactor: 'mobile', categories: ['performance'], aggregation: 'median' },
   quality: { dirs: ['quality'], formFactor: 'mobile', categories: ['accessibility', 'best-practices', 'seo'], aggregation: 'median' },
   desktop: { dirs: ['desktop'], formFactor: 'desktop', categories: ['performance'], aggregation: 'median' },
@@ -182,6 +187,7 @@ function shift(value) {
 }
 
 const office = pageStats(readRuns(PROFILES.office), PROFILES.office.aggregation);
+const content = pageStats(readRuns(PROFILES.content), PROFILES.content.aggregation);
 const home = pageStats(readRuns(PROFILES.home), PROFILES.home.aggregation);
 const quality = pageStats(readRuns(PROFILES.quality), PROFILES.quality.aggregation);
 const desktop = pageStats(readRuns(PROFILES.desktop), PROFILES.desktop.aggregation);
@@ -203,6 +209,20 @@ if (phone.size) {
     sections.push(`| ${name} | ${number(row.performance)} | ${number(graded.accessibility)} | ` +
       `${number(graded.bestPractices)} | ${number(graded.seo)} | ${seconds(row.lcp)} | ` +
       `${seconds(row.tbt)} | ${shift(row.cls)} |`);
+  }
+  sections.push('');
+}
+
+if (content.size) {
+  sections.push(
+    '**Phone content pages (median of two runs)**',
+    '',
+    '| Page | Performance | LCP | TBT | CLS |',
+    '| --- | ---: | ---: | ---: | ---: |',
+  );
+  for (const name of order(content.keys())) {
+    const row = content.get(name);
+    sections.push(`| ${name} | ${number(row.performance)} | ${seconds(row.lcp)} | ${seconds(row.tbt)} | ${shift(row.cls)} |`);
   }
   sections.push('');
 }

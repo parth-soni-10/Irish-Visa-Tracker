@@ -20,7 +20,11 @@ test('office pages inline only the first-screen CSS and defer the rest', () => {
     assert.ok(bytes < 150 * 1024, `${file} is ${(bytes / 1024).toFixed(1)} KiB`);
     const style = html.match(/<style>([\s\S]*?)<\/style>/);
     assert.ok(style, `${file} has no inline first-paint style`);
-    assert.ok(Buffer.byteLength(style[1]) < 70 * 1024, `${file} inline style is too large`);
+    // Design tokens are inlined with the critical rules to remove the last
+    // render-blocking stylesheet request (Lighthouse saved 90-150 ms).
+    assert.ok(Buffer.byteLength(style[1]) < 86 * 1024, `${file} inline style is too large`);
+    assert.ok(!/<link[^>]+rel="stylesheet"[^>]+href="\/styles\/design-tokens\.css/i.test(html), `${file} still has a render-blocking design-tokens link`);
+    assert.match(style[1], /html\[data-theme=dark\]/, `${file} inline style lost the dark theme tokens`);
     assert.match(html, /data-late-css="\/styles\/office-extras-[a-f0-9]+\.css"/);
     assert.match(html, /<noscript><link rel="stylesheet" href="\/styles\/office-extras-[a-f0-9]+\.css"><\/noscript>/);
     assert.match(html, /<script src="\/scripts\/(?:office-deferred|site-bundle)\.js(?:\?[^" ]*)?"[^>]*><\/script>/);
