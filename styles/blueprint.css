@@ -2264,6 +2264,15 @@ main.wrap .office-table tbody tr:nth-child(even) > * { background: var(--bp-pape
 #visa-dash .bp-home-cover .landing-freshness.is-warn {
   color: var(--bp-cover-muted);
 }
+#visa-dash .bp-home-cover .home-top-freshness {
+  max-width: 65ch;
+  margin: var(--s23) 0 0;
+  color: var(--bp-cover-muted);
+  font-family: var(--bp-font-mono);
+  font-size: var(--t27);
+  line-height: 1.6;
+  font-variant-numeric: tabular-nums;
+}
 
 /* The three tracker entries become one register, with the visa lead block
    carrying the only solid surface in the paper section. */

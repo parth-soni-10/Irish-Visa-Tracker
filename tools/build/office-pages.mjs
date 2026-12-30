@@ -20,7 +20,7 @@ import { scopeTableHeaders } from './html-tables.mjs';
 import { officeDatePickerHtml } from './office-dates.mjs';
 
 import { SITE_ORIGIN } from './site-config.mjs';
-import { longDate, SNAPSHOT_OFFICES } from '../data/freshness.mjs';
+import { longDate, SNAPSHOT_OFFICES, officeTopFreshness } from '../data/freshness.mjs';
 import { OFFICE_SEO, officeTitle, officeDescription } from './office-seo.mjs';
 import { refusalFigure } from './office-refusal.mjs';
 import { officeWaitingStateHTML } from './freshness-ui.mjs';
@@ -466,6 +466,9 @@ function hydrateOffice(office) {
     overdue: Boolean(freshness.overdue),
     sourceUrl: office.sourceUrl,
   });
+  // Keep the checked-in page stable on any calendar day; the build injects the
+  // live "Updated today" wording against the site's time zone before serving.
+  fallback.topFreshness = officeTopFreshness(freshness, new Date(), { allowToday: false });
   office.fallback = fallback;
   office.sourceFile = embassy.source_file;
 }
@@ -944,6 +947,7 @@ ${schemaFor(office)}
     <h1>${office.h1}</h1>
     <p class="page-subhead"><span data-office="refusal-line">${esc(refusalFor(office).line)}</span> ${office.subhead}.</p>
     <p class="page-meta">Independent and unofficial &bull; Not immigration advice &bull; By <a href="/about">Parth Soni</a> &bull; Last reviewed: <time datetime="${reviewedDate(office.route)}">${longDate(reviewedDate(office.route))}</time></p>
+    <p class="office-top-freshness" data-office-top-freshness="${office.slug}" data-top-date="${office.fallback.latest}">${esc(office.fallback.topFreshness)}</p>
 
     ${refusalBlock(office)}
 

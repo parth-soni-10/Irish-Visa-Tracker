@@ -430,6 +430,15 @@ button.small-note {
 }
 .office-search-row .btn { flex: 0 0 auto; min-height: 44px; }
 .office-search .small-note { margin: var(--s62) 0 0; }
+.office-top-freshness {
+  max-width: 82ch;
+  margin: var(--s18) 0 0;
+  color: var(--ink-muted);
+  font-family: var(--mono);
+  font-size: var(--t29);
+  line-height: 1.55;
+  font-variant-numeric: tabular-nums;
+}
 .office-freshness {
   display: flex;
   flex-wrap: wrap;

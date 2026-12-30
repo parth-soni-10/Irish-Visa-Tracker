@@ -38,10 +38,10 @@ import { SITE_ORIGIN } from './site-config.mjs';
 import { OFFICE_SLUGS } from '../../shared/offices.js';
 import { outDir, assetsRootDir, distDir, assetsToCopy, dirsToCopy } from './deploy-config.mjs';
 import { copyFile, copyDir, rewriteSiteOrigin, withSafeAreaViewport, enableSafeAreaViewport, addAsyncImageDecoding, buildCommit, bundleIndexAssets, bundleContentPageScripts, minifySharedStylesheets, injectDesignTokenStylesheet, writeInlineStyleHashes, allowInlineStylesInHeaders, writeOfficeRecentDecisions, inlineOfficePageStyles, inlineContentPageStyles, inlineIndexStyles } from './deploy-assets.mjs';
-import { injectLiveSummary, newestPublicationLine, injectNewestPublicationLine, staticFreshnessBannerHTML, injectStaticFreshness, injectHomepageSeo } from './deploy-inject-base.mjs';
+import { injectLiveSummary, newestPublicationLine, injectNewestPublicationLine, staticFreshnessBannerHTML, injectStaticFreshness, injectHomepageSeo, injectTopFreshness } from './deploy-inject-base.mjs';
 import { injectOfficePages, injectHomeLatestReports, injectHomeOfficeCards, injectProcessingFallbacks, injectSocialImageAlt, injectLatestReports, statusFreshnessBlocks, injectOfficeFreshness, writeContentDatesModule, injectDailyToday } from './deploy-inject.mjs';
 export { withSafeAreaViewport } from './deploy-assets.mjs';
-export { injectHomepageSeo, injectLiveSummary, injectNewestPublicationLine, injectStaticFreshness, newestPublicationLine, staticFreshnessBannerHTML } from './deploy-inject-base.mjs';
+export { injectHomepageSeo, injectLiveSummary, injectNewestPublicationLine, injectStaticFreshness, injectTopFreshness, newestPublicationLine, staticFreshnessBannerHTML } from './deploy-inject-base.mjs';
 export { injectDailyToday, injectHomeLatestReports, injectHomeOfficeCards, injectProcessingFallbacks, injectLatestReports, injectOfficeFreshness, injectOfficePages, statusFreshnessBlocks } from './deploy-inject.mjs';
 export { injectSearcherWording } from './searcher-wording.mjs';
 
@@ -165,6 +165,7 @@ async function main() {
   injectLiveSummary();
   injectOfficePages({ assetsRootDir, distDir });
   injectOfficeFreshness();
+  injectTopFreshness();
   const statusQuality = injectStatusQuality({ assetsRootDir, distDir });
   console.log(`Status quality blocks: ${statusQuality.written ? 'injected' : `skipped (${statusQuality.reason})`}.`);
   injectLatestReports();

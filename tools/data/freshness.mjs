@@ -63,6 +63,21 @@ export function checkedStamp(value) {
   }) + ' UTC';
 }
 
+export const SITE_TIME_ZONE = 'Europe/Dublin';
+
+/** Today's date in the site's own time zone, not the build host's zone. */
+export function siteToday(now = new Date()) {
+  const date = now instanceof Date ? now : new Date(now);
+  if (Number.isNaN(date.getTime())) return '';
+  try {
+    return new Intl.DateTimeFormat('en-CA', {
+      timeZone: SITE_TIME_ZONE, year: 'numeric', month: '2-digit', day: '2-digit',
+    }).format(date);
+  } catch {
+    return date.toISOString().slice(0, 10);
+  }
+}
+
 function readJson(file) {
   try {
     return JSON.parse(fs.readFileSync(file, 'utf8'));
@@ -218,6 +233,87 @@ export function blockedSourceSentence(note) {
     ? (forbidden ? 'an HTTP 403 Cloudflare challenge' : 'a Cloudflare challenge')
     : 'an HTTP 403 block';
   return `The official site blocked automated checks with ${how}.`;
+}
+
+function unavailableTopSentence(office) {
+  const name = office.name || office.slug || 'This office';
+  const checked = checkedStamp(office.last_success_at || office.checked_at);
+  const report = longDate(office.report_date);
+  const blocked = blockedSourceSentence(office.note);
+  let text = `${name} source unavailable at the last check.`;
+  if (blocked) text += ` ${blocked}`;
+  if (report) text += ` Latest stored list: ${report}.`;
+  if (checked) text += ` Last successful check: ${checked}.`;
+  return `${text} Newer official data may exist.`;
+}
+
+function officesFromFreshness(input) {
+  if (!input) return [];
+  if (Array.isArray(input)) return input;
+  if (Array.isArray(input.offices)) return input.offices;
+  if (input.bySlug && typeof input.bySlug === 'object') return Object.values(input.bySlug);
+  if (input.report_date || input.slug) return [input];
+  return [];
+}
+
+/**
+ * Plain top-of-page wording for one office. It is driven only by the stored
+ * report date and last successful check. "Updated today" is used only when the
+ * report date equals today in Europe/Dublin and the source is available.
+ */
+export function officeTopFreshness(office, now = new Date(), { allowToday = true } = {}) {
+  office = office || {};
+  if (String(office.status || 'official') === 'error') return unavailableTopSentence(office);
+  const reportDate = String(office.report_date || '').slice(0, 10);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(reportDate)) return '';
+  const today = allowToday ? siteToday(now) : '';
+  const lead = today && reportDate === today
+    ? `Updated today: latest official list dated ${longDate(reportDate)}.`
+    : `Latest official list: ${longDate(reportDate)}.`;
+  const checked = checkedStamp(office.last_success_at || office.checked_at);
+  return `${lead}${checked ? ` Last checked: ${checked}.` : ''}`;
+}
+
+/** The newest report date shown at the top of the home page. */
+export function homeTopFreshnessDate(freshness) {
+  const dated = officesFromFreshness(freshness).filter(
+    (office) => /^\d{4}-\d{2}-\d{2}$/.test(String(office && office.report_date || '').slice(0, 10)),
+  );
+  const available = dated.filter((office) => String(office.status || 'official') !== 'error');
+  const pool = available.length ? available : dated;
+  return pool.map((office) => String(office.report_date).slice(0, 10)).sort().slice(-1)[0] || '';
+}
+
+/**
+ * Plain top-of-homepage wording for the newest available official list. Any
+ * unavailable source is named plainly after the dates, never hidden behind a
+ * fresh-sounding claim.
+ */
+export function homeTopFreshness(freshness, now = new Date()) {
+  const dated = officesFromFreshness(freshness).filter(
+    (office) => /^\d{4}-\d{2}-\d{2}$/.test(String(office && office.report_date || '').slice(0, 10)),
+  );
+  const available = dated.filter((office) => String(office.status || 'official') !== 'error');
+  const pool = available.length ? available : dated;
+  if (!pool.length) return '';
+  const latest = homeTopFreshnessDate(freshness);
+  const newest = pool.filter((office) => String(office.report_date).slice(0, 10) === latest);
+  const names = newest.map((office) => office.name || office.slug).filter(Boolean).join(', ');
+  const today = siteToday(now);
+  const lead = (available.length && latest === today
+    ? 'Updated today: latest official list dated '
+    : 'Latest official list: ') +
+    longDate(latest) + (names ? ` (${names})` : '') + '.';
+  const checkedValues = newest
+    .map((office) => office.last_success_at || office.checked_at)
+    .filter(Boolean)
+    .sort();
+  const checked = checkedValues.length ? checkedStamp(checkedValues[checkedValues.length - 1]) : '';
+  let text = `${lead}${checked ? ` Last checked: ${checked}.` : ''}`;
+  for (const office of dated.filter((item) => String(item.status || 'official') === 'error')) {
+    text += ` ${unavailableTopSentence(office)}`;
+  }
+  return text;
 }
 
 function freshnessWarning(office) {
