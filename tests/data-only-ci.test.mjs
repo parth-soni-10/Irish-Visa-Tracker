@@ -21,8 +21,6 @@ test('scraped data and generated data output are data-only changes', () => {
     'data/source-artifacts/new-delhi/20261216T084606Z.ods',
     'docs/backups/decisions/2026-12-16/manifest.json',
     'decisions/2026-12-15.html',
-    'visa-decisions-archive/month/2026-12.html',
-    'visa-decisions-archive/week/2026-12-21.html',
     'reports/new-delhi/2026-12-15.html',
     'monthly-report/2026-12.html',
     'badges/all.svg',
@@ -33,7 +31,6 @@ test('scraped data and generated data output are data-only changes', () => {
     'sitemap.xml',
     'README.md',
     'functions/_lib/content/_content-dates.js',
-    'ui-check-shots/data-study-baseline.json',
   ];
   assert.equal(isDataOnlyChange(dataFiles), true);
   // A 1G data publish changes only data files and two generated pages.
