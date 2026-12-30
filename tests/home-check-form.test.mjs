@@ -68,7 +68,7 @@ test("the home page serves the same check form field, label and hint as /check",
     assert.ok(html.includes(checkHint.trim()), `${name}: check hint text is missing`);
     assert.match(html, /<h2 class="home-check-heading">Check an Irish visa application decision<\/h2>/, `${name}: check heading`);
     assert.match(html, /<a href="\/check">Open the full check page<\/a>/, `${name}: full check page link`);
-    assert.match(form, /<button[^>]*type="submit"[^>]*>Check<\/button>/, `${name}: check submit button`);
+    assert.match(form, /<button[^>]*type="submit"[^>]*>Check published decision<\/button>/, `${name}: check submit button`);
     assert.equal((html.match(/<form[^>]*action="\/check"/g) || []).length, 1, `${name}: one home check form`);
     assert.doesNotMatch(html, /id="landing-search"|id="landing-q"|id="landing-office"|class="[^"]*landing-search-options/, `${name}: old number-only home search remains`);
   }

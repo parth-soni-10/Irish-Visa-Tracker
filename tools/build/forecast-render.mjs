@@ -175,6 +175,7 @@ export function forecastScoreboardBody({ ledger, backtest }) {
 
   return `    <h1>Irish visa publication forecast scoreboard</h1>
     <p class="page-meta">Forecasts written after the latest stored list on ${dateCell(asOf)} &bull; Not a guarantee &bull; Independent and unofficial</p>
+    <p class="office-actions"><a class="btn primary" href="/visa?tab=search">Check a published decision</a> <a class="btn" href="/when-are-visa-decisions-published">Publication schedule</a></p>
 
     <p class="page-lede">For each of the six Irish visa offices, this page writes down a forecast for the next expected list date and a likely range of decisions before the next list drops. When a real list arrives it records a date hit or miss and whether the count landed in the range. A walk-forward backtest against past stored lists shows accuracy week by week.</p>
 

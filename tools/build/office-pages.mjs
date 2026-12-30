@@ -49,7 +49,6 @@ const OFFICE_CONTENT = [
     description: OFFICE_SEO['new-delhi'].description,
     h1: 'Ireland visa decision New Delhi and Ireland visa decisions Delhi',
     subhead: 'Ireland visa decisions for India, Bangladesh, Nepal and Sri Lanka',
-    kicker: 'New Delhi visa office',
     latestLabel: 'Latest official file',
     latestNote: 'Report date',
     fallback: {},
@@ -112,7 +111,6 @@ const OFFICE_CONTENT = [
     description: OFFICE_SEO.beijing.description,
     h1: 'Beijing Irish visa decisions',
     subhead: 'Ireland visa decisions for China, Hong Kong, Macau and Mongolia',
-    kicker: 'Beijing visa office',
     latestLabel: 'Latest snapshot',
     latestNote: 'Snapshot date',
     fallback: {},
@@ -157,7 +155,6 @@ const OFFICE_CONTENT = [
     description: OFFICE_SEO['abu-dhabi'].description,
     h1: 'Abu Dhabi Irish visa decisions',
     subhead: 'Ireland visa decisions for the UAE, Gulf and North Africa',
-    kicker: 'Abu Dhabi visa office',
     latestLabel: 'Latest weekly report',
     latestNote: 'Week ending',
     fallback: {},
@@ -203,7 +200,6 @@ const OFFICE_CONTENT = [
     description: OFFICE_SEO.abuja.description,
     h1: 'Abuja Irish visa decisions',
     subhead: 'Ireland visa decisions for Nigeria, Ghana, Côte d’Ivoire and Senegal',
-    kicker: 'Abuja visa office',
     latestLabel: 'Latest weekly report',
     latestNote: 'Week ending',
     fallback: {},
@@ -248,7 +244,6 @@ const OFFICE_CONTENT = [
     description: OFFICE_SEO.ankara.description,
     h1: 'Ankara Irish visa decisions',
     subhead: 'Ireland visa decisions for Türkiye, Azerbaijan and Saudi residents',
-    kicker: 'Ankara visa office',
     latestLabel: 'Latest weekly report',
     latestNote: 'Week ending',
     fallback: {},
@@ -299,7 +294,6 @@ const OFFICE_CONTENT = [
     description: OFFICE_SEO.dublin.description,
     h1: 'Dublin Irish visa decisions',
     subhead: 'Ireland visa decisions for Pakistan and transferred applications',
-    kicker: 'Dublin visa office',
     latestLabel: 'Latest snapshot',
     latestNote: 'Report date',
     fallback: {},
@@ -900,7 +894,7 @@ function officeDock(office) {
         <input type="hidden" name="tab" value="search">
         <input type="hidden" name="office" value="${office.slug}">
         <input id="${id}" name="q" type="search" inputmode="numeric" enterkeyhint="search" autocomplete="off" maxlength="200" placeholder="Application number" aria-label="Search by application number" required>
-        <button class="btn primary" type="submit">Search</button>
+        <button class="btn primary" type="submit">Check ${office.name} decisions</button>
       </form>
       <nav class="office-chips" aria-label="Visa offices">
         ${chips}
