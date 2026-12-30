@@ -270,6 +270,43 @@ test.describe('keyboard, reflow and interaction latency', () => {
     expect(results.violations.map((item) => item.id), 'axe').toEqual([]);
   });
 
+  test('saved search removal keeps keyboard focus and updates the live status (axe and keyboard)', async ({ page }) => {
+    await page.goto('/check');
+    const saved = page.locator('#saved');
+    await saved.scrollIntoViewIfNeeded();
+    const query = page.locator('#my-case-saved-query');
+    const submit = page.locator('#my-case-saved-form button[type="submit"]');
+    const list = page.locator('#my-case-saved-list');
+    const status = page.locator('#my-case-saved-status');
+    await expect(list.locator('.case-empty')).toHaveText('No saved searches yet.');
+
+    for (const term of ['11112222', '33334444']) {
+      await query.fill(term);
+      await submit.click();
+      await expect(query).toHaveValue('');
+      // The form ignores a double submit inside 400ms.
+      await page.waitForTimeout(450);
+    }
+    const remove = list.locator('[data-remove]');
+    await expect(remove).toHaveCount(2);
+
+    // Remove the first saved search; focus moves to the remaining Remove button.
+    await remove.first().focus();
+    await page.keyboard.press('Enter');
+    await expect(remove).toHaveCount(1);
+    await expect(remove.first()).toBeFocused();
+    await expect(status).toHaveText('Removed saved search 33334444.');
+
+    // Removing the last saved search moves focus to the add field and says so.
+    await page.keyboard.press('Enter');
+    await expect(list.locator('.case-empty')).toHaveText('No saved searches yet.');
+    await expect(query).toBeFocused();
+    await expect(status).toHaveText('Removed saved search 11112222. No saved searches left.');
+
+    const results = await new AxeBuilder({ page }).include('#saved').withTags(['wcag2aa']).analyze();
+    expect(results.violations.map((item) => item.id), 'axe').toEqual([]);
+  });
+
   test('core pages have no serious or critical axe violations, including the 1G labels', async ({ page }) => {
     for (const path of ['/', '/visa', '/status', '/help', '/stamp-1g-processing-dates']) {
       await page.goto(path);

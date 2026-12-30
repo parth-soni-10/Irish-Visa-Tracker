@@ -242,10 +242,24 @@
         if (!button) return;
         var index = Number(button.getAttribute('data-remove'));
         var saved = read(SAVED_KEY, []);
-        if (!Array.isArray(saved) || !Number.isInteger(index)) return;
+        if (!Array.isArray(saved) || !Number.isInteger(index) || index < 0 || index >= saved.length) return;
+        var removed = saved[index];
         saved.splice(index, 1);
         write(SAVED_KEY, saved);
         renderSaved();
+        var status = document.getElementById('my-case-saved-status');
+        var label = removed && removed.query ? String(removed.query) : '';
+        var remaining = list.querySelectorAll('[data-remove]');
+        if (status) {
+          status.textContent = (label ? 'Removed saved search ' + label + '.' : 'Removed saved search.')
+            + (remaining.length ? '' : ' No saved searches left.');
+        }
+        // Keep keyboard focus in the list after the row is rebuilt; when the
+        // last saved search goes, move to the field that adds a new one.
+        var next = remaining[Math.min(index, remaining.length - 1)];
+        var queryField = document.getElementById('my-case-saved-query');
+        if (next && typeof next.focus === 'function') next.focus();
+        else if (queryField && typeof queryField.focus === 'function') queryField.focus();
       });
     }
   }
