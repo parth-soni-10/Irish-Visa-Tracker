@@ -892,6 +892,19 @@ time,
   background: var(--bp-cover-2);
   color: var(--bp-cover-ink);
 }
+.bp-page-cover .btn:not(.primary) {
+  border-color: var(--bp-cover-ink);
+  background: transparent;
+  color: var(--bp-cover-ink);
+}
+.bp-page-cover .btn:not(.primary):hover {
+  border-color: var(--bp-cover-ink);
+  background: var(--bp-cover-2);
+  color: var(--bp-cover-ink);
+}
+.bp-page-cover .office-top-freshness {
+  color: var(--bp-cover-muted);
+}
 .bp-page-cover .office-freshness {
   max-width: 72ch;
   margin: var(--s18) 0 0;
