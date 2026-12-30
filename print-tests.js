@@ -56,4 +56,20 @@ test.describe('Print styles', () => {
       await expect(page.locator(item.source).first()).toBeVisible();
     });
   }
+
+  test('a phone-sized print hides the bottom tab bar on every layout', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    for (const path of ['/', '/visa', '/check', ...CASES.map((item) => item.path)]) {
+      await page.goto(path, { waitUntil: 'load' });
+      // Confirm the bar is really on screen first, so the late office sheet
+      // cannot let the print check pass against an unstyled page.
+      await expect(page.locator('.mobile-tabbar'), `${path} tab bar on screen`).toBeVisible();
+      await page.emulateMedia({ media: 'print' });
+      await expect(page.locator('.mobile-tabbar'), `${path} tab bar on paper`).toBeHidden();
+      await expect(page.locator('header.sitebar'), `${path} header on paper`).toBeHidden();
+      await expect(page.locator('footer.sitebar-footer'), `${path} footer on paper`).toBeHidden();
+      await expect(page.locator('main').first(), `${path} main on paper`).toBeVisible();
+      await page.emulateMedia({ media: 'screen' });
+    }
+  });
 });
