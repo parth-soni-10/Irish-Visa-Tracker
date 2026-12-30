@@ -65,13 +65,15 @@ test('the inline gtag config hash matches the CSP in _headers and the router', (
   assert.ok(!/script-src [^;]*'unsafe-inline'/.test(routerPolicy), 'script-src must not allow unsafe-inline');
 });
 
-test('the served tag is async, uses the exact ID and the inline block matches the hash', () => {
+test('the served tag defers gtag.js until after load, uses the exact ID and the inline block matches the hash', () => {
   const html = fs.readFileSync(path.join(DIST, 'index.html'), 'utf8');
   assert.ok(html.includes(analyticsTagHtml()));
-  assert.match(
+  assert.doesNotMatch(
     html,
-    new RegExp(`<script async src="https://www\\.googletagmanager\\.com/gtag/js\\?id=${GA_MEASUREMENT_ID}"></script>`),
+    new RegExp(`<script[^>]*src="https://www\\.googletagmanager\\.com/gtag/js\\?id=${GA_MEASUREMENT_ID}"`),
   );
+  assert.match(html, /window\.addEventListener\('load'/);
+  assert.match(html, /setTimeout\(function \(\) \{/);
   assert.match(html, new RegExp(`gtag\\('config', '${GA_MEASUREMENT_ID}'\\)`));
   assert.equal(analyticsTagProblems(html).length, 0);
 });
