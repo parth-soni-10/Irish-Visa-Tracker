@@ -26,7 +26,7 @@ import { breadcrumbNav } from './breadcrumbs.mjs';
 import { fragmentBody } from './merge-pages.mjs';
 import { distinctReports } from './report-entries.mjs';
 import { HISTORY_START, buildVisaTracking, weekCell, weekLabel } from '../data/visa-tracking.mjs';
-import { OFFICE_SLUGS } from '../../shared/offices.js';
+import { OFFICE_BY_SLUG, OFFICE_SLUGS } from '../../shared/offices.js';
 import { loadDecisionPeriods, buildMyPlaceDataset, MIN_SAMPLE, INSUFFICIENT_MESSAGE } from '../data/decision-periods.mjs';
 import { fitDescription, fitTitle } from './serp-fit.mjs';
 import { loadSearcherQueries, searcherWordingBlock } from './searcher-wording.mjs';
@@ -41,44 +41,23 @@ const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July',
   'August', 'September', 'October', 'November', 'December'];
 const EDITORIAL_DATE = '2026-11-24';
 const OFFICES = OFFICE_SLUGS;
-const OFFICE_META = {
-  'new-delhi': {
-    name: 'New Delhi',
-    route: '/new-delhi-visa-decisions',
-    countries: 'India, Bangladesh, Nepal and Sri Lanka',
-    source: 'https://www.ireland.ie/en/india/newdelhi/services/visas/processing-times-and-decisions/',
-  },
-  beijing: {
-    name: 'Beijing',
-    route: '/beijing-visa-decisions',
-    countries: 'China, Hong Kong, Macau and Mongolia',
-    source: 'https://www.ireland.ie/en/china/beijing/services/visas/visa-decisions/',
-  },
-  'abu-dhabi': {
-    name: 'Abu Dhabi',
-    route: '/abu-dhabi-visa-decisions',
-    countries: 'UAE, Qatar, Gulf states and North Africa',
-    source: 'https://www.ireland.ie/en/uae/abudhabi/services/visas/weekly-decision-reports/',
-  },
-  abuja: {
-    name: 'Abuja',
-    route: '/abuja-visa-decisions',
-    countries: 'Nigeria, Ghana, Côte d’Ivoire and Senegal',
-    source: 'https://www.ireland.ie/en/nigeria/abuja/services/visas/weekly-decision-reports/',
-  },
-  ankara: {
-    name: 'Ankara',
-    route: '/ankara-visa-decisions',
-    countries: 'Türkiye, Azerbaijan and Saudi residents',
-    source: 'https://www.ireland.ie/en/turkiye/ankara/services/visas/weekly-decision-report/',
-  },
-  dublin: {
-    name: 'Dublin',
-    route: '/dublin-visa-decisions',
-    countries: 'Pakistan and applications transferred to Dublin',
-    source: 'https://www.irishimmigration.ie/visa-decisions/',
-  },
+const OFFICE_COUNTRIES = {
+  'new-delhi': 'India, Bangladesh, Nepal and Sri Lanka',
+  beijing: 'China, Hong Kong, Macau and Mongolia',
+  'abu-dhabi': 'UAE, Qatar, Gulf states and North Africa',
+  abuja: 'Nigeria, Ghana, Côte d’Ivoire and Senegal',
+  ankara: 'Türkiye, Azerbaijan and Saudi residents',
+  dublin: 'Pakistan and applications transferred to Dublin',
 };
+const OFFICE_META = Object.fromEntries(OFFICE_SLUGS.map((slug) => {
+  const shared = OFFICE_BY_SLUG[slug];
+  return [slug, {
+    name: shared.name,
+    route: shared.route,
+    countries: OFFICE_COUNTRIES[slug],
+    source: shared.sourceUrl,
+  }];
+}));
 const readJson = (file, fallback) => {
   try { return JSON.parse(fs.readFileSync(file, 'utf8')); } catch { return fallback; }
 };

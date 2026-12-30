@@ -2,6 +2,7 @@
 // build-time injector read this map so the title/description do not drift.
 
 import { TITLE_MAX, fitDescription, firstFitting } from './serp-fit.mjs';
+import { longDate } from '../../shared/dates.js';
 
 export const OFFICE_SEO = {
   'new-delhi': {
@@ -45,7 +46,6 @@ export const OFFICE_SEO = {
 };
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-const MONTHS_FULL = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 
 /** A compact date for a search-result title, e.g. 27 Nov 2026. */
 export function compactDate(value) {
@@ -57,10 +57,7 @@ export function compactDate(value) {
 
 /** A full date for a description, e.g. 27 November 2026. */
 export function fullDate(value) {
-  const raw = String(value || '').slice(0, 10);
-  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(raw);
-  if (!match) return '';
-  return `${Number(match[3])} ${MONTHS_FULL[Number(match[2]) - 1]} ${match[1]}`;
+  return longDate(value);
 }
 
 /**

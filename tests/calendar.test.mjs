@@ -12,6 +12,8 @@ import {
 } from '../functions/_lib/content/calendar.js';
 import { loadFreshness } from '../tools/data/freshness.mjs';
 import { NDVO_SOURCE_PAGE } from '../functions/_lib/data/_report-sources.js';
+import { longDate } from '../shared/dates.js';
+import { OFFICE_SLUGS } from '../shared/offices.js';
 
 test('calendar uses the next Tuesday or Thursday 11:00 IST window before the update', () => {
   // Tuesday 17 Nov 2026, 04:00 UTC = 09:30 IST.
@@ -50,20 +52,12 @@ test('calendar export is a valid one-event ICS with a caveat', () => {
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const NOW = new Date('2026-11-17T04:00:00Z');
-const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July',
-  'August', 'September', 'October', 'November', 'December'];
-function longDate(value) {
-  const raw = String(value).slice(0, 10);
-  const [year, month, day] = raw.split('-');
-  return `${Number(day)} ${MONTHS[Number(month) - 1]} ${year}`;
-}
 function weekdayLongDate(value) {
   const raw = String(value).slice(0, 10);
   const day = new Date(`${raw}T00:00:00Z`);
   const names = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
   return `${names[day.getUTCDay()]} ${longDate(raw)}`;
 }
-const OFFICE_SLUGS = ['new-delhi', 'beijing', 'dublin', 'abu-dhabi', 'abuja', 'ankara'];
 const MANIFEST = {
   offices: [
     { slug: 'new-delhi', name: 'New Delhi', source_url: 'https://www.ireland.ie/new-delhi/' },
