@@ -25,32 +25,77 @@
   <script type="application/ld+json">
 {
   "@context": "https://schema.org",
-  "@type": "CollectionPage",
-  "url": "https://irishvisaupdatetracker.pages.dev/reports",
-  "name": "Official report archive",
-  "description": "Dated official Irish visa decision reports with counts, approval rates and source links.",
-  "inLanguage": "en",
-  "dateModified": "2026-12-28",
-  "isPartOf": {
-    "@id": "https://irishvisaupdatetracker.pages.dev/#website"
-  },
-  "breadcrumb": {
-    "@type": "BreadcrumbList",
-    "itemListElement": [
-      {
-        "@type": "ListItem",
-        "position": 1,
-        "name": "Home",
-        "item": "https://irishvisaupdatetracker.pages.dev/"
+  "@graph": [
+    {
+      "@type": "CollectionPage",
+      "url": "https://irishvisaupdatetracker.pages.dev/reports",
+      "name": "Official report archive",
+      "description": "Dated official Irish visa decision reports with counts, approval rates and source links.",
+      "inLanguage": "en",
+      "dateModified": "2026-12-28",
+      "isPartOf": {
+        "@id": "https://irishvisaupdatetracker.pages.dev/#website"
       },
-      {
-        "@type": "ListItem",
-        "position": 2,
-        "name": "Official report archive",
-        "item": "https://irishvisaupdatetracker.pages.dev/reports"
+      "breadcrumb": {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Home",
+            "item": "https://irishvisaupdatetracker.pages.dev/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "Official report archive",
+            "item": "https://irishvisaupdatetracker.pages.dev/reports"
+          }
+        ]
       }
-    ]
-  }
+    },
+    {
+      "@type": "Dataset",
+      "@id": "https://irishvisaupdatetracker.pages.dev/#visa-decisions-dataset",
+      "name": "Irish Visa Decision Tracker: published visa decisions by office",
+      "description": "Archive of dated official Irish visa decision reports from six offices, with decision counts, approval shares and source links. The newest office publication is dated 28 December 2026.",
+      "url": "https://irishvisaupdatetracker.pages.dev/reports",
+      "creator": {
+        "@type": "Person",
+        "name": "Parth Soni",
+        "url": "https://irishvisaupdatetracker.pages.dev/about"
+      },
+      "publisher": {
+        "@type": "Organization",
+        "name": "Irish Visa Decision Tracker",
+        "url": "https://irishvisaupdatetracker.pages.dev/"
+      },
+      "license": "https://irishvisaupdatetracker.pages.dev/terms",
+      "isAccessibleForFree": true,
+      "dateModified": "2026-12-28",
+      "spatialCoverage": "New Delhi, Beijing, Abu Dhabi, Abuja, Ankara and Dublin",
+      "variableMeasured": [
+        "Official report date",
+        "Decisions",
+        "Approved",
+        "Refused"
+      ],
+      "distribution": [
+        {
+          "@type": "DataDownload",
+          "name": "File metadata for all six offices (JSON)",
+          "contentUrl": "https://irishvisaupdatetracker.pages.dev/data/data_manifest.json",
+          "encodingFormat": "application/json"
+        },
+        {
+          "@type": "DataDownload",
+          "name": "Office summary (CSV)",
+          "contentUrl": "https://irishvisaupdatetracker.pages.dev/data/study/office-summary.csv",
+          "encodingFormat": "text/csv"
+        }
+      ]
+    }
+  ]
 }
   </script>
 </head>

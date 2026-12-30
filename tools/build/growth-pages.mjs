@@ -31,6 +31,8 @@ import { loadDecisionPeriods, buildMyPlaceDataset, MIN_SAMPLE, INSUFFICIENT_MESS
 import { fitDescription, fitTitle } from './serp-fit.mjs';
 import { loadSearcherQueries, searcherWordingBlock } from './searcher-wording.mjs';
 import { officeWaitingStateHTML } from './freshness-ui.mjs';
+import { aiAnswersBlock } from './ai-answers.mjs';
+import { decisionsPageDatasetNode } from './dataset-schema.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const SITE = SITE_ORIGIN;
@@ -329,12 +331,17 @@ function decisionsIndexPage(data, archives) {
     body,
     jsonLd: {
       '@context': 'https://schema.org',
-      '@type': 'CollectionPage',
-      url: `${SITE}/decisions`,
-      name: 'Irish visa decisions by date',
-      inLanguage: 'en',
-      dateModified: archives[0] ? archives[0].date : data.asOf || EDITORIAL_DATE,
-      isPartOf: { '@id': `${SITE}/#website` },
+      '@graph': [
+        {
+          '@type': 'CollectionPage',
+          url: `${SITE}/decisions`,
+          name: 'Irish visa decisions by date',
+          inLanguage: 'en',
+          dateModified: archives[0] ? archives[0].date : data.asOf || EDITORIAL_DATE,
+          isPartOf: { '@id': `${SITE}/#website` },
+        },
+        decisionsPageDatasetNode(data.manifest),
+      ],
     },
   });
 }
@@ -678,7 +685,7 @@ export function afterRefusalPage(data) {
  * office figures, office finder and the missing-number guide) are appended by
  * tools/build/merge-pages.mjs from the retired tools, so their copy exists once.
  */
-function checkPage() {
+function checkPage(data) {
   const body = `    <h1>Check your Irish visa case</h1>
     <p class="page-meta">Published decisions only &bull; Not a live status &bull; Not legal advice</p>
     <p class="page-meta"><a href="/visa-list-dates.ics">Next list dates calendar (.ics)</a> — one all-day event per office with a known schedule.</p>
@@ -706,6 +713,8 @@ function checkPage() {
       <div id="check-answer" data-check-answer role="status" aria-live="polite"><p class="check-empty">Enter an 8-digit application number, a date, or a country or office name.</p></div>
       <p class="small-note">The answer is in the page itself, so it works with JavaScript off. A number that is not in a list is not a refusal. Read <a href="#missing">what a missing number means</a>.</p>
     </section>
+
+    ${aiAnswersBlock({ route: '/check', manifest: data.manifest, freshness: data.freshness })}
 
     <section>
       <h2>What the answer can and cannot say</h2>
@@ -1553,11 +1562,13 @@ ${rows}
 }
 
 function howToReadPage(data) {
+  const delhi = data.bySlug.get('new-delhi');
+  const delhiDate = iso(delhi.report_date);
   const body = `    <h1>How to read the New Delhi visa decision list</h1>
     <p class="page-meta">Published decisions only &bull; Not a live status check &bull; Not legal advice</p>
 
     <section class="page-answer page-answer-top" aria-labelledby="page-answer-figure">
-      <p class="answer-figure" id="page-answer-figure"><strong>46,384 decisions</strong> in New Delhi's latest published file, dated <time datetime="2026-12-10">10 December 2026</time>.</p>
+      <p class="answer-figure" id="page-answer-figure"><strong>${num(delhi.decisions)} decisions</strong> in New Delhi's latest published file, dated <time datetime="${esc(delhiDate)}">${esc(longDate(delhiDate))}</time>.</p>
       <p>The list records the office's published decisions. It does not show approval odds.</p>
       <p class="answer-links"><a href="/decisions-by-office">All six office pages — newest file date and decision count for each</a> <a href="/decisions">Latest decisions — browse by published date</a></p>
     </section>
@@ -1567,6 +1578,8 @@ function howToReadPage(data) {
     <p class="office-links"><strong>By office:</strong> <a href="/new-delhi-visa-decisions">New Delhi</a> &middot; <a href="/beijing-visa-decisions">Beijing</a> &middot; <a href="/abu-dhabi-visa-decisions">Abu Dhabi</a> &middot; <a href="/abuja-visa-decisions">Abuja</a> &middot; <a href="/ankara-visa-decisions">Ankara</a> &middot; <a href="/dublin-visa-decisions">Dublin</a></p>
 
     <p class="page-lede">An Irish visa decision list is a table of application numbers and outcomes published by a visa office. It is evidence that a decision was published, not a live case tracker and not the decision letter. This guide explains each column, the difference between a report date and a decision date, and what a missing row does and does not mean.</p>
+
+    ${aiAnswersBlock({ route: '/how-to-read-irish-visa-decision-list', manifest: data.manifest, freshness: data.freshness })}
 
     <section>
       <h2>An annotated example</h2>
@@ -2018,7 +2031,7 @@ export function buildGrowthPages(options = {}) {
   const periods = loadDecisionPeriods(assetsRoot);
   const archives = buildDateArchives(data);
   const pages = {
-    'check.html': checkPage(),
+    'check.html': checkPage(data),
     'my-place.html': myPlacePage(periods),
     'decisions.html': decisionsIndexPage(data, archives),
     'irish-visa-decision-dates-2026.html': irishVisaDecisionDates2026Page(data, archives),

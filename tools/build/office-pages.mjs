@@ -27,6 +27,7 @@ import { officeWaitingStateHTML } from './freshness-ui.mjs';
 import { breadcrumbNav } from './breadcrumbs.mjs';
 import { deriveOfficeHistory, officeFileKind, summarizeDecisions } from '../data/office-history.mjs';
 import { loadSearcherQueries, searcherWordingBlock } from './searcher-wording.mjs';
+import { officeDatasetNode } from './dataset-schema.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const SITE = SITE_ORIGIN;
@@ -491,6 +492,16 @@ function countryFaqItems(office) {
 
 function schemaFor(office) {
   const f = office.fallback;
+  const manifest = {
+    offices: OFFICES.map((item) => ({
+      slug: item.slug,
+      name: item.name,
+      report_date: item.fallback.latest,
+      decisions: item.fallback.decisions,
+      approved: item.fallback.approved,
+      refused: item.fallback.refused,
+    })),
+  };
   const faq = faqItems(office)
     .concat(countryFaqItems(office))
     .map(([question, answer]) => ({
@@ -545,6 +556,7 @@ function schemaFor(office) {
         { '@type': 'ListItem', position: 3, name: `${office.name} visa decisions`, item: `${SITE}${office.route}` },
       ],
     },
+    officeDatasetNode(manifest, office),
     {
       '@type': 'FAQPage',
       '@id': `${SITE}${office.route}#faq`,

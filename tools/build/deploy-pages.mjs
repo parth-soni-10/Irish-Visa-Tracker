@@ -27,6 +27,8 @@ import { splitSitemap } from './sitemap-index.mjs';
 import { injectDailyRecent } from '../lib/daily-recent.mjs';
 import { injectAnalyticsTag } from './analytics-tag.mjs';
 import { injectSearcherWording } from './searcher-wording.mjs';
+import { injectAiAnswers } from './ai-answers.mjs';
+import { injectHomeDataset } from './dataset-schema.mjs';
 import { writeFreshness } from '../data/freshness.mjs';
 import { versionAssets } from './version-assets.mjs';
 import { findBlockedInlineStyles, styleHashesInHeaders } from './csp-inline-styles.mjs';
@@ -201,6 +203,11 @@ async function main() {
   const when = buildWhenPages({ assetsRootDir, distDir });
   console.log(`When-will pages: ${when.pages} page(s) built from the latest processing-time and report data` +
     (when.missing.length ? `, ${when.missing.length} missing` : '') + '.');
+
+  const aiAnswers = injectAiAnswers({ assetsRootDir, distDir });
+  console.log(`AI answers: ${aiAnswers.updated} page(s) updated.`);
+  const homeDataset = injectHomeDataset({ assetsRootDir, distDir });
+  console.log(`Home Dataset schema: ${homeDataset.updated ? 'updated' : 'unchanged'}.`);
 
   // Run after the report permalinks exist so a row never points at a page this
   // build did not emit.
@@ -381,6 +388,17 @@ function paginateDailySummaries({ distDir }) {
     fs.writeFileSync(pagePath, paginatedHtml);
   }
 }
+
+  // Keep the home page under its phone weight budget after the Q&A block and
+  // Dataset schema are added. Removing indentation between tags does not change
+  // rendered text or touch inline style/script content. Run before the GA4 tag
+  // is injected so the exact CSP-hashed analytics snippet keeps its newlines.
+  const homePath = path.join(distDir, 'index.html');
+  if (fs.existsSync(homePath)) {
+    const homeBefore = fs.readFileSync(homePath, 'utf8');
+    const homeAfter = homeBefore.replace(/>\n[ \t]+</g, '><');
+    if (homeAfter !== homeBefore) fs.writeFileSync(homePath, homeAfter);
+  }
 
   const analyticsTag = injectAnalyticsTag({ dir: distDir });
   console.log(`GA4 tag: ${analyticsTag.injected} page(s) injected, ${analyticsTag.present} already present, ${analyticsTag.skipped} skipped.`);

@@ -23,6 +23,78 @@
   <link rel="stylesheet" href="/pages.css">
   <link rel="stylesheet" href="/site-chrome.css">
   <link rel="stylesheet" href="/styles/blueprint.css">
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebPage",
+      "@id": "https://irishvisaupdatetracker.pages.dev/data#webpage",
+      "url": "https://irishvisaupdatetracker.pages.dev/data",
+      "name": "Irish visa decision data",
+      "description": "Public JSON and CSV files behind the Irish Visa Decision Tracker, with coverage, definitions and citation details.",
+      "inLanguage": "en",
+      "dateModified": "2026-12-28",
+      "isPartOf": {
+        "@id": "https://irishvisaupdatetracker.pages.dev/#website"
+      }
+    },
+    {
+      "@type": "Dataset",
+      "@id": "https://irishvisaupdatetracker.pages.dev/#visa-decisions-dataset",
+      "name": "Irish Visa Decision Tracker: published visa decisions by office",
+      "description": "Public decision data files from six Irish visa offices, with 69,174 decisions across the latest official files dated through 28 December 2026. The files cover New Delhi, Beijing, Abu Dhabi, Abuja, Ankara and Dublin.",
+      "url": "https://irishvisaupdatetracker.pages.dev/data",
+      "creator": {
+        "@type": "Person",
+        "name": "Parth Soni",
+        "url": "https://irishvisaupdatetracker.pages.dev/about"
+      },
+      "publisher": {
+        "@type": "Organization",
+        "name": "Irish Visa Decision Tracker",
+        "url": "https://irishvisaupdatetracker.pages.dev/"
+      },
+      "license": "https://irishvisaupdatetracker.pages.dev/terms",
+      "isAccessibleForFree": true,
+      "dateModified": "2026-12-28",
+      "spatialCoverage": "New Delhi, Beijing, Abu Dhabi, Abuja, Ankara and Dublin",
+      "variableMeasured": [
+        "Official report date",
+        "Decisions",
+        "Approved",
+        "Refused"
+      ],
+      "distribution": [
+        {
+          "@type": "DataDownload",
+          "name": "New Delhi decision rows (JSON)",
+          "contentUrl": "https://irishvisaupdatetracker.pages.dev/data/visa_decisions.json",
+          "encodingFormat": "application/json"
+        },
+        {
+          "@type": "DataDownload",
+          "name": "File metadata for all six offices (JSON)",
+          "contentUrl": "https://irishvisaupdatetracker.pages.dev/data/data_manifest.json",
+          "encodingFormat": "application/json"
+        },
+        {
+          "@type": "DataDownload",
+          "name": "Office summary (CSV)",
+          "contentUrl": "https://irishvisaupdatetracker.pages.dev/data/study/office-summary.csv",
+          "encodingFormat": "text/csv"
+        },
+        {
+          "@type": "DataDownload",
+          "name": "Monthly volume (CSV)",
+          "contentUrl": "https://irishvisaupdatetracker.pages.dev/data/study/monthly-volume.csv",
+          "encodingFormat": "text/csv"
+        }
+      ]
+    }
+  ]
+}
+  </script>
 </head>
 <body>
   <!-- site-chrome:start -->

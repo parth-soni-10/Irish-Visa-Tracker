@@ -122,7 +122,7 @@ test("build renders the study, schedule, press, embed and community pages from t
   assert.doesNotMatch(study, /official reports through/);
   assert.match(study, /latest office publications dated [^)]+; (?:data checked|offices last successfully checked) [^)]+/);
   assert.match(study, /"@graph":/);
-  assert.doesNotMatch(study, /"@type": "Dataset"/);
+  assert.match(study, /"@type": "Dataset"/);
   assert.doesNotMatch(study, /<style[\s>]/i);
   assert.doesNotMatch(study, /<script(?![^>]*\bsrc=)(?![^>]*application\/ld\+json)/i);
 
@@ -171,8 +171,8 @@ test("build renders the study, schedule, press, embed and community pages from t
 
 
   const openData = await readFile(path.join(dist, "data.html"), "utf8");
-  assert.doesNotMatch(openData, /"@type": "Dataset"/);
-  assert.doesNotMatch(openData, /"@type": "DataDownload"/);
+  assert.match(openData, /"@type": "Dataset"/);
+  assert.match(openData, /"@type": "DataDownload"/);
   assert.match(openData, /<link rel="alternate" type="text\/markdown" href="\/data\.md">/);
   assert.doesNotMatch(openData, /ends with the latest official file/);
   assert.match(openData, /newest office publication is dated/);
@@ -257,7 +257,7 @@ test("the today page lists every office's newest file with a build stamp", async
   assert.ok(datedLinks.length >= 10, `expected the dated-view list, found ${datedLinks.length} links`);
   assert.match(html, /href="\/decisions\/\d{4}-\d{2}-\d{2}">\d{1,2} [A-Z][a-z]+ \d{4}<\/a>/);
   assert.match(html, /New file today|No newer file today/);
-  assert.doesNotMatch(html, /"@type": "Dataset"/);
+  assert.match(html, /"@type": "Dataset"/);
   assert.match(html, /"@type": "ItemList"/);
   const tables = [...html.matchAll(/<table class="office-table[^"]*">([\s\S]*?)<\/table>/g)].map((match) => match[1]);
   assert.equal(tables.length, 2);

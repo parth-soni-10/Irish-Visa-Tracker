@@ -37,6 +37,53 @@
       "isPartOf": {
         "@id": "https://irishvisaupdatetracker.pages.dev/#website"
       }
+    },
+    {
+      "@type": "Dataset",
+      "@id": "https://irishvisaupdatetracker.pages.dev/#visa-decisions-dataset",
+      "name": "Irish Visa Decision Tracker: published visa decisions by office",
+      "description": "Study of published Irish visa decisions from six offices, with approval shares, publication volume and file growth. The latest New Delhi official file dated 28 December 2026 lists 48,002 decisions: 40,038 approved and 7,964 refused.",
+      "url": "https://irishvisaupdatetracker.pages.dev/data-study",
+      "creator": {
+        "@type": "Person",
+        "name": "Parth Soni",
+        "url": "https://irishvisaupdatetracker.pages.dev/about"
+      },
+      "publisher": {
+        "@type": "Organization",
+        "name": "Irish Visa Decision Tracker",
+        "url": "https://irishvisaupdatetracker.pages.dev/"
+      },
+      "license": "https://irishvisaupdatetracker.pages.dev/terms",
+      "isAccessibleForFree": true,
+      "dateModified": "2026-12-28",
+      "spatialCoverage": "New Delhi, Beijing, Abu Dhabi, Abuja, Ankara and Dublin",
+      "variableMeasured": [
+        "Official report date",
+        "Decisions",
+        "Approved",
+        "Refused"
+      ],
+      "distribution": [
+        {
+          "@type": "DataDownload",
+          "name": "File metadata for all six offices (JSON)",
+          "contentUrl": "https://irishvisaupdatetracker.pages.dev/data/data_manifest.json",
+          "encodingFormat": "application/json"
+        },
+        {
+          "@type": "DataDownload",
+          "name": "Office summary (CSV)",
+          "contentUrl": "https://irishvisaupdatetracker.pages.dev/data/study/office-summary.csv",
+          "encodingFormat": "text/csv"
+        },
+        {
+          "@type": "DataDownload",
+          "name": "Monthly volume (CSV)",
+          "contentUrl": "https://irishvisaupdatetracker.pages.dev/data/study/monthly-volume.csv",
+          "encodingFormat": "text/csv"
+        }
+      ]
     }
   ]
 }

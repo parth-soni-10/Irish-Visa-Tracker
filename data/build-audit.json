@@ -3,8 +3,8 @@
     "build",
     "rebuild:pages"
   ],
-  "steps": 29,
-  "writes": 21,
+  "steps": 30,
+  "writes": 22,
   "gates": 5,
   "publishes": 3,
   "ok": true,
@@ -245,6 +245,15 @@
     },
     {
       "script": "rebuild:pages",
+      "command": "node tools/build/ai-answers.mjs --write",
+      "tool": "tools/build/ai-answers.mjs",
+      "role": "write",
+      "exists": true,
+      "duplicate": false,
+      "ok": true
+    },
+    {
+      "script": "rebuild:pages",
       "command": "node tools/lib/daily-recent.mjs --write",
       "tool": "tools/lib/daily-recent.mjs",
       "role": "write",
@@ -271,5 +280,5 @@
       "ok": true
     }
   ],
-  "generated_at": "2026-12-28T11:57:05.688Z"
+  "generated_at": "2026-12-30T03:44:27.080Z"
 }

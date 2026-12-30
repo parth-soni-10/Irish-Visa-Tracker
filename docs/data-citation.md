@@ -12,10 +12,13 @@ listed with their real state.
 - `/press` — citation text, reusable charts and the deposit note.
 - `/data/snapshots/<date>/metadata.json`, `CITATION.cff`, `zenodo.json` — the
   versioned deposit files the build writes for each data date.
-- Office pages — `Dataset` JSON-LD with name, description, landing page,
-  licence, publisher, `isBasedOn` the official source, `variableMeasured`,
-  `spatialCoverage` and three `DataDownload` entries (office JSON, manifest,
-  office summary CSV). This is the shape Google Dataset Search reads.
+- Home page and decision data pages (the six office pages, `/data`,
+  `/data-study`, `/irish-visa-decisions-today`, `/decisions` and `/reports`) —
+  `Dataset` JSON-LD with name, description, landing page, creator, publisher,
+  licence, `dateModified`, `variableMeasured`, `spatialCoverage` and truthful
+  `DataDownload` entries (decision JSON, manifest and study CSV files). Figures
+  and dates come from `data/data_manifest.json`; the home page also carries
+  `WebSite` markup.
 - `data/dataset-identity.json` — the single place the DOI is recorded.
 
 ## Deposit with Zenodo (mints the DOI)
