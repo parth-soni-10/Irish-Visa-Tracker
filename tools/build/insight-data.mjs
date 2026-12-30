@@ -81,6 +81,12 @@ export const CONTENT_PAGES = [
     description: 'Expected publication windows for the six Irish visa offices, recent tracker observations, public-holiday closures and calendar subscriptions.',
   },
   {
+    file: 'forecast-scoreboard.html',
+    route: '/forecast-scoreboard',
+    title: 'Irish visa publication forecast scoreboard | Tracker',
+    description: 'Written forecasts for the next Irish visa decision list by office, compared with real past lists for date and count accuracy.',
+  },
+  {
     file: 'irish-visa-decisions-today.html',
     route: '/irish-visa-decisions-today',
     // The homepage owns "Ireland Visa Decisions Today"; this page is the change

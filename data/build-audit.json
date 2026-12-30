@@ -3,8 +3,8 @@
     "build",
     "rebuild:pages"
   ],
-  "steps": 32,
-  "writes": 24,
+  "steps": 33,
+  "writes": 25,
   "gates": 5,
   "publishes": 3,
   "ok": true,
@@ -209,6 +209,15 @@
     },
     {
       "script": "rebuild:pages",
+      "command": "node tools/build/forecast-scoreboard.mjs --write",
+      "tool": "tools/build/forecast-scoreboard.mjs",
+      "role": "write",
+      "exists": true,
+      "duplicate": false,
+      "ok": true
+    },
+    {
+      "script": "rebuild:pages",
       "command": "node tools/build/searcher-wording.mjs --write",
       "tool": "tools/build/searcher-wording.mjs",
       "role": "write",
@@ -298,5 +307,5 @@
       "ok": true
     }
   ],
-  "generated_at": "2026-12-30T08:32:07.243Z"
+  "generated_at": "2026-12-30T20:50:27.236Z"
 }

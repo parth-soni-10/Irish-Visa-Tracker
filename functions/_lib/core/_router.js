@@ -479,6 +479,7 @@ async function handleRequest(request, env, ctx) {
     { path: "/status", file: "status.html", sharedCache: true },
     { path: "/data", file: "data.html" },
     { path: "/when-are-visa-decisions-published", file: "when-are-visa-decisions-published.html" },
+    { path: "/forecast-scoreboard", file: "forecast-scoreboard.html" },
     { path: "/embed", file: "embed.html" },
     { path: "/reports", file: "reports.html" },
     { path: "/check", file: "check.html" },

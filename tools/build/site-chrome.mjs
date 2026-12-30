@@ -40,6 +40,7 @@ const DESKTOP_LINKS = [
   { href: '/visa-processing-times', label: 'Processing times' },
   { href: '/decisions', label: 'Decisions by date' },
   { href: '/reports', label: 'Report archive' },
+  { href: '/forecast-scoreboard', label: 'Forecast' },
   { href: '/about', label: 'About' },
   { href: '/page-index', label: 'All pages' },
 ];
@@ -52,6 +53,7 @@ const MENU_MORE = [
   { href: '/visa-processing-times', label: 'Processing times' },
   { href: '/decisions', label: 'Decisions by date' },
   { href: '/reports', label: 'Report archive' },
+  { href: '/forecast-scoreboard', label: 'Forecast scoreboard' },
   { href: '/status', label: 'Data status' },
   { href: '/about', label: 'About' },
   { href: '/page-index', label: 'All pages' },
@@ -63,6 +65,7 @@ const FOOTER_GROUPS = [
     links: [
       { href: '/status', label: 'Data status' },
       { href: '/reports', label: 'Report archive' },
+      { href: '/forecast-scoreboard', label: 'Forecast scoreboard' },
       { href: '/monthly-report', label: 'Monthly report' },
       { href: '/data', label: 'Open data' },
     ],
@@ -191,6 +194,7 @@ export const PAGES = [
   { file: 'embed.html', route: '/embed', current: null, skip: 'content' },
   { file: 'reports.html', route: '/reports', current: '/reports', skip: 'content' },
   { file: 'when-are-visa-decisions-published.html', route: '/when-are-visa-decisions-published', current: null, skip: 'content' },
+  { file: 'forecast-scoreboard.html', route: '/forecast-scoreboard', current: '/forecast-scoreboard', skip: 'content' },
   { file: 'contact.html', route: '/contact', current: null, skip: 'content' },
   { file: 'corrections.html', route: '/corrections', current: null, skip: 'content' },
   { file: 'daily-summaries.html', route: '/daily-summaries', current: null, skip: 'content' },
