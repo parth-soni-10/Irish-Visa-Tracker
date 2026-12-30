@@ -40,11 +40,14 @@ module.exports = {
         'categories:performance': ['error', { minScore: 0.9 }],
         'first-contentful-paint': ['error', { maxNumericValue: 2200 }],
         'largest-contentful-paint': ['error', { maxNumericValue: 2200 }],
-        'total-blocking-time': ['error', { maxNumericValue: 300 }],
+        'total-blocking-time': ['error', { maxNumericValue: 200 }],
         'cumulative-layout-shift': ['error', { maxNumericValue: 0.02 }],
         'speed-index': ['error', { maxNumericValue: 2200 }],
         'resource-summary:document:size': ['error', { maxNumericValue: 320000 }],
-        'resource-summary:script:size': ['error', { maxNumericValue: 300000 }],
+        // /data-study used to load Chart.js (about 67 KB compressed) before
+        // first paint. Keep its initial scripts under this limit so the chart
+        // library cannot silently return to the critical path.
+        'resource-summary:script:size': ['error', { maxNumericValue: 60000 }],
       },
     },
     upload: {
