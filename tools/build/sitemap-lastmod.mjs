@@ -141,6 +141,8 @@ export function buildLastmodMap(assetsRoot = ROOT) {
       map.set(route, maxDate([map.get(route), String(date)]) || String(date));
     }
   }
+  const manifestLatest = maxDate((Array.isArray(manifest.offices) ? manifest.offices : []).map((office) => office && office.report_date));
+  if (manifestLatest) map.set('/check', manifestLatest);
   for (const item of decisionDates) map.set(`/decisions/${item.date}`, item.date);
   if (decisionDates.length) map.set('/decisions', decisionDates[0].date);
   const latestRun = (rows) => maxDate((Array.isArray(rows) ? rows : []).map((row) => row && row.run_date));
