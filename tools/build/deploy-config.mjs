@@ -52,6 +52,7 @@ export const assetsToCopy = [
   'privacy.html',
   'terms.html',
   'monthly-report.html',
+  'visa-decisions-archive.html',
   'check.html',
   'accuracy.html',
   'how-to-read-irish-visa-decision-list.html',

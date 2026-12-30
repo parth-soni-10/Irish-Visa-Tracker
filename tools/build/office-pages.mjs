@@ -809,6 +809,7 @@ function related(office) {
     ['/wait-times', 'Reported visa wait times'],
     ['/seasonal', 'Seasonal visa patterns'],
     ['/decisions', 'Decisions by date'],
+    ['/visa-decisions-archive', 'Monthly and weekly archive'],
     ['/irish-visa-decision-dates-2026', 'Decision dates in 2026'],
   ].map(([href, label]) => `<a href="${href}">${label}</a>`).join(' · ');
   return `<nav class="page-nav office-crosslinks" aria-label="Other visa offices and latest decisions"><strong>Other offices:</strong> ${links} · <a href="/irish-visa-decisions-today">Newest file from every office</a></nav>\n    <nav class="page-nav office-guides" aria-label="Related guides"><strong>Related:</strong> ${guides}</nav>`;

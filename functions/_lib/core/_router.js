@@ -463,6 +463,15 @@ async function handleRequest(request, env, ctx) {
     return fetchDocument(env, request, { file: `monthly-report/${monthlyMatch[1]}.html` });
   }
 
+  // Monthly and weekly archive summary pages.
+  const archiveMatch = pathname.match(/^\/visa-decisions-archive(?:\/(month|week)\/(\d{4}-\d{2}(?:-\d{2})?))?$/);
+  if (archiveMatch) {
+    if (!archiveMatch[1]) {
+      return fetchDocument(env, request, { file: 'visa-decisions-archive.html' });
+    }
+    return fetchDocument(env, request, { file: `visa-decisions-archive/${archiveMatch[1]}/${archiveMatch[2]}.html` });
+  }
+
   // Serve data files (embassy JSON files) - with cache headers
   if (pathname.startsWith("/data/")) {
     const url = new URL(request.url);

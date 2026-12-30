@@ -366,7 +366,7 @@ function decisionsIndexPage(data, archives) {
       <p>A date page is only published for a weekday with at least 10 decisions in the archived reports. That prevents thousands of thin pages for weekends, bank holidays and days when an office did not publish. The absence of a date page is not a statement about any application.</p>
       <p class="country-links">${COUNTRY_LINKS}</p>
       <p class="country-note">${COUNTRY_NOTE}</p>
-      <p class="page-nav"><a href="/reports">Official report archive</a> &middot; <a href="/irish-visa-decision-dates-2026">Irish visa decision dates 2026</a> &middot; <a href="/daily-summaries">New Delhi daily decision counts</a> &middot; <a href="/how-to-read-irish-visa-decision-list">How to read the list</a> &middot; <a href="/methodology">Methodology</a> &middot; <a href="/">All pages</a></p>
+      <p class="page-nav"><a href="/visa-decisions-archive">Monthly and weekly archive</a> &middot; <a href="/reports">Official report archive</a> &middot; <a href="/irish-visa-decision-dates-2026">Irish visa decision dates 2026</a> &middot; <a href="/daily-summaries">New Delhi daily decision counts</a> &middot; <a href="/how-to-read-irish-visa-decision-list">How to read the list</a> &middot; <a href="/methodology">Methodology</a> &middot; <a href="/">All pages</a></p>
     </section>`;
   return shell({
     route: '/decisions',
@@ -557,7 +557,7 @@ function dateArchivePage(data, archive, archives) {
         &middot; <a href="/decisions">All dates</a> &middot;
         ${older ? `<a href="/decisions/${older.date}">Older: ${esc(longDate(older.date))}</a>` : 'Older date: none'}
       </p>
-      <p class="page-nav"><a href="/irish-visa-decisions-today">Newest file from every office</a> &middot; <a href="/reports">Official report archive</a> &middot; <a href="/monthly-report">Monthly report</a> &middot; <a href="/">All pages</a></p>
+      <p class="page-nav"><a href="/irish-visa-decisions-today">Newest file from every office</a> &middot; <a href="/visa-decisions-archive">Older periods: monthly and weekly archive</a> &middot; <a href="/reports">Official report archive</a> &middot; <a href="/monthly-report">Monthly report</a> &middot; <a href="/">All pages</a></p>
     </section>`;
   const seo = dateArchiveSeo(archive);
   return shell({
