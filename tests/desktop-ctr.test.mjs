@@ -8,7 +8,7 @@ import { homepageSeo } from '../tools/build/deploy-inject-base.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const read = (file) => fs.readFileSync(path.join(ROOT, file), 'utf8');
-const baseline = JSON.parse(read('data/search-console-baseline-2026-12-26-desktop.json'));
+const baseline = JSON.parse(read('data/search-console-baseline-2026-12-26.json')).supporting_studies.desktop_2026_11_29_to_2026_12_26;
 
 test('desktop baseline records the real device rows and where the brief differed', () => {
   assert.equal(baseline.window.start, '2026-11-29');

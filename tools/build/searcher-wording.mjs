@@ -108,7 +108,8 @@ export function loadSearcherQueries(root = ROOT) {
   const baselineFile = path.join(root, SEARCHER_BASELINE_FILE);
   if (fs.existsSync(baselineFile)) {
     const baseline = JSON.parse(fs.readFileSync(baselineFile, 'utf8'));
-    const fresh = (Array.isArray(baseline.page_queries) ? baseline.page_queries : [])
+    const nigeria = baseline.supporting_studies && baseline.supporting_studies.nigeria_2026_11_29_to_2026_12_26;
+    const fresh = (Array.isArray(nigeria && nigeria.page_queries) ? nigeria.page_queries : [])
       .map((row) => ({
         page_path: String(row.page_path || '').trim(),
         query: String(row.query || '').trim(),

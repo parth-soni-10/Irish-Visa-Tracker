@@ -70,7 +70,8 @@
     "doi:readiness": "node tools/lib/doi-readiness.mjs",
     "tokens:audit": "node tools/qa/token-audit.mjs",
     "outreach:drafts": "node tools/data/outreach-drafts.mjs --write",
-    "zenodo:bundle": "node tools/data/zenodo-bundle.mjs --write --tar"
+    "zenodo:bundle": "node tools/data/zenodo-bundle.mjs --write --tar",
+    "seo:baseline": "node tools/search/search-console-baseline.mjs"
   },
   "dependencies": {
     "canvas": "^3.2.5",

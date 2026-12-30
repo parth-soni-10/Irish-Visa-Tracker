@@ -150,7 +150,7 @@ test('Nigeria waiting state renders only the existing waiting-on-official-public
 });
 
 test('Nigeria Search Console baseline records the pulled rows and where the brief differed', async () => {
-  const baseline = JSON.parse(await readFile(BASELINE_FILE, 'utf8'));
+  const baseline = JSON.parse(await readFile(BASELINE_FILE, 'utf8')).supporting_studies.nigeria_2026_11_29_to_2026_12_26;
   assert.equal(baseline.window.start, '2026-11-29');
   assert.equal(baseline.window.end, '2026-12-26');
   assert.equal(baseline.country.impressions, 927);
