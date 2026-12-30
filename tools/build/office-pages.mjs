@@ -28,6 +28,7 @@ import { breadcrumbNav } from './breadcrumbs.mjs';
 import { deriveOfficeHistory, officeFileKind, summarizeDecisions } from '../data/office-history.mjs';
 import { loadSearcherQueries, searcherWordingBlock } from './searcher-wording.mjs';
 import { officeDatasetNode } from './dataset-schema.mjs';
+import { OFFICE_BY_SLUG } from '../../shared/offices.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const SITE = SITE_ORIGIN;
@@ -41,12 +42,9 @@ const pct = (part, total) => `${total ? ((part / total) * 100).toFixed(1) : '0.0
 const HTML_ESCAPES = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' };
 const esc = (value) => String(value).replace(/[&<>"]/g, (char) => HTML_ESCAPES[char]);
 
-const OFFICES = [
+const OFFICE_CONTENT = [
   {
     slug: 'new-delhi',
-    name: 'New Delhi',
-    file: 'new-delhi-visa-decisions.html',
-    route: '/new-delhi-visa-decisions',
     title: OFFICE_SEO['new-delhi'].title,
     description: OFFICE_SEO['new-delhi'].description,
     h1: 'Ireland visa decision New Delhi and Ireland visa decisions Delhi',
@@ -55,7 +53,6 @@ const OFFICES = [
     latestLabel: 'Latest official file',
     latestNote: 'Report date',
     fallback: {},
-    sourceUrl: 'https://www.ireland.ie/en/india/newdelhi/services/visas/processing-times-and-decisions/',
     sourceName: 'Embassy of Ireland, New Delhi — processing times and decisions',
     sourceLabel: 'Open the latest New Delhi ODS',
     dataUrl: '/data/visa_decisions.json',
@@ -110,10 +107,7 @@ const OFFICES = [
   },
   {
     slug: 'beijing',
-    name: 'Beijing',
     snapshot: true,
-    file: 'beijing-visa-decisions.html',
-    route: '/beijing-visa-decisions',
     title: OFFICE_SEO.beijing.title,
     description: OFFICE_SEO.beijing.description,
     h1: 'Beijing Irish visa decisions',
@@ -122,7 +116,6 @@ const OFFICES = [
     latestLabel: 'Latest snapshot',
     latestNote: 'Snapshot date',
     fallback: {},
-    sourceUrl: 'https://www.ireland.ie/en/china/beijing/services/visas/visa-decisions/',
     sourceName: 'Embassy of Ireland, Beijing — visa decisions',
     sourceLabel: 'Open the latest Beijing ODS',
     dataUrl: '/data/embassy-beijing.json',
@@ -160,9 +153,6 @@ const OFFICES = [
   },
   {
     slug: 'abu-dhabi',
-    name: 'Abu Dhabi',
-    file: 'abu-dhabi-visa-decisions.html',
-    route: '/abu-dhabi-visa-decisions',
     title: OFFICE_SEO['abu-dhabi'].title,
     description: OFFICE_SEO['abu-dhabi'].description,
     h1: 'Abu Dhabi Irish visa decisions',
@@ -171,7 +161,6 @@ const OFFICES = [
     latestLabel: 'Latest weekly report',
     latestNote: 'Week ending',
     fallback: {},
-    sourceUrl: 'https://www.ireland.ie/en/uae/abudhabi/services/visas/weekly-decision-reports/',
     sourceName: 'Embassy of Ireland, Abu Dhabi — weekly decision reports',
     sourceLabel: 'Open the latest Abu Dhabi PDF',
     dataUrl: '/data/embassy-abu-dhabi.json',
@@ -210,9 +199,6 @@ const OFFICES = [
   },
   {
     slug: 'abuja',
-    name: 'Abuja',
-    file: 'abuja-visa-decisions.html',
-    route: '/abuja-visa-decisions',
     title: OFFICE_SEO.abuja.title,
     description: OFFICE_SEO.abuja.description,
     h1: 'Abuja Irish visa decisions',
@@ -221,7 +207,6 @@ const OFFICES = [
     latestLabel: 'Latest weekly report',
     latestNote: 'Week ending',
     fallback: {},
-    sourceUrl: 'https://www.ireland.ie/en/nigeria/abuja/services/visas/weekly-decision-reports/',
     sourceName: 'Embassy of Ireland, Abuja — weekly decision reports',
     sourceLabel: 'Open the latest Abuja PDF',
     dataUrl: '/data/embassy-abuja.json',
@@ -259,9 +244,6 @@ const OFFICES = [
   },
   {
     slug: 'ankara',
-    name: 'Ankara',
-    file: 'ankara-visa-decisions.html',
-    route: '/ankara-visa-decisions',
     title: OFFICE_SEO.ankara.title,
     description: OFFICE_SEO.ankara.description,
     h1: 'Ankara Irish visa decisions',
@@ -270,7 +252,6 @@ const OFFICES = [
     latestLabel: 'Latest weekly report',
     latestNote: 'Week ending',
     fallback: {},
-    sourceUrl: 'https://www.ireland.ie/en/turkiye/ankara/services/visas/weekly-decision-report/',
     sourceName: 'Embassy of Ireland, Ankara — weekly decision report',
     sourceLabel: 'Open the latest Ankara PDF',
     dataUrl: '/data/embassy-ankara.json',
@@ -308,15 +289,12 @@ const OFFICES = [
   },
   {
     slug: 'dublin',
-    name: 'Dublin',
     snapshot: true,
     // The official Dublin table publishes only its newest rows, while the
     // stored file keeps the rows read from earlier files. Dublin is the only
     // office that gets a paged list of every stored decision.
     decisionsList: true,
     decisionsNote: 'In the latest official table',
-    file: 'dublin-visa-decisions.html',
-    route: '/dublin-visa-decisions',
     title: OFFICE_SEO.dublin.title,
     description: OFFICE_SEO.dublin.description,
     h1: 'Dublin Irish visa decisions',
@@ -325,7 +303,6 @@ const OFFICES = [
     latestLabel: 'Latest snapshot',
     latestNote: 'Report date',
     fallback: {},
-    sourceUrl: 'https://www.irishimmigration.ie/visa-decisions/',
     sourceName: 'Immigration Service Delivery — visa decisions',
     sourceLabel: 'Open the official Dublin decisions page',
     dataUrl: '/data/embassy-dublin.json',
@@ -364,6 +341,18 @@ const OFFICES = [
     ],
   },
 ];
+
+const OFFICES = OFFICE_CONTENT.map((office) => {
+  const shared = OFFICE_BY_SLUG[office.slug];
+  if (!shared) throw new Error(`office-pages: unknown office ${office.slug}`);
+  return {
+    ...office,
+    name: shared.name,
+    file: shared.page,
+    route: shared.route,
+    sourceUrl: shared.sourceUrl,
+  };
+});
 
 function readJsonFile(relative) {
   const file = path.join(ROOT, relative);

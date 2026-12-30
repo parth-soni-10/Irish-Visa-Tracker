@@ -36,7 +36,7 @@ import { loadFreshness, timeHTML } from '../data/freshness.mjs';
 import { longDate } from '../../shared/dates.js';
 import { freshnessFooterHTML } from './freshness-ui.mjs';
 import { breadcrumbNav } from './breadcrumbs.mjs';
-import { OFFICE_NAMES, OFFICE_SLUGS } from '../../shared/offices.js';
+import { OFFICE_BY_SLUG, OFFICE_NAMES, OFFICE_SLUGS } from '../../shared/offices.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const SITE = SITE_ORIGIN;
@@ -45,15 +45,7 @@ const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July',
 // The monthly report is one of the places a search visitor lands without ever
 // seeing the homepage, so it links every office page by its descriptive name.
 const OFFICE_PAGES = OFFICE_SLUGS.map((slug) => [slug, `${OFFICE_NAMES[slug]} visa decisions`]);
-const OFFICE_SOURCE_URLS = {
-  'new-delhi': 'https://www.ireland.ie/en/india/newdelhi/services/visas/processing-times-and-decisions/',
-  beijing: 'https://www.ireland.ie/en/china/beijing/services/visas/visa-decisions/',
-  'abu-dhabi': 'https://www.ireland.ie/en/uae/abudhabi/services/visas/weekly-decision-reports/',
-  abuja: 'https://www.ireland.ie/en/nigeria/abuja/services/visas/weekly-decision-reports/',
-  ankara: 'https://www.ireland.ie/en/turkiye/ankara/services/visas/weekly-decision-report/',
-  dublin: 'https://www.irishimmigration.ie/visa-decisions/',
-};
-const OFFICE_SOURCES = OFFICE_SLUGS.map((slug) => [slug, OFFICE_NAMES[slug], OFFICE_SOURCE_URLS[slug]]);
+const OFFICE_SOURCES = OFFICE_SLUGS.map((slug) => [slug, OFFICE_NAMES[slug], OFFICE_BY_SLUG[slug].sourceUrl]);
 const HTML_ESCAPES = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
 const esc = (value) => String(value == null ? '' : value).replace(/[&<>"']/g, (char) => HTML_ESCAPES[char]);
 const num = (value) => Number(value || 0).toLocaleString('en-IE');

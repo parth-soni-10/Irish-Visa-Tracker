@@ -9,7 +9,7 @@ import { longDate } from '../../shared/dates.js';
 import { OFFICE_SERIES_KIND } from './office-analysis.mjs';
 import { reportSource } from './report-sources.mjs';
 import { distinctReports } from './report-entries.mjs';
-import { OFFICE_SLUGS, WEEKLY_OFFICE_SLUGS } from '../../shared/offices.js';
+import { OFFICE_BY_SLUG, OFFICE_SLUGS, WEEKLY_OFFICE_SLUGS } from '../../shared/offices.js';
 
 
 export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
@@ -19,50 +19,47 @@ export const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', '
 export const WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 export const OFFICE_ORDER = OFFICE_SLUGS;
 
-export const OFFICE_META = {
+const OFFICE_SCHEDULE_META = {
   'new-delhi': {
-    short: 'New Delhi',
-    route: '/new-delhi-visa-decisions',
     cadence: 'Tuesdays and Thursdays, usually by about 11:00 IST',
     next: 'weekday',
     basis: 'Cumulative official file',
   },
   beijing: {
-    short: 'Beijing',
-    route: '/beijing-visa-decisions',
     cadence: 'Irregular snapshots; no fixed publication schedule',
     next: null,
     basis: 'Cumulative snapshot',
   },
   'abu-dhabi': {
-    short: 'Abu Dhabi',
-    route: '/abu-dhabi-visa-decisions',
     cadence: 'Weekly report, usually with a Friday period end',
     next: 7,
     basis: 'Weekly report',
   },
   abuja: {
-    short: 'Abuja',
-    route: '/abuja-visa-decisions',
     cadence: 'Weekly report; publication dates vary',
     next: 7,
     basis: 'Weekly report',
   },
   ankara: {
-    short: 'Ankara',
-    route: '/ankara-visa-decisions',
     cadence: 'Weekly report, usually with a Sunday period end',
     next: 7,
     basis: 'Weekly report (OCR-extracted)',
   },
   dublin: {
-    short: 'Dublin',
-    route: '/dublin-visa-decisions',
     cadence: 'Every Tuesday',
     next: 'tuesday',
     basis: 'Decision snapshot',
   },
 };
+
+export const OFFICE_META = Object.fromEntries(OFFICE_SLUGS.map((slug) => {
+  const shared = OFFICE_BY_SLUG[slug];
+  return [slug, {
+    short: shared.name,
+    route: shared.route,
+    ...OFFICE_SCHEDULE_META[slug],
+  }];
+}));
 
 export const CONTENT_PAGES = [
   {
