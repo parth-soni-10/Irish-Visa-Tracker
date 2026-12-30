@@ -4655,9 +4655,9 @@ body.home-page #visa-dash .bp-home-cover .landing-freshness.is-warn {
 
 @media print {
   .mobile-quicknav { display: none !important; }
+  .mobile-tabbar { display: none !important; }
   .sitebar { display: none !important; }
   .sitebar-footer { display: none !important; }
-  .mobile-quicknav { display: none !important; }
   .status-jumpnav { display: none !important; }
 }
 

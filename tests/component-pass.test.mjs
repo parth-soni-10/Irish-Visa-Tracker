@@ -46,6 +46,13 @@ test('the scroll-to-top control clears the phone bottom bar', () => {
   assert.match(phone, /#visa-dash \.scroll-top-btn \{[\s\S]*?bottom: calc\(56px \+ 18px \+ env\(safe-area-inset-bottom\)\);/);
 });
 
+test('printing hides the phone bottom bar while screen keeps it', () => {
+  const css = read('styles/blueprint.css');
+  const print = css.slice(css.indexOf('@media print'));
+  assert.match(print, /\.mobile-tabbar\s*\{\s*display:\s*none\s*!important;/);
+  assert.match(css, /@media \(max-width: 960px\)[\s\S]*?\.mobile-tabbar\s*\{[\s\S]*?display:\s*grid;/);
+});
+
 test('the old dark emerald fill no longer overrides secondary buttons', () => {
   const css = read('styles/index.css');
   assert.doesNotMatch(css, /html\[data-theme="dark"\] #visa-dash \.btn\s*\{\s*background: #047857/);
