@@ -139,7 +139,12 @@ test('country pages follow changed office data, keep office wording and stay ins
     );
     assertSnippet(seo, `country ${config.country} changed fixture`);
     assert.match(seo.title, new RegExp(config.country));
-    assert.match(seo.title, /Irish visa decisions/);
+    if (config.route === '/india-visa-decisions') {
+      assert.match(seo.title, /^Ireland visa decisions India:/);
+      assert.match(seo.description, /^Ireland visa decision India list: /);
+    } else {
+      assert.match(seo.title, /Irish visa decisions/);
+    }
     assert.match(seo.description, /1,234,567/);
     assert.match(seo.description, /Not an approval rate\./);
     assert.match(seo.description, /office/i);

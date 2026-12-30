@@ -77,7 +77,12 @@ test('office and country titles and descriptions fit the search-result limits', 
   }
   for (const { file, title, description } of entries.filter((entry) => COUNTRY_FILES.has(entry.file))) {
     assert.match(title, /\d[\d,]*/, `${file}: title lacks the office count`);
-    assert.match(title, /Irish visa decisions/, `${file}: title lacks the decisions phrase`);
+    if (file === 'india-visa-decisions.html') {
+      assert.match(title, /^Ireland visa decisions India: /, `${file}: title lacks the India query wording`);
+      assert.match(description, /^Ireland visa decision India list: /, `${file}: description lacks the India query wording`);
+    } else {
+      assert.match(title, /Irish visa decisions/, `${file}: title lacks the decisions phrase`);
+    }
     assert.match(description, /\d[\d,]*/, `${file}: description lacks the office count`);
     if (file === 'nigeria-visa-decisions.html') {
       assert.match(title, /^Weekly Nigeria Irish visa decisions:/, `${file}: title lacks the weekly Nigeria wording`);

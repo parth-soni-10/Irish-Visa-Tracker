@@ -945,7 +945,7 @@ function bulkToolsPage() {
   });
 }
 
-const COUNTRY_LINKS = '<strong>By country:</strong> <a href="/india-visa-decisions">India Irish visa decisions</a> &middot; <a href="/bangladesh-visa-decisions">Bangladesh Irish visa decisions</a> &middot; <a href="/nepal-visa-decisions">Nepal Irish visa decisions</a> &middot; <a href="/sri-lanka-visa-decisions">Sri Lanka Irish visa decisions</a> &middot; <a href="/nigeria-visa-decisions">Nigeria Irish visa decisions</a> &middot; <a href="/beijing-visa-decisions">China Irish visa decisions — Beijing office</a> &middot; <a href="/dublin-visa-decisions">Pakistan Irish visa decisions — Dublin office</a> &middot; <a href="/south-africa-visa-decisions">South Africa Irish visa decisions</a> &middot; <a href="/approval-list">What an approval list means</a>';
+const COUNTRY_LINKS = '<strong>By country:</strong> <a href="/india-visa-decisions">India visa decisions</a> &middot; <a href="/bangladesh-visa-decisions">Bangladesh Irish visa decisions</a> &middot; <a href="/nepal-visa-decisions">Nepal Irish visa decisions</a> &middot; <a href="/sri-lanka-visa-decisions">Sri Lanka Irish visa decisions</a> &middot; <a href="/nigeria-visa-decisions">Nigeria Irish visa decisions</a> &middot; <a href="/beijing-visa-decisions">China Irish visa decisions — Beijing office</a> &middot; <a href="/dublin-visa-decisions">Pakistan Irish visa decisions — Dublin office</a> &middot; <a href="/south-africa-visa-decisions">South Africa Irish visa decisions</a> &middot; <a href="/approval-list">What an approval list means</a>';
 const COUNTRY_NOTE = '<strong>Pakistan:</strong> Dublin publishes a snapshot of its newest rows. That list is too short to say anything about Pakistan, so there is no Pakistan page. <a href="/dublin-visa-decisions">See the Dublin office file</a>.';
 
 const shortDate = (value) => {
@@ -969,6 +969,28 @@ export function countrySeo(config, office = {}, options = {}) {
   const countText = decisions.toLocaleString('en-IE');
   const dayWithYear = validDate ? shortDate(date) : '';
   const dayOnly = dayWithYear.replace(/ \d{4}$/, '');
+  if (config.route === '/india-visa-decisions') {
+    const titleCandidates = [];
+    if (decisions > 0 && validDate) {
+      titleCandidates.push(
+        `Ireland visa decisions India: ${countText} ${config.officeName}, ${dayWithYear}`,
+        `Ireland visa decisions India: ${countText} ${config.officeName}, ${dayOnly}`,
+        `Ireland visa decisions India: ${countText} ${config.officeName}`,
+      );
+    }
+    titleCandidates.push('Ireland visa decisions India: New Delhi office', 'Ireland visa decisions India');
+    const descriptionCandidates = [];
+    if (decisions > 0 && validDate) {
+      const dateText = longDate(date);
+      descriptionCandidates.push(
+        `Ireland visa decision India list: ${countText} ${config.officeName} office decisions, ${dateText}. No count by nationality. Not an India count. Not an approval rate.`,
+        `Ireland visa decision India list: ${countText} office decisions, ${dateText}. No count by nationality. Not an India count. Not an approval rate.`,
+        `Ireland visa decision India: ${countText} office decisions, ${dateText}. No count by nationality. Not an India count. Not an approval rate.`,
+      );
+    }
+    descriptionCandidates.push('Ireland visa decision India: New Delhi office. No count by nationality. Not an approval rate.');
+    return { title: fitTitle(titleCandidates), description: fitDescription(descriptionCandidates) };
+  }
   if (config.weekly) {
     const titleCandidates = [];
     if (decisions > 0 && validDate) {
@@ -1063,9 +1085,16 @@ function countryDecisionPage(config, data) {
   const seo = countrySeo(config, office, { checkedAt });
   const title = seo.title;
   const description = seo.description;
+  const indiaLanding = config.route === '/india-visa-decisions';
   const scope = config.officeFramed
     ? `    <p class="country-office-scope">This page is about the ${esc(config.officeName)} office, which serves ${esc(config.country)}. It is not a count of applicants from ${esc(config.country)}.</p>\n`
     : '';
+  const statusCards = `    <div class="status-grid">
+      <div class="status-card"><span class="status-kicker">Report date</span><strong>${longDate(date)}</strong><span>Latest official file</span></div>
+      <div class="status-card"><span class="status-kicker">Decisions</span><strong>${decisions.toLocaleString('en-IE')}</strong><span>In that file</span></div>
+      <div class="status-card"><span class="status-kicker">Approved</span><strong>${approved.toLocaleString('en-IE')}</strong><span>Published rows</span></div>
+      <div class="status-card"><span class="status-kicker">Refused</span><strong>${refused.toLocaleString('en-IE')}</strong><span>Published rows</span></div>
+    </div>`;
   const searcher = config.route === '/nigeria-visa-decisions'
     ? searcherWordingBlock({
       route: config.route,
@@ -1077,10 +1106,12 @@ function countryDecisionPage(config, data) {
     : '';
   const body = `    <!-- first-paint:start -->
     <h1>${esc(heading)}</h1>
-    <p class="page-meta">Published decisions only &bull; Not an approval rate &bull; Not legal advice</p>
+    <p class="page-meta">${indiaLanding ? `${esc(config.officeName)} office &bull; ` : ''}Published decisions only &bull; Not an approval rate &bull; Not legal advice</p>
 ${scope}    <section class="page-answer page-answer-top">
       <p class="answer-figure"><strong>${decisions.toLocaleString('en-IE')} decisions</strong> in the ${esc(config.officeName)} file dated <time datetime="${date}">${longDate(date)}</time>.</p>
-      <p>${esc(config.officeName)} covers ${esc(config.coverage)}. Each published row has an application number and one outcome. The file does not record nationality or country. So ${decisions.toLocaleString('en-IE')} is the office's published count, not a count for ${esc(config.country)} alone.</p>
+${indiaLanding
+    ? `      ${statusCards.trim()}\n      <p class="country-intro">This India visa decision list shows the latest New Delhi office file for Ireland visa decisions India. New Delhi covers ${esc(config.coverage)}. The file gives the report date, decision count, and approved and refused rows. The file does not record nationality, so ${decisions.toLocaleString('en-IE')} is the New Delhi office count, not a count for India alone.</p>`
+    : `      <p>${esc(config.officeName)} covers ${esc(config.coverage)}. Each published row has an application number and one outcome. The file does not record nationality or country. So ${decisions.toLocaleString('en-IE')} is the office's published count, not a count for ${esc(config.country)} alone.</p>`}
       <p>This is not an approval rate or a promise of an outcome.</p>
       <p class="answer-links"><a href="${config.officeRoute}">${esc(config.officeName)} office page — latest file and counts</a> <a href="/approval-list">What an approval list means</a></p>
     </section>
@@ -1091,13 +1122,7 @@ ${searcher ? `${searcher}\n` : ''}    <section>
       <p>The file shows outcomes for the office. It does not show the applicant's country, visa type or a reason for the decision.</p>
     </section>
     <!-- first-paint:end -->
-    <div class="status-grid">
-      <div class="status-card"><span class="status-kicker">Report date</span><strong>${longDate(date)}</strong><span>Latest official file</span></div>
-      <div class="status-card"><span class="status-kicker">Decisions</span><strong>${decisions.toLocaleString('en-IE')}</strong><span>In that file</span></div>
-      <div class="status-card"><span class="status-kicker">Approved</span><strong>${approved.toLocaleString('en-IE')}</strong><span>Published rows</span></div>
-      <div class="status-card"><span class="status-kicker">Refused</span><strong>${refused.toLocaleString('en-IE')}</strong><span>Published rows</span></div>
-    </div>
-    <section>
+${indiaLanding ? '' : `${statusCards}\n`}    <section>
       <h2>What the file shows</h2>
       <p>${esc(config.note)} The figures below are the office's latest published file, not a count for ${esc(config.country)} alone.</p>
       <div class="table-wrap" role="region" aria-label="${esc(config.officeName)} latest official file" tabindex="0">

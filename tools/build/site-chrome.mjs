@@ -36,6 +36,7 @@ const DESKTOP_LINKS = [
   { href: '/', label: 'Latest' },
   { href: '/visa?tab=alerts', label: 'Alerts' },
   { href: '/#offices', label: 'Offices' },
+  { href: '/india-visa-decisions', label: 'India visa decisions' },
   { href: '/visa-processing-times', label: 'Processing times' },
   { href: '/decisions', label: 'Decisions by date' },
   { href: '/reports', label: 'Report archive' },
@@ -44,6 +45,7 @@ const DESKTOP_LINKS = [
 ];
 
 const MENU_MORE = [
+  { href: '/india-visa-decisions', label: 'India visa decisions' },
   { href: '/visa?tab=search', label: 'Search by number' },
   { href: '/daily-summaries', label: 'Daily summaries' },
   { href: '/visa-processing-times', label: 'Processing times' },
@@ -166,7 +168,7 @@ export const PAGES = [
   // Office pages are part of the tracker section, so the primary Tracker
   // link stays current when a reader lands on one from search.
   ...OFFICES.map((office) => ({ file: office.page, route: office.route, current: '/', skip: 'content' })),
-  { file: 'india-visa-decisions.html', route: '/india-visa-decisions', current: '/', skip: 'content' },
+  { file: 'india-visa-decisions.html', route: '/india-visa-decisions', current: '/india-visa-decisions', skip: 'content' },
   { file: 'nigeria-visa-decisions.html', route: '/nigeria-visa-decisions', current: '/', skip: 'content' },
   { file: 'bangladesh-visa-decisions.html', route: '/bangladesh-visa-decisions', current: '/', skip: 'content' },
   { file: 'nepal-visa-decisions.html', route: '/nepal-visa-decisions', current: '/', skip: 'content' },
