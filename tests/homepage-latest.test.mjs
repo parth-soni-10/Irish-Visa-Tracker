@@ -74,9 +74,13 @@ test("homepage latest-report block links one dated permalink per office (+1 more
   }
 })(t);
   await (async () => {
-  const homepage = await readFile(path.join(ROOT, "index.html"), "utf8");
+  const sourceHomepage = await readFile(path.join(ROOT, "index.html"), "utf8");
+  const sourceBlock = sourceHomepage.match(/<section class="latest-official"[\s\S]*?<\/section>/);
+  assert.ok(sourceBlock, "latest official reports block is missing");
+  assert.doesNotMatch(sourceBlock[0], /href="\/reports\/|data-latest-decision-link href="\/decisions\/\d{4}-\d{2}-\d{2}"|\b\d{1,2} (January|February|March|April|May|June|July|August|September|October|November|December) \d{4}\b/, "source latest-report block must not hardcode dates");
+  const homepage = await readFile(path.join(ROOT, ".pages-dist", "index.html"), "utf8");
   const block = homepage.match(/<section class="latest-official"[\s\S]*?<\/section>/);
-  assert.ok(block, "latest official reports block is missing");
+  assert.ok(block, "built latest official reports block is missing");
   assert.match(block[0], /Latest official reports/);
   assert.match(block[0], /href="\/irish-visa-decisions-today"/);
   assert.match(block[0], /href="\/vfs-tracking"/);

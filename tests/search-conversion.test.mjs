@@ -16,11 +16,15 @@ test("the homepage answers the query in visible copy and keeps freshness current
   assert.match(html, /New Delhi publishes each Tuesday and Thursday/);
   assert.doesNotMatch(html, /Next expected New Delhi update/);
   assert.match(html, /Last checked/);
-  // The checked-in no-build copy must be durable too, not just the built page.
+  // The checked-in copy carries no hardcoded date; the build injects the date
+  // from data_manifest.json so a new data drop moves it without a code edit.
   const newestLine = (html.match(/<p[^>]*data-newest-publication-line[^>]*>([\s\S]*?)<\/p>/) || [])[1] || '';
   assert.match(newestLine, /Newest official publications?: /);
-  assert.doesNotMatch(newestLine, /As of \d/);
-  assert.equal((newestLine.match(/\b\d{1,2} [A-Z][a-z]+ \d{4}\b/g) || []).length, 1, newestLine);
+  assert.doesNotMatch(newestLine, /As of \d|\b\d{1,2} [A-Z][a-z]+ \d{4}\b|\b\d{1,3},\d{3}\b/);
+  const built = await read('.pages-dist/index.html');
+  const builtNewest = (built.match(/<p[^>]*data-newest-publication-line[^>]*>([\s\S]*?)<\/p>/) || [])[1] || '';
+  assert.match(builtNewest, /Newest official publications?: /);
+  assert.equal((builtNewest.match(/\b\d{1,2} [A-Z][a-z]+ \d{4}\b/g) || []).length, 1, builtNewest);
 })();
   await (async () => {
   const [script, html] = await Promise.all([read('scripts/index.js'), read('index.html')]);
