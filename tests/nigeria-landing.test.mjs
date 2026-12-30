@@ -59,6 +59,9 @@ test('Nigeria landing page uses the real Abuja query wording and counts above th
   await withFixture(null, async ({ office, fresh, html }) => {
     const decisions = number(office.decisions);
     const date = longDate(office.report_date);
+    const checked = compactDate(fresh.last_attempt_at || fresh.last_success_at || fresh.checked_at);
+    const checkedLabel = fresh.last_attempt_label || fresh.last_success_label || fresh.checked_label || checked;
+    const readLabel = fresh.last_success_label || fresh.checked_label || fresh.last_attempt_label || checkedLabel;
     const title = /<title>([^<]+)<\/title>/.exec(html)?.[1] || '';
     const description = /<meta name="description" content="([^"]*)"/.exec(html)?.[1] || '';
     assert.equal(title, `Ireland visa decisions Abuja: Nigeria, ${decisions} decisions, ${compactDate(office.report_date).replace(/ \d{4}$/, '')}`);
@@ -66,7 +69,7 @@ test('Nigeria landing page uses the real Abuja query wording and counts above th
     assert.ok(description.length <= 155, `description is ${description.length} chars`);
     assert.equal(
       description,
-      `Visa decisions Ireland Abuja: ${decisions} Abuja office decisions for Nigeria, ${date}. Checked 29 Dec 2026. No count by nationality. Not an approval rate.`,
+      `Visa decisions Ireland Abuja: ${decisions} Abuja office decisions for Nigeria, ${date}. Checked ${checked}. No count by nationality. Not an approval rate.`,
     );
 
     assert.match(html, /<h1>Nigeria visa decisions<\/h1>/);
@@ -93,9 +96,10 @@ test('Nigeria landing page uses the real Abuja query wording and counts above th
     }
 
     assert.match(html, /class="small-note country-trust"/);
-    assert.match(html, /Source file: <a href="https:\/\/www\.ireland\.ie\/5485\/ApplicationDecisionReport_21\.12to24\.12\.pdf" target="_blank" rel="noopener noreferrer">official Abuja decision report for 25 December 2026<\/a>\./);
-    assert.match(html, /Office file read 29 December 2026, 15:21 UTC; last checked 29 December 2026, 16:17 UTC\./);
-    assert.match(html, /The counts are published rows in the Abuja office file\. They are not a count for Nigeria alone and not an approval rate\./);
+    const trustLine = `Source file: <a href="${office.source_file}" target="_blank" rel="noopener noreferrer">official Abuja decision report for ${date}</a>. ` +
+      `Office file read ${readLabel}; last checked ${checkedLabel}. ` +
+      'The counts are published rows in the Abuja office file. They are not a count for Nigeria alone and not an approval rate.';
+    assert.ok(html.includes(trustLine), `missing Abuja source line: ${trustLine}`);
     assert.ok(html.indexOf('country-trust') < firstH2At, 'trust line must appear above the first h2');
 
     assert.equal(fresh.overdue, false);
