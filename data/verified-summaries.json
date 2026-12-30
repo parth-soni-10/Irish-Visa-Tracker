@@ -1,27 +1,27 @@
 {
-  "generated_at": "2026-12-29T15:23:17.757Z",
+  "generated_at": "2026-12-30T08:49:09.681Z",
   "source": "data/data_manifest.json + data/embassy-*.json + the monthly aggregator",
   "overall": {
     "offices": 6,
-    "decisions": 69174,
-    "approved": 56260,
-    "refused": 12914,
+    "decisions": 69260,
+    "approved": 56317,
+    "refused": 12943,
     "approval_rate": 81.3,
-    "statement": "The latest files from 6 offices contain 69,174 decisions: 56,260 approved and 12,914 refused (81.3% approved)."
+    "statement": "The latest files from 6 offices contain 69,260 decisions: 56,317 approved and 12,943 refused (81.3% approved)."
   },
   "offices": [
     {
       "office": "new-delhi",
       "name": "New Delhi",
-      "report_date": "2026-12-28",
-      "decisions": 48002,
-      "approved": 40038,
-      "refused": 7964,
+      "report_date": "2026-12-29",
+      "decisions": 48088,
+      "approved": 40095,
+      "refused": 7993,
       "approval_rate": 83.4,
       "source_url": "https://www.ireland.ie/en/india/newdelhi/services/visas/processing-times-and-decisions/",
-      "source_file": "https://www.ireland.ie/5482/20261228_NDVO_Visa_Decisions.ods",
-      "checksum": "f38c9daefd47b69d",
-      "statement": "New Delhi published 48,002 decisions dated 2026-12-28: 40,038 approved and 7,964 refused (83.4% approved). Source: https://www.ireland.ie/5482/20261228_NDVO_Visa_Decisions.ods."
+      "source_file": "https://www.ireland.ie/5486/20261229_NDVO_Visa_Decisions.ods",
+      "checksum": "44e80b844ab6f158",
+      "statement": "New Delhi published 48,088 decisions dated 2026-12-29: 40,095 approved and 7,993 refused (83.4% approved). Source: https://www.ireland.ie/5486/20261229_NDVO_Visa_Decisions.ods."
     },
     {
       "office": "beijing",
