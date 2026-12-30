@@ -2399,7 +2399,7 @@
                     '<input type="date" id="search-date-to" name="date_to"></div>' +
                     '</div>' +
                     '<div class="search-actions">' +
-                    '<button class="btn" type="submit" id="search-submit">Search</button>' +
+                    '<button class="btn" type="submit" id="search-submit">Search decisions</button>' +
                     '<button class="btn secondary" type="reset" id="search-reset">Reset filters</button>' +
                     '</div>' +
                     '<div class="note" id="search-status" aria-live="polite"></div>' +
@@ -3163,7 +3163,6 @@
                     escapeHtml(provenance.source) + '" data-office="' + escapeHtml(office) +
                     '" data-keyboard-order="heading,facts,source,actions" data-lookup-number="' + escapeHtml(number) + '">' +
                     '<div class="lookup-result-head"><div>' +
-                    '<p class="lookup-result-kicker">Published decision</p>' +
                     '<h3 class="lookup-result-title" tabindex="-1">Application <span class="mono">' + escapeHtml(number) + '</span></h3>' +
                     // The answer in one sentence, before the metadata table.
                     '<p class="lookup-result-verdict"><strong>' + escapeHtml(decision) + '</strong> \u2014 ' +
@@ -4886,7 +4885,7 @@
                     '<span class="tracker-row-copy"><span class="tracker-title">' + title + '</span>' +
                     '<span class="tracker-desc">' + desc + '</span></span>' +
                     '<span class="tracker-row-meta"><span class="tracker-meta" id="' + metaId + '" aria-live="polite">' + meta + '</span>' +
-                    '<span class="tracker-cta">Open</span></span></button>';
+                    '<span class="tracker-cta">Open ' + title.toLowerCase() + '</span></span></button>';
             }
 
             // ===== Landing-page sections =====

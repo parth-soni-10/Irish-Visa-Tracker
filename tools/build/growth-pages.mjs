@@ -731,7 +731,7 @@ function checkPage(data) {
         <span id="check-q-hint" class="visually-hidden">Enter an 8-digit application number, a date, or a country or office name.</span>
         <div class="check-row">
           <input id="check-q" name="q" type="search" maxlength="120" autocomplete="off" placeholder="e.g. 12345678, 10 December 2026, India" aria-describedby="check-q-hint" required>
-          <button class="btn primary" type="submit">Check</button>
+          <button class="btn primary" type="submit">Check published decision</button>
         </div>
       </form>
       <div id="check-answer" data-check-answer role="status" aria-live="polite"><p class="check-empty">Enter an 8-digit application number, a date, or a country or office name.</p></div>
