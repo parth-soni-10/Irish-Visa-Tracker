@@ -102,6 +102,39 @@
   document.documentElement.classList.add('ui');
   initTheme();
 
+  // Plain copy-link button. The build writes the page URL into data-copy-url,
+  // so this copies the real page without a third-party widget or script.
+  document.addEventListener('click', function (event) {
+    var button = event.target && event.target.closest ? event.target.closest('[data-copy-url]') : null;
+    if (!button) return;
+    var url = button.getAttribute('data-copy-url') || '';
+    if (!url) return;
+    var label = button.getAttribute('data-copy-label') || button.textContent;
+    function showState(ok) {
+      button.textContent = ok ? 'Copied' : 'Copy failed';
+      button.setAttribute('data-copy-state', ok ? 'copied' : 'failed');
+      window.setTimeout(function () {
+        button.textContent = label;
+        button.removeAttribute('data-copy-state');
+      }, 2000);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(url).then(function () { showState(true); }, function () { showState(false); });
+      return;
+    }
+    var area = document.createElement('textarea');
+    area.value = url;
+    area.setAttribute('readonly', '');
+    area.style.position = 'fixed';
+    area.style.opacity = '0';
+    document.body.appendChild(area);
+    area.select();
+    var copied = false;
+    try { copied = document.execCommand('copy'); } catch (error) { copied = false; }
+    area.remove();
+    showState(copied);
+  });
+
   // Print styles replace the site chrome with the page itself. The timestamp
   // is stamped onto the body so the print-only header can show when the copy
   // was made, including when the print dialog opens long after page load.

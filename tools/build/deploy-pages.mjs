@@ -13,6 +13,7 @@ import { buildInsightPages } from './insight-pages.mjs';
 import { buildGrowthPages } from './growth-pages.mjs';
 import { buildMonthlyPages } from './monthly-pages.mjs';
 import { buildArchivePages } from './archive-pages.mjs';
+import { applyShareLinks } from './share-links.mjs';
 import { buildWhenPages } from './when-pages.mjs';
 import { mergePages } from './merge-pages.mjs';
 import { buildHtmlIndex } from './html-index.mjs';
@@ -222,6 +223,8 @@ async function main() {
   console.log(`Monthly report: ${monthly.pages} pages, latest ${monthly.latestMonth}, ${monthly.months.length} archived month(s).`);
 
   const archive = buildArchivePages({ assetsRootDir, distDir });
+  const shareLinks = applyShareLinks({ assetsRootDir, distDir });
+  console.log(`Share links: ${shareLinks.pages} page(s), ${shareLinks.alerts} alert block(s).`);
   console.log(`Archive pages: ${archive.pages} period page(s), ${archive.months.length} month(s), ${archive.weeks.length} week(s), plus 1 index.`);
 
   // Fold the retired duplicate pages into their surviving surface and remove
