@@ -83,6 +83,7 @@ export function shareLinksMarkup({ title, url }) {
   <a class="btn" href="${esc(telegram)}" target="_blank" rel="noopener noreferrer">Telegram</a>
   <a class="btn" href="${esc(x)}" target="_blank" rel="noopener noreferrer">X</a>
   <button type="button" class="btn" data-copy-url="${esc(pageUrl)}" data-copy-label="Copy link">Copy link</button>
+  <span class="visually-hidden" data-copy-status role="status" aria-live="polite"></span>
 </nav>`;
 }
 

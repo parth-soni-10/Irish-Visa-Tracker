@@ -110,12 +110,20 @@
     var url = button.getAttribute('data-copy-url') || '';
     if (!url) return;
     var label = button.getAttribute('data-copy-label') || button.textContent;
+    var scope = button.closest ? button.closest('[data-share-links]') : button.parentNode;
+    var status = scope && scope.querySelector ? scope.querySelector('[data-copy-status]') : null;
     function showState(ok) {
       button.textContent = ok ? 'Copied' : 'Copy failed';
       button.setAttribute('data-copy-state', ok ? 'copied' : 'failed');
+      if (status) {
+        status.textContent = ok
+          ? 'Link copied to clipboard.'
+          : 'Copy failed. Copy the link from the address bar.';
+      }
       window.setTimeout(function () {
         button.textContent = label;
         button.removeAttribute('data-copy-state');
+        if (status) status.textContent = '';
       }, 2000);
     }
     if (navigator.clipboard && navigator.clipboard.writeText) {

@@ -77,6 +77,8 @@ test('share links carry the real page URL and title on every target page', () =>
     assert.ok(nav, `${file}: missing share links`);
     assert.ok(nav.includes(`data-copy-url="${canonical.replace(/&/g, '&amp;').replace(/"/g, '&quot;')}"`), `${file}: copy link does not carry ${canonical}`);
     assert.match(nav, /data-copy-label="Copy link">Copy link<\/button>/, `${file}: missing plain copy-link button`);
+    assert.equal((nav.match(/data-copy-status/g) || []).length, 1, `${file}: copy link needs one live status region`);
+    assert.match(nav, /<span class="visually-hidden" data-copy-status role="status" aria-live="polite"><\/span>/, `${file}: copy status must be a polite live region`);
 
     const anchors = [...nav.matchAll(/<a\b[^>]*href="([^"]+)"[^>]*>([^<]+)<\/a>/gi)]
       .map((match) => ({ tag: match[0], href: decodeHtml(match[1]), label: match[2] }));
