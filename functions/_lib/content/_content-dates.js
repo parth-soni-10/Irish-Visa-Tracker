@@ -36,7 +36,6 @@ export const CONTENT_DATES = {
   "/ankara-visa-decisions": "12 December 2026",
   "/refusal-reasons": "1 December 2026",
   "/wait-times": "1 December 2026",
-  "/check": "14 December 2026",
   "/accuracy": "14 December 2026",
   "/seasonal": "1 December 2026"
 };

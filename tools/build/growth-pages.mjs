@@ -85,6 +85,16 @@ const readJson = (file, fallback) => {
 const CONTENT_DATES = readJson(path.join(ROOT, 'data', 'content-dates.json'), { pages: {} });
 const REVIEW_FALLBACK = '2026-11-28';
 const reviewedDate = (route) => String(CONTENT_DATES.pages && CONTENT_DATES.pages[route] || REVIEW_FALLBACK).slice(0, 10);
+function latestManifestReportDate(manifest) {
+  const dates = (Array.isArray(manifest && manifest.offices) ? manifest.offices : [])
+    .map((office) => iso(office && office.report_date))
+    .filter((date) => /^\d{4}-\d{2}-\d{2}$/.test(date))
+    .sort();
+  return dates.at(-1) || '';
+}
+function checkReviewedDate(data) {
+  return latestManifestReportDate(data && data.manifest) || iso(data && (data.latestPublication || data.asOf));
+}
 const BYLINE_ROUTES = new Set([
   '/after-approval',
   '/after-refusal',
@@ -97,8 +107,9 @@ const BYLINE_ROUTES = new Set([
   '/vfs-reference-vs-application-number',
   '/methodology',
 ]);
-function pageByline(route) {
-  const date = reviewedDate(route);
+function pageByline(route, reviewed = '') {
+  const date = route === '/check' ? reviewed : (reviewed || reviewedDate(route));
+  if (!date) return '';
   return `<p class="page-meta page-byline">By <a href="/about">Parth Soni</a> &bull; Last reviewed: <time datetime="${date}">${longDate(date)}</time></p>`;
 }
 const esc = (value) => String(value == null ? '' : value)
@@ -138,12 +149,13 @@ const MARKDOWN_ROUTES = new Set([
   '/after-refusal',
 ]);
 
-function shell({ route, title, description, body, jsonLd, robots, extraHead = '', extraScripts = '' }) {
+function shell({ route, title, description, body, jsonLd, robots, extraHead = '', extraScripts = '', reviewed = '' }) {
   const ld = jsonLd
     ? `  <script type="application/ld+json">\n${JSON.stringify(jsonLd, null, 2)}\n  </script>\n`
     : '';
-  const bodyWithByline = BYLINE_ROUTES.has(route)
-    ? body.replace(/(<h1\b[^>]*>[\s\S]*?<\/h1>)/, `$1\n    ${pageByline(route)}`)
+  const byline = pageByline(route, reviewed);
+  const bodyWithByline = BYLINE_ROUTES.has(route) && byline
+    ? body.replace(/(<h1\b[^>]*>[\s\S]*?<\/h1>)/, `$1\n    ${byline}`)
     : body;
   const html = `<!DOCTYPE html>
 <html lang="en">
@@ -718,6 +730,7 @@ export function afterRefusalPage(data) {
  * tools/build/merge-pages.mjs from the retired tools, so their copy exists once.
  */
 function checkPage(data) {
+  const reviewed = checkReviewedDate(data);
   const body = `    <h1>Check your Irish visa case</h1>
     <p class="page-meta">Published decisions only &bull; Not a live status &bull; Not legal advice</p>
     <p class="page-meta"><a href="/visa-list-dates.ics">Next list dates calendar (.ics)</a> — one all-day event per office with a known schedule.</p>
@@ -758,6 +771,7 @@ function checkPage(data) {
     title: 'Check your Irish visa case | Irish Visa Decision Tracker',
     description: 'One box to check an Irish visa case: a number, a date or a country gives one answer from six office files. Works without JavaScript.',
     body,
+    reviewed,
     extraHead: '  <link rel="stylesheet" href="/styles/bulk.css">\n',
     extraScripts: '  <script src="/scripts/my-case.js" defer></script>\n  <script src="/scripts/bulk.js" defer></script>\n  <script src="/scripts/find-office.js" defer></script>\n',
     jsonLd: {
@@ -769,6 +783,7 @@ function checkPage(data) {
       operatingSystem: 'Any',
       isAccessibleForFree: true,
       description: 'One box to check an Irish visa application number, a decision date or a country against six published office files.',
+      ...(reviewed ? { dateModified: reviewed } : {}),
     },
   });
 }
