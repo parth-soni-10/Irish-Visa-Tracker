@@ -45,6 +45,7 @@ const TODAY_PAGE = 'irish-visa-decisions-today.html';
 /** Everything that must track the committed data and sources. */
 const STEPS = [
   'npm run rebuild:pages',
+  'node tools/qa/check-design-study-baseline.mjs --write',
   'node tools/lib/readme-facts.mjs --write',
   'node tools/build/build-audit.mjs --write',
   'node tools/data/wikidata-proposal.mjs --write',
@@ -97,6 +98,7 @@ export function ownerOf(file) {
   if (file === 'data/build-audit.json') return 'build-audit';
   if (file === 'data/wikidata-proposal.json') return 'wikidata-proposal';
   if (file === 'data/last-updated.json') return 'last-updated';
+  if (file === 'ui-check-shots/data-study-baseline.json') return 'data-study baseline';
   if (file.startsWith('data/')) return 'a data generator';
   if (file === 'status.html') return 'status-sync';
   if (file.startsWith('functions/')) return 'deploy-pages';

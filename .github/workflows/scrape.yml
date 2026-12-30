@@ -177,6 +177,13 @@ jobs:
         # commit so a data push can never leave them stale.
         run: npm run rebuild:pages
 
+      - name: Refresh /data-study baseline
+        # The baseline stores the rendered Last attempt region from the new
+        # data. A normal data drop must refresh it in the same commit, so the
+        # strict stale-baseline guard passes for real data and still fails
+        # when a data change is made without this refresh.
+        run: node tools/qa/check-design-study-baseline.mjs --write
+
       - name: Verify data invariants and update baseline
         id: invariants
         # Runs after freshness.json is rebuilt, so the manifest, office files
