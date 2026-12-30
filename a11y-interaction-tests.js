@@ -307,6 +307,39 @@ test.describe('keyboard, reflow and interaction latency', () => {
     expect(results.violations.map((item) => item.id), 'axe').toEqual([]);
   });
 
+  test('copy link announces success and failure in the live region (axe and clipboard)', async ({ page }) => {
+    await page.goto('/new-delhi-visa-decisions');
+    await page.waitForFunction(() => document.documentElement.classList.contains('ui'));
+    const share = page.locator('nav[data-share-links]');
+    const button = share.locator('[data-copy-url]');
+    const status = share.locator('[data-copy-status]');
+    await expect(button).toBeVisible();
+    await expect(status).toHaveAttribute('role', 'status');
+    await expect(status).toHaveAttribute('aria-live', 'polite');
+
+    await page.evaluate(() => {
+      window.__ivCopyOk = true;
+      Object.defineProperty(navigator, 'clipboard', {
+        configurable: true,
+        value: { writeText: () => window.__ivCopyOk ? Promise.resolve() : Promise.reject(new Error('denied')) },
+      });
+    });
+
+    await button.click();
+    await expect(button).toHaveText('Copied');
+    await expect(status).toHaveText('Link copied to clipboard.');
+    await expect(button).toHaveText('Copy link', { timeout: 4000 });
+    await expect(status).toHaveText('');
+
+    await page.evaluate(() => { window.__ivCopyOk = false; });
+    await button.click();
+    await expect(button).toHaveText('Copy failed');
+    await expect(status).toHaveText('Copy failed. Copy the link from the address bar.');
+
+    const results = await new AxeBuilder({ page }).include('nav[data-share-links]').withTags(['wcag2aa']).analyze();
+    expect(results.violations.map((item) => item.id), 'axe').toEqual([]);
+  });
+
   test('core pages have no serious or critical axe violations, including the 1G labels', async ({ page }) => {
     for (const path of ['/', '/visa', '/status', '/help', '/stamp-1g-processing-dates']) {
       await page.goto(path);
