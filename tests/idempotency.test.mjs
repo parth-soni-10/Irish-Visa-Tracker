@@ -104,13 +104,21 @@ function delay(ms) {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
+function hostIs(input, host) {
+  try {
+    return new URL(String(input)).hostname === host;
+  } catch {
+    return false;
+  }
+}
+
 test('concurrent identical form posts store one row and send one notification', async () => {
   const db = await freshDb();
   db.raw.prepare('INSERT INTO feedback_notify_chats (chat_id) VALUES (?)').run('123456789');
   const env = { DB: db, ASSETS: diskAssets(), TELEGRAM_BOT_TOKEN: '123:abc' };
   const sent = [];
   await withFetch(async (url, options) => {
-    if (!url.includes('api.telegram.org')) return new Response('not found', { status: 404 });
+    if (!hostIs(url, 'api.telegram.org')) return new Response('not found', { status: 404 });
     sent.push(JSON.parse(options.body));
     await delay(10);
     return new Response(JSON.stringify({ ok: true, result: { message_id: sent.length } }), { status: 200 });
@@ -144,7 +152,7 @@ test('concurrent tokenless duplicate form posts also store one row', async () =>
   const env = { DB: db, ASSETS: diskAssets(), TELEGRAM_BOT_TOKEN: '123:abc' };
   const sent = [];
   await withFetch(async (url, options) => {
-    if (!url.includes('api.telegram.org')) return new Response('not found', { status: 404 });
+    if (!hostIs(url, 'api.telegram.org')) return new Response('not found', { status: 404 });
     sent.push(JSON.parse(options.body));
     await delay(10);
     return new Response(JSON.stringify({ ok: true, result: { message_id: sent.length } }), { status: 200 });
@@ -252,7 +260,7 @@ test('concurrent email alert requests send one message and release the claim on 
   });
   const calls = [];
   await withFetch(async (url, options) => {
-    if (!url.includes('api.mailjet.com')) return new Response('not found', { status: 404 });
+    if (!hostIs(url, 'api.mailjet.com')) return new Response('not found', { status: 404 });
     calls.push(JSON.parse(options.body));
     await delay(10);
     return new Response(JSON.stringify({
@@ -275,7 +283,7 @@ test('concurrent email alert requests send one message and release the claim on 
   // A provider failure releases the claim, so a legitimate retry can send.
   let attempt = 0;
   await withFetch(async (url) => {
-    if (!url.includes('api.mailjet.com')) return new Response('not found', { status: 404 });
+    if (!hostIs(url, 'api.mailjet.com')) return new Response('not found', { status: 404 });
     attempt += 1;
     if (attempt === 1) return new Response('provider down', { status: 503 });
     return new Response(JSON.stringify({
@@ -339,7 +347,7 @@ test('Telegram retries and concurrent link starts cannot double-link or double-r
     })
   });
   await withFetch(async (url, options) => {
-    if (!url.includes('api.telegram.org')) return new Response('not found', { status: 404 });
+    if (!hostIs(url, 'api.telegram.org')) return new Response('not found', { status: 404 });
     sent.push(JSON.parse(options.body));
     await delay(10);
     return new Response(JSON.stringify({ ok: true, result: { message_id: sent.length } }), { status: 200 });
@@ -374,7 +382,7 @@ test('Telegram retries and concurrent link starts cannot double-link or double-r
   });
   const before = sent.length;
   await withFetch(async (url, options) => {
-    if (!url.includes('api.telegram.org')) return new Response('not found', { status: 404 });
+    if (!hostIs(url, 'api.telegram.org')) return new Response('not found', { status: 404 });
     sent.push(JSON.parse(options.body));
     await delay(10);
     return new Response(JSON.stringify({ ok: true, result: { message_id: sent.length } }), { status: 200 });
@@ -420,7 +428,7 @@ test('two concurrent alert runners send each alert, office update and digest onc
   const sent = [];
   let responses;
   await withFetch(async (url, options) => {
-    if (!url.includes('api.telegram.org')) return new Response('not found', { status: 404 });
+    if (!hostIs(url, 'api.telegram.org')) return new Response('not found', { status: 404 });
     sent.push(JSON.parse(options.body));
     await delay(20);
     return new Response(JSON.stringify({ ok: true, result: { message_id: sent.length } }), { status: 200 });
@@ -468,7 +476,7 @@ test('a failed alert claim rolls back so the next run retries the decision', asy
     headers: { 'X-Cron-Secret': CRON }
   });
   await withFetch(async (url) => {
-    if (!url.includes('api.telegram.org')) return new Response('not found', { status: 404 });
+    if (!hostIs(url, 'api.telegram.org')) return new Response('not found', { status: 404 });
     return new Response(JSON.stringify({ ok: false, description: 'temporary failure' }), { status: 500 });
   }, async () => {
     const response = await handleAlertsRun(request(), env);
@@ -483,7 +491,7 @@ test('a failed alert claim rolls back so the next run retries the decision', asy
 
   const sent = [];
   await withFetch(async (url, options) => {
-    if (!url.includes('api.telegram.org')) return new Response('not found', { status: 404 });
+    if (!hostIs(url, 'api.telegram.org')) return new Response('not found', { status: 404 });
     sent.push(JSON.parse(options.body));
     return new Response(JSON.stringify({ ok: true, result: { message_id: 1 } }), { status: 200 });
   }, async () => {
@@ -540,7 +548,7 @@ test('two concurrent official-file broadcasts post one channel message', async (
   const sent = [];
   let responses;
   await withFetch(async (url, options) => {
-    if (!url.includes('api.telegram.org')) return new Response('not found', { status: 404 });
+    if (!hostIs(url, 'api.telegram.org')) return new Response('not found', { status: 404 });
     sent.push(JSON.parse(options.body));
     await delay(20);
     return new Response(JSON.stringify({ ok: true, result: { message_id: sent.length } }), { status: 200 });
@@ -576,7 +584,7 @@ test('two concurrent monthly digest sends post once and release the claim on fai
   let failNext = false;
   let responses;
   await withFetch(async (url, options) => {
-    if (!url.includes('api.telegram.org')) return new Response('not found', { status: 404 });
+    if (!hostIs(url, 'api.telegram.org')) return new Response('not found', { status: 404 });
     if (failNext) {
       failNext = false;
       return new Response(JSON.stringify({ ok: false, description: 'temporary failure' }), { status: 500 });
