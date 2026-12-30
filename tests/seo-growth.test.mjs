@@ -176,7 +176,7 @@ test("the sitemap lastmod and redirect map stay in step (+1 more)", async () => 
   assert.ok(checkBlock, "/check is missing from sitemap.xml");
   assert.equal(checkBlock[1], latestPublished, "/check sitemap lastmod is stale");
   assert.equal(map.get("/about"), "2026-11-28");
-  assert.equal(map.get("/how-to-read-irish-visa-decision-list"), "2026-11-28");
+  assert.equal(map.get("/how-to-read-irish-visa-decision-list"), "2026-12-30");
   assert.equal(map.get("/methodology"), "2026-11-28");
   assert.equal(map.get("/monthly-report/2026-10"), "2026-10-31");
   assert.ok(map.get("/stamp-1g-processing-dates"));
