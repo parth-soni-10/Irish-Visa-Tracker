@@ -2,7 +2,7 @@
   'use strict';
 
   var payloadEl = document.getElementById('study-chart-data');
-  if (!payloadEl || !window.Chart) return;
+  if (!payloadEl) return;
   var payload;
   try {
     payload = JSON.parse(payloadEl.textContent || '{}');
@@ -10,7 +10,15 @@
     return;
   }
 
-  var Chart = window.Chart;
+  // The charts sit about three phone screens below the first screen. Load the
+  // chart library only when the chart section approaches the viewport so the
+  // first visit does not pay about 67 KB of script and chart drawing work.
+  var thisScript = document.currentScript;
+  var versionMatch = thisScript && thisScript.src ? thisScript.src.match(/[?&]v=([^&]+)/) : null;
+  var chartScriptUrl = '/scripts/chartjs-4.6.4.min.js' +
+    (versionMatch ? '?v=' + encodeURIComponent(versionMatch[1]) : '');
+  var Chart = null;
+  var started = false;
   var root = document.documentElement;
   var charts = [];
   var renderVersion = 0;
@@ -303,19 +311,61 @@
     }
   }
 
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', renderCharts);
-  } else {
-    renderCharts();
+  function loadChartLibrary(callback) {
+    if (window.Chart) {
+      Chart = window.Chart;
+      callback();
+      return;
+    }
+    var script = document.createElement('script');
+    script.src = chartScriptUrl;
+    script.async = true;
+    script.onload = function () {
+      if (!window.Chart) return;
+      Chart = window.Chart;
+      callback();
+    };
+    document.head.appendChild(script);
   }
 
-  if (typeof MutationObserver === 'function') {
-    var lastTheme = root.getAttribute('data-theme') || '';
-    new MutationObserver(function () {
-      var next = root.getAttribute('data-theme') || '';
-      if (next === lastTheme) return;
-      lastTheme = next;
+  function startCharts() {
+    if (started) return;
+    started = true;
+    loadChartLibrary(function () {
       renderCharts();
-    }).observe(root, { attributes: true, attributeFilter: ['data-theme'] });
+      if (typeof MutationObserver === 'function') {
+        var lastTheme = root.getAttribute('data-theme') || '';
+        new MutationObserver(function () {
+          var next = root.getAttribute('data-theme') || '';
+          if (next === lastTheme) return;
+          lastTheme = next;
+          renderCharts();
+        }).observe(root, { attributes: true, attributeFilter: ['data-theme'] });
+      }
+    });
+  }
+
+  function whenChartsNear() {
+    var chartRoot = document.querySelector('.study-charts');
+    if (!chartRoot || typeof IntersectionObserver !== 'function') {
+      startCharts();
+      return;
+    }
+    var observer = new IntersectionObserver(function (entries) {
+      for (var i = 0; i < entries.length; i++) {
+        if (entries[i].isIntersecting) {
+          observer.disconnect();
+          startCharts();
+          return;
+        }
+      }
+    }, { rootMargin: '400px 0px' });
+    observer.observe(chartRoot);
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', whenChartsNear);
+  } else {
+    whenChartsNear();
   }
 })();

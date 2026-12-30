@@ -276,7 +276,7 @@ export function studyPage(data) {
         studyDatasetNode(data.manifest),
       ],
     },
-    scripts: `  <script src="/scripts/chartjs-4.6.4.min.js" defer></script>\n  <script src="/scripts/data-study-charts.js" defer></script>`,
+    scripts: `  <script src="/scripts/data-study-charts.js" defer></script>`,
   });
 }
 

@@ -52,7 +52,7 @@ test("the study page builds the six-office comparison and chart canvases", async
   assert.match(html, /<figcaption>Approved and refused decisions per office — latest stored official file<\/figcaption>/);
   assert.match(html, /<figcaption>Approval share of published rows by office — not an approval rate<\/figcaption>/);
   assert.match(html, /<figcaption>Decisions over time per office — archived official reports \(log scale\)<\/figcaption>/);
-  assert.match(html, /<script src="\/scripts\/chartjs-4\.6\.4\.min\.js" defer><\/script>/);
+  assert.doesNotMatch(html, /<script[^>]+src="\/scripts\/chartjs-4\.6\.4\.min\.js"/, "Chart.js must load only when the chart section approaches the viewport");
   assert.match(html, /<script src="\/scripts\/data-study-charts\.js" defer><\/script>/);
   assert.doesNotMatch(html, /https?:\/\/(?:cdn\.|unpkg|cdnjs)/i, "chart assets must stay same-origin");
   assert.match(html, /not an approval rate/i);
