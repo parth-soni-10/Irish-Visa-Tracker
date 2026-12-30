@@ -9,6 +9,7 @@ import { fileURLToPath } from 'node:url';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 
 export const SEARCHER_QUERIES_FILE = 'data/search-console-queries-2026-11-27_2026-12-24.csv';
+export const SEARCHER_BASELINE_FILE = 'data/search-console-baseline-2026-12-26.json';
 
 export const SEARCHER_WORDING_PAGES = {
   '/': 'index.html',
@@ -103,7 +104,25 @@ export function parseSearchConsoleCsv(text) {
 
 export function loadSearcherQueries(root = ROOT) {
   const file = path.join(root, SEARCHER_QUERIES_FILE);
-  const rows = parseSearchConsoleCsv(fs.readFileSync(file, 'utf8'));
+  let rows = parseSearchConsoleCsv(fs.readFileSync(file, 'utf8'));
+  const baselineFile = path.join(root, SEARCHER_BASELINE_FILE);
+  if (fs.existsSync(baselineFile)) {
+    const baseline = JSON.parse(fs.readFileSync(baselineFile, 'utf8'));
+    const fresh = (Array.isArray(baseline.page_queries) ? baseline.page_queries : [])
+      .map((row) => ({
+        page_path: String(row.page_path || '').trim(),
+        query: String(row.query || '').trim(),
+        clicks: Number(row.clicks),
+        impressions: Number(row.impressions),
+        ctr: Number(row.ctr),
+        position: Number(row.position),
+        positionText: String(row.position),
+      }))
+      .filter((row) => row.page_path === '/nigeria-visa-decisions' && row.query && Number.isFinite(row.clicks) && Number.isFinite(row.impressions));
+    if (fresh.length) {
+      rows = rows.filter((row) => row.page_path !== '/nigeria-visa-decisions').concat(fresh);
+    }
+  }
   const byPage = new Map();
   for (const row of rows) {
     if (!byPage.has(row.page_path)) byPage.set(row.page_path, []);

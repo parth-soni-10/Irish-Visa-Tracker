@@ -46,6 +46,7 @@ const DESKTOP_LINKS = [
 
 const MENU_MORE = [
   { href: '/india-visa-decisions', label: 'India visa decisions' },
+  { href: '/nigeria-visa-decisions', label: 'Nigeria visa decisions' },
   { href: '/visa?tab=search', label: 'Search by number' },
   { href: '/daily-summaries', label: 'Daily summaries' },
   { href: '/visa-processing-times', label: 'Processing times' },

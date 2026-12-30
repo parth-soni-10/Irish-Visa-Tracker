@@ -142,6 +142,8 @@ test('country pages follow changed office data, keep office wording and stay ins
     if (config.route === '/india-visa-decisions') {
       assert.match(seo.title, /^Ireland visa decisions India:/);
       assert.match(seo.description, /^Ireland visa decision India list: /);
+    } else if (config.weekly) {
+      assert.match(seo.title, /^Abuja visa decisions Ireland:/);
     } else {
       assert.match(seo.title, /Irish visa decisions/);
     }
@@ -150,9 +152,11 @@ test('country pages follow changed office data, keep office wording and stay ins
     assert.match(seo.description, /office/i);
     assert.doesNotMatch(`${seo.title} ${seo.description}`, /47,925|23 December 2026/);
     if (config.weekly) {
-      assert.match(seo.title, /^Weekly Nigeria Irish visa decisions:/);
-      assert.match(seo.description, /applicants in Nigeria/);
+      assert.match(seo.title, /^Abuja visa decisions Ireland:/);
+      assert.match(seo.description, /^Abuja visa decisions Ireland:/);
       assert.match(seo.description, /Abuja office/);
+      assert.match(seo.description, /No count by nationality\./);
+      assert.match(seo.description, /Nigeria/);
       assert.match(seo.description, /Checked 7 Feb 2027\./);
     } else {
       assert.match(seo.description, /No count by nationality\./);
@@ -162,9 +166,9 @@ test('country pages follow changed office data, keep office wording and stay ins
     assert.match(missing.description, /Not an approval rate\./);
     assert.match(missing.description, /No count by nationality\./);
     if (config.weekly) {
-      assert.match(missing.title, /^Weekly Nigeria Irish visa decisions:/);
-      assert.match(missing.description, /applicants in Nigeria/);
+      assert.match(missing.title, /^Abuja visa decisions Ireland:/);
       assert.match(missing.description, /Abuja office/);
+      assert.match(missing.description, /No count by nationality\./);
     }
     assert.doesNotMatch(`${missing.title} ${missing.description}`, /\b\d[\d,]*\b|\b\d{1,2} [A-Z][a-z]+ \d{4}\b/);
   }

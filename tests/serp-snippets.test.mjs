@@ -81,17 +81,19 @@ test('office and country titles and descriptions fit the search-result limits', 
       assert.match(title, /^Ireland visa decisions India: /, `${file}: title lacks the India query wording`);
       assert.match(description, /^Ireland visa decision India list: /, `${file}: description lacks the India query wording`);
     } else {
-      assert.match(title, /Irish visa decisions/, `${file}: title lacks the decisions phrase`);
+      assert.match(title, /Irish visa decisions|^Abuja visa decisions Ireland:/, `${file}: title lacks the decisions phrase`);
     }
     assert.match(description, /\d[\d,]*/, `${file}: description lacks the office count`);
     if (file === 'nigeria-visa-decisions.html') {
-      assert.match(title, /^Weekly Nigeria Irish visa decisions:/, `${file}: title lacks the weekly Nigeria wording`);
-      assert.match(description, /applicants in Nigeria/, `${file}: description lacks the audience wording`);
+      assert.match(title, /^Abuja visa decisions Ireland:/, `${file}: title lacks the Abuja query wording`);
+      assert.match(description, /^Abuja visa decisions Ireland:/, `${file}: description lacks the Abuja query wording`);
       assert.match(description, /Abuja office/, `${file}: description lacks the Abuja office wording`);
+      assert.match(description, /No count by nationality\./, `${file}: description does not separate the office count`);
+      assert.match(description, /No count by nationality|not an? .* count/i, `${file}: description does not separate the office count`);
       assert.match(description, /Checked \d{1,2} [A-Z][a-z]{2} \d{4}\./, `${file}: description lacks the checked date`);
     } else {
       assert.match(description, /No count by nationality\./, `${file}: description does not separate the office count`);
-      assert.match(description, /not an? .* count/i, `${file}: description does not separate the office count`);
+      assert.match(description, /No count by nationality|not an? .* count/i, `${file}: description does not separate the office count`);
     }
     const reportDate = officeDate(FILE_OFFICE[file]);
     const shortDate = compactDate(reportDate).replace(/ \d{4}$/, '');
