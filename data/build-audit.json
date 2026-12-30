@@ -3,8 +3,8 @@
     "build",
     "rebuild:pages"
   ],
-  "steps": 30,
-  "writes": 22,
+  "steps": 32,
+  "writes": 24,
   "gates": 5,
   "publishes": 3,
   "ok": true,
@@ -272,6 +272,24 @@
     },
     {
       "script": "rebuild:pages",
+      "command": "node tools/build/archive-pages.mjs --write",
+      "tool": "tools/build/archive-pages.mjs",
+      "role": "write",
+      "exists": true,
+      "duplicate": false,
+      "ok": true
+    },
+    {
+      "script": "rebuild:pages",
+      "command": "node tools/build/share-links.mjs --write",
+      "tool": "tools/build/share-links.mjs",
+      "role": "write",
+      "exists": true,
+      "duplicate": false,
+      "ok": true
+    },
+    {
+      "script": "rebuild:pages",
       "command": "node tools/build/sitemap-lastmod.mjs --write",
       "tool": "tools/build/sitemap-lastmod.mjs",
       "role": "write",
@@ -280,5 +298,5 @@
       "ok": true
     }
   ],
-  "generated_at": "2026-12-30T03:44:27.080Z"
+  "generated_at": "2026-12-30T08:32:07.243Z"
 }
