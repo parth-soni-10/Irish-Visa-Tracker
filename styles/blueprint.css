@@ -120,31 +120,31 @@
 
 html[data-theme='dark'] {
   color-scheme: dark;
-  --bp-paper: var(--c121);
-  --bp-paper-2: var(--c124);
-  --bp-paper-3: var(--c129);
-  --bp-wash: var(--c125);
-  --bp-ink: var(--c159);
-  --bp-ink-soft: var(--c149);
-  --bp-muted: var(--c142);
-  --bp-rule: var(--c133);
-  --bp-rule-2: var(--c140);
+  --bp-paper: var(--c212);
+  --bp-paper-2: var(--c213);
+  --bp-paper-3: var(--c214);
+  --bp-wash: var(--c215);
+  --bp-ink: var(--c218);
+  --bp-ink-soft: var(--c219);
+  --bp-muted: var(--c220);
+  --bp-rule: var(--c216);
+  --bp-rule-2: var(--c217);
   --bp-cover: var(--c3);
   --bp-cover-2: var(--c2);
-  --bp-cover-ink: var(--c95);
-  --bp-cover-muted: var(--c72);
+  --bp-cover-ink: var(--c237);
+  --bp-cover-muted: var(--c238);
   --bp-cover-rule: var(--c150);
   --bp-cover-rule-2: var(--c152);
-  --bp-accent: var(--c147);
-  --bp-accent-2: var(--c155);
-  --bp-form: var(--c121);
-  --bp-form-rule: var(--c133);
-  --bp-approved: var(--c144);
-  --bp-approved-soft: var(--c127);
-  --bp-refused: var(--c143);
-  --bp-refused-soft: var(--c128);
-  --bp-pending: var(--c145);
-  --bp-pending-soft: var(--c126);
+  --bp-accent: var(--c234);
+  --bp-accent-2: var(--c235);
+  --bp-form: var(--c236);
+  --bp-form-rule: var(--c216);
+  --bp-approved: var(--c225);
+  --bp-approved-soft: var(--c228);
+  --bp-refused: var(--c230);
+  --bp-refused-soft: var(--c231);
+  --bp-pending: var(--c232);
+  --bp-pending-soft: var(--c233);
   --ink: var(--bp-ink);
   --ink-soft: var(--bp-ink-soft);
   --ink-muted: var(--bp-muted);
@@ -5225,12 +5225,12 @@ html .sitebar-allpages-grid a:hover { color: var(--bp-cover-ink, var(--c105)); }
 }
 html[data-theme='dark'] #visa-dash .results-table tr.is-today td,
 html[data-theme='dark'] #visa-dash .results-table tr.is-today th {
-  background: var(--c26);
-  color: var(--c98);
+  background: var(--c213);
+  color: var(--c218);
 }
 html[data-theme='dark'] #visa-dash .results-table .mono,
 html[data-theme='dark'] #visa-dash .results-table time {
-  color: var(--c98);
+  color: var(--c219);
 }
 
 /* Phone reading text: every main paragraph and list item is 16px. Metadata
@@ -5757,3 +5757,40 @@ tbody tr > :first-child > a[href]:focus-visible { outline: none; }
   outline-offset: var(--s5);
 }
 .office-directory-list li > a[href]:focus-visible { outline: none; }
+
+/* Dark-mode finish: elevated menus/sheets sit lighter than the page, cards
+   get a quiet top edge, bright white-background images are dimmed slightly,
+   and large display headings step down a weight where contrast is high. */
+html[data-theme='dark'] .sitebar {
+  background: var(--c221);
+  border-bottom-color: var(--c216);
+  color: var(--c222);
+}
+html[data-theme='dark'] .sitebar-more-panel,
+html[data-theme='dark'] .sitebar-prefs-panel,
+html[data-theme='dark'] .sitebar-allpages > .sitebar-more-panel {
+  background: var(--bp-paper-3);
+  border-color: var(--bp-rule-2);
+}
+html[data-theme='dark'] .sitebar-more-panel a:hover,
+html[data-theme='dark'] .sitebar-more-panel a[aria-current='page'] {
+  background: var(--bp-wash);
+  color: var(--bp-ink);
+}
+html[data-theme='dark'] .sitebar-footer { background: var(--sc-raised); }
+html[data-theme='dark'] main img,
+html[data-theme='dark'] .sitebar .brand img,
+html[data-theme='dark'] .sitebar-footer .brand img {
+  filter: brightness(.88) contrast(1.02);
+}
+html[data-theme='dark'] :is(.page .card, .callout, .status-card, .tracker-card,
+  .watch-card, .lookup-result-card, .check-hero, .office-refusal-card,
+  .seasonal-card, .model-card, .study-stat, .case-row) {
+  box-shadow: inset 0 1px 0 var(--c239);
+}
+html[data-theme='dark'] .bp-home-cover h1,
+html[data-theme='dark'] .bp-page-cover h1,
+html[data-theme='dark'] #visa-dash h1,
+html[data-theme='dark'] #visa-dash h2 {
+  font-weight: 500;
+}

@@ -72,6 +72,33 @@ test('the three neutral text roles meet 4.5:1 in both themes', () => {
   }
 });
 
+test('dark theme uses the tinted palette, lightness elevation and readable softened states', () => {
+  const map = tokens();
+  const hex = (name) => resolved(map, name);
+  const ratio = (a, b) => contrast(hex(a), hex(b));
+  for (const [fg, bg, min] of [
+    ['--c218', '--c212', 4.5], ['--c219', '--c212', 4.5], ['--c220', '--c212', 4.5],
+    ['--c218', '--c213', 4.5], ['--c222', '--c221', 4.5], ['--c223', '--c221', 4.5],
+    ['--c224', '--c221', 4.5], ['--c225', '--c212', 4.5], ['--c230', '--c212', 4.5],
+    ['--c232', '--c212', 4.5], ['--c234', '--c212', 4.5], ['--c225', '--c228', 4.5],
+    ['--c230', '--c231', 4.5], ['--c232', '--c233', 4.5], ['--c218', '--c214', 4.5],
+  ]) {
+    assert.ok(ratio(fg, bg) >= min, `${fg} on ${bg} is ${ratio(fg, bg).toFixed(2)}:1`);
+  }
+  assert.ok(luminance(hex('--c213')) > luminance(hex('--c212')), 'raised surface is lighter than the page');
+  assert.ok(luminance(hex('--c214')) > luminance(hex('--c213')), 'menus and sheets are lighter than cards');
+  assert.ok(luminance(hex('--c221')) < luminance(hex('--c212')), 'navigation is dimmer than the page');
+  for (const file of ['pages.css', 'site-chrome.css', 'styles/index.css', 'styles/blueprint.css', 'styles/monthly-report.css']) {
+    const css = read(file);
+    assert.match(css, /html\[data-theme=['"]dark['"]\]|#visa-dash\[data-theme=['"]dark['"]\]/, `${file} has a dark block`);
+  }
+  const blueprint = read('styles/blueprint.css');
+  assert.match(blueprint, /html\[data-theme='dark'\] \.sitebar-more-panel[\s\S]*?background: var\(--bp-paper-3\)/);
+  assert.match(blueprint, /html\[data-theme='dark'\] main img[\s\S]*?filter: brightness\(\.88\) contrast\(1\.02\)/);
+  assert.match(blueprint, /box-shadow: inset 0 1px 0 var\(--c239\)/);
+  assert.match(blueprint, /html\[data-theme='dark'\] #visa-dash h1[\s\S]*?font-weight: 500/);
+});
+
 test('every decorative icon in the built site uses the one 1.8 stroke width', () => {
   assert.ok(fs.existsSync(DIST), 'run npm run build first');
   const bad = [];

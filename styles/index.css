@@ -1241,26 +1241,27 @@
         }
 
         #visa-dash[data-theme="dark"] {
-            /* Slate-based dark mode: same green accent, no purple. */
-            --ink: var(--c89);
-            --ink-soft: var(--c71);
-            --ink-muted: var(--c64);
-            --surface: var(--c16);
-            --surface-raised: var(--c21);
-            --surface-hover: var(--c25);
-            --border: var(--c34);
-            --green: var(--c41);
-            --green-deep: var(--c22);
-            --green-deeper: var(--c10);
-            --green-light: var(--c51);
-            --green-soft: var(--c207);
-            --green-text: var(--c51);
-            --amber: var(--c107);
-            --amber-soft: var(--c191);
-            --amber-text: var(--c107);
-            --red: var(--c103);
-            --red-soft: var(--c188);
-            --red-text: var(--c103);
+            /* Dark finish: blue-tinted near-black, softer state colours. */
+            --ink: var(--c218);
+            --ink-soft: var(--c219);
+            --ink-muted: var(--c220);
+            --surface: var(--c212);
+            --surface-raised: var(--c213);
+            --surface-hover: var(--c215);
+            --border: var(--c216);
+            --border-strong: var(--c217);
+            --green: var(--c225);
+            --green-deep: var(--c226);
+            --green-deeper: var(--c226);
+            --green-light: var(--c227);
+            --green-soft: var(--c228);
+            --green-text: var(--c229);
+            --amber: var(--c232);
+            --amber-soft: var(--c233);
+            --amber-text: var(--c232);
+            --red: var(--c230);
+            --red-soft: var(--c231);
+            --red-text: var(--c230);
             color-scheme: dark;
         }
         #visa-dash[data-theme="dark"] .hero {
@@ -1634,7 +1635,7 @@
         box-shadow: none !important;
       }
       #visa-dash[data-theme="dark"] .navpills .navpill.active {
-        border-color: var(--c206);
+        border-color: var(--c228);
       }
 
       #visa-dash .stats-bar {
@@ -2872,12 +2873,12 @@
 }
 #visa-dash .safety-sources a { color: var(--c61); font-weight: 650; }
 #visa-dash[data-theme="dark"] .safety-notice {
-    border-color: var(--c190);
-    background: var(--c181);
-    color: var(--c110);
+    border-color: var(--c233);
+    background: var(--c233);
+    color: var(--c232);
 }
-#visa-dash[data-theme="dark"] .safety-lead strong { color: var(--c114); }
-#visa-dash[data-theme="dark"] .safety-sources a { color: var(--c109); }
+#visa-dash[data-theme="dark"] .safety-lead strong { color: var(--c232); }
+#visa-dash[data-theme="dark"] .safety-sources a { color: var(--c234); }
 #visa-dash .alerts-digest-help {
     margin: 0 0 var(--s18);
     padding: var(--s14) var(--s16);
@@ -3512,26 +3513,26 @@
   letter-spacing: -.005em;
 }
 #visa-dash[data-theme="dark"] {
-  --ink: var(--c91);
-  --ink-soft: var(--c70);
-  --ink-muted: var(--c65);
-  --surface: var(--c13);
-  --surface-raised: var(--c24);
-  --surface-hover: var(--c31);
-  --border: var(--c38);
-  --border-strong: var(--c43);
-  --green: var(--c44);
-  --green-deep: var(--c62);
-  --green-deeper: var(--c77);
-  --green-light: var(--c44);
-  --green-soft: var(--c210);
-  --green-text: var(--c44);
-  --amber: var(--c107);
-  --amber-soft: var(--c189);
-  --amber-text: var(--c107);
-  --red: var(--c103);
-  --red-soft: var(--c187);
-  --red-text: var(--c103);
+  --ink: var(--c218);
+  --ink-soft: var(--c219);
+  --ink-muted: var(--c220);
+  --surface: var(--c212);
+  --surface-raised: var(--c213);
+  --surface-hover: var(--c215);
+  --border: var(--c216);
+  --border-strong: var(--c217);
+  --green: var(--c225);
+  --green-deep: var(--c226);
+  --green-deeper: var(--c226);
+  --green-light: var(--c227);
+  --green-soft: var(--c228);
+  --green-text: var(--c229);
+  --amber: var(--c232);
+  --amber-soft: var(--c233);
+  --amber-text: var(--c232);
+  --red: var(--c230);
+  --red-soft: var(--c231);
+  --red-text: var(--c230);
 }
 
 /* Type: one sans family, three text roles, no tracked capital labels. */
@@ -3646,12 +3647,12 @@
 #visa-dash[data-theme="dark"] .btn:not(.secondary):not(.ghost) {
   border-color: var(--ink);
   background: var(--ink);
-  color: var(--c13);
+  color: var(--c212);
 }
 #visa-dash[data-theme="dark"] .btn:not(.secondary):not(.ghost):hover {
   border-color: var(--c116);
   background: var(--c116);
-  color: var(--c13);
+  color: var(--c212);
 }
 
 /* Form fields: one border, one focus treatment, 44px on touch. */

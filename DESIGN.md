@@ -32,24 +32,24 @@ Carbon references used (read from IBM Carbon's documentation):
 - **Carbon roles:** role tokens describe background, text, secondary text, muted text, raised surface, border, strong border, accent, link and focus. Both themes are defined in `styles/design-tokens.css` under `:root` (light) and `html[data-theme="dark"]` (dark). Carbon's light theme uses White/Gray 10 surfaces and Gray 100 text; dark uses Gray 90/100 surfaces and Gray 10 text. New components must use the role tokens, never a raw hex.
 - **Carbon focus:** a visible 2 px focus indicator with sufficient contrast. Carbon uses Blue 60 (`#0f62fe`) in light and White (`#ffffff`) in dark. New controls use `--iv-role-focus`; existing focus outlines keep their current colour so pages do not change (see below).
 - **Carbon links:** Blue 60 in light, Blue 40 (`#78a9ff`) in dark when a new link needs an explicit role colour. Existing site links keep their current inherited/tonal colour and underline treatment; changing them is a separate visual change.
-- **Site-own colour values (frozen):** the existing green/amber/red semantic palette, the blueprint paper look (`oklch(97.4% 0.006 240)` light, `oklch(18% 0.035 256)` dark), cover navy (`#00285c` light, `#00081d` dark), the dark dashboard navy tile `#0b1220`, and every colour already used in the stylesheets stay exactly as they render today. Each exact value has a primitive token (`--iv-color-<value>`), and existing local tokens (for example `--ink`, `--sc-ink`, `--bp-paper`) now point at those primitives. This keeps both themes byte-for-byte the same on screen.
+- **Site-own colour values (frozen):** the existing green/amber/red semantic palette, the blueprint paper look (`oklch(97.4% 0.006 240)` light), cover navy (`#00285c` light, `#00081d` dark), the dark dashboard navy tile `#0b1220`, and every colour already used in the stylesheets stay as they render today. Each exact value has a primitive token (`--iv-color-<value>`), and existing local tokens (for example `--ink`, `--sc-ink`, `--bp-paper`) now point at those primitives. This keeps both themes byte-for-byte the same on screen. The dark theme uses the tinted near-black palette in the role table above (blue-tinted `#07121b` page, lightness steps `#0d1c29` and `#132536` for raised surfaces and menus, dimmer nav `#050d14`, softened state colours).
 - **Theme switch:** the site uses `data-theme="dark"` on `<html>` (set by the shared chrome script from the `visa-theme` preference) and `color-scheme`. Role tokens follow that selector. Do not add a second theme selector or override a role with a raw value.
 
 Light role values in this site (same colours as today):
 
 | Role | Light | Dark |
 | --- | --- | --- |
-| `--iv-role-bg` | `#ffffff` | `#0a0a0a` |
-| `--iv-role-text` | `#171717` | `#ededed` |
-| `--iv-role-text-secondary` | `#525252` | `#a3a3a3` |
-| `--iv-role-text-muted` | `#737373` | `#8f8f8f` |
-| `--iv-role-surface-raised` | `#fafafa` | `#141414` |
-| `--iv-role-border` | `#e5e5e5` | `#2a2a2a` |
-| `--iv-role-border-strong` | `#d4d4d4` | `#404040` |
-| `--iv-role-accent` | `#0f7a43` | `#4ade80` |
-| `--iv-role-link` | `#0f62fe` | `#78a9ff` |
+| `--iv-role-bg` | `#ffffff` | `#07121b` |
+| `--iv-role-text` | `#171717` | `#e6edf3` |
+| `--iv-role-text-secondary` | `#525252` | `#b3c2cf` |
+| `--iv-role-text-muted` | `#737373` | `#90a2b3` |
+| `--iv-role-surface-raised` | `#fafafa` | `#0d1c29` |
+| `--iv-role-border` | `#e5e5e5` | `#1e3244` |
+| `--iv-role-border-strong` | `#d4d4d4` | `#304960` |
+| `--iv-role-accent` | `#0f7a43` | `#7ac79a` |
+| `--iv-role-link` | `#0f62fe` | `#8eb4dc` |
 | `--iv-role-focus` | `#0f62fe` | `#ffffff` |
-| `--iv-role-paper` | `oklch(97.4% 0.006 240)` | `oklch(18% 0.035 256)` |
+| `--iv-role-paper` | `oklch(97.4% 0.006 240)` | `#07121b` |
 | `--iv-role-cover` | `#00285c` | `#00081d` |
 | `--iv-role-navy-tile` | `#0b1220` | `#0b1220` |
 
