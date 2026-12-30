@@ -506,6 +506,19 @@
     }
   }
 
+  // The build writes "Updated today" from stored data. If the page is still
+  // open on a later day, downgrade that phrase to the real list date.
+  function downgradeTopDates() {
+    var p = 'Updated today: latest official list dated ';
+    var nodes = document.querySelectorAll('[data-top-date]');
+    for (var i = 0; i < nodes.length; i += 1) {
+      var d = String(nodes[i].getAttribute('data-top-date') || '').slice(0, 10);
+      if (d && d !== dublinToday() && nodes[i].textContent.indexOf(p + longDate(d)) === 0) {
+        nodes[i].textContent = 'Latest official list: ' + nodes[i].textContent.slice(p.length);
+      }
+    }
+  }
+
   function initSnapshotNote() {
     var el = document.querySelector('[data-snapshot-day]');
     if (!el) return;
@@ -536,6 +549,7 @@
   function init() {
     if (typeof document === 'undefined') return;
     initSnapshotNote();
+    downgradeTopDates();
     if (typeof fetch !== 'function') return;
     if (!document.querySelector('[data-freshness], [data-freshness-slug]')) return;
     freshnessPayload()

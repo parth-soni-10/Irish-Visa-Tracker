@@ -1,7 +1,7 @@
 import fs from 'fs';
 import path from 'path';
 import { distinctReports } from './report-entries.mjs';
-import { loadFreshness, longDate, checkedStamp, timeHTML, SNAPSHOT_OFFICES } from '../data/freshness.mjs';
+import { loadFreshness, longDate, checkedStamp, timeHTML, SNAPSHOT_OFFICES, officeTopFreshness, homeTopFreshness, homeTopFreshnessDate } from '../data/freshness.mjs';
 import { compactDate } from './office-seo.mjs';
 import { fitDescription, fitTitle } from './serp-fit.mjs';
 import { reportSource } from './report-sources.mjs';
@@ -500,6 +500,49 @@ export function homepageSeo(office, currentDate = '') {
     'Ireland visa decisions by office, from official published files. Not an approval rate.',
   ]);
   return { title, description, hasData: true, reportDate, currentDate };
+}
+
+/** Write the plain top-of-page freshness wording from stored freshness data. */
+export function injectTopFreshness(options = {}) {
+  const assetsRoot = path.resolve(options.assetsRootDir || assetsRootDir);
+  const dist = path.resolve(options.distDir || distDir);
+  const now = options.now ? new Date(options.now) : new Date();
+  const freshness = loadFreshness(assetsRoot);
+  const result = { home: false, offices: [] };
+  const homePath = path.resolve(dist, 'index.html');
+  const homeText = homeTopFreshness(freshness, now);
+  if (homeText && fs.existsSync(homePath)) {
+    const homeDate = homeTopFreshnessDate(freshness);
+    const html = fs.readFileSync(homePath, 'utf8');
+    const next = html.replace(
+      /<p[^>]*data-home-freshness[^>]*>[\s\S]*?<\/p>/i,
+      `<p class="home-top-freshness" data-home-freshness data-top-date="${escapeHtml(homeDate)}">${escapeHtml(homeText)}</p>`,
+    );
+    if (next !== html) {
+      fs.writeFileSync(homePath, next);
+      result.home = true;
+    }
+  }
+  for (const office of freshness.offices) {
+    const pagePath = path.resolve(dist, `${office.slug}-visa-decisions.html`);
+    if (!fs.existsSync(pagePath)) continue;
+    const text = officeTopFreshness(office, now);
+    if (!text) continue;
+    const slugPattern = String(office.slug).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const pattern = new RegExp(`<p[^>]*data-office-top-freshness="${slugPattern}"[^>]*>[\\s\\S]*?<\\/p>`, 'i');
+    const html = fs.readFileSync(pagePath, 'utf8');
+    if (!pattern.test(html)) continue;
+    const date = String(office.report_date || '').slice(0, 10);
+    const next = html.replace(
+      pattern,
+      `<p class="office-top-freshness" data-office-top-freshness="${office.slug}" data-top-date="${escapeHtml(date)}">${escapeHtml(text)}</p>`,
+    );
+    if (next !== html) {
+      fs.writeFileSync(pagePath, next);
+      result.offices.push(office.slug);
+    }
+  }
+  return result;
 }
 
 export function injectHomepageSeo(options = {}) {
