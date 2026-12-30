@@ -2,6 +2,8 @@
 
 Baseline record: `data/search-console-baseline-2026-12-26.json` (one merged record; the raw query/page export is `data/search-console-queries-2026-11-27_2026-12-24.csv`).
 
+Long-question pull: `data/search-console-long-questions-2026-12-30.json` covers 24 August 2025 to 27 December 2026 final data (1,384 clicks, 26,463 impressions). Search Console returned no query with 8 or more words; the longest rows have 7 words. The long-question page-copy pass is **not checked** and no page copy changed.
+
 - **Baseline window:** 27 November 2026 to 24 December 2026 (28 days), pulled 26 December 2026 at 14:29, refreshed 30 December 2026.
 - **Review due:** **20 January 2027**, 3 weeks after the growth changes merged on 29–30 December 2026.
 - **Baseline totals:** 1,249 clicks, 22,246 impressions, 5.61% CTR, average position 7.63.

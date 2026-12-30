@@ -1,0 +1,67 @@
+{
+  "schema_version": 1,
+  "name": "Search Console long-question pull, 8 or more words",
+  "property": "https://irishvisaupdatetracker.pages.dev/",
+  "report": "Google Search Console Performance, Search results, web, selected dimensions, final data",
+  "pulled_at": "2026-12-30T10:06:57Z",
+  "window": {
+    "start": "2025-08-24",
+    "end": "2026-12-27",
+    "days": 491
+  },
+  "criteria": {
+    "word_count_min": 8,
+    "word_count_definition": "query.trim().split(/\\s+/).length",
+    "sort": "impressions descending",
+    "click_rate_below": 0.01,
+    "average_position_min": 8,
+    "average_position_max": 15,
+    "filter_expression": "^(.* ){7}.*$",
+    "boundary_filter_expression": "^(.* ){6}.*$"
+  },
+  "totals": {
+    "clicks": 1384,
+    "impressions": 26463,
+    "ctr": 0.05229943694970336,
+    "position": 8.131277632921439
+  },
+  "queries": [],
+  "boundary_7_word_rows": [
+    {
+      "query": "ireland visa tracking weekly decisions abu dhabi",
+      "clicks": 2,
+      "impressions": 41,
+      "ctr": 0.04878048780487805,
+      "position": 12
+    },
+    {
+      "query": "irish immigration service visa decision weekly listing",
+      "clicks": 1,
+      "impressions": 29,
+      "ctr": 0.034482758620689655,
+      "position": 5.758620689655173
+    },
+    {
+      "query": "embassy of ireland new delhi visa decisions",
+      "clicks": 3,
+      "impressions": 21,
+      "ctr": 0.14285714285714285,
+      "position": 9.523809523809524
+    },
+    {
+      "query": "ireland visa tracking weekly decisions south africa",
+      "clicks": 1,
+      "impressions": 18,
+      "ctr": 0.05555555555555555,
+      "position": 8.722222222222221
+    },
+    {
+      "query": "ireland working visa success rate from nepal",
+      "clicks": 0,
+      "impressions": 1,
+      "ctr": 0,
+      "position": 8
+    }
+  ],
+  "not_checked_reason": "No Search Console query in the 16-month final-data window has 8 or more words. A second Search Console query with filter ^(.* ){6}.*$ (7 or more words) returned only the five 7-word rows in boundary_7_word_rows, and filter ^(.* ){7}.*$ (8 or more words) returned no rows. No page heading or answer was added."
+}
