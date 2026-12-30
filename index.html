@@ -15,6 +15,7 @@
 <link rel="alternate" type="application/rss+xml" title="Irish visa official file feed" href="/feed.xml">
 <link rel="alternate" type="application/feed+json" title="Irish visa official file feed (JSON)" href="/official-file-feed.json">
 <link rel="describedby" href="/llms.txt" type="text/plain">
+<link rel="preconnect" href="https://static.cloudflareinsights.com" crossorigin>
 <meta property="og:site_name" content="Irish Visa Decision Tracker">
 <meta property="og:title" content="Ireland visa decisions by office | Tracker">
 <meta property="og:description" content="Ireland visa decisions by office, from official published files. Not an approval rate.">
@@ -373,9 +374,9 @@
     <script src="analytics-chart.js" defer data-deferred></script>
     <script src="/scripts/time-mode.js" defer></script>
     <script src="/scripts/visa-compact.js" defer></script>
-        <script src="/scripts/estimate-rule.js" defer></script>
-    <script src="/scripts/case-watch.js" defer></script>
-    <script src="/scripts/office-pins.js" defer></script>
+        <script src="/scripts/estimate-rule.js" defer data-lazy="watch"></script>
+    <script src="/scripts/case-watch.js" defer data-lazy="watch"></script>
+    <script src="/scripts/office-pins.js" defer data-lazy="pins"></script>
     <script src="/scripts/index.js" defer></script>
   <script src="/site-chrome.js" defer></script>
   <!-- Shared state model for the tab, alerts and freshness flows. -->

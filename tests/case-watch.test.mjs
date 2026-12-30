@@ -216,7 +216,7 @@ test('the number is never put in a URL, title, history or analytics call', () =>
 
 test('the home page loads the panel and its script', () => {
   const html = fs.readFileSync(new URL('../index.html', import.meta.url), 'utf8');
-  assert.match(html, /<script src="\/scripts\/case-watch\.js" defer><\/script>/);
+  assert.match(html, /<script src="\/scripts\/case-watch\.js" defer data-lazy="watch"><\/script>/);
   const index = fs.readFileSync(new URL('../scripts/index.js', import.meta.url), 'utf8');
   assert.match(index, /id="case-watch"/);
   assert.match(index, /window\.CaseWatch\.mount\(\)/);
