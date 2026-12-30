@@ -211,3 +211,199 @@ export function splitCssForFirstPaint(css, documents) {
   }
   return result;
 }
+
+// ---------------------------------------------------------------------------
+// Homepage first-screen split
+//
+// The homepage shell has a much smaller static first paint than the tracker
+// document, so its split is stricter than splitCssForFirstPaint's default. A
+// rule stays inline only when it paints a served shell element in its resting
+// state. Hover/focus-only rules, closed panels, print rules and surfaces that
+// only appear after a script renders them travel in the late sheet. Theme
+// tokens, font faces, keyframes, pseudo-element decorations and the static
+// header/cover rules stay inline so the first paint cannot flash, swap a font
+// or shift.
+// ---------------------------------------------------------------------------
+
+const HOME_STATE_PSEUDOS = /(?::(?:hover|focus|focus-visible|focus-within|active|visited|target|checked|disabled|enabled|open|placeholder-shown|indeterminate|invalid|valid|required|optional|read-only|read-write|autofill|user-invalid))(?![-\w])/g;
+const HOME_PSEUDO_ELEMENTS = /(?:::[\w-]+(?:\([^)]*\))?|:(?:before|after|first-line|first-letter|selection|backdrop|placeholder|marker)\b)/g;
+const HOME_ROOT_SELECTOR = /^html(?:\[[^\]]*\]|:(?!not\b|is\b|where\b|has\b)[\w-]+(?:\([^)]*\))?)*$/;
+const HOME_ROOT_NOT_THEME = /^html:not\(\[data-theme=(?:light|dark)\]\)$/;
+const HOME_THEME_PREFIX = /^(?:html(?:\[data-theme=["']?(?:dark|light)["']?\]|:not\(\[data-theme=(?:light|dark)\]\))|#visa-dash\[data-theme=["']?(?:dark|light)["']?\])\s+(.+)$/;
+const HOME_THEME_TOKEN = /(?:html(?:\[data-theme=["']?(?:dark|light)["']?\]|:not\(\[data-theme=(?:light|dark)\]\))|#visa-dash\[data-theme=["']?(?:dark|light)["']?\])/g;
+
+/** Split a selector list at top-level commas, leaving :is(...) lists intact. */
+function splitSelectorList(selector) {
+  const parts = [];
+  let start = 0;
+  let depth = 0;
+  let quote = '';
+  for (let i = 0; i < selector.length; i += 1) {
+    const ch = selector[i];
+    if (quote) {
+      if (ch === '\\') i += 1;
+      else if (ch === quote) quote = '';
+      continue;
+    }
+    if (ch === '"' || ch === "'") quote = ch;
+    else if (ch === '(' || ch === '[') depth += 1;
+    else if (ch === ')' || ch === ']') depth -= 1;
+    else if (ch === ',' && depth === 0) {
+      parts.push(selector.slice(start, i).trim());
+      start = i + 1;
+    }
+  }
+  parts.push(selector.slice(start).trim());
+  return parts.filter(Boolean);
+}
+
+function trySelectorMatch(doc, selector) {
+  try {
+    return { matched: doc(selector).length > 0, error: false };
+  } catch {
+    return { matched: false, error: true };
+  }
+}
+
+function tidySelector(selector) {
+  return selector
+    .replace(/\s{2,}/g, ' ')
+    .replace(/\s*([>+~])\s*/g, ' $1 ')
+    .trim();
+}
+
+function classifyHomeSelector(rawPart, doc) {
+  const part = rawPart.replace(/:root/g, 'html');
+  if (HOME_ROOT_SELECTOR.test(part) || HOME_ROOT_NOT_THEME.test(part)) return 'static';
+  const candidates = [];
+  const prefix = part.match(HOME_THEME_PREFIX);
+  if (prefix) candidates.push(prefix[1]);
+  candidates.push(part);
+  const themed = part.replace(HOME_THEME_TOKEN, (match) => (match.startsWith('#visa-dash') ? '#visa-dash' : 'html'));
+  if (themed !== part && !candidates.includes(themed)) candidates.push(themed);
+
+  let parsed = false;
+  let stateMatched = false;
+  for (const candidate of candidates) {
+    const exact = trySelectorMatch(doc, candidate);
+    if (exact.error) {
+      // Pseudo-elements are not supported by the selector engine; test the
+      // base element below instead of treating the parse error as a match.
+    } else {
+      parsed = true;
+      if (exact.matched) return 'static';
+    }
+
+    // ::before/::after and similar decorations paint with their static base
+    // element, so keep them inline when the base matches.
+    const pseudoBase = tidySelector(candidate.replace(HOME_PSEUDO_ELEMENTS, ' '));
+    if (pseudoBase !== tidySelector(candidate)) {
+      if (!pseudoBase) return 'static';
+      const pseudoMatch = trySelectorMatch(doc, pseudoBase);
+      if (pseudoMatch.error) {
+        // A functional pseudo-class can still be unsupported; fall through.
+      } else {
+        parsed = true;
+        if (pseudoMatch.matched) return 'static';
+      }
+    }
+
+    // Hover/focus/active and JS-added state classes are not needed to paint the
+    // resting shell. Their rules load from the late cached sheet.
+    const stateBase = tidySelector(
+      candidate
+        .replace(STATE_CLASSES, ' ')
+        .replace(HOME_STATE_PSEUDOS, ' ')
+        .replace(HOME_PSEUDO_ELEMENTS, ' ')
+    );
+    if (stateBase !== tidySelector(candidate)) {
+      if (!stateBase) {
+        parsed = true;
+        stateMatched = true;
+        continue;
+      }
+      const stateMatch = trySelectorMatch(doc, stateBase);
+      if (stateMatch.error) {
+        // Keep the conservative unparseable path below.
+      } else {
+        parsed = true;
+        if (stateMatch.matched) stateMatched = true;
+      }
+    }
+  }
+  if (stateMatched) return 'state';
+  return parsed ? 'deferred' : 'unparseable';
+}
+
+function unitSelectorParts(unit) {
+  const open = unit.css.indexOf('{');
+  if (open === -1) throw new Error('malformed CSS rule in split');
+  return splitSelectorList(unit.css.slice(0, open));
+}
+
+/**
+ * Split the homepage bundle into the first-screen rules and the late sheet.
+ * A comma-grouped rule stays whole inline when any of its selectors paints the
+ * shell: moving only one selector later would change cascade order against the
+ * inline rules for the below-fold sections it also styles. State-only rules and
+ * rules for surfaces the static shell never renders move whole to the late
+ * sheet, in source order.
+ *
+ * @param {string} css minified stylesheet text
+ * @param {string[]} documents served homepage shell (up to first-paint:end)
+ */
+export function splitHomeCssForFirstPaint(css, documents) {
+  const docs = documents.map((html) => cheerio.load(html));
+  const units = flatten(css);
+  const oldCache = new Map();
+  const critical = [];
+  const moved = [];
+  const alreadyDeferred = [];
+  for (const unit of units) {
+    const printOnly = unit.contexts.some((context) => DEFERRED_CONTEXT.test(context));
+    if (unit.always || unit.selector === undefined) {
+      critical.push(unit);
+      continue;
+    }
+    const parts = unitSelectorParts(unit);
+    const closedPanel = parts.length > 0 && parts.every((part) => CLOSED_PANEL.test(part));
+    const oldParts = unit.selector.split(',').map((part) => part.trim()).filter(Boolean);
+    const oldClosed = oldParts.length > 0 && oldParts.every((part) => CLOSED_PANEL.test(part));
+    const oldCritical = !printOnly && !oldClosed && selectorMatches(unit.selector, docs, oldCache);
+    if (printOnly || closedPanel) {
+      (oldCritical ? moved : alreadyDeferred).push(unit);
+      continue;
+    }
+    const kinds = parts.map((part) => {
+      const states = docs.map((doc) => classifyHomeSelector(part, doc));
+      if (states.includes('static') || states.includes('unparseable')) return 'inline';
+      return states.includes('state') ? 'state' : 'deferred';
+    });
+    const nextCritical = kinds.includes('inline');
+    if (nextCritical && !oldCritical) {
+      throw new Error('Homepage CSS split would inline a rule the general split defers');
+    }
+    if (nextCritical) critical.push(unit);
+    else if (oldCritical) moved.push(unit);
+    else alreadyDeferred.push(unit);
+  }
+  // Old-order compatibility: rules that used to be inline must stay ahead of
+  // rules that were already late, or a later rule could start winning against
+  // an earlier deferred rule on below-fold content.
+  const deferred = [...moved, ...alreadyDeferred];
+  const result = {
+    critical: assemble(critical),
+    deferred: assemble(deferred),
+    criticalRules: critical.length,
+    deferredRules: deferred.length,
+  };
+  // Nothing may be dropped or duplicated: reparsing both parts has to yield
+  // exactly the rules the input declared.
+  const before = units.map((unit) => unit.css).sort();
+  const after = [...flatten(result.critical), ...flatten(result.deferred)].map((unit) => unit.css).sort();
+  const drift = before.find((rule, i) => rule !== after[i]) || (before.length === after.length ? '' : 'count');
+  if (after.length !== before.length || drift) {
+    throw new Error(`Homepage CSS split changed the rule set (${before.length} in, ${after.length} out): ${String(drift).slice(0, 140)}`);
+  }
+  return result;
+}

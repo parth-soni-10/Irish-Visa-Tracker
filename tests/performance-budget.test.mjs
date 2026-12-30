@@ -1,9 +1,13 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import path from 'node:path';
 import { createRequire } from 'node:module';
 import { test } from 'node:test';
+import { fileURLToPath } from 'node:url';
 
 const require = createRequire(import.meta.url);
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const DIST = path.join(ROOT, '.pages-dist');
 
 test('the content-page Lighthouse budget covers check, data study and a daily page', () => {
   const config = require('../lighthouserc.content.cjs');
@@ -24,6 +28,35 @@ test('the content-page Lighthouse budget covers check, data study and a daily pa
   assert.equal(assertions['cumulative-layout-shift'][1].maxNumericValue, 0.02);
   assert.equal(assertions['speed-index'][1].maxNumericValue, 2200);
   assert.equal(assertions['resource-summary:script:size'][1].maxNumericValue, 60000);
+});
+
+test('the homepage inline CSS stays under the 62 KiB first-screen budget', () => {
+  assert.ok(fs.existsSync(DIST), 'run npm run build first');
+  const html = fs.readFileSync(path.join(DIST, 'index.html'), 'utf8');
+  const styles = [...html.matchAll(/<style>([\s\S]*?)<\/style>/g)];
+  assert.equal(styles.length, 1, 'the homepage should have exactly one inline style block');
+  const bytes = Buffer.byteLength(styles[0][1]);
+  assert.ok(
+    bytes <= 62 * 1024,
+    `homepage inline style is ${bytes} bytes; the budget is ${62 * 1024} bytes`
+  );
+  assert.match(styles[0][1], /:root\{/, 'design tokens stay inline');
+  assert.match(styles[0][1], /html\[data-theme=dark\]\{/, 'dark theme tokens stay inline');
+  assert.match(styles[0][1], /@font-face\{/, 'font faces stay inline');
+
+  const late = html.match(/data-late-css="(\/styles\/index-extras-[a-f0-9]+\.css)"/);
+  assert.ok(late, 'the homepage late sheet is hashed and versioned');
+  const latePath = path.join(DIST, late[1].replace(/^\//, ''));
+  assert.ok(fs.existsSync(latePath), 'the late stylesheet exists');
+  assert.ok(fs.statSync(latePath).size > 180 * 1024, 'the late stylesheet carries the moved rules');
+  assert.match(
+    html,
+    new RegExp(`<noscript><link rel="stylesheet" href="${late[1].replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}"></noscript>`),
+    'the late sheet has a no-JavaScript fallback link'
+  );
+  assert.doesNotMatch(html, /<link\b[^>]*rel="stylesheet"[^>]*href="\/styles\/index-bundle\.css/i);
+  const headers = fs.readFileSync(path.join(DIST, '_headers'), 'utf8');
+  assert.match(headers, /\/styles\/\*\n\s+Cache-Control: public, max-age=31536000, immutable/);
 });
 
 test('the data study page loads Chart.js only when the chart section approaches the viewport', () => {
