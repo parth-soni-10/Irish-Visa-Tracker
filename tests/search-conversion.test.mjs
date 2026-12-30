@@ -29,13 +29,17 @@ test("the homepage answers the query in visible copy and keeps freshness current
   await (async () => {
   const [script, html] = await Promise.all([read('scripts/index.js'), read('index.html')]);
   const homeForm = script.slice(script.indexOf('home-lookup-form'), script.indexOf('home-search-options'));
-  const landingForm = html.slice(html.indexOf('class="landing-search"'), html.indexOf('landing-search-options'));
-  assert.ok(homeForm.length > 0 && landingForm.length > 0);
+  assert.ok(homeForm.length > 0);
   assert.doesNotMatch(homeForm, /id="home-office"/);
+  const formStart = html.indexOf('id="home-check-form"');
+  const landingForm = html.slice(formStart, html.indexOf('</form>', formStart));
+  assert.ok(formStart > -1 && landingForm.length > 0, 'the home check form is missing');
+  assert.match(landingForm, /action="\/check"/);
+  assert.match(landingForm, /method="get"/);
   assert.doesNotMatch(landingForm, /id="landing-office"/);
+  assert.doesNotMatch(html, /id="landing-office"/);
   assert.match(script, /<details class="search-options" id="home-search-options">/);
-  assert.match(html, /<details class="search-options landing-search-options">/);
-  assert.match(html, /All six offices are searched by default/);
+  assert.match(html, /All six offices are searched/);
 })();
   await (async () => {
   const [script, html] = await Promise.all([read('scripts/index.js'), read('index.html')]);
@@ -44,7 +48,7 @@ test("the homepage answers the query in visible copy and keeps freshness current
   assert.match(hero[1], /<h1 data-home-headline>See if your Irish visa decision is published<\/h1>/);
   assert.match(hero[1], /Search published Irish visa decisions from all six offices, including Dublin and New Delhi/);
   assert.match(hero[1], /decision dates, employment permit queues and Stamp 1G processing dates/);
-  assert.match(hero[1], /id="landing-q"/);
+  assert.match(hero[1], /id="check-q"/);
   assert.match(hero[1], /class="home-office-strip" aria-label="Official files by office"/);
   const officeNames = {
     'new-delhi': 'New Delhi',
@@ -62,7 +66,8 @@ test("the homepage answers the query in visible copy and keeps freshness current
       `homepage office strip lacks plain anchor text for ${route}`,
     );
   }
-  assert.equal((html.match(/id="landing-q"/g) || []).length, 1, 'landing search id must appear once');
+  assert.equal((html.match(/id="check-q"/g) || []).length, 1, 'check field id must appear once');
+  assert.match(hero[1], /href="\/check"/);
   assert.match(script, /querySelector\('\.landing-wrap\[data-landing-hero\]'\)/);
   assert.match(script, /staticFallback\.remove\(\)/);
 })();
@@ -95,7 +100,7 @@ test("funnel instrumentation deduplicates searches and records card CTAs (+1 mor
   assert.match(script, /function trackSearchStarted\(source, office\)/);
   assert.match(script, /function trackApplicationSearch\(term, source, office\)/);
   assert.match(script, /now - _lastApplicationSearchAt < 2000/);
-  assert.match(script, /trackApplicationSearch\(homeSearchTerm, 'landing_'/);
+  assert.match(script, /trackApplicationSearch\(term, 'landing_all'/);
   assert.match(script, /function scheduleNoResultTracking\(term, source, office\)/);
   assert.match(script, /trackAlertCtaView\(term, 'lookup_empty', homeSearchOffice\)/);
   assert.match(script, /trackAlertCtaView\(term, 'lookup_result', homeSearchOffice\)/);
@@ -105,7 +110,7 @@ test("funnel instrumentation deduplicates searches and records card CTAs (+1 mor
   const [script, html] = await Promise.all([read('scripts/index.js'), read('index.html')]);
   assert.match(script, /function searchFormatState/);
   assert.match(script, /data-home-search-format/);
-  assert.match(script, /data-landing-search-format/);
+  assert.match(script, /getElementById\('home-check-form'\)/);
   assert.match(html, /Example: <strong>12345678<\/strong> \(example number, not a published application\)/);
   assert.match(script, /data-lookup-another/);
   assert.match(script, /Find my office/);

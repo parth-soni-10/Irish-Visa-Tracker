@@ -1433,7 +1433,7 @@
             // labels so the selector shows each office's report date before a
             // search, not only after a miss.
             function refreshOfficeSelects() {
-                ['home-office', 'landing-office'].forEach(function(id) {
+                ['home-office'].forEach(function(id) {
                     var select = document.getElementById(id);
                     if (!select) return;
                     var value = select.value || 'all';
@@ -5214,11 +5214,6 @@ async function renderLandingPage() {
                 if (window.CaseWatch) {
                     try { window.CaseWatch.mount(); } catch (error) { console.warn('case watch:', error); }
                 }
-                var landingOffice = document.getElementById('landing-office');
-                if (landingOffice) {
-                    landingOffice.value = homeSearchOffice === 'all' ||
-                        WATCH_OFFICES.indexOf(homeSearchOffice) !== -1 ? homeSearchOffice : 'all';
-                }
                 loadOfficeLookupMeta().then(function(map) {
                     if (activeTracker !== 'home') return;
                     landingMetaMap = map;
@@ -5228,11 +5223,12 @@ async function renderLandingPage() {
                     var meta = document.getElementById('landing-overview-meta');
                     if (meta) meta.innerHTML = 'Office check times are unavailable right now. <a href="/status">Open data status</a>.';
                 });
-                var landingInput = document.getElementById('landing-q');
+                var landingInput = document.getElementById('check-q');
                 if (landingInput) {
                     landingInput.addEventListener('input', function() {
-                        tidyLookupInput(this);
-                        paintSearchFormat(this, '[data-landing-search-format]');
+                        // The check form accepts a number, a date or a country;
+                        // keep the native GET submit to /check and only record
+                        // that the search box was used.
                         if (this.value.trim()) trackSearchStarted('landing');
                     });
                 }
@@ -5240,24 +5236,12 @@ async function renderLandingPage() {
                 // can wait for behaviour instead of markup. Focus is never
                 // moved here: the first Tab must reach the skip link.
                 if (root) root.setAttribute('data-landing-ready', 'true');
-                var lform = document.getElementById('landing-search');
-                if (lform) lform.addEventListener('submit', function(e) {
-                    e.preventDefault();
-                    var q = document.getElementById('landing-q');
-                    tidyLookupInput(q);
-                    homeSearchTerm = q ? q.value.trim() : '';
-                    if (!homeSearchTerm) {
-                        if (q) q.focus();
-                        return;
-                    }
-                    var selectedOffice = document.getElementById('landing-office');
-                    homeSearchOffice = selectedOffice &&
-                        (selectedOffice.value === 'all' || WATCH_OFFICES.indexOf(selectedOffice.value) !== -1)
-                        ? selectedOffice.value : 'all';
-                    activeTab = 'search';
-                    trackApplicationSearch(homeSearchTerm, 'landing_' + homeSearchOffice, homeSearchOffice);
-                    saveRecentSearch(homeSearchTerm);
-                    setTracker('visa');
+                var lform = document.getElementById('home-check-form');
+                if (lform) lform.addEventListener('submit', function() {
+                    var q = document.getElementById('check-q');
+                    var term = q ? q.value.trim() : '';
+                    if (!term) return;
+                    trackApplicationSearch(term, 'landing_all', 'all');
                 });
                 // Count only - the full visa fetch happens on tracker entry
                 // (with its own skeleton + snapshot fallback), so landing

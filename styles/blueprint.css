@@ -4035,6 +4035,15 @@ body.home-page #visa-dash .bp-home-cover .page-task {
   font-size: clamp(var(--t37), 1.1vw, var(--t5));
   line-height: 1.5;
 }
+body.home-page #visa-dash .bp-home-cover .home-check-heading {
+  max-width: 48ch;
+  margin: clamp(var(--s35), 4vw, var(--s43)) 0 0;
+  color: var(--bp-cover-ink);
+  font-family: var(--bp-font-display);
+  font-size: clamp(var(--t37), 2.2vw, var(--t42));
+  line-height: 1.15;
+  letter-spacing: 0;
+}
 body.home-page .bp-search-label {
   display: block;
   width: max-content;
@@ -4157,7 +4166,7 @@ body.home-page #visa-dash .bp-home-cover .landing-freshness.is-warn {
 
   /* Force these to win over the inlined bundle rules */
   /* High-specificity ID-targeted rules to override the 13px rule from index.css */
-  body.home-page #visa-dash #landing-q,
+  body.home-page #visa-dash #check-q,
   body.home-page #visa-dash #landing-office {
     font-size: var(--t34) !important;
   }
