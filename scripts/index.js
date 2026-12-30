@@ -655,26 +655,62 @@
             document.addEventListener('focusin', primeFromEvent);
             document.addEventListener('touchstart', primeFromEvent, { passive: true });
 
-            // No hover on a phone, so touching the pill is already too late. Warm
-            // the 100 KB tab chunk once the first paint is done, unless the
-            // visitor asked to save data or is on a slow connection. The 2.3 MB
-            // decision file is only fetched on real intent: warming that for
-            // everyone would cost more than the tab it saves.
-            function primeQuietly() {
-                if (document.visibilityState === 'hidden' || document.hidden) return;
-                var connection = navigator.connection || navigator.mozConnection
-                    || navigator.webkitConnection;
-                if (connection && (connection.saveData
-                        || connection.effectiveType === 'slow-2g'
-                        || connection.effectiveType === '2g'
-                        || connection.effectiveType === '3g')) return;
-                ensureTabs().catch(function() { /* the click retries */ });
+            // Sections below the first screen keep their scripts inert until the
+            // section is close to the viewport or the visitor reaches for it.
+            var lazySectionState = Object.create(null);
+            function primeLazySection(name, selector) {
+                if (typeof window.__ivLoadLazy !== 'function') return;
+                var state = lazySectionState[name];
+                if (!state) {
+                    state = lazySectionState[name] = { triggered: false, observer: null };
+                    state.trigger = function() {
+                        if (state.triggered) return;
+                        state.triggered = true;
+                        window.__ivLoadLazy(name).catch(function() {
+                            // A failed optional section script must not break the
+                            // page; the interaction that needs it stays inert.
+                        });
+                    };
+                    var onIntent = function(event) {
+                        var target = event.target;
+                        if (target && target.closest && target.closest(selector)) state.trigger();
+                    };
+                    ['pointerover', 'focusin', 'touchstart', 'click'].forEach(function(type) {
+                        document.addEventListener(type, onIntent, { capture: true, passive: true });
+                    });
+                    if ('IntersectionObserver' in window) {
+                        state.observer = new IntersectionObserver(function(entries) {
+                            for (var i = 0; i < entries.length; i++) {
+                                if (entries[i].isIntersecting) {
+                                    state.trigger();
+                                    state.observer.disconnect();
+                                    break;
+                                }
+                            }
+                        }, { rootMargin: '400px 0px' });
+                    }
+                }
+                var nodes = document.querySelectorAll(selector);
+                if (state.observer) {
+                    for (var i = 0; i < nodes.length; i++) {
+                        if (!nodes[i].__ivLazyObserved) {
+                            nodes[i].__ivLazyObserved = true;
+                            state.observer.observe(nodes[i]);
+                        }
+                    }
+                } else if (nodes.length && !state.triggered) {
+                    if (document.readyState === 'complete') state.trigger();
+                    else window.addEventListener('load', state.trigger, { once: true });
+                }
             }
-            if (typeof requestIdleCallback === 'function') {
-                requestIdleCallback(primeQuietly, { timeout: 4000 });
-            } else {
-                setTimeout(primeQuietly, 2500);
+            function primeLazySections() {
+                primeLazySection('watch', '#case-watch');
+                primeLazySection('pins', '.office-directory-list');
             }
+
+            // The tab chunk is fetched on intent (hover, focus, touch or a real
+            // click), never speculatively after load. A quiet visit does not
+            // pay the 100 KB chunk unless the visitor reaches for another tab.
 
             function classify(decision) {
                 const s = (decision || '').toLowerCase();
@@ -5164,6 +5200,7 @@ async function renderLandingPage() {
                     staticFallback.remove();
                     staticHero.insertAdjacentHTML('beforeend', sectionsHTML);
                     bindLandingCards();
+                    primeLazySections();
                     if (window.CaseWatch) window.CaseWatch.mount();
                     if (landingMetaMap) paintLandingMeta(landingMetaMap);
                 }
@@ -5293,6 +5330,7 @@ async function renderLandingPage() {
                 });
                 // Initialize new landing page components
                 initLandingComponents();
+                primeLazySections();
                 ensureScrollableFocusable();
             }
 

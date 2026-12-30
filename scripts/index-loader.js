@@ -13,6 +13,30 @@
   'use strict';
 
   var started = false;
+  var lazyRequests = Object.create(null);
+
+  // Scripts marked data-lazy stay inert in the document until the section
+  // that needs them is near the viewport or the visitor interacts with it.
+  // The build writes each group to /scripts/index-lazy-<name>.js.
+  function loadLazy(name) {
+    if (!name) return Promise.resolve();
+    if (lazyRequests[name]) return lazyRequests[name];
+    var inert = document.querySelector('script[data-bundle-lazy="' + name + '"]');
+    if (!inert) return Promise.resolve();
+    lazyRequests[name] = new Promise(function (resolve, reject) {
+      var script = document.createElement('script');
+      script.src = inert.getAttribute('src');
+      script.async = false;
+      script.onload = function () { resolve(); };
+      script.onerror = function () {
+        lazyRequests[name] = null;
+        reject(new Error('lazy script failed: ' + name));
+      };
+      inert.parentNode.insertBefore(script, inert);
+    });
+    return lazyRequests[name];
+  }
+  window.__ivLoadLazy = loadLazy;
 
   function load() {
     if (started) return;

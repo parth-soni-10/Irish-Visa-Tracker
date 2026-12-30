@@ -176,6 +176,7 @@ export function bundleIndexAssets() {
   let wroteJs = false;
   let cssCount = 0;
   let scriptCount = 0;
+  const lazyGroups = new Map();
   for (const name of pages) {
     const pagePath = path.resolve(distDir, name);
     if (!fs.existsSync(pagePath)) continue;
@@ -223,6 +224,15 @@ export function bundleIndexAssets() {
       if (/\bdata-bundle-skip\b/i.test(tag)) return tag;
       const file = localDistPath(href);
       if (!file || !fs.existsSync(file)) return tag;
+      const lazyMatch = tag.match(/\bdata-lazy="([a-z0-9-]+)"/i);
+      if (lazyMatch) {
+        const group = lazyMatch[1];
+        const entry = lazyGroups.get(group) || { files: [], pages: new Set() };
+        entry.files.push(file);
+        entry.pages.add(name);
+        lazyGroups.set(group, entry);
+        return '';
+      }
       if (/\bdata-deferred\b/i.test(tag)) {
         deferredFiles.push(file);
         return '';
@@ -254,7 +264,19 @@ export function bundleIndexAssets() {
       wroteJs = true;
       scriptCount = scriptFiles.length;
     }
+    const lazyTags = [...lazyGroups.entries()]
+      .filter(([, entry]) => entry.pages.has(name))
+      .map(([group]) => `<script src="/scripts/index-lazy-${group}.js" type="text/plain" data-bundle-lazy="${group}"></script>`);
+    if (lazyTags.length) {
+      html = html.replace(/<\/body>/i, `${lazyTags.join('\n')}\n</body>`);
+    }
     fs.writeFileSync(pagePath, html);
+  }
+  for (const [group, entry] of lazyGroups) {
+    fs.writeFileSync(
+      path.resolve(distDir, 'scripts', `index-lazy-${group}.js`),
+      minifyAsset(entry.files.map((file) => fs.readFileSync(file, 'utf8')).join('\n;\n'), 'js')
+    );
   }
   // Resource hints are added in inlineIndexStyles() to avoid duplication
   // (inlineIndexStyles runs after bundleIndexAssets).
