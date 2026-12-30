@@ -34,12 +34,7 @@ function inputById(form, id) {
 function labelFor(formOrHtml, id) {
   const match = formOrHtml.match(new RegExp(`<label[^>]*for="${id}"[^>]*>([\\s\\S]*?)</label>`));
   assert.ok(match, `missing label for ${id}`);
-  return { tag: match[0], text: match[1].replace(/<[^>]+>/g, "").trim() };
-}
-
-function attr(tag, name) {
-  const match = tag.match(new RegExp(`${name}="([^"]*)"`));
-  return match ? match[1] : "";
+  return { tag: match[0], text: match[1].trim() };
 }
 
 test("the home page serves the same check form field, label and hint as /check", async () => {
