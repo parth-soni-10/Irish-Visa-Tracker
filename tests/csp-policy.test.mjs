@@ -23,7 +23,7 @@ test('the CSP keeps the script and connect origins on a short allowlist', () => 
     'https://cdn.jsdelivr.net',
     'https://static.cloudflareinsights.com',
     'https://www.googletagmanager.com',
-    "'sha256-0LIjmkmk9c0D837QIaQ4sWtQmLZ4YOolhC9NYwu99co='",
+    "'sha256-y9NfIt+VQhXtz5fOuPgDU76ZBZsrnmhkiiAmJSA8PD8='",
   ]);
   for (const source of scripts) assert.ok(allowed.has(source), `unexpected script-src origin ${source}`);
   assert.ok(!scripts.includes("'unsafe-inline'"));
