@@ -1215,12 +1215,12 @@ export function approvalListSeo(office = {}) {
   if (decisions > 0 && validDate) {
     const dayWithYear = shortDate(date);
     titleCandidates.push(
-      `Irish visa approval list: ${countText} New Delhi, ${dayWithYear}`,
-      `Irish visa approval list: ${countText} New Delhi, ${dayWithYear.replace(/ \d{4}$/, '')}`,
-      `Irish visa approval list: ${countText} New Delhi`,
+      `Ireland visa approval list: ${countText} New Delhi, ${dayWithYear}`,
+      `Ireland visa approval list: ${countText} New Delhi, ${dayWithYear.replace(/ \d{4}$/, '')}`,
+      `Ireland visa approval list: ${countText} New Delhi`,
     );
   }
-  titleCandidates.push('Irish visa approval list: New Delhi office', 'Irish visa approval list | Tracker');
+  titleCandidates.push('Ireland visa approval list: New Delhi office', 'Ireland visa approval list | Tracker');
   const descriptionCandidates = [];
   if (decisions > 0 && validDate) {
     descriptionCandidates.push(
@@ -1244,11 +1244,12 @@ function approvalListPage(data) {
   const title = seo.title;
   const description = seo.description;
   const body = `    <!-- first-paint:start -->
-    <h1>Irish visa approval list</h1>
+    <h1>Ireland visa approval list</h1>
     <p class="page-meta">Published decisions only &bull; Not an approval rate &bull; Not legal advice</p>
     <section class="page-answer page-answer-top">
       <p class="answer-figure"><strong>${decisions.toLocaleString('en-IE')} decisions</strong> in New Delhi's latest file, dated <time datetime="${date}">${longDate(date)}</time>.</p>
-      <p>${approved.toLocaleString('en-IE')} were approved and ${refused.toLocaleString('en-IE')} were refused. This is a decision list, not an approval list. It does not show an approval rate or a promise of an outcome.</p>
+      <p>An Ireland visa approval list is the published decision list, not a separate list of approved applicants. New Delhi's latest file has ${decisions.toLocaleString('en-IE')} decisions: ${approved.toLocaleString('en-IE')} approved and ${refused.toLocaleString('en-IE')} refused.</p>
+      <p>This is a decision list, not an approval list. It is not an approval rate or a promise of an outcome.</p>
       <p class="answer-links"><a href="/new-delhi-visa-decisions">New Delhi office page — latest file and counts</a> <a href="/how-to-read-irish-visa-decision-list">How to read the decision list</a></p>
     </section>
     <!-- first-paint:end -->
@@ -1260,7 +1261,7 @@ function approvalListPage(data) {
     </div>
     <section>
       <h2>What the published list is</h2>
-      <p>The list is a table of application numbers and outcomes. Each row records one decision: <strong>Approved</strong> or <strong>Refused</strong>. The approved rows are not a separate approval list, and the refused rows stay in the same file.</p>
+      <p>The list is a table of application numbers and outcomes. Each row records one decision: <strong>Approved</strong> or <strong>Refused</strong>. The approved rows are not a separate approved list, and the refused rows stay in the same file.</p>
       <p>The approved and refused figures describe the published rows. They do not tell you whether a particular application will be approved.</p>
     </section>
     <section>
@@ -1275,11 +1276,178 @@ function approvalListPage(data) {
     <section>
       <h2>Check a decision</h2>
       <p><a href="/visa?tab=search">Search an application number</a> across all six offices, or open the <a href="/decisions-by-office">decisions by office page</a>. A missing number is not a refusal.</p>
+      <p><a href="/ireland-visa-decision-check">Ireland visa decision check</a> &middot; <a href="/ireland-visa-decision-list">Ireland visa decision list</a> &middot; <a href="/ireland-visa-tracking-india">Ireland visa tracking weekly decisions India</a></p>
     </section>`;
   return shell({ route, title, description, body, jsonLd: {
     '@context': 'https://schema.org',
-    '@type': 'Article', headline: 'Irish visa approval list',
+    '@type': 'Article', headline: 'Ireland visa approval list',
     description, url: `${SITE}${route}`, datePublished: '2026-12-12', dateModified: date,
+    inLanguage: 'en', author: { '@type': 'Person', name: 'Parth Soni', url: `${SITE}/about` },
+    publisher: { '@type': 'Organization', name: 'Irish Visa Decision Tracker', url: `${SITE}/` },
+  } });
+}
+
+function newestDelhi(data) {
+  const office = data.bySlug.get('new-delhi') || {};
+  return {
+    office,
+    decisions: Number(office.decisions) || 0,
+    approved: Number(office.approved) || 0,
+    refused: Number(office.refused) || 0,
+    date: iso(office.report_date),
+  };
+}
+
+function modifiedDate(route, date) {
+  return [date, reviewedDate(route)].filter(Boolean).sort().at(-1) || reviewedDate(route);
+}
+
+function irelandVisaDecisionCheckPage(data) {
+  const { decisions, date } = newestDelhi(data);
+  const route = '/ireland-visa-decision-check';
+  const title = fitTitle([
+    'Ireland visa decision check: how to check | Tracker',
+    'Ireland visa decision check | Tracker',
+  ]);
+  const description = fitDescription([
+    'Check an Irish visa decision by 8-digit application number across six published office files. A missing number is not a refusal. Not an approval rate.',
+    'Check an Irish visa decision across six published office files. A missing number is not a refusal. Not an approval rate.',
+  ]);
+  const body = `    <!-- first-paint:start -->
+    <h1>Ireland visa decision check</h1>
+    <p class="page-meta">Published decisions only &bull; Not a live status &bull; Not legal advice</p>
+    <section class="page-answer page-answer-top">
+      <p class="answer-figure"><strong>${num(decisions)} decisions</strong> in New Delhi's latest file, dated <time datetime="${date}">${longDate(date)}</time>.</p>
+      <p>To check an Irish visa decision, search your 8-digit application number on the <a href="/check">Check a case page</a> or in all six published office files. A found number shows the published outcome; a missing number is not a refusal.</p>
+      <p>This is a decision check against published files, not a live application status. It is not an approval rate or a promise of an outcome.</p>
+      <p class="answer-links"><a href="/check">Check a case — search by application number</a> <a href="/visa?tab=search">Search all six office files</a></p>
+    </section>
+    <!-- first-paint:end -->
+    <section>
+      <h2>What a decision check can say</h2>
+      <p>A found number gives the published outcome and the decision date the file records. A date gives the decision rows published on that day. A country or office name gives the office that covers it and the date of its latest file.</p>
+      <p>The tracker reads published office files only. It cannot see a live application, give a reason for a refusal or estimate your own decision date.</p>
+      <p>The published rows are not an approval rate or a promise of an outcome. Read the <a href="/how-to-read-irish-visa-decision-list">decision-list guide</a> for each column and date.</p>
+    </section>
+    <section>
+      <h2>What to have ready</h2>
+      <ul class="study-list">
+        <li><strong>The 8-digit application number</strong> on your receipt or decision email, usually prefixed with IRL.</li>
+        <li><strong>Not a VFS reference</strong>, passport number, payment reference or a number from a different application.</li>
+      </ul>
+      <p>Spaces, dashes and the IRL prefix are optional in the tracker search. Leading zeros are kept. <a href="/help#find-number">Help finding the application number</a> &middot; <a href="/check#missing">What a missing number means</a></p>
+    </section>
+    <section>
+      <h2>Check all six office files</h2>
+      <p>New Delhi's latest file is dated ${longDate(date)} and has ${num(decisions)} decisions. The other published offices are <a href="/beijing-visa-decisions">Beijing</a>, <a href="/abu-dhabi-visa-decisions">Abu Dhabi</a>, <a href="/abuja-visa-decisions">Abuja</a>, <a href="/ankara-visa-decisions">Ankara</a> and <a href="/dublin-visa-decisions">Dublin</a>.</p>
+      <p class="page-nav"><a href="/decisions-by-office">All office files and dates</a> &middot; <a href="/reports">Official report archive</a> &middot; <a href="/visa-list-dates.ics">Next list dates calendar (.ics)</a> &middot; <a href="/how-to-read-irish-visa-decision-list">How to read the list</a></p>
+    </section>`;
+  return shell({ route, title, description, body, jsonLd: {
+    '@context': 'https://schema.org', '@type': 'Article', headline: 'Ireland visa decision check',
+    description, url: `${SITE}${route}`, datePublished: '2026-12-30', dateModified: modifiedDate(route, date),
+    inLanguage: 'en', author: { '@type': 'Person', name: 'Parth Soni', url: `${SITE}/about` },
+    publisher: { '@type': 'Organization', name: 'Irish Visa Decision Tracker', url: `${SITE}/` },
+  } });
+}
+
+function irelandVisaDecisionListPage(data) {
+  const { decisions, approved, refused, date } = newestDelhi(data);
+  const route = '/ireland-visa-decision-list';
+  const countText = num(decisions);
+  const dayWithYear = shortDate(date);
+  const title = fitTitle([
+    `Ireland visa decision list: ${countText} New Delhi, ${dayWithYear}`,
+    `Ireland visa decision list: ${countText} New Delhi, ${dayWithYear.replace(/ \d{4}$/, '')}`,
+    `Ireland visa decision list: ${countText} New Delhi`,
+    'Ireland visa decision list: New Delhi office',
+    'Ireland visa decision list | Tracker',
+  ]);
+  const description = fitDescription([
+    `An Ireland visa decision list is a published office file of application numbers and outcomes. Latest New Delhi file: ${countText} decisions, ${dayWithYear}. Not an approval rate.`,
+    `Ireland visa decision list: published office files of application numbers and outcomes. Latest New Delhi file: ${countText} decisions. Not an approval rate.`,
+    'Ireland visa decision list: published office files of application numbers and outcomes. Not an approval rate.',
+  ]);
+  const body = `    <!-- first-paint:start -->
+    <h1>Ireland visa decision list</h1>
+    <p class="page-meta">Published decisions only &bull; Not an approval rate &bull; Not legal advice</p>
+    <section class="page-answer page-answer-top">
+      <p class="answer-figure"><strong>${countText} decisions</strong> in New Delhi's latest file, dated <time datetime="${date}">${longDate(date)}</time>.</p>
+      <p>An Ireland visa decision list is a table of application numbers and published outcomes, not a separate list of approved applicants. New Delhi's latest file, dated ${longDate(date)}, has ${countText} decisions: ${num(approved)} approved and ${num(refused)} refused.</p>
+      <p>This is a decision list, not an approval list, and it is not an approval rate or a promise of an outcome.</p>
+      <p class="answer-links"><a href="/new-delhi-visa-decisions">New Delhi office page — latest file and counts</a> <a href="/how-to-read-irish-visa-decision-list">How to read the decision list</a></p>
+    </section>
+    <!-- first-paint:end -->
+    <div class="status-grid">
+      <div class="status-card"><span class="status-kicker">Report date</span><strong>${longDate(date)}</strong><span>Latest official file</span></div>
+      <div class="status-card"><span class="status-kicker">Decisions</span><strong>${countText}</strong><span>In that file</span></div>
+      <div class="status-card"><span class="status-kicker">Approved</span><strong>${num(approved)}</strong><span>Published rows</span></div>
+      <div class="status-card"><span class="status-kicker">Refused</span><strong>${num(refused)}</strong><span>Published rows</span></div>
+    </div>
+    <section>
+      <h2>What the published list contains</h2>
+      <p>Each row has an application number and one outcome: <strong>Approved</strong> or <strong>Refused</strong>. The files do not record nationality, visa category or a reason for the decision. A published row is not a live application status and not the decision letter.</p>
+      <p>The approved and refused figures describe the published rows. They do not tell you whether a particular application will be approved. Read <a href="/approved-or-refused">what an approval or refusal means next</a> and the <a href="/how-to-read-irish-visa-decision-list">guide to reading the list</a>.</p>
+    </section>
+    <section>
+      <h2>Which offices publish a decision list</h2>
+      <p>The tracker reads six Irish visa office files: New Delhi, Beijing, Abu Dhabi, Abuja, Ankara and Dublin. New Delhi republishes a cumulative file; Abu Dhabi, Abuja and Ankara publish weekly periods; Beijing and Dublin publish snapshots.</p>
+      <p class="page-nav"><a href="/decisions-by-office">All six office files and dates</a> &middot; <a href="/reports">Official report archive</a> &middot; <a href="/decisions">Decisions by date</a> &middot; <a href="/monthly-report">Monthly report</a></p>
+    </section>
+    <section>
+      <h2>Check a number in the list</h2>
+      <p>Use the 8-digit application number on the <a href="/check">Check a case page</a> or <a href="/visa?tab=search">search all six offices</a>. A missing number is not a refusal. For the office that covers India, read the <a href="/india-visa-decisions">India visa decisions page</a>.</p>
+      <p class="page-nav"><a href="/approval-list">What an approval list means</a> &middot; <a href="/irish-visa-decision-dates-2026">Irish visa decision dates 2026</a> &middot; <a href="/how-to-read-irish-visa-decision-list">How to read the list</a></p>
+    </section>`;
+  return shell({ route, title, description, body, jsonLd: {
+    '@context': 'https://schema.org', '@type': 'Article', headline: 'Ireland visa decision list',
+    description, url: `${SITE}${route}`, datePublished: '2026-12-30', dateModified: modifiedDate(route, date),
+    inLanguage: 'en', author: { '@type': 'Person', name: 'Parth Soni', url: `${SITE}/about` },
+    publisher: { '@type': 'Organization', name: 'Irish Visa Decision Tracker', url: `${SITE}/` },
+  } });
+}
+
+function irelandVisaTrackingIndiaPage(data) {
+  const { decisions, approved, refused, date } = newestDelhi(data);
+  const route = '/ireland-visa-tracking-india';
+  const countText = num(decisions);
+  const title = fitTitle([
+    'Ireland visa tracking: weekly decisions India',
+    'Ireland visa tracking India | Tracker',
+  ]);
+  const description = fitDescription([
+    `Ireland visa tracking for India: New Delhi publishes a cumulative file, not a weekly report. Latest file: ${countText} decisions. Not an approval rate.`,
+    'Ireland visa tracking for India: New Delhi publishes a cumulative decision file, not a weekly report. Not an approval rate.',
+  ]);
+  const body = `    <!-- first-paint:start -->
+    <h1>Ireland visa tracking weekly decisions India</h1>
+    <p class="page-meta">Published decisions only &bull; Not an approval rate &bull; New Delhi office</p>
+    <section class="page-answer page-answer-top">
+      <p class="answer-figure"><strong>${countText} decisions</strong> in New Delhi's latest file, dated <time datetime="${date}">${longDate(date)}</time>.</p>
+      <p>New Delhi publishes a cumulative decision file, not a separate weekly report for India. The latest file, dated ${longDate(date)}, has ${countText} decisions: ${num(approved)} approved and ${num(refused)} refused.</p>
+      <p>New Delhi covers India, Bangladesh, Nepal and Sri Lanka. The file does not record nationality, so ${countText} is the office count, not a count for India alone. It is not an approval rate or a promise of an outcome.</p>
+      <p class="answer-links"><a href="/new-delhi-visa-decisions">New Delhi office page — latest file and counts</a> <a href="/india-visa-decisions">India visa decisions</a></p>
+    </section>
+    <!-- first-paint:end -->
+    <div class="status-grid">
+      <div class="status-card"><span class="status-kicker">Report date</span><strong>${longDate(date)}</strong><span>Latest official file</span></div>
+      <div class="status-card"><span class="status-kicker">Decisions</span><strong>${countText}</strong><span>In that file</span></div>
+      <div class="status-card"><span class="status-kicker">Approved</span><strong>${num(approved)}</strong><span>Published rows</span></div>
+      <div class="status-card"><span class="status-kicker">Refused</span><strong>${num(refused)}</strong><span>Published rows</span></div>
+    </div>
+    <section>
+      <h2>Why the search says weekly</h2>
+      <p>New Delhi republishes a cumulative file. Abu Dhabi, Abuja and Ankara publish weekly periods, so their report date is the end of a period. Beijing and Dublin publish snapshots. A decision listed in a weekly report may have been made earlier in that period.</p>
+      <p>Use the report date shown beside each office file. Read the <a href="/how-to-read-irish-visa-decision-list">decision-list guide</a> for the date meaning and why a missing number is not a refusal.</p>
+    </section>
+    <section>
+      <h2>Track an application</h2>
+      <p>Use the 8-digit application number on the <a href="/check">Check a case page</a> or <a href="/visa?tab=search">search all six office files</a>. A found number shows the published outcome. A missing number is not a refusal; read <a href="/check#missing">what a missing number means</a>.</p>
+      <p>The tracker reads published files only. It is not a live application status and does not predict when a decision will be made.</p>
+      <p class="page-nav"><a href="/decisions-by-office">All office files and dates</a> &middot; <a href="/decisions">Decisions by date</a> &middot; <a href="/reports">Official report archive</a> &middot; <a href="/visa-list-dates.ics">Next list dates calendar (.ics)</a> &middot; <a href="/approval-list">What an approval list means</a></p>
+    </section>`;
+  return shell({ route, title, description, body, jsonLd: {
+    '@context': 'https://schema.org', '@type': 'Article', headline: 'Ireland visa tracking weekly decisions India',
+    description, url: `${SITE}${route}`, datePublished: '2026-12-30', dateModified: modifiedDate(route, date),
     inLanguage: 'en', author: { '@type': 'Person', name: 'Parth Soni', url: `${SITE}/about` },
     publisher: { '@type': 'Organization', name: 'Irish Visa Decision Tracker', url: `${SITE}/` },
   } });
@@ -1858,6 +2026,9 @@ export function buildGrowthPages(options = {}) {
     ...Object.fromEntries(COUNTRY_PAGES.map((config) => [config.file, countryDecisionPage(config, data)])),
     'south-africa-visa-decisions.html': southAfricaPage(),
     'approval-list.html': approvalListPage(data),
+    'ireland-visa-decision-check.html': irelandVisaDecisionCheckPage(data),
+    'ireland-visa-decision-list.html': irelandVisaDecisionListPage(data),
+    'ireland-visa-tracking-india.html': irelandVisaTrackingIndiaPage(data),
     'approved-or-refused.html': approvedOrRefusedPage(data),
     'methodology.html': methodologyPage(data),
   };

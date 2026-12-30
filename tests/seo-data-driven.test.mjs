@@ -181,7 +181,7 @@ test('country pages follow changed office data, keep office wording and stay ins
 test('approval list, decisions index and dated archive snippets follow changed data', () => {
   const approval = approvalListSeo({ decisions: 1234567, report_date: '2027-02-05' });
   assertSnippet(approval, 'approval list changed fixture');
-  assert.match(approval.title, /^Irish visa approval list: 1,234,567 New Delhi/);
+  assert.match(approval.title, /^Ireland visa approval list: 1,234,567 New Delhi/);
   assert.match(approval.description, /1,234,567/);
   assert.match(approval.description, /not an approval rate/i);
   assert.doesNotMatch(`${approval.title} ${approval.description}`, /47,925|23 Dec 2026/);

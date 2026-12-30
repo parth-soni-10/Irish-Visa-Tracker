@@ -379,7 +379,7 @@
   
   <url>
     <loc>https://irishvisaupdatetracker.pages.dev/approval-list</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-30</lastmod>
   </url>
   
   
@@ -396,5 +396,17 @@
   <url>
     <loc>https://irishvisaupdatetracker.pages.dev/my-place</loc>
     <lastmod>2026-12-29</lastmod>
+  </url>
+  <url>
+    <loc>https://irishvisaupdatetracker.pages.dev/ireland-visa-decision-check</loc>
+    <lastmod>2026-12-30</lastmod>
+  </url>
+  <url>
+    <loc>https://irishvisaupdatetracker.pages.dev/ireland-visa-decision-list</loc>
+    <lastmod>2026-12-30</lastmod>
+  </url>
+  <url>
+    <loc>https://irishvisaupdatetracker.pages.dev/ireland-visa-tracking-india</loc>
+    <lastmod>2026-12-30</lastmod>
   </url>
 </urlset>
