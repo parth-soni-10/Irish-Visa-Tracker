@@ -45,16 +45,16 @@ function textOf(html) {
 
 const numberText = (value) => Number(value).toLocaleString('en-IE');
 
-test('the saved query export has 110 rows across the four pages with query rows', () => {
+test('the saved query export and Nigeria baseline have 119 rows across the four pages with query rows', () => {
   const file = path.join(ROOT, SEARCHER_QUERIES_FILE);
   assert.ok(fs.existsSync(file), `missing query export ${SEARCHER_QUERIES_FILE}`);
-  assert.equal(rows.length, 110);
+  assert.equal(rows.length, 119);
   assert.deepEqual(
     Object.fromEntries(ROUTES.map((route) => [route, rows.filter((row) => row.page_path === route).length])),
     {
       '/': 51,
       '/dublin-visa-decisions': 27,
-      '/nigeria-visa-decisions': 22,
+      '/nigeria-visa-decisions': 31,
       '/ankara-visa-decisions': 10,
     },
   );

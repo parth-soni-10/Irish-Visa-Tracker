@@ -1,0 +1,140 @@
+{
+  "collected_at": "2026-12-30",
+  "property": "https://irishvisaupdatetracker.pages.dev/",
+  "report": "Google Search Console Performance, Search results, web, selected country/page/query filters, 28 days",
+  "window": {
+    "start": "2026-11-29",
+    "end": "2026-12-26",
+    "days": 28
+  },
+  "brief_figures": {
+    "note": "Figures supplied in the queue brief are not from this pull.",
+    "country": {
+      "views": 911,
+      "ctr": 0.0187,
+      "clicks": 17
+    },
+    "query": {
+      "query": "ireland visa tracking weekly decisions nigeria",
+      "impressions": 131,
+      "clicks": 1
+    }
+  },
+  "country": {
+    "country": "nga",
+    "clicks": 16,
+    "impressions": 927,
+    "ctr": 0.017259978425026967,
+    "average_position": 7.777777777777778,
+    "note": "GSC country row for Nigeria (ISO alpha-3 nga)."
+  },
+  "page": {
+    "url": "https://irishvisaupdatetracker.pages.dev/nigeria-visa-decisions",
+    "clicks": 5,
+    "impressions": 966,
+    "ctr": 0.005175983436853002,
+    "average_position": 8.106625258799172,
+    "note": "GSC page row for /nigeria-visa-decisions. This page ranks for searches from several countries, so its impressions are higher than the Nigeria country row."
+  },
+  "query": {
+    "query": "ireland visa tracking weekly decisions nigeria",
+    "global": {
+      "clicks": 1,
+      "impressions": 133,
+      "ctr": 0.007518796992481203,
+      "average_position": 9.06766917293233,
+      "rows": [
+        {
+          "page": "https://irishvisaupdatetracker.pages.dev/nigeria-visa-decisions",
+          "clicks": 1,
+          "impressions": 106,
+          "ctr": 0.009433962264150943,
+          "average_position": 8.528301886792452
+        },
+        {
+          "page": "https://irishvisaupdatetracker.pages.dev/",
+          "clicks": 0,
+          "impressions": 27,
+          "ctr": 0,
+          "average_position": 11.185185185185185
+        }
+      ]
+    },
+    "country_nga": {
+      "clicks": 1,
+      "impressions": 85,
+      "ctr": 0.011764705882352941,
+      "average_position": 8.823529411764707,
+      "rows": [
+        {
+          "page": "https://irishvisaupdatetracker.pages.dev/nigeria-visa-decisions",
+          "clicks": 1,
+          "impressions": 79,
+          "ctr": 0.012658227848101266,
+          "average_position": 8.797468354430379
+        },
+        {
+          "page": "https://irishvisaupdatetracker.pages.dev/",
+          "clicks": 0,
+          "impressions": 6,
+          "ctr": 0,
+          "average_position": 9.166666666666666
+        }
+      ]
+    },
+    "note": "The exact query has 133 impressions globally and 85 when filtered to Nigeria. The brief's 131 impressions and 1 click are close to the global figure, not the Nigeria country row."
+  },
+  "page_queries": [
+    { "page_path": "/nigeria-visa-decisions", "query": "ireland visa tracking weekly decisions nigeria", "clicks": 1, "impressions": 106, "ctr": 0.009433962264150943, "position": 8.528301886792452 },
+    { "page_path": "/nigeria-visa-decisions", "query": "abuja visa decisions ireland", "clicks": 1, "impressions": 42, "ctr": 0.023809523809523808, "position": 7.666666666666667 },
+    { "page_path": "/nigeria-visa-decisions", "query": "abuja visa decisions", "clicks": 0, "impressions": 102, "ctr": 0, "position": 7.862745098039215 },
+    { "page_path": "/nigeria-visa-decisions", "query": "irish embassy abuja visa decision", "clicks": 0, "impressions": 77, "ctr": 0, "position": 8.675324675324674 },
+    { "page_path": "/nigeria-visa-decisions", "query": "abuja visa decision", "clicks": 0, "impressions": 54, "ctr": 0, "position": 9.092592592592593 },
+    { "page_path": "/nigeria-visa-decisions", "query": "irish visa decisions abuja", "clicks": 0, "impressions": 35, "ctr": 0, "position": 6.4 },
+    { "page_path": "/nigeria-visa-decisions", "query": "nigeria ireland visa decision", "clicks": 0, "impressions": 30, "ctr": 0, "position": 9.633333333333333 },
+    { "page_path": "/nigeria-visa-decisions", "query": "abuja weekly visa decision", "clicks": 0, "impressions": 28, "ctr": 0, "position": 8.142857142857142 },
+    { "page_path": "/nigeria-visa-decisions", "query": "visa decisions ireland abuja", "clicks": 0, "impressions": 28, "ctr": 0, "position": 6.821428571428571 },
+    { "page_path": "/nigeria-visa-decisions", "query": "visa decisions abuja", "clicks": 0, "impressions": 23, "ctr": 0, "position": 8.434782608695652 },
+    { "page_path": "/nigeria-visa-decisions", "query": "ireland abuja visa decision", "clicks": 0, "impressions": 21, "ctr": 0, "position": 7.0476190476190474 },
+    { "page_path": "/nigeria-visa-decisions", "query": "ireland visa decisions", "clicks": 0, "impressions": 17, "ctr": 0, "position": 9.176470588235293 },
+    { "page_path": "/nigeria-visa-decisions", "query": "abuja ireland visa decisions", "clicks": 0, "impressions": 16, "ctr": 0, "position": 8.375 },
+    { "page_path": "/nigeria-visa-decisions", "query": "abuja irish visa decision", "clicks": 0, "impressions": 16, "ctr": 0, "position": 7.8125 },
+    { "page_path": "/nigeria-visa-decisions", "query": "ireland visa decisions abuja", "clicks": 0, "impressions": 15, "ctr": 0, "position": 9.133333333333333 },
+    { "page_path": "/nigeria-visa-decisions", "query": "irish visa decisions", "clicks": 0, "impressions": 13, "ctr": 0, "position": 10 },
+    { "page_path": "/nigeria-visa-decisions", "query": "irish visa decision", "clicks": 0, "impressions": 10, "ctr": 0, "position": 11 },
+    { "page_path": "/nigeria-visa-decisions", "query": "irish visa decisions nigeria", "clicks": 0, "impressions": 6, "ctr": 0, "position": 7.5 },
+    { "page_path": "/nigeria-visa-decisions", "query": "ireland weekly visa decision abuja", "clicks": 0, "impressions": 5, "ctr": 0, "position": 7.2 },
+    { "page_path": "/nigeria-visa-decisions", "query": "visa decision abuja", "clicks": 0, "impressions": 5, "ctr": 0, "position": 9.4 },
+    { "page_path": "/nigeria-visa-decisions", "query": "visa ireland decisions", "clicks": 0, "impressions": 4, "ctr": 0, "position": 9.5 },
+    { "page_path": "/nigeria-visa-decisions", "query": "ireland decision", "clicks": 0, "impressions": 2, "ctr": 0, "position": 10 },
+    { "page_path": "/nigeria-visa-decisions", "query": "ireland visa decision list", "clicks": 0, "impressions": 2, "ctr": 0, "position": 9.5 },
+    { "page_path": "/nigeria-visa-decisions", "query": "ireland weekly visa decision", "clicks": 0, "impressions": 2, "ctr": 0, "position": 10 },
+    { "page_path": "/nigeria-visa-decisions", "query": "irish immigration visa decision", "clicks": 0, "impressions": 2, "ctr": 0, "position": 10.5 },
+    { "page_path": "/nigeria-visa-decisions", "query": "irish visa decision abuja", "clicks": 0, "impressions": 2, "ctr": 0, "position": 5 },
+    { "page_path": "/nigeria-visa-decisions", "query": "ireland decision list", "clicks": 0, "impressions": 1, "ctr": 0, "position": 8 },
+    { "page_path": "/nigeria-visa-decisions", "query": "irish decision", "clicks": 0, "impressions": 1, "ctr": 0, "position": 8 },
+    { "page_path": "/nigeria-visa-decisions", "query": "irish embassy visa decisions", "clicks": 0, "impressions": 1, "ctr": 0, "position": 11 },
+    { "page_path": "/nigeria-visa-decisions", "query": "visa decision", "clicks": 0, "impressions": 1, "ctr": 0, "position": 11 },
+    { "page_path": "/nigeria-visa-decisions", "query": "visa decision list ireland", "clicks": 0, "impressions": 1, "ctr": 0, "position": 7 }
+  ],
+  "home_queries": [
+    { "query": "ireland visa tracking weekly decisions nigeria", "clicks": 0, "impressions": 27, "ctr": 0, "position": 11.185185185185185 },
+    { "query": "irish visa decisions nigeria", "clicks": 0, "impressions": 8, "ctr": 0, "position": 9.25 },
+    { "query": "weekly decision report ireland nigeria", "clicks": 0, "impressions": 2, "ctr": 0, "position": 9 },
+    { "query": "how about nigeria", "clicks": 1, "impressions": 1, "ctr": 1, "position": 5 }
+  ],
+  "other_queries": [
+    { "query": "ireland visa success rates nigeria", "page": "/data-study", "clicks": 0, "impressions": 1, "ctr": 0, "position": 6 }
+  ],
+  "abuja_data_check": {
+    "checked_at": "2026-12-30",
+    "manifest_report_date": "2026-12-25",
+    "source_file": "https://www.ireland.ie/5485/ApplicationDecisionReport_21.12to24.12.pdf",
+    "fetched_at": "2026-12-29T15:21:10.207Z",
+    "decisions": 99,
+    "approved": 31,
+    "refused": 68,
+    "overdue": false,
+    "note": "The queue brief said the newest official Abuja file was 7 to 13 December 2026. On 2026-12-30 the official Abuja reports page lists the 21-24 December and 14-20 December PDFs, and the repo manifest and live site use the 25 December 2026 report (99 decisions) fetched on 2026-12-29. The page uses the real current file and shows the existing waiting state only when freshness marks Abuja overdue."
+  }
+}

@@ -30,6 +30,7 @@ import { OFFICE_SLUGS } from '../../shared/offices.js';
 import { loadDecisionPeriods, buildMyPlaceDataset, MIN_SAMPLE, INSUFFICIENT_MESSAGE } from '../data/decision-periods.mjs';
 import { fitDescription, fitTitle } from './serp-fit.mjs';
 import { loadSearcherQueries, searcherWordingBlock } from './searcher-wording.mjs';
+import { officeWaitingStateHTML } from './freshness-ui.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const SITE = SITE_ORIGIN;
@@ -945,7 +946,7 @@ function bulkToolsPage() {
   });
 }
 
-const COUNTRY_LINKS = '<strong>By country:</strong> <a href="/india-visa-decisions">India visa decisions</a> &middot; <a href="/bangladesh-visa-decisions">Bangladesh Irish visa decisions</a> &middot; <a href="/nepal-visa-decisions">Nepal Irish visa decisions</a> &middot; <a href="/sri-lanka-visa-decisions">Sri Lanka Irish visa decisions</a> &middot; <a href="/nigeria-visa-decisions">Nigeria Irish visa decisions</a> &middot; <a href="/beijing-visa-decisions">China Irish visa decisions — Beijing office</a> &middot; <a href="/dublin-visa-decisions">Pakistan Irish visa decisions — Dublin office</a> &middot; <a href="/south-africa-visa-decisions">South Africa Irish visa decisions</a> &middot; <a href="/approval-list">What an approval list means</a>';
+const COUNTRY_LINKS = '<strong>By country:</strong> <a href="/india-visa-decisions">India visa decisions</a> &middot; <a href="/bangladesh-visa-decisions">Bangladesh Irish visa decisions</a> &middot; <a href="/nepal-visa-decisions">Nepal Irish visa decisions</a> &middot; <a href="/sri-lanka-visa-decisions">Sri Lanka Irish visa decisions</a> &middot; <a href="/nigeria-visa-decisions">Nigeria visa decisions</a> &middot; <a href="/beijing-visa-decisions">China Irish visa decisions — Beijing office</a> &middot; <a href="/dublin-visa-decisions">Pakistan Irish visa decisions — Dublin office</a> &middot; <a href="/south-africa-visa-decisions">South Africa Irish visa decisions</a> &middot; <a href="/approval-list">What an approval list means</a>';
 const COUNTRY_NOTE = '<strong>Pakistan:</strong> Dublin publishes a snapshot of its newest rows. That list is too short to say anything about Pakistan, so there is no Pakistan page. <a href="/dublin-visa-decisions">See the Dublin office file</a>.';
 
 const shortDate = (value) => {
@@ -995,35 +996,32 @@ export function countrySeo(config, office = {}, options = {}) {
     const titleCandidates = [];
     if (decisions > 0 && validDate) {
       titleCandidates.push(
-        `Weekly ${config.country} Irish visa decisions: ${countText} ${config.officeName}, ${dayWithYear}`,
-        `Weekly ${config.country} Irish visa decisions: ${countText} ${config.officeName}, ${dayOnly}`,
-        `Weekly ${config.country} Irish visa decisions: ${countText} ${config.officeName}`,
-        `Weekly ${config.country} Irish visa decisions: ${countText}`,
+        `Abuja visa decisions Ireland: ${countText} decisions, ${dayWithYear}`,
+        `Abuja visa decisions Ireland: ${config.country}, ${countText} decisions`,
+        `Abuja visa decisions Ireland: ${countText} decisions, ${dayOnly}`,
+        `Abuja visa decisions Ireland: ${countText} decisions`,
       );
     }
     titleCandidates.push(
-      `Weekly ${config.country} Irish visa decisions: ${config.officeName} office`,
-      `Weekly ${config.country} Irish visa decisions: ${config.officeName}`,
-      `Weekly ${config.country} Irish visa decisions`,
+      'Abuja visa decisions Ireland: Abuja office',
+      'Abuja visa decisions Ireland',
     );
     const checkedRaw = String(options.checkedAt || office.last_attempt_at || office.last_success_at || office.checked_at || '').slice(0, 10);
     const checkedText = /^\d{4}-\d{2}-\d{2}$/.test(checkedRaw) ? shortDate(checkedRaw) : '';
     const checkedClause = checkedText ? ` Checked ${checkedText}.` : '';
     const descriptionCandidates = [];
     if (decisions > 0 && validDate) {
-      const long = longDate(date);
-      const short = shortDate(date);
+      const dateText = longDate(date);
       descriptionCandidates.push(
-        `Weekly Irish visa decisions for applicants in ${config.country}, from the ${config.officeName} office: ${countText} in the ${long} file.${checkedClause} Not an approval rate.`,
-        `Weekly Irish visa decisions for applicants in ${config.country}, from the ${config.officeName} office: ${countText} in the ${short} file.${checkedClause} Not an approval rate.`,
-        `Weekly Irish visa decisions for applicants in ${config.country}, from the ${config.officeName} office: ${countText}.${checkedClause} Not an approval rate.`,
-        `Weekly ${config.officeName} office Irish visa decisions for applicants in ${config.country}.${checkedClause} Not an approval rate.`,
+        `Abuja visa decisions Ireland: ${countText} ${config.officeName} office decisions for ${config.country}, ${dateText}.${checkedClause} No count by nationality. Not an approval rate.`,
+        `Abuja visa decisions Ireland: ${countText} ${config.officeName} office decisions for ${config.country}, ${shortDate(date)}.${checkedClause} No count by nationality. Not an approval rate.`,
+        `Abuja visa decisions Ireland: ${countText} ${config.officeName} office decisions, ${dateText}.${checkedClause} No count by nationality. Not an approval rate.`,
+        `Abuja visa decisions Ireland: ${countText} decisions, ${dateText}.${checkedClause} No count by nationality. Not an approval rate.`,
       );
     }
     descriptionCandidates.push(
-      `Weekly Irish visa decisions for applicants in ${config.country}, from the ${config.officeName} office. No count by nationality. Not an approval rate.`,
-      `Weekly ${config.officeName} office Irish visa decisions for applicants in ${config.country}. No count by nationality. Not an approval rate.`,
-      `Weekly ${config.officeName} office Irish visa decisions for applicants in ${config.country}. Not an approval rate.`,
+      'Abuja visa decisions Ireland: Abuja office. No count by nationality. Not an approval rate.',
+      'Abuja visa decisions Ireland: Abuja office. Not an approval rate.',
     );
     return {
       title: fitTitle(titleCandidates),
@@ -1074,6 +1072,11 @@ function countryDecisionPage(config, data) {
   const date = iso(office.report_date);
   const fresh = data.freshBySlug && data.freshBySlug.get(config.office);
   const checkedAt = fresh && (fresh.last_attempt_at || fresh.last_success_at || fresh.checked_at);
+  const readAt = fresh && (fresh.last_success_at || fresh.checked_at || fresh.last_attempt_at);
+  const checkedLabel = fresh && (fresh.last_attempt_label || fresh.last_success_label || fresh.checked_label)
+    || (checkedAt ? longDate(iso(checkedAt)) : '');
+  const readLabel = fresh && (fresh.last_success_label || fresh.checked_label || fresh.last_attempt_label)
+    || (readAt ? longDate(iso(readAt)) : checkedLabel);
   const sourceFile = httpUrl(office.source_file);
   const sourceUrl = httpUrl(office.source_url);
   // The files do not record nationality, so the title must not promise a
@@ -1086,6 +1089,8 @@ function countryDecisionPage(config, data) {
   const title = seo.title;
   const description = seo.description;
   const indiaLanding = config.route === '/india-visa-decisions';
+  const nigeriaLanding = config.route === '/nigeria-visa-decisions';
+  const landing = indiaLanding || nigeriaLanding;
   const scope = config.officeFramed
     ? `    <p class="country-office-scope">This page is about the ${esc(config.officeName)} office, which serves ${esc(config.country)}. It is not a count of applicants from ${esc(config.country)}.</p>\n`
     : '';
@@ -1095,6 +1100,17 @@ function countryDecisionPage(config, data) {
       <div class="status-card"><span class="status-kicker">Approved</span><strong>${approved.toLocaleString('en-IE')}</strong><span>Published rows</span></div>
       <div class="status-card"><span class="status-kicker">Refused</span><strong>${refused.toLocaleString('en-IE')}</strong><span>Published rows</span></div>
     </div>`;
+  const waiting = nigeriaLanding
+    ? officeWaitingStateHTML({
+      name: config.officeName,
+      reportDate: date,
+      overdue: Boolean(fresh && fresh.overdue),
+      sourceUrl: office.source_url,
+    })
+    : '';
+  const trustLine = nigeriaLanding
+    ? `<p class="small-note country-trust">Source file: <a href="${esc(sourceFile || sourceUrl)}" target="_blank" rel="noopener noreferrer">official Abuja decision report for ${longDate(date)}</a>. Office file read ${esc(readLabel)}; last checked ${esc(checkedLabel)}. The counts are published rows in the Abuja office file. They are not a count for Nigeria alone and not an approval rate.</p>`
+    : '';
   const searcher = config.route === '/nigeria-visa-decisions'
     ? searcherWordingBlock({
       route: config.route,
@@ -1106,11 +1122,13 @@ function countryDecisionPage(config, data) {
     : '';
   const body = `    <!-- first-paint:start -->
     <h1>${esc(heading)}</h1>
-    <p class="page-meta">${indiaLanding ? `${esc(config.officeName)} office &bull; ` : ''}Published decisions only &bull; Not an approval rate &bull; Not legal advice</p>
+    <p class="page-meta">${landing ? `${esc(config.officeName)} office &bull; ` : ''}Published decisions only &bull; Not an approval rate &bull; Not legal advice</p>
 ${scope}    <section class="page-answer page-answer-top">
       <p class="answer-figure"><strong>${decisions.toLocaleString('en-IE')} decisions</strong> in the ${esc(config.officeName)} file dated <time datetime="${date}">${longDate(date)}</time>.</p>
-${indiaLanding
-    ? `      ${statusCards.trim()}\n      <p class="country-intro">This India visa decision list shows the latest New Delhi office file for Ireland visa decisions India. New Delhi covers ${esc(config.coverage)}. The file gives the report date, decision count, and approved and refused rows. The file does not record nationality, so ${decisions.toLocaleString('en-IE')} is the New Delhi office count, not a count for India alone.</p>`
+${landing
+    ? `      ${statusCards.trim()}\n${nigeriaLanding ? `      <div data-country-waiting="${config.office}">${waiting}</div>\n` : ''}      <p class="country-intro">${indiaLanding
+      ? `This India visa decision list shows the latest New Delhi office file for Ireland visa decisions India. New Delhi covers ${esc(config.coverage)}. The file gives the report date, decision count, and approved and refused rows. The file does not record nationality, so ${decisions.toLocaleString('en-IE')} is the New Delhi office count, not a count for India alone.`
+      : `This page shows the latest official Abuja office file for Ireland visa decisions for Nigeria. Abuja covers ${esc(config.coverage)}. The file gives the report date, decision count, and approved and refused rows. The file does not record nationality, so ${decisions.toLocaleString('en-IE')} is the Abuja office count, not a count for Nigeria alone.`}</p>${trustLine ? `\n      ${trustLine}` : ''}`
     : `      <p>${esc(config.officeName)} covers ${esc(config.coverage)}. Each published row has an application number and one outcome. The file does not record nationality or country. So ${decisions.toLocaleString('en-IE')} is the office's published count, not a count for ${esc(config.country)} alone.</p>`}
       <p>This is not an approval rate or a promise of an outcome.</p>
       <p class="answer-links"><a href="${config.officeRoute}">${esc(config.officeName)} office page — latest file and counts</a> <a href="/approval-list">What an approval list means</a></p>
@@ -1122,7 +1140,7 @@ ${searcher ? `${searcher}\n` : ''}    <section>
       <p>The file shows outcomes for the office. It does not show the applicant's country, visa type or a reason for the decision.</p>
     </section>
     <!-- first-paint:end -->
-${indiaLanding ? '' : `${statusCards}\n`}    <section>
+${landing ? '' : `${statusCards}\n`}    <section>
       <h2>What the file shows</h2>
       <p>${esc(config.note)} The figures below are the office's latest published file, not a count for ${esc(config.country)} alone.</p>
       <div class="table-wrap" role="region" aria-label="${esc(config.officeName)} latest official file" tabindex="0">
