@@ -46,7 +46,7 @@
       note.textContent = 'A group with fewer than ' + data.minimum_sample +
         ' reports is shown as insufficient data, never as zero. Last built ' +
         new Date(data.generated_at).toLocaleDateString('en-IE', {
-          day: 'numeric', month: 'short', year: 'numeric'
+          day: 'numeric', month: 'long', year: 'numeric'
         }) + '.';
     }
   }

@@ -45,7 +45,7 @@
     const value = String(iso);
     const d = new Date(value.includes('T') ? value : value + 'T00:00:00');
     if (Number.isNaN(d.getTime())) return '—';
-    return d.toLocaleDateString('en-IE', { day: 'numeric', month: 'short', year: 'numeric' });
+    return d.toLocaleDateString('en-IE', { day: 'numeric', month: 'long', year: 'numeric' });
   }
 
   function plural(n, word) {

@@ -21,7 +21,7 @@
         if (!value) return 'Not recorded';
         var date = new Date(value);
         if (Number.isNaN(date.getTime())) return String(value);
-        return date.toLocaleString('en-IE', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', timeZone: 'UTC', hourCycle: 'h23' }) + ' UTC';
+        return date.toLocaleDateString('en-IE', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }) + ', ' + date.toLocaleTimeString('en-IE', { hour: '2-digit', minute: '2-digit', timeZone: 'UTC', hourCycle: 'h23' }) + ' UTC';
       }
 
       function fmtStamp(value) {
@@ -165,7 +165,7 @@
         var raw = String(value);
         var parsed = new Date(raw.indexOf('T') >= 0 ? raw : raw.replace(' ', 'T') + 'Z');
         if (isNaN(parsed.getTime())) return raw;
-        return parsed.toLocaleDateString('en-IE', { day: 'numeric', month: 'short', year: 'numeric' });
+        return parsed.toLocaleDateString('en-IE', { day: 'numeric', month: 'long', year: 'numeric' });
       }
 
       function initDecisionWindow() {

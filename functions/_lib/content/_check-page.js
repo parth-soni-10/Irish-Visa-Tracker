@@ -245,7 +245,7 @@ function nameAnswer(query, freshness) {
 export async function checkAnswer(request, env, rawQuery) {
   const query = classifyQuery(rawQuery);
   if (query.kind === 'empty') {
-    return '<p id="check-q-hint" class="check-empty">Enter an 8-digit application number, a date, or a country or office name.</p>';
+    return '<p class="check-empty">Enter an 8-digit application number, a date, or a country or office name.</p>';
   }
   if (query.kind === 'name') {
     const freshness = await loadFreshness(request, env);
