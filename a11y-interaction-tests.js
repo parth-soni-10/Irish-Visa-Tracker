@@ -241,6 +241,35 @@ test.describe('keyboard, reflow and interaction latency', () => {
     }
   });
 
+  test('office pins keep keyboard focus on the toggled control (axe and keyboard)', async ({ page }) => {
+    await page.goto('/');
+    await page.waitForFunction(() => {
+      const footer = document.querySelector('.sitebar-footer');
+      return footer && getComputedStyle(footer).backgroundColor !== 'rgba(0, 0, 0, 0)';
+    });
+    const directory = page.locator('.office-directory-list');
+    await directory.scrollIntoViewIfNeeded();
+    const pin = page.locator('[data-office-pin="dublin"]');
+    await expect(pin).toBeVisible();
+    await pin.focus();
+    await expect(pin).toBeFocused();
+
+    await page.keyboard.press('Enter');
+    await expect(pin).toHaveAttribute('aria-pressed', 'true');
+    await expect(pin).toBeFocused();
+    await expect(page.locator('#office-pin-status')).toContainText('Dublin');
+
+    await page.keyboard.press('Enter');
+    await expect(pin).toHaveAttribute('aria-pressed', 'false');
+    await expect(pin).toBeFocused();
+
+    const results = await new AxeBuilder({ page })
+      .include('.office-directory')
+      .withTags(['wcag2aa'])
+      .analyze();
+    expect(results.violations.map((item) => item.id), 'axe').toEqual([]);
+  });
+
   test('core pages have no serious or critical axe violations, including the 1G labels', async ({ page }) => {
     for (const path of ['/', '/visa', '/status', '/help', '/stamp-1g-processing-dates']) {
       await page.goto(path);

@@ -83,6 +83,16 @@
   }
 
   function applyPinned(doc, list, bySlug, originalOrder, pinned) {
+    var active = doc.activeElement || null;
+    var focusSlug = null;
+    if (active) {
+      for (var slug in bySlug) {
+        if (bySlug[slug].button === active) {
+          focusSlug = slug;
+          break;
+        }
+      }
+    }
     var pinnedSet = {};
     pinned.forEach(function (slug) { pinnedSet[slug] = true; });
     var order = pinned.filter(function (slug) { return bySlug[slug]; })
@@ -99,6 +109,12 @@
       entry.button.textContent = (isPinned ? 'Unpin ' : 'Pin ') + entry.name;
       list.appendChild(entry.li);
     });
+    // Moving the focused button's list item to the top drops focus to body in
+    // browsers. Put it back on the same control so keyboard pinning can continue.
+    var button = focusSlug ? bySlug[focusSlug].button : null;
+    if (button && doc.activeElement !== button && typeof button.focus === 'function') {
+      button.focus();
+    }
     var status = doc.getElementById('office-pin-status');
     if (status) {
       var names = pinned.map(function (slug) { return bySlug[slug] ? bySlug[slug].name : ''; }).filter(Boolean);
