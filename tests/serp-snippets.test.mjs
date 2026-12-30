@@ -74,6 +74,11 @@ test('office and country titles and descriptions fit the search-result limits', 
       assert.match(description, /Checked \d{1,2} [A-Z][a-z]{2} \d{4}\./, `${file}: description lacks the checked date`);
       assert.doesNotMatch(description, /decided by/i, `${file}: description should use plain words`);
     }
+    if (file === 'new-delhi-visa-decisions.html') {
+      assert.match(title, /^Ireland visa decision New Delhi: /, `${file}: title lacks the singular New Delhi wording`);
+      assert.match(description, /^Ireland visa decision New Delhi: /, `${file}: description lacks the singular New Delhi wording`);
+      assert.match(description, /Ireland visa decisions Delhi\./, `${file}: description lacks the plural Delhi wording`);
+    }
   }
   for (const { file, title, description } of entries.filter((entry) => COUNTRY_FILES.has(entry.file))) {
     assert.match(title, /\d[\d,]*/, `${file}: title lacks the office count`);

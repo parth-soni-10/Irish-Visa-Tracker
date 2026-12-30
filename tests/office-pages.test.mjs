@@ -125,6 +125,8 @@ test("office pages carry unique crawl metadata and working schema (+2 more)", as
     assert.match(html, new RegExp(`<title>[^<]*${page.name}[^<]*</title>`), page.file);
     if (page.slug === 'ankara') {
       assert.match(html, /<title>Ankara visa decisions Ireland: [\d,]+ decisions, \d{1,2} [A-Z][a-z]{2}(?: \d{4})?<\/title>/, page.file);
+    } else if (page.slug === 'new-delhi') {
+      assert.match(html, /<title>Ireland visa decision New Delhi: [\d,]+ decisions, \d{1,2} [A-Z][a-z]{2}(?: \d{4})?<\/title>/, page.file);
     } else {
       assert.match(html, new RegExp(`<title>Ireland visa decisions ${page.name}: [\\d,]+ decisions, \\d{1,2} [A-Z][a-z]{2}(?: \\d{4})?</title>`), page.file);
     }
@@ -135,7 +137,11 @@ test("office pages carry unique crawl metadata and working schema (+2 more)", as
     assert.match(html, /<section id="country-faq">/, page.file);
     assert.match(html, /Country-specific questions/, page.file);
     assert.match(html, /"@type": "FAQPage"/, page.file);
-    assert.match(html, /<h1>[^<]*Irish visa decisions<\/h1>/, page.file);
+    if (page.slug === 'new-delhi') {
+      assert.match(html, /<h1>Ireland visa decision New Delhi and Ireland visa decisions Delhi<\/h1>/, page.file);
+    } else {
+      assert.match(html, /<h1>[^<]*Irish visa decisions<\/h1>/, page.file);
+    }
     const description = html.match(/<meta name="description" content="([^"]*)"/)?.[1] || "";
     assert.ok(description.length > 80 && description.length <= 160, `${page.file}: description is ${description.length} chars`);
     if (page.slug === 'ankara') {
@@ -391,5 +397,44 @@ test("every office page has a plain top office link block and a real at-a-glance
     assert.ok(summary.includes(n(current.refused)), `${page.file}: summary lacks refused count`);
     const checked = String(current.last_success_at || current.checked_at).slice(0, 10);
     assert.ok(summary.includes(longDate(checked)), `${page.file}: summary lacks checked date`);
+  }
+});
+
+
+test("the New Delhi page uses the real split query wording and links its data", async () => {
+  const html = await read("new-delhi-visa-decisions.html");
+  const manifest = JSON.parse(await read("data/data_manifest.json"));
+  const office = manifest.offices.find((item) => item.slug === "new-delhi");
+  const count = Number(office.decisions).toLocaleString("en-IE");
+  const approved = Number(office.approved).toLocaleString("en-IE");
+  const refused = Number(office.refused).toLocaleString("en-IE");
+  const title = html.match(/<title>([\s\S]*?)<\/title>/)?.[1] || "";
+  const description = html.match(/<meta name="description" content="([^"]*)"/)?.[1] || "";
+  const h1 = html.match(/<h1>([\s\S]*?)<\/h1>/)?.[1] || "";
+  assert.ok(title.startsWith("Ireland visa decision New Delhi: "), "title lacks the singular New Delhi query");
+  assert.ok(title.includes(`${count} decisions`), "title lacks the real New Delhi count");
+  assert.ok(title.length <= 60, `title is ${title.length} characters`);
+  assert.ok(description.includes("Ireland visa decision New Delhi"), "description lacks the singular New Delhi query");
+  assert.ok(description.includes("Ireland visa decisions Delhi"), "description lacks the plural Delhi query");
+  assert.ok(description.includes(count), "description lacks the real New Delhi count");
+  assert.ok(description.includes(approved), "description lacks the real approved count");
+  assert.ok(description.includes(refused), "description lacks the real refused count");
+  assert.match(description, /Not an approval rate\./, "description lacks the not-an-approval-rate note");
+  assert.ok(description.length <= 155, `description is ${description.length} characters`);
+  assert.equal(h1, "Ireland visa decision New Delhi and Ireland visa decisions Delhi");
+  assert.doesNotMatch(`${title} ${description} ${h1}`, /\b(?:[9][0-9]|[1-9][0-9]{2,})\s*%/, "no approval-rate claim is allowed");
+
+  const marker = html.indexOf("<!-- first-paint:end -->");
+  assert.ok(marker > -1, "missing first-paint marker");
+  const firstPaint = html.slice(0, marker);
+  const intro = html.indexOf('<p class="page-lede">');
+  assert.ok(intro > -1, "missing intro");
+  for (const figure of [longDate(office.report_date), count, approved, refused]) {
+    assert.ok(firstPaint.includes(figure), `figures above the intro lack ${figure}`);
+  }
+  assert.ok(html.indexOf(count) < intro, "decision count is not above the intro");
+
+  for (const href of ["#new-delhi-latest-list-title", "/india-visa-decisions", "/data/visa_decisions.json", "/visa?tab=search&amp;office=new-delhi", "/beijing-visa-decisions", "/abu-dhabi-visa-decisions", "/abuja-visa-decisions", "/ankara-visa-decisions", "/dublin-visa-decisions"]) {
+    assert.ok(html.includes(`href="${href}"`), `New Delhi page is missing ${href}`);
   }
 });

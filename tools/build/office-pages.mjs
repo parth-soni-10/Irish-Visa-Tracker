@@ -48,7 +48,7 @@ const OFFICES = [
     route: '/new-delhi-visa-decisions',
     title: OFFICE_SEO['new-delhi'].title,
     description: OFFICE_SEO['new-delhi'].description,
-    h1: 'New Delhi Irish visa decisions',
+    h1: 'Ireland visa decision New Delhi and Ireland visa decisions Delhi',
     subhead: 'Ireland visa decisions for India, Bangladesh, Nepal and Sri Lanka',
     kicker: 'New Delhi visa office',
     latestLabel: 'Latest official file',
@@ -578,6 +578,23 @@ const refusalFor = (office) => refusalFigure({
  */
 function refusalBlock(office) {
   const r = refusalFor(office);
+  const f = office.fallback;
+  if (office.slug === 'new-delhi') {
+    // The New Delhi first screen uses the same four figures as the India and
+    // Nigeria landing pages (report date, decisions, approved, refused). The
+    // refusal rate stays in the note so the not-an-approval-rate limit is
+    // visible before the intro too.
+    return `<section class="office-refusal" aria-label="Latest New Delhi file figures and refusal rate">
+      <div class="status-grid">
+        <div class="status-card"><span class="status-kicker">Report date</span><strong data-office="latest-date">${longDate(f.latest)}</strong><span>Latest official file</span></div>
+        <div class="status-card"><span class="status-kicker">Decisions</span><strong data-office="decisions">${r.total.toLocaleString('en-IE')}</strong><span>In that file</span></div>
+        <div class="status-card"><span class="status-kicker">Approved</span><strong data-office="approved">${f.approved.toLocaleString('en-IE')}</strong><span>Published rows</span></div>
+        <div class="status-card"><span class="status-kicker">Refused</span><strong data-office="refused">${r.refused.toLocaleString('en-IE')}</strong><span>Published rows</span></div>
+      </div>
+      <p class="small-note"><strong>Not an approval rate.</strong> Refusal rate: <span data-office="refusal-rate">${r.rateText}</span> of published decisions in <span data-office="refusal-month">${esc(r.month)}</span>. A refusal rate is not the chance that a person is refused. It counts the published decisions in the list, not one application. <span data-office="refusal-sample">${esc(r.sample)}</span></p>
+      <p class="small-note" data-office="refusal-scope">${esc(r.scope)}</p>
+    </section>`;
+  }
   return `<section class="office-refusal" aria-label="Refusal rate in the newest ${office.name} list">
       <div class="status-grid">
         <div class="status-card"><span class="status-kicker">Refusal rate</span><strong data-office="refusal-rate">${r.rateText}</strong><span>of published decisions</span></div>
@@ -644,7 +661,7 @@ function latestListTable(office) {
           </tbody>
         </table>
       </div>
-      <p class="small-note">In the latest file, these are the published rows. Not an approval rate. <a href="#report-history">Earlier report dates</a></p>
+      <p class="small-note">In the latest file, these are the published rows. Not an approval rate. <a href="#report-history">Earlier report dates</a>${office.slug === 'new-delhi' ? ' &middot; <a href="/data/visa_decisions.json">New Delhi decision data</a> &middot; <a href="/india-visa-decisions">India visa decisions</a>' : ''}</p>
     </section>`;
 }
 
@@ -850,7 +867,10 @@ function officeLinks(office) {
   const links = OFFICES.filter((item) => item.slug !== office.slug)
     .map((item) => `<a href="${item.route}">${item.name} visa decisions</a>`)
     .join(' · ');
-  return `<nav class="page-nav office-links" aria-label="Visa office pages"><strong>Visa office pages:</strong> ${links}</nav>`;
+  const own = office.slug === 'new-delhi'
+    ? `<strong>New Delhi data:</strong> <a href="#new-delhi-latest-list-title">Newest New Delhi visa decision list</a> · <a href="/visa?tab=search&amp;office=new-delhi">Search New Delhi decisions</a> · <a href="/india-visa-decisions">India visa decisions</a> · <a href="/data/visa_decisions.json">New Delhi decision data</a><br>`
+    : '';
+  return `<nav class="page-nav office-links" aria-label="Visa office pages">${own}<strong>Visa office pages:</strong> ${links}</nav>`;
 }
 
 function render(office) {
