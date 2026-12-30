@@ -230,7 +230,9 @@ export function injectOfficePages(options = {}) {
       ? String(canonical.last_success_at || canonical.checked_at || canonical.report_date || '').slice(0, 10)
       : String(office.as_of || office.fetched_at || office.report_date || '').slice(0, 10);
     if (modifiedAt) {
-      html = html.replace(/"dateModified":\s*"\d{4}-\d{2}-\d{2}"/g, `"dateModified": "${modifiedAt}"`);
+      // Only the WebPage node carries the page-check date; the Dataset node
+      // keeps the official report date from data_manifest.json.
+      html = html.replace(/"dateModified":\s*"\d{4}-\d{2}-\d{2}"/, `"dateModified": "${modifiedAt}"`);
     }
     fs.writeFileSync(pagePath, html);
   }

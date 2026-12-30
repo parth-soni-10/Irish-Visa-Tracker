@@ -6,6 +6,7 @@ import { distinctReports } from './report-entries.mjs';
 import { DATE_PAGE_ROBOTS } from './date-page-policy.mjs';
 import { SITE, OFFICE_ORDER, CONTENT_PAGES, canonicalFreshnessHTML, officeEntries, reportHistory, latestStats, reportArchiveStats, pct, num, shortDate, esc, csv, shell } from './insight-data.mjs';
 import { fitDescription, fitTitle } from './serp-fit.mjs';
+import { reportsPageDatasetNode } from './dataset-schema.mjs';
 
 export function badgeAlt(office) {
   return `${office.name}: ${num(office.decisions)} decisions in the latest official file, ${longDate(office.report_date)}`;
@@ -218,20 +219,25 @@ export function reportsIndexPage(data) {
     body,
     jsonLd: {
       '@context': 'https://schema.org',
-      '@type': 'CollectionPage',
-      url: `${SITE}/reports`,
-      name: 'Official report archive',
-      description: 'Dated official Irish visa decision reports with counts, approval rates and source links.',
-      inLanguage: 'en',
-      dateModified: asOf,
-      isPartOf: { '@id': `${SITE}/#website` },
-      breadcrumb: {
-        '@type': 'BreadcrumbList',
-        itemListElement: [
-          { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE}/` },
-          { '@type': 'ListItem', position: 2, name: 'Official report archive', item: `${SITE}/reports` },
-        ],
-      },
+      '@graph': [
+        {
+          '@type': 'CollectionPage',
+          url: `${SITE}/reports`,
+          name: 'Official report archive',
+          description: 'Dated official Irish visa decision reports with counts, approval rates and source links.',
+          inLanguage: 'en',
+          dateModified: asOf,
+          isPartOf: { '@id': `${SITE}/#website` },
+          breadcrumb: {
+            '@type': 'BreadcrumbList',
+            itemListElement: [
+              { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE}/` },
+              { '@type': 'ListItem', position: 2, name: 'Official report archive', item: `${SITE}/reports` },
+            ],
+          },
+        },
+        reportsPageDatasetNode(data.manifest),
+      ],
     },
   });
 }

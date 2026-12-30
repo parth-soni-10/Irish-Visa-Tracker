@@ -5,6 +5,8 @@ import { reportSource } from './report-sources.mjs';
 import { distinctReports } from './report-entries.mjs';
 import { SITE, CONTENT_PAGES, canonicalFreshnessHTML, publicationDateCopy, officeEntries, reportHistory, latestStats, monthlyVolume, newDelhiFileGrowth, reportArchiveStats, pct, num, shortDate, weekdayDate, esc, shell, wilsonInterval, approvalChart, approvalBars, volumeBars, firstMonthLabel } from './insight-data.mjs';
 import { fitDescription, fitTitle } from './serp-fit.mjs';
+import { aiAnswersBlock } from './ai-answers.mjs';
+import { dataPageDatasetNode, studyDatasetNode, todayDatasetNode } from './dataset-schema.mjs';
 
 export function studySeo(stats) {
   const decisions = Number(stats && stats.series && stats.series.decisions) || 0;
@@ -211,6 +213,7 @@ export function studyPage(data) {
           dateModified: asOf,
           isPartOf: { '@id': `${SITE}/#website` },
         },
+        studyDatasetNode(data.manifest),
       ],
     },
   });
@@ -522,6 +525,7 @@ ${crossOfficeDates.map((date) => `        <li><a href="/decisions/${date}">${esc
             acceptedAnswer: { '@type': 'Answer', text: answer },
           })),
         },
+        todayDatasetNode(data.manifest),
       ],
     },
   });
@@ -587,6 +591,8 @@ export function schedulePage(data) {
     <p class="page-lede">Each Irish visa office publishes on its own rhythm. New Delhi updates a cumulative file on Tuesday and Thursday mornings, three embassies publish weekly PDF reports, Dublin publishes every Tuesday and Beijing publishes irregular snapshots. This page turns the latest report dates into expected windows so you know when to look again.</p>
 
     <p class="callout"><strong>Expectations, not promises.</strong> A public holiday, a local closure, a broken file link or a late upload can move any date. The office's own page is always the authority. Where a window has passed without a new file, the table says “due since” and also shows the next expected window; missed windows are not rolled forward.</p>
+
+    ${aiAnswersBlock({ route: '/when-are-visa-decisions-published', manifest: data.manifest, freshness: data.freshness })}
 
     <section>
       <h2>What a report date is, and what it is not</h2>
@@ -806,6 +812,22 @@ export function dataPage(data) {
     description: 'Download the public JSON and CSV files behind the Irish Visa Decision Tracker, with coverage, definitions, update cadence and citation details.',
     body,
     markdown: '/data.md',
+    jsonLd: {
+      '@context': 'https://schema.org',
+      '@graph': [
+        {
+          '@type': 'WebPage',
+          '@id': `${SITE}/data#webpage`,
+          url: `${SITE}/data`,
+          name: 'Irish visa decision data',
+          description: 'Public JSON and CSV files behind the Irish Visa Decision Tracker, with coverage, definitions and citation details.',
+          inLanguage: 'en',
+          dateModified: asOf,
+          isPartOf: { '@id': `${SITE}/#website` },
+        },
+        dataPageDatasetNode(data.manifest),
+      ],
+    },
   });
 }
 
@@ -906,7 +928,7 @@ export function pressPage(data) {
     <section>
       <h2>DOI-backed snapshots and data catalogs</h2>
       <p>A DOI is minted by depositing a dated snapshot with a repository such as Zenodo; it cannot be created by the site itself. The tracker publishes the snapshot files, <a href="/data/snapshots/${esc(asOf)}/CITATION.cff">CITATION.cff</a> and <a href="/data/snapshots/${esc(asOf)}/zenodo.json">Zenodo deposit metadata</a>, so a deposit can point at an immutable version and the study can cite the DOI once it exists.</p>
-      <p>The office pages and the dated report pages publish a decision table per office and per date, built from the published decision lists: each table carries its decision count and the report date of the file it came from, and the <a href="/data-study">data study</a> is the human-readable version of the same data. The site publishes no Dataset structured data; a DOI can be added when a repository deposit returns one, but no DataCite, OpenAIRE or re3data registration exists yet, and this page does not claim otherwise.</p>
+      <p>The office pages and the dated report pages publish a decision table per office and per date, built from the published decision lists: each table carries its decision count and the report date of the file it came from, and the <a href="/data-study">data study</a> is the human-readable version of the same data. The decision data pages and the home page publish Dataset structured data that matches the manifest; a DOI can be added when a repository deposit returns one, but no DataCite, OpenAIRE or re3data registration exists yet, and this page does not claim otherwise.</p>
       <p class="small-note">Publishing the DOI requires the maintainer's Zenodo account. Until then, cite the study URL and the data date above. Corrections are logged in the <a href="/corrections">correction ledger</a>.</p>
     </section>
 

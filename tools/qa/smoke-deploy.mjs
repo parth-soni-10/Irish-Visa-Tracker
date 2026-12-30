@@ -274,7 +274,7 @@ check('data manifest revalidates in the browser and may be edge-cached for 60s',
   data.cacheControl + ' / ' + data.cdnCacheControl + (data.pragma ? ' / Pragma=' + data.pragma : '') + (data.expires ? ' / Expires=' + data.expires : ''));
 
 const openData = await get('/data');
-check('open data landing page serves', openData.status === 200 && /Reuse and citation/i.test(openData.text) && !/"@type": "Dataset"/.test(openData.text), 'HTTP ' + openData.status);
+check('open data landing page serves', openData.status === 200 && /Reuse and citation/i.test(openData.text) && /"@type": "Dataset"/.test(openData.text), 'HTTP ' + openData.status);
 
 // The study is the URL the citations point at. It used to 301 to /data#study,
 // which put the redirect hop inside its field LCP.
