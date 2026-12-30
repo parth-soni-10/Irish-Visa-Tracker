@@ -1993,7 +1993,7 @@ html[data-theme="dark"] .model-card .model-gate { color: var(--c107); }
 .case-chip {
   display: inline-flex;
   align-items: center;
-  min-height: 36px;
+  min-height: 44px;
   padding: var(--s52) var(--s16);
   border: var(--b2) solid var(--border);
   border-radius: var(--r17);

@@ -177,7 +177,7 @@ html {
      content width stable when the scrollbar appears or goes away. */
   scrollbar-gutter: stable;
   scrollbar-color: var(--bp-muted) var(--bp-paper);
-  scroll-padding-top: 30px;
+  scroll-padding-top: var(--s57);
   /* Keep the type scale authored here in landscape instead of letting iOS
      inflate some paragraphs and not others. */
   -webkit-text-size-adjust: 100%;

@@ -703,7 +703,7 @@
             }
 
             function placeholderIcon() {
-                return '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="flex-shrink:0;" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01M12 11v5"/></svg>';
+                return '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" style="flex-shrink:0;" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01M12 11v5"/></svg>';
             }
 
             function placeholderNote(message) {
@@ -799,7 +799,7 @@
                 if (Number.isNaN(date.getTime())) return 'Not recorded';
                 const format = preset === 'time'
                     ? { hour: '2-digit', minute: '2-digit', timeZone: 'UTC', hourCycle: 'h23' }
-                    : { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', timeZone: 'UTC', hourCycle: 'h23' };
+                    : { day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit', timeZone: 'UTC', hourCycle: 'h23' };
                 return date.toLocaleString(displayLocale(), format) + ' UTC';
             }
             function timeNode(value, preset) {
@@ -1382,7 +1382,7 @@
             }
 
             function searchIcon() {
-                return '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>';
+                return '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>';
             }
 
             function officeName(slug) {
@@ -2877,7 +2877,7 @@
                 var date = new Date(Date.UTC(Number(match[1]), Number(match[2]) - 1, Number(match[3])));
                 if (isNaN(date.getTime())) return '';
                 return date.toLocaleDateString(displayLocale(), {
-                    day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC'
+                    day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC'
                 });
             }
 
@@ -4804,7 +4804,7 @@
             function fmtG1Date(iso) {
                 var p = String(iso).split('-');
                 var d = new Date(Date.UTC(+p[0], +p[1] - 1, +p[2]));
-                return d.toLocaleDateString(displayLocale(), { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
+                return d.toLocaleDateString(displayLocale(), { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
             }
             // Mean Gregorian month - good enough for a "how long" readout.
             function fmtLagMonths(days) { return (days / 30.44).toFixed(1); }

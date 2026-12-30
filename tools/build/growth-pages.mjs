@@ -697,11 +697,11 @@ function checkPage() {
       <form class="check-form" action="/check" method="get" role="search">
         <label for="check-q">Application number, date or country</label>
         <div class="check-row">
-          <input id="check-q" name="q" type="search" maxlength="120" autocomplete="off" placeholder="e.g. 12345678, 10 December 2026, India" required>
+          <input id="check-q" name="q" type="search" maxlength="120" autocomplete="off" placeholder="e.g. 12345678, 10 December 2026, India" aria-describedby="check-q-hint" required>
           <button class="btn primary" type="submit">Check</button>
         </div>
       </form>
-      <div id="check-answer" data-check-answer role="status" aria-live="polite"><p class="check-empty">Enter an 8-digit application number, a date, or a country or office name.</p></div>
+      <div id="check-answer" data-check-answer role="status" aria-live="polite"><p id="check-q-hint" class="check-empty">Enter an 8-digit application number, a date, or a country or office name.</p></div>
       <p class="small-note">The answer is in the page itself, so it works with JavaScript off. A number that is not in a list is not a refusal. Read <a href="#missing">what a missing number means</a>.</p>
     </section>
 

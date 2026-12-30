@@ -73,7 +73,7 @@ test('searcher sections use real query wording, page data, stay 80 to 150 words 
     const words = text.split(/\s+/).filter(Boolean).length;
     assert.ok(words >= 80 && words <= 150, `${route}: section is ${words} words`);
     assert.ok(text.includes(numberText(values.count)), `${route}: section lacks the page count`);
-    assert.ok(text.includes(compactDate(values.checkedDate)), `${route}: section lacks the checked date`);
+    assert.ok(text.includes(longDate(values.checkedDate)), `${route}: section lacks the checked date`);
     assert.ok(text.includes(longDate(values.reportDate)), `${route}: section lacks the report date`);
     assert.match(text, /not an approval rate/i, `${route}: section lacks the limit note`);
     assert.doesNotMatch(text, /\b(?:chance|odds|guarantee)\b/i, `${route}: section makes a promise`);
@@ -132,7 +132,7 @@ test('searcher sections follow changed page data and keep the same search wordin
     assert.ok(section.words >= 80 && section.words <= 150, `${route}: changed fixture is ${section.words} words`);
     assert.match(section.text, /2,468/, `${route}: changed count missing`);
     assert.match(section.text, /5 February 2027/, `${route}: changed report date missing`);
-    assert.match(section.text, /7 Feb 2027/, `${route}: changed checked date missing`);
+    assert.match(section.text, /7 February 2027/, `${route}: changed checked date missing`);
     assert.match(section.text, /not an approval rate/i, `${route}: changed fixture lost the limit note`);
     assert.doesNotMatch(section.text, new RegExp(`${escapeRegExp(numberText(current.count))} decisions`), `${route}: changed fixture kept the old count`);
   }

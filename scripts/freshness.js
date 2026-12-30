@@ -101,7 +101,7 @@
     var key = dateKey(value);
     var parts = key.split('-');
     var month = MONTHS[Number(parts[1]) - 1];
-    return month ? Number(parts[2]) + ' ' + month.slice(0, 3) + ' ' + parts[0] : '';
+    return month ? Number(parts[2]) + ' ' + month + ' ' + parts[0] : '';
   }
 
   function weekdayDate(value) {
@@ -206,10 +206,12 @@
     if (/^\d{4}-\d{2}-\d{2}$/.test(String(value))) return shortDate(value);
     var date = new Date(value);
     if (Number.isNaN(date.getTime())) return '';
-    return date.toLocaleString('en-GB', {
+    return date.toLocaleDateString('en-GB', {
       day: 'numeric',
-      month: 'short',
+      month: 'long',
       year: 'numeric',
+      timeZone: 'UTC'
+    }) + ', ' + date.toLocaleTimeString('en-GB', {
       hour: '2-digit',
       minute: '2-digit',
       timeZone: 'UTC',

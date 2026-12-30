@@ -143,7 +143,7 @@ test("New Delhi weekend boundaries keep a Friday report expected, not overdue (+
   freshness.paint({ offices: [office()] }, new Date("2026-11-21T12:00:00Z"));
   assert.match(officeBlock.innerHTML, /14 days old/);
   assert.match(officeBlock.innerHTML, /expected since 14 November 2026/);
-  assert.equal(age.textContent, "14 days old · Due since 14 Nov 2026");
+  assert.equal(age.textContent, "14 days old · Due since 14 November 2026");
   assert.equal(pill.className, "status-pill is-warn");
 })();
   await (async () => {

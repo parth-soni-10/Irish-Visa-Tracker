@@ -41,7 +41,7 @@ test("no issue means no banner in the served HTML (+2 more)", async () => {
   assert.match(result.html, /class="site-freshness"/);
   assert.match(result.html, /Some search results may be incomplete\./);
   assert.match(result.html,
-    /The Abu Dhabi report is overdue \(expected since 27 Nov 2026\)\. The latest official report is 20 Nov 2026\. A decision published after that may not appear in a search yet\./);
+    /The Abu Dhabi report is overdue \(expected since 27 November 2026\)\. The latest official report is 20 November 2026\. A decision published after that may not appear in a search yet\./);
   assert.match(result.html, /href="\/abu-dhabi-visa-decisions"/);
   assert.match(result.html, /href="\/status"/);
 })();
@@ -63,7 +63,7 @@ test("no issue means no banner in the served HTML (+2 more)", async () => {
     });
     assert.deepEqual(result.offices, ['beijing']);
     assert.match(result.html, /The latest Beijing report needs attention\./);
-    assert.match(result.html, /The latest official report is 20 Nov 2026\./);
+    assert.match(result.html, /The latest official report is 20 November 2026\./);
   })();
 });
 
@@ -90,7 +90,7 @@ test('the banner is written between the markers in the built homepage', () => {
     const html = fs.readFileSync(path.join(root, 'dist', 'index.html'), 'utf8');
     assert.match(html, /<!-- static-freshness:start --><div class="site-freshness"/);
     assert.match(html, /<!-- static-freshness:end -->/);
-    assert.match(html, /The Abu Dhabi report is overdue \(expected since 8 Nov 2026\)/);
+    assert.match(html, /The Abu Dhabi report is overdue \(expected since 8 November 2026\)/);
   } finally {
     fs.rmSync(root, { recursive: true, force: true });
   }

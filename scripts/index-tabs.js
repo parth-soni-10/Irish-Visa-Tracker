@@ -1166,7 +1166,7 @@ function irpWindowHTML(expiryISO, todayISO) {
                     return '12-week window is <strong>OPEN</strong> - apply now (' + left + ' days left).';
                 }
                 var opens = new Date(Date.parse(expiryISO + 'T00:00:00') - 84 * 86400000);
-                var label = opens.toLocaleDateString(ctx.displayLocale(), { day: 'numeric', month: 'short', year: 'numeric' });
+                var label = opens.toLocaleDateString(ctx.displayLocale(), { day: 'numeric', month: 'long', year: 'numeric' });
                 return '12-week window opens <strong>' + label + '</strong> (' + left + ' days left).';
             }
 

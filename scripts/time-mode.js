@@ -17,7 +17,7 @@
     return DATE_LOCALES[lang] || 'en-IE';
   }
   var PRESETS = {
-    full: { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' },
+    full: { day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' },
     short: { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' },
     weekday: { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' },
     time: { hour: '2-digit', minute: '2-digit' }
@@ -156,7 +156,7 @@
     Object.keys(options).forEach(function (key) { format[key] = options[key]; });
     format.hourCycle = 'h23';
     if (mode === 'utc') format.timeZone = 'UTC';
-    return date.toLocaleString(displayLocale(), format) + ' ' + localZoneLabel(date);
+    return date.toLocaleString(displayLocale(), format).replace(/ at /g, ', ') + ' ' + localZoneLabel(date);
   }
 
   function node(value, preset) {
