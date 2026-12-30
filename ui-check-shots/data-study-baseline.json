@@ -1,0 +1,46 @@
+{
+  "schema": 1,
+  "route": "/data-study",
+  "region": "Dates and provenance: Last attempt summary and six office rows",
+  "freshness_generated_at": "2026-12-29T16:17:10.992Z",
+  "as_of": "2026-12-29",
+  "last_attempt_at": "2026-12-29T16:17:10.992Z",
+  "last_attempt_label": "29 December 2026, 16:17 UTC",
+  "fingerprint": "182909e67cff982a",
+  "summary": {
+    "datetime": "2026-12-29T16:17:10.992Z",
+    "label": "29 December 2026, 16:17 UTC"
+  },
+  "rows": [
+    {
+      "slug": "new-delhi",
+      "datetime": "2026-12-29T16:17:10.992Z",
+      "label": "29 December 2026, 16:17 UTC"
+    },
+    {
+      "slug": "beijing",
+      "datetime": "2026-12-29T16:17:10.992Z",
+      "label": "29 December 2026, 16:17 UTC"
+    },
+    {
+      "slug": "abu-dhabi",
+      "datetime": "2026-12-29T16:17:10.992Z",
+      "label": "29 December 2026, 16:17 UTC"
+    },
+    {
+      "slug": "abuja",
+      "datetime": "2026-12-29T16:17:10.992Z",
+      "label": "29 December 2026, 16:17 UTC"
+    },
+    {
+      "slug": "ankara",
+      "datetime": "2026-12-29T16:17:10.992Z",
+      "label": "29 December 2026, 16:17 UTC"
+    },
+    {
+      "slug": "dublin",
+      "datetime": "2026-12-29T16:17:10.992Z",
+      "label": "29 December 2026, 16:17 UTC"
+    }
+  ]
+}
