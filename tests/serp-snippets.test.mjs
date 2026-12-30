@@ -81,12 +81,12 @@ test('office and country titles and descriptions fit the search-result limits', 
       assert.match(title, /^Ireland visa decisions India: /, `${file}: title lacks the India query wording`);
       assert.match(description, /^Ireland visa decision India list: /, `${file}: description lacks the India query wording`);
     } else {
-      assert.match(title, /Irish visa decisions|^Abuja visa decisions Ireland:/, `${file}: title lacks the decisions phrase`);
+      assert.match(title, /Irish visa decisions|^Ireland visa decisions Abuja:/, `${file}: title lacks the decisions phrase`);
     }
     assert.match(description, /\d[\d,]*/, `${file}: description lacks the office count`);
     if (file === 'nigeria-visa-decisions.html') {
-      assert.match(title, /^Abuja visa decisions Ireland:/, `${file}: title lacks the Abuja query wording`);
-      assert.match(description, /^Abuja visa decisions Ireland:/, `${file}: description lacks the Abuja query wording`);
+      assert.match(title, /^Ireland visa decisions Abuja:/, `${file}: title lacks the Abuja query wording`);
+      assert.match(description, /^Visa decisions Ireland Abuja:/, `${file}: description lacks the Abuja query wording`);
       assert.match(description, /Abuja office/, `${file}: description lacks the Abuja office wording`);
       assert.match(description, /No count by nationality\./, `${file}: description does not separate the office count`);
       assert.match(description, /No count by nationality|not an? .* count/i, `${file}: description does not separate the office count`);

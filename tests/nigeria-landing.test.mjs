@@ -61,12 +61,12 @@ test('Nigeria landing page uses the real Abuja query wording and counts above th
     const date = longDate(office.report_date);
     const title = /<title>([^<]+)<\/title>/.exec(html)?.[1] || '';
     const description = /<meta name="description" content="([^"]*)"/.exec(html)?.[1] || '';
-    assert.equal(title, `Abuja visa decisions Ireland: ${decisions} decisions, ${compactDate(office.report_date)}`);
+    assert.equal(title, `Ireland visa decisions Abuja: Nigeria, ${decisions} decisions, ${compactDate(office.report_date).replace(/ \d{4}$/, '')}`);
     assert.ok(title.length <= 60, `title is ${title.length} chars`);
     assert.ok(description.length <= 155, `description is ${description.length} chars`);
     assert.equal(
       description,
-      `Abuja visa decisions Ireland: ${decisions} Abuja office decisions for Nigeria, ${date}. Checked 29 Dec 2026. No count by nationality. Not an approval rate.`,
+      `Visa decisions Ireland Abuja: ${decisions} Abuja office decisions for Nigeria, ${date}. Checked 29 Dec 2026. No count by nationality. Not an approval rate.`,
     );
 
     assert.match(html, /<h1>Nigeria visa decisions<\/h1>/);

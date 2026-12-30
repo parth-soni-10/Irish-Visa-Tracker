@@ -458,16 +458,15 @@ export function injectStaticFreshness(options = {}) {
 }
 
 /**
- * Homepage search snippet. The decision queries ("visa decisions ireland",
- * "irish visa decision" and "visa decisions ireland india") land on `/` with
- * few clicks, so the title and description say what the page answers in plain
- * words: weekly Irish visa decisions, by office, from official published data.
+ * Homepage search snippet. Desktop queries such as "ireland visa decisions",
+ * "ireland visa decision" and "visa decision ireland" land on `/` with low CTR
+ * at positions 8 to 15. The title and description use those words directly: Ireland visa decisions, by office, from official published data.
  * Between them they carry the newest New Delhi file, the real decision counts,
  * and the fixed report and checked dates, without inventing a rate.
  */
 export const HOMEPAGE_SEO_FALLBACK = {
-  title: 'Weekly Irish visa decisions by office | Tracker',
-  description: 'Official published Ireland visa data by office, with real counts, dates and the newest New Delhi file. Not an approval rate.',
+  title: 'Ireland visa decisions by office | Tracker',
+  description: 'Ireland visa decisions by office, from official published files. Not an approval rate.',
 };
 
 /** Build the home snippet only from real New Delhi data. */
@@ -484,10 +483,10 @@ export function homepageSeo(office, currentDate = '') {
   const checkedText = compactDate(currentDate);
   const checkedClause = checkedText ? ` Checked ${checkedText}.` : '';
   const title = fitTitle([
-    `Weekly Irish visa decisions: ${count} New Delhi, India`,
-    `Weekly Irish visa decisions: ${count} New Delhi`,
-    `Weekly Irish visa decisions: ${count}`,
-    'Weekly Irish visa decisions by office | Tracker',
+    `Ireland visa decisions: ${count} New Delhi, ${compactDate(reportDate)}`,
+    `Ireland visa decisions: ${count} New Delhi`,
+    `Ireland visa decisions: ${count}`,
+    'Ireland visa decisions by office | Tracker',
   ]);
   const approvedText = approvedCount.toLocaleString('en-IE');
   const refusedText = refusedCount.toLocaleString('en-IE');
@@ -495,10 +494,10 @@ export function homepageSeo(office, currentDate = '') {
     ? `, ${approvedText} approved, ${refusedText} refused`
     : '';
   const description = fitDescription([
-    `Official published Ireland visa data by office. ${count} on ${dateText}${split}.${checkedClause} Not an approval rate.`,
-    `Official published Ireland visa data by office. ${count} on ${dateText}.${checkedClause} Not an approval rate.`,
-    `Official published Ireland visa data by office. ${count} decisions.${checkedClause} Not an approval rate.`,
-    'Official published Ireland visa data by office. Not an approval rate.',
+    `Ireland visa decisions by office: ${count} New Delhi on ${dateText}${split}.${checkedClause} Not an approval rate.`,
+    `Ireland visa decisions by office: ${count} on ${dateText}.${checkedClause} Not an approval rate.`,
+    `Ireland visa decisions by office: ${count} decisions.${checkedClause} Not an approval rate.`,
+    'Ireland visa decisions by office, from official published files. Not an approval rate.',
   ]);
   return { title, description, hasData: true, reportDate, currentDate };
 }

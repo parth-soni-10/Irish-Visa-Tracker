@@ -207,11 +207,11 @@ test('the homepage title and description answer the decision queries', () => {
   const description = (html.match(/<meta name="description" content="([^"]*)"/i) || [])[1];
   assert.ok(title, 'homepage needs a title');
   assert.ok(description, 'homepage needs a description');
-  assert.equal(title, `Weekly Irish visa decisions: ${count} New Delhi, India`);
-  assert.equal(description, `Official published Ireland visa data by office. ${count} on ${longDate}, ${approved} approved, ${refused} refused. Checked ${compact(currentDate)}. Not an approval rate.`);
-  assert.match(title, /^Weekly Irish visa decisions:/);
-  assert.match(title, /New Delhi, India$/);
-  assert.match(description, /^Official published Ireland visa data by office\./);
+  assert.equal(title, `Ireland visa decisions: ${count} New Delhi, ${compact(newDelhi.report_date)}`);
+  assert.equal(description, `Ireland visa decisions by office: ${count} New Delhi on ${longDate}, ${approved} approved, ${refused} refused. Checked ${compact(currentDate)}. Not an approval rate.`);
+  assert.match(title, /^Ireland visa decisions:/);
+  assert.match(title, /New Delhi, \d{1,2} [A-Z][a-z]{2} \d{4}$/);
+  assert.match(description, /^Ireland visa decisions by office:/);
   assert.match(description, /Not an approval rate\./);
   assert.match(html, /<h1 data-home-headline>See if your Irish visa decision is published<\/h1>/);
   assert.match(html, /<p class="static-lede" data-home-lede>[\s\S]*Ireland visa decisions today, \d{1,2} [A-Z][a-z]+ \d{4}\.[\s\S]*Ireland visa decisions from/);
@@ -227,8 +227,8 @@ test('the homepage snippet keeps real counts, office names and fixed dates', () 
   const html = fs.readFileSync('.pages-dist/index.html', 'utf8');
   const title = (html.match(/<title>([\s\S]*?)<\/title>/i) || [])[1];
   const description = (html.match(/<meta name="description" content="([^"]*)"/i) || [])[1];
-  assert.match(title, /^Weekly Irish visa decisions: [\d,]+ New Delhi, India$/);
-  assert.match(description, /^Official published Ireland visa data by office\. [\d,]+ on \d{1,2} [A-Z][a-z]+ \d{4}, [\d,]+ approved, [\d,]+ refused\. Checked \d{1,2} [A-Z][a-z]{2} \d{4}\. Not an approval rate\.$/);
+  assert.match(title, /^Ireland visa decisions: [\d,]+ New Delhi, \d{1,2} [A-Z][a-z]{2} \d{4}$/);
+  assert.match(description, /^Ireland visa decisions by office: [\d,]+ New Delhi on \d{1,2} [A-Z][a-z]+ \d{4}, [\d,]+ approved, [\d,]+ refused\. Checked \d{1,2} [A-Z][a-z]{2} \d{4}\. Not an approval rate\.$/);
   assert.match(description, /Not an approval rate\./);
   assert.doesNotMatch(title, /\b(today|this week)\b/i);
   assert.doesNotMatch(description, /\b(today|this week)\b/i);
