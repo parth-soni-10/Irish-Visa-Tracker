@@ -39,7 +39,7 @@ function classList() {
   };
 }
 
-function fakeButton(slug, name) {
+function fakeButton(slug, name, home) {
   const attrs = { 'data-office-pin': slug, 'aria-pressed': 'false', 'aria-label': '' };
   const listeners = {};
   return {
@@ -51,16 +51,28 @@ function fakeButton(slug, name) {
     getAttribute(key) { return attrs[key] ?? null; },
     setAttribute(key, value) { attrs[key] = String(value); },
     addEventListener(type, handler) { listeners[type] = handler; },
-    click() { if (listeners.click) listeners.click(); },
+    click() {
+      if (home) home.doc.activeElement = this;
+      if (listeners.click) listeners.click();
+    },
+    focus() { if (home) home.doc.activeElement = this; },
     closest() { return this.parentNode; },
   };
 }
 
 function fakeHome() {
   const appended = [];
+  const body = { tagName: 'BODY' };
+  const home = { doc: null };
   const list = {
     children: [],
     appendChild(node) {
+      // Browsers drop focus to body when the focused node's ancestor moves.
+      if (home.doc && home.doc.activeElement
+        && home.doc.activeElement !== body
+        && home.doc.activeElement.parentNode === node) {
+        home.doc.activeElement = body;
+      }
       const index = this.children.indexOf(node);
       if (index >= 0) this.children.splice(index, 1);
       this.children.push(node);
@@ -71,7 +83,7 @@ function fakeHome() {
   const order = [['new-delhi', 'New Delhi'], ['beijing', 'Beijing'], ['dublin', 'Dublin']];
   const lis = order.map(([slug, name]) => {
     const li = { slug, classList: classList(), parentNode: null };
-    const button = fakeButton(slug, name);
+    const button = fakeButton(slug, name, home);
     button.parentNode = li;
     li.parentNode = list;
     list.children.push(li);
@@ -80,7 +92,9 @@ function fakeHome() {
   });
   const note = { hidden: true };
   const status = { textContent: '' };
-  const doc = {
+  home.doc = {
+    activeElement: body,
+    body,
     querySelector(selector) {
       if (selector === '.office-directory-list') return list;
       if (selector === '[data-office-pin-note]') return note;
@@ -91,7 +105,7 @@ function fakeHome() {
     },
     getElementById(id) { return id === 'office-pin-status' ? status : null; },
   };
-  return { doc, list, buttons, lis, note, status };
+  return { doc: home.doc, list, buttons, lis, note, status };
 }
 
 test('empty, missing and corrupt storage read as no pins', () => {
@@ -136,6 +150,26 @@ test('pinning moves an office first, marks it pressed and unpinning restores the
   assert.equal(home.buttons.dublin.getAttribute('aria-pressed'), 'false');
   assert.equal(home.buttons.dublin.textContent, 'Pin Dublin');
   assert.deepEqual(JSON.parse(storage.data['iv-pinned-offices-v1']), []);
+});
+
+test('pinning and unpinning keep keyboard focus on the toggled button', () => {
+  const home = fakeHome();
+  const storage = memoryStorage();
+  const pins = load();
+  pins.init(home.doc, storage);
+
+  home.buttons.dublin.focus();
+  assert.equal(home.doc.activeElement, home.buttons.dublin);
+
+  home.buttons.dublin.click();
+  assert.equal(home.doc.activeElement, home.buttons.dublin);
+  assert.equal(home.buttons.dublin.getAttribute('aria-pressed'), 'true');
+  assert.deepEqual(home.list.children.map((li) => li.slug), ['dublin', 'new-delhi', 'beijing']);
+
+  home.buttons.dublin.click();
+  assert.equal(home.doc.activeElement, home.buttons.dublin);
+  assert.equal(home.buttons.dublin.getAttribute('aria-pressed'), 'false');
+  assert.deepEqual(home.list.children.map((li) => li.slug), ['new-delhi', 'beijing', 'dublin']);
 });
 
 test('saved pins are applied on load and invalid saved slugs are ignored', () => {
