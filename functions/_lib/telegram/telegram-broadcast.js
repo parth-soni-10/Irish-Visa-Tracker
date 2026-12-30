@@ -14,6 +14,7 @@
 import { ensureTelegramSchema, isTelegramConfigured, sendTelegramChannel } from './telegram.js';
 import { buildOfficialFeed } from '../content/official-feed.js';
 import { authorizedCron } from '../http/cron-secret.js';
+import { claimSucceeded } from '../data/idempotency.js';
 
 const DEFAULT_BASE = 'https://irishvisaupdatetracker.pages.dev';
 const BATCH_SIZE = 8;
@@ -140,13 +141,19 @@ export async function handleTelegramBroadcast(request, env) {
     let sent = 0;
     const failed = [];
     for (const entry of candidates) {
+      // Claim the entry before posting it. Two overlapping runs can both read
+      // the candidates list; only the run whose primary-key insert succeeds
+      // posts to the channel. A rejected post releases the claim for retry.
+      const claim = await env.DB.prepare('INSERT OR IGNORE INTO telegram_official_announcements (entry_id) VALUES (?)')
+        .bind(entry.id).run();
+      if (!claimSucceeded(claim)) continue;
       const result = await sendTelegramChannel(env, env.TELEGRAM_CHANNEL_ID, buildAnnouncement(entry, baseUrl));
       if (!result.sent) {
+        await env.DB.prepare('DELETE FROM telegram_official_announcements WHERE entry_id = ?')
+          .bind(entry.id).run().catch(() => {});
         failed.push({ id: entry.id, error: result.error || 'send failed' });
         continue;
       }
-      await env.DB.prepare('INSERT OR IGNORE INTO telegram_official_announcements (entry_id) VALUES (?)')
-        .bind(entry.id).run();
       sent += 1;
     }
     return json({ ok: failed.length === 0, seeded: 0, sent, failed });

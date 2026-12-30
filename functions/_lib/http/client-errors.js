@@ -51,7 +51,14 @@ export async function handleClientError(request, env) {
   try {
     const { ensureSchema } = await import('../data/db-schema.js');
     await ensureSchema(env.DB);
-    await env.DB.prepare('INSERT INTO client_errors (kind, path) VALUES (?, ?)')
+    await env.DB.prepare(`
+      INSERT INTO client_errors (kind, path)
+      SELECT ?1, ?2
+      WHERE NOT EXISTS (
+        SELECT 1 FROM client_errors
+        WHERE kind = ?1 AND path = ?2 AND created_at >= datetime('now', '-10 seconds')
+      )
+    `)
       .bind(kind, sanitizePath(body.path))
       .run();
     return json({ ok: true }, 202);

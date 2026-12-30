@@ -16,6 +16,7 @@ import { loadReportData } from '../data/report-data.js';
 import { isTelegramConfigured, ensureTelegramSchema, sendTelegram } from '../telegram/telegram.js';
 import { recordConversionEvent } from './events.js';
 import { authorizedCron } from './cron-secret.js';
+import { claimSucceeded } from '../data/idempotency.js';
 import {
   DIGEST_INTERVALS,
   buildDigestMessage,
@@ -159,8 +160,33 @@ async function runTelegramAlerts(env, report, dryRun) {
       String(env.APP_BASE_URL || DEFAULT_BASE).replace(/\/+$/, '') +
       '/visa?tab=search&q=' + encodeURIComponent(row.application_number) +
       '\n\nToo many messages? Send /digest weekly, or /stop to turn alerts off.';
+    // Claim the decision date before calling Telegram. The conditional update
+    // is atomic: a concurrent runner sees the new date and skips, so the user
+    // gets one message. A failed send restores the old values for the retry.
+    let claim;
+    try {
+      claim = await env.DB.prepare(`
+        UPDATE telegram_subscriptions
+        SET last_alert_sent = ?, first_alert_sent = COALESCE(first_alert_sent, ?)
+        WHERE id = ? AND (last_alert_sent IS NULL OR last_alert_sent < ?)
+      `).bind(decision.date, decision.date, row.id, decision.date).run();
+    } catch (error) {
+      console.warn('Alert claim failed:', error.message);
+      failed += 1;
+      continue;
+    }
+    if (!claimSucceeded(claim)) {
+      skipped += 1;
+      continue;
+    }
     const result = await sendTelegram(env, row.chat_id, message);
     if (!result.sent) {
+      await env.DB.prepare(`
+        UPDATE telegram_subscriptions
+        SET last_alert_sent = ?, first_alert_sent = ?
+        WHERE id = ? AND last_alert_sent = ?
+      `).bind(row.last_alert_sent ?? null, row.first_alert_sent ?? null, row.id, decision.date)
+        .run().catch(() => {});
       failed += 1;
       await recordDeliveryFailure(env, 'telegram', row.embassy);
       if (isPermanentTelegramFailure(result.error)) {
@@ -176,11 +202,6 @@ async function runTelegramAlerts(env, report, dryRun) {
         office: row.embassy
       });
     }
-    await env.DB.prepare(`
-      UPDATE telegram_subscriptions
-      SET last_alert_sent = ?, first_alert_sent = COALESCE(first_alert_sent, ?)
-      WHERE id = ?
-    `).bind(decision.date, decision.date, row.id).run().catch(() => {});
   }
   return { checked: rows.length, matched, sent, skipped, failed, would_send: wouldSend };
 }
@@ -208,7 +229,7 @@ async function runOfficeAlerts(env, report, dryRun) {
 
   const latestByOffice = new Map();
   const nameByOffice = new Map();
-  for (const office of report.offices || []) {
+  for (const office of report.offices || report.officeList || []) {
     if (!office || !office.slug) continue;
     const date = String(office.report_date || '').slice(0, 10);
     if (date) latestByOffice.set(office.slug, date);
@@ -237,6 +258,24 @@ async function runOfficeAlerts(env, report, dryRun) {
       wouldSend += 1;
       continue;
     }
+    // Same atomic claim as per-application alerts: only one runner publishes
+    // the update for this chat and office. Restore the old date on failure.
+    let claim;
+    try {
+      claim = await env.DB.prepare(`
+        UPDATE office_subscriptions SET last_report_date = ?
+        WHERE chat_id = ? AND office = ?
+          AND (last_report_date IS NULL OR last_report_date < ?)
+      `).bind(latest, row.chat_id, office, latest).run();
+    } catch (error) {
+      console.warn('Office alert claim failed:', error.message);
+      failed += 1;
+      continue;
+    }
+    if (!claimSucceeded(claim)) {
+      skipped += 1;
+      continue;
+    }
     const result = await sendTelegram(
       env,
       row.chat_id,
@@ -245,14 +284,15 @@ async function runOfficeAlerts(env, report, dryRun) {
         'Send /office off ' + office + ' to stop these office updates.'
     );
     if (!result.sent) {
+      await env.DB.prepare(`
+        UPDATE office_subscriptions SET last_report_date = ?
+        WHERE chat_id = ? AND office = ? AND last_report_date = ?
+      `).bind(row.last_report_date ?? null, row.chat_id, office, latest).run().catch(() => {});
       failed += 1;
       await recordDeliveryFailure(env, 'telegram', office);
       continue;
     }
     sent += 1;
-    await env.DB.prepare(
-      'UPDATE office_subscriptions SET last_report_date = ? WHERE chat_id = ? AND office = ?'
-    ).bind(latest, row.chat_id, office).run().catch(() => {});
   }
   return { checked, matched: sent, sent, skipped, failed, would_send: wouldSend };
 }
@@ -322,11 +362,34 @@ async function runTelegramDigests(env, report, dryRun) {
       continue;
     }
 
+    // Claim the digest slot before sending. Compare against the last_digest_sent
+    // value this run read, so two runners cannot both send the same digest.
+    const claimedAt = new Date().toISOString();
+    const previousDigestSent = chatRows[0].last_digest_sent || null;
+    let claim;
+    try {
+      claim = await env.DB.prepare(`
+        UPDATE telegram_preferences SET last_digest_sent = ?
+        WHERE chat_id = ? AND COALESCE(last_digest_sent, '') = COALESCE(?, '')
+      `).bind(claimedAt, chatId, previousDigestSent).run();
+    } catch (error) {
+      console.warn('Digest claim failed:', error.message);
+      failed += 1;
+      continue;
+    }
+    if (!claimSucceeded(claim)) {
+      skipped += 1;
+      continue;
+    }
     const result = await sendTelegram(env, chatId, buildDigestMessage(states, {
       baseUrl: env.APP_BASE_URL || DEFAULT_BASE,
       timeZone: schedule.timeZone
     }));
     if (!result.sent) {
+      await env.DB.prepare(`
+        UPDATE telegram_preferences SET last_digest_sent = ?
+        WHERE chat_id = ? AND last_digest_sent = ?
+      `).bind(previousDigestSent, chatId, claimedAt).run().catch(() => {});
       failed += 1;
       await recordDeliveryFailure(env, 'telegram', null);
       continue;
@@ -336,8 +399,6 @@ async function runTelegramDigests(env, report, dryRun) {
       await env.DB.prepare('UPDATE telegram_subscriptions SET last_alert_sent = ? WHERE id = ?')
         .bind(state.decision.date, state.id).run().catch(() => {});
     }
-    await env.DB.prepare('UPDATE telegram_preferences SET last_digest_sent = ? WHERE chat_id = ?')
-      .bind(new Date().toISOString(), chatId).run().catch(() => {});
   }
 
   return { checked, matched, sent, skipped, failed, would_send: wouldSend };

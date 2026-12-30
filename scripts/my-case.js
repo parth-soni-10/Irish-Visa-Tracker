@@ -213,8 +213,10 @@
   function wireSaved() {
     var form = document.getElementById('my-case-saved-form');
     if (!form) return;
+    var ignoreSubmitUntil = 0;
     form.addEventListener('submit', function (event) {
       event.preventDefault();
+      if (Date.now() < ignoreSubmitUntil) return;
       var query = document.getElementById('my-case-saved-query');
       var office = document.getElementById('my-case-saved-office');
       var status = document.getElementById('my-case-saved-status');
@@ -228,6 +230,7 @@
       saved = saved.filter(function (entry) { return !(entry.query === value && entry.office === office.value); });
       saved.unshift({ query: value, office: office.value });
       write(SAVED_KEY, saved.slice(0, 10));
+      ignoreSubmitUntil = Date.now() + 400;
       if (status) status.textContent = 'Saved on this device.';
       if (query) query.value = '';
       renderSaved();

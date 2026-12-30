@@ -2,11 +2,23 @@
   var forms = document.querySelectorAll('form[data-async-form]');
   if (!forms.length) return;
 
+  function newSubmissionId() {
+    if (window.crypto && typeof window.crypto.randomUUID === 'function') {
+      return window.crypto.randomUUID();
+    }
+    return 'sub-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 12);
+  }
+
   function formBody(form) {
     var body = new URLSearchParams();
     new FormData(form).forEach(function(value, key) {
       body.append(key, value);
     });
+    // One token per attempt: a retry keeps it until the server acknowledges,
+    // so a lost response cannot create a second row or notification. After
+    // success the token is cleared and the next message gets a fresh one.
+    if (!form.dataset.submissionId) form.dataset.submissionId = newSubmissionId();
+    if (!body.has('submission_id')) body.append('submission_id', form.dataset.submissionId);
     return body.toString();
   }
 
@@ -111,6 +123,7 @@
         body: formBody(form)
       }).then(function(response) {
         if (!response.ok) throw new Error('HTTP ' + response.status);
+        form.dataset.submissionId = '';
         form.reset();
         setStatus(
           form,

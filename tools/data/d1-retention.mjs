@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
- * Purge expired feedback rows, conversion events and rate-limit counters
- * directly in D1, without calling the Pages admin endpoint.
+ * Purge expired feedback rows, conversion events, rate-limit counters and
+ * idempotency claims directly in D1, without calling the Pages admin endpoint.
  *
  * The endpoint remains as a manual fallback. This script is used by the
  * scheduled workflows when CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID
@@ -110,13 +110,19 @@ const TABLES = [
     where: "form IN ('suggestions', 'corrections', 'feedback') AND created_at < datetime('now', ?)",
     params: [`-${FEEDBACK_DAYS} days`],
   },
+  {
+    name: 'idempotencyKeys',
+    where: "created_at < datetime('now', ?)",
+    params: ['-7 days'],
+  },
 ];
 
 async function purgeTable({ name, where, params }) {
   const table = name === 'formSubmissions' ? 'submissions'
     : name === 'conversionEvents' ? 'conversion_events'
       : name === 'clientErrors' ? 'client_errors'
-        : 'rate_limits';
+        : name === 'idempotencyKeys' ? 'idempotency_keys'
+          : 'rate_limits';
   const foundResult = await query(
     `SELECT COUNT(*) AS expired_rows FROM ${table} WHERE ${where}`,
     params,
@@ -165,6 +171,7 @@ async function main() {
       rateLimitHours: HOURS,
       clientErrorDays: CLIENT_ERROR_DAYS,
       formSubmissionDays: FEEDBACK_DAYS,
+      idempotencyKeyDays: 7,
     },
     source: 'd1',
   }, null, 2));

@@ -1,6 +1,6 @@
 {
-  "note": "Expected D1 shape after migration 8, derived from the d1-export 2026-12-05 16:46 (after migration 7 reached production) minus push_subscriptions, which migration 8 drops. A fresh runMigrations() must produce exactly this; a post-deploy export should confirm it.",
-  "captured_from": "d1-export 2026-12-05 16:46 (ledger 1,2,3,4,5,6,7; 18 tables), minus push_subscriptions (migration 8); expected ledger 1,2,3,4,5,6,7,8 with 17 tables",
+  "note": "Expected D1 shape after migration 9, derived from the d1-export 2026-12-05 16:46 (after migration 7 reached production) minus push_subscriptions, which migration 8 drops, plus idempotency_keys from migration 9. A fresh runMigrations() must produce exactly this; a post-deploy export should confirm it.",
+  "captured_from": "d1-export 2026-12-05 16:46 (ledger 1,2,3,4,5,6,7; 18 tables), minus push_subscriptions (migration 8), plus idempotency_keys (migration 9); expected ledger 1,2,3,4,5,6,7,8,9 with 18 tables",
   "tables": {
     "client_errors": {
       "columns": [
@@ -267,6 +267,50 @@
           "origin": "pk",
           "columns": [
             "chat_id"
+          ]
+        }
+      ]
+    },
+    "idempotency_keys": {
+      "columns": [
+        {
+          "name": "created_at",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt": "datetime('now')",
+          "pk": 0
+        },
+        {
+          "name": "key",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt": null,
+          "pk": 2
+        },
+        {
+          "name": "scope",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt": null,
+          "pk": 1
+        }
+      ],
+      "indexes": [
+        {
+          "name": "idx_idempotency_keys_created",
+          "unique": 0,
+          "origin": "c",
+          "columns": [
+            "created_at"
+          ]
+        },
+        {
+          "name": "sqlite_autoindex_idempotency_keys_1",
+          "unique": 1,
+          "origin": "pk",
+          "columns": [
+            "scope",
+            "key"
           ]
         }
       ]

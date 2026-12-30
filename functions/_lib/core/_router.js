@@ -24,6 +24,7 @@ import { handleHealthCheck } from '../http/health.js';
 import { handleWaitTimes, WAIT_TIMES_COMPARE_PATH, WAIT_TIMES_PATH, WAIT_TIMES_JSON_PATH } from '../http/_wait-times.js';
 import { getRequestId, logRequest, withRequestId } from '../http/monitoring.js';
 import { ensureSchema } from '../data/db-schema.js';
+import { claimKey, claimSucceeded, releaseKey } from '../data/idempotency.js';
 export { ensureSchema };
 import { checkRateLimit, getClientIp } from '../data/rate-limit.js';
 import { NOTIFIABLE_FORMS, notifyFeedback } from '../telegram/feedback-notify.js';
@@ -309,9 +310,16 @@ async function handleRequest(request, env, ctx) {
     // Spam: same answer as a stored submission, nothing recorded.
     if (String(form.get("bot-field") || "").trim() !== "") return ack(request);
 
+    // Browser forms send a per-attempt token. No-JavaScript and older clients
+    // omit it, so their fallback is an atomic identical-content check below.
+    const submissionToken = String(form.get("submission_id") || "").trim();
+    if (submissionToken && !/^[A-Za-z0-9_-]{8,64}$/.test(submissionToken)) {
+      return json({ error: "Invalid submission_id" }, 400);
+    }
+
     const fields = {};
     for (const [key, value] of form.entries()) {
-      if (key === "bot-field") continue;
+      if (key === "bot-field" || key === "submission_id") continue;
       fields[key] = String(value).slice(0, 4000);
     }
 
@@ -320,6 +328,26 @@ async function handleRequest(request, env, ctx) {
 
     // Content spam gets the same quiet ack as the honeypot and records nothing.
     if (looksLikeSpam(fields)) return ack(request);
+
+    let db;
+    try {
+      db = getDb(env);
+    } catch (error) {
+      console.error("submission store failed:", error);
+      return json({ error: "Could not store submission" }, 500);
+    }
+
+    // Claim a browser retry before counting it in the rate limit or sending a
+    // second Telegram notification. A failed insert releases the claim.
+    if (submissionToken) {
+      try {
+        const claimed = await claimKey({ DB: db }, "contact_form", submissionToken);
+        if (!claimed) return ack(request);
+      } catch (error) {
+        console.error("submission claim failed:", error);
+        return json({ error: "Could not store submission" }, 500);
+      }
+    }
 
     // Both live forms are written by hand, so each keeps a per-form, per-IP
     // budget in the durable rate-limit table.
@@ -331,18 +359,36 @@ async function handleRequest(request, env, ctx) {
         limit: FORM_SUBMISSIONS_PER_HOUR,
         windowSeconds: 3600
       });
-      if (!gate.allowed) return rateLimited(gate.retryAfter);
+      if (!gate.allowed) {
+        if (submissionToken) await releaseKey({ DB: db }, "contact_form", submissionToken);
+        return rateLimited(gate.retryAfter);
+      }
     }
 
     let stored = null;
 
     try {
-      const db = getDb(env);
       await ensureSchema(db);
-      stored = await db.prepare("INSERT INTO submissions (form, fields) VALUES (?, ?)")
-        .bind(formName, JSON.stringify(fields))
-        .run();
+      if (submissionToken) {
+        stored = await db.prepare("INSERT INTO submissions (form, fields) VALUES (?, ?)")
+          .bind(formName, JSON.stringify(fields))
+          .run();
+      } else {
+        // No token: a single conditional statement makes concurrent duplicate
+        // posts from a double-click or a no-JS retry insert exactly one row.
+        stored = await db.prepare(`
+          INSERT INTO submissions (form, fields)
+          SELECT ?1, ?2
+          WHERE NOT EXISTS (
+            SELECT 1 FROM submissions
+            WHERE form = ?1 AND fields = ?2
+              AND created_at >= datetime('now', '-10 seconds')
+          )
+        `).bind(formName, JSON.stringify(fields)).run();
+        if (!claimSucceeded(stored)) return ack(request);
+      }
     } catch (error) {
+      if (submissionToken) await releaseKey({ DB: db }, "contact_form", submissionToken);
       console.error("submission store failed:", error);
       return json({ error: "Could not store submission" }, 500);
     }

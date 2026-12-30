@@ -828,6 +828,7 @@ async function startTelegramAlerts() {
                 const statusEl = document.getElementById('alert-status');
                 const btn = document.getElementById('telegram-alert-btn');
                 if (!form || !statusEl || !btn) return;
+                if (btn.disabled) return;
                 const appNumEl = form.querySelector('input[name="application_number"]');
                 const embassyEl = form.querySelector('select[name="embassy"]');
                 const applicationNumber = ctx.normalizeIRL(appNumEl && appNumEl.value ? appNumEl.value : '');
@@ -885,14 +886,34 @@ async function startEmailAlerts() {
                 const say = function(msg, color, el) { statusEl.textContent = msg; statusEl.style.color = color; if (el) el.focus(); };
                 if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return say('Enter a valid email address.', 'var(--red)', emailEl);
                 if (!/^\d{6,12}$/.test(number)) return say('Enter a 6–12 digit application number.', 'var(--red)', appEl);
+                if (form.dataset.sending === '1') return;
+                form.dataset.sending = '1';
                 btn.disabled = true;
                 say('Sending email…', 'var(--ink)');
+                // One idempotency token per distinct request payload. It stays
+                // through a network error so a retry cannot send a second email.
+                const basePayload = JSON.stringify({ email: email, application_number: number, embassy: embassy });
+                let requestId = form.dataset.emailRequestId || '';
+                if (!requestId || form.dataset.emailRequestPayload !== basePayload) {
+                    try {
+                        requestId = (window.crypto && typeof window.crypto.randomUUID === 'function')
+                            ? window.crypto.randomUUID()
+                            : 'email-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 12);
+                    } catch (error) {
+                        requestId = 'email-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 12);
+                    }
+                    form.dataset.emailRequestId = requestId;
+                    form.dataset.emailRequestPayload = basePayload;
+                }
                 try {
-                    const res = await fetch('/api/alerts/email', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: email, application_number: number, embassy: embassy }) });
+                    const res = await fetch('/api/alerts/email', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: email, application_number: number, embassy: embassy, request_id: requestId }) });
                     const data = await res.json().catch(function() { return {}; });
-                    if (res.ok && data.ok) say('✅ Email sent to ' + email + '. Check your inbox and Spam folder.', 'var(--green)');
-                    else say('❌ ' + (data.error || 'Email alert could not be sent.'), 'var(--red)');
-                } catch (err) { say('❌ Network error. Please try again.', 'var(--red)'); } finally { btn.disabled = false; }
+                    if (res.ok && data.ok) {
+                        delete form.dataset.emailRequestId;
+                        delete form.dataset.emailRequestPayload;
+                        say('✅ Email sent to ' + email + '. Check your inbox and Spam folder.', 'var(--green)');
+                    } else say('❌ ' + (data.error || 'Email alert could not be sent.'), 'var(--red)');
+                } catch (err) { say('❌ Network error. Please try again.', 'var(--red)'); } finally { delete form.dataset.sending; btn.disabled = false; }
             }
 
   // ---- renderG1TimelineForm ----

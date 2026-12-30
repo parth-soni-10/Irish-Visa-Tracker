@@ -11,6 +11,7 @@ import { loadReportData, buildMonthlyReport, buildWeeklyChanges, buildCorrection
 import { MAX_JSON_BODY_BYTES, readJsonBody } from '../http/_json-body.js';
 import { isTelegramConfigured, sendTelegramChannel } from '../telegram/telegram.js';
 import { ensureSchema } from '../data/db-schema.js';
+import { claimSucceeded } from '../data/idempotency.js';
 import { authorizedCron } from '../http/cron-secret.js';
 
 const MONTH_RE = /^\d{4}-(0[1-9]|1[0-2])$/;
@@ -91,8 +92,21 @@ async function digestAlreadySent(env, month) {
   return Boolean(row);
 }
 
-async function recordDigestSent(env, month) {
-  await env.DB.prepare('INSERT OR IGNORE INTO digest_broadcasts (month) VALUES (?)').bind(month).run();
+async function claimDigest(env, month) {
+  // The primary-key insert is the lock: of two concurrent sends for the same
+  // month, exactly one gets changes === 1. A failed send releases the claim.
+  const result = await env.DB
+    .prepare('INSERT OR IGNORE INTO digest_broadcasts (month) VALUES (?)')
+    .bind(month)
+    .run();
+  return claimSucceeded(result);
+}
+
+async function releaseDigest(env, month) {
+  await env.DB.prepare('DELETE FROM digest_broadcasts WHERE month = ?')
+    .bind(month)
+    .run()
+    .catch(() => {});
 }
 
 function authorized(request, env) {
@@ -217,12 +231,17 @@ async function sendResponse(request, env) {
   if (await digestAlreadySent(env, month)) {
     return json({ success: true, sent: 0, skipped: 'already_sent_this_month' });
   }
+  // Claim before calling Telegram. Two requests arriving together can both
+  // pass the read above; only one can insert the month row.
+  if (!(await claimDigest(env, month))) {
+    return json({ success: true, sent: 0, skipped: 'already_sent_this_month' });
+  }
   const result = await sendTelegramChannel(env, env.TELEGRAM_CHANNEL_ID, text);
   if (!result.sent) {
+    await releaseDigest(env, month);
     console.error('Monthly digest failed: ' + (result.error || 'unknown error'));
     return json({ success: false, sent: 0, error: 'Telegram rejected the digest' }, 502);
   }
-  await recordDigestSent(env, month);
   return json({ success: true, sent: 1, channel: 'telegram', month });
 }
 
