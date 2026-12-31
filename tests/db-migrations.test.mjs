@@ -116,8 +116,9 @@ test('applied migrations keep the checksums production recorded', () => {
     5: '1489c554',
     6: 'eaf9b302',
     7: 'c59df667',
-    // 8 (drop-push-subscriptions) is new: pin its checksum once production has
-    // applied it, not before.
+    // Confirmed in the production ledger by the read-only schema check on 2026-12-31.
+    8: 'c6744fa2',
+    9: '0a83da96',
   };
   for (const migration of SCHEMA_MIGRATIONS) {
     if (!applied[migration.id]) continue;
