@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-30T18:12:31.866Z",
+  "generated_at": "2026-12-31T13:37:36.466Z",
   "files": [
     {
       "file": "pages.css",
@@ -13,8 +13,8 @@
     },
     {
       "file": "styles/blueprint.css",
-      "definitions": 128,
-      "unique": 74
+      "definitions": 129,
+      "unique": 75
     },
     {
       "file": "styles/index.css",
@@ -27,7 +27,7 @@
       "unique": 0
     }
   ],
-  "total": 94,
+  "total": 95,
   "tokens": {
     "--ac-accent": [
       {
@@ -319,6 +319,12 @@
       {
         "file": "styles/blueprint.css",
         "value": "var(--c152)"
+      }
+    ],
+    "--bp-cpad": [
+      {
+        "file": "styles/blueprint.css",
+        "value": "max(var(--bp-gutter), calc((var(--s13) - var(--bp-container)) / 2 + var(--bp-gutter)))"
       }
     ],
     "--bp-ease": [
