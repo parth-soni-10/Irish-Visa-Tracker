@@ -440,6 +440,50 @@ test.describe('keyboard, reflow and interaction latency', () => {
     expect(results.violations.map((item) => item.id), 'axe').toEqual([]);
   });
 
+  test('long unbroken text wraps without clipping at 320px (stress and axe)', async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 844 });
+    const long = 'Supercalifragilisticexpialidocious1234567890UnbrokenTokenWithoutSpacesAtAll';
+    const cases = [
+      ['/', ['h1', '.page-task', '.home-today-label', '.share-links .btn', '.office-directory-list strong', '.office-directory-list span']],
+      ['/check', ['h1', '.page-lede', '.answer-links a', '.check-tabs a']],
+      ['/new-delhi-visa-decisions', ['.bp-page-cover h1', '.office-refusal .small-note', '.office-search label']],
+      ['/404', ['h1', '.notfound-search button']],
+    ];
+    for (const [path, selectors] of cases) {
+      await page.goto(path);
+      await page.waitForFunction(() => {
+        const footer = document.querySelector('.sitebar-footer');
+        return footer && getComputedStyle(footer).backgroundColor !== 'rgba(0, 0, 0, 0)';
+      });
+      const failures = await page.evaluate(({ selectors, long }) => {
+        const root = document.documentElement;
+        const viewport = root.clientWidth;
+        const out = [];
+        for (const selector of selectors) {
+          for (const element of document.querySelectorAll(selector)) {
+            const original = element.innerHTML;
+            element.textContent = long;
+            const box = element.getBoundingClientRect();
+            const style = getComputedStyle(element);
+            const overflow = root.scrollWidth - viewport;
+            const clipped = element.scrollWidth > element.clientWidth + 1
+              && (/(hidden|clip)/.test(style.overflowX) || style.textOverflow === 'ellipsis');
+            let right = box.right;
+            for (const child of element.querySelectorAll('*')) right = Math.max(right, child.getBoundingClientRect().right);
+            if (overflow > 1 || clipped || right > viewport + 2) {
+              out.push({ selector, overflow, clipped, right: Math.round(right) });
+            }
+            element.innerHTML = original;
+          }
+        }
+        return out;
+      }, { selectors, long });
+      expect(failures, `${path} long-text stress at 320px`).toEqual([]);
+      const results = await new AxeBuilder({ page }).include('main').withTags(['wcag2aa']).analyze();
+      expect(results.violations.map((item) => item.id), `${path} axe`).toEqual([]);
+    }
+  });
+
   test('core pages have no serious or critical axe violations, including the 1G labels', async ({ page }) => {
     for (const path of ['/', '/visa', '/status', '/help', '/stamp-1g-processing-dates']) {
       await page.goto(path);

@@ -192,6 +192,9 @@ body {
   line-height: 1.6;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
+  /* Long application numbers, URLs, file names and user-supplied search
+     terms must wrap at narrow widths instead of being clipped by overflow-x. */
+  overflow-wrap: anywhere;
 }
 ::selection {
   background: color-mix(in oklab, var(--bp-accent) 20%, transparent);
