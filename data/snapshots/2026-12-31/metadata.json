@@ -14,9 +14,9 @@
   ],
   "totals": {
     "offices": 6,
-    "decisions": 69132,
-    "approved": 56278,
-    "refused": 12854,
+    "decisions": 69068,
+    "approved": 56223,
+    "refused": 12845,
     "approval_rate": "81.4%"
   },
   "offices": [
@@ -43,11 +43,11 @@
     {
       "slug": "abu-dhabi",
       "name": "Abu Dhabi",
-      "report_date": "2026-12-24",
-      "decisions": 213,
-      "approved": 151,
-      "refused": 62,
-      "approval_rate": "70.9%",
+      "report_date": "2026-12-31",
+      "decisions": 149,
+      "approved": 96,
+      "refused": 53,
+      "approval_rate": "64.4%",
       "source_url": "https://www.ireland.ie/en/uae/abudhabi/services/visas/weekly-decision-reports/"
     },
     {

@@ -1619,6 +1619,34 @@
       "schema_version": 1,
       "file": "source-artifacts/dublin/20261231T064611Z-27894e3074b0e5551bafa58f160c54325892569fa79e1620708cbd7e4b1b397b.html",
       "first_seen_at": "2026-12-31T06:46:11.885Z"
+    },
+    {
+      "office": "abu-dhabi",
+      "sha256": "6a65353ef6cbc7292ee6d6657c7eb553a402cce46ac30237c322721098cff5e8",
+      "bytes": 96496,
+      "content_type": "application/pdf",
+      "url": "https://www.ireland.ie/5519/28.12.2026_to_31.12.2026.pdf",
+      "fetched_at": "2026-12-31T14:50:04.013Z",
+      "report_date": "2026-12-31",
+      "source_checksum": "b3506b98644c82a1",
+      "parser_version": "scrape-embassies-2026-12-01",
+      "schema_version": 1,
+      "file": "source-artifacts/abu-dhabi/20261231T145004Z-6a65353ef6cbc7292ee6d6657c7eb553a402cce46ac30237c322721098cff5e8.pdf",
+      "first_seen_at": "2026-12-31T14:50:04.013Z"
+    },
+    {
+      "office": "dublin",
+      "sha256": "d07ced0f05cd7844a25007f6d70a4e54c37e39e078efd5244d04068e63fb371c",
+      "bytes": 1977486,
+      "content_type": "text/html; charset=utf-8",
+      "url": "https://www.irishimmigration.ie/visa-decisions/",
+      "fetched_at": "2026-12-31T14:52:00.319Z",
+      "report_date": "2026-12-31",
+      "source_checksum": "ebcdb52101a41aca",
+      "parser_version": "scrape-embassies-2026-12-01",
+      "schema_version": 1,
+      "file": "source-artifacts/dublin/20261231T145200Z-d07ced0f05cd7844a25007f6d70a4e54c37e39e078efd5244d04068e63fb371c.html",
+      "first_seen_at": "2026-12-31T14:52:00.319Z"
     }
   ]
 }
