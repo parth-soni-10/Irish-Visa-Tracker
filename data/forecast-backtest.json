@@ -35,13 +35,13 @@
       "office": "abu-dhabi",
       "office_name": "Abu Dhabi",
       "kind": "weekly",
-      "forecasts": 12,
-      "date_scored": 12,
-      "date_hits": 11,
-      "date_accuracy": 91.7,
-      "range_scored": 8,
-      "range_hits": 6,
-      "range_accuracy": 75
+      "forecasts": 13,
+      "date_scored": 13,
+      "date_hits": 12,
+      "date_accuracy": 92.3,
+      "range_scored": 9,
+      "range_hits": 7,
+      "range_accuracy": 77.8
     },
     {
       "office": "abuja",
@@ -413,12 +413,12 @@
     },
     {
       "week_start": "2026-12-28",
-      "forecasts": 5,
-      "date_scored": 5,
-      "date_hits": 2,
-      "date_accuracy": 40,
-      "range_scored": 4,
-      "range_hits": 4,
+      "forecasts": 6,
+      "date_scored": 6,
+      "date_hits": 3,
+      "date_accuracy": 50,
+      "range_scored": 5,
+      "range_hits": 5,
       "range_accuracy": 100
     }
   ],
@@ -2027,6 +2027,28 @@
       "count_hit": true,
       "actual_date": "2026-12-30",
       "actual_decisions": 48193,
+      "week_start": "2026-12-28"
+    },
+    {
+      "office": "abu-dhabi",
+      "office_name": "Abu Dhabi",
+      "kind": "weekly",
+      "issued_after": "2026-12-24",
+      "history_count": 16,
+      "expected_date": "2026-12-31",
+      "date_status": "forecast",
+      "date_hit": true,
+      "expected_range": {
+        "low": 73,
+        "high": 268,
+        "unit": "report_decisions",
+        "unit_label": "Decisions in the next report",
+        "method": "recent_stored_count_range"
+      },
+      "range_status": "forecast",
+      "count_hit": true,
+      "actual_date": "2026-12-31",
+      "actual_decisions": 149,
       "week_start": "2026-12-28"
     },
     {

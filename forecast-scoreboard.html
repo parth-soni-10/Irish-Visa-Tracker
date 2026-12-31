@@ -117,7 +117,7 @@
       </details>
     </div>
   </header>
-  <p class="iv-stamp" data-iv-stamp role="complementary" aria-label="Data freshness"><span class="iv-stamp-label">Last updated</span> <time datetime="2026-12-31">31 December 2026</time> <span aria-hidden="true">&middot;</span> checked <time datetime="2026-12-31T05:54:49.074Z">31 December 2026, 05:54 UTC</time></p>
+  <p class="iv-stamp" data-iv-stamp role="complementary" aria-label="Data freshness"><span class="iv-stamp-label">Last updated</span> <time datetime="2026-12-31">31 December 2026</time> <span aria-hidden="true">&middot;</span> checked <time datetime="2026-12-31T15:01:37.663Z">31 December 2026, 15:01 UTC</time></p>
   <nav class="mobile-tabbar" aria-label="Main">
     <a href="/"><svg class="tabbar-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M9.5 21v-6h5v6"/></svg><span>Latest</span></a>
     <a href="/#offices"><svg class="tabbar-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 21h18"/><path d="M5 21V4h9v17"/><path d="M14 9h5v12"/><path d="M8 8h3M8 12h3M8 16h3"/></svg><span>Offices</span></a>
@@ -157,10 +157,10 @@
         </tr>
         <tr data-forecast-office="abu-dhabi">
           <th scope="row"><a href="/abu-dhabi-visa-decisions">Abu Dhabi</a></th>
-          <td data-label="Latest stored list"><time datetime="2026-12-24">24 December 2026</time> <span class="small-note">(213 decisions)</span></td>
-          <td data-label="Next expected list date"><time datetime="2026-12-31">31 December 2026</time></td>
+          <td data-label="Latest stored list"><time datetime="2026-12-31">31 December 2026</time> <span class="small-note">(149 decisions)</span></td>
+          <td data-label="Next expected list date"><time datetime="2027-01-07">7 January 2027</time></td>
           <td data-label="Likely range of decisions">73 to 268 <span class="small-note">(Decisions in the next report)</span></td>
-          <td data-label="Stored history">16 dated lists</td>
+          <td data-label="Stored history">17 dated lists</td>
         </tr>
         <tr data-forecast-office="abuja">
           <th scope="row"><a href="/abuja-visa-decisions">Abuja</a></th>
@@ -208,6 +208,16 @@
           <td data-label="Range result">Not scored</td>
         </tr>
         <tr>
+          <th scope="row">Abu Dhabi</th>
+          <td data-label="Written after"><time datetime="2026-12-24">24 December 2026</time></td>
+          <td data-label="Expected date"><time datetime="2026-12-31">31 December 2026</time></td>
+          <td data-label="Actual date"><time datetime="2026-12-31">31 December 2026</time></td>
+          <td data-label="Date result">Hit</td>
+          <td data-label="Expected range">73 to 268</td>
+          <td data-label="Actual decisions">149</td>
+          <td data-label="Range result">Hit</td>
+        </tr>
+        <tr>
           <th scope="row">New Delhi</th>
           <td data-label="Written after"><time datetime="2026-12-29">29 December 2026</time></td>
           <td data-label="Expected date"><time datetime="2026-12-30">30 December 2026</time></td>
@@ -224,7 +234,7 @@
 
     <section>
       <h2>Backtest against past lists</h2>
-      <p>For every stored list after the first four dates, the model was run on the earlier history only and then compared with that real list. Across 80 backtest lists, the date hit 53 of 80 (66.3%) and the count range hit 38 of 57 scored (66.7%). This is a retrospective backtest, not a claim that these were published before those past lists.</p>
+      <p>For every stored list after the first four dates, the model was run on the earlier history only and then compared with that real list. Across 81 backtest lists, the date hit 54 of 81 (66.7%) and the count range hit 39 of 58 scored (67.2%). This is a retrospective backtest, not a claim that these were published before those past lists.</p>
       <div class="table-wrap" role="region" aria-label="Forecast backtest by office" tabindex="0">
         <table class="office-table">
           <caption>Backtest summary by office</caption>
@@ -244,9 +254,9 @@
         </tr>
         <tr data-backtest-office="abu-dhabi">
           <th scope="row"><a href="/abu-dhabi-visa-decisions">Abu Dhabi</a></th>
-          <td data-label="Forecast lists">12</td>
-          <td data-label="Date hits">11 of 12 (91.7%)</td>
-          <td data-label="Count range hits">6 of 8 (75.0%)</td>
+          <td data-label="Forecast lists">13</td>
+          <td data-label="Date hits">12 of 13 (92.3%)</td>
+          <td data-label="Count range hits">7 of 9 (77.8%)</td>
         </tr>
         <tr data-backtest-office="abuja">
           <th scope="row"><a href="/abuja-visa-decisions">Abuja</a></th>
@@ -575,11 +585,11 @@
         </tr>
         <tr>
           <th scope="row">Week of <time datetime="2026-12-28">28 December 2026</time></th>
-          <td data-label="Forecasts">5</td>
-          <td data-label="Date hits">2 of 5</td>
-          <td data-label="Date accuracy">40.0%</td>
-          <td data-label="Range scored">4</td>
-          <td data-label="Range hits">4 of 4</td>
+          <td data-label="Forecasts">6</td>
+          <td data-label="Date hits">3 of 6</td>
+          <td data-label="Date accuracy">50.0%</td>
+          <td data-label="Range scored">5</td>
+          <td data-label="Range hits">5 of 5</td>
           <td data-label="Range accuracy">100.0%</td>
         </tr>
           </tbody>
@@ -602,6 +612,16 @@
           <td data-label="Expected range">Not enough data</td>
           <td data-label="Actual decisions">5,572</td>
           <td data-label="Range result">Not scored</td>
+        </tr>
+        <tr>
+          <th scope="row">Abu Dhabi</th>
+          <td data-label="Forecast written after"><time datetime="2026-12-24">24 December 2026</time></td>
+          <td data-label="Expected date"><time datetime="2026-12-31">31 December 2026</time></td>
+          <td data-label="Actual date"><time datetime="2026-12-31">31 December 2026</time></td>
+          <td data-label="Date result">Hit</td>
+          <td data-label="Expected range">73 to 268</td>
+          <td data-label="Actual decisions">149</td>
+          <td data-label="Range result">Hit</td>
         </tr>
         <tr>
           <th scope="row">New Delhi</th>
@@ -822,16 +842,6 @@
           <td data-label="Expected range">46,500 to 46,628</td>
           <td data-label="Actual decisions">46,579</td>
           <td data-label="Range result">Hit</td>
-        </tr>
-        <tr>
-          <th scope="row">Beijing</th>
-          <td data-label="Forecast written after"><time datetime="2026-12-08">8 December 2026</time></td>
-          <td data-label="Expected date"><time datetime="2026-12-17">17 December 2026</time></td>
-          <td data-label="Actual date"><time datetime="2026-12-13">13 December 2026</time></td>
-          <td data-label="Date result">Miss</td>
-          <td data-label="Expected range">Not enough data</td>
-          <td data-label="Actual decisions">15,234</td>
-          <td data-label="Range result">Not scored</td>
         </tr>
           </tbody>
         </table>

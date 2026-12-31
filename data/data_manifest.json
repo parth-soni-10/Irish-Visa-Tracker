@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-31T06:47:14.947Z",
+  "generated_at": "2026-12-31T15:01:33.652Z",
   "offices": [
     {
       "slug": "new-delhi",
@@ -59,17 +59,21 @@
       "slug": "abu-dhabi",
       "name": "Abu Dhabi",
       "source_url": "https://www.ireland.ie/en/uae/abudhabi/services/visas/weekly-decision-reports/",
-      "source_file": "https://www.ireland.ie/5471/21_Dec_2026_to_24_Dec_2026.pdf",
+      "source_file": "https://www.ireland.ie/5519/28.12.2026_to_31.12.2026.pdf",
       "source_name": "Embassy of Ireland, Abu Dhabi",
-      "report_date": "2026-12-24",
-      "as_of": "2026-12-24",
-      "fetched_at": "2026-12-24T08:46:40.193Z",
+      "report_date": "2026-12-31",
+      "as_of": "2026-12-31",
+      "fetched_at": "2026-12-31T14:57:57.406Z",
       "status": "official",
       "note": null,
-      "decisions": 213,
-      "archive_decisions": 3857,
-      "historical_decisions": 3644,
+      "decisions": 149,
+      "archive_decisions": 4003,
+      "historical_decisions": 3854,
       "archive_reports": [
+        {
+          "report_date": "2026-12-31",
+          "decisions": 149
+        },
         {
           "report_date": "2026-12-24",
           "decisions": 213
@@ -96,7 +100,7 @@
         },
         {
           "report_date": "2026-11-13",
-          "decisions": 283
+          "decisions": 282
         },
         {
           "report_date": "2026-11-06",
@@ -104,7 +108,7 @@
         },
         {
           "report_date": "2026-10-30",
-          "decisions": 285
+          "decisions": 284
         },
         {
           "report_date": "2026-10-23",
@@ -124,7 +128,7 @@
         },
         {
           "report_date": "2026-09-25",
-          "decisions": 292
+          "decisions": 291
         },
         {
           "report_date": "2026-09-18",
@@ -135,10 +139,10 @@
           "decisions": 311
         }
       ],
-      "approved": 151,
-      "refused": 62,
-      "corrections": 0,
-      "added": 0
+      "approved": 96,
+      "refused": 53,
+      "corrections": 3,
+      "added": 146
     },
     {
       "slug": "abuja",
@@ -362,9 +366,9 @@
       "source_name": "Immigration Service Delivery, Dublin Visa Office",
       "report_date": "2026-12-31",
       "as_of": "2026-12-31",
-      "fetched_at": "2026-12-31T06:46:11.885Z",
+      "fetched_at": "2026-12-31T14:59:48.680Z",
       "status": "official",
-      "note": "ZenRows full-table read of https://www.irishimmigration.ie/visa-decisions/ (5572 rows, 10 credits), captured 2026-12-31T06:46:11.885Z; the plain HTTP fetch was challenged (HTTP 403 for https://www.irishimmigration.ie/visa-decisions/?_cb=1798699465334); headless Chromium failed (HTTP 403 Cloudflare challenge for https://www.irishimmigration.ie/visa-decisions/ (cf-mitigated: challenge); the challenge did not clear in 90s.).",
+      "note": "ZenRows full-table read of https://www.irishimmigration.ie/visa-decisions/ (5572 rows, 10 credits), captured 2026-12-31T14:59:48.680Z; the plain HTTP fetch was challenged (HTTP 403 for https://www.irishimmigration.ie/visa-decisions/?_cb=1798729082020); headless Chromium failed (HTTP 403 Cloudflare challenge for https://www.irishimmigration.ie/visa-decisions/ (cf-mitigated: challenge); the challenge did not clear in 90s.).",
       "capture_mode": "zenrows",
       "decisions": 5572,
       "archive_decisions": 8255,

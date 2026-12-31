@@ -1,10 +1,10 @@
 {
-  "generated_at": "2026-12-31T05:54:54.008Z",
+  "generated_at": "2026-12-31T15:01:42.036Z",
   "offices": {
     "abu-dhabi": {
-      "total": 3857,
-      "report_date": "2026-12-24",
-      "checksum": "98b41aab44363ec2"
+      "total": 4003,
+      "report_date": "2026-12-31",
+      "checksum": "a43c479152ccd587"
     },
     "abuja": {
       "total": 3314,

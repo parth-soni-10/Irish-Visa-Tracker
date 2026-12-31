@@ -78,15 +78,15 @@
       "office": "abu-dhabi",
       "office_name": "Abu Dhabi",
       "kind": "weekly",
-      "history_count": 16,
-      "latest_date": "2026-12-24",
-      "latest_decisions": 213,
+      "history_count": 17,
+      "latest_date": "2026-12-31",
+      "latest_decisions": 149,
       "date_status": "forecast",
-      "expected_date": "2026-12-31",
+      "expected_date": "2027-01-07",
       "date_basis": {
         "method": "median_gap_between_stored_publications",
         "median_gap_days": 7,
-        "gaps_used": 15
+        "gaps_used": 16
       },
       "date_reason": null,
       "range_status": "forecast",
@@ -107,8 +107,8 @@
       "range_reason": null,
       "status": "forecast",
       "model_version": "1.0",
-      "issued_after": "2026-12-24",
-      "issued_as_of": "2026-12-29"
+      "issued_after": "2026-12-31",
+      "issued_as_of": "2026-12-31"
     },
     {
       "office": "abuja",
@@ -228,6 +228,28 @@
       "count_hit": true,
       "actual_date": "2026-12-30",
       "actual_decisions": 48193,
+      "actual_week_start": "2026-12-28"
+    },
+    {
+      "office": "abu-dhabi",
+      "office_name": "Abu Dhabi",
+      "model_version": "1.0",
+      "issued_after": "2026-12-24",
+      "issued_as_of": "2026-12-29",
+      "expected_date": "2026-12-31",
+      "date_status": "forecast",
+      "date_hit": true,
+      "expected_range": {
+        "low": 73,
+        "high": 268,
+        "unit": "report_decisions",
+        "unit_label": "Decisions in the next report",
+        "method": "recent_stored_count_range"
+      },
+      "range_status": "forecast",
+      "count_hit": true,
+      "actual_date": "2026-12-31",
+      "actual_decisions": 149,
       "actual_week_start": "2026-12-28"
     },
     {
