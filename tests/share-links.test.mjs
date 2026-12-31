@@ -107,6 +107,11 @@ test('share links carry the real page URL and title on every target page', () =>
   }
 });
 
+test('share buttons keep a 44px minimum target width', () => {
+  const css = readFileSync(path.join(ROOT, 'site-chrome.css'), 'utf8');
+  assert.match(css, /\.share-links \.btn \{[^}]*min-width:\s*44px;/);
+});
+
 test('alert block shows the existing email option first and hides the channel line without a real URL', () => {
   const alertFiles = ['index.html', ...OFFICES.map((office) => office.page)];
   for (const file of alertFiles) {

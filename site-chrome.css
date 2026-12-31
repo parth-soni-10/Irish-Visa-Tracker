@@ -501,5 +501,6 @@ html[data-theme="dark"] .skip-link {
 .alert-optins p { margin: 0; }
 .alert-optins p + p { margin-top: var(--s11); }
 .share-links { display: flex; flex-wrap: wrap; gap: var(--s10) var(--s14); margin: var(--s21) 0; }
+.share-links .btn { min-width: 44px; }
 .landing-wrap .alert-optins,
 .landing-wrap .share-links { max-width: 760px; margin-left: auto; margin-right: auto; }
