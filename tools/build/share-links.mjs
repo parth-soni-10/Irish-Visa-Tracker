@@ -2,8 +2,8 @@
 /**
  * Build-time share links and alert opt-in blocks.
  *
- * Share links use each page's own canonical URL and <title> so WhatsApp,
- * Telegram, X and the copy-link button all point at the real page. The alert
+ * Share links use each page's own canonical URL and <title> so Telegram, X
+ * and the copy-link button all point at the real page. The alert
  * block sits near the top of the home page and each office page. Its channel
  * line stays hidden until the existing deployment config value
  * TELEGRAM_CHANNEL_URL is set: /api/config exposes that URL and
@@ -74,12 +74,10 @@ export function pageKind(route) {
 export function shareLinksMarkup({ title, url }) {
   const text = String(title || '').trim();
   const pageUrl = String(url || '').trim();
-  const whatsapp = `https://wa.me/?text=${encodeURIComponent(`${text} ${pageUrl}`)}`;
   const telegram = `https://t.me/share/url?url=${encodeURIComponent(pageUrl)}&text=${encodeURIComponent(text)}`;
   const x = `https://x.com/intent/tweet?url=${encodeURIComponent(pageUrl)}&text=${encodeURIComponent(text)}`;
   return `<nav class="share-links" data-share-links aria-label="Share this page">
   <span class="share-links-label">Share this page</span>
-  <a class="btn" href="${esc(whatsapp)}" target="_blank" rel="noopener noreferrer">WhatsApp</a>
   <a class="btn" href="${esc(telegram)}" target="_blank" rel="noopener noreferrer">Telegram</a>
   <a class="btn" href="${esc(x)}" target="_blank" rel="noopener noreferrer">X</a>
   <button type="button" class="btn" data-copy-url="${esc(pageUrl)}" data-copy-label="Copy link">Copy link</button>
@@ -91,12 +89,12 @@ export function alertBlockMarkup() {
   return `<aside class="office-search alert-optins" data-alert-optins aria-labelledby="alert-optins-title">
   <p id="alert-optins-title"><strong>How to get an alert when a new list drops</strong></p>
   <p><strong>Existing email option:</strong> open the <a href="/visa?tab=alerts">Alerts tab</a> to set up an email alert for your application number.</p>
-  <p><button type="button" class="btn secondary" data-public-channel hidden>Follow on WhatsApp or Telegram</button></p>
+  <p><a class="btn secondary" href="https://t.me/irishvisadecisions" target="_blank" rel="noopener noreferrer">Get decision updates on Telegram</a></p>
 </aside>`;
 }
 
 export function homeChannelsMarkup() {
-  return `<p class="share-links home-channels"><span>Follow <strong>Irish Visa Decision Tracker</strong> on <a href="https://t.me/irishvisadecisions" target="_blank" rel="noopener noreferrer">Telegram</a> or <a href="https://whatsapp.com/channel/0029VbA8vDb3AzNN5tf21v2b" target="_blank" rel="noopener noreferrer">WhatsApp</a>.</span></p>`;
+  return `<p class="share-links home-channels"><span>Follow <strong>Irish Visa Decision Tracker</strong> on <a href="https://t.me/irishvisadecisions" target="_blank" rel="noopener noreferrer">Telegram</a>.</span></p>`;
 }
 
 function targetFiles(targetDir) {

@@ -2,8 +2,8 @@
 /**
  * Office and month social cards.
  *
- * A generic og-image makes every office link look the same in WhatsApp,
- * Telegram and forums. These cards carry the office (or month), the latest
+ * A generic og-image makes every office link look the same in Telegram and
+ * forums. These cards carry the office (or month), the latest
  * report date and the published counts, and are generated from the same
  * manifest/report helpers as the pages. PNG keeps the cards usable by social
  * crawlers that do not render SVG.
@@ -238,7 +238,7 @@ function drawMonthCard(report, createCanvas = getCanvasFactory()) {
 }
 
 // A distinct card for each major surface, so a shared /help or /data link does
-// not look like the homepage in Telegram, WhatsApp or a forum preview.
+// not look like the homepage in Telegram or a forum preview.
 export const SURFACES = [
   { key: 'home', file: 'index.html', kicker: 'Independent tracker', title: 'Irish visa decisions', subtitle: 'Search one application number across six offices', badge: 'Updated after every official file', note: 'Approved, refused and the date the file reports' },
   { key: 'search', file: 'visa.html', kicker: 'Application search', title: 'Check a visa decision', subtitle: 'One number, every published office file', badge: 'No account needed', note: 'Exact match first, then the closest numbers' },
