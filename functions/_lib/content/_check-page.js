@@ -169,6 +169,7 @@ function answer(verdict, body, tone = '') {
   return `<div class="check-result${tone ? ` ${tone}` : ''}">
         <p class="check-verdict">${verdict}</p>
         ${body}
+        <p class="result-actions"><a class="btn secondary result-dismiss" id="check-answer-dismiss" href="/check#case">Dismiss result</a></p>
       </div>`;
 }
 

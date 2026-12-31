@@ -35,3 +35,22 @@ test('the my-case script reuses the tracker storage keys and the search API', ()
   assert.match(read('.pages-dist/check.html'), /does not assume a deadline/i);
   assert.match(script, /from your letter/i);
 });
+
+test('the check page carries dismiss controls for saved, bulk, appeal and finder results', () => {
+  const html = read('.pages-dist/check.html');
+  for (const id of [
+    'my-case-recheck-status-dismiss',
+    'my-case-saved-status-dismiss',
+    'my-case-bulk-status-dismiss',
+    'my-case-appeal-result-dismiss',
+    'office-finder-result-dismiss',
+  ]) {
+    assert.match(html, new RegExp(`id="${id}"[^>]*hidden[^>]*>Dismiss result<\\/button>`), `${id} is missing`);
+  }
+  assert.match(read('scripts/my-case.js'), /setStatusText/);
+  assert.match(read('scripts/find-office.js'), /office-finder-result-dismiss/);
+  // The office finder fragment is generated; keep its dismiss control in the
+  // generator as well as in the checked-in content/merged copy.
+  assert.match(read('tools/build/growth-pages.mjs'), /id="office-finder-result-dismiss"/);
+  assert.match(read('content/merged/find-my-office.html'), /id="office-finder-result-dismiss"/);
+});

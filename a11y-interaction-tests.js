@@ -263,6 +263,9 @@ test.describe('keyboard, reflow and interaction latency', () => {
     await expect(pin).toHaveAttribute('aria-pressed', 'false');
     await expect(pin).toBeFocused();
 
+    // Let the reveal and pressed-state transitions settle before axe reads the
+    // computed colours; checking mid-transition can sample an intermediate pair.
+    await page.waitForFunction(() => document.getAnimations().every((animation) => animation.playState !== 'running'));
     const results = await new AxeBuilder({ page })
       .include('.office-directory')
       .withTags(['wcag2aa'])
@@ -512,6 +515,93 @@ test.describe('keyboard, reflow and interaction latency', () => {
       const results = await new AxeBuilder({ page }).include('main').withTags(['wcag2aa']).analyze();
       expect(results.violations.map((item) => item.id), `${path} axe`).toEqual([]);
     }
+  });
+
+  test('case, saved, appeal and finder results have working dismiss controls (axe and controls)', async ({ page }) => {
+    await page.goto('/check?q=48850812');
+    const answer = page.locator('#check-answer .check-result');
+    await expect(answer).toBeVisible();
+    const answerDismiss = page.locator('#check-answer-dismiss');
+    await expect(answerDismiss).toHaveText('Dismiss result');
+    await answerDismiss.click();
+    await expect(page).toHaveURL(/\/check#case$/);
+    await expect(page.locator('#check-answer .check-empty')).toBeVisible();
+    await expect(page.locator('#check-q')).toHaveValue('');
+
+    await page.goto('/check#saved');
+    await expect(page.locator('#my-case-saved-list .case-empty')).toBeVisible();
+    await page.locator('#my-case-saved-query').fill('48850812');
+    await page.locator('#my-case-saved-form button[type="submit"]').click();
+    await expect(page.locator('#my-case-saved-status')).toHaveText('Saved on this device.');
+    const savedDismiss = page.locator('#my-case-saved-status-dismiss');
+    await expect(savedDismiss).toBeVisible();
+    await savedDismiss.click();
+    await expect(page.locator('#my-case-saved-status')).toHaveText('');
+    await expect(savedDismiss).toBeHidden();
+    await expect(page.locator('#my-case-saved-query')).toBeFocused();
+
+    await page.locator('#my-case-appeal-date').fill('2026-12-01');
+    await page.locator('#my-case-appeal-days').fill('30');
+    await page.locator('#my-case-appeal-form button[type="submit"]').click();
+    await expect(page.locator('#my-case-appeal-result')).toContainText('Deadline:');
+    const appealDismiss = page.locator('#my-case-appeal-result-dismiss');
+    await expect(appealDismiss).toBeVisible();
+    await appealDismiss.click();
+    await expect(page.locator('#my-case-appeal-result')).toHaveText('');
+    await expect(appealDismiss).toBeHidden();
+    await expect(page.locator('#my-case-appeal-date')).toHaveValue('');
+    await expect(page.locator('#my-case-appeal-date')).toBeFocused();
+
+    await page.locator('#office-finder select[name="country"]').selectOption('india');
+    await page.locator('#office-finder select[name="category"]').selectOption('study');
+    await page.locator('#office-finder button[type="submit"]').click();
+    await expect(page.locator('#office-finder-result .office-finder-card')).toBeVisible();
+    const finderDismiss = page.locator('#office-finder-result-dismiss');
+    await expect(finderDismiss).toBeVisible();
+    await finderDismiss.click();
+    await expect(page.locator('#office-finder-result')).toHaveText('');
+    await expect(finderDismiss).toBeHidden();
+    await expect(page.locator('#office-finder select[name="country"]')).toHaveValue('');
+    await expect(page.locator('#office-finder select[name="country"]')).toBeFocused();
+
+    await page.locator('#my-case-bulk-numbers').fill('48850812\n99999999');
+    await page.locator('#my-case-bulk-form button[type="submit"]').click();
+    await expect(page.locator('#my-case-bulk-status')).toHaveText('Checked 2; 1 matched.');
+    await expect(page.locator('#my-case-bulk-results .case-row')).toHaveCount(2);
+    const bulkDismiss = page.locator('#my-case-bulk-status-dismiss');
+    await expect(bulkDismiss).toBeVisible();
+    await bulkDismiss.click();
+    await expect(page.locator('#my-case-bulk-status')).toHaveText('');
+    await expect(page.locator('#my-case-bulk-results')).toHaveText('');
+    await expect(bulkDismiss).toBeHidden();
+    await expect(page.locator('#my-case-bulk-numbers')).toHaveValue('');
+    await expect(page.locator('#my-case-bulk-numbers')).toBeFocused();
+
+    await page.evaluate(() => {
+      localStorage.setItem('visa-watchlist', JSON.stringify([{ number: '48850812', office: 'new-delhi' }]));
+    });
+    await page.reload();
+    await expect(page.locator('#my-case-watchlist .case-row')).toHaveCount(1);
+    await expect(page.locator('#my-case-watchlist')).toContainText('not checked');
+    await page.locator('#my-case-recheck').click();
+    await expect(page.locator('#my-case-recheck-status')).toHaveText('Checked 1; 1 matched a current file.');
+    await expect(page.locator('#my-case-watchlist .case-status')).toHaveClass(/is-ok/);
+    const recheckDismiss = page.locator('#my-case-recheck-status-dismiss');
+    await expect(recheckDismiss).toBeVisible();
+    await recheckDismiss.click();
+    await expect(page.locator('#my-case-recheck-status')).toHaveText('');
+    await expect(recheckDismiss).toBeHidden();
+    await expect(page.locator('#my-case-watchlist')).toContainText('not checked');
+    await expect(page.locator('#my-case-recheck')).toBeFocused();
+
+    const results = await new AxeBuilder({ page })
+      .include('#case')
+      .include('#saved')
+      .include('#bulk')
+      .include('#office')
+      .withTags(['wcag2aa'])
+      .analyze();
+    expect(results.violations.map((item) => item.id), 'axe').toEqual([]);
   });
 
   test('core pages have no serious or critical axe violations, including the 1G labels', async ({ page }) => {
