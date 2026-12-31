@@ -60,6 +60,21 @@ export const STORED_DECISION_PATTERNS = [
   /^data\/source-artifacts\/index\.json$/,
 ];
 
+/**
+ * Files whose change makes a same-day backup worth rewriting. The other
+ * backed-up files carry run timestamps and cache-busting notes that move on a
+ * repeat read of unchanged data; treating those stamps as a new snapshot made
+ * every duplicate daily scrape publish a timestamp-only data PR.
+ */
+export function isDecisionContentPath(file) {
+  const normalized = String(file || '').replace(/\\/g, '/');
+  return normalized === 'data/visa_decisions.json'
+    || /^data\/embassy-[a-z0-9-]+\.json$/.test(normalized)
+    || normalized === 'data/office-figure-history.json'
+    || normalized === 'data/reports/index.json'
+    || normalized === 'data/source-artifacts/index.json';
+}
+
 function walkFiles(dir) {
   if (!fs.existsSync(dir)) return [];
   const out = [];
@@ -118,9 +133,30 @@ export function pruneBackups({ root = ROOT, today, backupRoot = BACKUP_ROOT, kee
 }
 
 /**
+ * True when an existing same-day backup already holds the current decision
+ * content. Copies must still match the manifest so a missing or corrupt file
+ * forces a fresh backup rather than preserving a broken folder.
+ */
+function sameDecisionContent({ previous, folder, files }) {
+  if (!previous || !Array.isArray(previous.files)) return false;
+  const previousByPath = new Map(previous.files.map((file) => [file && file.path, file]));
+  for (const file of files) {
+    if (!isDecisionContentPath(file.path)) continue;
+    const old = previousByPath.get(file.path);
+    if (!old || old.size !== file.size || old.sha256 !== file.sha256) return false;
+    const target = path.join(folder, ...file.path.split('/'));
+    if (!fs.existsSync(target)) return false;
+    const copied = hashFile(target);
+    if (copied.size !== old.size || copied.sha256 !== old.sha256) return false;
+  }
+  return true;
+}
+
+/**
  * Copy every file in BACKUP_FILES into the dated folder and write the manifest.
- * A same-day run that finds identical files keeps the existing manifest. The
- * copy is verified in place before it is reported as complete.
+ * A same-day run that finds identical decision content keeps the existing
+ * backup and manifest, even when generated timestamps in the other backed-up
+ * files moved. The copy is verified in place before it is reported as complete.
  */
 export function writeBackup({ root = ROOT, date = todayUtc(), backupRoot = BACKUP_ROOT, keepDays = KEEP_DAYS, now = new Date() } = {}) {
   if (!DATE_RE.test(date)) throw new Error(`invalid backup date: ${date}`);
@@ -140,6 +176,20 @@ export function writeBackup({ root = ROOT, date = todayUtc(), backupRoot = BACKU
     previous = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
   } catch {
     // No usable previous manifest: this run creates one.
+  }
+
+  if (previous && previous.date === date && sameDecisionContent({ previous, folder, files })) {
+    const removed = pruneBackups({ root, today: date, backupRoot, keepDays });
+    const keptFiles = previous.files;
+    return {
+      date,
+      folder: path.join(backupRoot, date).replace(/\\/g, '/'),
+      files: keptFiles,
+      bytes: keptFiles.reduce((sum, file) => sum + Number(file.size || 0), 0),
+      manifest: path.join(backupRoot, date, 'manifest.json').replace(/\\/g, '/'),
+      removed,
+      unchanged: true,
+    };
   }
 
   const sameFiles = previous
@@ -176,6 +226,7 @@ export function writeBackup({ root = ROOT, date = todayUtc(), backupRoot = BACKU
     bytes: files.reduce((sum, file) => sum + file.size, 0),
     manifest: path.join(backupRoot, date, 'manifest.json').replace(/\\/g, '/'),
     removed,
+    unchanged: false,
   };
 }
 
@@ -191,7 +242,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.a
       process.exit(2);
     }
     const result = writeBackup({ date: argValue('--date') || todayUtc() });
-    console.log(`Backed up ${result.files.length} stored decision file(s) to ${result.folder}/ (${(result.bytes / 1024 / 1024).toFixed(1)} MiB).`);
+    console.log(`Backed up ${result.files.length} stored decision file(s) to ${result.folder}/ (${(result.bytes / 1024 / 1024).toFixed(1)} MiB)${result.unchanged ? '; decision content unchanged, kept the existing backup' : ''}.`);
     for (const file of result.files) {
       console.log(`  ${file.path} ${file.size} bytes sha256:${file.sha256}`);
     }
