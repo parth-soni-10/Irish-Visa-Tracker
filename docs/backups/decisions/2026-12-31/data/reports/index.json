@@ -591,6 +591,34 @@
     ],
     "abu-dhabi": [
       {
+        "report_date": "2026-12-31",
+        "fetched_at": "2026-12-31T14:57:57.406Z",
+        "decisions": 149,
+        "approved": 96,
+        "refused": 53,
+        "source_file": "https://www.ireland.ie/5519/28.12.2026_to_31.12.2026.pdf",
+        "checksum": "b3506b98644c82a1",
+        "added": 146,
+        "removed": 0,
+        "changed": [
+          {
+            "number": "85337172",
+            "from": "Refused",
+            "to": "Approved"
+          },
+          {
+            "number": "85784202",
+            "from": "Refused",
+            "to": "Approved"
+          },
+          {
+            "number": "85802632",
+            "from": "Refused",
+            "to": "Approved"
+          }
+        ]
+      },
+      {
         "report_date": "2026-12-24",
         "fetched_at": "2026-12-24T08:46:40.193Z",
         "decisions": 213,
@@ -1303,7 +1331,7 @@
     "dublin": [
       {
         "report_date": "2026-12-31",
-        "fetched_at": "2026-12-31T06:46:11.885Z",
+        "fetched_at": "2026-12-31T14:59:48.680Z",
         "decisions": 5572,
         "approved": 3512,
         "refused": 2060,
