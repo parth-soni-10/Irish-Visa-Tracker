@@ -418,6 +418,28 @@ test.describe('keyboard, reflow and interaction latency', () => {
     expect(results.violations.map((item) => item.id), 'axe').toEqual([]);
   });
 
+  test('home share X link is a 44px target on phone layouts (axe and target size)', async ({ page }) => {
+    await page.goto('/');
+    const share = page.locator('nav[data-share-links]');
+    const x = share.locator('a').filter({ hasText: /^X$/ });
+    await expect(x).toBeVisible();
+    // The share-link sizing is in the deferred homepage stylesheet.
+    await page.waitForFunction(() => {
+      const link = [...document.querySelectorAll('nav[data-share-links] a')]
+        .find((item) => item.textContent.trim() === 'X');
+      return link && getComputedStyle(link).minWidth === '44px';
+    });
+    for (const width of [390, 320]) {
+      await page.setViewportSize({ width, height: 844 });
+      const box = await x.boundingBox();
+      expect(box, `share X box at ${width}px`).not.toBeNull();
+      expect(box.width, `share X width at ${width}px`).toBeGreaterThanOrEqual(44);
+      expect(box.height, `share X height at ${width}px`).toBeGreaterThanOrEqual(44);
+    }
+    const results = await new AxeBuilder({ page }).include('nav[data-share-links]').withTags(['wcag2aa']).analyze();
+    expect(results.violations.map((item) => item.id), 'axe').toEqual([]);
+  });
+
   test('core pages have no serious or critical axe violations, including the 1G labels', async ({ page }) => {
     for (const path of ['/', '/visa', '/status', '/help', '/stamp-1g-processing-dates']) {
       await page.goto(path);
