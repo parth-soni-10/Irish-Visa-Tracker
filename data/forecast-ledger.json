@@ -1,26 +1,26 @@
 {
   "model_version": "1.0",
-  "as_of": "2026-12-29",
+  "as_of": "2026-12-31",
   "open": [
     {
       "office": "new-delhi",
       "office_name": "New Delhi",
       "kind": "cumulative",
-      "history_count": 31,
-      "latest_date": "2026-12-29",
-      "latest_decisions": 48088,
+      "history_count": 32,
+      "latest_date": "2026-12-30",
+      "latest_decisions": 48193,
       "date_status": "forecast",
-      "expected_date": "2026-12-30",
+      "expected_date": "2026-12-31",
       "date_basis": {
         "method": "median_gap_between_stored_publications",
         "median_gap_days": 1,
-        "gaps_used": 30
+        "gaps_used": 31
       },
       "date_reason": null,
       "range_status": "forecast",
       "decisions_range": {
-        "low": 48103,
-        "high": 48234,
+        "low": 48208,
+        "high": 48339,
         "unit": "file_total",
         "unit_label": "Next file total",
         "method": "recent_cumulative_increment_range",
@@ -35,8 +35,8 @@
       "range_reason": null,
       "status": "forecast",
       "model_version": "1.0",
-      "issued_after": "2026-12-29",
-      "issued_as_of": "2026-12-29"
+      "issued_after": "2026-12-30",
+      "issued_as_of": "2026-12-31"
     },
     {
       "office": "beijing",
@@ -186,26 +186,65 @@
       "office": "dublin",
       "office_name": "Dublin",
       "kind": "snapshot",
-      "history_count": 6,
-      "latest_date": "2026-12-22",
-      "latest_decisions": 5805,
+      "history_count": 7,
+      "latest_date": "2026-12-31",
+      "latest_decisions": 5572,
       "date_status": "forecast",
-      "expected_date": "2026-12-29",
+      "expected_date": "2027-01-08",
       "date_basis": {
         "method": "median_gap_between_stored_publications",
-        "median_gap_days": 7,
-        "gaps_used": 5
+        "median_gap_days": 8,
+        "gaps_used": 6
       },
       "date_reason": null,
       "range_status": "not_enough_data",
       "decisions_range": null,
       "range_basis": null,
-      "range_reason": "At least 8 dated lists are needed to quote a count range; this series has 6.",
+      "range_reason": "At least 8 dated lists are needed to quote a count range; this series has 7.",
       "status": "partial",
       "model_version": "1.0",
-      "issued_after": "2026-12-22",
-      "issued_as_of": "2026-12-29"
+      "issued_after": "2026-12-31",
+      "issued_as_of": "2026-12-31"
     }
   ],
-  "resolved": []
+  "resolved": [
+    {
+      "office": "new-delhi",
+      "office_name": "New Delhi",
+      "model_version": "1.0",
+      "issued_after": "2026-12-29",
+      "issued_as_of": "2026-12-29",
+      "expected_date": "2026-12-30",
+      "date_status": "forecast",
+      "date_hit": true,
+      "expected_range": {
+        "low": 48103,
+        "high": 48234,
+        "unit": "file_total",
+        "unit_label": "Next file total",
+        "method": "recent_cumulative_increment_range"
+      },
+      "range_status": "forecast",
+      "count_hit": true,
+      "actual_date": "2026-12-30",
+      "actual_decisions": 48193,
+      "actual_week_start": "2026-12-28"
+    },
+    {
+      "office": "dublin",
+      "office_name": "Dublin",
+      "model_version": "1.0",
+      "issued_after": "2026-12-22",
+      "issued_as_of": "2026-12-29",
+      "expected_date": "2026-12-29",
+      "date_status": "forecast",
+      "date_hit": false,
+      "expected_range": null,
+      "range_status": "not_enough_data",
+      "count_hit": null,
+      "actual_date": "2026-12-31",
+      "actual_decisions": 5572,
+      "actual_week_start": "2026-12-28"
+    }
+  ]
 }

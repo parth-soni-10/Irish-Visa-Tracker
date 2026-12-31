@@ -1579,6 +1579,32 @@
       "source_checksum": "44e80b844ab6f158",
       "file": "source-artifacts/new-delhi/20261230T084646Z-1a8202032e7596ce88f16a9035b74fbdebcb3943de59faf8e85583d2e71c170c.ods",
       "first_seen_at": "2026-12-30T08:46:46Z"
+    },
+    {
+      "office": "new-delhi",
+      "sha256": "39b2096ae851acd3de217d0fb180df6242a3454f6af13c5d2a12ba5f3d0674bc",
+      "bytes": 506547,
+      "content_type": "application/vnd.oasis.opendocument.spreadsheet",
+      "url": "https://www.ireland.ie/5518/20261230_NDVO_Visa_Decisions.ods",
+      "fetched_at": "2026-12-31T05:50:46Z",
+      "report_date": "2026-12-30",
+      "source_checksum": "ad1c3c7700513aed",
+      "file": "source-artifacts/new-delhi/20261231T055046Z-39b2096ae851acd3de217d0fb180df6242a3454f6af13c5d2a12ba5f3d0674bc.ods",
+      "first_seen_at": "2026-12-31T05:50:46Z"
+    },
+    {
+      "office": "dublin",
+      "sha256": "25ff6d5a65b754c383cdb5d35ec2927edb900618e667bb67e6707c7d13e18aee",
+      "bytes": 1982365,
+      "content_type": "text/html; charset=utf-8",
+      "url": "https://www.irishimmigration.ie/visa-decisions/",
+      "fetched_at": "2026-12-31T05:52:53.808Z",
+      "report_date": "2026-12-31",
+      "source_checksum": "ebcdb52101a41aca",
+      "parser_version": "scrape-embassies-2026-12-01",
+      "schema_version": 1,
+      "file": "source-artifacts/dublin/20261231T055253Z-25ff6d5a65b754c383cdb5d35ec2927edb900618e667bb67e6707c7d13e18aee.html",
+      "first_seen_at": "2026-12-31T05:52:53.808Z"
     }
   ]
 }

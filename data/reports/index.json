@@ -2,6 +2,18 @@
   "offices": {
     "new-delhi": [
       {
+        "report_date": "2026-12-30",
+        "fetched_at": "2026-12-31T05:50:57.964Z",
+        "decisions": 48193,
+        "approved": 40173,
+        "refused": 8020,
+        "source_file": "https://www.ireland.ie/5518/20261230_NDVO_Visa_Decisions.ods",
+        "checksum": "ad1c3c7700513aed",
+        "added": 105,
+        "removed": 0,
+        "changed": []
+      },
+      {
         "report_date": "2026-12-29",
         "fetched_at": "2026-12-30T08:46:59.618Z",
         "decisions": 48088,
@@ -1289,6 +1301,19 @@
       }
     ],
     "dublin": [
+      {
+        "report_date": "2026-12-31",
+        "fetched_at": "2026-12-31T05:52:53.808Z",
+        "decisions": 5572,
+        "approved": 3512,
+        "refused": 2060,
+        "source_file": "https://www.irishimmigration.ie/visa-decisions/",
+        "checksum": "ebcdb52101a41aca",
+        "added": 278,
+        "removed": 0,
+        "changed": [],
+        "capture_mode": "zenrows"
+      },
       {
         "report_date": "2026-12-22",
         "fetched_at": "2026-12-26T09:45:15.642Z",
