@@ -53,13 +53,24 @@ export function studyPage(data) {
   const closing = Array.isArray(data.meta.closureDates) ? data.meta.closureDates.slice() : [];
   const charts = buildStudyCharts(data);
   const chartPayload = JSON.stringify(charts).replace(/</g, '\\u003c');
-  const dublinBlocked = charts.blocked.find((office) => office.slug === 'dublin') || charts.blocked[0] || null;
-  const blockedChartNote = dublinBlocked
-    ? `${esc(dublinBlocked.name)} uses its last stored snapshot dated ${esc(longDate(dublinBlocked.reportDate))} (${num(dublinBlocked.decisions)} decisions) because its source is blocked with ${esc(dublinBlocked.blockedReason)}.`
+  const blockedOffices = charts.blocked;
+  const joinOfficeNames = (items) => {
+    const names = (items || []).filter(Boolean);
+    if (names.length <= 1) return names[0] || '';
+    return `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}`;
+  };
+  const blockedChartNote = blockedOffices
+    .map((office) => `${esc(office.name)} uses its last stored snapshot dated ${esc(longDate(office.reportDate))} (${num(office.decisions)} decisions) because its source is blocked with ${esc(office.blockedReason)}.`)
+    .join(' ');
+  const blockedCallout = blockedOffices.length
+    ? `<div class="callout study-blocked-note" data-study-blocked>\n        ${blockedOffices.map((office) => `<p><strong>${esc(office.name)}'s source is blocked with ${esc(office.blockedReason)}.</strong> Last stored snapshot dated ${esc(longDate(office.reportDate))}: ${num(office.decisions)} decisions, ${num(office.approved)} approved, ${num(office.refused)} refused (${pct(office.approved, office.decisions)} approval share). It is not plotted over time because its source cannot be read; newer official data may exist.</p>`).join('\n        ')}\n      </div>`
     : '';
-  const blockedCallout = charts.blocked.length
-    ? `<div class="callout study-blocked-note" data-study-blocked>\n        ${charts.blocked.map((office) => `<p><strong>${esc(office.name)}'s source is blocked with ${esc(office.blockedReason)}.</strong> Last stored snapshot dated ${esc(longDate(office.reportDate))}: ${num(office.decisions)} decisions, ${num(office.approved)} approved, ${num(office.refused)} refused (${pct(office.approved, office.decisions)} approval share). It is not plotted over time because its source cannot be read; newer official data may exist.</p>`).join('\n        ')}\n      </div>`
-    : '';
+  const plottedHistoryNames = joinOfficeNames(charts.timeSeries.map((series) => series.name));
+  const historyAriaLabel = `Line chart of decisions in archived official reports over time for ${plottedHistoryNames || 'the tracked offices'}.${blockedOffices.length ? ` ${blockedOffices.map((office) => `${office.name} is not plotted because its source is blocked with ${office.blockedReason}.`).join(' ')}` : ''}`;
+  const historyBlockedNote = blockedOffices
+    .map((office) => `${esc(office.name)} is not plotted because its source is blocked with ${esc(office.blockedReason)}; its last stored values are shown above.`)
+    .join(' ');
+  const decisionsAriaLabel = `Bar chart of decisions in the latest stored official file for all six offices.${blockedOffices.length ? ` ${blockedOffices.map((office) => `${office.name} uses its last stored snapshot dated ${longDate(office.reportDate)}.`).join(' ')}` : ''}`;
   const comparisonRows = charts.offices.map((office) => `<tr data-study-office="${esc(office.slug)}">
           <th scope="row"><a href="${office.route}">${esc(office.name)}</a></th>
           <td>${esc(office.basis)}</td>
@@ -142,7 +153,7 @@ export function studyPage(data) {
       <div class="study-charts">
         <figure class="study-chart-figure">
           <figcaption>Decisions per office — latest stored official file</figcaption>
-          <div class="study-chart-frame"><canvas id="study-chart-decisions" role="img" aria-label="Bar chart of decisions in the latest stored official file for all six offices. ${dublinBlocked ? `Dublin uses its last stored snapshot dated ${esc(longDate(dublinBlocked.reportDate))}.` : ''}">Decisions per office chart. The exact values are in the comparison table above.</canvas></div>
+          <div class="study-chart-frame"><canvas id="study-chart-decisions" role="img" aria-label="${esc(decisionsAriaLabel)}">Decisions per office chart. The exact values are in the comparison table above.</canvas></div>
           <p class="small-note">${blockedChartNote}</p>
         </figure>
         <figure class="study-chart-figure">
@@ -153,12 +164,12 @@ export function studyPage(data) {
         <figure class="study-chart-figure">
           <figcaption>Approval share of published rows by office — not an approval rate</figcaption>
           <div class="study-chart-frame"><canvas id="study-chart-approval-share" role="img" aria-label="Bar chart of approval share of published rows for all six offices. This is not an approval rate.">Approval share by office chart. The exact values are in the comparison table above.</canvas></div>
-          <p class="small-note">${blockedChartNote} Approval share is approved published rows divided by all decided rows in the latest stored file, not the chance that any application will be approved.</p>
+          <p class="small-note">${blockedChartNote ? `${blockedChartNote} ` : ''}Approval share is approved published rows divided by all decided rows in the latest stored file, not the chance that any application will be approved.</p>
         </figure>
         <figure class="study-chart-figure">
           <figcaption>Decisions over time per office — archived official reports (log scale)</figcaption>
-          <div class="study-chart-frame"><canvas id="study-chart-history" role="img" aria-label="Line chart of decisions in archived official reports over time for New Delhi, Beijing, Abu Dhabi, Abuja and Ankara. Dublin is not plotted because its source is blocked with HTTP 403.">Decisions over time per office chart. Each point is an archived official report date.</canvas></div>
-          <p class="small-note">Each point is one archived official report date from the report archive. New Delhi publishes a cumulative file and Beijing publishes cumulative snapshots, so a point is the size of that file or snapshot. Abu Dhabi, Abuja and Ankara publish period reports, so a point is the decisions in that report. ${dublinBlocked ? `${esc(dublinBlocked.name)} is not plotted because its source is blocked with ${esc(dublinBlocked.blockedReason)}; its last stored values are shown above.` : ''} The log scale keeps the wide range of file sizes and period reports readable; read exact values in the table above.</p>
+          <div class="study-chart-frame"><canvas id="study-chart-history" role="img" aria-label="${esc(historyAriaLabel)}">Decisions over time per office chart. Each point is an archived official report date.</canvas></div>
+          <p class="small-note">Each point is one archived official report date from the report archive. New Delhi publishes a cumulative file and Beijing publishes cumulative snapshots, so a point is the size of that file or snapshot. Abu Dhabi, Abuja and Ankara publish period reports, so a point is the decisions in that report. ${historyBlockedNote ? `${historyBlockedNote} ` : ''}The log scale keeps the wide range of file sizes and period reports readable; read exact values in the table above.</p>
         </figure>
       </div>
       <script type="application/json" id="study-chart-data">${chartPayload}</script>
