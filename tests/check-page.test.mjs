@@ -52,6 +52,7 @@ test('a decided number gives one dated answer from the stored files', async () =
   const html = await ask('48850812');
   assert.match(html, new RegExp(`Decided on ${longDate(numberRow.date)}\\.`));
   assert.match(html, new RegExp(`<strong>${numberRow.decision}</strong>`));
+  assert.match(html, /id="check-answer-dismiss" href="\/check#case">Dismiss result<\/a>/);
   assert.doesNotMatch(html, /chance|odds|guarantee/i);
 });
 

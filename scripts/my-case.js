@@ -48,6 +48,13 @@
       .replace(/'/g, '&#39;');
   }
 
+  function setStatusText(id, message) {
+    var status = document.getElementById(id);
+    if (status) status.textContent = message;
+    var dismiss = document.getElementById(id + '-dismiss');
+    if (dismiss) dismiss.hidden = !String(message || '').trim();
+  }
+
   function digits(value) {
     return String(value == null ? '' : value).replace(/\D/g, '');
   }
@@ -114,11 +121,12 @@
     }
     box.innerHTML = list.map(function (item) {
       var key = item.office + '|' + digits(item.number);
-      var result = results && results[key];
-      var state = result === undefined ? 'not checked'
+      var checked = Boolean(results && Object.prototype.hasOwnProperty.call(results, key));
+      var result = checked ? results[key] : undefined;
+      var state = !checked ? 'not checked'
         : result === null ? 'not in the current files'
           : result.decision + ' on ' + formatDate(result.date);
-      var statusClass = result === null ? 'is-pending' : result ? 'is-ok' : '';
+      var statusClass = checked ? (result === null ? 'is-pending' : result ? 'is-ok' : '') : '';
       return '<article class="case-row">' +
         '<div><strong>' + esc(item.number) + '</strong>' +
         (item.nickname ? ' <span class="case-nick">' + esc(item.nickname) + '</span>' : '') + '</div>' +
@@ -150,28 +158,33 @@
     }).join('');
   }
 
+  var recheckRun = 0;
+
   function recheckAll() {
     var button = document.getElementById('my-case-recheck');
-    var status = document.getElementById('my-case-recheck-status');
     var list = watchRows(read(WATCH_KEY, []));
     if (!list.length) {
-      if (status) status.textContent = 'Save an application first.';
+      recheckRun += 1;
+      if (button) button.disabled = false;
+      setStatusText('my-case-recheck-status', 'Save an application first.');
       return;
     }
+    var run = ++recheckRun;
     if (button) button.disabled = true;
-    if (status) status.textContent = 'Checking ' + list.length + ' saved application' + (list.length === 1 ? '' : 's') + '\u2026';
+    setStatusText('my-case-recheck-status', 'Checking ' + list.length + ' saved application' + (list.length === 1 ? '' : 's') + '\u2026');
     var results = {};
     Promise.all(list.map(function (item) {
       return lookup(item.number, item.office).then(function (result) {
         results[item.office + '|' + digits(item.number)] = result;
       });
     })).then(function () {
+      if (run !== recheckRun) return;
       renderWatchlist(results);
       renderTimeline(results);
       var found = Object.keys(results).filter(function (key) { return results[key]; }).length;
-      if (status) status.textContent = 'Checked ' + list.length + '; ' + found + ' matched a current file.';
+      setStatusText('my-case-recheck-status', 'Checked ' + list.length + '; ' + found + ' matched a current file.');
     }).finally(function () {
-      if (button) button.disabled = false;
+      if (run === recheckRun && button) button.disabled = false;
     });
   }
 
@@ -219,10 +232,9 @@
       if (Date.now() < ignoreSubmitUntil) return;
       var query = document.getElementById('my-case-saved-query');
       var office = document.getElementById('my-case-saved-office');
-      var status = document.getElementById('my-case-saved-status');
       var value = (query && query.value || '').trim();
       if (!value) {
-        if (status) status.textContent = 'Enter a number or term.';
+        setStatusText('my-case-saved-status', 'Enter a number or term.');
         return;
       }
       var saved = read(SAVED_KEY, []);
@@ -231,7 +243,7 @@
       saved.unshift({ query: value, office: office.value });
       write(SAVED_KEY, saved.slice(0, 10));
       ignoreSubmitUntil = Date.now() + 400;
-      if (status) status.textContent = 'Saved on this device.';
+      setStatusText('my-case-saved-status', 'Saved on this device.');
       if (query) query.value = '';
       renderSaved();
     });
@@ -247,19 +259,25 @@
         saved.splice(index, 1);
         write(SAVED_KEY, saved);
         renderSaved();
-        var status = document.getElementById('my-case-saved-status');
         var label = removed && removed.query ? String(removed.query) : '';
         var remaining = list.querySelectorAll('[data-remove]');
-        if (status) {
-          status.textContent = (label ? 'Removed saved search ' + label + '.' : 'Removed saved search.')
-            + (remaining.length ? '' : ' No saved searches left.');
-        }
+        setStatusText('my-case-saved-status',
+          (label ? 'Removed saved search ' + label + '.' : 'Removed saved search.')
+            + (remaining.length ? '' : ' No saved searches left.'));
         // Keep keyboard focus in the list after the row is rebuilt; when the
         // last saved search goes, move to the field that adds a new one.
         var next = remaining[Math.min(index, remaining.length - 1)];
         var queryField = document.getElementById('my-case-saved-query');
         if (next && typeof next.focus === 'function') next.focus();
         else if (queryField && typeof queryField.focus === 'function') queryField.focus();
+      });
+    }
+    var savedDismiss = document.getElementById('my-case-saved-status-dismiss');
+    if (savedDismiss) {
+      savedDismiss.addEventListener('click', function () {
+        setStatusText('my-case-saved-status', '');
+        var queryField = document.getElementById('my-case-saved-query');
+        if (queryField && typeof queryField.focus === 'function') queryField.focus();
       });
     }
   }
@@ -283,26 +301,36 @@
   function wireBulk() {
     var form = document.getElementById('my-case-bulk-form');
     if (!form) return;
+    var field = document.getElementById('my-case-bulk-numbers');
+    var dismiss = document.getElementById('my-case-bulk-status-dismiss');
+    var bulkRun = 0;
+    function resetBulk() {
+      bulkRun += 1;
+      form.reset();
+      renderBulk([]);
+      setStatusText('my-case-bulk-status', '');
+      if (field && typeof field.focus === 'function') field.focus();
+    }
     form.addEventListener('submit', function (event) {
       event.preventDefault();
-      var field = document.getElementById('my-case-bulk-numbers');
-      var status = document.getElementById('my-case-bulk-status');
       var numbers = String(field && field.value || '')
         .split(/[\s,;]+/)
         .map(function (value) { return value.trim(); })
         .filter(Boolean)
         .filter(function (value, index, all) { return all.indexOf(value) === index; })
         .slice(0, MAX_BULK);
+      var run = ++bulkRun;
       if (!numbers.length) {
-        if (status) status.textContent = 'Paste at least one number.';
+        setStatusText('my-case-bulk-status', 'Paste at least one number.');
         return;
       }
-      if (status) status.textContent = 'Checking ' + numbers.length + ' number' + (numbers.length === 1 ? '' : 's') + '\u2026';
+      setStatusText('my-case-bulk-status', 'Checking ' + numbers.length + ' number' + (numbers.length === 1 ? '' : 's') + '\u2026');
       Promise.all(numbers.map(function (number) {
         return lookup(number, 'all').then(function (result) {
           return { number: number, result: result };
         });
       })).then(function (results) {
+        if (run !== bulkRun) return;
         renderBulk(results);
         var found = results.filter(function (entry) { return entry.result; }).length;
         var message = 'Checked ' + numbers.length + '; ' + found + ' matched.';
@@ -325,24 +353,30 @@
           renderWatchlist(null);
           message += ' Saved ' + added + ' new application' + (added === 1 ? '' : 's') + '.';
         }
-        if (status) status.textContent = message;
+        setStatusText('my-case-bulk-status', message);
       });
     });
+    if (dismiss) dismiss.addEventListener('click', resetBulk);
   }
 
   function wireAppeal() {
     var form = document.getElementById('my-case-appeal-form');
     if (!form) return;
     var dateField = document.getElementById('my-case-appeal-date');
+    var output = document.getElementById('my-case-appeal-result');
+    var dismiss = document.getElementById('my-case-appeal-result-dismiss');
     var today = new Date().toISOString().slice(0, 10);
     if (dateField) dateField.max = today;
+    function showResult() {
+      if (dismiss) dismiss.hidden = false;
+    }
     form.addEventListener('submit', function (event) {
       event.preventDefault();
-      var output = document.getElementById('my-case-appeal-result');
       var days = Number(document.getElementById('my-case-appeal-days').value);
       var decision = dateField ? dateField.value : '';
       if (!/^\d{4}-\d{2}-\d{2}$/.test(decision) || !Number.isFinite(days) || days < 1) {
         if (output) output.textContent = 'Enter the decision date and the number of days from your letter.';
+        showResult();
         return;
       }
       var start = new Date(decision + 'T00:00:00Z');
@@ -356,7 +390,16 @@
         output.innerHTML = 'Deadline: <strong>' + esc(formatDate(deadline.toISOString().slice(0, 10))) +
           '</strong> (' + esc(String(days)) + ' days after the decision) &middot; ' + esc(label) + '.';
       }
+      showResult();
     });
+    if (dismiss) {
+      dismiss.addEventListener('click', function () {
+        form.reset();
+        if (output) { output.textContent = ''; output.innerHTML = ''; }
+        dismiss.hidden = true;
+        if (dateField && typeof dateField.focus === 'function') dateField.focus();
+      });
+    }
   }
 
   function start() {
@@ -369,6 +412,17 @@
     wireAppeal();
     var button = document.getElementById('my-case-recheck');
     if (button) button.addEventListener('click', recheckAll);
+    var recheckDismiss = document.getElementById('my-case-recheck-status-dismiss');
+    if (recheckDismiss) {
+      recheckDismiss.addEventListener('click', function () {
+        recheckRun += 1;
+        if (button) button.disabled = false;
+        setStatusText('my-case-recheck-status', '');
+        renderWatchlist(null);
+        renderTimeline(null);
+        if (button && typeof button.focus === 'function') button.focus();
+      });
+    }
   }
 
   if (document.readyState === 'loading') {

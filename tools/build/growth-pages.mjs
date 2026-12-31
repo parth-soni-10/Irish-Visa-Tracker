@@ -868,6 +868,7 @@ function findMyOfficePage(data) {
       <div class="est-submit"><button class="btn" type="submit">Show likely office</button></div>
     </form>
     <div id="office-finder-result" class="small-note" role="status" aria-live="polite"></div>
+    <p class="result-actions"><button type="button" class="btn secondary result-dismiss" id="office-finder-result-dismiss" hidden>Dismiss result</button></p>
 
     <section>
       <h2>Likely office by country</h2>

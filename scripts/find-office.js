@@ -97,18 +97,26 @@
     var form = document.getElementById('office-finder');
     var out = document.getElementById('office-finder-result');
     if (!form || !out) return;
+    var dismiss = document.getElementById('office-finder-result-dismiss');
+    var finderRun = 0;
+    function showMessage(text) {
+      out.textContent = text;
+      if (dismiss) dismiss.hidden = false;
+    }
     form.addEventListener('submit', function (event) {
       event.preventDefault();
+      var run = ++finderRun;
       var country = form.elements.country.value;
       var category = form.elements.category.value;
       var applied = form.elements.applied.value;
       if (!country || !category) {
-        out.textContent = 'Choose a country and a visa category first.';
+        showMessage('Choose a country and a visa category first.');
         return;
       }
       var slug = COUNTRY_OFFICE[country] || '';
-      out.textContent = 'Checking the public office metadata…';
+      showMessage('Checking the public office metadata…');
       loadData().then(function (payloads) {
+        if (run !== finderRun) return;
         var manifest = payloads[0] || {};
         var freshness = payloads[1] || {};
         var offices = {};
@@ -147,10 +155,22 @@
           ' &middot; <a href="https://www.irishimmigration.ie/visa-offices/" rel="noopener">ISD visa offices</a>' +
           ' &middot; <a href="/visa-processing-times">Processing times</a></p></div>';
         out.innerHTML = html;
+        if (dismiss) dismiss.hidden = false;
       }).catch(function () {
-        out.textContent = 'The public office metadata could not be loaded. Open the office page or check Data status.';
+        if (run !== finderRun) return;
+        showMessage('The public office metadata could not be loaded. Open the office page or check Data status.');
       });
     });
+    if (dismiss) {
+      dismiss.addEventListener('click', function () {
+        finderRun += 1;
+        out.textContent = '';
+        out.innerHTML = '';
+        dismiss.hidden = true;
+        form.reset();
+        if (form.elements.country && typeof form.elements.country.focus === 'function') form.elements.country.focus();
+      });
+    }
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
   else init();

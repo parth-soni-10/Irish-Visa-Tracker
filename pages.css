@@ -2149,6 +2149,8 @@ html[data-theme="dark"] .model-card .model-gate { color: var(--c232); }
   cursor: pointer;
 }
 .case-callout { margin-top: var(--s16); font-size: var(--t32); }
+.result-actions { margin: var(--s14) 0 0; }
+.result-actions .btn { min-height: 44px; }
 /* A table copied out of the page still carries its source and citation. */
 .table-cite { margin: var(--s60) 0 0; color: var(--ink-soft); font-size: var(--t27); line-height: 1.5; overflow-wrap: anywhere; }
 
