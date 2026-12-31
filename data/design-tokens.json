@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-31T13:37:36.466Z",
+  "generated_at": "2026-12-31T14:31:14.451Z",
   "files": [
     {
       "file": "pages.css",
@@ -13,8 +13,8 @@
     },
     {
       "file": "styles/blueprint.css",
-      "definitions": 129,
-      "unique": 75
+      "definitions": 136,
+      "unique": 77
     },
     {
       "file": "styles/index.css",
@@ -27,7 +27,7 @@
       "unique": 0
     }
   ],
-  "total": 95,
+  "total": 97,
   "tokens": {
     "--ac-accent": [
       {
@@ -615,6 +615,20 @@
         "value": "var(--c25)"
       }
     ],
+    "--f": [
+      {
+        "file": "styles/blueprint.css",
+        "value": "var(--t25)"
+      },
+      {
+        "file": "styles/blueprint.css",
+        "value": "var(--t23)"
+      },
+      {
+        "file": "styles/blueprint.css",
+        "value": "var(--t23)"
+      }
+    ],
     "--green": [
       {
         "file": "pages.css",
@@ -1005,6 +1019,24 @@
       {
         "file": "styles/blueprint.css",
         "value": "var(--bp-muted)"
+      }
+    ],
+    "--p": [
+      {
+        "file": "styles/blueprint.css",
+        "value": "var(--s44)"
+      },
+      {
+        "file": "styles/blueprint.css",
+        "value": "var(--s44)"
+      },
+      {
+        "file": "styles/blueprint.css",
+        "value": "var(--s44)"
+      },
+      {
+        "file": "styles/blueprint.css",
+        "value": "var(--s33)"
       }
     ],
     "--r-container": [

@@ -279,28 +279,12 @@ time,
   z-index: 50;
   width: 100%;
   max-width: none;
-  margin-right: 0;
-  margin-left: 0;
   border-bottom: var(--b2) solid var(--bp-cover-rule);
   background: var(--bp-cover);
   color: var(--bp-cover-ink);
   font-family: var(--bp-font-body);
 }
 .mobile-quicknav { display: none; }
-.sitebar-inner {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  grid-template-areas:
-    'brand mobile'
-    'nav nav';
-  align-items: center;
-  width: 100%;
-  max-width: none;
-  min-height: 0;
-  margin: 0;
-  padding: var(--s16) var(--bp-cpad) 0;
-  gap: 0 var(--s21);
-}
 .sitebar .brand,
 .sitebar-footer .brand {
   display: inline-flex;
@@ -315,9 +299,6 @@ time,
   text-decoration: none;
   white-space: nowrap;
 }
-.sitebar .brand {
-  grid-area: brand;
-}
 .sitebar .brand:hover,
 .sitebar-footer .brand:hover {
   color: var(--bp-cover-ink);
@@ -329,18 +310,6 @@ time,
   flex: 0 0 auto;
   border-radius: var(--r12);
   box-shadow: var(--e3);
-}
-.sitebar-nav {
-  grid-area: nav;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: stretch;
-  justify-content: flex-start;
-  width: 100%;
-  margin: var(--s14) 0 0;
-  padding: 0;
-  gap: 0;
-  border-top: var(--b2) solid var(--bp-cover-rule);
 }
 .sitebar-nav > a,
 .sitebar-more > summary,
@@ -393,26 +362,7 @@ time,
 .sitebar-more,
 .sitebar-prefs {
   position: relative;
-}
-.sitebar-mobile {
-  grid-area: mobile;
-  justify-self: end;
-}
-.sitebar-mobile > summary {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 38px;
-  padding: var(--s60) var(--s15);
-  border: var(--b2) solid var(--bp-cover-rule-2);
-  border-radius: 0;
-  background: transparent;
-  color: var(--bp-cover-ink);
-  font: 500 var(--t27)/1.2 var(--bp-font-body);
-  list-style: none;
-}
-.sitebar-mobile > summary::-webkit-details-marker {
-  display: none;
+  flex: none;
 }
 .sitebar-mobile-title {
   margin: var(--s14) var(--s14) var(--s44);
@@ -521,19 +471,8 @@ time,
 }
 
 @media (max-width: 960px) {
-  .sitebar-inner {
-    display: flex;
-    align-items: center;
-    min-height: 60px;
-    padding: var(--s62) var(--bp-gutter);
-    gap: var(--s21);
-  }
   .sitebar-nav {
     display: none;
-  }
-  .sitebar-mobile {
-    display: block;
-    margin-left: auto;
   }
   .sitebar .brand {
     font-size: var(--t29);
@@ -552,9 +491,6 @@ time,
   .sitebar .brand img {
     width: 20px;
     height: 20px;
-  }
-  .sitebar-inner {
-    padding-inline: 18px;
   }
 }
 @media (max-width: 760px) {
@@ -4862,28 +4798,36 @@ body #visa-dash .site-freshness {
 }
 .sitebar-date time { color: var(--bp-cover-ink); font-weight: 600; }
 .sitebar-date-label { opacity: 0.75; }
-.sitebar-nav {
-  display: flex;
-  flex-wrap: nowrap;
-  width: auto;
-  margin: 0 0 0 auto;
-  padding: 0;
-  gap: 0;
-  border-top: 0;
-}
-/* The desktop nav row is nowrap and sits between the brand and the date, so
-   between 961px and 1119px it had less room than its links need: at 961px
-   the row was 732px wide inside a 586px box and the last links were clipped.
-   The clamped padding and type tighten only as the viewport narrows (5px and
-   11px at 961px, back to 11px and 12px on a wide desktop). The clamp also
-   keeps the inline first-paint CSS under the office-page size budget, which
-   a separate media query rule would not. */
+.sitebar-nav { flex: none; gap: 0; }
 .sitebar-nav > a,
 .sitebar-more > summary,
 .sitebar-prefs > summary {
   min-height: 44px;
-  padding: var(--s14) clamp(var(--s49), 2.3vw - var(--s22), var(--s15));
-  font-size: clamp(var(--t25), 0.31vw + var(--t86), var(--t27));
+  padding: var(--s14) var(--p, clamp(var(--s49), 2.3vw - var(--s22), var(--s56)));
+  font-size: var(--f, clamp(var(--t25), 0.31vw + var(--t86), var(--t27)));
+  white-space: nowrap;
+}
+/* Keep every desktop nav label on one line and size the row to fit all of
+   them. The tighter steps use the existing spacing/type tokens. */
+@media (min-width: 1181px) and (max-width: 1238px) {
+  .sitebar-inner { --p: var(--s44); }
+}
+@media (min-width: 1120px) and (max-width: 1180px) {
+  .sitebar-inner { --p: var(--s44); --f: var(--t25); gap: var(--s60); }
+}
+@media (min-width: 1001px) and (max-width: 1119px) {
+  .sitebar-inner { --p: var(--s44); --f: var(--t23); gap: var(--s44); }
+  .sitebar .brand { font-size: var(--t27); }
+  .sitebar-date { font-size: var(--t25); gap: var(--s44); }
+}
+@media (min-width: 1001px) and (max-width: 1024px) {
+  .sitebar-inner { gap: var(--s33); }
+  .sitebar .brand { font-size: var(--t25); }
+}
+@media (min-width: 961px) and (max-width: 1000px) {
+  .sitebar-inner { --p: var(--s33); --f: var(--t23); gap: var(--s33); }
+  .sitebar .brand { font-size: var(--t25); }
+  .sitebar-date { font-size: var(--t25); gap: var(--s44); }
 }
 .sitebar-menu { display: none; position: relative; margin-left: 0; }
 .sitebar-menu > summary {
