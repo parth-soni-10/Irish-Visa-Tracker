@@ -505,6 +505,70 @@ test('a failed alert claim rolls back so the next run retries the decision', asy
   assert.equal(db.raw.prepare("SELECT last_alert_sent FROM telegram_subscriptions WHERE chat_id = '1000010'").get().last_alert_sent, decisionDate);
 });
 
+test('the first official-file broadcast seeds history without posting old lists', async () => {
+  const db = await freshDb();
+  const reportsDoc = {
+    offices: {
+      'new-delhi': [
+        {
+          report_date: '2026-11-16',
+          fetched_at: '2026-11-16T10:00:00.000Z',
+          decisions: 10,
+          approved: 8,
+          refused: 2,
+          source_file: 'https://www.ireland.ie/5424/20261116_NDVO_Visa_Decisions.ods',
+          checksum: 'old-checksum'
+        },
+        {
+          report_date: '2026-11-17',
+          fetched_at: '2026-11-17T10:00:00.000Z',
+          decisions: 12,
+          approved: 10,
+          refused: 2,
+          source_file: 'https://www.ireland.ie/5424/20261117_NDVO_Visa_Decisions.ods',
+          checksum: 'new-checksum'
+        }
+      ]
+    }
+  };
+  const manifest = { offices: [{ slug: 'new-delhi', name: 'New Delhi' }] };
+  const env = {
+    DB: db,
+    ASSETS: jsonAssets({
+      '/data/reports/index.json': reportsDoc,
+      '/data/data_manifest.json': manifest
+    }),
+    TELEGRAM_BOT_TOKEN: '123:abc',
+    TELEGRAM_CHANNEL_ID: '-1001234567890',
+    ALERTS_CRON_SECRET: CRON
+  };
+  const sent = [];
+  await withFetch(async (url, options) => {
+    if (!hostIs(url, 'api.telegram.org')) return new Response('not found', { status: 404 });
+    sent.push(JSON.parse(options.body));
+    return new Response(JSON.stringify({ ok: true, result: { message_id: sent.length } }), { status: 200 });
+  }, async () => {
+    const request = () => new Request('https://tracker.test/api/telegram/broadcast', {
+      method: 'POST',
+      headers: { 'X-Cron-Secret': CRON }
+    });
+    const first = await handleTelegramBroadcast(request(), env);
+    assert.equal(first.status, 200);
+    const firstBody = await first.json();
+    assert.equal(firstBody.seeded, 2);
+    assert.equal(firstBody.sent, 0);
+    assert.equal(sent.length, 0, 'the first run marks existing history and posts nothing');
+    assert.equal(db.raw.prepare('SELECT COUNT(*) AS n FROM telegram_official_announcements').get().n, 2);
+
+    const second = await handleTelegramBroadcast(request(), env);
+    assert.equal(second.status, 200);
+    const secondBody = await second.json();
+    assert.equal(secondBody.seeded, 0);
+    assert.equal(secondBody.sent, 0);
+    assert.equal(sent.length, 0, 'a later run with no new file posts nothing');
+  });
+});
+
 test('two concurrent official-file broadcasts post one channel message', async () => {
   const db = await freshDb();
   const reportsDoc = {
