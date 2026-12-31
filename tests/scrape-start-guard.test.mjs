@@ -116,6 +116,28 @@ test('a run in the 06:30-07:00 window passes and an earlier or later run does no
   }
 });
 
+test('a delayed guard accepts a delayed scrape that started before it ran', () => {
+  const delayed = evaluateScrapeStart({
+    now: Date.parse('2026-12-23T14:45:24Z'),
+    runs: [{ createdAt: '2026-12-23T14:38:04Z', event: 'schedule', url: 'https://example.test/run/2' }],
+  });
+  assert.equal(delayed.ok, true);
+  assert.equal(delayed.started.url, 'https://example.test/run/2');
+
+  const afterGuard = evaluateScrapeStart({
+    now: Date.parse('2026-12-23T14:45:24Z'),
+    runs: [{ createdAt: '2026-12-23T14:50:00Z', event: 'schedule' }],
+  });
+  assert.equal(afterGuard.ok, false, 'a run after the guard check does not count');
+  assert.match(afterGuard.message, /guard checked at 14:45 UTC/);
+
+  const beforeWindow = evaluateScrapeStart({
+    now: Date.parse('2026-12-23T14:45:24Z'),
+    runs: [{ createdAt: '2026-12-23T06:29:59Z', event: 'schedule' }],
+  });
+  assert.equal(beforeWindow.ok, false, 'a run before the 06:30 window does not count');
+});
+
 test('a miss opens one issue and repeated misses do not comment again', () => {
   const miss = runGuard({ now: '2026-12-23T07:00:00Z' });
   assert.equal(miss.status, 1);
@@ -138,6 +160,19 @@ test('a weekday morning start closes the open guard issue once', () => {
   const recovered = runGuard({
     now: '2026-12-24T07:00:00Z',
     runs: [{ createdAt: '2026-12-24T06:35:02Z', event: 'schedule', url: 'https://example.test/run/9' }],
+    issues: [{ number: 7, title: ISSUE_TITLE }],
+  });
+  assert.equal(recovered.status, 0);
+  assert.match(recovered.stdout, /Closed issue #7 after recovery/);
+  assert.match(recovered.log, /issue comment 7 --repo example\/test/);
+  assert.match(recovered.log, /issue close 7 --repo example\/test/);
+  assert.doesNotMatch(recovered.log, /issue create/);
+});
+
+test('a delayed guard closes the open issue when the delayed scrape started first', () => {
+  const recovered = runGuard({
+    now: '2026-12-24T14:45:24Z',
+    runs: [{ createdAt: '2026-12-24T14:38:04Z', event: 'schedule', url: 'https://example.test/run/9' }],
     issues: [{ number: 7, title: ISSUE_TITLE }],
   });
   assert.equal(recovered.status, 0);
@@ -171,5 +206,6 @@ test('the guard issue body names the missed date and window', () => {
   assert.match(body, /No Scrape Visa Decisions workflow run started between 06:30 and 07:00 UTC on 2026-12-23/);
   assert.match(body, /Checked at: 2026-12-23 07:00 UTC/);
   assert.match(body, /2026-12-22T15:34:32Z schedule success https:\/\/example\.test\/run\/1/);
+  assert.match(body, /accepts a scrape run created from 06:30 UTC until this guard actually ran/);
   assert.match(body, /stays open while the guard fails/);
 });
