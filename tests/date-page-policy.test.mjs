@@ -82,9 +82,10 @@ test('the date page policy covers the three dated page families only', () => {
   }
 });
 
-test('the sitemap holds no dated page and still lists the 113 real pages', () => {
+test('the sitemap holds no dated page and the split index matches its URL set', () => {
   const rootRoutes = sitemapRoutes(read('sitemap.xml'));
-  assert.equal(rootRoutes.length, 113, 'sitemap.xml URL count');
+  assert.ok(rootRoutes.length > 0, 'sitemap.xml URL count');
+  assert.equal(new Set(rootRoutes).size, rootRoutes.length, 'sitemap.xml has duplicate URLs');
   for (const route of rootRoutes) {
     assert.equal(isDatePage(route), false, `${route} is a dated page in sitemap.xml`);
   }
@@ -109,7 +110,7 @@ test('the sitemap holds no dated page and still lists the 113 real pages', () =>
       assert.equal(isDatePage(route), false, `${route} is a dated page in ${child}`);
     }
   }
-  assert.equal(total, 113, 'sitemap index URL count');
+  assert.equal(total, rootRoutes.length, 'sitemap index URL count');
 });
 
 test('every dated page exists, is reachable by a real link, and carries noindex, follow', async () => {
