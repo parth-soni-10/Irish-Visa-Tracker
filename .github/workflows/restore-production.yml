@@ -1,0 +1,52 @@
+name: Restore production to main (temporary)
+
+on:
+  pull_request:
+    types: [opened]
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out repo
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up Node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: package-lock.json
+
+      - name: Install dependencies
+        run: npm ci --ignore-scripts
+
+      - name: Build main and deploy to production
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID || vars.CLOUDFLARE_ACCOUNT_ID }}
+          SITE_ORIGIN: ${{ vars.APP_BASE_URL || 'https://irishvisaupdatetracker.pages.dev' }}
+        run: |
+          set -euo pipefail
+          git fetch origin main
+          git checkout --detach origin/main
+          MAIN_SHA=$(git rev-parse origin/main)
+          rm -f channel.html status.json freshness.json post.json post-response.json counts-message.txt broadcast-dry.json
+          GITHUB_SHA="$MAIN_SHA" npm run build
+          npx --no-install wrangler pages deploy .pages-dist \
+            --project-name=irishvisaupdatetracker \
+            --branch=main \
+            --commit-dirty=true
+          echo "waiting for main deployment $MAIN_SHA"
+          for i in $(seq 1 40); do
+            commit=$(curl -sS "https://irishvisaupdatetracker.pages.dev/build-info.json" | jq -r '.commit // empty' || true)
+            echo "build-info commit: $commit"
+            if [ "$commit" = "$MAIN_SHA" ]; then exit 0; fi
+            sleep 3
+          done
+          echo "main deployment did not become current in time"
+          exit 1
