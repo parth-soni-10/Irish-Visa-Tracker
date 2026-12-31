@@ -121,6 +121,11 @@ test('check answer links have a 44px target on phone layouts', () => {
   assert.match(pages, /@media \(max-width: 760px\) \{[\s\S]*?\.answer-links > a,[\s\S]*?min-height: 44px;/);
 });
 
+test('the header menu summary is a 44px target at 320px', () => {
+  const css = read('styles/blueprint.css');
+  assert.match(css, /\.sitebar-menu > summary \{[\s\S]*?min-height: 44px;[\s\S]*?min-width: 44px;/);
+});
+
 test('office pages keep the search and chips above a long list', () => {
   assert.ok(fs.existsSync(DIST), 'run npm run build first');
   const page = readDist('new-delhi-visa-decisions.html');

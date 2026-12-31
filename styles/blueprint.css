@@ -4877,8 +4877,10 @@ body #visa-dash .site-freshness {
 .sitebar-menu > summary {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: var(--s60);
   min-height: 44px;
+  min-width: 44px;
   padding: var(--s60) var(--s14);
   border: var(--b2) solid var(--bp-cover-rule-2);
   background: transparent;
