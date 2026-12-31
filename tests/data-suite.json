@@ -5,6 +5,8 @@
     "check-data-publish.test.mjs",
     "cohort-analysis.test.mjs",
     "country-pages.test.mjs",
+    "d1-readonly-guard.test.mjs",
+    "d1-restore-drill.test.mjs",
     "daily-recent.test.mjs",
     "data-publish.test.mjs",
     "data-science.test.mjs",

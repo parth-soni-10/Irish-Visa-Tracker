@@ -1,27 +1,17 @@
 #!/usr/bin/env node
 /**
- * Safe D1 recovery preflight and Time Travel plan.
+ * Read-only D1 production checks: bookmark, row counts and schema.
  *
- * Time Travel restores a database **in place**; a bookmark belongs to one
- * database and cannot be applied to another. So the safe drill has two parts:
- *
- *   1. Read-only preflight (default): current bookmark, the bookmark nearest a
- *      timestamp, and row counts. Nothing is changed.
- *   2. An explicit in-place restore, only with --restore --allow-in-place and a
- *      database id that is not the production id from wrangler.toml.
- *
- * A non-production clone is produced with `wrangler d1 export` + a scratch
- * database (see --plan); that is the drill to run before any real restore.
+ * This tool never writes to D1. It does not create a scratch database and it
+ * does not import an export into one. The remote scratch restore drill was
+ * removed after the 2026-12-31 restore drills used up the daily D1 write
+ * limit. Keep this file read-only.
  *
  *   CLOUDFLARE_API_TOKEN=... CLOUDFLARE_ACCOUNT_ID=... node tools/qa/d1-restore-drill.mjs
  *   node tools/qa/d1-restore-drill.mjs --timestamp=2026-12-04T00:00:00Z --counts
  *   node tools/qa/d1-restore-drill.mjs --schema
- *   node tools/qa/d1-restore-drill.mjs --restore --allow-in-place \
- *     --database=<scratch-uuid> --bookmark=<bookmark>
  *
- * Token permissions: Account -> D1 -> Read (preflight); Edit only for --restore.
- * Never point --restore at production without a maintenance window and a
- * recorded previous_bookmark for roll-forward.
+ * Token permissions: Account -> D1 -> Read. Every query is a SELECT.
  */
 
 import fs from 'node:fs';
@@ -72,9 +62,9 @@ export function timeTravelUrl({ account = ACCOUNT, database, action = 'bookmark'
     + queryString(params);
 }
 
-async function request(url, { method = 'GET', fetchImpl = fetch } = {}) {
-  const response = await fetchImpl(url, {
-    method,
+export async function getBookmark({ database, account = ACCOUNT, timestamp = '', fetchImpl = fetch } = {}) {
+  const response = await fetchImpl(timeTravelUrl({ account, database, action: 'bookmark', params: { timestamp } }), {
+    method: 'GET',
     headers: {
       Authorization: `Bearer ${TOKEN}`,
       'Content-Type': 'application/json',
@@ -83,21 +73,9 @@ async function request(url, { method = 'GET', fetchImpl = fetch } = {}) {
   const body = await response.json().catch(() => ({}));
   if (!response.ok || !body.success) {
     const detail = (body.errors || []).map((error) => error.message).filter(Boolean).join('; ');
-    throw new Error(`D1 API ${method} failed (HTTP ${response.status})${detail ? ': ' + detail : ''}`);
+    throw new Error(`D1 API GET failed (HTTP ${response.status})${detail ? ': ' + detail : ''}`);
   }
   return body.result || {};
-}
-
-export async function getBookmark({ database, account = ACCOUNT, timestamp = '', fetchImpl = fetch } = {}) {
-  return request(timeTravelUrl({ account, database, action: 'bookmark', params: { timestamp } }), { fetchImpl });
-}
-
-export async function restoreToBookmark({ database, account = ACCOUNT, bookmark = '', timestamp = '', fetchImpl = fetch } = {}) {
-  if (!bookmark && !timestamp) throw new Error('a bookmark or timestamp is required');
-  return request(timeTravelUrl({ account, database, action: 'restore', params: { bookmark, timestamp } }), {
-    method: 'POST',
-    fetchImpl,
-  });
 }
 
 export async function tableCounts({ database, account = ACCOUNT, fetchImpl = fetch } = {}) {
@@ -118,16 +96,6 @@ export async function tableCounts({ database, account = ACCOUNT, fetchImpl = fet
     }
   }
   return counts;
-}
-
-export function clonePlan(databaseId, { timestamp = '2026-12-04T00:00:00Z', output = 'd1-drill.sql' } = {}) {
-  return [
-    `npx wrangler d1 time-travel info irish-visa-tracker-submissions --timestamp="${timestamp || '2026-12-04T00:00:00Z'}"`,
-    `npx wrangler d1 export "${databaseId}" --remote --output="${output}"`,
-    'npx wrangler d1 create irish-visa-tracker-drill',
-    `npx wrangler d1 execute irish-visa-tracker-drill --remote --file="${output}"`,
-    'node tools/qa/d1-restore-drill.mjs --database=<drill-uuid> --counts',
-  ];
 }
 
 // Production keeps one historical ledger row that the current schema file no
@@ -259,18 +227,21 @@ function flag(name) {
   return flagValue(process.argv.slice(2), name);
 }
 
+const ALLOWED_FLAGS = new Set(['--database', '--timestamp', '--counts', '--schema']);
+
 async function main() {
+  for (const arg of process.argv.slice(2)) {
+    if (!arg.startsWith('--')) continue;
+    const name = arg.split('=')[0];
+    if (!ALLOWED_FLAGS.has(name)) {
+      return fail(`Unknown option ${name}. This check is read-only.`);
+    }
+  }
+
   const production = productionDatabaseId();
   const database = flag('--database') || production;
 
-  // A plan is pure text: no credential is needed to print it.
-  if (process.argv.includes('--plan')) {
-    const timestamp = flag('--timestamp') || undefined;
-    console.log(JSON.stringify({ plan: clonePlan(database || '<database-uuid>', { timestamp }) }, null, 2));
-    return;
-  }
-
-  if (!TOKEN) return fail('CLOUDFLARE_API_TOKEN is not configured; the drill cannot read D1.');
+  if (!TOKEN) return fail('CLOUDFLARE_API_TOKEN is not configured; the check cannot read D1.');
   if (!ACCOUNT) return fail('CLOUDFLARE_ACCOUNT_ID is not configured.');
   if (!database) return fail('No database id: pass --database or set D1_DATABASE_ID.');
 
@@ -283,22 +254,6 @@ async function main() {
       ...schema,
     }, null, 2));
     if (!schema.ok) process.exitCode = 1;
-    return;
-  }
-
-  if (process.argv.includes('--restore')) {
-    if (!process.argv.includes('--allow-in-place')) {
-      return fail('Refusing an in-place restore without --allow-in-place.');
-    }
-    if (database === production) {
-      return fail('Refusing to restore the production database id. Clone into a scratch database first.');
-    }
-    const result = await restoreToBookmark({
-      database,
-      bookmark: flag('--bookmark'),
-      timestamp: flag('--timestamp'),
-    });
-    console.log(JSON.stringify({ restored: true, database, ...result }, null, 2));
     return;
   }
 
@@ -321,5 +276,5 @@ function fail(message) {
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  main().catch((error) => fail('D1 restore drill failed: ' + error.message));
+  main().catch((error) => fail('D1 read-only check failed: ' + error.message));
 }

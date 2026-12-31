@@ -6,7 +6,6 @@
     "status:sync": "node tools/ops/status-sync.mjs",
     "readme:facts": "node tools/lib/readme-facts.mjs --write",
     "db:inventory": "node tools/lib/schema-inventory.mjs",
-    "db:restore-drill": "node tools/qa/d1-restore-drill.mjs",
     "bench:search": "node tools/search/bench-search.mjs",
     "chrome:sync": "node tools/lib/last-updated.mjs --write && node tools/build/site-chrome.mjs --write",
     "check:chrome": "node tools/build/site-chrome.mjs --check",
