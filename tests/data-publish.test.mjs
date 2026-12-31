@@ -104,6 +104,31 @@ test('a README refresh failure stops the publisher with its output visible', () 
   assert.doesNotMatch(script, /git add README\.md \|\| true/);
 });
 
+test('the publisher clears a stale index.lock before staging', () => {
+  const definition = script.match(/has_repo_git_process\(\) \{[\s\S]*?\n\}\n\nclear_stale_index_lock\(\) \{[\s\S]*?\n\}/);
+  assert.ok(definition, 'the publisher must define the stale index lock helpers');
+  assert.match(definition[0], /readlink "\$pid\/cwd"/, 'a live git process in this checkout must be detected');
+  assert.match(definition[0], /rm -f "\$lock_path"/, 'an unlocked stale index.lock must be removed');
+  const call = script.indexOf('\nclear_stale_index_lock\n');
+  const readme = script.indexOf('node tools/lib/readme-facts.mjs --write');
+  assert.ok(call > 0 && call < readme, 'the stale lock check must run before staging README');
+
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'publish-lock-'));
+  try {
+    execFileSync('git', ['init', '-q'], { cwd: dir });
+    const lock = path.join(dir, '.git', 'index.lock');
+    fs.writeFileSync(lock, 'stale\n');
+    execFileSync('bash', ['-c', `set -euo pipefail\n${definition[0]}\nclear_stale_index_lock`], {
+      cwd: dir,
+      encoding: 'utf8',
+      stdio: 'pipe',
+    });
+    assert.equal(fs.existsSync(lock), false, 'a stale lock with no running git process must be removed');
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
 test('generated refresh never stages an untracked raw artifact', () => {
   const refresh = script.slice(script.indexOf('refresh_generated()'), script.indexOf('# actions/checkout'));
   assert.doesNotMatch(refresh, /git add -A/, 'the refresh must leave raw untracked files unstaged');
