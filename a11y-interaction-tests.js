@@ -484,6 +484,36 @@ test.describe('keyboard, reflow and interaction latency', () => {
     }
   });
 
+  test('dark theme paints before delayed external scripts (pre-paint and axe)', async ({ page }) => {
+    await page.addInitScript(() => {
+      try { localStorage.setItem('visa-theme', 'dark'); } catch (error) { /* private mode */ }
+    });
+    await page.route(/\.js(\?|$)/, (route) => route.abort());
+    for (const path of ['/', '/check']) {
+      await page.goto(path, { waitUntil: 'domcontentloaded' });
+      const state = await page.evaluate(() => {
+        const root = document.documentElement;
+        const dash = document.querySelector('#visa-dash');
+        return {
+          theme: root.getAttribute('data-theme'),
+          scheme: root.style.colorScheme,
+          meta: document.querySelector('meta[name="theme-color"]')?.getAttribute('content') || '',
+          bodyBg: getComputedStyle(document.body).backgroundColor,
+          dashBg: dash ? getComputedStyle(dash).backgroundColor : '',
+        };
+      });
+      expect(state.theme, `${path} theme before scripts`).toBe('dark');
+      expect(state.scheme, `${path} color-scheme before scripts`).toBe('dark');
+      expect(state.meta, `${path} theme-color before scripts`).toBe('#0b1220');
+      for (const value of [state.bodyBg, state.dashBg].filter(Boolean)) {
+        const [r, g, b] = (value.match(/[\d.]+/g) || []).slice(0, 3).map(Number);
+        expect((r + g + b) / 3, `${path} background ${value} is dark`).toBeLessThan(80);
+      }
+      const results = await new AxeBuilder({ page }).include('main').withTags(['wcag2aa']).analyze();
+      expect(results.violations.map((item) => item.id), `${path} axe`).toEqual([]);
+    }
+  });
+
   test('core pages have no serious or critical axe violations, including the 1G labels', async ({ page }) => {
     for (const path of ['/', '/visa', '/status', '/help', '/stamp-1g-processing-dates']) {
       await page.goto(path);
