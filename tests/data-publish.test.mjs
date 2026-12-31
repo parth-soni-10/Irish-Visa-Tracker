@@ -104,26 +104,69 @@ test('a README refresh failure stops the publisher with its output visible', () 
   assert.doesNotMatch(script, /git add README\.md \|\| true/);
 });
 
-test('the publisher clears a stale index.lock before staging', () => {
-  const definition = script.match(/has_repo_git_process\(\) \{[\s\S]*?\n\}\n\nclear_stale_index_lock\(\) \{[\s\S]*?\n\}/);
-  assert.ok(definition, 'the publisher must define the stale index lock helpers');
-  assert.match(definition[0], /readlink "\$pid\/cwd"/, 'a live git process in this checkout must be detected');
-  assert.match(definition[0], /rm -f "\$lock_path"/, 'an unlocked stale index.lock must be removed');
-  const call = script.indexOf('\nclear_stale_index_lock\n');
-  const readme = script.indexOf('node tools/lib/readme-facts.mjs --write');
-  assert.ok(call > 0 && call < readme, 'the stale lock check must run before staging README');
+test('the publisher serializes staging listings and disables optional index locks', () => {
+  assert.match(script, /^export GIT_OPTIONAL_LOCKS=0$/m,
+    'read-only git helpers must not take an optional index lock');
+  const stage = script.slice(script.indexOf('stage_generated() {'), script.indexOf('# The ingest ledger'));
+  assert.match(stage, /tracked="\$\(git diff --name-only\)" \|\| return 1/);
+  assert.match(stage, /untracked="\$\(git ls-files --others --exclude-standard\)" \|\| return 1/);
+  assert.doesNotMatch(stage, /< <\(/, 'stage_generated must not run git add beside a process-substitution git list');
+  assert.match(stage, /done <<< "\$\{tracked\}"/);
+  const conflicts = script.slice(
+    script.indexOf('resolve_generated_conflicts() {'),
+    script.indexOf('# Rebuild every committed artifact'),
+  );
+  assert.doesNotMatch(conflicts, /< <\(/, 'conflict resolution must collect unmerged paths before staging them');
+  assert.match(conflicts, /unmerged="\$\(git diff --name-only --diff-filter=U\)"/);
+});
 
+test('stage_generated waits for git diff to release its index lock before staging', () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'publish-lock-'));
   try {
-    execFileSync('git', ['init', '-q'], { cwd: dir });
-    const lock = path.join(dir, '.git', 'index.lock');
-    fs.writeFileSync(lock, 'stale\n');
-    execFileSync('bash', ['-c', `set -euo pipefail\n${definition[0]}\nclear_stale_index_lock`], {
+    const addLog = path.join(dir, 'add.log');
+    fs.mkdirSync(path.join(dir, '.git'));
+    fs.mkdirSync(path.join(dir, 'tools', 'build'), { recursive: true });
+    fs.copyFileSync(
+      fileURLToPath(new URL('../tools/build/generated-paths.mjs', import.meta.url)),
+      path.join(dir, 'tools', 'build/generated-paths.mjs'),
+    );
+    const definition = script.match(/stage_generated\(\) \{[\s\S]*?\n\}/)[0];
+    // Simulate git diff holding .git/index.lock after emitting its first line:
+    // the old process substitution started git add while that lock was live.
+    const driver = `set -euo pipefail
+git() {
+  case "$1" in
+    diff)
+      printf 'status.html\\n'
+      : > .git/index.lock
+      sleep 0.5
+      rm -f .git/index.lock
+      return 0
+      ;;
+    ls-files)
+      return 0
+      ;;
+    add)
+      if [[ -e .git/index.lock ]]; then
+        echo "fatal: Unable to create '.git/index.lock': File exists." >&2
+        return 128
+      fi
+      printf '%s\\n' "$*" >> "$FAKE_GIT_ADD_LOG"
+      return 0
+      ;;
+  esac
+  return 0
+}
+${definition}
+stage_generated
+`;
+    execFileSync('bash', ['-c', driver], {
       cwd: dir,
+      env: { ...process.env, FAKE_GIT_ADD_LOG: addLog },
       encoding: 'utf8',
       stdio: 'pipe',
     });
-    assert.equal(fs.existsSync(lock), false, 'a stale lock with no running git process must be removed');
+    assert.match(fs.readFileSync(addLog, 'utf8'), /add -- status\.html/);
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });
   }
