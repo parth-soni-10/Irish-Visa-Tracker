@@ -361,6 +361,29 @@ test.describe('keyboard, reflow and interaction latency', () => {
     }
   });
 
+  test('table links on data study and check meet 44px targets (axe and target size)', async ({ page }) => {
+    for (const path of ['/data-study', '/check']) {
+      await page.goto(path);
+      await page.waitForSelector('main table a:visible');
+      for (const width of [390, 320]) {
+        await page.setViewportSize({ width, height: 844 });
+        const small = await page.evaluate(() => [...document.querySelectorAll('main table a')]
+          .filter((link) => {
+            const box = link.getBoundingClientRect();
+            return box.width > 0 && box.height > 0;
+          })
+          .map((link) => {
+            const box = link.getBoundingClientRect();
+            return { text: link.textContent.trim().slice(0, 30), width: Number(box.width.toFixed(1)), height: Number(box.height.toFixed(1)) };
+          })
+          .filter((link) => link.width < 44 || link.height < 44));
+        expect(small, `${path} table links at ${width}px`).toEqual([]);
+      }
+      const results = await new AxeBuilder({ page }).include('main table').withTags(['wcag2aa']).analyze();
+      expect(results.violations.map((item) => item.id), `${path} axe`).toEqual([]);
+    }
+  });
+
   test('core pages have no serious or critical axe violations, including the 1G labels', async ({ page }) => {
     for (const path of ['/', '/visa', '/status', '/help', '/stamp-1g-processing-dates']) {
       await page.goto(path);

@@ -111,6 +111,11 @@ test('breadcrumb links have a 44px target on phone layouts', () => {
   assert.match(pages, /@media \(max-width: 760px\) \{[\s\S]*?\.breadcrumbs a,[\s\S]*?min-height: 44px;/);
 });
 
+test('table links have a 44px target on phone layouts', () => {
+  const pages = read('pages.css');
+  assert.match(pages, /@media \(max-width: 760px\) \{[\s\S]*?td > a,\s+th > a,\s+\.office-table a,\s+\.compare-table a \{\s+justify-content: center;\s+min-width: 44px;/);
+});
+
 test('office pages keep the search and chips above a long list', () => {
   assert.ok(fs.existsSync(DIST), 'run npm run build first');
   const page = readDist('new-delhi-visa-decisions.html');

@@ -2215,6 +2215,7 @@ html[data-theme="dark"] .model-card .model-gate { color: var(--c232); }
   .office-guides > a,
   .date-links > a,
   td > a,
+  th > a,
   .office-table a,
   .compare-table a,
   .feed-links > a,
@@ -2225,6 +2226,13 @@ html[data-theme="dark"] .model-card .model-gate { color: var(--c232); }
     align-items: center;
     min-height: 44px;
     padding-block: 6px;
+  }
+  td > a,
+  th > a,
+  .office-table a,
+  .compare-table a {
+    justify-content: center;
+    min-width: 44px;
   }
 }
 
