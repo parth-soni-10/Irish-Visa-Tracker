@@ -126,6 +126,11 @@ test('the header menu summary is a 44px target at 320px', () => {
   assert.match(css, /\.sitebar-menu > summary \{[\s\S]*?min-height: 44px;[\s\S]*?min-width: 44px;/);
 });
 
+test('long unbroken text wraps at the document root', () => {
+  const css = read('styles/blueprint.css');
+  assert.match(css, /body \{[\s\S]*?overflow-wrap:\s*anywhere;/);
+});
+
 test('office pages keep the search and chips above a long list', () => {
   assert.ok(fs.existsSync(DIST), 'run npm run build first');
   const page = readDist('new-delhi-visa-decisions.html');
