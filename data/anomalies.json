@@ -1,16 +1,16 @@
 {
-  "generated_at": "2026-12-31T05:42:13.019Z",
+  "generated_at": "2026-12-31T05:55:23.535Z",
   "as_of": "2026-12-31",
   "findings": [
     {
-      "id": "dublin:count_jump:2026-12-22",
+      "id": "dublin:count_jump:2026-12-31",
       "office": "dublin",
       "kind": "count_jump",
       "severity": "high",
-      "message": "dublin published 5805 decisions against a recent median of 1086.",
-      "observed": 5805,
-      "expected_median": 1086,
-      "report_date": "2026-12-22"
+      "message": "dublin published 5572 decisions against a recent median of 511.",
+      "observed": 5572,
+      "expected_median": 511,
+      "report_date": "2026-12-31"
     }
   ],
   "counts": {

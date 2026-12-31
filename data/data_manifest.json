@@ -1,30 +1,30 @@
 {
-  "generated_at": "2026-12-30T14:41:13.688Z",
+  "generated_at": "2026-12-31T05:54:44.501Z",
   "offices": [
     {
       "slug": "new-delhi",
       "name": "New Delhi",
       "source_url": "https://www.ireland.ie/en/india/newdelhi/services/visas/processing-times-and-decisions/",
-      "source_file": "https://www.ireland.ie/5486/20261229_NDVO_Visa_Decisions.ods",
+      "source_file": "https://www.ireland.ie/5518/20261230_NDVO_Visa_Decisions.ods",
       "source_name": "Embassy of Ireland, New Delhi",
-      "report_date": "2026-12-29",
-      "as_of": "2026-12-30",
-      "fetched_at": "2026-12-30T08:46:59.618Z",
+      "report_date": "2026-12-30",
+      "as_of": "2026-12-31",
+      "fetched_at": "2026-12-31T05:50:57.964Z",
       "status": "official",
       "note": null,
-      "decisions": 48088,
-      "archive_decisions": 48088,
+      "decisions": 48193,
+      "archive_decisions": 48193,
       "historical_decisions": 0,
       "archive_reports": [
         {
-          "report_date": "2026-12-29",
-          "decisions": 48088
+          "report_date": "2026-12-30",
+          "decisions": 48193
         }
       ],
-      "approved": 40095,
-      "refused": 7993,
+      "approved": 40173,
+      "refused": 8020,
       "corrections": 0,
-      "added": 0
+      "added": 105
     },
     {
       "slug": "beijing",
@@ -360,19 +360,23 @@
       "source_url": "https://www.irishimmigration.ie/visa-decisions/",
       "source_file": "https://www.irishimmigration.ie/visa-decisions/",
       "source_name": "Immigration Service Delivery, Dublin Visa Office",
-      "report_date": "2026-12-22",
-      "as_of": "2026-12-26",
-      "fetched_at": "2026-12-26T09:45:15.642Z",
-      "status": "error",
-      "note": "HTTP 403 for https://www.irishimmigration.ie/visa-decisions/?_cb=1798641555364; headless browser: HTTP 403 Cloudflare challenge for https://www.irishimmigration.ie/visa-decisions/ (cf-mitigated: challenge); the challenge did not clear in 90s.; ZenRows: ZenRows HTTP 401 AUTH003: The apikey sent in your request is not valid. Please retry by adding a valid apikey along with your request.; the Internet Archive has no capture of the page; Save Page Now also failed: Save Page Now job spn2-e695f379b5ef1ed10c1116358744d1c2407e0e1a failed (error:no-request; The target server blocks access to https://www.irishimmigration.ie/visa-decisions/. (HTTP status=403)).",
-      "capture_mode": "saved-page",
-      "decisions": 5805,
-      "archive_decisions": 7977,
-      "historical_decisions": 2172,
+      "report_date": "2026-12-31",
+      "as_of": "2026-12-31",
+      "fetched_at": "2026-12-31T05:52:53.808Z",
+      "status": "official",
+      "note": "ZenRows full-table read of https://www.irishimmigration.ie/visa-decisions/ (5572 rows, 15 credits), captured 2026-12-31T05:52:53.808Z; the plain HTTP fetch was challenged (HTTP 403 for https://www.irishimmigration.ie/visa-decisions/?_cb=1798696266908); headless Chromium failed (HTTP 403 Cloudflare challenge for https://www.irishimmigration.ie/visa-decisions/ (cf-mitigated: challenge); the challenge did not clear in 90s.).",
+      "capture_mode": "zenrows",
+      "decisions": 5572,
+      "archive_decisions": 8255,
+      "historical_decisions": 2683,
       "archive_reports": [
         {
+          "report_date": "2026-12-31",
+          "decisions": 5572
+        },
+        {
           "report_date": "2026-12-22",
-          "decisions": 5805
+          "decisions": 511
         },
         {
           "report_date": "2026-12-18",
@@ -383,10 +387,10 @@
           "decisions": 1668
         }
       ],
-      "approved": 3629,
-      "refused": 2176,
+      "approved": 3512,
+      "refused": 2060,
       "corrections": 0,
-      "added": 0
+      "added": 278
     }
   ],
   "dublin_queue": {

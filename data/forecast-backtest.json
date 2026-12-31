@@ -1,6 +1,6 @@
 {
   "model_version": "1.0",
-  "as_of": "2026-12-29",
+  "as_of": "2026-12-31",
   "minimums": {
     "date_history": 4,
     "range_history": 8,
@@ -11,13 +11,13 @@
       "office": "new-delhi",
       "office_name": "New Delhi",
       "kind": "cumulative",
-      "forecasts": 27,
-      "date_scored": 27,
-      "date_hits": 18,
-      "date_accuracy": 66.7,
-      "range_scored": 23,
-      "range_hits": 14,
-      "range_accuracy": 60.9
+      "forecasts": 28,
+      "date_scored": 28,
+      "date_hits": 19,
+      "date_accuracy": 67.9,
+      "range_scored": 24,
+      "range_hits": 15,
+      "range_accuracy": 62.5
     },
     {
       "office": "beijing",
@@ -71,8 +71,8 @@
       "office": "dublin",
       "office_name": "Dublin",
       "kind": "snapshot",
-      "forecasts": 2,
-      "date_scored": 2,
+      "forecasts": 3,
+      "date_scored": 3,
       "date_hits": 0,
       "date_accuracy": 0,
       "range_scored": 0,
@@ -413,12 +413,12 @@
     },
     {
       "week_start": "2026-12-28",
-      "forecasts": 3,
-      "date_scored": 3,
-      "date_hits": 1,
-      "date_accuracy": 33.3,
-      "range_scored": 3,
-      "range_hits": 3,
+      "forecasts": 5,
+      "date_scored": 5,
+      "date_hits": 2,
+      "date_accuracy": 40,
+      "range_scored": 4,
+      "range_hits": 4,
       "range_accuracy": 100
     }
   ],
@@ -2005,6 +2005,44 @@
       "count_hit": true,
       "actual_date": "2026-12-29",
       "actual_decisions": 48088,
+      "week_start": "2026-12-28"
+    },
+    {
+      "office": "new-delhi",
+      "office_name": "New Delhi",
+      "kind": "cumulative",
+      "issued_after": "2026-12-29",
+      "history_count": 31,
+      "expected_date": "2026-12-30",
+      "date_status": "forecast",
+      "date_hit": true,
+      "expected_range": {
+        "low": 48103,
+        "high": 48234,
+        "unit": "file_total",
+        "unit_label": "Next file total",
+        "method": "recent_cumulative_increment_range"
+      },
+      "range_status": "forecast",
+      "count_hit": true,
+      "actual_date": "2026-12-30",
+      "actual_decisions": 48193,
+      "week_start": "2026-12-28"
+    },
+    {
+      "office": "dublin",
+      "office_name": "Dublin",
+      "kind": "snapshot",
+      "issued_after": "2026-12-22",
+      "history_count": 6,
+      "expected_date": "2026-12-29",
+      "date_status": "forecast",
+      "date_hit": false,
+      "expected_range": null,
+      "range_status": "not_enough_data",
+      "count_hit": null,
+      "actual_date": "2026-12-31",
+      "actual_decisions": 5572,
       "week_start": "2026-12-28"
     }
   ]
