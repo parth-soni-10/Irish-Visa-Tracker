@@ -405,6 +405,19 @@ test.describe('keyboard, reflow and interaction latency', () => {
     expect(results.violations.map((item) => item.id), 'axe').toEqual([]);
   });
 
+  test('header menu summary is a 44px target at 320px (axe and target size)', async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 844 });
+    await page.goto('/');
+    const summary = page.locator('details.sitebar-menu > summary');
+    await expect(summary).toBeVisible();
+    const box = await summary.boundingBox();
+    expect(box, 'menu summary box').not.toBeNull();
+    expect(box.width, 'menu summary width at 320px').toBeGreaterThanOrEqual(44);
+    expect(box.height, 'menu summary height at 320px').toBeGreaterThanOrEqual(44);
+    const results = await new AxeBuilder({ page }).include('header.sitebar').withTags(['wcag2aa']).analyze();
+    expect(results.violations.map((item) => item.id), 'axe').toEqual([]);
+  });
+
   test('core pages have no serious or critical axe violations, including the 1G labels', async ({ page }) => {
     for (const path of ['/', '/visa', '/status', '/help', '/stamp-1g-processing-dates']) {
       await page.goto(path);
