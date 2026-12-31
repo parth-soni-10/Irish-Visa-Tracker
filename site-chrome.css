@@ -69,6 +69,10 @@ html[data-theme="dark"] .sitebar-footer { background: var(--sc-raised); }
 .sitebar {
   position: relative;
   z-index: 50;
+  width: 100%;
+  max-width: none;
+  margin-right: 0;
+  margin-left: 0;
   border-bottom: var(--b2) solid var(--sc-border);
   background: var(--sc-surface);
   color: var(--sc-ink);
@@ -85,10 +89,10 @@ html[data-theme="dark"] .sitebar-footer { background: var(--sc-raised); }
   align-items: center;
   flex-wrap: nowrap;
   width: 100%;
-  max-width: 1128px;
-  margin: 0 auto;
+  max-width: none;
+  margin: 0;
   min-height: 64px;
-  padding: 0 var(--s29);
+  padding: 0 var(--bp-cpad, var(--s35));
   gap: var(--s16) var(--s21);
 }
 .sitebar .brand,
@@ -381,7 +385,7 @@ html[data-theme="dark"] .skip-link {
   .sitebar-nav::-webkit-scrollbar-thumb { background: var(--sc-border); border-radius: var(--r11); }
   .sitebar-nav > a, .sitebar-more > summary, .sitebar-prefs > summary { white-space: nowrap; }
 }@media (max-width: 760px){
-  .sitebar-inner { min-height: 56px; padding: var(--s52) var(--s21); gap: var(--s60) var(--s16); }
+  .sitebar-inner { min-height: 56px; padding: var(--s52) var(--s23); gap: var(--s60) var(--s16); }
   .sitebar-mobile-title,
   .sitebar-mobile-panel .sitebar-pref-row { grid-column: 1 / -1; }
   .sitebar-more { position: static; }
@@ -402,16 +406,21 @@ html[data-theme="dark"] .skip-link {
 }
 
 .sitebar-footer {
+  width: 100%;
+  max-width: none;
   margin-top: 0;
+  margin-right: 0;
+  margin-left: 0;
   border-top: var(--b2) solid var(--sc-border);
   background: var(--sc-raised);
   color: var(--sc-ink-soft);
   font-family: var(--sc-sans);
 }
 .sitebar-footer-inner {
-  max-width: 1128px;
-  margin: 0 auto;
-  padding: var(--s35) var(--s29) var(--s29);
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  padding: var(--s35) var(--bp-cpad, var(--s35)) var(--s29);
   display: grid;
   grid-template-columns: minmax(240px, 1.5fr) repeat(3, minmax(0, 1fr));
   gap: var(--s40) var(--s35);
@@ -435,9 +444,10 @@ html[data-theme="dark"] .skip-link {
   text-transform: none;
 }
 .sitebar-footer-bottom {
-  max-width: 1128px;
-  margin: 0 auto;
-  padding: var(--s27) var(--s29) var(--s21);
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  padding: var(--s27) var(--bp-cpad, var(--s35)) var(--s21);
   border-top: var(--b2) solid var(--sc-border);
   display: flex;
   align-items: center;
@@ -457,9 +467,10 @@ html[data-theme="dark"] .skip-link {
 @media (max-width: 960px) {
   .sitebar-footer-inner { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s32) var(--s29); }
 }@media (max-width: 760px){
-  .sitebar-footer-inner { grid-template-columns: 1fr; gap: var(--s29); padding: var(--s29) var(--s21) var(--s21); }
+  .sitebar-inner { padding-inline: var(--s23); }
+  .sitebar-footer-inner { grid-template-columns: 1fr; gap: var(--s29); padding: var(--s29) var(--s23) var(--s21); }
   .sitebar-footer-brand p { max-width: 100%; }
-  .sitebar-footer-bottom { padding: var(--s21) var(--s21) var(--s16); }
+  .sitebar-footer-bottom { padding: var(--s21) var(--s23) var(--s16); }
 }
 
 /* Tap targets: chrome links stand alone, so they get a full 44px box on
