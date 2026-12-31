@@ -152,7 +152,7 @@ test("the latest monthly report is static and keeps the interactive shell (+2 mo
   assert.match(dated.dated, /\d/);
   assert.match(dated.refused, /\d/);
   assert.match(dated.share, /^\d+\.\d% of [\d,]+$/);
-  assert.match(dated.change, /(?:more|fewer) dated decisions|no change/);
+  assert.match(dated.change, /(?:more|fewer) dated decisions?|no change/);
 
   // A period office with no report in a month is a real gap, not a file kind:
   // it keeps its zero but still has no rows to divide.

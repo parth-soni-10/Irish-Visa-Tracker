@@ -108,7 +108,7 @@ test("office pages offer the office-publication link and the today page its snap
   }
   const monthly = await page('monthly-report.html');
   assert.ok(monthly.includes('id="story-package"'), 'monthly report lost its story-package anchor');
-  assert.ok(!monthly.includes('1 more dated decisions'), 'story package pluralisation regressed');
+  assert.doesNotMatch(monthly, /\b1 (?:more|fewer) dated decisions\b/, 'story package pluralisation regressed');
 })();
   await (async () => {
   const files = readdirSync(PAGES).filter((file) => file.endsWith('.html'));

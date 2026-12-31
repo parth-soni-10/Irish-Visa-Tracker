@@ -14,6 +14,7 @@ import {
   ARCHIVE_INDEX_ROUTE,
   archiveFilePath,
   loadArchivePeriods,
+  loadDatedRows,
   weekStart,
 } from "../tools/data/archive-periods.mjs";
 
@@ -71,11 +72,14 @@ test("archive pages exist only for stored dated periods and match the stored fil
   const periods = loadArchivePeriods(ROOT);
   assert.deepEqual(result.months.map((period) => period.key), periods.months.map((period) => period.key));
   assert.deepEqual(result.weeks.map((period) => period.key), periods.weeks.map((period) => period.key));
-  assert.equal(periods.months.length, 12);
-  assert.equal(periods.weeks.length, 37);
+  const datedRows = loadDatedRows(ROOT);
+  const expectedMonths = new Set(datedRows.map((row) => row.date.slice(0, 7)));
+  const expectedWeeks = new Set(datedRows.map((row) => weekStart(row.date)));
+  assert.equal(periods.months.length, expectedMonths.size);
+  assert.equal(periods.weeks.length, expectedWeeks.size);
   assert.ok(periods.months.every((period) => period.total > 0));
   assert.ok(periods.weeks.every((period) => period.total > 0));
-  assert.equal(result.pages, 49);
+  assert.equal(result.pages, expectedMonths.size + expectedWeeks.size);
 
   const rows = rawDatedRows();
   const monthRows = rows.filter((row) => row.date.startsWith("2026-12"));
