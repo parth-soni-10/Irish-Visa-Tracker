@@ -411,9 +411,11 @@ test('two concurrent alert runners send each alert, office update and digest onc
     INSERT INTO telegram_subscriptions (chat_id, application_number, embassy, active, immediate, last_alert_sent)
     VALUES ('1000002', '85444062', 'new-delhi', 1, 0, NULL)
   `).run();
+  // Hour 0 keeps the weekly digest due at any UTC time of day, so the test
+  // does not fail between midnight and the default 09:00 UTC digest hour.
   db.raw.prepare(`
     INSERT INTO telegram_preferences (chat_id, digest_frequency, digest_started_at, digest_hour, digest_timezone)
-    VALUES ('1000002', 'weekly', '2020-01-01T00:00:00.000Z', 9, 'UTC')
+    VALUES ('1000002', 'weekly', '2020-01-01T00:00:00.000Z', 0, 'UTC')
   `).run();
   db.raw.prepare(`
     INSERT INTO office_subscriptions (chat_id, office, last_report_date)
