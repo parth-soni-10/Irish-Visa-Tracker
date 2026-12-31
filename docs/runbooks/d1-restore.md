@@ -42,8 +42,31 @@ Run `52922755128`, database `d7dc618b-1d18-463c-80d0-c9f4d0b9e6ab`
 | prediction_feedback | 0 |
 | wait_times | 2 |
 
-This is the read-only preflight only; the export/import drill into a separate
-scratch database has still not been executed.
+This is the read-only preflight only; the export/import drill below was run on
+31 December 2026.
+
+### Recorded scratch restore drill (31 December 2026)
+
+Run `52927277479` in the Source health scrub job, production bookmark
+`0000144e-00000000-00005152-6681e09723aedb1529ba03c95bb62a35`:
+
+1. `wrangler d1 export irish-visa-tracker-submissions --remote` produced a
+   4.6 MB dump.
+2. Created scratch database `irish-visa-tracker-drill-52927277479`
+   (`43498446-c722-4717-aa9a-19a34349676f`, `production: false`) and imported
+   19,244 queries (4.26 MB; 153,971 rows read, 76,583 written).
+3. The scratch database returned the same counts as production:
+   submissions 1, conversion_events 18,903, client_errors 219, rate_limits 50,
+   telegram_subscriptions 15, prediction_feedback 0, wait_times 2.
+4. `--schema` on the scratch database passed (`ok: true`, 18 application tables,
+   no missing/unexpected tables or migrations, checksums matching; `_cf_KV`
+   reported separately).
+5. Deleted the scratch database (`HTTP 200`) and confirmed a later lookup of the
+   earlier scratch database returned `HTTP 404`.
+
+The earlier run `52926827396` exposed that `--database=<uuid>` and
+`--timestamp=<iso>` were not parsed; the CLI now accepts both `--name=value`
+and `--name value` forms, and the tables above are from the corrected run.
 
 ## Drill into a scratch database
 

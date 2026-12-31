@@ -244,9 +244,19 @@ export async function getProductionSchema({ database, account = ACCOUNT, fetchIm
   });
 }
 
+export function flagValue(args, name) {
+  const list = Array.isArray(args) ? args.map(String) : [];
+  const prefix = `${name}=`;
+  const inline = list.find((arg) => arg.startsWith(prefix));
+  if (inline !== undefined) return inline.slice(prefix.length);
+  const index = list.indexOf(name);
+  if (index < 0) return '';
+  const next = list[index + 1];
+  return next && !next.startsWith('--') ? next : '';
+}
+
 function flag(name) {
-  const index = process.argv.indexOf(name);
-  return index >= 0 ? process.argv[index + 1] : '';
+  return flagValue(process.argv.slice(2), name);
 }
 
 async function main() {
