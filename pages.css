@@ -2210,6 +2210,7 @@ html[data-theme="dark"] .model-card .model-gate { color: var(--c232); }
   .page-meta > a,
   .breadcrumbs a,
   .answer-list > li > a,
+  .answer-links > a,
   .related-pages > a,
   .office-crosslinks > a,
   .office-guides > a,
