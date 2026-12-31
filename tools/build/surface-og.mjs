@@ -4,8 +4,8 @@
  *
  * The office pages and monthly reports already carry a card with their own
  * numbers. Everything else shared the one generic `og-image.png`, so a link to
- * /help, /data or /wait-times looked identical in Telegram, WhatsApp and
- * forums. This rewrites `og:image` (and the alt text) in the built pages to the
+ * /help, /data or /wait-times looked identical in Telegram and forums.
+ * This rewrites `og:image` (and the alt text) in the built pages to the
  * matching `assets/social/surface-<key>.png`.
  *
  *   node tools/build/surface-og.mjs --dist .pages-dist

@@ -82,24 +82,20 @@ test('share links carry the real page URL and title on every target page', () =>
 
     const anchors = [...nav.matchAll(/<a\b[^>]*href="([^"]+)"[^>]*>([^<]+)<\/a>/gi)]
       .map((match) => ({ tag: match[0], href: decodeHtml(match[1]), label: match[2] }));
-    assert.deepEqual(anchors.map((item) => item.label), ['WhatsApp', 'Telegram', 'X'], `${file}: share link labels`);
+    assert.deepEqual(anchors.map((item) => item.label), ['Telegram', 'X'], `${file}: share link labels`);
     for (const anchor of anchors) {
       assert.match(anchor.href, /^https:\/\//, `${file}: share link is not https`);
       assert.match(anchor.tag, /target="_blank"/, `${file}: ${anchor.label} does not open a new tab`);
       assert.match(anchor.tag, /rel="noopener noreferrer"/, `${file}: ${anchor.label} is missing rel safety`);
     }
 
-    const whatsapp = new URL(anchors[0].href);
-    assert.equal(whatsapp.origin, 'https://wa.me', `${file}: WhatsApp host`);
-    assert.equal(whatsapp.searchParams.get('text'), `${title} ${canonical}`, `${file}: WhatsApp text`);
-
-    const telegram = new URL(anchors[1].href);
+    const telegram = new URL(anchors[0].href);
     assert.equal(telegram.origin, 'https://t.me', `${file}: Telegram host`);
     assert.equal(telegram.pathname, '/share/url', `${file}: Telegram share path`);
     assert.equal(telegram.searchParams.get('url'), canonical, `${file}: Telegram URL`);
     assert.equal(telegram.searchParams.get('text'), title, `${file}: Telegram title`);
 
-    const x = new URL(anchors[2].href);
+    const x = new URL(anchors[1].href);
     assert.equal(x.origin, 'https://x.com', `${file}: X host`);
     assert.equal(x.pathname, '/intent/tweet', `${file}: X share path`);
     assert.equal(x.searchParams.get('url'), canonical, `${file}: X URL`);
@@ -112,7 +108,7 @@ test('share buttons keep a 44px minimum target width', () => {
   assert.match(css, /\.share-links \.btn \{[^}]*min-width:\s*44px;/);
 });
 
-test('alert block shows the existing email option first and hides the channel line without a real URL', () => {
+test('alert block shows the existing email option first and links to the Telegram channel', () => {
   const alertFiles = ['index.html', ...OFFICES.map((office) => office.page)];
   for (const file of alertFiles) {
     const html = read(file);
@@ -120,20 +116,39 @@ test('alert block shows the existing email option first and hides the channel li
     assert.ok(block, `${file}: missing alert block`);
     assert.match(block, /<p id="alert-optins-title"><strong>How to get an alert when a new list drops<\/strong><\/p>/, `${file}: alert heading`);
     const emailAt = block.indexOf('<a href="/visa?tab=alerts">Alerts tab</a>');
-    const channelAt = block.indexOf('data-public-channel');
+    const channel = block.match(/<a\b[^>]*href="https:\/\/t\.me\/irishvisadecisions"[^>]*>Get decision updates on Telegram<\/a>/)?.[0] || '';
     assert.ok(emailAt > 0, `${file}: existing email option is missing`);
-    assert.ok(channelAt > emailAt, `${file}: channel line must come after the email option`);
-    const channel = block.match(/<button[^>]*data-public-channel[^>]*>Follow on WhatsApp or Telegram<\/button>/)?.[0] || '';
-    assert.ok(channel, `${file}: channel line is missing its hidden control`);
-    assert.match(channel, /\bhidden\b/, `${file}: channel line must be hidden without a channel URL`);
-    assert.ok(!/\bhref=/.test(channel), `${file}: hidden channel line must not carry an invented URL`);
-    assert.doesNotMatch(block, /https:\/\/(?:t\.me|wa\.me)\//, `${file}: alert block contains an invented channel URL`);
-    assert.doesNotMatch(block, /alerts? (?:are|is) sent/i, `${file}: alert copy claims alerts are sent without a live channel`);
+    assert.ok(channel, `${file}: channel line is missing the Telegram link`);
+    assert.ok(block.indexOf(channel) > emailAt, `${file}: channel line must come after the email option`);
+    assert.match(channel, /target="_blank"/, `${file}: channel link does not open a new tab`);
+    assert.match(channel, /rel="noopener noreferrer"/, `${file}: channel link is missing rel safety`);
+    assert.doesNotMatch(block, /whatsapp|wa\.me/i, `${file}: alert block contains a WhatsApp reference`);
+    assert.doesNotMatch(block, /alerts? (?:are|is) sent/i, `${file}: alert copy claims alerts are sent`);
     assert.ok(html.includes('/scripts/public-channel.js'), `${file}: alert block needs public-channel.js`);
+    assert.ok(html.includes('https://t.me/irishvisadecisions'), `${file}: page is missing the Telegram channel link`);
   }
   for (const file of targetFiles().filter((name) => !alertFiles.includes(name))) {
     assert.ok(!read(file).includes('data-alert-optins'), `${file}: alert block belongs only on home and office pages`);
   }
+});
+
+test('no built page carries a WhatsApp link', () => {
+  const files = [];
+  const walk = (dir) => {
+    for (const entry of readdirSync(dir, { withFileTypes: true })) {
+      const full = path.join(dir, entry.name);
+      if (entry.isDirectory()) walk(full);
+      else if (entry.isFile() && entry.name.endsWith('.html')) files.push(full);
+    }
+  };
+  walk(DIST);
+  assert.ok(files.length > 0, `no built HTML files under ${DIST}; run npm run build first`);
+  const hits = [];
+  for (const file of files) {
+    const html = readFileSync(file, 'utf8');
+    if (/whatsapp|wa\.me/i.test(html)) hits.push(path.relative(DIST, file));
+  }
+  assert.deepEqual(hits, [], 'WhatsApp references left in built HTML');
 });
 
 test('a configured channel URL makes the hidden channel line show from /api/config', async () => {

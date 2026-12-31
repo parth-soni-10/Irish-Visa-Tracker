@@ -108,7 +108,7 @@ See `docs/services.md` and `docs/monitoring.md` for variable names, current
 status and the safe secret procedure. Do not invent provider credentials.
 Telegram is the ongoing alert channel and the monthly report is a Telegram
 channel post. The site also offers a one-time decision alert by email through
-Mailjet; the address is not stored. SMS/WhatsApp are not part of the product.
+Mailjet; the address is not stored. SMS alerts are not part of the product.
 
 ## Workflows
 
