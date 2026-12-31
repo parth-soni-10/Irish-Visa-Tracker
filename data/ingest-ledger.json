@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-31T05:54:44.833Z",
+  "generated_at": "2026-12-31T06:47:15.041Z",
   "attempts": [
     {
       "id": "debb4b2a-bb69-49c9-ba35-e23bdc5794f0",
@@ -12868,6 +12868,120 @@
       "parser_version": null,
       "outcome": "success",
       "reason": "ZenRows full-table read of https://www.irishimmigration.ie/visa-decisions/ (5572 rows, 15 credits), captured 2026-12-31T05:52:53.808Z; the plain HTTP fetch was challenged (HTTP 403 for https://www.irishimmigration.ie/visa-decisions/?_cb=1798696266908); headless Chromium failed (HTTP 403 Cloudflare challenge for https://www.irishimmigration.ie/visa-decisions/ (cf-mitigated: challenge); the challenge did not clear in 90s.).",
+      "actor": "parth-soni-10",
+      "run_url": null,
+      "report_date": "2026-12-31",
+      "details": {
+        "manifest_status": "official",
+        "decisions": 5572,
+        "archive_decisions": 8255
+      }
+    },
+    {
+      "id": "c211d7c7-eaea-41dd-a7cf-d1eab593734b",
+      "stream": "embassy-ingest",
+      "office": "new-delhi",
+      "attempted_at": "2026-12-31T06:47:15.025Z",
+      "source_url": "https://www.ireland.ie/5518/20261230_NDVO_Visa_Decisions.ods",
+      "artifact_sha256": null,
+      "parser_version": null,
+      "outcome": "success",
+      "reason": null,
+      "actor": "parth-soni-10",
+      "run_url": null,
+      "report_date": "2026-12-30",
+      "details": {
+        "manifest_status": "official",
+        "decisions": 48193,
+        "archive_decisions": 48193
+      }
+    },
+    {
+      "id": "d0f3accc-9212-4e18-bb3b-288525d3c143",
+      "stream": "embassy-ingest",
+      "office": "beijing",
+      "attempted_at": "2026-12-31T06:47:15.030Z",
+      "source_url": "https://www.ireland.ie/5481/Beijing_Visa_Decisions_01_January_2026_to_28_December_2026.ods",
+      "artifact_sha256": null,
+      "parser_version": null,
+      "outcome": "success",
+      "reason": null,
+      "actor": "parth-soni-10",
+      "run_url": null,
+      "report_date": "2026-12-28",
+      "details": {
+        "manifest_status": "official",
+        "decisions": 15007,
+        "archive_decisions": 15556
+      }
+    },
+    {
+      "id": "ebe4a70a-3ec5-4bcf-aa16-161ec3925e6f",
+      "stream": "embassy-ingest",
+      "office": "abu-dhabi",
+      "attempted_at": "2026-12-31T06:47:15.033Z",
+      "source_url": "https://www.ireland.ie/5471/21_Dec_2026_to_24_Dec_2026.pdf",
+      "artifact_sha256": null,
+      "parser_version": null,
+      "outcome": "success",
+      "reason": null,
+      "actor": "parth-soni-10",
+      "run_url": null,
+      "report_date": "2026-12-24",
+      "details": {
+        "manifest_status": "official",
+        "decisions": 213,
+        "archive_decisions": 3857
+      }
+    },
+    {
+      "id": "b6280622-263c-4796-b039-67ecb1cca08c",
+      "stream": "embassy-ingest",
+      "office": "abuja",
+      "attempted_at": "2026-12-31T06:47:15.036Z",
+      "source_url": "https://www.ireland.ie/5485/ApplicationDecisionReport_21.12to24.12.pdf",
+      "artifact_sha256": null,
+      "parser_version": null,
+      "outcome": "success",
+      "reason": null,
+      "actor": "parth-soni-10",
+      "run_url": null,
+      "report_date": "2026-12-25",
+      "details": {
+        "manifest_status": "official",
+        "decisions": 99,
+        "archive_decisions": 3314
+      }
+    },
+    {
+      "id": "e001ed8f-d74f-42bf-92f2-1798aafaff73",
+      "stream": "embassy-ingest",
+      "office": "ankara",
+      "attempted_at": "2026-12-31T06:47:15.038Z",
+      "source_url": "https://www.ireland.ie/5483/Ankara_Visa_Decisions_19_December_2026_to_27_December_2026.pdf",
+      "artifact_sha256": null,
+      "parser_version": null,
+      "outcome": "success",
+      "reason": "Scanned PDF extracted with poppler+tesseract at 300 DPI (2 pages, mean confidence 96.5).",
+      "actor": "parth-soni-10",
+      "run_url": null,
+      "report_date": "2026-12-27",
+      "details": {
+        "manifest_status": "official",
+        "decisions": 48,
+        "archive_decisions": 1605
+      }
+    },
+    {
+      "id": "2f9c8cde-d6f9-4fcb-bd09-8ce6f1412ab0",
+      "stream": "embassy-ingest",
+      "office": "dublin",
+      "attempted_at": "2026-12-31T06:47:15.041Z",
+      "source_url": "https://www.irishimmigration.ie/visa-decisions/",
+      "artifact_sha256": null,
+      "parser_version": null,
+      "outcome": "success",
+      "reason": "ZenRows full-table read of https://www.irishimmigration.ie/visa-decisions/ (5572 rows, 10 credits), captured 2026-12-31T06:46:11.885Z; the plain HTTP fetch was challenged (HTTP 403 for https://www.irishimmigration.ie/visa-decisions/?_cb=1798699465334); headless Chromium failed (HTTP 403 Cloudflare challenge for https://www.irishimmigration.ie/visa-decisions/ (cf-mitigated: challenge); the challenge did not clear in 90s.).",
       "actor": "parth-soni-10",
       "run_url": null,
       "report_date": "2026-12-31",
