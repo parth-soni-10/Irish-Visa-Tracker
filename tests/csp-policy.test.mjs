@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
 import { contentSecurityPolicy, handleCspReport } from '../functions/_lib/core/_router.js';
+import { THEME_PREPAINT_HASH } from '../tools/build/theme-prepaint.mjs';
 
 function directives() {
   const map = new Map();
@@ -24,6 +25,7 @@ test('the CSP keeps the script and connect origins on a short allowlist', () => 
     'https://static.cloudflareinsights.com',
     'https://www.googletagmanager.com',
     "'sha256-y9NfIt+VQhXtz5fOuPgDU76ZBZsrnmhkiiAmJSA8PD8='",
+    `'${THEME_PREPAINT_HASH}'`,
   ]);
   for (const source of scripts) assert.ok(allowed.has(source), `unexpected script-src origin ${source}`);
   assert.ok(!scripts.includes("'unsafe-inline'"));

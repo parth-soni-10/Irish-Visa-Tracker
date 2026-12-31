@@ -220,7 +220,7 @@ export function setStaticCache(headers) {
 /** The one CSP both the Pages Function and its tests read. */
 export function contentSecurityPolicy() {
   return "default-src 'self'; " +
-    "script-src 'self' https://cdn.jsdelivr.net https://static.cloudflareinsights.com https://www.googletagmanager.com 'sha256-y9NfIt+VQhXtz5fOuPgDU76ZBZsrnmhkiiAmJSA8PD8='; " +
+    "script-src 'self' https://cdn.jsdelivr.net https://static.cloudflareinsights.com https://www.googletagmanager.com 'sha256-y9NfIt+VQhXtz5fOuPgDU76ZBZsrnmhkiiAmJSA8PD8=' 'sha256-iss5FRJqSp1jQ2d0u2fPlP4YdL2yg1QfLUHC/1fG5e0='; " +
     "script-src-attr 'none'; " +
     "style-src 'self'; " +
     "style-src-attr 'unsafe-inline'; " +

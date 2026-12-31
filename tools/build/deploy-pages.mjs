@@ -29,6 +29,7 @@ import { buildLastmodMap, formatLastmodResult, updateSitemap } from './sitemap-l
 import { splitSitemap } from './sitemap-index.mjs';
 import { injectDailyRecent } from '../lib/daily-recent.mjs';
 import { injectAnalyticsTag } from './analytics-tag.mjs';
+import { injectThemePrepaint } from './theme-prepaint.mjs';
 import { injectSearcherWording } from './searcher-wording.mjs';
 import { injectAiAnswers } from './ai-answers.mjs';
 import { injectHomeDataset } from './dataset-schema.mjs';
@@ -410,6 +411,9 @@ function paginateDailySummaries({ distDir }) {
     const homeAfter = homeBefore.replace(/>\n[ \t]+</g, '><');
     if (homeAfter !== homeBefore) fs.writeFileSync(homePath, homeAfter);
   }
+
+  const themePrepaint = injectThemePrepaint({ dir: distDir });
+  console.log(`Theme pre-paint: ${themePrepaint.injected} page(s) injected, ${themePrepaint.present} already present, ${themePrepaint.skipped} skipped.`);
 
   const analyticsTag = injectAnalyticsTag({ dir: distDir });
   console.log(`GA4 tag: ${analyticsTag.injected} page(s) injected, ${analyticsTag.present} already present, ${analyticsTag.skipped} skipped.`);
