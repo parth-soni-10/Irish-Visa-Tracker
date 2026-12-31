@@ -37,11 +37,12 @@ restore the previous asset tree.
 
 ## 3. Data recovery, only if the data changed
 
-- Read-only check: `node tools/qa/d1-restore-drill.mjs --counts`.
-- Restore into a scratch database first; never restore production in place
-  without a maintenance window and a recorded previous bookmark.
-- The exact commands and the token permissions are in
-  `tools/qa/d1-restore-drill.mjs` and `docs/database.md`.
+- Read-only check: `node tools/qa/d1-restore-drill.mjs --counts` and
+  `node tools/qa/d1-restore-drill.mjs --schema`.
+- Do not create a scratch D1 database or import an export into one.
+- Never restore production in place without a maintenance window and a
+  recorded previous bookmark. The read-only checks and the token permissions
+  are in `docs/runbooks/d1-restore.md` and `docs/database.md`.
 
 ## 4. Verify
 

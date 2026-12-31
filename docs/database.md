@@ -34,8 +34,9 @@ follows the order:
    A table is removable only when it is in the snapshot, absent from the active
    schema, and absent from `functions/` (the tool exits non-zero if live code
    still references one).
-3. **Verify a restore first.** Follow `docs/runbooks/d1-restore.md`. A backup
-   that has never been restored is a hope, not a backup.
+3. **Run the read-only checks first.** Follow `docs/runbooks/d1-restore.md`. Do
+   not create a scratch D1 database or import the export into one. Check the
+   production row counts and schema with SELECTs only.
 4. **Drop in a separate change**, after a second export, with the table list in
    the commit message. A drop belongs in its own migration entry in
    `functions/_lib/data/db-schema.js` and nothing else, so the deploy that applies it
