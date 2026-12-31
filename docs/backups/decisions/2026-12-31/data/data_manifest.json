@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-31T05:54:44.501Z",
+  "generated_at": "2026-12-31T06:47:14.947Z",
   "offices": [
     {
       "slug": "new-delhi",
@@ -24,7 +24,7 @@
       "approved": 40173,
       "refused": 8020,
       "corrections": 0,
-      "added": 105
+      "added": 0
     },
     {
       "slug": "beijing",
@@ -362,9 +362,9 @@
       "source_name": "Immigration Service Delivery, Dublin Visa Office",
       "report_date": "2026-12-31",
       "as_of": "2026-12-31",
-      "fetched_at": "2026-12-31T05:52:53.808Z",
+      "fetched_at": "2026-12-31T06:46:11.885Z",
       "status": "official",
-      "note": "ZenRows full-table read of https://www.irishimmigration.ie/visa-decisions/ (5572 rows, 15 credits), captured 2026-12-31T05:52:53.808Z; the plain HTTP fetch was challenged (HTTP 403 for https://www.irishimmigration.ie/visa-decisions/?_cb=1798696266908); headless Chromium failed (HTTP 403 Cloudflare challenge for https://www.irishimmigration.ie/visa-decisions/ (cf-mitigated: challenge); the challenge did not clear in 90s.).",
+      "note": "ZenRows full-table read of https://www.irishimmigration.ie/visa-decisions/ (5572 rows, 10 credits), captured 2026-12-31T06:46:11.885Z; the plain HTTP fetch was challenged (HTTP 403 for https://www.irishimmigration.ie/visa-decisions/?_cb=1798699465334); headless Chromium failed (HTTP 403 Cloudflare challenge for https://www.irishimmigration.ie/visa-decisions/ (cf-mitigated: challenge); the challenge did not clear in 90s.).",
       "capture_mode": "zenrows",
       "decisions": 5572,
       "archive_decisions": 8255,
@@ -390,7 +390,7 @@
       "approved": 3512,
       "refused": 2060,
       "corrections": 0,
-      "added": 278
+      "added": 0
     }
   ],
   "dublin_queue": {
