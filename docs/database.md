@@ -23,9 +23,10 @@ account routes. The local D1 snapshot still contains several of them.
 migration 8 drops it, and an export taken before that still classifies it as
 removable.
 
-Do **not** drop a table because this file lists it. Production has not been
-inventoried from this repository, and the local snapshot is not production.
-The order is:
+Do **not** drop a table because this file lists it. The local snapshot is not
+production. The production inventory on 2026-12-05 and the read-only schema
+check on 2026-12-31 hold none of the legacy tables below; any future drop still
+follows the order:
 
 1. **Back up and inventory production.** Export the database and record the
    table list and row counts. Keep the export outside the repository.
@@ -86,7 +87,9 @@ table, and migration 1's frozen text still creates it on a fresh database. The
 export are not in it. Migration 8 applies lazily on the first `ensureSchema`
 request after deploy, so the rollback path is D1 Time Travel to a timestamp
 before that request (Time Travel derives a bookmark from a timestamp); record
-the deploy time when old rows matter.
+the deploy time when old rows matter. The 2026-12-31 production schema check
+confirms migration 8 is recorded in `schema_migrations` and `push_subscriptions`
+is gone.
 
 Migration 9 (`idempotency-keys`) creates `idempotency_keys (scope, key,
 created_at, PRIMARY KEY (scope, key))` with `idx_idempotency_keys_created`.
@@ -106,4 +109,22 @@ production had recorded and made every `ensureSchema` call throw: `/api/wait-tim
 and the submission form returned 500 while `/api/health` and `/api/search` stayed
 healthy, because they never migrate. The literal is restored to the applied text
 (`9b89d821`), and `tests/db-migrations.test.mjs` now pins the checksums production
-recorded for migrations 1-3 so the same edit fails in CI.
+recorded for migrations 1-3 and 5-9 so the same edit fails in CI.
+
+## Production schema observation (31 December 2026)
+
+Read-only check in the Source health scrub job
+(`node tools/qa/d1-restore-drill.mjs --schema`, run `52922755128`, database
+`d7dc618b-1d18-463c-80d0-c9f4d0b9e6ab`, `production: true`):
+
+- **18 application tables**, matching the migration set exactly: no missing and
+  no unexpected tables. Cloudflare's internal `_cf_KV` table is reported
+  separately and ignored.
+- `schema_migrations` holds ids **1, 2, 3, 4 (`admin-audit`), 5, 6, 7, 8, 9**;
+  every declared migration checksum matches the current schema file. Migration
+  8 (`drop-push-subscriptions`) and migration 9 (`idempotency-keys`) are both
+  applied; `push_subscriptions` is absent and `idempotency_keys` exists.
+- No legacy tables from the list above are present.
+
+The same step now runs on every monthly archive scrub and fails when the table
+set, migration ids or checksums drift from the code.

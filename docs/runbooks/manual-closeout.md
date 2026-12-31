@@ -22,9 +22,10 @@ this is the human sign-off the file asks for.
 
 ## 2. Deposit the Zenodo bundle
 
-- [ ] Unpack `.cache/zenodo/2026-12-04/` and check `SHA256SUMS`.
-- [ ] Upload `irish-visa-tracker-2026-12-04.tar.gz` to Zenodo with the
-      metadata in `DEPOSIT.md`.
+- [ ] Run `npm run zenodo:bundle -- --tar` to stage the latest snapshot under
+      `.cache/zenodo/<snapshot>/` and check `SHA256SUMS`.
+- [ ] Upload the `zenodo-<snapshot>.tar.gz` bundle to Zenodo with the metadata
+      in `DEPOSIT.md`.
 - [ ] Set `doi` and `doiUrl` in `data/dataset-identity.json` from the deposit.
 - [ ] Run `node tools/lib/doi-readiness.mjs` and confirm it reports deposited.
 

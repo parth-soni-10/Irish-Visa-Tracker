@@ -20,6 +20,31 @@ This returns the nearest bookmark at or before the timestamp and the row counts
 of the stable tables. It never writes. The response includes
 `"readOnly": true` and `"production": true|false`.
 
+The monthly Source health scrub job runs `--counts` and `--schema`. `--schema`
+reads `sqlite_master` and `schema_migrations` with SELECTs only and compares
+them with the migration set in `functions/_lib/data/db-schema.js`; it fails on
+missing or unexpected tables, missing migrations, checksum drift or unknown
+ledger rows.
+
+### Recorded read-only preflight (31 December 2026)
+
+Run `52922755128`, database `d7dc618b-1d18-463c-80d0-c9f4d0b9e6ab`
+(`production: true`), bookmark
+`00001447-00000000-00005152-b771117de4bad6737dd1f50b97457ae3`:
+
+| Table | Rows |
+| --- | ---: |
+| submissions | 1 |
+| conversion_events | 18,898 |
+| client_errors | 218 |
+| rate_limits | 41 |
+| telegram_subscriptions | 15 |
+| prediction_feedback | 0 |
+| wait_times | 2 |
+
+This is the read-only preflight only; the export/import drill into a separate
+scratch database has still not been executed.
+
 ## Drill into a scratch database
 
 ```bash

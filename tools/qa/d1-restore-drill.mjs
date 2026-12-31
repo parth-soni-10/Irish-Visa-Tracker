@@ -15,6 +15,7 @@
  *
  *   CLOUDFLARE_API_TOKEN=... CLOUDFLARE_ACCOUNT_ID=... node tools/qa/d1-restore-drill.mjs
  *   node tools/qa/d1-restore-drill.mjs --timestamp=2026-12-04T00:00:00Z --counts
+ *   node tools/qa/d1-restore-drill.mjs --schema
  *   node tools/qa/d1-restore-drill.mjs --restore --allow-in-place \
  *     --database=<scratch-uuid> --bookmark=<bookmark>
  *
@@ -26,6 +27,9 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+
+import { activeTables } from '../lib/schema-inventory.mjs';
+import { SCHEMA_MIGRATIONS, migrationChecksum } from '../../functions/_lib/data/db-schema.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const API_BASE = String(process.env.D1_API_BASE || 'https://api.cloudflare.com/client/v4').replace(/\/+$/, '');
@@ -126,6 +130,120 @@ export function clonePlan(databaseId, { timestamp = '2026-12-04T00:00:00Z', outp
   ];
 }
 
+// Production keeps one historical ledger row that the current schema file no
+// longer declares. It is a valid applied migration, not drift.
+export const LEGACY_LEDGER_MIGRATIONS = Object.freeze({
+  4: 'admin-audit',
+});
+
+export function compareProductionSchema({ tables = [], migrations = [] } = {}) {
+  const expectedTables = activeTables().sort();
+  const allTables = [...new Set((tables || []).map(String))].sort();
+  // Cloudflare D1 keeps its own internal tables (for example _cf_KV) beside the
+  // application schema. They are not created by our migrations and are not
+  // legacy app tables, so report them separately instead of failing the check.
+  const internalTables = allTables.filter((table) => /^_cf_/i.test(table));
+  const actualTables = allTables.filter((table) => !/^_cf_/i.test(table));
+  const missingTables = expectedTables.filter((table) => !actualTables.includes(table));
+  const unexpectedTables = actualTables.filter((table) => !expectedTables.includes(table));
+
+  const expectedMigrations = SCHEMA_MIGRATIONS.map((migration) => ({
+    id: migration.id,
+    name: migration.name,
+    checksum: migrationChecksum(migration),
+  }));
+  const appliedMigrations = (migrations || [])
+    .map((row) => ({
+      id: Number(row.id),
+      name: String(row.name || ''),
+      checksum: String(row.checksum || ''),
+    }))
+    .sort((a, b) => a.id - b.id);
+  const appliedById = new Map(appliedMigrations.map((row) => [row.id, row]));
+  const declaredIds = new Set(expectedMigrations.map((row) => row.id));
+  const missingMigrations = expectedMigrations
+    .filter((row) => !appliedById.has(row.id))
+    .map((row) => row.id);
+  const checksumMismatches = expectedMigrations
+    .filter((row) => appliedById.has(row.id) && appliedById.get(row.id).checksum !== row.checksum)
+    .map((row) => ({
+      id: row.id,
+      expected: row.checksum,
+      actual: appliedById.get(row.id).checksum,
+    }));
+  const legacyApplied = appliedMigrations
+    .filter((row) => !declaredIds.has(row.id))
+    .map((row) => ({ id: row.id, name: row.name }));
+  const unknownMigrations = legacyApplied
+    .filter((row) => LEGACY_LEDGER_MIGRATIONS[row.id] !== row.name);
+
+  const blockers = [];
+  if (missingTables.length) blockers.push(`missing tables: ${missingTables.join(', ')}`);
+  if (unexpectedTables.length) blockers.push(`unexpected tables: ${unexpectedTables.join(', ')}`);
+  if (missingMigrations.length) blockers.push(`missing migrations: ${missingMigrations.join(', ')}`);
+  if (checksumMismatches.length) {
+    blockers.push(`migration checksum mismatches: ${checksumMismatches.map((row) => row.id).join(', ')}`);
+  }
+  if (unknownMigrations.length) {
+    blockers.push(`unknown migrations: ${unknownMigrations.map((row) => `${row.id} (${row.name})`).join(', ')}`);
+  }
+  return {
+    ok: blockers.length === 0,
+    expectedTables,
+    tables: actualTables,
+    internalTables,
+    tableCount: actualTables.length,
+    expectedMigrations: expectedMigrations.map(({ id, name }) => ({ id, name })),
+    migrations: appliedMigrations,
+    missingTables,
+    unexpectedTables,
+    missingMigrations,
+    checksumMismatches,
+    legacyApplied,
+    unknownMigrations,
+    blockers,
+  };
+}
+
+export async function queryRows({ database, account = ACCOUNT, sql, fetchImpl = fetch } = {}) {
+  if (!/^\s*SELECT\b/i.test(String(sql || ''))) {
+    throw new Error('D1 schema checks only allow SELECT queries');
+  }
+  const url = `${API_BASE}/accounts/${encodeURIComponent(account)}`
+    + `/d1/database/${encodeURIComponent(database)}/query`;
+  const response = await fetchImpl(url, {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${TOKEN}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ sql, params: [] }),
+  });
+  const body = await response.json().catch(() => ({}));
+  if (!response.ok || !body.success) {
+    const detail = (body.errors || []).map((error) => error.message).filter(Boolean).join('; ');
+    throw new Error(`D1 API query failed (HTTP ${response.status})${detail ? ': ' + detail : ''}`);
+  }
+  const result = Array.isArray(body.result) ? body.result[0] : body.result;
+  return Array.isArray(result && result.results) ? result.results : [];
+}
+
+export async function getProductionSchema({ database, account = ACCOUNT, fetchImpl = fetch } = {}) {
+  const tableRows = await queryRows({
+    database,
+    account,
+    sql: "SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%' ORDER BY name",
+    fetchImpl,
+  });
+  const migrationRows = await queryRows({
+    database,
+    account,
+    sql: 'SELECT id, name, checksum FROM schema_migrations ORDER BY id',
+    fetchImpl,
+  });
+  return compareProductionSchema({
+    tables: tableRows.map((row) => row.name),
+    migrations: migrationRows,
+  });
+}
+
 function flag(name) {
   const index = process.argv.indexOf(name);
   return index >= 0 ? process.argv[index + 1] : '';
@@ -145,6 +263,18 @@ async function main() {
   if (!TOKEN) return fail('CLOUDFLARE_API_TOKEN is not configured; the drill cannot read D1.');
   if (!ACCOUNT) return fail('CLOUDFLARE_ACCOUNT_ID is not configured.');
   if (!database) return fail('No database id: pass --database or set D1_DATABASE_ID.');
+
+  if (process.argv.includes('--schema')) {
+    const schema = await getProductionSchema({ database });
+    console.log(JSON.stringify({
+      readOnly: true,
+      database,
+      production: database === production,
+      ...schema,
+    }, null, 2));
+    if (!schema.ok) process.exitCode = 1;
+    return;
+  }
 
   if (process.argv.includes('--restore')) {
     if (!process.argv.includes('--allow-in-place')) {
