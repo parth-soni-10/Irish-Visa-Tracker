@@ -384,6 +384,27 @@ test.describe('keyboard, reflow and interaction latency', () => {
     }
   });
 
+  test('check answer links are 44px tall on phone layouts (axe and target size)', async ({ page }) => {
+    await page.goto('/check');
+    await page.waitForSelector('.answer-links a:visible');
+    for (const width of [390, 320]) {
+      await page.setViewportSize({ width, height: 844 });
+      const small = await page.evaluate(() => [...document.querySelectorAll('.answer-links a')]
+        .filter((link) => {
+          const box = link.getBoundingClientRect();
+          return box.width > 0 && box.height > 0;
+        })
+        .map((link) => {
+          const box = link.getBoundingClientRect();
+          return { text: link.textContent.trim().slice(0, 30), height: Number(box.height.toFixed(1)) };
+        })
+        .filter((link) => link.height < 44));
+      expect(small, `/check answer links at ${width}px`).toEqual([]);
+    }
+    const results = await new AxeBuilder({ page }).include('.answer-links').withTags(['wcag2aa']).analyze();
+    expect(results.violations.map((item) => item.id), 'axe').toEqual([]);
+  });
+
   test('core pages have no serious or critical axe violations, including the 1G labels', async ({ page }) => {
     for (const path of ['/', '/visa', '/status', '/help', '/stamp-1g-processing-dates']) {
       await page.goto(path);
