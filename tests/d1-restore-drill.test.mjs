@@ -5,6 +5,7 @@ import {
   COUNTED_TABLES,
   clonePlan,
   compareProductionSchema,
+  flagValue,
   getBookmark,
   getProductionSchema,
   productionDatabaseId,
@@ -68,6 +69,15 @@ test('the clone plan never restores production in place', () => {
 
 test('the production id comes from wrangler.toml', () => {
   assert.match(productionDatabaseId(), /^[0-9a-f-]{36}$/);
+});
+
+test('CLI flags accept both equals and separate values', () => {
+  assert.equal(flagValue(['--database=abc'], '--database'), 'abc');
+  assert.equal(flagValue(['--database', 'abc'], '--database'), 'abc');
+  assert.equal(flagValue(['--timestamp=2026-12-04T00:00:00Z'], '--timestamp'), '2026-12-04T00:00:00Z');
+  assert.equal(flagValue(['--timestamp', '2026-12-04T00:00:00Z'], '--timestamp'), '2026-12-04T00:00:00Z');
+  assert.equal(flagValue(['--database', '--counts'], '--database'), '', 'a missing value must not consume the next flag');
+  assert.equal(flagValue([], '--database'), '');
 });
 
 test('the restore drill counts only tables the migrations leave in place', () => {
