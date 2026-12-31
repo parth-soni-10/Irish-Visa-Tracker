@@ -28,6 +28,11 @@
 # tree). GITHUB_TOKEN needs contents, pull-requests and actions write access.
 set -euo pipefail
 
+# Read-only git commands (git diff, git status) refresh the index by default and
+# briefly take .git/index.lock. They must never race the staging commands, so
+# disable optional index locks for the whole publisher.
+export GIT_OPTIONAL_LOCKS=0
+
 message="${1:-}"
 if [[ -z "$message" ]]; then
   echo "Usage: $0 \"commit/PR title\" [paths...]" >&2
@@ -42,55 +47,6 @@ shift
 git config user.name "github-actions[bot]"
 git config user.email "github-actions[bot]@users.noreply.github.com"
 
-# A crashed or interrupted git command can leave .git/index.lock behind and
-# block every later staging command. Source health's publish failed on
-# 30-31 December 2026 with "Unable to create .../index.lock: File exists" even
-# though no logged git command was running. Never race a live git process:
-# wait while one is running in this checkout, and remove the lock only when
-# none is.
-has_repo_git_process() {
-  local root pid comm cwd
-  root="$(git rev-parse --show-toplevel 2>/dev/null || pwd)"
-  if [[ -d /proc ]]; then
-    for pid in /proc/[0-9]*; do
-      [[ -r "$pid/comm" ]] || continue
-      comm="$(cat "$pid/comm" 2>/dev/null || true)"
-      [[ "$comm" == "git" ]] || continue
-      cwd="$(readlink "$pid/cwd" 2>/dev/null || true)"
-      case "$cwd" in
-        "$root"|"$root"/*) return 0 ;;
-      esac
-    done
-    return 1
-  fi
-  if command -v pgrep >/dev/null 2>&1; then
-    pgrep -x git >/dev/null 2>&1
-    return $?
-  fi
-  return 1
-}
-
-clear_stale_index_lock() {
-  local lock_path
-  lock_path="$(git rev-parse --git-path index.lock)" || return 1
-  [[ -e "$lock_path" ]] || return 0
-  local attempt
-  for attempt in 1 2 3 4 5; do
-    [[ -e "$lock_path" ]] || return 0
-    if ! has_repo_git_process; then
-      break
-    fi
-    sleep 1
-  done
-  [[ -e "$lock_path" ]] || return 0
-  if has_repo_git_process; then
-    echo "::error::${lock_path} is held by a running git process; refusing to remove it." >&2
-    return 1
-  fi
-  echo "::warning::removing stale ${lock_path} left before publishing." >&2
-  rm -f "$lock_path"
-}
-
 # Stage the derived artifacts a data workflow refreshed before calling us.
 # Source-health names only raw data paths, so without this the status page,
 # freshness row and other regenerated files stay unstaged and the PR's
@@ -98,15 +54,19 @@ clear_stale_index_lock() {
 stage_generated() {
   local file
   local failed=0
+  local tracked untracked
+  # Finish both listings before staging anything. Running them in a process
+  # substitution let git diff hold its index refresh lock while the loop's
+  # git add started, which failed source-health with "Unable to create
+  # .../index.lock: File exists" on 30-31 December 2026.
+  tracked="$(git diff --name-only)" || return 1
+  untracked="$(git ls-files --others --exclude-standard)" || return 1
   while IFS= read -r file; do
     [[ -z "$file" ]] && continue
     if node tools/build/generated-paths.mjs "$file"; then
       git add -- "$file" || failed=1
     fi
-  done < <(
-    git diff --name-only
-    git ls-files --others --exclude-standard
-  )
+  done <<< "${tracked}"$'\n'"${untracked}"
   return "$failed"
 }
 
@@ -192,6 +152,8 @@ resolve_generated_conflicts() {
   local file
   local failed=0
   local ledger_merged=false
+  local unmerged
+  unmerged="$(git diff --name-only --diff-filter=U)" || return 1
   while IFS= read -r file; do
     [[ -z "$file" ]] && continue
     if node tools/build/generated-paths.mjs "$file"; then
@@ -224,7 +186,7 @@ resolve_generated_conflicts() {
       echo "::error::main and this data branch both changed ${file}; only generated files can be auto-resolved." >&2
       failed=1
     fi
-  done < <(git diff --name-only --diff-filter=U)
+  done <<< "$unmerged"
   return "$failed"
 }
 
@@ -256,10 +218,12 @@ fetch_main() {
 branch_touches_data() {
   local file
   local base
-  base="$(git merge-base origin/main HEAD)"
+  local changed
+  base="$(git merge-base origin/main HEAD)" || return 1
+  changed="$(git diff --name-only "$base" HEAD)" || return 1
   while IFS= read -r file; do
     [[ "$file" == data/* ]] && return 0
-  done < <(git diff --name-only "$base" HEAD)
+  done <<< "$changed"
   return 1
 }
 
@@ -335,7 +299,6 @@ sync_main_and_refresh() {
 
 # A data PR changes the volume figures the README quotes. Refresh them before
 # staging so the README drift test passes on the PR instead of blocking it.
-clear_stale_index_lock
 node tools/lib/readme-facts.mjs --write
 git add README.md
 
