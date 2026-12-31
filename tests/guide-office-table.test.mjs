@@ -78,8 +78,14 @@ test("the decision-list guide puts a six-office source table above the long body
     assert.ok(row.includes(SCHEDULE_OFFICE_META[slug].cadence), `${slug}: cadence copy is missing`);
     assert.ok(row.includes(">8-digit number<"), `${slug}: application number format is missing`);
     if (slug === "dublin") {
-      assert.ok(row.includes("Source unavailable (HTTP 403); next date not known"), "Dublin must say its source is unavailable");
-      assert.doesNotMatch(row, /<time\b/, "Dublin must not show an invented next date");
+      const blocked = fresh.status === "error" || fresh.operational_status === "down";
+      if (blocked) {
+        const reason = /HTTP 403/i.test(String(fresh.note || "")) ? " (HTTP 403)" : "";
+        assert.ok(row.includes(`Source unavailable${reason}; next date not known`), "Dublin must say its source is unavailable");
+        assert.doesNotMatch(row, /<time\b/, "Dublin must not show an invented next date while blocked");
+      } else {
+        assert.ok(row.includes(`<time datetime="${fresh.next_due_at}">${longDate(fresh.next_due_at)}</time>`), "Dublin next expected date is missing");
+      }
     } else if (slug === "beijing") {
       assert.ok(row.includes("No fixed date; snapshots are irregular"), "Beijing must say it has no fixed date");
       assert.doesNotMatch(row, /<time\b/, "Beijing must not show an invented next date");
@@ -109,6 +115,12 @@ test("a changed data drop moves the guide table without editing the HTML", async
   const delhiFresh = freshness.offices.find((office) => office.slug === "new-delhi");
   const oldNext = delhiFresh.next_due_at;
   delhiFresh.next_due_at = "2027-02-04";
+  // Keep the blocked-source branch covered regardless of live Dublin health.
+  const dublinFresh = freshness.offices.find((office) => office.slug === "dublin");
+  dublinFresh.status = "error";
+  dublinFresh.operational_status = "down";
+  dublinFresh.operational_status_label = "Source unavailable";
+  dublinFresh.note = "HTTP 403 Cloudflare challenge for https://www.irishimmigration.ie/visa-decisions/";
   await writeFile(freshFile, JSON.stringify(freshness));
 
   const abuFile = path.join(dataDir, "embassy-abu-dhabi.json");
@@ -130,4 +142,8 @@ test("a changed data drop moves the guide table without editing the HTML", async
   const abuRow = rowFor(html, "abu-dhabi");
   assert.ok(abuRow.includes(">not published<"), "a source with no numbers must say not published");
   assert.equal(abuRow.includes(">8-digit number<"), false, "the old number format stayed after the data drop");
+
+  const dublinRow = rowFor(html, "dublin");
+  assert.ok(dublinRow.includes("Source unavailable (HTTP 403); next date not known"), "blocked Dublin must not show a next date");
+  assert.doesNotMatch(dublinRow, /<time\b/, "blocked Dublin must not show a next date");
 });

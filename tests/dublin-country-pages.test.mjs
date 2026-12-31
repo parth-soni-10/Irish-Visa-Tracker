@@ -65,11 +65,19 @@ test('Pakistan and Bangladesh pages name Dublin and show the stored Dublin file'
       assert.ok(firstScreen.includes(`<strong>${value}</strong>`), `${country}: status cards lack ${value}`);
     }
     assert.match(html, /class="office-top-freshness"[^>]*>The newest stored Dublin list is the source of these figures\./);
-    assert.match(html, /Dublin source unavailable at the last check\./);
-    assert.match(html, /The official site blocked automated checks with an HTTP 403 Cloudflare challenge\./);
-    assert.ok(html.includes(`Latest stored list: ${date}.`), `${country}: blocked wording lacks the stored date`);
-    assert.match(html, /Newer official data may exist\./);
-    assert.doesNotMatch(html, /Updated today|Latest official list/i, `${country}: Dublin figures are presented as fresh`);
+    const blocked = fresh.status === 'error' || fresh.operational_status === 'down';
+    if (blocked) {
+      assert.match(html, /Dublin source unavailable at the last check\./);
+      assert.match(html, /The official site blocked automated checks with an HTTP 403 Cloudflare challenge\./);
+      assert.ok(html.includes(`Latest stored list: ${date}.`), `${country}: blocked wording lacks the stored date`);
+      assert.match(html, /Newer official data may exist\./);
+      assert.doesNotMatch(html, /Updated today|Latest official list/i, `${country}: Dublin figures are presented as fresh`);
+    } else {
+      assert.ok(html.includes(`Latest official list: ${date}.`), `${country}: readable wording lacks the stored date`);
+      assert.ok(html.includes(`Last checked: ${fresh.last_success_label}.`), `${country}: readable wording lacks the check time`);
+      assert.doesNotMatch(html, /Updated today/, `${country}: allowToday is false on country pages`);
+      assert.doesNotMatch(html, /source unavailable|blocked automated checks|Newer official data may exist/i, `${country}: readable source still shows blocked wording`);
+    }
 
     assert.match(html, /Not an approval rate/, `${country}: page lacks the approval-rate limit`);
     assert.doesNotMatch(html, /\b\d+(?:\.\d+)?%/, `${country}: page invents a percentage`);
@@ -114,6 +122,12 @@ test('a future Dublin data drop moves Pakistan and Bangladesh figures without ed
   fresh.last_attempt_label = '7 January 2027, 08:30 UTC';
   fresh.last_read_at = '2027-01-07T08:30:00.000Z';
   fresh.last_read_label = '7 January 2027, 08:30 UTC';
+  fresh.status = 'error';
+  fresh.operational_status = 'down';
+  fresh.operational_status_label = 'Source unavailable';
+  fresh.note = 'HTTP 403 Cloudflare challenge for https://www.irishimmigration.ie/visa-decisions/';
+  office.status = 'error';
+  office.note = fresh.note;
   await writeFile(manifestFile, JSON.stringify(manifest));
   await writeFile(freshnessFile, JSON.stringify(freshness));
 

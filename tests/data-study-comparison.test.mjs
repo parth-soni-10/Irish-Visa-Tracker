@@ -34,9 +34,25 @@ async function buildStudy(t) {
   return { dist, html: await readFile(path.join(dist, "data-study.html"), "utf8") };
 }
 
+function blockDublin(data) {
+  const note = "HTTP 403 Cloudflare challenge for https://www.irishimmigration.ie/visa-decisions/";
+  const fresh = data.freshness.bySlug.dublin;
+  const office = data.offices.find((item) => item.slug === "dublin");
+  Object.assign(fresh, {
+    status: "error",
+    operational_status: "down",
+    operational_status_label: "Source unavailable",
+    note,
+    warning: "",
+  });
+  Object.assign(office, { status: "error", note });
+  return data;
+}
+
 test("the study page builds the six-office comparison and chart canvases", async (t) => {
   const { html } = await buildStudy(t);
   const data = loadInsightData(ROOT);
+  const charts = buildStudyCharts(data);
   const dublinStored = data.manifest.offices.find((office) => office.slug === "dublin");
   const decisions = Number(dublinStored.decisions);
   const approved = Number(dublinStored.approved);
@@ -48,17 +64,52 @@ test("the study page builds the six-office comparison and chart canvases", async
   for (const id of ["study-chart-decisions", "study-chart-outcomes", "study-chart-approval-share", "study-chart-history"]) {
     assert.match(html, new RegExp(`<canvas id="${id}"`), `missing chart ${id}`);
   }
-  assert.match(html, /<figcaption>Decisions per office — latest stored official file<\/figcaption>/);
-  assert.match(html, /<figcaption>Approved and refused decisions per office — latest stored official file<\/figcaption>/);
-  assert.match(html, /<figcaption>Approval share of published rows by office — not an approval rate<\/figcaption>/);
-  assert.match(html, /<figcaption>Decisions over time per office — archived official reports \(log scale\)<\/figcaption>/);
+  assert.match(html, /<figcaption>Decisions per office \u2014 latest stored official file<\/figcaption>/);
+  assert.match(html, /<figcaption>Approved and refused decisions per office \u2014 latest stored official file<\/figcaption>/);
+  assert.match(html, /<figcaption>Approval share of published rows by office \u2014 not an approval rate<\/figcaption>/);
+  assert.match(html, /<figcaption>Decisions over time per office \u2014 archived official reports \(log scale\)<\/figcaption>/);
   assert.doesNotMatch(html, /<script[^>]+src="\/scripts\/chartjs-4\.6\.4\.min\.js"/, "Chart.js must load only when the chart section approaches the viewport");
   assert.match(html, /<script src="\/scripts\/data-study-charts\.js" defer><\/script>/);
   assert.doesNotMatch(html, /https?:\/\/(?:cdn\.|unpkg|cdnjs)/i, "chart assets must stay same-origin");
   assert.match(html, /not an approval rate/i);
+  const dublinBlocked = charts.blocked.some((office) => office.slug === "dublin");
+  const dublinRow = html.match(/<tr data-study-office="dublin">([\s\S]*?)<\/tr>/)?.[1] || "";
+  assert.ok(dublinRow.includes(decisions.toLocaleString("en-IE")), "Dublin comparison row lacks decisions");
+  assert.ok(dublinRow.includes(`<time datetime="${String(dublinStored.report_date).slice(0, 10)}">`), "Dublin comparison row lacks report date");
+  if (dublinBlocked) {
+    const blockedReason = charts.blocked.find((office) => office.slug === "dublin").blockedReason;
+    assert.ok(html.includes(`Dublin's source is blocked with ${blockedReason}.`));
+    assert.ok(html.includes(snapshotLine), `missing snapshot line for stored Dublin figures: ${snapshotLine}`);
+    assert.ok(html.includes(`Dublin is not plotted because its source is blocked with ${blockedReason}`));
+    assert.match(dublinRow, /Source blocked with HTTP 403/);
+  } else {
+    assert.ok(dublinRow.includes("Source readable"), "readable Dublin row must show its readable status");
+    assert.doesNotMatch(dublinRow, /Source blocked/);
+  }
+  if (charts.blocked.length) {
+    for (const office of charts.blocked) {
+      assert.ok(html.includes(`${office.name}'s source is blocked with ${office.blockedReason}.`));
+    }
+  } else {
+    assert.doesNotMatch(html, /data-study-blocked/);
+    assert.doesNotMatch(html, /source is blocked/i);
+    assert.doesNotMatch(html, /not plotted/i);
+    assert.match(html, /New Delhi, Beijing, Abu Dhabi, Abuja, Ankara and Dublin/);
+  }
+});
+
+test("a blocked office keeps its callout and drops out of the history chart", () => {
+  const data = blockDublin(loadInsightData(ROOT));
+  const html = studyPage(data);
+  const dublin = chartPayload(html).offices.find((item) => item.slug === "dublin");
+  assert.equal(dublin.blocked, true);
+  assert.equal(dublin.blockedReason, "HTTP 403 (Cloudflare challenge)");
   assert.match(html, /Dublin's source is blocked with HTTP 403 \(Cloudflare challenge\)\./);
-  assert.ok(html.includes(snapshotLine), `missing snapshot line for stored Dublin figures: ${snapshotLine}`);
-  assert.match(html, /Dublin is not plotted because its source is blocked with HTTP 403/);
+  assert.match(html, /Last stored snapshot dated .*: .* decisions, .* approved, .* refused/);
+  assert.ok(html.includes("Line chart of decisions in archived official reports over time for New Delhi, Beijing, Abu Dhabi, Abuja and Ankara. Dublin is not plotted because its source is blocked with HTTP 403 (Cloudflare challenge)."));
+  assert.match(html, /Dublin is not plotted because its source is blocked with HTTP 403 \(Cloudflare challenge\); its last stored values are shown above\./);
+  const dublinRow = html.match(/<tr data-study-office="dublin">([\s\S]*?)<\/tr>/)?.[1] || "";
+  assert.match(dublinRow, /Source blocked with HTTP 403/);
 });
 
 test("chart data values match the stored manifest, freshness and report archive files", async (t) => {
@@ -71,6 +122,12 @@ test("chart data values match the stored manifest, freshness and report archive 
   assert.deepEqual(payload.offices.map((office) => office.slug), OFFICE_SLUGS);
   assert.match(payload.approvalShareNote, /not an approval rate/);
 
+  const blockedSlugs = new Set(OFFICE_SLUGS.filter((slug) => {
+    const stored = manifest.offices.find((office) => office.slug === slug) || {};
+    const fresh = freshness.bySlug[slug] || {};
+    return fresh.status === "error" || fresh.operational_status === "down" || stored.status === "error";
+  }));
+
   for (const slug of OFFICE_SLUGS) {
     const stored = manifest.offices.find((office) => office.slug === slug);
     const fresh = freshness.bySlug[slug];
@@ -82,20 +139,28 @@ test("chart data values match the stored manifest, freshness and report archive 
     assert.equal(row.reportDate, String(stored.report_date).slice(0, 10), `${slug}: report date does not match manifest`);
     assert.equal(row.approvalShare, Number(((stored.approved / stored.decisions) * 100).toFixed(1)), `${slug}: approval share mismatch`);
     assert.equal(row.lastSuccessAt, String(fresh.last_success_at || fresh.checked_at || stored.fetched_at), `${slug}: last successful check mismatch`);
+    assert.equal(row.blocked, blockedSlugs.has(slug), `${slug}: blocked flag mismatch`);
+    if (row.blocked) {
+      const note = [fresh.note, fresh.warning, stored.note].filter(Boolean).join(" ");
+      if (/HTTP\s*403/i.test(note)) assert.match(row.blockedReason, /^HTTP 403/, `${slug}: blocked 403 reason mismatch`);
+      else assert.ok(row.blockedReason.length > 0, `${slug}: blocked reason missing`);
+      assert.equal(payload.timeSeries.some((series) => series.slug === slug), false, `${slug}: blocked office must not be plotted`);
+    } else {
+      assert.equal(row.blockedReason, "", `${slug}: readable office has a blocked reason`);
+    }
   }
 
   const dublinStored = manifest.offices.find((office) => office.slug === "dublin");
   const dublinFresh = freshness.bySlug.dublin;
   const dublin = payload.offices.find((office) => office.slug === "dublin");
-  assert.equal(dublin.blocked, true);
-  assert.equal(dublin.blockedReason, "HTTP 403 (Cloudflare challenge)");
   assert.equal(dublin.reportDate, String(dublinStored.report_date).slice(0, 10));
   assert.equal(dublin.lastSuccessAt, String(dublinFresh.last_success_at || dublinFresh.checked_at || dublinStored.fetched_at));
-  assert.deepEqual(payload.blocked.map((office) => office.slug), ["dublin"]);
-  assert.equal(payload.timeSeries.some((series) => series.slug === "dublin"), false);
+  assert.deepEqual(payload.blocked.map((office) => office.slug), OFFICE_SLUGS.filter((slug) => blockedSlugs.has(slug)));
 
+  const expectedSeriesSlugs = OFFICE_SLUGS.filter((slug) => !blockedSlugs.has(slug) && distinctReports(archive.offices[slug] || []).length > 0);
+  assert.deepEqual(payload.timeSeries.map((series) => series.slug), expectedSeriesSlugs);
   for (const series of payload.timeSeries) {
-    assert.notEqual(series.slug, "dublin");
+    assert.equal(blockedSlugs.has(series.slug), false, `${series.slug}: blocked office in time series`);
     const expected = distinctReports(archive.offices[series.slug] || [])
       .slice()
       .sort((a, b) => String(a.report_date).localeCompare(String(b.report_date)))
@@ -107,7 +172,6 @@ test("chart data values match the stored manifest, freshness and report archive 
       }));
     assert.deepEqual(series.points, expected, `${series.slug}: archived series mismatch`);
   }
-  assert.deepEqual(payload.timeSeries.map((series) => series.slug), ["new-delhi", "beijing", "abu-dhabi", "abuja", "ankara"]);
 
   for (const row of payload.offices) {
     const htmlRow = html.match(new RegExp(`<tr data-study-office="${row.slug}">([\\s\\S]*?)<\\/tr>`))?.[1] || "";
@@ -119,7 +183,9 @@ test("chart data values match the stored manifest, freshness and report archive 
     assert.ok(htmlRow.includes(`${row.approvalShare.toFixed(1)}%`), `${row.slug}: approval share missing in row`);
   }
   const dublinRow = html.match(/<tr data-study-office="dublin">([\s\S]*?)<\/tr>/)?.[1] || "";
-  assert.match(dublinRow, /Source blocked with HTTP 403/);
+  assert.ok(dublinRow.includes(dublin.statusLabel), `Dublin row lacks status ${dublin.statusLabel}`);
+  if (dublin.blocked) assert.doesNotMatch(dublinRow, /Source readable/);
+  else assert.doesNotMatch(dublinRow, /Source blocked/);
   assert.ok(dublinRow.includes(dublinFresh.last_success_label), `Dublin row is missing stored check label ${dublinFresh.last_success_label}`);
   assert.ok(dublinRow.includes(longDate(dublinStored.report_date)), `Dublin row is missing stored report date ${longDate(dublinStored.report_date)}`);
 });
@@ -165,12 +231,33 @@ test("a future data change moves the chart figures without editing HTML", () => 
 });
 
 test("the chart payload builder ignores blocked offices in the time series", () => {
-  const data = loadInsightData(ROOT);
+  const data = blockDublin(loadInsightData(ROOT));
   const charts = buildStudyCharts(data);
   assert.equal(charts.timeSeries.some((item) => item.slug === "dublin"), false);
   const dublin = charts.blocked.find((item) => item.slug === "dublin");
   const stored = data.manifest.offices.find((item) => item.slug === "dublin");
   assert.ok(dublin);
+  assert.equal(dublin.blocked, true);
+  assert.equal(dublin.blockedReason, "HTTP 403 (Cloudflare challenge)");
   assert.equal(dublin.decisions, Number(stored.decisions));
   assert.equal(dublin.approvalShare, Number(((Number(stored.approved) / Number(stored.decisions)) * 100).toFixed(1)));
+
+  const healthy = loadInsightData(ROOT);
+  Object.assign(healthy.freshness.bySlug.dublin, {
+    status: "official",
+    operational_status: "healthy",
+    operational_status_label: "Source readable",
+    note: "",
+    warning: "",
+  });
+  Object.assign(healthy.offices.find((item) => item.slug === "dublin"), { status: "official", note: "" });
+  const healthyCharts = buildStudyCharts(healthy);
+  assert.equal(healthyCharts.blocked.some((item) => item.slug === "dublin"), false);
+  if (distinctReports(healthy.reports.offices.dublin || []).length) {
+    assert.equal(healthyCharts.timeSeries.some((item) => item.slug === "dublin"), true);
+  }
+  const healthyHtml = studyPage(healthy);
+  assert.doesNotMatch(healthyHtml, /data-study-blocked/);
+  assert.doesNotMatch(healthyHtml, /Dublin is not plotted because its source is blocked/);
+  assert.match(healthyHtml, /Line chart of decisions in archived official reports over time for .*Dublin/is);
 });
