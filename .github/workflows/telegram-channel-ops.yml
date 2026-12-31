@@ -50,62 +50,25 @@ jobs:
           echo "deployment did not become current in time"
           exit 1
 
-      - name: Check bot admin status, run broadcast and post counts
+      - name: Check status and post counts
         env:
           SCRAPER_CRON_SECRET: ${{ secrets.SCRAPER_CRON_SECRET }}
         run: |
           set -euo pipefail
           BASE="https://irishvisaupdatetracker.pages.dev"
-          status=$(curl -sS -X POST -H "Content-Type: application/json" -H "X-Cron-Secret: $SCRAPER_CRON_SECRET" \
-            "$BASE/api/telegram/ops" -d '{"action":"status"}')
-          echo "status response: $status"
-          printf '%s' "$status" > status.json
-          IS_ADMIN=$(node - <<'NODE'
-          const s = JSON.parse(require('fs').readFileSync('status.json', 'utf8'));
-          const m = s.getChatMember && s.getChatMember.result;
-          const ok = m && (m.status === 'creator' || (m.status === 'administrator' && m.can_post_messages !== false));
-          console.log(ok ? 'yes' : 'no');
-          NODE
-          )
-          echo "bot can post: $IS_ADMIN"
-
-          echo "broadcast real response:"
-          curl -sS -w '\nHTTP %{http_code}\n' -X POST -H "Content-Type: application/json" -H "X-Cron-Secret: $SCRAPER_CRON_SECRET" \
-            "$BASE/api/telegram/broadcast" -d '{}' || true
-
-          if [ "$IS_ADMIN" = "yes" ]; then
-            curl -fsS "$BASE/data/freshness.json" -o freshness.json
-            node - <<'NODE'
-            const fs = require('fs');
-            const f = JSON.parse(fs.readFileSync('freshness.json', 'utf8'));
-            const offices = Array.isArray(f.offices) ? f.offices : [];
-            const total = offices.reduce((sum, office) => sum + (Number(office.decisions) || 0), 0);
-            const fmt = (n) => Number(n).toLocaleString('en-IE');
-            const lines = [
-              'Irish visa official decision counts — 31 December 2026',
-              '',
-              ...offices.map((office) => `${office.name}: ${fmt(office.decisions)}`),
-              '',
-              `Total: ${fmt(total)}`,
-              '',
-              `Latest published counts from the tracker's live data (data/freshness.json, generated ${f.generated_at}).`,
-              'https://irishvisaupdatetracker.pages.dev/data/freshness.json'
-            ];
-            fs.writeFileSync('counts-message.txt', lines.join('\n'));
-            console.log('counts message:\n' + lines.join('\n'));
-            NODE
-            jq -n --rawfile text counts-message.txt '{action:"post",text:$text}' > post.json
-            echo "counts post response:"
-            curl -sS -X POST -H "Content-Type: application/json" -H "X-Cron-Secret: $SCRAPER_CRON_SECRET" \
-              "$BASE/api/telegram/ops" --data-binary @post.json | tee post-response.json
-            echo
-            node - <<'NODE'
-            const r = JSON.parse(require('fs').readFileSync('post-response.json', 'utf8'));
-            console.log(r.message_id ? `message link: https://t.me/irishvisadecisions/${r.message_id}` : 'no message id');
-            NODE
-          else
-            echo "counts post skipped: bot is not a channel admin with posting rights"
-          fi
+          curl -sS -X POST -H "Content-Type: application/json" -H "X-Cron-Secret: $SCRAPER_CRON_SECRET" \
+            "$BASE/api/telegram/ops" -d '{"action":"status"}' > status.json
+          echo "status response:"
+          cat status.json
+          echo
+          curl -fsS "$BASE/data/freshness.json" -o freshness.json
+          node -e 'const fs=require("fs");const f=JSON.parse(fs.readFileSync("freshness.json","utf8"));const o=Array.isArray(f.offices)?f.offices:[];const total=o.reduce((s,x)=>s+(Number(x.decisions)||0),0);const fmt=n=>Number(n).toLocaleString("en-IE");const lines=["Irish visa official decision counts — 31 December 2026","",...o.map(x=>`${x.name}: ${fmt(x.decisions)}`),"",`Total: ${fmt(total)}`,"",`Latest published counts from the tracker live data (data/freshness.json, generated ${f.generated_at}).`,"https://irishvisaupdatetracker.pages.dev/data/freshness.json"];fs.writeFileSync("counts-message.txt",lines.join("\n"));console.log("counts message:\n"+lines.join("\n"));'
+          jq -n --rawfile text counts-message.txt '{action:"post",text:$text}' > post.json
+          echo "counts post response:"
+          curl -sS -X POST -H "Content-Type: application/json" -H "X-Cron-Secret: $SCRAPER_CRON_SECRET" \
+            "$BASE/api/telegram/ops" --data-binary @post.json | tee post-response.json
+          echo
+          node -e 'const r=JSON.parse(require("fs").readFileSync("post-response.json","utf8"));console.log(r.message_id?`message link: https://t.me/irishvisadecisions/${r.message_id}`:"no message id");'
 
       - name: Restore production to main
         if: always()
@@ -116,12 +79,12 @@ jobs:
           set -euo pipefail
           git fetch origin main
           git checkout --detach origin/main
-          SITE_ORIGIN="${{ vars.APP_BASE_URL || 'https://irishvisaupdatetracker.pages.dev' }}" npm run build
+          MAIN_SHA=$(git rev-parse origin/main)
+          GITHUB_SHA="$MAIN_SHA" SITE_ORIGIN="${{ vars.APP_BASE_URL || 'https://irishvisaupdatetracker.pages.dev' }}" npm run build
           npx --no-install wrangler pages deploy .pages-dist \
             --project-name=irishvisaupdatetracker \
             --branch=main \
             --commit-dirty=true
-          MAIN_SHA=$(git rev-parse origin/main)
           echo "waiting for main deployment $MAIN_SHA"
           for i in $(seq 1 40); do
             commit=$(curl -sS "https://irishvisaupdatetracker.pages.dev/build-info.json" | jq -r '.commit // empty' || true)
