@@ -1,8 +1,13 @@
 {
   "offices": {
     "new-delhi": {
-      "total": 48261,
+      "total": 48262,
       "rows": [
+        [
+          "2027-01-01",
+          "NO_FILE_2027-01-01",
+          "Embassy is closed today for New Year's Day"
+        ],
         [
           "2026-12-31",
           "87406762",
@@ -496,11 +501,6 @@
         [
           "2026-12-31",
           "86537862",
-          "Approved"
-        ],
-        [
-          "2026-12-31",
-          "86494052",
           "Approved"
         ]
       ]
