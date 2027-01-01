@@ -36,11 +36,6 @@ function median(values) {
   return sorted.length % 2 ? sorted[middle] : (sorted[middle - 1] + sorted[middle]) / 2;
 }
 
-function percentile(values, fraction) {
-  const sorted = values.filter(Number.isFinite).sort((a, b) => a - b);
-  if (!sorted.length) return null;
-  return sorted[Math.min(sorted.length - 1, Math.floor((sorted.length - 1) * fraction))];
-}
 
 function datePart(value) {
   const match = /^(\d{4}-\d{2}-\d{2})/.exec(String(value || ''));

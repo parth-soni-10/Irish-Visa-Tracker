@@ -241,7 +241,7 @@
     if (!isFinite(value)) return null;
     return {
       text: trimmed,
-      value: value,
+      value,
       decimals: (raw.split('.')[1] || '').length,
       grouped: trimmed.indexOf(',') !== -1,
       percent: /%$/.test(trimmed)

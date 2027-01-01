@@ -141,7 +141,7 @@
           if (!last) return;
           var then = atOrBefore(pts, isoMinusDays(last[0], 30));
           if (!then || then[0] === last[0]) return;
-          changes.push({ cat: cat, from: then[1], to: last[1], at: then[0], now: last[0], delta: last[1] - then[1] });
+          changes.push({ cat, from: then[1], to: last[1], at: then[0], now: last[0], delta: last[1] - then[1] });
         });
         if (changes.length) {
           var worst = changes.slice().sort(function (a, b) { return b.delta - a.delta; })[0];

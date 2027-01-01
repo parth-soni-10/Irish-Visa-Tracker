@@ -59,7 +59,7 @@
       if (!slug) return;
       var li = button.closest ? button.closest('li') : button.parentNode;
       if (!li) return;
-      bySlug[slug] = { button: button, li: li, name: officeName(button) };
+      bySlug[slug] = { button, li, name: officeName(button) };
       valid.push(slug);
       originalOrder.push(slug);
       button.hidden = false;
@@ -136,12 +136,12 @@
   }
 
   root.IVOfficePins = {
-    STORAGE_KEY: STORAGE_KEY,
-    sanitizePinned: sanitizePinned,
-    readPinned: readPinned,
-    writePinned: writePinned,
-    applyPinned: applyPinned,
-    init: init,
+    STORAGE_KEY,
+    sanitizePinned,
+    readPinned,
+    writePinned,
+    applyPinned,
+    init,
   };
 
   if (typeof document !== 'undefined') {

@@ -106,7 +106,7 @@
     clearCharts();
     var queue = [];
     function addChart(canvas, config) {
-      queue.push({ canvas: canvas, config: config });
+      queue.push({ canvas, config });
     }
     var theme = colors();
     var labels = payload.offices.map(officeLabel);
@@ -120,7 +120,7 @@
       addChart(decisionsCanvas, {
         type: 'bar',
         data: {
-          labels: labels,
+          labels,
           datasets: [{
             label: 'Decisions in latest stored file',
             data: values,
@@ -163,7 +163,7 @@
       addChart(outcomesCanvas, {
         type: 'bar',
         data: {
-          labels: labels,
+          labels,
           datasets: [
             { label: 'Approved', data: approved, backgroundColor: theme.accent },
             { label: 'Refused', data: refused, backgroundColor: theme.muted }
@@ -201,7 +201,7 @@
       addChart(shareCanvas, {
         type: 'bar',
         data: {
-          labels: labels,
+          labels,
           datasets: [{
             label: 'Approval share of published rows',
             data: shares,

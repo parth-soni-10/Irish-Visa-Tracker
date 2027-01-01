@@ -62,7 +62,7 @@
       var formatter = zoneFormatters[cacheKey];
       if (!formatter) {
         formatter = new Intl.DateTimeFormat(displayLocale(), {
-          timeZone: timeZone,
+          timeZone,
           year: 'numeric',
           month: '2-digit',
           day: '2-digit',
@@ -87,7 +87,7 @@
         hour: Number(fields.hour),
         minute: Number(fields.minute),
         second: Number(fields.second),
-        weekday: weekday,
+        weekday,
         weekdayIndex: WEEKDAYS[weekday]
       };
     } catch (error) {
@@ -232,10 +232,10 @@
   }
 
   window.IVTimeMode = {
-    node: node,
-    newDelhiNode: newDelhiNode,
-    newDelhiParts: newDelhiParts,
-    scheduleNode: scheduleNode
+    node,
+    newDelhiNode,
+    newDelhiParts,
+    scheduleNode
   };
 
   window.addEventListener('storage', function (event) {

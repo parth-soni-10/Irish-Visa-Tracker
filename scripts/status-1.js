@@ -91,7 +91,7 @@
               return String(b.report_date || '').localeCompare(String(a.report_date || ''));
             });
             reports.forEach(function (report) {
-              historyRows.push({ office: office, report: report });
+              historyRows.push({ office, report });
             });
           });
           document.getElementById('archive-history-rows').innerHTML = historyRows.length

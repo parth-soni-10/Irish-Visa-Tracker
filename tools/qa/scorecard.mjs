@@ -83,10 +83,6 @@ ${rows.map((row) => `| ${row.join(' | ')} |`).join('\n')}
   return { quarter, body, rows };
 }
 
-function arg(name, fallback = '') {
-  const index = process.argv.indexOf(name);
-  return index >= 0 && process.argv[index + 1] ? process.argv[index + 1] : fallback;
-}
 
 function main() {
   const coverage = readJson(path.join(ROOT, 'data', 'search-coverage.json'), {});

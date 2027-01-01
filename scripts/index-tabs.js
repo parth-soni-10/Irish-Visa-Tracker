@@ -326,7 +326,7 @@ function loadOfficeWatchData(office) {
                             as_of: payload.as_of,
                             fetched_at: payload.fetched_at
                         } : null;
-                        ctx.officeWatchData[office] = { status: 'ready', rows: rows, meta: meta };
+                        ctx.officeWatchData[office] = { status: 'ready', rows, meta };
                     })
                     .catch(function(error) {
                         console.warn('Office watchlist data failed for ' + office + ':', error);
@@ -368,7 +368,7 @@ function watchOfficeState(office) {
                             rows = rows.concat(state.rows || []);
                         }
                     });
-                    return { status: loading ? 'loading' : (rows.length ? 'ready' : 'error'), rows: rows };
+                    return { status: loading ? 'loading' : (rows.length ? 'ready' : 'error'), rows };
                 }
                 if (!ctx.officeWatchData[office]) loadOfficeWatchData(office);
                 return ctx.officeWatchData[office] || { status: 'loading', rows: [] };
@@ -507,7 +507,7 @@ function wireWatchAdd() {
                     var office = form.elements['embassy_slug'].value;
                     var result = ctx.addWatchItem({
                         number: form.elements['application_number'].value,
-                        office: office,
+                        office,
                         nickname: form.elements['nickname'].value.trim()
                     });
                     if (result === 'invalid') {
@@ -687,7 +687,7 @@ function renderPastLayout(rows) {
                     '<th scope="col">Decision date</th><th scope="col">Application number</th><th scope="col">Decision</th></tr></thead>' +
                     '<tbody id="past-rows"></tbody></table></div>' +
                     '<div id="past-show-more" class="show-more-wrap"></div>';
-                ctx.pastLayoutCache = { key: cacheKey, html: html };
+                ctx.pastLayoutCache = { key: cacheKey, html };
                 return html;
             }
 
@@ -849,7 +849,7 @@ async function startTelegramAlerts() {
                     const res = await fetch('/api/telegram/start', {
                         method: 'POST',
                         headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify({ application_number: applicationNumber, embassy: embassy })
+                        body: JSON.stringify({ application_number: applicationNumber, embassy })
                     });
                     const data = await res.json().catch(function() { return {}; });
                     if (res.ok && data.url) {
@@ -892,7 +892,7 @@ async function startEmailAlerts() {
                 say('Sending email…', 'var(--ink)');
                 // One idempotency token per distinct request payload. It stays
                 // through a network error so a retry cannot send a second email.
-                const basePayload = JSON.stringify({ email: email, application_number: number, embassy: embassy });
+                const basePayload = JSON.stringify({ email, application_number: number, embassy });
                 let requestId = form.dataset.emailRequestId || '';
                 if (!requestId || form.dataset.emailRequestPayload !== basePayload) {
                     try {
@@ -906,7 +906,7 @@ async function startEmailAlerts() {
                     form.dataset.emailRequestPayload = basePayload;
                 }
                 try {
-                    const res = await fetch('/api/alerts/email', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: email, application_number: number, embassy: embassy, request_id: requestId }) });
+                    const res = await fetch('/api/alerts/email', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email, application_number: number, embassy, request_id: requestId }) });
                     const data = await res.json().catch(function() { return {}; });
                     if (res.ok && data.ok) {
                         delete form.dataset.emailRequestId;
@@ -977,7 +977,7 @@ function g1LinReg(pts) {
                 for (i = 0; i < n; i++) { sxx += (pts[i].x - mx) * (pts[i].x - mx); sxy += (pts[i].x - mx) * (pts[i].y - my); }
                 if (!sxx) return null;
                 var slope = sxy / sxx;
-                return { slope: slope, intercept: my - slope * mx };
+                return { slope, intercept: my - slope * mx };
             }
 
   // ---- computeG1Projections ----
@@ -1022,15 +1022,15 @@ function computeG1Projections(rows) {
                 return {
                     ok: true,
                     count: rows.length,
-                    first: first,
-                    latest: latest,
-                    todayStr: todayStr,
+                    first,
+                    latest,
+                    todayStr,
                     rateWeek: all.slope * 7,
                     recentWeek: slope * 7,
-                    remaining: remaining,
-                    etaDays: etaDays,
+                    remaining,
+                    etaDays,
                     etaDate: etaDays === null ? null : g1FromDay(g1ToDay(todayStr) + etaDays),
-                    ahead: ahead,
+                    ahead,
                     lagDelta: latest.lag_days - first.lag_days
                 };
             }
@@ -1216,7 +1216,7 @@ function renderG1LagChart(rows) {
                 var points = weeks.map(function(k) {
                     var p = String(k).split('-');
                     var label = (+p[2]) + ' ' + ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][+p[1] - 1];
-                    return { label: label, value: +(byWeek[k].sum / byWeek[k].n).toFixed(1), note: byWeek[k].n + ' obs' };
+                    return { label, value: +(byWeek[k].sum / byWeek[k].n).toFixed(1), note: byWeek[k].n + ' obs' };
                 });
                 
                 function draw() {
@@ -1528,58 +1528,58 @@ async function renderPermitsPage() {
                 ctx.showHero();
             }
   ctx.tabs = {
-    renderChecklistLayout: renderChecklistLayout,
-    updateChecklistConditionalFields: updateChecklistConditionalFields,
-    wireChecklistForm: wireChecklistForm,
-    renderChecklistResult: renderChecklistResult,
-    subviewSwitchHTML: subviewSwitchHTML,
-    renderHistoryLayout: renderHistoryLayout,
-    renderToolsLayout: renderToolsLayout,
-    renderVFSTracking: renderVFSTracking,
-    wireVFSTracking: wireVFSTracking,
-    renderWatchlistLayout: renderWatchlistLayout,
-    watchlistDataNote: watchlistDataNote,
-    loadOfficeWatchData: loadOfficeWatchData,
-    watchOfficeState: watchOfficeState,
-    paintWatchlist: paintWatchlist,
-    wireWatchAdd: wireWatchAdd,
-    watchBackupStatus: watchBackupStatus,
-    exportWatchlist: exportWatchlist,
-    importWatchlistText: importWatchlistText,
-    wireWatchBackup: wireWatchBackup,
-    renderPastLayout: renderPastLayout,
-    paintPastRows: paintPastRows,
-    paintAlertsPush: paintAlertsPush,
-    renderAlertsLayout: renderAlertsLayout,
-    startTelegramAlerts: startTelegramAlerts,
-    startEmailAlerts: startEmailAlerts,
-    renderG1TimelineForm: renderG1TimelineForm,
-    g1Categories: g1Categories,
-    g1RowsFor: g1RowsFor,
-    g1StoredCategory: g1StoredCategory,
-    g1ToDay: g1ToDay,
-    g1FromDay: g1FromDay,
-    g1LinReg: g1LinReg,
-    computeG1Projections: computeG1Projections,
-    g1StoredDate: g1StoredDate,
-    g1StoredMode: g1StoredMode,
-    g1SaveEstimate: g1SaveEstimate,
-    g1TodayLocal: g1TodayLocal,
-    g1ShiftLocal: g1ShiftLocal,
-    applyG1DateBounds: applyG1DateBounds,
-    paintG1Estimate: paintG1Estimate,
-    g1StoredBuffer: g1StoredBuffer,
-    paintG1Buffer: paintG1Buffer,
-    g1StoredExpiry: g1StoredExpiry,
-    paintG1Expiry: paintG1Expiry,
-    irpWindowHTML: irpWindowHTML,
-    g1WeekKey: g1WeekKey,
-    renderG1LagChart: renderG1LagChart,
-    renderG1Layout: renderG1Layout,
-    renderG1Page: renderG1Page,
-    permitsStoredCategory: permitsStoredCategory,
-    renderPermitsLayout: renderPermitsLayout,
-    renderPermitsPage: renderPermitsPage,
+    renderChecklistLayout,
+    updateChecklistConditionalFields,
+    wireChecklistForm,
+    renderChecklistResult,
+    subviewSwitchHTML,
+    renderHistoryLayout,
+    renderToolsLayout,
+    renderVFSTracking,
+    wireVFSTracking,
+    renderWatchlistLayout,
+    watchlistDataNote,
+    loadOfficeWatchData,
+    watchOfficeState,
+    paintWatchlist,
+    wireWatchAdd,
+    watchBackupStatus,
+    exportWatchlist,
+    importWatchlistText,
+    wireWatchBackup,
+    renderPastLayout,
+    paintPastRows,
+    paintAlertsPush,
+    renderAlertsLayout,
+    startTelegramAlerts,
+    startEmailAlerts,
+    renderG1TimelineForm,
+    g1Categories,
+    g1RowsFor,
+    g1StoredCategory,
+    g1ToDay,
+    g1FromDay,
+    g1LinReg,
+    computeG1Projections,
+    g1StoredDate,
+    g1StoredMode,
+    g1SaveEstimate,
+    g1TodayLocal,
+    g1ShiftLocal,
+    applyG1DateBounds,
+    paintG1Estimate,
+    g1StoredBuffer,
+    paintG1Buffer,
+    g1StoredExpiry,
+    paintG1Expiry,
+    irpWindowHTML,
+    g1WeekKey,
+    renderG1LagChart,
+    renderG1Layout,
+    renderG1Page,
+    permitsStoredCategory,
+    renderPermitsLayout,
+    renderPermitsPage,
   };
   window.__IVT_TABS__ = ctx.tabs;
 })(window.__IVT_TABS_CTX__);
