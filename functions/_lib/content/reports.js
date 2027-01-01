@@ -73,9 +73,6 @@ function buildDigestMessage(report, changes, base, funnel) {
     lines.push('', 'What changed this week: ' + changes.headline);
     if (changes.window) lines.push('Window: ' + changes.window.start + ' to ' + changes.window.end);
   }
-  if (funnel && funnel.text) {
-    lines.push('', 'Alert funnel (' + funnel.month + ', mobile/desktop): ' + funnel.text);
-  }
   lines.push('', 'Full report: ' + reportUrl);
   return lines.join('\n').slice(0, 3900);
 }

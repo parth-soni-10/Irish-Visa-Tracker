@@ -112,7 +112,7 @@ test('a query-string cron secret is rejected by preview and send', async () => {
   assert.equal(send.status, 401);
 });
 
-test("digest accepts the alerts cron secret when the scraper secret is unset", async () => {
+test("digest accepts the alerts cron secret when the scraper secret is unset (+1 more)", async () => {
   await (async () => {
   const response = await handleReports(previewRequest('alerts-only'), {
     DB: stubDB(),
@@ -130,5 +130,45 @@ test("digest accepts the alerts cron secret when the scraper secret is unset", a
   const body = await response.json();
   assert.equal(body.success, true);
   assert.equal(body.skipped, 'telegram_channel_not_configured');
+})();
+  await (async () => {
+  const db = {
+    prepare(sql) {
+      const statement = {
+        bind: () => statement,
+        all: async () => /FROM conversion_events/.test(String(sql))
+          ? {
+              results: [
+                { event: 'application_search', device: 'mobile', n: 4 },
+                { event: 'application_search', device: 'desktop', n: 2 },
+                { event: 'alert_cta_view', device: 'mobile', n: 1 }
+              ]
+            }
+          : { results: [] },
+        first: async () => null,
+        run: async () => ({ success: true })
+      };
+      return statement;
+    }
+  };
+  const originalFetch = globalThis.fetch;
+  globalThis.fetch = async () => new Response('not found', { status: 404 });
+  try {
+    const response = await handleReports(previewRequest('secret'), {
+      DB: db,
+      SCRAPER_CRON_SECRET: 'secret',
+      APP_BASE_URL: 'https://tracker.test'
+    });
+    assert.equal(response.status, 200);
+    const body = await response.json();
+    assert.equal(body.success, true);
+    // The funnel summary data stays available to callers; only the digest
+    // message stops rendering the "Alert funnel" line.
+    assert.equal(body.funnel.text, 'searches 6 (4/2), alert views 1 (1/0)');
+    assert.equal(body.text.includes('Alert funnel'), false);
+    assert.ok(body.text.endsWith('Full report: https://tracker.test/monthly-report?month=2026-10'));
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
 })();
 });
