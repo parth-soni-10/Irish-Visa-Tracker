@@ -322,14 +322,14 @@
       : '';
     var nextDueLabel = overdue && nextDueAt ? 'Next expected ' + longDate(nextDueAt) : '';
     var view = {
-      status: status,
+      status,
       report_date: reportDate,
       age_days: age,
       age_label: ageLabel(age),
-      stale: stale,
+      stale,
       due_at: dueAt,
       next_due_at: nextDueAt,
-      overdue: overdue,
+      overdue,
       overdue_days: overdue ? daysBetween(dueAt, today) : 0,
       due_label: dueLabel,
       due_short_label: overdue ? 'Due since ' + shortDate(dueAt) : '',
@@ -361,7 +361,7 @@
       age_label: ageLabel(age),
       due_at: dueAt,
       next_due_at: nextDueAt,
-      overdue: overdue,
+      overdue,
       expected_at: dueAt >= today ? dueAt : nextDueAt
     };
   }
@@ -565,15 +565,15 @@
 
   root.IVFreshness = {
     ageDays: daysBetween,
-    ageLabel: ageLabel,
-    longDate: longDate,
-    shortDate: shortDate,
-    weekdayDate: weekdayDate,
-    compute: compute,
-    attentionCopy: attentionCopy,
-    schedule: schedule,
-    scheduleHTML: scheduleHTML,
-    paint: paint
+    ageLabel,
+    longDate,
+    shortDate,
+    weekdayDate,
+    compute,
+    attentionCopy,
+    schedule,
+    scheduleHTML,
+    paint
   };
 
   if (typeof document !== 'undefined') {

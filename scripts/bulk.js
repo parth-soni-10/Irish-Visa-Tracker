@@ -72,7 +72,7 @@
       var key = number + '|' + office;
       if (seen[key]) return;
       seen[key] = 1;
-      list.push({ number: number, office: office });
+      list.push({ number, office });
     });
     return list.slice(0, MAX);
   }
@@ -81,7 +81,7 @@
     var meta = office ? (payload.offices[office] || {}) : {};
     return {
       number: requested.number,
-      office: office,
+      office,
       officeName: office ? (OFFICE_NAMES[office] || office) : 'All offices',
       decision: match ? match[3] : '',
       date: match ? match[2] : '',

@@ -25,9 +25,6 @@ export const PAGE_FILE = 'data-study.html';
 export const FRESHNESS_FILE = 'data/freshness.json';
 const ROUTE = '/data-study';
 
-function escapeRegExp(value) {
-  return String(value).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-}
 
 function attr(attrs, name) {
   const m = new RegExp(`\\b${name}="([^"]*)"`).exec(attrs || '');

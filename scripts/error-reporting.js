@@ -18,7 +18,7 @@
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         keepalive: true,
-        body: JSON.stringify({ kind: kind, path: location.pathname })
+        body: JSON.stringify({ kind, path: location.pathname })
       }).catch(function () {});
     } catch (error) {
       // Reporting must never cause another failure.

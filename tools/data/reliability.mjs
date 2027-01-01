@@ -560,10 +560,6 @@ export function writeRunSlo(dataDir = DATA, now = reliabilityAsOf(dataDir)) {
   return payload;
 }
 
-function arg(name, fallback = '') {
-  const index = process.argv.indexOf(name);
-  return index >= 0 ? process.argv[index + 1] : fallback;
-}
 
 function main() {
   if (process.argv.includes('--write')) {

@@ -98,7 +98,7 @@
     if (!words) return null;
     var value = words.toLowerCase().replace(/[\u2013\u2014]/g, '-').replace(/\s+/g, ' ').trim();
     if (/\bplus\b|\d\s*\+/.test(value)) {
-      return { words: words, unit: '', lowAmount: null, highAmount: null, openEnded: true, noWeekCount: false };
+      return { words, unit: '', lowAmount: null, highAmount: null, openEnded: true, noWeekCount: false };
     }
     var qualifier = '';
     if (/^up to\s+/.test(value)) qualifier = 'up to';
@@ -116,15 +116,15 @@
     if (!Number.isFinite(low) || !Number.isFinite(high) || high < low) return null;
     if (qualifier === 'up to') low = 0;
     return {
-      words: words,
-      unit: unit,
+      words,
+      unit,
       lowAmount: low,
       highAmount: high,
       fromSubmission: qualifier === 'up to',
       hasRange: qualifier === 'up to' || match[2] != null,
       noWeekCount: unit === 'months',
       openEnded: false,
-      qualifier: qualifier
+      qualifier
     };
   }
 
@@ -147,8 +147,8 @@
     var high = addAmount(submitted, parsed.highAmount, parsed.unit);
     if (!low || !high || high < low) return null;
     return {
-      low: low,
-      high: high,
+      low,
+      high,
       primary: high,
       words: parsed.words,
       unit: parsed.unit,
@@ -192,7 +192,7 @@
         ambiguous: true,
         category: matches[0].category,
         text: texts.join('; '),
-        texts: texts,
+        texts,
         range: null
       };
     }
@@ -279,23 +279,23 @@
   }
 
   root.EstimateRule = {
-    parseDay: parseDay,
-    dayKey: dayKey,
-    addDays: addDays,
-    formatDate: formatDate,
-    addMonths: addMonths,
-    estimateDates: estimateDates,
-    parseOfficialWords: parseOfficialWords,
-    estimateWords: estimateWords,
-    categoryFigureFor: categoryFigureFor,
-    wordsWindowFor: wordsWindowFor,
-    windowFor: windowFor,
+    parseDay,
+    dayKey,
+    addDays,
+    formatDate,
+    addMonths,
+    estimateDates,
+    parseOfficialWords,
+    estimateWords,
+    categoryFigureFor,
+    wordsWindowFor,
+    windowFor,
     visaTypes: function () { return VISA_TYPES.map(function (type) { return { key: type.key, label: type.label }; }); },
-    visaTypeFor: visaTypeFor,
-    visaLabel: visaLabel,
-    isVisaType: isVisaType,
-    figureText: figureText,
-    figureFor: figureFor,
-    figureLabel: figureLabel
+    visaTypeFor,
+    visaLabel,
+    isVisaType,
+    figureText,
+    figureFor,
+    figureLabel
   };
 })(typeof window !== 'undefined' ? window : globalThis);

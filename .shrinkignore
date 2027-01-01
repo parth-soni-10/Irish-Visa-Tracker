@@ -1,0 +1,43 @@
+# Protection list for Shrink Anything and other cleanup tools.
+# Generated pages, data, documentation, tests and deploy config stay untouched.
+# Protected files still count as consumers when the scanner looks for references.
+
+# Generated or data-derived files (tools/build/generated-paths.mjs)
+README.md
+status.html
+sitemap.xml
+*.html
+*.json
+*.md
+data/**
+monthly-report/**
+visa-decisions-archive/**
+decisions/**
+reports/**
+badges/**
+content/**
+functions/_lib/content/_content-dates.js
+functions/_lib/http/_csp-inline-style.js
+tools/build/generated-paths.mjs
+tools/build/generated-in-step.mjs
+
+# Generated social images and the scripts/tests that protect their exact bytes
+assets/social/**
+ui-check-shots/**
+docs/**
+fonts/**
+
+# Workflows, tests and deploy configuration
+.github/**
+tests/**
+test_*.py
+playwright.config.js
+playwright.visual.config.js
+sw.js
+_headers
+_redirects
+_routes.json
+wrangler.toml
+manifest.json
+package.json
+package-lock.json

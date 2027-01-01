@@ -85,12 +85,6 @@ const readJson = (file, fallback) => {
 };
 
 const formatNumber = (value) => (Number.isInteger(value) ? String(value) : Number(value).toFixed(1));
-const formatDate = (iso) => {
-  const date = new Date(`${iso}T00:00:00Z`);
-  return Number.isNaN(date.getTime())
-    ? iso
-    : date.toLocaleDateString('en-IE', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
-};
 
 /** Shift an ISO day by a number of days, in UTC. */
 export function shiftDate(iso, days) {

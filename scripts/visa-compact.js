@@ -94,7 +94,7 @@
     return /(?:^|[?&#])tab=(?:history|saved)(?:[&#]|$)/.test(search + hash);
   }
 
-  window.IVVisaCompact = { decode: decode, rows: rows };
+  window.IVVisaCompact = { decode, rows };
 
   if (wantedTabNeedsRows()) {
     rows().catch(function () { /* the tracker falls back to the full file */ });

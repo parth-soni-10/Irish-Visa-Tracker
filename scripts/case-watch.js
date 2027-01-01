@@ -171,7 +171,7 @@
       var visa = String(raw.visa || '');
       if (!root.EstimateRule || !root.EstimateRule.isVisaType(visa)) visa = 'visit';
       return {
-        number: number,
+        number,
         office: raw.office,
         visa: visa,
         submitted: String(raw.submitted).slice(0, 10),
@@ -303,9 +303,9 @@
     if (!parseDay(submitted) || submitted > todayKey() || submitted < '2020-01-01') return null;
     return {
       number: item.number,
-      office: office,
-      visa: visa,
-      submitted: submitted,
+      office,
+      visa,
+      submitted,
       weeks: null,
       lowWeeks: null,
       reportDate: '',
@@ -375,7 +375,7 @@
     var wordsFigure = rule && rule.categoryFigureFor ? rule.categoryFigureFor(office, item.visa) : null;
     var reportDate = fresh && fresh.report_date ? String(fresh.report_date).slice(0, 10) : '';
 
-    var current = { weeks: weeks, reportDate: reportDate };
+    var current = { weeks, reportDate };
     if (shownKey !== caseKey(item)) {
       shownKey = caseKey(item);
       shownChange = null;
@@ -626,10 +626,10 @@
         return;
       }
       var saved = writeCase({
-        number: number,
-        office: office,
-        visa: visa,
-        submitted: submitted,
+        number,
+        office,
+        visa,
+        submitted,
         weeks: null,
         lowWeeks: null,
         reportDate: '',
@@ -657,18 +657,18 @@
   }
 
   root.CaseWatch = {
-    mount: mount,
-    readCase: readCase,
-    applyEdit: applyEdit,
-    saveEditedCase: saveEditedCase,
-    detectChange: detectChange,
-    estimateDates: estimateDates,
-    windowFor: windowFor,
-    matchDecision: matchDecision,
-    decisionsFromPayload: decisionsFromPayload,
-    normalizeNumber: normalizeNumber,
-    maskNumber: maskNumber,
-    formatDate: formatDate
+    mount,
+    readCase,
+    applyEdit,
+    saveEditedCase,
+    detectChange,
+    estimateDates,
+    windowFor,
+    matchDecision,
+    decisionsFromPayload,
+    normalizeNumber,
+    maskNumber,
+    formatDate
   };
 
   if (typeof document !== 'undefined') {

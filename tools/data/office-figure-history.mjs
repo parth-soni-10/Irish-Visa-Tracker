@@ -116,10 +116,6 @@ export function writeOfficeFigureHistory({ root = ROOT, date = todayUtc(), manif
   return { date, figures: figures.length, ...merged, written };
 }
 
-function argValue(name) {
-  const index = process.argv.indexOf(name);
-  return index >= 0 ? process.argv[index + 1] : '';
-}
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.argv[1])) {
   try {

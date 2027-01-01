@@ -45,21 +45,21 @@
     }
     var key = periodKey(safeMode, date);
     if (!office || !key) {
-      return { office: office, mode: safeMode, key: key, total: 0, approved: 0, refused: 0, sufficient: false, missing: !office || !key };
+      return { office, mode: safeMode, key, total: 0, approved: 0, refused: 0, sufficient: false, missing: !office || !key };
     }
     var bucket = (office[safeMode] && office[safeMode][key]) || { total: 0, approved: 0, refused: 0 };
     var minSample = Number(data.minSample) || 50;
     return {
-      office: office,
+      office,
       mode: safeMode,
-      key: key,
+      key,
       total: bucket.total,
       approved: bucket.approved,
       refused: bucket.refused,
       sufficient: bucket.total >= minSample,
-      minSample: minSample,
+      minSample,
       missing: false,
-      date: date,
+      date,
     };
   }
 
@@ -184,18 +184,18 @@
     });
     syncOffice();
     render();
-    return { render: render, syncOffice: syncOffice };
+    return { render, syncOffice };
   }
 
   root.IVMyPlace = {
-    isIsoDate: isIsoDate,
-    weekStart: weekStart,
-    monthKey: monthKey,
-    periodKey: periodKey,
-    resolvePeriod: resolvePeriod,
-    periodLabel: periodLabel,
-    buildResultMarkup: buildResultMarkup,
-    init: init,
+    isIsoDate,
+    weekStart,
+    monthKey,
+    periodKey,
+    resolvePeriod,
+    periodLabel,
+    buildResultMarkup,
+    init,
   };
 
   if (typeof document !== 'undefined') {
