@@ -13,17 +13,13 @@ on:
         required: false
         default: ''
         type: string
-  # A poll just after each publication window closes catches a file that lands
-  # anywhere in that window the same day. The 06:35 weekday slot is a backup
-  # for the 06:30 New Delhi run when GitHub's schedule starts late or drops it.
-  # Windows come from shared/publication-schedule.js; the old 30-minute ladder
-  # polled mostly before New Delhi's window and multiplied no-file runs, commit
-  # races and notifications.
+  # One daily poll after every fixed publication window closes: New Delhi
+  # (05:30–06:30 UTC weekdays), Dublin Tuesday, Abu Dhabi Friday, Abuja
+  # Saturday and Ankara Sunday (all 06:00–08:00 UTC). Beijing is irregular, so
+  # the same daily poll catches its next snapshot. One run avoids the old
+  # multiple windows, duplicate no-file runs and commit races.
   schedule:
-    - cron: '30 6 * * 1-5'   # New Delhi window closes (05:30–06:30 UTC, weekdays)
-    - cron: '35 6 * * 1-5'   # backup weekday slot five minutes later if the 06:30 run does not start
-    - cron: '0 8 * * 0,2,5,6' # Dublin Tue, Abu Dhabi Fri, Abuja Sat, Ankara Sun (06:00–08:00 UTC)
-    # Beijing has no fixed schedule; whichever run follows a snapshot catches it.
+    - cron: '15 8 * * *' # 08:15 UTC daily, after every official window
 
 permissions:
   contents: read

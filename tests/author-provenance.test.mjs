@@ -27,9 +27,9 @@ test('the about page names who runs the site and what it is not', () => {
 
 test('the about page says how often the files are collected and how a row is checked', () => {
   const html = read('about.html');
-  // The real schedule, read from the scrape workflow: 06:30 and 08:00 UTC.
-  assert.match(html, /06:30 UTC/);
-  assert.match(html, /08:00 UTC/);
+  // The real schedule, read from the scrape workflow: one daily run at 08:15 UTC.
+  assert.match(html, /08:15 UTC/);
+  assert.match(html, /every day/i);
   assert.match(html, /decision count and the report date/i);
   assert.match(html, /cross-checked/i);
   assert.match(html, /<a href="\/accuracy">/);

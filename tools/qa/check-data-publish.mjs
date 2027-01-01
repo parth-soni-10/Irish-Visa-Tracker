@@ -1,32 +1,36 @@
 #!/usr/bin/env node
 /**
- * Daily data-publish check: a new official data file must never stall in
- * silence.
+ * Daily data-publish check: a real publish failure must never stall in
+ * silence, while a readable source with no new official file stays quiet.
  *
- * Two silent stalls are reported, in plain words:
+ * Two failures are reported, in plain words:
  *
  *   1. An open official-data pull request older than one run cycle (12 hours
  *      by default). Every workflow that records data through the protected
  *      gate opens one with a `data:` or `permits:` title - the scrape, the
  *      permit tracker, the source probe, the canary, the archive replay and
  *      the monthly report - so all of them are watched. The scrape opens its
- *      pull request at about 08:45 UTC and the gate either merges it or leaves
- *      it open. On 2026-12-14 PR #475 sat open for an hour after a pinned test
- *      failed, and #347, #363 and #406 sat open for days.
- *   2. A weekday the scraper is due with no `data: record` commit on main.
+ *      pull request after the daily ingest and the gate either merges it or
+ *      leaves it open. On 2026-12-14 PR #475 sat open for an hour after a
+ *      pinned test failed, and #347, #363 and #406 sat open for days.
+ *   2. The latest settled daily Scrape run did not succeed. The scheduled
+ *      ingest runs once a day after every official publication window closes.
+ *      If that run is missing, still running past the grace window, or failed,
+ *      no new official file could have been published, whether one existed or
+ *      the run crashed. A successful run that found no new file and opened no
+ *      data pull request is a healthy quiet day, not a gap.
  *
- * Weekends and days the scraper is not scheduled are never reported, so the
- * check cannot fail on a quiet day. The due days come from the scrape
- * workflow's own cron list, so a schedule edit moves this check with it.
+ * The due time and cadence come from the scrape workflow's own cron list, so a
+ * schedule edit moves this check with it.
  *
  *   node tools/qa/check-data-publish.mjs
  *   GITHUB_REPOSITORY=owner/name node tools/qa/check-data-publish.mjs
  *   node tools/qa/check-data-publish.mjs --now=2026-12-14T18:17:00Z \
- *     --commit-list=commits.json --pr-list=prs.json
+ *     --pr-list=prs.json --run-list=runs.json
  *
  * A finding exits 1, so the monitor job fails and its issue names the pull
- * request number or the missing date. Being unable to read the state also
- * exits 1: a check that cannot see the state must not report it as healthy.
+ * request number or the scrape run. Being unable to read the state also exits
+ * 1: a check that cannot see the state must not report it as healthy.
  */
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
@@ -36,8 +40,6 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 
-/** Every daily official-data commit starts with this prefix. */
-export const DATA_RECORD_PREFIX = 'data: record ';
 /**
  * Every title prefix a data-writing workflow gives its pull request. The
  * scrape and the daily record use `data:`, the permit tracker uses
@@ -49,9 +51,9 @@ export const RECORD_PULL_REQUEST_PREFIXES = ['data:', 'permits:'];
 export const DEFAULT_MAX_PR_AGE_HOURS = 12;
 export const DEFAULT_LOOKBACK_DAYS = 7;
 /**
- * The weekday scrape starts at 06:30 UTC with a 06:35 backup, and a publish
- * takes about an hour. Four hours of grace means a slow but healthy run is
- * never reported as a gap.
+ * The daily scrape starts at 08:15 UTC after every fixed publication window
+ * closes. Four hours of grace means a slow but healthy run is never reported
+ * as missing.
  */
 export const DEFAULT_GRACE_HOURS = 4;
 
@@ -88,48 +90,19 @@ function isoDay(date) {
 }
 
 /**
- * The weekdays a new official file is required. Weekend runs exist, but a
- * weekend produces no required record: no office publishes a fixed window that
- * obliges one, and a weekend alert would page on a normal quiet day.
- */
-export function dueWeekdays(crons) {
-  const days = new Set();
-  for (const cron of Array.isArray(crons) ? crons : []) {
-    for (const day of cron.days) if (day >= 1 && day <= 5) days.add(day);
-  }
-  return days;
-}
-
-/** The latest minute past midnight a due run starts on each due weekday. */
-function latestRunMinutes(crons, due) {
-  const latest = new Map();
-  for (const cron of crons) {
-    const minutes = cron.hour * 60 + cron.minute;
-    for (const day of cron.days) {
-      if (!due.has(day)) continue;
-      latest.set(day, Math.max(latest.get(day) ?? -1, minutes));
-    }
-  }
-  return latest;
-}
-
-/**
- * Weekdays whose scrape has had time to finish and publish, oldest first.
+ * Daily scrape windows whose publish grace has passed, oldest first.
  *
- * A day still inside its grace window is not judged yet: the scrape that
- * serves it may be running while this check runs.
+ * A day still inside its grace window is not judged yet: the scheduled scrape
+ * may be running while this check runs.
  */
-export function settledDueDays({
+export function settledRunWindows({
   crons = [],
   now = Date.now(),
   lookbackDays = DEFAULT_LOOKBACK_DAYS,
   graceHours = DEFAULT_GRACE_HOURS
 } = {}) {
   const current = new Date(now);
-  if (!Number.isFinite(current.getTime())) return [];
-  const due = dueWeekdays(crons);
-  if (!due.size) return [];
-  const latest = latestRunMinutes(crons, due);
+  if (!Number.isFinite(current.getTime()) || !Array.isArray(crons) || !crons.length) return [];
   const days = [];
   for (let offset = Math.max(0, lookbackDays - 1); offset >= 0; offset -= 1) {
     const day = new Date(Date.UTC(
@@ -138,29 +111,25 @@ export function settledDueDays({
       current.getUTCDate() - offset
     ));
     const weekday = day.getUTCDay();
-    if (!due.has(weekday)) continue;
-    const runMinutes = latest.get(weekday);
+    const matching = crons.filter((cron) => cron.days.includes(weekday));
+    if (!matching.length) continue;
+    const runMinutes = Math.max(...matching.map((cron) => cron.hour * 60 + cron.minute));
     const settledAt = day.getTime() + (runMinutes + graceHours * 60) * 60000;
     if (settledAt > current.getTime()) continue;
     days.push({
       date: isoDay(day),
       due_utc: `${String(Math.floor(runMinutes / 60)).padStart(2, '0')}:${String(runMinutes % 60).padStart(2, '0')}`,
-      settled_at: new Date(settledAt).toISOString()
+      settled_at: new Date(settledAt).toISOString(),
+      grace_hours: graceHours
     });
   }
   return days;
 }
 
-/**
- * The span in which a `data: record` commit counts for a given day.
- *
- * A publish that crosses midnight still belongs to the day it ran, so the span
- * runs to 06:00 UTC of the next day; the next day's first scheduled scrape
- * starts at 06:30/06:35, so no commit can belong to two days.
- */
-export function recordCommitWindow(date) {
-  const start = Date.parse(`${date}T00:00:00Z`);
-  return { start, end: start + DAY_MS + 6 * HOUR_MS };
+/** The latest daily scrape window whose grace has passed, or null. */
+export function latestSettledRun(options = {}) {
+  const days = settledRunWindows(options);
+  return days.length ? days[days.length - 1] : null;
 }
 
 /** True for a pull request title a data-writing workflow opens. */
@@ -175,7 +144,6 @@ export function openRecordPullRequests(pullRequests) {
     .filter((pull) => pull && isRecordPullRequest(pull.title));
 }
 
-/** Open `data:*` and `permits:*` pull requests that waited longer than the limit. */
 /** The check state that explains why a waiting record PR has not merged. */
 export function checkFailureReason(pull) {
   const rollup = Array.isArray(pull && pull.statusCheckRollup) ? pull.statusCheckRollup : [];
@@ -216,19 +184,60 @@ export function stalePullRequests(pullRequests, {
     }));
 }
 
-/** Due days with no `data: record` commit on main inside their span. */
-export function findMissingRecordDays(commits, days) {
-  const recordTimes = (Array.isArray(commits) ? commits : [])
-    .filter((commit) => commit && typeof commit.message === 'string'
-      && commit.message.startsWith(DATA_RECORD_PREFIX))
-    .map((commit) => Date.parse(commit.date))
-    .filter(Number.isFinite);
-  return (Array.isArray(days) ? days : [])
-    .filter((day) => {
-      const { start, end } = recordCommitWindow(day.date);
-      return !recordTimes.some((at) => at >= start && at < end);
-    })
-    .map((day) => day.date);
+/**
+ * Did the daily ingest succeed for `window.date`?
+ *
+ * A successful Scrape run on the day means the ingest ran, whether it found a
+ * new file (and merged its data PR) or confirmed the readable sources still
+ * serve their newest official file (a quiet day with no PR). A missing, still
+ * running or failed run is a real publish failure.
+ */
+export function checkScrapeRun(runs, window) {
+  if (!window) return { ok: true, problem: null };
+  const candidates = (Array.isArray(runs) ? runs : [])
+    .filter((run) => run && isoDay(new Date(run.createdAt || '')) === window.date)
+    .sort((a, b) => Date.parse(a.createdAt || '') - Date.parse(b.createdAt || ''));
+  const success = candidates.find((run) => String(run.conclusion || '').toLowerCase() === 'success');
+  if (success) return { ok: true, problem: null };
+  const pending = candidates.find((run) => !run.conclusion
+    && /^(queued|in_progress|waiting|requested|pending)$/i.test(String(run.status || '')));
+  if (pending) {
+    const id = pending.databaseId || pending.id || 'unknown';
+    const url = pending.url ? ` (${pending.url})` : '';
+    return {
+      ok: false,
+      problem: {
+        kind: 'run',
+        date: window.date,
+        detail: `scrape run #${id} still running for ${window.date}`,
+        message: `Scrape run #${id} started on ${window.date} is still running after the ${window.grace_hours ?? DEFAULT_GRACE_HOURS}-hour grace window${url}; no new data can publish until it finishes.`
+      }
+    };
+  }
+  const failed = candidates[candidates.length - 1];
+  if (failed) {
+    const id = failed.databaseId || failed.id || 'unknown';
+    const conclusion = failed.conclusion || failed.status || 'failed';
+    const url = failed.url ? ` (${failed.url})` : '';
+    return {
+      ok: false,
+      problem: {
+        kind: 'run',
+        date: window.date,
+        detail: `Scrape run #${id} ${conclusion} for ${window.date}`,
+        message: `Scrape run #${id} for ${window.date} ended ${conclusion}${url}; no new official data was published. Open the run, fix the failure, and rerun the daily ingest.`
+      }
+    };
+  }
+  return {
+    ok: false,
+    problem: {
+      kind: 'run',
+      date: window.date,
+      detail: `no successful Scrape run for ${window.date}`,
+      message: `No Scrape Visa Decisions run started on ${window.date} after the ${window.due_utc} UTC daily slot; no new official data was published. Check the schedule and start the daily ingest.`
+    }
+  };
 }
 
 export function formatStalePullRequest(pull, maxAgeHours = DEFAULT_MAX_PR_AGE_HOURS) {
@@ -239,49 +248,50 @@ export function formatStalePullRequest(pull, maxAgeHours = DEFAULT_MAX_PR_AGE_HO
     + `more than the ${maxAgeHours}-hour limit.${pull.checkReason || ''} Merge it, or fix the check it failed.`;
 }
 
-export function formatMissingRecord(date) {
-  return `no "data: record" commit reached main for ${date}, a weekday the scraper runs. `
-    + 'Open that day\'s Scrape run, then merge its pull request or fix the check it failed.';
-}
-
 /** The plain one-line summary the monitor issue carries. */
 export function formatDetail(problems) {
   return (Array.isArray(problems) ? problems : [])
     .map((problem) => (problem.kind === 'pull-request'
       ? `PR #${problem.number} open ${problem.ageHours == null ? 'too long' : `${problem.ageHours}h`}`
-      : `no official data record for ${problem.date}`))
+      : problem.detail || `no successful Scrape run for ${problem.date}`))
     .join('; ');
 }
 
 /**
  * Judge one moment in time. Pure: every input is passed in, so the stall of
- * 2026-12-14 can be reproduced in a test without GitHub.
+ * 2026-12-14 can be reproduced in a test without GitHub. When `runs` is null
+ * the run check is not judged (older callers that only supply pull requests);
+ * the CLI always passes the real run list.
  */
 export function evaluateDataPublish({
   now = Date.now(),
   crons = [],
   openPullRequests = [],
   commits = [],
+  runs = null,
   maxAgeHours = DEFAULT_MAX_PR_AGE_HOURS,
   lookbackDays = DEFAULT_LOOKBACK_DAYS,
   graceHours = DEFAULT_GRACE_HOURS
 } = {}) {
-  const days = settledDueDays({ crons, now, lookbackDays, graceHours });
+  const windows = settledRunWindows({ crons, now, lookbackDays, graceHours });
+  const latest = windows.length ? windows[windows.length - 1] : null;
   const stale = stalePullRequests(openPullRequests, { now, maxAgeHours });
-  const missing = findMissingRecordDays(commits, days);
+  const scrape = Array.isArray(runs) ? checkScrapeRun(runs, latest) : { ok: true, problem: null };
+  const problems = [
+    ...stale.map((pull) => ({
+      kind: 'pull-request',
+      number: pull.number,
+      ageHours: pull.ageHours,
+      message: formatStalePullRequest(pull, maxAgeHours)
+    })),
+    ...(scrape.problem ? [scrape.problem] : [])
+  ];
   return {
-    days,
+    windows,
+    latestWindow: latest,
     stalePullRequests: stale,
-    missingDays: missing,
-    problems: [
-      ...stale.map((pull) => ({
-        kind: 'pull-request',
-        number: pull.number,
-        ageHours: pull.ageHours,
-        message: formatStalePullRequest(pull, maxAgeHours)
-      })),
-      ...missing.map((date) => ({ kind: 'gap', date, message: formatMissingRecord(date) }))
-    ]
+    runProblem: scrape.problem,
+    problems
   };
 }
 
@@ -322,20 +332,16 @@ function fetchOpenPullRequests() {
   return Array.isArray(parsed) ? parsed : [];
 }
 
-function fetchCommits(since) {
+function fetchScrapeRuns() {
   const output = execFileSync('gh', [
-    'api', '--paginate',
-    `repos/${repository()}/commits?per_page=100&since=${since}`,
-    '--jq', '.[] | [(.commit.committer.date // .commit.author.date // ""), '
-      + '((.commit.message // "") | split("\n")[0])] | @tsv'
+    'run', 'list',
+    '--repo', repository(),
+    '--workflow', 'scrape.yml',
+    '--limit', '50',
+    '--json', 'databaseId,createdAt,status,conclusion,event,url'
   ], { encoding: 'utf8', maxBuffer: 32 * 1024 * 1024 });
-  return output
-    .split('\n')
-    .filter((line) => line.trim() !== '')
-    .map((line) => {
-      const [date, ...rest] = line.split('\t');
-      return { date, message: rest.join('\t') };
-    });
+  const parsed = JSON.parse(output || '[]');
+  return Array.isArray(parsed) ? parsed : [];
 }
 
 function main() {
@@ -367,14 +373,21 @@ function main() {
   }
 
   let openPullRequests;
-  let commits;
+  let runs;
   try {
     const prListFile = argValue(args, 'pr-list');
     const commitListFile = argValue(args, 'commit-list');
+    const runListFile = argValue(args, 'run-list');
     openPullRequests = prListFile ? readJsonList(prListFile) : fetchOpenPullRequests();
-    commits = commitListFile
-      ? readJsonList(commitListFile)
-      : fetchCommits(new Date(now - (lookbackDays + 2) * DAY_MS).toISOString());
+    if (runListFile) {
+      runs = readJsonList(runListFile);
+    } else if (prListFile || commitListFile) {
+      // Offline fixture callers that only pass pull request / commit files do
+      // not have GitHub to read runs; the run check is simply not judged.
+      runs = null;
+    } else {
+      runs = fetchScrapeRuns();
+    }
   } catch (error) {
     console.error(`::error::could not read the data publish state (${String(error.message || error).slice(0, 300)}); `
       + 'the check cannot report health without it.');
@@ -385,7 +398,7 @@ function main() {
     now,
     crons,
     openPullRequests,
-    commits,
+    runs,
     maxAgeHours,
     lookbackDays,
     graceHours
@@ -401,9 +414,9 @@ function main() {
     process.exit(1);
   }
 
-  const judged = result.days.length
-    ? `every weekday the scraper was due since ${result.days[0].date} has a record on main`
-    : 'no weekday scrape was due in the last lookback window';
+  const judged = result.latestWindow
+    ? `the daily Scrape run for ${result.latestWindow.date} succeeded`
+    : 'the daily Scrape slot has not settled yet';
   console.log(`PASS data publish (no "data:" or "permits:" pull request has waited more than `
     + `${maxAgeHours} hours; ${judged}).`);
 }

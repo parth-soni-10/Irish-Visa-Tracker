@@ -206,15 +206,14 @@ jobs:
   # repo. It needs a GSC_SERVICE_ACCOUNT_JSON secret that Parth will not add, so
   # the only possible result is the failure "Search Console token: missing".
   # Run it by hand once a secret exists.
-  # A new official data file must never stall in silence. The 08:45 UTC scrape
-  # opens a `data: record ...` pull request and the protected gate merges it;
-  # on 2026-12-14 a pinned test failed on PR #475 and the pull request sat open
-  # for an hour with no alert, next to two older data pull requests. This job
-  # reports any `data:*` or `permits:*` pull request that waits longer than one
-  # run cycle and a weekday the scraper was due with no `data: record` commit on
-  # main, and it fails the way every other monitor check does, so `notify`
-  # records it. A weekend or a day the scraper is not scheduled never fails
-  # this job.
+  # A new official data file must never stall in silence. The daily 08:15 UTC
+  # scrape opens a `data: record ...` pull request and the protected gate merges
+  # it; on 2026-12-14 a pinned test failed on PR #475 and the pull request sat
+  # open for an hour with no alert, next to two older data pull requests. This
+  # job reports any `data:*` or `permits:*` pull request that waits longer than
+  # one run cycle, and any settled daily Scrape run that is missing or failed;
+  # a successful no-op scrape on a readable-but-unchanged source passes. It
+  # fails the way every other monitor check does, so `notify` records it.
   data-publish:
     name: Official data publish
     runs-on: ubuntu-latest
@@ -222,7 +221,8 @@ jobs:
     permissions:
       contents: read
       pull-requests: read
-    # The plain detail (the pull request number, or the missing date) travels to
+      actions: read
+    # The plain detail (the pull request number, or the failed daily run) travels to
     # the notifier so the monitor issue says what to fix, not just which job
     # failed.
     outputs:
@@ -236,9 +236,9 @@ jobs:
         with:
           node-version: '22'
 
-      - name: Check the daily official data record
-        # Reads the open data pull requests and the commits on main, and takes
-        # the due days from scrape.yml itself, so a schedule edit moves this
+      - name: Check the daily official data publish
+        # Reads the open data pull requests and Scrape workflow runs, and takes
+        # the daily slot from scrape.yml itself, so a schedule edit moves this
         # check with it.
         id: publish
         env:

@@ -510,9 +510,10 @@ jobs:
 
   data-sanity:
     # The light check for a data-only change. Parth's rule is that scraped data
-    # must not run the test suites; this job only proves the data parses, the
-    # manifest and office files agree, the site builds, the build is clean and
-    # the built home page carries the data.
+    # must not run the test suites; this job runs the data and guard checks:
+    # generated artifacts are in step, the data parses, the manifest and office
+    # files agree, readable sources are shown healthy, the site builds, the
+    # build is clean and the built home page carries the data.
     name: Data build and load check
     if: ${{ !inputs.deploy_only && needs.changes.outputs.data_only == 'true' }}
     needs: changes
@@ -532,13 +533,23 @@ jobs:
       - name: Install Node dependencies
         run: npm ci --ignore-scripts
 
+      - name: Check the generated artifacts are in step
+        # Data and its regenerated pages are committed together. This guard
+        # regenerates the data pipeline and build on a clean checkout and fails
+        # when any generated page or data artifact is stale.
+        run: node tools/build/generated-in-step.mjs
+
       - name: Build the data and the site
         env:
           SITE_ORIGIN: ${{ vars.SITE_ORIGIN || vars.APP_BASE_URL || '' }}
         run: npm run build
 
-      - name: Load the data and check the built files
-        run: node tools/qa/data-load-check.mjs
+      - name: Check the data guards
+        # A readable office whose latest ingest succeeded must not be shown as
+        # an operational failure, and the built data must load.
+        run: |
+          node tools/qa/verify-operational-health.mjs
+          node tools/qa/data-load-check.mjs
 
       - name: Fail if the build changed tracked files
         # Same determinism guard as build-clean: a data branch must commit the

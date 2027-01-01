@@ -212,6 +212,15 @@ fetch_main() {
   fi
 }
 
+# True when current main has a commit the data branch does not contain. The PR
+# checks can pass while a same-day code merge lands on main; the merge loop
+# calls this right before merging so generated HTML is rebuilt once more from
+# current main instead of relying on GitHub's cached merge state.
+main_advanced() {
+  fetch_main
+  ! git merge-base --is-ancestor origin/main HEAD
+}
+
 # Only observations and reports live under data/. A docs-only PR can merge main
 # without running the full build; a data branch still needs its derived pages,
 # status, sitemap and freshness files rebuilt against the merged input.
@@ -694,7 +703,14 @@ while true; do
   fi
   merge_state="$(gh pr view "$pr_number" --repo "$GITHUB_REPOSITORY" \
     --json mergeStateStatus --jq '.mergeStateStatus // ""')"
+  need_sync=false
   if [[ "$merge_state" == "BEHIND" || "$merge_state" == "DIRTY" ]]; then
+    need_sync=true
+  elif main_advanced; then
+    echo "::warning::main advanced before merge (same-day code merge); syncing main and rebuilding generated files before merging ${branch}."
+    need_sync=true
+  fi
+  if [[ "$need_sync" == "true" ]]; then
     if (( behind_retries >= 2 )); then
       echo "::error::main kept advancing or the branch kept conflicting; giving up after two automatic refreshes" >&2
       exit 1
