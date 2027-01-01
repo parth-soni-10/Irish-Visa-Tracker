@@ -1,5 +1,5 @@
 {
-  "generated_at": "2027-01-01T08:50:07.242Z",
+  "generated_at": "2027-01-01T13:08:55.443Z",
   "offices": [
     {
       "office": "new-delhi",
@@ -10,7 +10,7 @@
       "first_success_at": "2026-12-31T05:54:44.598Z",
       "ingest_hours": 5.9,
       "last_success_at": "2026-12-31T05:50:57.964Z",
-      "last_attempt_at": "2027-01-01T08:50:07.142Z"
+      "last_attempt_at": "2027-01-01T13:08:55.344Z"
     },
     {
       "office": "beijing",
@@ -21,7 +21,7 @@
       "first_success_at": null,
       "ingest_hours": null,
       "last_success_at": "2026-12-29T08:46:47.520Z",
-      "last_attempt_at": "2027-01-01T08:50:07.142Z"
+      "last_attempt_at": "2027-01-01T13:08:55.344Z"
     },
     {
       "office": "abu-dhabi",
@@ -32,7 +32,7 @@
       "first_success_at": null,
       "ingest_hours": null,
       "last_success_at": "2026-12-31T14:57:57.406Z",
-      "last_attempt_at": "2027-01-01T08:50:07.142Z"
+      "last_attempt_at": "2027-01-01T13:08:55.344Z"
     },
     {
       "office": "abuja",
@@ -43,7 +43,7 @@
       "first_success_at": "2027-01-01T00:25:14.910Z",
       "ingest_hours": 0.4,
       "last_success_at": "2026-12-29T15:21:10.207Z",
-      "last_attempt_at": "2027-01-01T08:50:07.142Z"
+      "last_attempt_at": "2027-01-01T13:08:55.344Z"
     },
     {
       "office": "ankara",
@@ -54,7 +54,7 @@
       "first_success_at": null,
       "ingest_hours": null,
       "last_success_at": "2026-12-29T15:21:10.343Z",
-      "last_attempt_at": "2027-01-01T08:50:07.142Z"
+      "last_attempt_at": "2027-01-01T13:08:55.344Z"
     },
     {
       "office": "dublin",
@@ -64,8 +64,8 @@
       "detection_hours": null,
       "first_success_at": null,
       "ingest_hours": null,
-      "last_success_at": "2027-01-01T08:48:06.625Z",
-      "last_attempt_at": "2027-01-01T08:50:07.142Z"
+      "last_success_at": "2027-01-01T13:07:50.254Z",
+      "last_attempt_at": "2027-01-01T13:08:55.344Z"
     }
   ],
   "streams": [
@@ -80,7 +80,7 @@
     },
     {
       "stream": "work-permits",
-      "due_at": "2027-01-01T09:30:31.128Z",
+      "due_at": "2027-01-02T09:52:14.464Z",
       "status": "ok",
       "detection_at": null,
       "detection_hours": null,
