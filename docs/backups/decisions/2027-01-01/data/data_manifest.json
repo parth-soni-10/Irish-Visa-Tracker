@@ -1,0 +1,410 @@
+{
+  "generated_at": "2027-01-01T00:25:14.829Z",
+  "offices": [
+    {
+      "slug": "new-delhi",
+      "name": "New Delhi",
+      "source_url": "https://www.ireland.ie/en/india/newdelhi/services/visas/processing-times-and-decisions/",
+      "source_file": "https://www.ireland.ie/5518/20261230_NDVO_Visa_Decisions.ods",
+      "source_name": "Embassy of Ireland, New Delhi",
+      "report_date": "2026-12-30",
+      "as_of": "2026-12-31",
+      "fetched_at": "2026-12-31T05:50:57.964Z",
+      "status": "official",
+      "note": null,
+      "decisions": 48193,
+      "archive_decisions": 48193,
+      "historical_decisions": 0,
+      "archive_reports": [
+        {
+          "report_date": "2026-12-30",
+          "decisions": 48193
+        }
+      ],
+      "approved": 40173,
+      "refused": 8020,
+      "corrections": 0,
+      "added": 0
+    },
+    {
+      "slug": "beijing",
+      "name": "Beijing",
+      "source_url": "https://www.ireland.ie/en/china/beijing/services/visas/visa-decisions/",
+      "source_file": "https://www.ireland.ie/5481/Beijing_Visa_Decisions_01_January_2026_to_28_December_2026.ods",
+      "source_name": "Embassy of Ireland, Beijing",
+      "report_date": "2026-12-28",
+      "as_of": "2026-12-29",
+      "fetched_at": "2026-12-29T08:46:47.520Z",
+      "status": "official",
+      "note": null,
+      "decisions": 15007,
+      "archive_decisions": 15556,
+      "historical_decisions": 549,
+      "archive_reports": [
+        {
+          "report_date": "2026-12-28",
+          "decisions": 15007
+        },
+        {
+          "report_date": "2026-12-26",
+          "decisions": 549
+        }
+      ],
+      "approved": 12366,
+      "refused": 2641,
+      "corrections": 0,
+      "added": 0
+    },
+    {
+      "slug": "abu-dhabi",
+      "name": "Abu Dhabi",
+      "source_url": "https://www.ireland.ie/en/uae/abudhabi/services/visas/weekly-decision-reports/",
+      "source_file": "https://www.ireland.ie/5519/28.12.2026_to_31.12.2026.pdf",
+      "source_name": "Embassy of Ireland, Abu Dhabi",
+      "report_date": "2026-12-31",
+      "as_of": "2026-12-31",
+      "fetched_at": "2026-12-31T14:57:57.406Z",
+      "status": "official",
+      "note": null,
+      "decisions": 149,
+      "archive_decisions": 4003,
+      "historical_decisions": 3854,
+      "archive_reports": [
+        {
+          "report_date": "2026-12-31",
+          "decisions": 149
+        },
+        {
+          "report_date": "2026-12-24",
+          "decisions": 213
+        },
+        {
+          "report_date": "2026-12-18",
+          "decisions": 268
+        },
+        {
+          "report_date": "2026-12-11",
+          "decisions": 222
+        },
+        {
+          "report_date": "2026-12-04",
+          "decisions": 73
+        },
+        {
+          "report_date": "2026-11-27",
+          "decisions": 182
+        },
+        {
+          "report_date": "2026-11-20",
+          "decisions": 232
+        },
+        {
+          "report_date": "2026-11-13",
+          "decisions": 282
+        },
+        {
+          "report_date": "2026-11-06",
+          "decisions": 250
+        },
+        {
+          "report_date": "2026-10-30",
+          "decisions": 284
+        },
+        {
+          "report_date": "2026-10-23",
+          "decisions": 352
+        },
+        {
+          "report_date": "2026-10-16",
+          "decisions": 162
+        },
+        {
+          "report_date": "2026-10-09",
+          "decisions": 272
+        },
+        {
+          "report_date": "2026-10-02",
+          "decisions": 134
+        },
+        {
+          "report_date": "2026-09-25",
+          "decisions": 291
+        },
+        {
+          "report_date": "2026-09-18",
+          "decisions": 326
+        },
+        {
+          "report_date": "2026-09-11",
+          "decisions": 311
+        }
+      ],
+      "approved": 96,
+      "refused": 53,
+      "corrections": 0,
+      "added": 0
+    },
+    {
+      "slug": "abuja",
+      "name": "Abuja",
+      "source_url": "https://www.ireland.ie/en/nigeria/abuja/services/visas/weekly-decision-reports/",
+      "source_file": "https://www.ireland.ie/5485/ApplicationDecisionReport_21.12to24.12.pdf",
+      "source_name": "Embassy of Ireland, Abuja",
+      "report_date": "2026-12-25",
+      "as_of": "2026-12-29",
+      "fetched_at": "2026-12-29T15:21:10.207Z",
+      "status": "official",
+      "note": null,
+      "decisions": 99,
+      "archive_decisions": 3314,
+      "historical_decisions": 3215,
+      "archive_reports": [
+        {
+          "report_date": "2026-12-25",
+          "decisions": 99
+        },
+        {
+          "report_date": "2026-12-13",
+          "decisions": 261
+        },
+        {
+          "report_date": "2026-12-06",
+          "decisions": 387
+        },
+        {
+          "report_date": "2026-11-21",
+          "decisions": 196
+        },
+        {
+          "report_date": "2026-11-07",
+          "decisions": 99
+        },
+        {
+          "report_date": "2026-10-18",
+          "decisions": 52
+        },
+        {
+          "report_date": "2026-10-11",
+          "decisions": 61
+        },
+        {
+          "report_date": "2026-10-04",
+          "decisions": 41
+        },
+        {
+          "report_date": "2026-09-27",
+          "decisions": 49
+        },
+        {
+          "report_date": "2026-09-20",
+          "decisions": 65
+        },
+        {
+          "report_date": "2026-09-13",
+          "decisions": 58
+        },
+        {
+          "report_date": "2026-09-06",
+          "decisions": 57
+        },
+        {
+          "report_date": "2026-08-30",
+          "decisions": 32
+        },
+        {
+          "report_date": "2026-08-23",
+          "decisions": 69
+        },
+        {
+          "report_date": "2026-08-16",
+          "decisions": 65
+        },
+        {
+          "report_date": "2026-08-09",
+          "decisions": 79
+        },
+        {
+          "report_date": "2026-08-02",
+          "decisions": 68
+        },
+        {
+          "report_date": "2026-07-26",
+          "decisions": 77
+        },
+        {
+          "report_date": "2026-07-19",
+          "decisions": 103
+        },
+        {
+          "report_date": "2026-06-07",
+          "decisions": 99
+        },
+        {
+          "report_date": "2026-05-31",
+          "decisions": 111
+        },
+        {
+          "report_date": "2026-05-10",
+          "decisions": 125
+        },
+        {
+          "report_date": "2026-05-03",
+          "decisions": 130
+        },
+        {
+          "report_date": "2026-04-26",
+          "decisions": 168
+        },
+        {
+          "report_date": "2026-04-19",
+          "decisions": 103
+        },
+        {
+          "report_date": "2026-04-05",
+          "decisions": 113
+        },
+        {
+          "report_date": "2026-03-29",
+          "decisions": 94
+        },
+        {
+          "report_date": "2026-03-22",
+          "decisions": 52
+        },
+        {
+          "report_date": "2026-02-01",
+          "decisions": 131
+        },
+        {
+          "report_date": "2026-01-25",
+          "decisions": 122
+        },
+        {
+          "report_date": "2026-01-18",
+          "decisions": 105
+        },
+        {
+          "report_date": "2026-01-04",
+          "decisions": 43
+        }
+      ],
+      "approved": 31,
+      "refused": 68,
+      "corrections": 0,
+      "added": 0
+    },
+    {
+      "slug": "ankara",
+      "name": "Ankara",
+      "source_url": "https://www.ireland.ie/en/turkiye/ankara/services/visas/weekly-decision-report/",
+      "source_file": "https://www.ireland.ie/5483/Ankara_Visa_Decisions_19_December_2026_to_27_December_2026.pdf",
+      "source_name": "Embassy of Ireland, Ankara",
+      "report_date": "2026-12-27",
+      "as_of": "2026-12-29",
+      "fetched_at": "2026-12-29T15:21:10.343Z",
+      "status": "official",
+      "note": "Scanned PDF extracted with poppler+tesseract at 300 DPI (2 pages, mean confidence 96.5).",
+      "decisions": 48,
+      "archive_decisions": 1605,
+      "historical_decisions": 1557,
+      "archive_reports": [
+        {
+          "report_date": "2026-12-27",
+          "decisions": 48
+        },
+        {
+          "report_date": "2026-12-20",
+          "decisions": 135
+        },
+        {
+          "report_date": "2026-12-13",
+          "decisions": 110
+        },
+        {
+          "report_date": "2026-12-06",
+          "decisions": 132
+        },
+        {
+          "report_date": "2026-11-29",
+          "decisions": 174
+        },
+        {
+          "report_date": "2026-11-22",
+          "decisions": 215
+        },
+        {
+          "report_date": "2026-11-15",
+          "decisions": 164
+        },
+        {
+          "report_date": "2026-11-01",
+          "decisions": 172
+        },
+        {
+          "report_date": "2026-10-25",
+          "decisions": 147
+        },
+        {
+          "report_date": "2026-10-18",
+          "decisions": 141
+        },
+        {
+          "report_date": "2026-10-11",
+          "decisions": 167
+        }
+      ],
+      "approved": 45,
+      "refused": 3,
+      "corrections": 0,
+      "added": 0
+    },
+    {
+      "slug": "dublin",
+      "name": "Dublin",
+      "source_url": "https://www.irishimmigration.ie/visa-decisions/",
+      "source_file": "https://www.irishimmigration.ie/visa-decisions/",
+      "source_name": "Immigration Service Delivery, Dublin Visa Office",
+      "report_date": "2026-12-31",
+      "as_of": "2027-01-01",
+      "fetched_at": "2027-01-01T00:24:11.964Z",
+      "status": "official",
+      "note": "ZenRows full-table read of https://www.irishimmigration.ie/visa-decisions/ (5572 rows, 10 credits), captured 2027-01-01T00:24:11.964Z; the plain HTTP fetch was challenged (HTTP 403 for https://www.irishimmigration.ie/visa-decisions/?_cb=1798762945316); headless Chromium failed (HTTP 403 Cloudflare challenge for https://www.irishimmigration.ie/visa-decisions/ (cf-mitigated: challenge); the challenge did not clear in 90s.).",
+      "capture_mode": "zenrows",
+      "decisions": 5572,
+      "archive_decisions": 8255,
+      "historical_decisions": 2683,
+      "archive_reports": [
+        {
+          "report_date": "2026-12-31",
+          "decisions": 5572
+        },
+        {
+          "report_date": "2026-12-22",
+          "decisions": 511
+        },
+        {
+          "report_date": "2026-12-18",
+          "decisions": 504
+        },
+        {
+          "report_date": "2026-11-30",
+          "decisions": 1668
+        }
+      ],
+      "approved": 3512,
+      "refused": 2060,
+      "corrections": 0,
+      "added": 0
+    }
+  ],
+  "dublin_queue": {
+    "as_of": "2026-12-22",
+    "source_url": "https://www.irishimmigration.ie/visa-decisions/",
+    "categories": 13
+  },
+  "irp_queue": {
+    "as_of": "2026-12-14",
+    "source_url": "https://www.irishimmigration.ie/registering-your-immigration-permission/how-to-renew-your-current-permission/renewing-your-registration-permission-if-you-live-in-the-republic-of-ireland/",
+    "categories": 5
+  }
+}
