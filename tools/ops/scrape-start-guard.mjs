@@ -1,21 +1,22 @@
 #!/usr/bin/env node
 /**
- * Weekday scrape start guard.
+ * Daily scrape start guard.
  *
- * The New Delhi window closes at 06:30 UTC on weekdays. scrape.yml has a
- * 06:30 slot and a backup 06:35 slot, so by 07:00 UTC a weekday scrape run
- * should have started. GitHub's schedule has run late or not at all, so this
- * guard runs at 07:00 UTC on weekdays and checks the workflow runs created
- * since 06:30 UTC. When GitHub delays the guard itself as well as the scrape,
- * a run created between 06:30 UTC and the guard's actual start time counts:
- * otherwise the guard would fail simply because both schedules were delayed.
+ * The one scheduled ingest runs every day at 08:15 UTC after every fixed
+ * official publication window closes. GitHub's schedule has run hours late or
+ * not at all, so this guard runs at 09:00 UTC daily and checks that a Scrape
+ * Visa Decisions run was created from 08:15 UTC up to the moment the guard
+ * actually runs (schedule or external dispatch). When the guard starts on
+ * time that is the 08:15-09:00 UTC window; when GitHub delays both the scrape
+ * and the guard, the delayed scrape that started before the guard still
+ * counts.
  *
  * A miss opens one `Scrape start guard` issue. Repeated misses do not comment
- * on that issue every day; it stays open until a later weekday check sees a
- * scrape start, and then the guard comments once and closes it.
+ * on that issue every day; it stays open until a later check sees a scrape
+ * start, and then the guard comments once and closes it.
  *
  *   node tools/ops/scrape-start-guard.mjs
- *   node tools/ops/scrape-start-guard.mjs --now=2026-12-23T07:00:00Z \
+ *   node tools/ops/scrape-start-guard.mjs --now=2026-12-23T09:00:00Z \
  *     --runs-file=runs.json
  *
  * A miss exits 1 so the failed workflow run is visible in Actions as well.
@@ -26,18 +27,12 @@ import process from 'node:process';
 import { pathToFileURL } from 'node:url';
 
 export const ISSUE_TITLE = 'Scrape start guard';
-/** 06:30 UTC: the first weekday scrape slot after the New Delhi window closes. */
-export const WINDOW_START_MINUTES = 6 * 60 + 30;
-/** 07:00 UTC: the deadline for a weekday scrape to start. */
-export const WINDOW_DEADLINE_MINUTES = 7 * 60;
+/** 08:15 UTC: the daily scrape slot after every fixed publication window. */
+export const WINDOW_START_MINUTES = 8 * 60 + 15;
+/** 09:00 UTC: the deadline for the daily scrape to start. */
+export const WINDOW_DEADLINE_MINUTES = 9 * 60;
 
-/** Monday-Friday in UTC. */
-export function isWeekdayUtc(now) {
-  const day = new Date(now).getUTCDay();
-  return day >= 1 && day <= 5;
-}
-
-/** The UTC day and 06:30-07:00 check window for `now`. */
+/** The UTC day and 08:15-09:00 check window for `now`. */
 export function guardWindow(now) {
   const date = new Date(now);
   const dayStart = Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate());
@@ -49,12 +44,9 @@ export function guardWindow(now) {
 }
 
 /**
- * Judge whether a weekday scrape started after the 06:30 UTC window opened and
- * no later than this guard check. When the guard runs on schedule this is the
- * 06:30-07:00 UTC window; a delayed guard accepts a delayed scrape that started
- * before the guard did, while still catching a day with no scrape at all.
- * Pure: every input is passed in, so a real miss and a healthy morning can be
- * reproduced without GitHub.
+ * Judge whether the daily scrape started after the 08:15 UTC slot opened and
+ * no later than this guard check. Pure: every input is passed in, so a real
+ * miss and a healthy morning can be reproduced without GitHub.
  */
 export function evaluateScrapeStart({ now = Date.now(), runs = [] } = {}) {
   const current = new Date(now);
@@ -62,15 +54,6 @@ export function evaluateScrapeStart({ now = Date.now(), runs = [] } = {}) {
     throw new Error('now must be a valid date');
   }
   const date = current.toISOString().slice(0, 10);
-  if (!isWeekdayUtc(current)) {
-    return {
-      ok: true,
-      weekend: true,
-      date,
-      started: null,
-      message: `${date} is a weekend; no weekday morning scrape is required`,
-    };
-  }
   const window = guardWindow(current);
   const checkedAt = current.getTime();
   const started = (Array.isArray(runs) ? runs : [])
@@ -82,30 +65,28 @@ export function evaluateScrapeStart({ now = Date.now(), runs = [] } = {}) {
   if (started) {
     return {
       ok: true,
-      weekend: false,
       date,
       started,
-      message: `weekday scrape started at ${new Date(started.at).toISOString()} `
+      message: `daily scrape started at ${new Date(started.at).toISOString()} `
         + `(${started.event || 'run'})`,
     };
   }
   const checkedLabel = current.toISOString().slice(11, 16);
   return {
     ok: false,
-    weekend: false,
     date,
     started: null,
-    message: `No Scrape Visa Decisions run started between 06:30 and 07:00 UTC on ${date} (guard checked at ${checkedLabel} UTC).`,
+    message: `No Scrape Visa Decisions run started between 08:15 and 09:00 UTC on ${date} (guard checked at ${checkedLabel} UTC).`,
   };
 }
 
 export function failureIssueBody({ date, now = Date.now(), runs = [] } = {}) {
   const lines = [
-    `No Scrape Visa Decisions workflow run started between 06:30 and 07:00 UTC on ${date}.`,
+    `No Scrape Visa Decisions workflow run started between 08:15 and 09:00 UTC on ${date}.`,
     '',
     `- Checked at: ${new Date(now).toISOString().replace('T', ' ').slice(0, 16)} UTC`,
-    '- Expected: the 06:30 or 06:35 UTC weekday schedule run, or an external dispatch before 07:00 UTC.',
-    '- A delayed guard also accepts a run created from 06:30 UTC until this check actually ran.',
+    '- Expected: the 08:15 UTC daily schedule run, or an external dispatch from 08:15 UTC before 09:00 UTC.',
+    '- A delayed guard also accepts a run created from 08:15 UTC until this check actually ran.',
     '- Recent scrape runs:',
   ];
   const recent = (Array.isArray(runs) ? runs : []).slice(0, 5);
@@ -118,15 +99,15 @@ export function failureIssueBody({ date, now = Date.now(), runs = [] } = {}) {
   }
   lines.push(
     '',
-    'The guard accepts a scrape run created from 06:30 UTC until this guard actually ran,',
-    'because GitHub may delay both schedules; it still fails when no scrape ran by then.',
-    'This issue stays open while the guard fails and closes when a weekday scrape starts before a check.',
+    'The guard accepts a scrape run created from 08:15 UTC until this guard actually ran,',
+    'because GitHub may delay both schedules; it still fails when no daily scrape ran by then.',
+    'This issue stays open while the guard fails and closes when a later check sees a scrape start.',
   );
   return lines.join('\n');
 }
 
 export function recoveryComment({ date, runUrl = '', now = Date.now() } = {}) {
-  const lines = ['Scrape start guard recovered: a weekday scrape started before this guard check.'];
+  const lines = ['Scrape start guard recovered: the daily scrape started before this guard check.'];
   if (date) lines.push(`- Checked date: ${date}`);
   if (runUrl) lines.push(`- Run: ${runUrl}`);
   lines.push(`- Closed: ${new Date(now).toISOString().replace('T', ' ').slice(0, 16)} UTC`);
@@ -180,10 +161,6 @@ function main() {
   if (!Number.isFinite(now)) {
     console.error('::error::--now must be an ISO date and time.');
     process.exit(2);
-  }
-  if (!isWeekdayUtc(now)) {
-    console.log(`SKIP ${evaluateScrapeStart({ now }).message}`);
-    return;
   }
   const runsFile = argValue(args, 'runs-file', '');
   const runs = runsFile

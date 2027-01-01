@@ -122,6 +122,7 @@ test('the real monitor treats a readable source still serving its newest report 
   assert.match(stdout, /WAITING on official publication: New Delhi: report 2026-12-23 overdue since 2026-12-24/);
   assert.match(stdout, /the source was readable at 2026-12-25T15:31:26\.109Z and still returned report 2026-12-23; waiting for the next official file/);
   assert.match(stdout, /PASS freshness .*waiting on official publication/);
+  assert.match(stdout, /STATUS: PASS \(1 readable source waiting on official publication\)/);
 });
 
 test('the real monitor still fails when the readable source returned a different report file', { timeout: 30000 }, async () => {

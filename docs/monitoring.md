@@ -169,7 +169,7 @@ uptime job checks:
    `overdue` flag, so a site built before the due date cannot stay green. When
    the payload records `last_attempt_at`, the comparison uses that last scrape
    run date instead of the probe date: a 06:17 probe cannot call a report overdue
-   before the day's 06:30 scrape has read the source. There is no flat maximum
+   before the day's 08:15 scrape has read the source. There is no flat maximum
    age: Beijing is expected to be quiet for weeks while New Delhi is checked
    daily.
 3. `/data/stamp_1g.json` has a verified 1G row within the source's weekly
@@ -185,51 +185,57 @@ or a few carried days do not fail the monitor, but a missed weekly update does.
 Do not backfill a carried day from an unverified source just to silence the
 monitor.
 
-A failed check marks its job failed; the single notify job opens or comments on
-one `Monitor failure` issue with the combined failure, and a `resolve` job
-closes it only on a fully green weekly run (all three checks run together
-there; a six-hour uptime-only success cannot clear the issue). An external
+The external probe ends its log with one plain line: `STATUS: PASS` (or
+`STATUS: PASS (N readable source(s) waiting on official publication)`) or
+`STATUS: FAIL (N failures)`. A failed check marks its job failed; the single
+notify job opens or comments on one `Monitor failure` issue with the combined
+failure, and a `resolve` job closes it only on a fully green weekly run (all
+three checks run together there; a six-hour uptime-only success cannot clear
+the issue). An external
 uptime service can watch `/api/health` independently (for example, an HTTP monitor
 every five minutes expecting the body `"status": "healthy"`); no additional
 application code is needed.
 
 ## Official data publish
 
-`monitor.yml` → `tools/qa/check-data-publish.mjs` reports two silent stalls. One is
-an open official-data pull request that has waited longer than 12 hours, which
-is two monitor cycles. Every workflow that publishes through the protected gate
-is watched: a `data:*` title (the scrape record, a backfill) and a `permits:*`
-title (the permit tracker). The other is a weekday the scraper was due with no
-`data: record` commit on `main`. Each finding is one plain line that names the
-pull request number or the missing date and, for a waiting pull request, the
-failed check or checks still running that blocked it. The job fails, and the
-notifier puts that line in the `Monitor failure` issue. A weekend, and a weekday the scrape
-schedule does not cover, never fails the job. The due weekdays are read from
-`scrape.yml`, so a schedule edit moves the check with it. A day is judged only
-after its scrape and a four-hour publish window have passed.
+`monitor.yml` → `tools/qa/check-data-publish.mjs` reports two real stalls.
+One is an open official-data pull request that has waited longer than 12 hours,
+which is two monitor cycles. Every workflow that publishes through the protected
+gate is watched: a `data:*` title (the scrape record, a backfill) and a
+`permits:*` title (the permit tracker). The other is the latest settled daily
+Scrape run that is missing, still running past the four-hour grace window, or
+failed. A successful Scrape run that found no new official file and opened no
+data pull request is a quiet day and passes: a readable source still serving
+its newest report must never turn the monitor red. Each finding is one plain
+line that names the pull request number or the scrape run and, for a waiting
+pull request, the failed check or checks still running that blocked it. The job
+fails, and the notifier puts that line in the `Monitor failure` issue. The daily
+slot and cadence are read from `scrape.yml`, so a schedule edit moves the check
+with it. A day is judged only after its scrape and the four-hour publish window
+have passed.
 
 If the check cannot read GitHub, it fails: a check that cannot see the state
 must not report it as healthy.
 
-## Weekday scrape start guard
+## Daily scrape start guard
 
-`scrape.yml` runs a weekday slot at 06:30 UTC just after the New Delhi window
-closes and a backup at 06:35 UTC. GitHub's schedule has run hours late or not at
-all, so `.github/workflows/scrape-start-guard.yml` runs at 07:00 UTC Monday to
-Friday and checks that a `Scrape Visa Decisions` run was created from 06:30 UTC
-up to the moment the guard actually runs (schedule or external dispatch). When
-the guard starts on time that is the 06:30-07:00 UTC window; when GitHub delays
-both the scrape and the guard, the delayed scrape that started before the guard
-still counts. On a miss it opens one `Scrape start guard` issue and fails the
-workflow run; repeated misses do not add another comment while that issue is
-open. It comments once and closes the issue when a later weekday check sees a
-scrape start. This guard is separate from the monitor so a missing start is
-visible before the official-data publish grace window ends.
+`scrape.yml` runs one daily slot at 08:15 UTC after every fixed publication
+window closes. GitHub's schedule has run hours late or not at all, so
+`.github/workflows/scrape-start-guard.yml` runs at 09:00 UTC every day and
+checks that a `Scrape Visa Decisions` run was created from 08:15 UTC up to the
+moment the guard actually runs (schedule or external dispatch). When the guard
+starts on time that is the 08:15-09:00 UTC window; when GitHub delays both the
+scrape and the guard, the delayed scrape that started before the guard still
+counts. On a miss it opens one `Scrape start guard` issue and fails the workflow
+run; repeated misses do not add another comment while that issue is open. It
+comments once and closes the issue when a later check sees a scrape start. This
+guard is separate from the monitor so a missing start is visible before the
+official-data publish grace window ends.
 
 ```bash
 node tools/qa/check-data-publish.mjs                    # live state
 node tools/qa/check-data-publish.mjs --now=2026-12-14T18:17:00Z \
-  --pr-list=prs.json --commit-list=commits.json      # a made-up state
+  --pr-list=prs.json --run-list=runs.json            # a made-up state
 ```
 
 ## Failed cron runs

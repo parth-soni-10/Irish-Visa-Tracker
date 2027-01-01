@@ -33,6 +33,7 @@ import {
 
 const BASE_URL = String(process.env.MONITOR_BASE_URL || 'https://irishvisaupdatetracker.pages.dev').replace(/\/+$/, '');
 const failures = [];
+let waitingOffices = 0;
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
@@ -164,6 +165,7 @@ async function checkFreshness() {
       failures.push(`freshness: ${formatStaleOffice(office, now, { attempt })}`);
     }
     if (stale.length) return;
+    waitingOffices = waiting.length;
     console.log(
       `PASS freshness (${freshness.offices.length} offices within their cadence` +
       `${waiting.length ? `; ${waiting.length} readable source(s) waiting on official publication` : ''})`
@@ -214,8 +216,11 @@ if (failures.length) {
     ...failures.map((failure) => `- ${failure}`)
   ].join('\n');
   console.error(message);
+  console.log(`STATUS: FAIL (${failures.length} failure${failures.length === 1 ? '' : 's'})`);
   // The workflow run turns red and the notify job records it in an issue.
   process.exitCode = 1;
 } else {
-  console.log('External monitor passed.');
+  console.log(waitingOffices
+    ? `STATUS: PASS (${waitingOffices} readable source${waitingOffices === 1 ? '' : 's'} waiting on official publication)`
+    : 'STATUS: PASS');
 }

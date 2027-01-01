@@ -375,6 +375,90 @@ test('a blocked merge retries longer than a single quick check', () => {
   assert.match(script, /sleep "\$MERGE_RETRY_SECONDS"/);
 });
 
+test('a same-day code merge is synced and regenerated before the data branch merges', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'publish-same-day-'));
+  try {
+    const remote = path.join(dir, 'remote.git');
+    const work = path.join(dir, 'work');
+    fs.mkdirSync(work);
+    const git = (...args) => execFileSync('git', args, { cwd: work, encoding: 'utf8' });
+    git('init', '--bare', '-q', remote);
+    git('init', '-q', '-b', 'main');
+    git('config', 'user.email', 'test@example.com');
+    git('config', 'user.name', 'Test');
+    fs.mkdirSync(path.join(work, 'data'));
+    fs.mkdirSync(path.join(work, 'tools', 'build'), { recursive: true });
+    fs.copyFileSync(
+      fileURLToPath(new URL('../tools/build/generated-paths.mjs', import.meta.url)),
+      path.join(work, 'tools', 'build', 'generated-paths.mjs'),
+    )
+    fs.writeFileSync(path.join(work, 'data', 'embassy-abu-dhabi.json'), JSON.stringify({ report_date: '2026-12-30' }));
+    fs.writeFileSync(path.join(work, 'when-will-i-hear-abu-dhabi.html'), '<p>base</p>\n');
+    fs.writeFileSync(path.join(work, 'code-marker.txt'), 'v1\n');
+    fs.writeFileSync(path.join(work, 'gen.mjs'), `import fs from 'node:fs';
+const data = JSON.parse(fs.readFileSync('data/embassy-abu-dhabi.json', 'utf8'));
+const code = fs.readFileSync('code-marker.txt', 'utf8').trim();
+fs.writeFileSync('when-will-i-hear-abu-dhabi.html', '<p>' + code + ':' + data.report_date + '</p>\\n');
+`);
+    git('add', '.');
+    git('commit', '-qm', 'base');
+    git('remote', 'add', 'origin', remote);
+    git('push', '-q', 'origin', 'main');
+
+    git('checkout', '-q', '-b', 'data/ci-1');
+    fs.writeFileSync(path.join(work, 'data', 'embassy-abu-dhabi.json'), JSON.stringify({ report_date: '2026-12-31' }));
+    fs.writeFileSync(path.join(work, 'when-will-i-hear-abu-dhabi.html'), '<p>v1:2026-12-31</p>\n');
+    git('add', '.');
+    git('commit', '-qm', 'data: record 2026-12-31 official decisions');
+
+    // Same-day code merge on main changes both the generator input and the
+    // generated HTML this data branch also rewrites.
+    git('checkout', '-q', 'main');
+    fs.writeFileSync(path.join(work, 'code-marker.txt'), 'v2\n');
+    fs.writeFileSync(path.join(work, 'when-will-i-hear-abu-dhabi.html'), '<p>v2:2026-12-30</p>\n');
+    git('add', '.');
+    git('commit', '-qm', 'code: change Abu Dhabi wording');
+    git('push', '-q', 'origin', 'main');
+
+    git('checkout', '-q', 'data/ci-1');
+    const start = script.indexOf('git config user.name');
+    const end = script.indexOf('# A data PR changes the volume figures');
+    const definitions = script.slice(start, end);
+    const driver = `set -euo pipefail
+${definitions}
+fetch_main() { git fetch origin main --quiet; }
+refresh_generated() { node gen.mjs; }
+main_advanced
+sync_main_and_refresh force
+`;
+    const env = {
+      ...process.env,
+      GITHUB_REPOSITORY: 'example/repo',
+      GITHUB_RUN_ID: '999',
+    };
+    execFileSync('bash', ['-c', driver], { cwd: work, encoding: 'utf8', env });
+
+    assert.equal(git('diff', '--name-only', '--diff-filter=U').trim(), '', 'no conflict is left behind');
+    assert.match(git('log', '-1', '--pretty=%s'), /Merge|data: record/);
+    assert.equal(
+      fs.readFileSync(path.join(work, 'when-will-i-hear-abu-dhabi.html'), 'utf8'),
+      '<p>v2:2026-12-31</p>\n',
+      'the rebuilt HTML must contain the same-day code change and the new data',
+    );
+    assert.equal(JSON.parse(fs.readFileSync(path.join(work, 'data', 'embassy-abu-dhabi.json'), 'utf8')).report_date, '2026-12-31');
+    assert.equal(fs.existsSync(path.join(work, '.git', 'MERGE_HEAD')), false, 'the merge must be committed');
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('the merge loop re-checks main even when GitHub reports a clean merge state', () => {
+  assert.match(script, /main_advanced\(\) \{[\s\S]*?git merge-base --is-ancestor origin\/main HEAD/);
+  const loop = script.slice(script.indexOf('while true; do'), script.indexOf('# A push made with GITHUB_TOKEN'));
+  assert.match(loop, /elif main_advanced; then[\s\S]*?need_sync=true/, 'a same-day advance must force a sync before merging');
+  assert.match(loop, /need_sync\" == \"true\"[\s\S]*?sync_main_and_refresh force/);
+});
+
 test('retired direct-push examples are gone', () => {
   assert.doesNotMatch(script, /git push origin main/);
   assert.doesNotMatch(script, /git push\s*$/m);
