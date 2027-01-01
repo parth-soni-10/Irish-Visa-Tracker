@@ -386,30 +386,6 @@
       }
     },
     {
-      "office": "dublin",
-      "sha256": "ed3d9d3d17ec5fdb4a50788e4f840a585d1184840d80b4112e8eba5df6e5734e",
-      "bytes": 1740774,
-      "content_type": "text/html; charset=UTF-8",
-      "url": "https://www.irishimmigration.ie/visa-decisions/",
-      "fetched_at": "2026-12-10T23:21:45.017Z",
-      "report_date": "2026-12-09",
-      "source_checksum": "76edc10314a3bbdc",
-      "parser_version": "replay-2026-12-01",
-      "schema_version": 1,
-      "file": "source-artifacts/dublin/20261210T232145Z-ed3d9d3d17ec5fdb4a50788e4f840a585d1184840d80b4112e8eba5df6e5734e.html",
-      "first_seen_at": "2026-12-10T23:21:45.017Z",
-      "replayed_at": "2026-12-28T14:20:20.048Z",
-      "replay_checksum": "76edc10314a3bbdc",
-      "replay_status": "match",
-      "replay_basis": "archived_checksum",
-      "replay_diff": {
-        "missing": 0,
-        "extra": 0,
-        "changed": 0,
-        "note": "historical artifact matches its archived checksum"
-      }
-    },
-    {
       "office": "new-delhi",
       "sha256": "d82a7ce4517dda86ed16454b263da21ab4b5e12f7e71043792f7d936802b2553",
       "bytes": 487982,
@@ -1627,6 +1603,20 @@
       "schema_version": 1,
       "file": "source-artifacts/dublin/20270101T084806Z-2b50d4ffb03dd98dee2de89ef8ce63acfb1a1be4c18817ae9b143110fd6fcc22.html",
       "first_seen_at": "2027-01-01T08:48:06.625Z"
+    },
+    {
+      "office": "dublin",
+      "sha256": "069de3e98a5192d1c473cabc75f5df4661151477a3b00a89066230622e38e401",
+      "bytes": 1977473,
+      "content_type": "text/html; charset=utf-8",
+      "url": "https://www.irishimmigration.ie/visa-decisions/",
+      "fetched_at": "2027-01-01T13:07:50.254Z",
+      "report_date": "2026-12-31",
+      "source_checksum": "ebcdb52101a41aca",
+      "parser_version": "scrape-embassies-2026-12-01",
+      "schema_version": 1,
+      "file": "source-artifacts/dublin/20270101T130750Z-069de3e98a5192d1c473cabc75f5df4661151477a3b00a89066230622e38e401.html",
+      "first_seen_at": "2027-01-01T13:07:50.254Z"
     }
   ]
 }
