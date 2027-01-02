@@ -2,45 +2,45 @@
   "schema": 1,
   "route": "/data-study",
   "region": "Dates and provenance: Last attempt summary and six office rows",
-  "freshness_generated_at": "2027-01-01T13:08:55.344Z",
-  "as_of": "2027-01-01",
-  "last_attempt_at": "2027-01-01T13:08:55.344Z",
-  "last_attempt_label": "1 January 2027, 13:08 UTC",
-  "fingerprint": "78832ac5c8d4c74e",
+  "freshness_generated_at": "2027-01-02T08:52:44.481Z",
+  "as_of": "2027-01-02",
+  "last_attempt_at": "2027-01-02T08:52:44.481Z",
+  "last_attempt_label": "2 January 2027, 08:52 UTC",
+  "fingerprint": "fb466cd5a0283b08",
   "summary": {
-    "datetime": "2027-01-01T13:08:55.344Z",
-    "label": "1 January 2027, 13:08 UTC"
+    "datetime": "2027-01-02T08:52:44.481Z",
+    "label": "2 January 2027, 08:52 UTC"
   },
   "rows": [
     {
       "slug": "new-delhi",
-      "datetime": "2027-01-01T13:08:55.344Z",
-      "label": "1 January 2027, 13:08 UTC"
+      "datetime": "2027-01-02T08:52:44.481Z",
+      "label": "2 January 2027, 08:52 UTC"
     },
     {
       "slug": "beijing",
-      "datetime": "2027-01-01T13:08:55.344Z",
-      "label": "1 January 2027, 13:08 UTC"
+      "datetime": "2027-01-02T08:52:44.481Z",
+      "label": "2 January 2027, 08:52 UTC"
     },
     {
       "slug": "abu-dhabi",
-      "datetime": "2027-01-01T13:08:55.344Z",
-      "label": "1 January 2027, 13:08 UTC"
+      "datetime": "2027-01-02T08:52:44.481Z",
+      "label": "2 January 2027, 08:52 UTC"
     },
     {
       "slug": "abuja",
-      "datetime": "2027-01-01T13:08:55.344Z",
-      "label": "1 January 2027, 13:08 UTC"
+      "datetime": "2027-01-02T08:52:44.481Z",
+      "label": "2 January 2027, 08:52 UTC"
     },
     {
       "slug": "ankara",
-      "datetime": "2027-01-01T13:08:55.344Z",
-      "label": "1 January 2027, 13:08 UTC"
+      "datetime": "2027-01-02T08:52:44.481Z",
+      "label": "2 January 2027, 08:52 UTC"
     },
     {
       "slug": "dublin",
-      "datetime": "2027-01-01T13:08:55.344Z",
-      "label": "1 January 2027, 13:08 UTC"
+      "datetime": "2027-01-02T08:52:44.481Z",
+      "label": "2 January 2027, 08:52 UTC"
     }
   ]
 }

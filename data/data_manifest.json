@@ -1,5 +1,5 @@
 {
-  "generated_at": "2027-01-01T13:08:55.344Z",
+  "generated_at": "2027-01-02T08:52:44.481Z",
   "offices": [
     {
       "slug": "new-delhi",
@@ -367,8 +367,8 @@
       "report_date": "2026-12-31",
       "as_of": "2027-01-01",
       "fetched_at": "2027-01-01T13:07:50.254Z",
-      "status": "official",
-      "note": "ZenRows full-table read of https://www.irishimmigration.ie/visa-decisions/ (5572 rows, 10 credits), captured 2027-01-01T13:07:50.254Z; the plain HTTP fetch was challenged (HTTP 403 for https://www.irishimmigration.ie/visa-decisions/?_cb=1798808763654); headless Chromium failed (HTTP 403 Cloudflare challenge for https://www.irishimmigration.ie/visa-decisions/ (cf-mitigated: challenge); the challenge did not clear in 90s.).",
+      "status": "error",
+      "note": "HTTP 403 for https://www.irishimmigration.ie/visa-decisions/?_cb=1798879621400; headless browser: HTTP 403 Cloudflare challenge for https://www.irishimmigration.ie/visa-decisions/ (cf-mitigated: challenge); the challenge did not clear in 90s.; ZenRows: ZenRows HTTP 504 CTX0002: Operation timeout exceeded (CTX0002); the Internet Archive lookup failed (fetch failed); Save Page Now also failed: Save Page Now request failed: fetch failed",
       "capture_mode": "zenrows",
       "decisions": 5572,
       "archive_decisions": 8255,
