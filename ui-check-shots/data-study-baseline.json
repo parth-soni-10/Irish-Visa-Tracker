@@ -2,45 +2,45 @@
   "schema": 1,
   "route": "/data-study",
   "region": "Dates and provenance: Last attempt summary and six office rows",
-  "freshness_generated_at": "2027-01-02T08:52:44.481Z",
+  "freshness_generated_at": "2027-01-02T15:26:35.014Z",
   "as_of": "2027-01-02",
-  "last_attempt_at": "2027-01-02T08:52:44.481Z",
-  "last_attempt_label": "2 January 2027, 08:52 UTC",
-  "fingerprint": "fb466cd5a0283b08",
+  "last_attempt_at": "2027-01-02T15:26:35.014Z",
+  "last_attempt_label": "2 January 2027, 15:26 UTC",
+  "fingerprint": "76cac02cc0a54914",
   "summary": {
-    "datetime": "2027-01-02T08:52:44.481Z",
-    "label": "2 January 2027, 08:52 UTC"
+    "datetime": "2027-01-02T15:26:35.014Z",
+    "label": "2 January 2027, 15:26 UTC"
   },
   "rows": [
     {
       "slug": "new-delhi",
-      "datetime": "2027-01-02T08:52:44.481Z",
-      "label": "2 January 2027, 08:52 UTC"
+      "datetime": "2027-01-02T15:26:35.014Z",
+      "label": "2 January 2027, 15:26 UTC"
     },
     {
       "slug": "beijing",
-      "datetime": "2027-01-02T08:52:44.481Z",
-      "label": "2 January 2027, 08:52 UTC"
+      "datetime": "2027-01-02T15:26:35.014Z",
+      "label": "2 January 2027, 15:26 UTC"
     },
     {
       "slug": "abu-dhabi",
-      "datetime": "2027-01-02T08:52:44.481Z",
-      "label": "2 January 2027, 08:52 UTC"
+      "datetime": "2027-01-02T15:26:35.014Z",
+      "label": "2 January 2027, 15:26 UTC"
     },
     {
       "slug": "abuja",
-      "datetime": "2027-01-02T08:52:44.481Z",
-      "label": "2 January 2027, 08:52 UTC"
+      "datetime": "2027-01-02T15:26:35.014Z",
+      "label": "2 January 2027, 15:26 UTC"
     },
     {
       "slug": "ankara",
-      "datetime": "2027-01-02T08:52:44.481Z",
-      "label": "2 January 2027, 08:52 UTC"
+      "datetime": "2027-01-02T15:26:35.014Z",
+      "label": "2 January 2027, 15:26 UTC"
     },
     {
       "slug": "dublin",
-      "datetime": "2027-01-02T08:52:44.481Z",
-      "label": "2 January 2027, 08:52 UTC"
+      "datetime": "2027-01-02T15:26:35.014Z",
+      "label": "2 January 2027, 15:26 UTC"
     }
   ]
 }
