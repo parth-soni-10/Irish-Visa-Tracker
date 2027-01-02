@@ -7,22 +7,22 @@ session data or individual submission appears in this report.
 
 | Metric | Value |
 | --- | --- |
-| Dated decisions | 73 |
-| Approved | 59 |
-| Refused | 14 |
-| Approval rate | 80.8% |
+| Dated decisions | 2,097 |
+| Approved | 1,256 |
+| Refused | 841 |
+| Approval rate | 59.9% |
 | Offices with a row | 6 |
 
 ## Coverage at the end of the month
 
 | Office | Latest report | Decisions in file | Status |
 | --- | --- | --- | --- |
-| New Delhi | 2026-12-03 | 45,216 | Report overdue |
-| Beijing | 2026-12-01 | 14,826 | Snapshot |
-| Abu Dhabi | 2026-12-04 | 73 | Official |
-| Abuja | 2026-11-21 | 216 | Report overdue |
-| Ankara | 2026-11-29 | 174 | Official |
-| Dublin | 2026-11-30 | 4,848 | Source unavailable |
+| New Delhi | 2026-12-30 | 48,193 | Report overdue |
+| Beijing | 2026-12-28 | 15,007 | Snapshot |
+| Abu Dhabi | 2026-12-31 | 149 | Official |
+| Abuja | 2026-12-25 | 99 | Report overdue |
+| Ankara | 2026-12-27 | 48 | Official |
+| Dublin | 2026-12-31 | 5,572 | Source unavailable |
 
 ## Community and corrections
 
@@ -31,10 +31,10 @@ session data or individual submission appears in this report.
 
 ## Site
 
-- Search index rows: **71,814** across 6 offices.
+- Search index rows: **80,926** across 6 offices.
 - Index shards: **6**.
-- Sitemap URLs: **176**.
-- HTML pages in the current tree: **39**.
+- Sitemap URLs: **114**.
+- HTML pages in the current tree: **60**.
 
 ## What to watch next month
 
