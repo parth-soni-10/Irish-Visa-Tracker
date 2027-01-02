@@ -410,30 +410,6 @@
     },
     {
       "office": "dublin",
-      "sha256": "30b5fbf09292b4fb903415a51d9f5ad3338240b7a664afc2aecde656ae0ddd83",
-      "bytes": 1740774,
-      "content_type": "text/html; charset=UTF-8",
-      "url": "https://www.irishimmigration.ie/visa-decisions/",
-      "fetched_at": "2026-12-11T04:16:35.896Z",
-      "report_date": "2026-12-09",
-      "source_checksum": "76edc10314a3bbdc",
-      "parser_version": "replay-2026-12-01",
-      "schema_version": 1,
-      "file": "source-artifacts/dublin/20261211T041635Z-30b5fbf09292b4fb903415a51d9f5ad3338240b7a664afc2aecde656ae0ddd83.html",
-      "first_seen_at": "2026-12-11T04:16:35.896Z",
-      "replayed_at": "2026-12-28T14:20:20.936Z",
-      "replay_checksum": "76edc10314a3bbdc",
-      "replay_status": "match",
-      "replay_basis": "archived_checksum",
-      "replay_diff": {
-        "missing": 0,
-        "extra": 0,
-        "changed": 0,
-        "note": "historical artifact matches its archived checksum"
-      }
-    },
-    {
-      "office": "dublin",
       "sha256": "448f96b51fe5c53e6d5d1582b45f804b68d2c72a5d04a82354613abbf1650554",
       "bytes": 1740774,
       "content_type": "text/html; charset=UTF-8",
@@ -1617,6 +1593,20 @@
       "schema_version": 1,
       "file": "source-artifacts/dublin/20270101T130750Z-069de3e98a5192d1c473cabc75f5df4661151477a3b00a89066230622e38e401.html",
       "first_seen_at": "2027-01-01T13:07:50.254Z"
+    },
+    {
+      "office": "dublin",
+      "sha256": "61ad52e30b404713ee3547f8ce92011445f234d0c754c10e5057cc7bfb7dd42b",
+      "bytes": 1984659,
+      "content_type": "text/html; charset=utf-8",
+      "url": "https://www.irishimmigration.ie/visa-decisions/",
+      "fetched_at": "2027-01-02T15:24:04.273Z",
+      "report_date": "2026-12-31",
+      "source_checksum": "ebcdb52101a41aca",
+      "parser_version": "scrape-embassies-2026-12-01",
+      "schema_version": 1,
+      "file": "source-artifacts/dublin/20270102T152404Z-61ad52e30b404713ee3547f8ce92011445f234d0c754c10e5057cc7bfb7dd42b.html",
+      "first_seen_at": "2027-01-02T15:24:04.273Z"
     }
   ]
 }
