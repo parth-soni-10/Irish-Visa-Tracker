@@ -48,10 +48,10 @@
   },
   "offices": {
     "embassy-ingest:new-delhi": {
-      "id": "b2359278-2023-4d59-88f9-9acaea7eee49",
+      "id": "76aaf7c2-24ef-4b5e-ab2c-b40a7ec786ca",
       "stream": "embassy-ingest",
       "office": "new-delhi",
-      "attempted_at": "2027-01-01T13:08:55.426Z",
+      "attempted_at": "2027-01-02T08:52:44.531Z",
       "source_url": "https://www.ireland.ie/5518/20261230_NDVO_Visa_Decisions.ods",
       "artifact_sha256": null,
       "parser_version": null,
@@ -67,10 +67,10 @@
       }
     },
     "embassy-ingest:beijing": {
-      "id": "999bbd1d-b9d3-4f3a-be5d-bddf20355f0a",
+      "id": "677e6afd-a9c7-42c2-863d-6478d5c0ca9b",
       "stream": "embassy-ingest",
       "office": "beijing",
-      "attempted_at": "2027-01-01T13:08:55.432Z",
+      "attempted_at": "2027-01-02T08:52:44.538Z",
       "source_url": "https://www.ireland.ie/5481/Beijing_Visa_Decisions_01_January_2026_to_28_December_2026.ods",
       "artifact_sha256": null,
       "parser_version": null,
@@ -86,10 +86,10 @@
       }
     },
     "embassy-ingest:abu-dhabi": {
-      "id": "ed0a80a6-9c75-4624-81e3-d81be84346a9",
+      "id": "9e5975b7-6a5e-4348-be40-6764ebbb8419",
       "stream": "embassy-ingest",
       "office": "abu-dhabi",
-      "attempted_at": "2027-01-01T13:08:55.435Z",
+      "attempted_at": "2027-01-02T08:52:44.542Z",
       "source_url": "https://www.ireland.ie/5519/28.12.2026_to_31.12.2026.pdf",
       "artifact_sha256": null,
       "parser_version": null,
@@ -105,10 +105,10 @@
       }
     },
     "embassy-ingest:abuja": {
-      "id": "b1435b95-e19d-453e-a93b-ee815f371078",
+      "id": "16addec0-5488-4785-8d47-85ab304bcd9a",
       "stream": "embassy-ingest",
       "office": "abuja",
-      "attempted_at": "2027-01-01T13:08:55.438Z",
+      "attempted_at": "2027-01-02T08:52:44.545Z",
       "source_url": "https://www.ireland.ie/5485/ApplicationDecisionReport_21.12to24.12.pdf",
       "artifact_sha256": null,
       "parser_version": null,
@@ -124,10 +124,10 @@
       }
     },
     "embassy-ingest:ankara": {
-      "id": "c063492e-4c38-45e5-9637-b95d44e37edb",
+      "id": "c4e1484f-52c6-4efb-8850-8ddade6cbd27",
       "stream": "embassy-ingest",
       "office": "ankara",
-      "attempted_at": "2027-01-01T13:08:55.441Z",
+      "attempted_at": "2027-01-02T08:52:44.549Z",
       "source_url": "https://www.ireland.ie/5483/Ankara_Visa_Decisions_19_December_2026_to_27_December_2026.pdf",
       "artifact_sha256": null,
       "parser_version": null,
@@ -143,20 +143,20 @@
       }
     },
     "embassy-ingest:dublin": {
-      "id": "8812cc82-d39a-4fd4-993b-c940bffab9c2",
+      "id": "d49b69a1-8f61-4910-87b5-ef3d49b8334e",
       "stream": "embassy-ingest",
       "office": "dublin",
-      "attempted_at": "2027-01-01T13:08:55.443Z",
+      "attempted_at": "2027-01-02T08:52:44.552Z",
       "source_url": "https://www.irishimmigration.ie/visa-decisions/",
       "artifact_sha256": null,
       "parser_version": null,
-      "outcome": "success",
-      "reason": "ZenRows full-table read of https://www.irishimmigration.ie/visa-decisions/ (5572 rows, 10 credits), captured 2027-01-01T13:07:50.254Z; the plain HTTP fetch was challenged (HTTP 403 for https://www.irishimmigration.ie/visa-decisions/?_cb=1798808763654); headless Chromium failed (HTTP 403 Cloudflare challenge for https://www.irishimmigration.ie/visa-decisions/ (cf-mitigated: challenge); the challenge did not clear in 90s.).",
+      "outcome": "source_unavailable",
+      "reason": "HTTP 403 for https://www.irishimmigration.ie/visa-decisions/?_cb=1798879621400; headless browser: HTTP 403 Cloudflare challenge for https://www.irishimmigration.ie/visa-decisions/ (cf-mitigated: challenge); the challenge did not clear in 90s.; ZenRows: ZenRows HTTP 504 CTX0002: Operation timeout exceeded (CTX0002); the Internet Archive lookup failed (fetch failed); Save Page Now also failed: Save Page Now request failed: fetch failed",
       "actor": "parth-soni-10",
       "run_url": null,
       "report_date": "2026-12-31",
       "details": {
-        "manifest_status": "official",
+        "manifest_status": "error",
         "decisions": 5572,
         "archive_decisions": 8255
       }
