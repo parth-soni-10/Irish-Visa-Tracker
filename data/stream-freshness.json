@@ -1,5 +1,5 @@
 {
-  "generated_at": "2027-01-02T12:27:08.546Z",
+  "generated_at": "2027-01-02T14:42:21.994Z",
   "as_of": "2027-01-02",
   "streams": [
     {
@@ -55,11 +55,11 @@
       "status_tone": "",
       "cadence_days": 1,
       "expected_runs_per_day": 1,
-      "last_success_at": "2027-01-01T15:59:30.648Z",
-      "last_verified_at": "2027-01-01T15:59:30.648Z",
+      "last_success_at": "2027-01-02T14:42:21.994Z",
+      "last_verified_at": "2027-01-02T14:42:21.994Z",
       "last_attempt_at": "",
-      "next_due_at": "2027-01-02T15:59:30.648Z",
-      "age_days": 1,
+      "next_due_at": "2027-01-03T14:42:21.994Z",
+      "age_days": 0,
       "stale": false,
       "failure_reason": "",
       "last_outcome": "",
